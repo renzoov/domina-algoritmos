@@ -1,0 +1,15 @@
+---
+// Un bloque de código ya coloreado. Cada línea lleva su marca «@paso» para que el visualizador la resalte.
+import type { Codigo } from '../../lib/codigo';
+interface Props { codigo: Codigo; numeros?: boolean }
+const { codigo, numeros = false } = Astro.props;
+---
+<pre data-l={codigo.lenguaje} class:list={{ numeros }} tabindex="0" aria-label={`Código en ${codigo.nombre}`}><code>{codigo.lineas.map((l) => <span class="lin" data-marca={l.marca || undefined}>{l.trozos.length ? l.trozos.map((t) => <span style={`color:${t.color}`}>{t.texto}</span>) : ' '}{'\n'}</span>)}</code></pre>
+<style>
+  pre { overflow-x: auto; padding: 12px 0; font-size: .92rem; line-height: 1.65; }
+  code { display: block; width: max-content; min-width: 100%; counter-reset: n; }
+  .lin { display: block; padding: 0 18px; }
+  .numeros .lin { counter-increment: n; }
+  .numeros .lin::before { content: counter(n); display: inline-block; width: 2ch; margin-right: 18px; text-align: right; color: #b8b0c8; }
+  .lin:global(.viva) { background: color-mix(in srgb, var(--lima) 24%, transparent); box-shadow: inset 4px 0 var(--lima); }
+</style>

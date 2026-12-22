@@ -1,0 +1,18 @@
+---
+interface Props { id: string }
+---
+<button type="button" class="principal marcar" data-marcar={Astro.props.id} aria-pressed="false"><span class="no">Marcar como estudiada</span><span class="si">✓ Lección estudiada</span></button>
+<script>
+  import { AL_AVANZAR, leerProgreso, marcar } from '../../scripts/guardado';
+  const b = document.querySelector<HTMLButtonElement>('[data-marcar]')!;
+  const pinta = () => b.setAttribute('aria-pressed', String(leerProgreso().has(b.dataset.marcar!)));
+  b.onclick = () => marcar(b.dataset.marcar!, b.getAttribute('aria-pressed') !== 'true');
+  document.addEventListener(AL_AVANZAR, pinta);
+  pinta();
+</script>
+<style>
+  .marcar { margin-top: 34px; }
+  .si, [aria-pressed='true'] .no { display: none; }
+  [aria-pressed='true'] .si { display: inline; }
+  .marcar[aria-pressed='true'] { background: none; color: var(--lima); }
+</style>

@@ -1,0 +1,32 @@
+---
+// Editor que ejecuta Python, JavaScript y TypeScript en la página. Se descarga solo al abrirlo.
+interface Props { modo: 'ejemplo' | 'reto'; codigos: Record<string, string>; pruebas?: { nombre: string; argumentos: unknown[]; espera: unknown }[]; funciones?: Record<string, string> }
+const { modo, codigos, pruebas = [], funciones = {} } = Astro.props;
+const reto = modo === 'reto';
+---
+<div class="editor" data-l={Object.keys(codigos).join(' ')} data-editor={JSON.stringify({ codigos, pruebas, funciones })}>
+  <button type="button" class="abrir" data-abrir>{reto ? 'Escribir mi solución' : 'Editar y ejecutar'}</button>
+  <div data-dentro hidden>
+    <div class="zona" data-zona></div>
+    <div class="barra">
+      <button type="button" class="principal" data-ejecutar>{reto ? 'Probar mi código' : 'Ejecutar'}</button>
+      <button type="button" data-reiniciar>Empezar de nuevo</button>
+      <span class="tecla">o Ctrl + Enter</span>
+    </div>
+    <div class="salida" data-salida role="status"></div>
+  </div>
+</div>
+<script>
+  import '../../scripts/editores';
+</script>
+<style>
+  .editor { margin-top: 14px; }
+  .zona { border: 1px solid var(--borde); background: var(--panel); }
+  .barra { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
+  .tecla { font-size: .92rem; color: var(--texto2); }
+  .salida { margin-top: 10px; font: .95rem/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .salida:not(:empty) { padding: 12px 18px; border-left: 4px solid var(--violeta); background: var(--panel); }
+  .salida :global(.bien) { color: var(--bien); }
+  .salida :global(.mal) { color: #ff8585; }
+  @media (max-width: 600px) { .tecla { display: none; } }
+</style>

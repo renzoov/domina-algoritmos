@@ -1,46 +1,55 @@
-# Astro Starter Kit: Basics
+<p align="center">
+  <img src="public/favicon.svg" alt="" width="72" height="72" />
+</p>
+
+<h1 align="center">domina-algoritmos</h1>
+
+<p align="center">
+  <b>Algoritmos y estructuras de datos en español, paso a paso y en 9 lenguajes.</b><br />
+  Gratis y sin cuentas.
+</p>
+
+<p align="center"><img src="docs/capturas/leccion.png" alt="Lección «Búsqueda binaria», con el visualizador paso a paso" /></p>
+
+## Qué es
+
+Una web para entender de verdad los algoritmos y llegar preparado a una entrevista técnica. Es para quien ya programa en al menos un lenguaje.
+
+- **Visualizador:** cada algoritmo se recorre paso a paso, con tus propios datos y la línea de código que se está ejecutando.
+- **Nueve lenguajes:** Python, JavaScript, TypeScript, Java, C#, Go, Rust, C++ y PHP. Los ejemplos se ejecutan antes de publicarse y todos dan el mismo resultado.
+- **Práctica:** código que se ejecuta en la página, ejercicios y preguntas en cada lección.
+
+**Estado:** en construcción. El [temario](docs/temario.md) tiene 12 rutas y 592 lecciones; la primera escrita es «Búsqueda binaria».
+
+Es parte de la familia **domina-\***, con domina-arquitectura, domina-csharp y domina-web.
+
+## Trabajar en el sitio
+
+Hace falta Node 22.23.4 o superior.
 
 ```sh
-npm create astro@latest -- --template basics
+npm install
+npm run dev        # http://localhost:4321
+npm run build      # comprueba el temario, los ejemplos y las pruebas, y compila en dist/
+npm test           # pruebas de los motores
+npm run check      # revisión de tipos
+npm run ejemplos   # ejecuta el código nuevo o cambiado en los 9 lenguajes
+npm run temario    # actualiza src/data/temario.json desde docs/temario.md
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+`npm run ejemplos` necesita los lenguajes instalados y Docker abierto para C++. Con `-- --solo=go,rust` ejecuta solo algunos.
 
-## 🚀 Project Structure
+| Carpeta | Qué hay |
+|---|---|
+| `src/algoritmos/` | Por algoritmo: el motor que genera los pasos, el código en los 9 lenguajes y sus casos |
+| `src/content/lecciones/` | Las lecciones |
+| `docs/` | Decisiones, temario y bocetos del diseño |
+| `herramientas/` | Temario, verificación de ejemplos y Pyodide |
 
-Inside of your Astro project, you'll see the following folders and files:
+## Reportar un error
 
-```text
-/
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
-```
+Cada lección tiene un enlace para avisar, con la página ya completada. También puedes [abrir un reporte aquí](https://github.com/renzoov/domina-algoritmos/issues/new/choose).
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
+## Licencia
 
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+El código usa la licencia [MIT](LICENSE) y el contenido, [CC BY 4.0](LICENSE-CONTENIDO.md).

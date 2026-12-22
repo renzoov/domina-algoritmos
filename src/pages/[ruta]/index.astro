@@ -1,0 +1,40 @@
+---
+// Página de una ruta: sus secciones con todas las lecciones.
+import Layout from '../../layouts/Layout.astro';
+import { RUTAS, cuantas, direccion, direcciones, type Ruta } from '../../data/temario';
+export const getStaticPaths = () => RUTAS.map((ruta) => ({ params: { ruta: ruta.slug }, props: { ruta } }));
+const { ruta } = Astro.props as { ruta: Ruta };
+const listas = await direcciones();
+---
+<Layout titulo={ruta.titulo} descripcion={`Ruta ${ruta.n} de domina-algoritmos: ${ruta.secciones.map((s) => s.titulo).join(', ')}.`} ruta={ruta}>
+  <div class="pag">
+    <p class="n">Ruta {ruta.n} de {RUTAS.length}</p>
+    <h1>{ruta.titulo}</h1>
+    <p class="ba">{ruta.secciones.length} secciones y {cuantas(ruta)} lecciones.</p>
+    <div class="secciones">
+      {ruta.secciones.map((s) => (
+        <section id={s.slug}>
+          <h2><span>{s.n}</span> {s.titulo}</h2>
+          <p>{s.grafico}</p>
+          <ol>{s.lecciones.map((l) => { const d = direccion(ruta, s, l); return <li>{listas.has(d) ? <a href={d}>{l.titulo}</a> : <span>{l.titulo}</span>}</li>; })}</ol>
+          {!s.lecciones.some((l) => listas.has(direccion(ruta, s, l))) && <p class="prox">Próximamente</p>}
+        </section>
+      ))}
+    </div>
+  </div>
+</Layout>
+<style>
+  .pag { padding: 4px var(--margen) 50px; max-width: 1500px; }
+  .n { font-weight: 600; color: var(--violeta-texto); }
+  h1 { font-size: clamp(2.7rem, 5vw, 4.6rem); line-height: .98; color: var(--lima); margin: 10px 0 14px; }
+  .ba { color: var(--texto2); margin-bottom: 26px; }
+  .secciones { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 16px; }
+  section { --c: var(--lima); padding: 20px; border: 1px solid color-mix(in srgb, var(--c) 50%, transparent); background: var(--panel); }
+  section:nth-child(4n + 2) { --c: var(--violeta-texto); } section:nth-child(4n + 3) { --c: #ff7cc4; } section:nth-child(4n) { --c: var(--celeste); }
+  h2 { font: 700 1.35rem/1.25 var(--cuerpo); }
+  h2 span { font: 900 1.7rem/1 var(--titulo); color: var(--c); margin-right: 6px; }
+  section > p { color: var(--texto2); margin: 8px 0 12px; font-size: .97rem; }
+  ol { margin: 0; padding-left: 1.5em; } li { padding: 3px 0; } li::marker { color: var(--c); }
+  a { color: var(--c); font-weight: 700; }
+  section > .prox { margin: 12px 0 0; font-weight: 700; color: var(--c); }
+</style>

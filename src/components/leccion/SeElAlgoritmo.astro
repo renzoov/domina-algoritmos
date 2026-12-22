@@ -1,0 +1,92 @@
+---
+// Ejercicio «Sé el algoritmo» de la búsqueda binaria: el alumno elige qué posición mirar y qué mitad descartar.
+---
+<section class="ejercicio" data-se-el-algoritmo aria-labelledby="se-titulo">
+  <h3 id="se-titulo">Sé el algoritmo</h3>
+  <p>Los números están tapados. Haz lo mismo que haría el código para encontrar el <b class="meta" data-meta></b>.</p>
+  <div class="desliza"><div class="celdas" data-celdas></div></div>
+  <p class="pide" data-pide role="status"></p>
+  <div class="opciones">
+    <button type="button" data-op="bajar" disabled>Descartar la derecha</button>
+    <button type="button" data-op="encontrado" disabled>¡Es este!</button>
+    <button type="button" data-op="subir" disabled>Descartar la izquierda</button>
+    <button type="button" class="nuevo" data-nuevo>Otra lista</button>
+  </div>
+</section>
+<script>
+  import { pasos } from '../../algoritmos/busqueda-binaria/motor';
+  import type { Paso } from '../../algoritmos/tipos';
+  const caja = document.querySelector<HTMLElement>('[data-se-el-algoritmo]')!;
+  const celdas = caja.querySelector<HTMLElement>('[data-celdas]')!, pide = caja.querySelector<HTMLElement>('[data-pide]')!;
+  const opciones = [...caja.querySelectorAll<HTMLButtonElement>('[data-op]')];
+  const CUANTOS = 13;
+  let lista: number[] = [], objetivo = 0, guion: Paso[] = [], n = 0, errores = 0;
+
+  const di = (t: string, clase = '') => { pide.textContent = t; pide.className = `pide ${clase}`; };
+  function pinta() {
+    const p = guion[n], elige = p.marca === 'medio';
+    // En el paso «medio» el motor ya marca la celda: aquí todavía es la pregunta
+    [...celdas.children].forEach((c, i) => {
+      const b = c as HTMLButtonElement, e = p.celdas[i];
+      b.dataset.e = elige && e === 'actual' ? 'normal' : e;
+      if (!elige && i === p.variables.medio) b.textContent = String(lista[i]);
+      b.disabled = !elige || e === 'descartado';
+    });
+    opciones.forEach((b) => { b.disabled = p.marca !== 'comparar'; });
+  }
+  function avanza(previo = '') {
+    n++;
+    if (guion[n].marca === 'subir' || guion[n].marca === 'bajar') n++;
+    const p = guion[n];
+    pinta();
+    if (p.marca === 'medio') di(`${previo}Quedan las posiciones ${p.variables.izquierda} a ${p.variables.derecha}. ¿Cuál miras?`);
+    else if (p.marca === 'comparar') di(`${previo}En la posición ${p.variables.medio} está el ${lista[p.variables.medio!]}, y buscas el ${objetivo}. ¿Qué haces?`);
+    else di(`${p.frase} ${errores ? `Tuviste ${errores} ${errores === 1 ? 'error' : 'errores'}.` : '¡Sin un solo error!'}`, 'bien');
+  }
+  function falla(t: string) { errores++; di(t, 'mal'); }
+  function empieza() {
+    const s = new Set<number>();
+    while (s.size < CUANTOS) s.add(1 + Math.floor(Math.random() * 98));
+    lista = [...s].sort((a, b) => a - b);
+    // Que haga falta mirar al menos tres
+    do { objetivo = lista[Math.floor(Math.random() * CUANTOS)]; guion = [...pasos({ lista, objetivo })]; } while (guion.filter((p) => p.marca === 'medio').length < 3);
+    n = 0; errores = 0;
+    caja.querySelector('[data-meta]')!.textContent = String(objetivo);
+    celdas.replaceChildren(...lista.map((_, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = '?'; b.setAttribute('aria-label', `Posición ${i}`); b.dataset.pos = String(i);
+      b.onclick = () => {
+        const { izquierda, derecha, medio } = guion[n].variables;
+        if (i === medio) { avanza('¡Eso es! '); b.setAttribute('aria-label', `Posición ${i}: ${lista[i]}`); }
+        else falla(i === medio! + 1 && (derecha! - izquierda!) % 2 ? `Hay dos posiciones centrales. El código redondea hacia abajo y toma la primera: prueba con la otra.` : `La ${i} no está en el medio de ${izquierda} y ${derecha}. Súmalas y divide entre dos.`);
+      };
+      return b;
+    }));
+    avanza();
+  }
+  opciones.forEach((b) => { b.onclick = () => {
+    const v = lista[guion[n].variables.medio!];
+    if (guion[n + 1].marca === b.dataset.op) avanza('¡Bien! ');
+    else falla(v === objetivo ? `Mira bien: ${v} es el número que buscas.` : `${v} es ${v < objetivo ? 'menor' : 'mayor'} que ${objetivo}, y la lista está ordenada. ¿En qué lado no puede estar?`);
+  }; });
+  caja.querySelector<HTMLButtonElement>('[data-nuevo]')!.onclick = empieza;
+  empieza();
+</script>
+<style>
+  .ejercicio { padding: 20px 18px; border: 1px solid var(--violeta); background: var(--panel); }
+  h3 { color: var(--violeta-texto); margin-bottom: 6px; }
+  .meta { color: var(--c-texto); font: 700 1.15em var(--mono); }
+  .desliza { overflow-x: auto; margin: 12px 0; padding: 12px 3px 4px; }
+  .celdas { display: grid; grid-template-columns: repeat(13, minmax(44px, 1fr)); gap: 4px; }
+  .celdas :global(button) { min-height: 52px; padding: 0; border: 1px solid var(--violeta); background: color-mix(in srgb, var(--violeta) 14%, var(--fondo)); font: 700 1.05rem var(--mono); }
+  .celdas :global(button:disabled) { opacity: 1; }
+  .celdas :global([data-e='descartado']) { border: 1px dashed #8a83a0; background: none; color: #b8b0c8; text-decoration: line-through; }
+  .celdas :global([data-e='actual']) { border-color: var(--e-actual); background: var(--e-actual); color: var(--sobre-lima); transform: translateY(-6px); }
+  .celdas :global([data-e='encontrado']) { border-color: var(--e-encontrado); background: var(--e-encontrado); color: #00210f; transform: translateY(-6px); }
+  .pide { min-height: 3.2em; font-weight: 700; }
+  .pide:global(.mal) { color: #ff8585; }
+  .pide:global(.bien) { color: var(--bien); }
+  .opciones { display: flex; flex-wrap: wrap; gap: 9px; }
+  .nuevo { margin-left: auto; }
+  @media (max-width: 600px) { .opciones button { flex: 1 1 100%; } }
+</style>

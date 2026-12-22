@@ -1,0 +1,105 @@
+---
+// Barra lateral: logo, avance de la ruta y sus secciones, con las lecciones de cada una.
+import Logo from './Logo.astro';
+import { LEMA, NOMBRE } from '../data/sitio';
+import { cuantas, direccion, direcciones, type Leccion, type Ruta, type Seccion } from '../data/temario';
+interface Props { ruta: Ruta; seccion?: Seccion; leccion?: Leccion }
+const { ruta, seccion, leccion } = Astro.props;
+const listas = await direcciones();
+const total = cuantas(ruta);
+---
+<aside class="lateral">
+  <a class="marca" href="/" aria-label={`${NOMBRE}: ir a la portada`}><Logo /><span>domina<b>.algoritmos</b><small>{LEMA}</small></span></a>
+  <details class="menu" open>
+    <summary>Temario de la ruta</summary>
+    <nav aria-label={`Ruta ${ruta.n}`}>
+      <a class="lat-t" href={`/${ruta.slug}`}>Ruta {ruta.n} · {ruta.titulo}</a>
+      <p class="lat-n"><span data-hechas>0</span> de {total} lecciones estudiadas</p>
+      <div class="avance"><i data-barra data-total={total}></i></div>
+      <ol class="secs">
+        {ruta.secciones.map((s) => (
+          <li class:list={['sec', { on: s === seccion }]} data-seccion>
+            <details open={s === seccion}>
+              <summary><span>{s.n}</span><span>{s.titulo}</span><span class="cuenta"><span data-cuenta>0</span>/{s.lecciones.length}</span></summary>
+              <ol>
+                {s.lecciones.map((l) => {
+                  const d = direccion(ruta, s, l);
+                  return <li>{listas.has(d)
+                    ? <a href={d} data-leccion={d} class:list={{ actual: l === leccion }} aria-current={l === leccion ? 'page' : undefined}>{l.titulo}<span class="hecha" hidden> ✓<span class="solo-lector"> estudiada</span></span></a>
+                    : <span class="prox" title="Próximamente">{l.titulo}</span>}</li>;
+                })}
+              </ol>
+            </details>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  </details>
+</aside>
+
+<script>
+  import { AL_AVANZAR, leerProgreso } from '../scripts/guardado';
+  const pinta = () => {
+    const hechas = leerProgreso();
+    let total = 0;
+    document.querySelectorAll<HTMLElement>('[data-seccion]').forEach((s) => {
+      let n = 0;
+      s.querySelectorAll<HTMLElement>('[data-leccion]').forEach((a) => {
+        const si = hechas.has(a.dataset.leccion!);
+        a.querySelector<HTMLElement>('.hecha')!.hidden = !si;
+        if (si) n++;
+      });
+      s.querySelector('[data-cuenta]')!.textContent = String(n);
+      total += n;
+    });
+    document.querySelector('[data-hechas]')!.textContent = String(total);
+    const barra = document.querySelector<HTMLElement>('[data-barra]')!;
+    barra.style.width = `${(total / Number(barra.dataset.total)) * 100}%`;
+  };
+  document.addEventListener(AL_AVANZAR, pinta);
+  pinta();
+  // En el móvil el temario empieza plegado, para que el contenido se vea primero
+  if (matchMedia('(max-width: 920px)').matches) document.querySelector<HTMLDetailsElement>('.lateral .menu')!.open = false;
+</script>
+
+<style>
+  .lateral { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 20px 16px; background: color-mix(in srgb, var(--fondo) 86%, transparent); border-right: 1px solid var(--borde); scrollbar-width: thin; }
+  .marca { display: flex; align-items: center; gap: 12px; font: 700 1.14rem/1.1 var(--cuerpo); text-decoration: none; margin-bottom: 26px; }
+  .marca :global(svg) { width: 40px; height: 40px; flex: none; }
+  .marca b { color: var(--lima); }
+  .marca small { display: block; font: 500 .84rem/1.4 var(--cuerpo); color: var(--violeta-texto); }
+  summary { cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  .menu > summary { display: none; }
+  .lat-t { display: block; font: 900 1.2rem/1.2 var(--titulo); color: var(--lima); text-decoration: none; }
+  .lat-t:hover { text-decoration: underline; }
+  .lat-n { font-size: .9rem; color: var(--texto2); margin: 4px 0 10px; }
+  .avance { height: 4px; background: var(--sup2); margin-bottom: 12px; }
+  .avance i { display: block; width: 0; height: 100%; background: var(--lima); }
+  ol { list-style: none; margin: 0; padding: 0; }
+  .secs { position: relative; }
+  .secs::before { content: ''; position: absolute; left: 10px; top: 16px; bottom: 16px; border-left: 3px dotted #55506a; }
+  .sec { --c: var(--lima); position: relative; padding-left: 32px; }
+  .sec:nth-child(4n + 2) { --c: var(--violeta); }
+  .sec:nth-child(4n + 3) { --c: var(--fucsia); }
+  .sec:nth-child(4n) { --c: var(--celeste); }
+  .sec::before { content: ''; position: absolute; left: 5px; top: 13px; width: 13px; height: 13px; border-radius: 50%; background: var(--c); }
+  .sec.on::before { box-shadow: 0 0 14px var(--c); }
+  .sec summary { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 4px; padding: 8px 4px; font-weight: 600; font-size: .95rem; line-height: 1.35; }
+  .sec summary:hover { color: var(--lima); }
+  .cuenta { font: .84rem/1.6 var(--mono); color: var(--texto2); }
+  .sec li { font-size: .92rem; line-height: 1.4; }
+  .sec li a, .prox { display: block; padding: 6px 11px; text-decoration: none; }
+  .sec li a:hover { color: var(--lima); }
+  .prox { color: var(--texto2); }
+  .sec .actual { background: color-mix(in srgb, var(--lima) 17%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lima) 60%, transparent); font-weight: 700; }
+  .hecha { color: var(--lima); }
+  @media (max-width: 920px) {
+    .lateral { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--borde); padding: 14px 16px; }
+    .marca { margin-bottom: 12px; }
+    .menu > summary { display: flex; justify-content: space-between; align-items: center; min-height: 44px; padding: 6px 14px; border: 1px solid var(--borde); font-weight: 700; }
+    .menu > summary::after { content: '▾'; color: var(--lima); }
+    .menu[open] > summary { margin-bottom: 14px; }
+    .menu[open] > summary::after { content: '▴'; }
+  }
+</style>

@@ -1,0 +1,52 @@
+name: Error en una lección o ejercicio
+description: Algo está mal explicado, el código no hace lo que dice, el visualizador muestra un paso raro o un ejercicio tiene mal la respuesta.
+title: "[Lección] "
+labels: ["contenido"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ¡Gracias por avisar! Cada reporte ayuda a que el curso sea mejor para todos.
+        Si llegaste desde el enlace al final de una lección, la página ya viene completada.
+  - type: input
+    id: pagina
+    attributes:
+      label: Página
+      description: La dirección de la lección donde viste el problema.
+      placeholder: https://domina-algoritmos.pages.dev/buscar-y-ordenar/busqueda/busqueda-binaria
+    validations:
+      required: true
+  - type: dropdown
+    id: donde
+    attributes:
+      label: ¿Dónde está el problema?
+      options:
+        - En el texto de la lección
+        - En el visualizador
+        - En el código de un lenguaje
+        - En un gráfico o una tabla
+        - En las preguntas (Ponte a prueba)
+        - En un ejercicio (Sé el algoritmo, Constrúyelo tú…)
+        - En «Quién lo creó» (un autor, una fecha o una fuente)
+        - Otro
+    validations:
+      required: true
+  - type: dropdown
+    id: lenguaje
+    attributes:
+      label: Lenguaje
+      description: Opcional. Solo si el problema está en el código.
+      options: [Python, JavaScript, TypeScript, Java, "C#", Go, Rust, C++, PHP]
+  - type: textarea
+    id: que-paso
+    attributes:
+      label: ¿Qué está mal?
+      description: Si es un ejercicio, di cuál (su pregunta) y qué respondiste. Si es el código, di qué línea. Si es el visualizador, pega el enlace de «Copiar enlace a este paso».
+      placeholder: En la pregunta «Buscas en 16 elementos ordenados» elegí 5 y me la marcó como incorrecta.
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: ¿Qué esperabas?
+      description: Opcional. Si sabes cuál sería lo correcto, cuéntalo.

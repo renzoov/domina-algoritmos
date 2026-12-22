@@ -1,0 +1,7 @@
+/* Copias del subconjunto latino de @fontsource, con licencia SIL OFL 1.1 junto a cada archivo. */
+@font-face { font-family: 'Doto'; font-weight: 900; font-display: block; src: url('/fuentes/doto-latin-900-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Onest'; font-weight: 400; font-display: block; src: url('/fuentes/onest-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Onest'; font-weight: 600; font-display: block; src: url('/fuentes/onest-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Onest'; font-weight: 700; font-display: block; src: url('/fuentes/onest-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Reddit Mono'; font-weight: 400; font-display: block; src: url('/fuentes/reddit-mono-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Reddit Mono'; font-weight: 700; font-display: block; src: url('/fuentes/reddit-mono-latin-700-normal.woff2') format('woff2'); }

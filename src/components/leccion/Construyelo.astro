@@ -1,0 +1,19 @@
+---
+// Ejercicio «Constrúyelo tú»: escribir la función y comprobarla con pruebas en la página.
+import Editor from './Editor.astro';
+import { leerPagina } from '../../algoritmos/pagina';
+interface Props { algoritmo: string }
+const p = leerPagina(Astro.props.algoritmo);
+const de = (k: 'plantilla' | 'funcion') => Object.fromEntries(Object.entries(p.enPagina).map(([l, x]) => [l, x[k]]));
+---
+<section class="ejercicio" aria-labelledby="construye-titulo">
+  <h3 id="construye-titulo">Constrúyelo tú</h3>
+  <p>Escribe la función sin mirar el código de arriba. Hay {p.pruebas.length} pruebas esperándola, con casos borde incluidos.</p>
+  <Editor modo="reto" codigos={de('plantilla')} funciones={de('funcion')} pruebas={p.pruebas} />
+  <p data-l="java csharp go rust cpp php" class="fuera">Este ejercicio se hace en la página con Python, JavaScript o TypeScript. Cambia el lenguaje arriba para intentarlo.</p>
+</section>
+<style>
+  .ejercicio { margin-top: 18px; padding: 20px 18px; border: 1px solid var(--violeta); background: var(--panel); }
+  h3 { color: var(--violeta-texto); margin-bottom: 6px; }
+  .fuera { margin-top: 12px; color: var(--c-texto); }
+</style>

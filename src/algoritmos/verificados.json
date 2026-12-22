@@ -1,0 +1,30 @@
+{
+  "versiones": {
+    "cpp": "15.2.0",
+    "csharp": "11.0.101",
+    "go": "1.27.3",
+    "java": "27.0.1.0.2",
+    "javascript": "24.19.0",
+    "php": "8.5.12",
+    "python": "3.13.2",
+    "rust": "1.100.0",
+    "typescript": "6.0.3"
+  },
+  "programas": {
+    "busqueda-binaria/codigo/cpp": "b9bc20b2eaeda92cc7f047fbe81d23db5e32291d370465935d9bab0cf944fd9b",
+    "busqueda-binaria/codigo/csharp": "46f4caf9ee91f39d0166f73e0ecf0a822e870f689d2f1e469e059985cd865e70",
+    "busqueda-binaria/codigo/go": "e0ca3724dddeed967e987963e4d78d6a3c92c669bbb7429db7aee211236a5613",
+    "busqueda-binaria/codigo/java": "6562d13d94f9cffecba3c4da097631f64db780048d563074b245df739c8016ee",
+    "busqueda-binaria/codigo/javascript": "365c6f1a49335e795ccc0435d740746fc623fe2d38166ae0b08964eafeb61f64",
+    "busqueda-binaria/codigo/php": "78cb4a591b77e7c60c7e4b99cd2d66644a31d97b81a07c9a49d652f45bcbe6fb",
+    "busqueda-binaria/codigo/python": "e624f1b3c31364fa1b7dfc83ad893dacf9d6ce54a380f65dcab4a349ebd786de",
+    "busqueda-binaria/codigo/rust": "3c928bc22f444cbb3a3b1d7f88e70884f1ea826d25384f5ac86040a1b3ac0008",
+    "busqueda-binaria/codigo/typescript": "b2a4ffa698cf81800b3ad09a73af0fe7ef4ca79efc3e2eca4ab102e25270970e",
+    "busqueda-binaria/libreria/cpp": "9a7fc4d64996614fb396516fe7bf5cc45ae9069a9326c5419c15d0750b4550c7",
+    "busqueda-binaria/libreria/csharp": "cb324426bc3ff84050692368726eec7ebc59381bf56372bbc347f9cebe6e30ff",
+    "busqueda-binaria/libreria/go": "4f80eb283c2abe86ee490ddf38eac37464f8c0bf253b72e903e636ae2f18e5f1",
+    "busqueda-binaria/libreria/java": "5b1763a05538ba0849a791bf6b94f889f02fd551dc99b4636e61d3237ea66cec",
+    "busqueda-binaria/libreria/python": "ca5490b21b8aa7104ed41fa182317d4900b93bae08f310c8da374bf648466d23",
+    "busqueda-binaria/libreria/rust": "9d9e313a3b7dc08d01b73281b5d1b110bec8ddf8c463fa2113335d0ab627b114"
+  }
+}

@@ -1,0 +1,29 @@
+---
+// Lenguaje del alumno: se elige una vez y toda la web lo respeta.
+import { LENGUAJES } from '../data/lenguajes';
+interface Props { aviso?: boolean }
+const { aviso = false } = Astro.props;
+---
+<label class="selector">
+  {aviso && <span class="aviso">¿Usas otro lenguaje?</span>}
+  <select data-selector-lenguaje aria-label="Tu lenguaje">
+    {LENGUAJES.map((l) => <option value={l.id}>{l.nombre}</option>)}
+  </select>
+</label>
+
+<script>
+  import { AL_CAMBIAR_LENGUAJE, elegirLenguaje, lenguajeActual } from '../scripts/guardado';
+  const todos = document.querySelectorAll<HTMLSelectElement>('[data-selector-lenguaje]');
+  const iguala = () => todos.forEach((s) => { s.value = lenguajeActual(); });
+  todos.forEach((s) => s.addEventListener('change', () => elegirLenguaje(s.value)));
+  document.addEventListener(AL_CAMBIAR_LENGUAJE, iguala);
+  addEventListener('pageshow', iguala);
+  iguala();
+</script>
+
+<style>
+  .selector { display: inline-flex; align-items: center; gap: 10px; }
+  .aviso { font-size: .92rem; color: var(--texto2); }
+  :global([data-elegido]) .aviso { display: none; }
+  @media (max-width: 600px) { .aviso { display: none; } }
+</style>

@@ -1,0 +1,23 @@
+---
+// Gráfico de «La idea»: 16 elementos que se reducen a la mitad en cada mirada.
+const filas = [16, 8, 4, 2, 1];
+const inicio = [0, 8, 12, 14, 15]; // el peor caso: siempre queda la mitad derecha, sin el medio
+---
+<figure class="mitades">
+  {filas.map((n, f) => (
+    <div class="fila"><span>{f === 0 ? 'Al empezar' : `Tras mirar ${f}`}</span>
+      <div class="puntos" aria-hidden="true">{Array.from({ length: 16 }, (_, i) => <i class:list={{ on: i >= inicio[f] && i < inicio[f] + n }} />)}</div>
+      <b>{n === 1 ? 'queda 1' : `quedan ${n}`}</b></div>
+  ))}
+  <figcaption>Con 16 elementos bastan 5 miradas: cuatro para llegar a uno solo y una más para comprobarlo.</figcaption>
+</figure>
+<style>
+  .mitades { margin: 18px 0; padding: 18px; border: 1px solid var(--borde); background: var(--panel); }
+  .fila { display: grid; grid-template-columns: 110px minmax(0, 1fr) 86px; gap: 14px; align-items: center; padding: 5px 0; }
+  .puntos { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); justify-items: center; }
+  i { width: min(100%, 22px); aspect-ratio: 1; border-radius: 50%; background: #4a4358; scale: .35; }
+  i.on { background: var(--lima); scale: .9; }
+  b { text-align: right; font-size: .95rem; }
+  figcaption { margin-top: 12px; color: var(--texto2); }
+  @media (max-width: 600px) { .fila { grid-template-columns: 1fr auto; } .puntos { grid-column: 1 / -1; grid-row: 2; } }
+</style>

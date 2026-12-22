@@ -1,0 +1,44 @@
+---
+// Documento base: metadatos, tipografías, fondo y el lenguaje guardado (antes de pintar, para que no parpadee).
+import '../styles/fuentes.css';
+import '../styles/global.css';
+import { DESCRIPCION, NOMBRE, SITIO } from '../data/sitio';
+import { LENGUAJES } from '../data/lenguajes';
+interface Props { titulo?: string; descripcion?: string }
+const { titulo, descripcion = DESCRIPCION } = Astro.props;
+const completo = titulo ? `${titulo} · ${NOMBRE}` : `${NOMBRE} · Algoritmos y estructuras de datos paso a paso`;
+const url = new URL(Astro.url.pathname, SITIO).href;
+const ids = LENGUAJES.map((l) => l.id);
+---
+<!doctype html>
+<html lang="es" data-lenguaje="python">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {['doto-latin-900', 'onest-latin-400', 'onest-latin-700', 'reddit-mono-latin-400'].map((f) => <link rel="preload" href={`/fuentes/${f}-normal.woff2`} as="font" type="font/woff2" crossorigin />)}
+    <title>{completo}</title>
+    <meta name="description" content={descripcion} />
+    <link rel="canonical" href={url} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#060508" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={NOMBRE} />
+    <meta property="og:title" content={completo} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:url" content={url} />
+    <script is:inline define:vars={{ ids }}>
+      try { const l = localStorage.getItem('domina-algoritmos-lenguaje'); if (ids.includes(l)) { document.documentElement.dataset.lenguaje = l; document.documentElement.dataset.elegido = ''; } } catch {}
+    </script>
+  </head>
+  <body>
+    <canvas id="lluvia" aria-hidden="true"></canvas>
+    <slot />
+    <script>
+      import { lluvia } from '../scripts/puntos';
+      lluvia(document.querySelector<HTMLCanvasElement>('#lluvia')!);
+    </script>
+  </body>
+</html>
+<style>
+  #lluvia { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+</style>

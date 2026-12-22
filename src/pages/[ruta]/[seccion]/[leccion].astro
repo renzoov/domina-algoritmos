@@ -1,0 +1,73 @@
+---
+// Página de una lección. El contenido sale de src/content/lecciones y el título, del temario.
+import { render } from 'astro:content';
+import Layout from '../../../layouts/Layout.astro';
+import Marcar from '../../../components/leccion/Marcar.astro';
+import PontePrueba from '../../../components/leccion/PontePrueba.astro';
+import { direccion, escritas, type Escrita } from '../../../data/temario';
+import { reportarLeccion } from '../../../data/sitio';
+
+export async function getStaticPaths() {
+  return (await escritas()).map((e) => ({ params: { ruta: e.ruta.slug, seccion: e.seccion.slug, leccion: e.leccion.slug }, props: e }));
+}
+const { ruta, seccion, leccion, n, entrada } = Astro.props as Escrita;
+const { Content } = await render(entrada);
+const d = entrada.data;
+const aqui = direccion(ruta, seccion, leccion);
+const listas = new Set((await escritas()).map((e) => direccion(e.ruta, e.seccion, e.leccion)));
+const todas = ruta.secciones.flatMap((s) => s.lecciones.map((l) => ({ titulo: l.titulo, url: direccion(ruta, s, l) })));
+const i = todas.findIndex((x) => x.url === aqui);
+const vecinas = [{ rotulo: 'Anterior', x: todas[i - 1] }, { rotulo: 'Siguiente', x: todas[i + 1] }];
+---
+<Layout titulo={leccion.titulo} descripcion={d.resumen} ruta={ruta} seccion={seccion} leccion={leccion}>
+  <div class="lec">
+    <article>
+      <p class="migas"><a href={`/${ruta.slug}#${seccion.slug}`}>Sección {seccion.n} · {seccion.titulo}</a><span class="pts" aria-hidden="true">{seccion.lecciones.map((_, j) => <i class:list={{ on: j === n - 1 }} />)}</span><span>Lección {n} de {seccion.lecciones.length} · {d.minutos} min</span></p>
+      <h1>{leccion.titulo}</h1>
+      {d.origen && <aside class="creo" aria-label="Quién lo creó"><b>{d.origen.anio}</b><p><span class="quien">{d.origen.quien}</span> {d.origen.nota} <a href={d.origen.fuente.url} rel="noopener">Fuente: {d.origen.fuente.titulo}</a></p></aside>}
+      <div class="cuerpo"><Content /></div>
+    </article>
+    <aside class="practica"><PontePrueba preguntas={d.preguntas} /></aside>
+    <div class="cierre">
+      <Marcar id={aqui} />
+      <nav class="vecinas" aria-label="Otras lecciones">
+        {vecinas.map(({ rotulo, x }) => x && (listas.has(x.url)
+          ? <a href={x.url}><small>{rotulo}</small>{x.titulo}</a>
+          : <span class="prox"><small>{rotulo} · próximamente</small>{x.titulo}</span>))}
+      </nav>
+      <p class="reporte">¿Viste un error en esta lección? <a href={reportarLeccion(aqui, leccion.titulo)} target="_blank" rel="noopener noreferrer">Avísame en GitHub<span class="solo-lector"> (se abre en otra pestaña)</span></a> y lo corrijo.</p>
+    </div>
+  </div>
+</Layout>
+<style>
+  .lec { display: grid; grid-template-columns: minmax(0, 1fr) 330px; column-gap: 36px; padding: 4px var(--margen) 50px; max-width: 1500px; align-items: start; }
+  .practica { position: sticky; top: 20px; max-height: calc(100vh - 40px); overflow-y: auto; scrollbar-width: thin; grid-row: 1 / span 2; grid-column: 2; }
+  .migas { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: .94rem; font-weight: 600; color: var(--violeta-texto); }
+  .migas a:not(:hover) { text-decoration: none; }
+  .pts { display: flex; gap: 6px; }
+  .pts i { width: 12px; height: 12px; border: 2px solid var(--violeta); border-radius: 50%; }
+  .pts .on { background: var(--fucsia); border-color: var(--fucsia); }
+  h1 { font-size: clamp(2.7rem, 5vw, 4.6rem); line-height: .98; color: var(--lima); margin: 12px 0 18px; text-shadow: 0 0 34px color-mix(in srgb, var(--lima) 42%, transparent); }
+  .creo { display: flex; gap: 16px; align-items: center; padding: 12px 16px; border: 1px solid color-mix(in srgb, var(--fucsia) 55%, transparent); background: color-mix(in srgb, var(--fucsia) 8%, var(--fondo)); max-width: 76ch; line-height: 1.5; }
+  .creo b { flex: none; font: 900 1.9rem/1 var(--titulo); color: #ff7cc4; }
+  .creo .quien { font-weight: 700; }
+  .creo a, .reporte a, .cuerpo :global(a) { color: var(--celeste); }
+  .cuerpo :global(> h2) { font-size: 1.95rem; color: var(--violeta-texto); margin: 44px 0 12px; }
+  .cuerpo :global(> p), .cuerpo :global(> ul) { max-width: 70ch; margin: 0 0 14px; }
+  .cuerpo :global(> ul) { padding-left: 1.2em; display: grid; gap: 7px; }
+  .cuerpo :global(li::marker) { color: var(--lima); }
+  .cuerpo :global(:not(pre) > code) { font-size: .93em; color: var(--celeste); }
+  .cuerpo :global(table) { width: 100%; max-width: 760px; border-collapse: collapse; background: var(--panel); margin: 0 0 16px; }
+  .cuerpo :global(:is(th, td)) { padding: 10px 14px; border: 1px solid var(--borde); text-align: left; vertical-align: top; }
+  .cuerpo :global(td > code) { white-space: nowrap; }
+  .cuerpo :global(th) { color: var(--celeste); }
+  .vecinas { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 30px 0 22px; }
+  .vecinas > * { display: grid; gap: 2px; padding: 14px 18px; border: 1px solid var(--borde); background: var(--panel); font-weight: 700; text-decoration: none; }
+  .vecinas > :last-child { text-align: right; }
+  .vecinas a:hover { border-color: var(--lima); }
+  .vecinas .prox { border-style: dashed; }
+  .vecinas small { font-weight: 600; font-size: .9rem; color: var(--violeta-texto); }
+  .reporte { color: var(--texto2); }
+  @media (max-width: 1240px) { .lec { grid-template-columns: minmax(0, 1fr); } .practica { position: static; max-height: none; grid-column: 1; grid-row: auto; margin-top: 30px; } }
+  @media (max-width: 600px) { .creo { align-items: start; flex-direction: column; gap: 6px; } .vecinas { grid-template-columns: 1fr; } .vecinas > :last-child { text-align: left; } }
+</style>

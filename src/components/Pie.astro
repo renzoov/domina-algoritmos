@@ -1,0 +1,42 @@
+---
+// Pie: franja 3 «Letrero luminoso» y firma 7 «Lluvia de puntos» (docs/bocetos/pies.js)
+import { REPO } from '../data/sitio';
+---
+<footer class="pie">
+  <canvas class="franja" data-letrero aria-hidden="true"></canvas>
+  <div class="filas">
+    <p><b>domina<em>.algoritmos</em></b> · Algoritmos y estructuras de datos en español, gratis y paso a paso.</p>
+    <p class="autor">Creado por <canvas data-firma role="img" aria-label="@renzoov"></canvas>
+      <a class="github" href={REPO} target="_blank" rel="noopener noreferrer" title="Código en GitHub">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        <span class="solo-lector">Código del sitio en GitHub (se abre en otra pestaña)</span>
+      </a>
+    </p>
+  </div>
+</footer>
+<script>
+  import { firma, letrero } from '../scripts/puntos';
+  letrero(document.querySelector<HTMLCanvasElement>('[data-letrero]')!);
+  firma(document.querySelector<HTMLCanvasElement>('[data-firma]')!);
+</script>
+<style>
+  .pie { margin-top: 30px; padding-bottom: 28px; background: var(--panel); }
+  .franja { display: block; width: 100%; height: 54px; border-block: 1px solid #352c45; }
+  .filas { display: grid; gap: 6px; padding: 20px var(--margen) 0; font-size: .95rem; color: var(--texto2); }
+  b { color: #fff; } em { font-style: normal; color: var(--lima); }
+  .autor { display: flex; align-items: center; gap: 8px; }
+  .autor canvas { display: block; width: 147px; height: 44px; }
+  /* Al pasar el ratón: el cuadro se llena de lima desde abajo, el logo salta y salen puntos de la paleta */
+  .github { position: relative; display: grid; place-items: center; width: 44px; height: 44px; margin-left: 4px; border: 1px solid #5b4a78; color: #fff; background: linear-gradient(var(--lima), var(--lima)) bottom / 100% 0 no-repeat; transition: background-size .25s, color .25s, border-color .25s, translate .25s; }
+  .github svg { width: 22px; height: 22px; fill: currentColor; }
+  .github::after { content: ''; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; opacity: 0; pointer-events: none; }
+  .github:is(:hover, :focus-visible) { background-size: 100% 100%; color: var(--sobre-lima); border-color: var(--lima); translate: 0 -3px; }
+  .github:is(:hover, :focus-visible) svg { animation: salto .6s cubic-bezier(.3, 1.5, .5, 1); }
+  .github:is(:hover, :focus-visible)::after { animation: puntos .65s ease-out; }
+  @keyframes salto { 0% { transform: none; } 30% { transform: translateY(-5px) rotate(-14deg) scale(1.12); } 60% { transform: translateY(1px) rotate(9deg); } 100% { transform: none; } }
+  @keyframes puntos {
+    from { opacity: 1; box-shadow: 0 0 #5a14ff, 0 0 #c41fff, 0 0 #ff2fa0, 0 0 #ffd500, 0 0 #b6ff00, 0 0 #00d5ff; }
+    70% { opacity: 1; }
+    to { opacity: 0; box-shadow: 0 -40px #5a14ff, 35px -20px #c41fff, 35px 20px #ff2fa0, 0 40px #ffd500, -35px 20px #b6ff00, -35px -20px #00d5ff; }
+  }
+</style>

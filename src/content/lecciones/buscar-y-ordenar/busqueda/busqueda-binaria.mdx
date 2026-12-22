@@ -1,0 +1,125 @@
+---
+minutos: 12
+resumen: "Cómo encontrar un elemento en una lista ordenada descartando la mitad en cada paso, con un visualizador y código en 9 lenguajes."
+origen:
+  anio: "1946"
+  quien: John Mauchly
+  nota: hizo la primera mención conocida, en las lecciones de la Moore School. La primera versión para listas de cualquier tamaño la publicó Derrick Lehmer en 1960.
+  fuente:
+    titulo: WikiJournal of Science
+    url: https://doi.org/10.15347/WJS/2019.005
+preguntas:
+  - pregunta: Buscas en 16 elementos ordenados. ¿Cuántos miras como máximo?
+    opciones:
+      - texto: "4"
+      - texto: "5"
+        bien: true
+      - texto: "8"
+      - texto: "16"
+    explica: "16, 8, 4, 2, 1: son cinco miradas en el peor caso."
+  - pregunta: La lista pasa de un millón a dos millones de elementos. ¿Qué pasa con el peor caso?
+    opciones:
+      - texto: Mira el doble de elementos.
+      - texto: Mira un elemento más.
+        bien: true
+      - texto: Mira un millón de elementos más.
+    explica: Con una sola mirada más descartas el millón que se agregó.
+  - pregunta: Tienes una lista desordenada y vas a buscar en ella una sola vez. ¿Qué conviene?
+    opciones:
+      - texto: Recorrerla elemento por elemento.
+        bien: true
+      - texto: Ordenarla y usar búsqueda binaria.
+      - texto: Usar búsqueda binaria sin ordenarla.
+    explica: Ordenar cuesta más que recorrerla una vez. Ordenar se paga cuando buscas muchas veces.
+  - pregunta: "¿Qué pasa si escribes `izquierda = medio` en vez de `izquierda = medio + 1`?"
+    opciones:
+      - texto: Nada, solo es un poco más lento.
+      - texto: Puede quedarse en un ciclo sin fin.
+        bien: true
+      - texto: Siempre devuelve -1.
+    explica: Cuando quedan dos elementos, el medio es el primero. Si no lo descartas, el rango no se achica nunca.
+---
+import Visualizador from '../../../../components/visualizador/Visualizador.astro';
+import Mitades from '../../../../components/leccion/Mitades.astro';
+import CuantoCuesta from '../../../../components/leccion/CuantoCuesta.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import EnTuLenguaje from '../../../../components/leccion/EnTuLenguaje.astro';
+import SeElAlgoritmo from '../../../../components/leccion/SeElAlgoritmo.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tienes una lista **ordenada** con un millón de números y buscas uno. Si los miras de uno en uno, puedes necesitar un millón de miradas. Con esta idea te bastan **veinte**.
+
+## Míralo paso a paso
+
+<Visualizador algoritmo="busqueda-binaria" />
+
+## La idea
+
+Como la lista está ordenada, el elemento del **medio** te dice en qué mitad puede estar el tuyo. Si es menor que el que buscas, todo lo que tiene a su izquierda también lo es: descartas esa mitad entera, sin mirarla. Repites con lo que queda.
+
+<Mitades />
+
+El algoritmo termina de dos maneras: el elemento del medio es el que buscas, o ya no queda nada entre `izquierda` y `derecha`.
+
+## El código
+
+Los dos límites, `izquierda` y `derecha`, marcan el tramo donde el número todavía puede estar. **Los dos están incluidos**, y por eso el ciclo sigue mientras `izquierda <= derecha`: cuando son iguales, aún queda un elemento por mirar.
+
+<ElCodigo algoritmo="busqueda-binaria" />
+
+## Cuánto cuesta
+
+<CuantoCuesta />
+
+| Caso | Tiempo | Cuándo ocurre |
+|---|---|---|
+| Mejor | `O(1)` | Está justo en el medio |
+| Promedio | `O(log n)` | En cualquier otro lugar |
+| Peor | `O(log n)` | Está al final de los descartes, o no está |
+
+La memoria extra es `O(1)`: tres variables, sin importar el tamaño de la lista.
+
+## En tu lenguaje
+
+En un proyecto real, usa la versión de la librería si tu lenguaje la trae.
+
+<EnTuLenguaje algoritmo="busqueda-binaria" />
+
+## Ojo con esto
+
+<Ojo>
+
+**La lista tiene que estar ordenada.** Si no lo está, descartarás mitades donde sí podía estar tu número, y el código no te avisará.
+
+**El medio se descarta siempre.** Es `medio + 1` y `medio - 1`. Si dejas `medio` dentro del rango, el ciclo puede no terminar.
+
+**Con repetidos, no sabes cuál te toca.** Este código devuelve la posición de uno de ellos, no necesariamente el primero.
+
+**`(izquierda + derecha) / 2` puede desbordarse.** En Java, C#, C++ y otros lenguajes con enteros de 32 bits, esa suma se pasa del límite con listas enormes. Por eso ahí escribimos `izquierda + (derecha - izquierda) / 2`. El error estuvo años en la librería de Java, hasta que [Joshua Bloch lo contó en 2006](https://research.google/blog/extra-extra-read-all-about-it-nearly-all-binary-searches-and-mergesorts-are-broken/).
+
+</Ojo>
+
+## Cuándo usarlo y cuándo no
+
+| Úsala | Mejor otra cosa |
+|---|---|
+| La lista ya está ordenada y buscas muchas veces | La lista está desordenada y buscas una sola vez: recórrela |
+| Puedes saltar a cualquier posición, como en un arreglo | Es una lista enlazada: llegar al medio ya cuesta un recorrido |
+| Los datos casi no cambian | Entran y salen datos todo el tiempo: un árbol balanceado |
+| También te sirve saber cuál es el más cercano | Solo quieres saber si está: una tabla hash |
+
+## En resumen
+
+- Necesita una lista **ordenada** y acceso directo a cualquier posición.
+- Cada mirada descarta la **mitad** de lo que queda.
+- Cuesta `O(log n)`: 20 miradas para un millón, 30 para mil millones.
+- El medio siempre sale del rango: `medio + 1` o `medio - 1`.
+
+## Practica
+
+<SeElAlgoritmo />
+
+<Construyelo algoritmo="busqueda-binaria" />

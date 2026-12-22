@@ -1,0 +1,21 @@
+---
+// «En tu lenguaje»: la versión que trae la librería, si existe, con su nota.
+import Lineas from './Lineas.astro';
+import { leerCodigo } from '../../lib/codigo';
+import { leerPagina } from '../../algoritmos/pagina';
+import { LENGUAJES } from '../../data/lenguajes';
+interface Props { algoritmo: string }
+const codigos = await leerCodigo(Astro.props.algoritmo, 'libreria');
+const notas = leerPagina(Astro.props.algoritmo).libreria;
+const html = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/`([^`]+)`/g, '<code>$1</code>');
+---
+{LENGUAJES.map((l) => {
+  const c = codigos.find((x) => x.lenguaje === l.id);
+  return <div data-l={l.id} class="tuyo"><p><b>{l.nombre}.</b> <Fragment set:html={html(notas[l.id])} /></p>{c && <Lineas codigo={c} />}</div>;
+})}
+<style>
+  .tuyo { border: 1px solid var(--borde); background: var(--panel); }
+  .tuyo p { padding: 14px 18px; }
+  .tuyo b { color: var(--celeste); }
+  .tuyo :global(pre) { border-top: 1px solid var(--borde); }
+</style>

@@ -22,3 +22,9 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# copiado de node_modules por herramientas/pyodide.mjs
+public/pyodide/
+
+# copias de trabajo de herramientas/ejemplos.mjs
+.cache/

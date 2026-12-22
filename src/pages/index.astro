@@ -1,11 +1,65 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
-
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+import Visualizador from '../components/visualizador/Visualizador.astro';
+import { RUTAS, TOTALES, direccion, escritas } from '../data/temario';
+const listas = await escritas();
+const primera = listas[0];
 ---
-
-<Layout>
-	<Welcome />
+<Layout ruta={RUTAS[3]}>
+  <section class="hero">
+    <div>
+      <h1>Todo encaja, <em>punto por punto</em></h1>
+      <p class="ba">Divide, ordena y mezcla: así avanza este tablero. Cada columna es un dato y cada encendido, un paso del algoritmo.</p>
+      <div class="acciones"><a class="boton" href={direccion(primera.ruta, primera.seccion, primera.leccion)}>Empezar a aprender</a><a class="boton dos" href="#rutas">Ver las {TOTALES.rutas} rutas</a></div>
+      <p class="no">{TOTALES.lecciones} lecciones en 9 lenguajes, gratis y sin cuentas.</p>
+    </div>
+    <div class="panel" data-tablero>
+      <header>Ordenamiento por mezcla en vivo<span data-cuenta></span></header>
+      <canvas role="img" aria-label="Columnas de puntos que se ordenan de menor a mayor"></canvas>
+      <footer><p data-dice></p><button type="button" data-para>Pausar</button><button type="button" data-otra>Otra vez</button></footer>
+    </div>
+  </section>
+  <section class="blo" id="rutas">
+    <h2>Doce rutas, un solo camino</h2>
+    <p>Del primer algoritmo a la entrevista técnica. Síguelas en orden o entra por la que necesites.</p>
+    <div class="rutas">
+      {RUTAS.map((r) => { const n = listas.filter((e) => e.ruta === r).length; return <a class="ru" href={`/${r.slug}`}><i>{r.n}</i><b>{r.titulo}</b><span>{r.secciones.length} secciones</span><span class="es">{n ? `${n} ${n === 1 ? 'lección lista' : 'lecciones listas'}` : 'Próximamente'}</span></a>; })}
+    </div>
+  </section>
+  <section class="blo">
+    <h2>Míralo en tu lenguaje</h2>
+    <p>El mismo paso, resaltado en el código que tú usas.</p>
+    <Visualizador algoritmo="busqueda-binaria" compacto />
+  </section>
 </Layout>
+<script>
+  import '../scripts/tablero';
+</script>
+<style>
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: clamp(26px, 3.4vw, 58px); align-items: center; padding: clamp(18px, 3.4vw, 48px) var(--margen) 56px; max-width: 1500px; }
+  h1 { font-size: clamp(3rem, 5.4vw, 5.4rem); line-height: .98; }
+  h1 em { font-style: normal; color: var(--lima); text-shadow: 0 0 34px color-mix(in srgb, var(--lima) 55%, transparent); }
+  .ba { font-size: 1.16rem; color: var(--texto2); margin: 20px 0 24px; max-width: 46ch; }
+  .acciones { display: flex; flex-wrap: wrap; gap: 10px 16px; }
+  .no { margin-top: 22px; color: var(--violeta-texto); }
+  .panel { border: 1px solid color-mix(in srgb, var(--lima) 48%, transparent); background: var(--panel); box-shadow: 0 0 54px color-mix(in srgb, var(--lima) 15%, transparent); }
+  .panel header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding: 13px 18px; border-bottom: 1px solid var(--borde); font-weight: 700; }
+  .panel header span { color: #ff7cc4; font-variant-numeric: tabular-nums; }
+  .panel canvas { display: block; width: 100%; height: clamp(300px, 31vw, 430px); }
+  .panel footer { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 13px 18px; border-top: 1px solid var(--borde); }
+  .panel footer p { flex: 1 1 200px; font-size: .98rem; line-height: 1.45; min-height: 2.9em; }
+  .blo { padding: 36px var(--margen); max-width: 1500px; }
+  .blo > h2 { font-size: clamp(2rem, 3vw, 2.7rem); margin-bottom: 8px; }
+  .blo > p { color: var(--texto2); margin-bottom: 22px; max-width: 62ch; }
+  .rutas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .ru { --c: var(--lima); display: flex; flex-direction: column; gap: 4px; min-height: 172px; padding: 17px 18px; border: 1px solid color-mix(in srgb, var(--c) 50%, transparent); background: linear-gradient(160deg, color-mix(in srgb, var(--c) 15%, var(--fondo)), var(--fondo) 75%); text-decoration: none; transition: translate .2s; }
+  .ru:nth-child(4n + 2) { --c: var(--violeta-texto); } .ru:nth-child(4n + 3) { --c: #ff7cc4; } .ru:nth-child(4n) { --c: var(--celeste); }
+  .ru:hover { translate: 0 -4px; border-color: var(--c); }
+  .ru i { font: 900 2.6rem/1 var(--titulo); color: var(--c); }
+  .ru b { font-size: 1.16rem; line-height: 1.25; }
+  .ru span { font-size: .94rem; color: var(--texto2); }
+  .ru .es { margin-top: auto; color: var(--c); font-weight: 700; }
+  @media (max-width: 1240px) { .hero { grid-template-columns: minmax(0, 1fr); } .rutas { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 920px) { .rutas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
+  @media (max-width: 600px) { .ru { padding: 13px; } .ru b { font-size: 1.02rem; } }
+</style>

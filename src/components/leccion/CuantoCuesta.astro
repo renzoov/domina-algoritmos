@@ -1,0 +1,35 @@
+---
+// Gráfico de «Cuánto cuesta»: elementos que mira cada búsqueda en el peor caso, según el tamaño de la lista.
+const n = 1_000_000;
+---
+<figure class="cuesta" data-cuesta>
+  <label>Tamaño de la lista: <b data-n>1 000 000</b><input type="range" min="1" max="9" step="1" value="6" data-tam aria-label="Tamaño de la lista" /></label>
+  <div class="fila"><span>Una por una</span><div><i style="width:100%"></i></div><b data-lineal>1 000 000</b></div>
+  <div class="fila bin"><span>Binaria</span><div><i data-ancho style={`width:${(20 / n) * 100}%`}></i></div><b data-binaria>20</b></div>
+  <figcaption>Elementos que miras en el peor caso. Las barras están a la misma escala.</figcaption>
+</figure>
+<script>
+  const f = document.querySelector<HTMLElement>('[data-cuesta]')!;
+  const numero = (x: number) => String(x).replace(/\B(?=(\d{3})+$)/g, '\u00a0');
+  const tam = f.querySelector<HTMLInputElement>('[data-tam]')!;
+  const pinta = () => {
+    const n = 10 ** Number(tam.value), b = Math.floor(Math.log2(n)) + 1;
+    f.querySelector('[data-n]')!.textContent = f.querySelector('[data-lineal]')!.textContent = numero(n);
+    f.querySelector('[data-binaria]')!.textContent = String(b);
+    f.querySelector<HTMLElement>('[data-ancho]')!.style.width = `${(b / n) * 100}%`;
+    tam.setAttribute('aria-valuetext', numero(n));
+  };
+  tam.oninput = pinta;
+  pinta();
+</script>
+<style>
+  .cuesta { margin: 18px 0; padding: 18px; border: 1px solid var(--borde); background: var(--panel); }
+  label { display: block; margin-bottom: 12px; }
+  input { display: block; width: 100%; }
+  .fila { display: grid; grid-template-columns: 110px minmax(0, 1fr) 130px; gap: 14px; align-items: center; margin: 8px 0; }
+  .fila i { display: block; height: 22px; min-width: 4px; background: var(--fucsia); transition: width .3s; }
+  .bin i { background: var(--lima); }
+  .fila b { text-align: right; font-variant-numeric: tabular-nums; }
+  figcaption { color: var(--texto2); }
+  @media (max-width: 600px) { .fila { grid-template-columns: 1fr auto; } .fila > div { grid-column: 1 / -1; grid-row: 2; } }
+</style>

@@ -6,12 +6,39 @@
     "node": ">=22.23.4"
   },
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
+    "dev": "node herramientas/pyodide.mjs && astro dev",
+    "build": "node herramientas/temario.mjs --comprobar && node herramientas/ejemplos.mjs --comprobar && npm test && node herramientas/pyodide.mjs && astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "test": "node --test \"pruebas/**/*.test.ts\"",
+    "check": "astro check",
+    "temario": "node herramientas/temario.mjs",
+    "ejemplos": "node herramientas/ejemplos.mjs"
   },
   "dependencies": {
-    "astro": "^7.5.2"
-  }
+    "@astrojs/markdown-satteri": "^0.5.1",
+    "@astrojs/mdx": "^8.2.1",
+    "@astrojs/sitemap": "^3.7.8",
+    "@codemirror/lang-javascript": "^6.2.5",
+    "@codemirror/lang-python": "^6.2.1",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.4",
+    "@fontsource/doto": "^5.3.1",
+    "@fontsource/onest": "^5.3.2",
+    "@fontsource/reddit-mono": "^5.3.1",
+    "@lezer/highlight": "^1.2.5",
+    "astro": "^7.5.2",
+    "codemirror": "^6.0.2",
+    "pyodide": "^314.0.8",
+    "shiki": "^4.8.2",
+    "sucrase": "^3.35.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^22.20.8",
+    "puppeteer-core": "^26.3.0",
+    "typescript": "^6.0.3"
+  },
+  "license": "MIT"
 }

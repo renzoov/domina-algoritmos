@@ -1,0 +1,76 @@
+---
+// Cuadro «Ponte a prueba»: una pregunta a la vez, con las opciones mezcladas y el puntaje al final.
+interface Pregunta { pregunta: string; opciones: { texto: string; bien?: boolean }[]; explica: string }
+interface Props { preguntas: Pregunta[] }
+const { preguntas } = Astro.props;
+const html = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/`([^`]+)`/g, '<code>$1</code>');
+---
+<section class="cuadro" data-prueba aria-labelledby="prueba-titulo">
+  <h2 id="prueba-titulo">Ponte a prueba</h2>
+  <ol class="puntos" aria-hidden="true">{preguntas.map((_, i) => <li>{i + 1}</li>)}</ol>
+  {preguntas.map((p, i) => (
+    <div data-pregunta hidden={i > 0}>
+      <p class="enunciado" set:html={html(p.pregunta)} />
+      <div class="opciones">{p.opciones.map((o) => <button type="button" data-bien={o.bien ? '' : undefined} set:html={html(o.texto)} />)}</div>
+      <p class="nota" role="status" data-nota data-explica={html(p.explica)}></p>
+    </div>
+  ))}
+  <p class="final" data-final hidden role="status"></p>
+  <button type="button" class="principal seguir" data-seguir hidden></button>
+</section>
+<script>
+  const cuadro = document.querySelector<HTMLElement>('[data-prueba]')!;
+  const preguntas = [...cuadro.querySelectorAll<HTMLElement>('[data-pregunta]')], puntos = [...cuadro.querySelectorAll<HTMLElement>('.puntos li')];
+  const final = cuadro.querySelector<HTMLElement>('[data-final]')!, seguir = cuadro.querySelector<HTMLButtonElement>('[data-seguir]')!;
+  let n = 0, aciertos = 0, fallo = false;
+  const mezcla = <T,>(xs: T[]) => { const c = [...xs]; for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } return c; };
+  function muestra() {
+    fallo = false;
+    preguntas.forEach((p, i) => { p.hidden = i !== n; });
+    puntos.forEach((p, i) => { p.className = i === n ? 'on' : i < n ? 'hecha' : ''; });
+    seguir.hidden = n < preguntas.length;
+    final.hidden = n < preguntas.length;
+    if (n === preguntas.length) { final.textContent = aciertos === n ? `${n} de ${n} a la primera. ¡Perfecto!` : `Acertaste ${aciertos} de ${n} a la primera.`; seguir.textContent = 'Otra vez'; }
+  }
+  function empieza() {
+    n = aciertos = 0;
+    preguntas.forEach((p) => {
+      const caja = p.querySelector('.opciones')!;
+      caja.replaceChildren(...mezcla([...caja.querySelectorAll('button')]).map((b) => { b.className = ''; b.disabled = false; return b; }));
+      p.querySelector('[data-nota]')!.replaceChildren();
+    });
+    muestra();
+  }
+  preguntas.forEach((p) => p.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest('button');
+    if (!b) return;
+    const nota = p.querySelector<HTMLElement>('[data-nota]')!;
+    b.disabled = true;
+    if (!('bien' in b.dataset)) { fallo = true; b.className = 'mal'; nota.textContent = '✗ No es esa. Prueba con otra.'; return; }
+    if (!fallo) aciertos++;
+    b.className = 'bien';
+    p.querySelectorAll('button').forEach((x) => { x.disabled = true; });
+    nota.innerHTML = `✓ Correcto. ${nota.dataset.explica}`;
+    seguir.textContent = n === preguntas.length - 1 ? 'Ver resultado' : 'Siguiente';
+    seguir.hidden = false;
+  }));
+  seguir.onclick = () => { if (n === preguntas.length) empieza(); else { n++; muestra(); } };
+  empieza();
+</script>
+<style>
+  .cuadro { padding: 20px; border: 1px solid var(--violeta); background: color-mix(in srgb, var(--violeta) 8%, var(--panel)); }
+  h2 { font-size: 1.7rem; color: var(--violeta-texto); }
+  .puntos { display: flex; gap: 9px; list-style: none; padding: 0; margin: 14px 0; }
+  .puntos li { width: 34px; height: 34px; display: grid; place-items: center; border: 2px solid var(--borde); border-radius: 50%; font-weight: 700; }
+  .puntos :global(.on) { border-color: var(--fucsia); color: #ff7cc4; }
+  .puntos :global(.hecha) { border-color: var(--lima); background: var(--lima); color: var(--sobre-lima); }
+  .enunciado { font-weight: 700; line-height: 1.45; }
+  .opciones { display: grid; gap: 8px; margin: 12px 0; }
+  .opciones button { text-align: left; font-weight: 400; line-height: 1.4; }
+  .opciones button:disabled { opacity: 1; }
+  .opciones :global(.bien) { border-color: var(--bien); background: #00301a; }
+  .opciones :global(.mal) { border-color: var(--mal); background: #350d10; }
+  .nota { font-size: .97rem; }
+  .final { font-weight: 700; font-size: 1.15rem; }
+  .seguir { margin-top: 14px; }
+</style>

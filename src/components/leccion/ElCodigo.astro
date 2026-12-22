@@ -1,0 +1,57 @@
+---
+// «El código»: el algoritmo en el lenguaje del alumno, al lado de otro si quiere compararlos, y para ejecutar.
+import Editor from './Editor.astro';
+import Lineas from './Lineas.astro';
+import SelectorLenguaje from '../SelectorLenguaje.astro';
+import { leerCodigo } from '../../lib/codigo';
+import { leerPagina } from '../../algoritmos/pagina';
+import { EN_LA_PAGINA } from '../../data/lenguajes';
+interface Props { algoritmo: string }
+const { algoritmo } = Astro.props;
+const codigos = await leerCodigo(algoritmo);
+const pagina = leerPagina(algoritmo);
+const fuera = codigos.filter((c) => !EN_LA_PAGINA.includes(c.lenguaje));
+const iniciales = Object.fromEntries(Object.entries(pagina.enPagina).map(([l, x]) => [l, `${codigos.find((c) => c.lenguaje === l)!.texto}\n\n${x.llamada}\n`]));
+---
+<div class="caja" data-el-codigo>
+  <div class="barra">
+    <SelectorLenguaje />
+    <label class="otro">Comparar con <select data-comparar><option value="">ninguno</option>{codigos.map((c) => <option value={c.lenguaje}>{c.nombre}</option>)}</select></label>
+    <button type="button" data-copiar>Copiar</button>
+  </div>
+  <div class="lados"><div data-uno>{codigos.map((c) => <Lineas codigo={c} numeros />)}</div><div data-dos hidden></div></div>
+  {codigos.map((c) => <p class="version" data-l={c.lenguaje}>Verificado con {c.nombre} {c.version}</p>)}
+</div>
+<Editor modo="ejemplo" codigos={iniciales} />
+{fuera.map((c) => <p class="salida" data-l={c.lenguaje}>{c.nombre} no se ejecuta en la página. Con la lista del ejemplo y buscando el 47, este código devuelve <b>{pagina.salida}</b>.</p>)}
+
+<script>
+  const caja = document.querySelector<HTMLElement>('[data-el-codigo]')!;
+  const dos = caja.querySelector<HTMLElement>('[data-dos]')!;
+  const comparar = caja.querySelector<HTMLSelectElement>('[data-comparar]')!;
+  comparar.onchange = () => {
+    const pre = caja.querySelector(`[data-uno] pre[data-l="${comparar.value}"]`);
+    dos.hidden = !pre;
+    dos.replaceChildren();
+    if (pre) { const c = pre.cloneNode(true) as HTMLElement; c.removeAttribute('data-l'); dos.append(c); }
+  };
+  comparar.value = '';
+  const copiar = caja.querySelector<HTMLButtonElement>('[data-copiar]')!;
+  copiar.onclick = async () => {
+    const visible = [...caja.querySelectorAll<HTMLElement>('[data-uno] pre')].find((p) => p.offsetParent)!;
+    try { await navigator.clipboard.writeText(visible.textContent!); copiar.textContent = 'Copiado'; } catch { copiar.textContent = 'No se pudo copiar'; }
+    setTimeout(() => { copiar.textContent = 'Copiar'; }, 1800);
+  };
+</script>
+<style>
+  .caja { border: 1px solid var(--borde); background: var(--panel); }
+  .barra { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; padding: 12px 18px; border-bottom: 1px solid var(--borde); }
+  .otro { margin-right: auto; }
+  .lados { display: flex; }
+  .lados > div { flex: 1 1 0; }
+  [data-dos] { border-left: 1px solid var(--borde); }
+  .version { padding: 0 18px 12px; font-size: .9rem; color: var(--texto2); }
+  .salida { margin-top: 14px; padding: 12px 18px; border-left: 4px solid var(--violeta); background: var(--panel); }
+  .salida b { font-family: var(--mono); color: var(--c-texto); }
+  @media (max-width: 1100px) { .otro, [data-dos] { display: none; } .barra { justify-content: space-between; } }
+</style>

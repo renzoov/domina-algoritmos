@@ -92,7 +92,7 @@ Cada lección con algoritmo lleva uno o dos, además de las preguntas. El **Reto
 
 ## Diseño
 
-- **Elegido el 2026-12-21: boceto 28, «Tablero de puntos»** (ronda 3), en `docs/bocetos/elegido.html`: fondo casi negro con trama de puntos, títulos en Doto, texto en Onest y código en Reddit Mono. **Logo: 6, «Camino»** (en `docs/bocetos/logos.js`). El rojo original casi coincide con el de domina-arquitectura, así que se cambió. **Paleta: 25, «Lima y violeta»**: fondo `#060508`, lima `#b6ff00` (principal), violeta `#a550ff`, fucsia `#ff2fa0`, celeste `#00d5ff`, texto `#ffffff` y `#dcdcdc`, texto sobre lima `#141f00`. Cada columna del tablero toma su color según su valor: `#5a14ff`, `#8a2cff`, `#c41fff`, `#ff2fa0`, `#ffd500`, `#b6ff00`. Nada de pasteles. **Pie:** firma 7, «Lluvia de puntos», en tamaño pequeño, con la franja 3, «Letrero luminoso» (`docs/bocetos/pies.js`). **Imagen para redes:** la 10, «Doble tablero» (`docs/bocetos/redes.html`). **Fondo:** 5, «Lluvia», oscurecida: cada color tiene un brillo máximo para que cualquier texto conserve un contraste de 4,5 (`BRILLO` en `docs/bocetos/fondos.js`).
+- **Elegido el 2026-12-21: boceto 28, «Tablero de puntos»** (ronda 3), en `docs/bocetos/elegido.html`: fondo casi negro con trama de puntos, títulos en Doto, texto en Onest y código en Reddit Mono. **Logo: 6, «Camino»** (en `docs/bocetos/logos.js`). El rojo original casi coincide con el de domina-arquitectura, así que se cambió. **Paleta: 25, «Lima y violeta»**: fondo `#060508`, lima `#b6ff00` (principal), violeta `#a550ff`, fucsia `#ff2fa0`, celeste `#00d5ff`, texto `#ffffff` y `#dcdcdc`, texto sobre lima `#141f00`. Cada columna del tablero toma su color según su valor: `#5a14ff`, `#8a2cff`, `#c41fff`, `#ff2fa0`, `#ffd500`, `#b6ff00`. Nada de pasteles. **Pie:** firma 7, «Lluvia de puntos», en tamaño pequeño, con la franja 3, «Letrero luminoso» (`docs/bocetos/pies.js`); el texto es solo la frase de presentación y, debajo, «Creado por» con la firma, más el logo de GitHub animado que lleva al repositorio, sin licencias ni aviso de progreso (2026-12-22). **Imagen para redes:** la 10, «Doble tablero» (`docs/bocetos/redes.html`). **Fondo:** 5, «Lluvia», oscurecida: cada color tiene un brillo máximo para que cualquier texto conserve un contraste de 4,5 (`BRILLO` en `docs/bocetos/fondos.js`).
 - **Solo modo oscuro.** Barra lateral con el logo arriba y contenido alineado a la izquierda.
 - Por etapas, siempre con alternativas: 10 bocetos → logo y favicon → pie de página con la firma @renzoov animada → imagen para redes → tipografía y paleta.
 - **Nada parecido a las webs hermanas** (pizarrón, metro, neón, placa de circuito, pizarra digital).
@@ -110,14 +110,14 @@ Cada lección con algoritmo lleva uno o dos, además de las preguntas. El **Reto
 - Repositorio `renzoov/domina-algoritmos`, licencia MIT para el código y CC BY 4.0 para el contenido.
 - `https://domina-algoritmos.pages.dev` en Cloudflare Pages (falta comprobar que el nombre esté libre).
 - La compilación falla si falta una marca, si un ejemplo no está verificado o si una prueba no pasa.
-- Reporte de errores por lección, mapa del sitio, `robots.txt` e imagen para compartir.
+- Reporte de errores en cada lección con los formularios de `.github/ISSUE_TEMPLATE/`, iguales a los de las webs hermanas; mapa del sitio, `robots.txt` e imagen para compartir.
 - Se publica al terminar la primera entrega; después, por sección.
 
 ## Orden de trabajo
 
 - [x] Decisiones y temario.
 - [x] Diseño: boceto, logo, paleta, pie, imagen para redes y fondo, elegidos el 2026-12-21. Se ve completo en `docs/bocetos/elegido.html`.
-- [ ] Base de la web y lección piloto, **18.2 Búsqueda binaria**, para revisión.
+- [ ] Base de la web y lección piloto, **18.2 Búsqueda binaria**: construida el 2026-12-22, **falta la revisión del autor**. Por ahora el dibujo se anima con CSS; GSAP se agrega cuando un dibujo lo necesite.
 - [ ] Primera entrega: secciones **4, 18, 25 y 34** (30 lecciones y 4 retos), con sus problemas y páginas.
 - [ ] Publicar y seguir con las rutas en orden, de la 1 a la 12. Lo que falte aparece como «próximamente».
 

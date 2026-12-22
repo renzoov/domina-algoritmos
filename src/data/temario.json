@@ -1,0 +1,3170 @@
+{
+ "secciones": 89,
+ "lecciones": 592,
+ "rutas": [
+  {
+   "n": 1,
+   "slug": "empezar-bien",
+   "titulo": "Empezar bien",
+   "secciones": [
+    {
+     "n": 0,
+     "slug": "historia-de-los-algoritmos",
+     "titulo": "Historia de los algoritmos",
+     "grafico": "De Euclides a las entrevistas técnicas, en una línea de tiempo.",
+     "lecciones": [
+      {
+       "slug": "euclides-y-el-maximo-comun-divisor",
+       "titulo": "Euclides y el máximo común divisor (300 a. C.)"
+      },
+      {
+       "slug": "al-juarismi",
+       "titulo": "Al-Juarismi: de su nombre viene \"algoritmo\" (siglo IX)"
+      },
+      {
+       "slug": "ada-lovelace-y-el-primer-programa",
+       "titulo": "Ada Lovelace y el primer programa (1843)"
+      },
+      {
+       "slug": "turing-y-que-se-puede-calcular",
+       "titulo": "Turing y qué se puede calcular (1936)"
+      },
+      {
+       "slug": "von-neumann-y-el-ordenamiento",
+       "titulo": "Von Neumann y el ordenamiento por mezcla (1945)"
+      },
+      {
+       "slug": "dijkstra-y-el-camino-mas-corto",
+       "titulo": "Dijkstra y el camino más corto (1956)"
+      },
+      {
+       "slug": "knuth-y-el-arte-de-programar",
+       "titulo": "Knuth y El arte de programar (1968)"
+      },
+      {
+       "slug": "p-contra-np",
+       "titulo": "P contra NP (1971)"
+      },
+      {
+       "slug": "algoritmos-en-todo",
+       "titulo": "Algoritmos en todo: buscadores, mapas y redes"
+      },
+      {
+       "slug": "las-entrevistas-tecnicas",
+       "titulo": "Las entrevistas técnicas"
+      }
+     ]
+    },
+    {
+     "n": 1,
+     "slug": "que-es-un-algoritmo",
+     "titulo": "Qué es un algoritmo y qué es una estructura de datos",
+     "grafico": "La misma búsqueda en una lista desordenada y en una ordenada.",
+     "lecciones": [
+      {
+       "slug": "que-es-un-algoritmo",
+       "titulo": "Qué es un algoritmo"
+      },
+      {
+       "slug": "que-es-una-estructura-de-datos",
+       "titulo": "Qué es una estructura de datos"
+      },
+      {
+       "slug": "por-que-van-juntos",
+       "titulo": "Por qué van juntos"
+      },
+      {
+       "slug": "donde-los-usas-sin-saberlo",
+       "titulo": "Dónde los usas sin saberlo"
+      },
+      {
+       "slug": "por-que-importan-aunque-uses-librerias",
+       "titulo": "Por qué importan aunque uses librerías"
+      },
+      {
+       "slug": "algoritmos-en-las-entrevistas",
+       "titulo": "Algoritmos en las entrevistas"
+      },
+      {
+       "slug": "mitos-frecuentes",
+       "titulo": "Mitos frecuentes"
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "slug": "como-usar-esta-web",
+     "titulo": "Cómo usar esta web y cómo resolver problemas",
+     "grafico": "Un problema resuelto en cinco pasos: entender, ejemplos, fuerza bruta, mejorar y probar.",
+     "lecciones": [
+      {
+       "slug": "el-visualizador",
+       "titulo": "El visualizador: avanzar, retroceder y cambiar la velocidad"
+      },
+      {
+       "slug": "elegir-tu-lenguaje",
+       "titulo": "Elegir tu lenguaje"
+      },
+      {
+       "slug": "ejecutar-el-codigo-en-la-pagina",
+       "titulo": "Ejecutar el código en la página"
+      },
+      {
+       "slug": "leer-pseudocodigo",
+       "titulo": "Leer pseudocódigo"
+      },
+      {
+       "slug": "los-cinco-pasos-para-resolver",
+       "titulo": "Los cinco pasos para resolver un problema"
+      },
+      {
+       "slug": "probar-con-casos-borde",
+       "titulo": "Probar con casos borde"
+      },
+      {
+       "slug": "cuando-te-atascas",
+       "titulo": "Cuando te atascas"
+      },
+      {
+       "slug": "como-practicar-sin-memorizar",
+       "titulo": "Cómo practicar sin memorizar"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "slug": "fundamentos-y-analisis",
+   "titulo": "Fundamentos y análisis",
+   "secciones": [
+    {
+     "n": 3,
+     "slug": "las-matematicas-que-necesitas",
+     "titulo": "Las matemáticas que necesitas",
+     "grafico": "Una potencia y un logaritmo crecen uno frente al otro.",
+     "lecciones": [
+      {
+       "slug": "potencias-y-logaritmos",
+       "titulo": "Potencias y logaritmos"
+      },
+      {
+       "slug": "sumatorias",
+       "titulo": "Sumatorias"
+      },
+      {
+       "slug": "modulo-y-division-entera",
+       "titulo": "Módulo y división entera"
+      },
+      {
+       "slug": "contar",
+       "titulo": "Contar: permutaciones y combinaciones"
+      },
+      {
+       "slug": "probabilidad-basica",
+       "titulo": "Probabilidad básica"
+      },
+      {
+       "slug": "demostraciones-sencillas",
+       "titulo": "Demostraciones sencillas"
+      },
+      {
+       "slug": "lo-que-no-necesitas",
+       "titulo": "Lo que no necesitas"
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "slug": "notacion-o-grande",
+     "titulo": "Notación O grande",
+     "grafico": "Cinco curvas compiten cuando la entrada crece.",
+     "lecciones": [
+      {
+       "slug": "contar-pasos-no-segundos",
+       "titulo": "Contar pasos, no segundos"
+      },
+      {
+       "slug": "o-grande",
+       "titulo": "O grande"
+      },
+      {
+       "slug": "las-complejidades-comunes",
+       "titulo": "Las complejidades comunes: 1, log n, n, n log n, n², 2ⁿ y n!"
+      },
+      {
+       "slug": "reglas-para-calcularla",
+       "titulo": "Reglas para calcularla"
+      },
+      {
+       "slug": "peor-mejor-y-caso-promedio",
+       "titulo": "Peor, mejor y caso promedio"
+      },
+      {
+       "slug": "omega-y-theta",
+       "titulo": "Omega y Theta"
+      },
+      {
+       "slug": "calcularla-en-codigo-real",
+       "titulo": "Calcularla en código real"
+      },
+      {
+       "slug": "errores-comunes-al-calcularla",
+       "titulo": "Errores comunes al calcularla"
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "slug": "complejidad-en-memoria",
+     "titulo": "Complejidad en memoria",
+     "grafico": "La pila de llamadas crece y decrece con cada llamada.",
+     "lecciones": [
+      {
+       "slug": "memoria-extra",
+       "titulo": "Memoria extra"
+      },
+      {
+       "slug": "memoria-de-la-entrada",
+       "titulo": "Memoria de la entrada y de la salida"
+      },
+      {
+       "slug": "la-pila-de-llamadas",
+       "titulo": "La pila de llamadas"
+      },
+      {
+       "slug": "intercambiar-tiempo-por-memoria",
+       "titulo": "Intercambiar tiempo por memoria"
+      },
+      {
+       "slug": "algoritmos-en-el-lugar",
+       "titulo": "Algoritmos en el lugar"
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "slug": "analisis-amortizado",
+     "titulo": "Análisis amortizado",
+     "grafico": "Un arreglo que se duplica: casi siempre barato, a veces caro.",
+     "lecciones": [
+      {
+       "slug": "que-es-el-costo-amortizado",
+       "titulo": "Qué es el costo amortizado"
+      },
+      {
+       "slug": "el-arreglo-dinamico",
+       "titulo": "El arreglo dinámico"
+      },
+      {
+       "slug": "el-metodo-del-banquero",
+       "titulo": "El método del banquero"
+      },
+      {
+       "slug": "la-pila-con-operacion-multiple",
+       "titulo": "La pila con operación múltiple"
+      },
+      {
+       "slug": "cuando-importa",
+       "titulo": "Cuándo importa"
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "slug": "medir-de-verdad",
+     "titulo": "Medir de verdad",
+     "grafico": "La teoría dice O(n) igual para dos códigos; el cronómetro dice que uno es 10 veces más rápido.",
+     "lecciones": [
+      {
+       "slug": "medir-tiempos-en-cada-lenguaje",
+       "titulo": "Medir tiempos en cada lenguaje"
+      },
+      {
+       "slug": "constantes-que-la-o-esconde",
+       "titulo": "Constantes que la O esconde"
+      },
+      {
+       "slug": "la-cache-del-procesador",
+       "titulo": "La caché del procesador"
+      },
+      {
+       "slug": "por-que-un-arreglo-gana",
+       "titulo": "Por qué un arreglo gana a una lista enlazada"
+      },
+      {
+       "slug": "perfilar-el-codigo",
+       "titulo": "Perfilar el código"
+      }
+     ]
+    },
+    {
+     "n": 8,
+     "slug": "como-se-guardan-los-datos",
+     "titulo": "Cómo se guardan los datos en memoria",
+     "grafico": "Variables, punteros y referencias dibujados como cajas y flechas.",
+     "lecciones": [
+      {
+       "slug": "bits-y-bytes",
+       "titulo": "Bits y bytes"
+      },
+      {
+       "slug": "enteros-decimales-y-desbordamiento",
+       "titulo": "Enteros, decimales y desbordamiento"
+      },
+      {
+       "slug": "direcciones-y-punteros",
+       "titulo": "Direcciones y punteros"
+      },
+      {
+       "slug": "referencias-en-cada-lenguaje",
+       "titulo": "Referencias en cada lenguaje"
+      },
+      {
+       "slug": "pila-y-monton",
+       "titulo": "Pila y montón"
+      },
+      {
+       "slug": "valor-o-referencia",
+       "titulo": "Valor o referencia"
+      },
+      {
+       "slug": "el-recolector-de-basura",
+       "titulo": "El recolector de basura"
+      }
+     ]
+    },
+    {
+     "n": 9,
+     "slug": "recursion",
+     "titulo": "Recursión",
+     "grafico": "Cada llamada apila una caja y la respuesta vuelve hacia arriba.",
+     "lecciones": [
+      {
+       "slug": "que-es-la-recursion",
+       "titulo": "Qué es la recursión"
+      },
+      {
+       "slug": "caso-base-y-caso-recursivo",
+       "titulo": "Caso base y caso recursivo"
+      },
+      {
+       "slug": "la-pila-de-llamadas-paso",
+       "titulo": "La pila de llamadas paso a paso"
+      },
+      {
+       "slug": "el-arbol-de-llamadas",
+       "titulo": "El árbol de llamadas"
+      },
+      {
+       "slug": "recursion-de-cola",
+       "titulo": "Recursión de cola"
+      },
+      {
+       "slug": "de-recursion-a-iteracion",
+       "titulo": "De recursión a iteración"
+      },
+      {
+       "slug": "cuando-usarla-y-cuando",
+       "titulo": "Cuándo usarla y cuándo no"
+      },
+      {
+       "slug": "desbordamiento-de-pila",
+       "titulo": "Desbordamiento de pila"
+      }
+     ]
+    },
+    {
+     "n": 10,
+     "slug": "demostrar-que-un-algoritmo-funciona",
+     "titulo": "Demostrar que un algoritmo funciona",
+     "grafico": "Un invariante se mantiene en cada vuelta del bucle.",
+     "lecciones": [
+      {
+       "slug": "por-que-probar-no-basta",
+       "titulo": "Por qué probar no basta"
+      },
+      {
+       "slug": "invariantes-de-bucle",
+       "titulo": "Invariantes de bucle"
+      },
+      {
+       "slug": "induccion",
+       "titulo": "Inducción"
+      },
+      {
+       "slug": "terminacion",
+       "titulo": "Terminación"
+      },
+      {
+       "slug": "casos-borde",
+       "titulo": "Casos borde"
+      },
+      {
+       "slug": "pruebas-basadas-en-propiedades",
+       "titulo": "Pruebas basadas en propiedades"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "slug": "estructuras-lineales",
+   "titulo": "Estructuras lineales",
+   "secciones": [
+    {
+     "n": 11,
+     "slug": "arreglos",
+     "titulo": "Arreglos",
+     "grafico": "Insertar en medio mueve a todos los de la derecha.",
+     "lecciones": [
+      {
+       "slug": "que-es-un-arreglo",
+       "titulo": "Qué es un arreglo"
+      },
+      {
+       "slug": "acceso-por-indice",
+       "titulo": "Acceso por índice en O(1)"
+      },
+      {
+       "slug": "insertar-y-borrar",
+       "titulo": "Insertar y borrar"
+      },
+      {
+       "slug": "arreglos-dinamicos",
+       "titulo": "Arreglos dinámicos"
+      },
+      {
+       "slug": "matrices-y-arreglos-multidimensionales",
+       "titulo": "Matrices y arreglos multidimensionales"
+      },
+      {
+       "slug": "recorrer-en-orden-y-en-espiral",
+       "titulo": "Recorrer en orden y en espiral"
+      },
+      {
+       "slug": "rotar-e-invertir",
+       "titulo": "Rotar e invertir"
+      },
+      {
+       "slug": "los-arreglos-de-cada-lenguaje",
+       "titulo": "Los arreglos de cada lenguaje"
+      }
+     ]
+    },
+    {
+     "n": 12,
+     "slug": "cadenas",
+     "titulo": "Cadenas",
+     "grafico": "Una cadena cambia y se crea una copia nueva.",
+     "lecciones": [
+      {
+       "slug": "cadenas-como-arreglos-de-caracteres",
+       "titulo": "Cadenas como arreglos de caracteres"
+      },
+      {
+       "slug": "inmutabilidad",
+       "titulo": "Inmutabilidad"
+      },
+      {
+       "slug": "construir-cadenas-sin-gastar-de-mas",
+       "titulo": "Construir cadenas sin gastar de más"
+      },
+      {
+       "slug": "unicode-bytes-y-emojis",
+       "titulo": "Unicode, bytes y emojis"
+      },
+      {
+       "slug": "comparar-y-ordenar-cadenas",
+       "titulo": "Comparar y ordenar cadenas"
+      },
+      {
+       "slug": "las-cadenas-de-cada-lenguaje",
+       "titulo": "Las cadenas de cada lenguaje"
+      }
+     ]
+    },
+    {
+     "n": 13,
+     "slug": "listas-enlazadas",
+     "titulo": "Listas enlazadas",
+     "grafico": "Los nodos se conectan con flechas que cambian de lugar.",
+     "lecciones": [
+      {
+       "slug": "nodos-y-enlaces",
+       "titulo": "Nodos y enlaces"
+      },
+      {
+       "slug": "lista-simple",
+       "titulo": "Lista simple"
+      },
+      {
+       "slug": "insertar-y-borrar",
+       "titulo": "Insertar y borrar"
+      },
+      {
+       "slug": "lista-doble",
+       "titulo": "Lista doble"
+      },
+      {
+       "slug": "lista-circular",
+       "titulo": "Lista circular"
+      },
+      {
+       "slug": "nodo-centinela",
+       "titulo": "Nodo centinela"
+      },
+      {
+       "slug": "invertir-una-lista",
+       "titulo": "Invertir una lista"
+      },
+      {
+       "slug": "puntero-lento-y-rapido",
+       "titulo": "Puntero lento y rápido"
+      },
+      {
+       "slug": "arreglo-o-lista-enlazada",
+       "titulo": "Arreglo o lista enlazada"
+      }
+     ]
+    },
+    {
+     "n": 14,
+     "slug": "pilas",
+     "titulo": "Pilas",
+     "grafico": "Platos que se apilan y se sacan desde arriba.",
+     "lecciones": [
+      {
+       "slug": "que-es-una-pila",
+       "titulo": "Qué es una pila"
+      },
+      {
+       "slug": "con-arreglo-y-con-lista",
+       "titulo": "Con arreglo y con lista"
+      },
+      {
+       "slug": "parentesis-balanceados",
+       "titulo": "Paréntesis balanceados"
+      },
+      {
+       "slug": "evaluar-expresiones",
+       "titulo": "Evaluar expresiones"
+      },
+      {
+       "slug": "deshacer-y-rehacer",
+       "titulo": "Deshacer y rehacer"
+      },
+      {
+       "slug": "la-pila-de-llamadas",
+       "titulo": "La pila de llamadas"
+      },
+      {
+       "slug": "pila-de-minimos",
+       "titulo": "Pila de mínimos"
+      }
+     ]
+    },
+    {
+     "n": 15,
+     "slug": "colas",
+     "titulo": "Colas",
+     "grafico": "Personas que entran por atrás y salen por adelante.",
+     "lecciones": [
+      {
+       "slug": "que-es-una-cola",
+       "titulo": "Qué es una cola"
+      },
+      {
+       "slug": "cola-con-arreglo-circular",
+       "titulo": "Cola con arreglo circular"
+      },
+      {
+       "slug": "cola-con-lista",
+       "titulo": "Cola con lista"
+      },
+      {
+       "slug": "cola-doble",
+       "titulo": "Cola doble (deque)"
+      },
+      {
+       "slug": "cola-con-dos-pilas",
+       "titulo": "Cola con dos pilas"
+      },
+      {
+       "slug": "colas-en-la-vida-real",
+       "titulo": "Colas en la vida real: tareas e impresoras"
+      }
+     ]
+    },
+    {
+     "n": 16,
+     "slug": "tablas-hash",
+     "titulo": "Tablas hash",
+     "grafico": "Una llave entra a la función hash y cae en su casilla.",
+     "lecciones": [
+      {
+       "slug": "que-es-una-tabla-hash",
+       "titulo": "Qué es una tabla hash"
+      },
+      {
+       "slug": "funciones-hash",
+       "titulo": "Funciones hash"
+      },
+      {
+       "slug": "colisiones",
+       "titulo": "Colisiones"
+      },
+      {
+       "slug": "encadenamiento",
+       "titulo": "Encadenamiento"
+      },
+      {
+       "slug": "direccionamiento-abierto",
+       "titulo": "Direccionamiento abierto"
+      },
+      {
+       "slug": "factor-de-carga-y-redimensionar",
+       "titulo": "Factor de carga y redimensionar"
+      },
+      {
+       "slug": "conjuntos-y-mapas",
+       "titulo": "Conjuntos y mapas"
+      },
+      {
+       "slug": "llaves-propias",
+       "titulo": "Llaves propias: igualdad y hash"
+      },
+      {
+       "slug": "ataques-a-tablas-hash",
+       "titulo": "Ataques a tablas hash"
+      },
+      {
+       "slug": "las-tablas-hash-de-cada-lenguaje",
+       "titulo": "Las tablas hash de cada lenguaje"
+      }
+     ]
+    },
+    {
+     "n": 17,
+     "slug": "las-estructuras-de-tu-lenguaje",
+     "titulo": "Las estructuras de tu lenguaje",
+     "grafico": "La misma tarea con las estructuras de nueve lenguajes.",
+     "lecciones": [
+      {
+       "slug": "python",
+       "titulo": "Python: list, dict, set, deque y heapq"
+      },
+      {
+       "slug": "javascript-y-typescript",
+       "titulo": "JavaScript y TypeScript: Array, Map y Set"
+      },
+      {
+       "slug": "java",
+       "titulo": "Java: el marco de colecciones"
+      },
+      {
+       "slug": "c",
+       "titulo": "C#: System.Collections.Generic"
+      },
+      {
+       "slug": "go",
+       "titulo": "Go: slices y maps"
+      },
+      {
+       "slug": "rust",
+       "titulo": "Rust: Vec, HashMap y BTreeMap"
+      },
+      {
+       "slug": "c-7",
+       "titulo": "C++: la STL"
+      },
+      {
+       "slug": "php",
+       "titulo": "PHP: arreglos y SPL"
+      },
+      {
+       "slug": "tabla-de-costos-de-cada-operacion",
+       "titulo": "Tabla de costos de cada operación"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "slug": "buscar-y-ordenar",
+   "titulo": "Buscar y ordenar",
+   "secciones": [
+    {
+     "n": 18,
+     "slug": "busqueda",
+     "titulo": "Búsqueda",
+     "grafico": "La búsqueda binaria descarta la mitad en cada paso.",
+     "lecciones": [
+      {
+       "slug": "busqueda-lineal",
+       "titulo": "Búsqueda lineal"
+      },
+      {
+       "slug": "busqueda-binaria",
+       "titulo": "Búsqueda binaria"
+      },
+      {
+       "slug": "primera-y-ultima-aparicion",
+       "titulo": "Primera y última aparición"
+      },
+      {
+       "slug": "insertar-en-orden",
+       "titulo": "Insertar en orden"
+      },
+      {
+       "slug": "busqueda-en-arreglos-rotados",
+       "titulo": "Búsqueda en arreglos rotados"
+      },
+      {
+       "slug": "busqueda-por-la-respuesta",
+       "titulo": "Búsqueda por la respuesta"
+      },
+      {
+       "slug": "busqueda-ternaria",
+       "titulo": "Búsqueda ternaria"
+      },
+      {
+       "slug": "errores-clasicos-de-la-busqueda-binaria",
+       "titulo": "Errores clásicos de la búsqueda binaria"
+      }
+     ]
+    },
+    {
+     "n": 19,
+     "slug": "ordenamientos-basicos",
+     "titulo": "Ordenamientos básicos",
+     "grafico": "Barras que se intercambian hasta quedar en orden.",
+     "lecciones": [
+      {
+       "slug": "burbuja",
+       "titulo": "Burbuja"
+      },
+      {
+       "slug": "seleccion",
+       "titulo": "Selección"
+      },
+      {
+       "slug": "insercion",
+       "titulo": "Inserción"
+      },
+      {
+       "slug": "shell",
+       "titulo": "Shell"
+      },
+      {
+       "slug": "comparar-los-cuatro",
+       "titulo": "Comparar los cuatro"
+      },
+      {
+       "slug": "cuando-la-insercion-es-la-mejor",
+       "titulo": "Cuándo la inserción es la mejor"
+      }
+     ]
+    },
+    {
+     "n": 20,
+     "slug": "ordenamiento-por-mezcla",
+     "titulo": "Ordenamiento por mezcla",
+     "grafico": "Un arreglo se divide hasta quedar en piezas y se vuelve a unir en orden.",
+     "lecciones": [
+      {
+       "slug": "dividir-y-mezclar",
+       "titulo": "Dividir y mezclar"
+      },
+      {
+       "slug": "mezclar-dos-listas-ordenadas",
+       "titulo": "Mezclar dos listas ordenadas"
+      },
+      {
+       "slug": "complejidad",
+       "titulo": "Complejidad"
+      },
+      {
+       "slug": "version-de-abajo-hacia-arriba",
+       "titulo": "Versión de abajo hacia arriba"
+      },
+      {
+       "slug": "contar-inversiones",
+       "titulo": "Contar inversiones"
+      },
+      {
+       "slug": "ordenar-listas-enlazadas",
+       "titulo": "Ordenar listas enlazadas"
+      }
+     ]
+    },
+    {
+     "n": 21,
+     "slug": "quicksort",
+     "titulo": "Quicksort",
+     "grafico": "El pivote separa los menores a un lado y los mayores al otro.",
+     "lecciones": [
+      {
+       "slug": "la-idea",
+       "titulo": "La idea"
+      },
+      {
+       "slug": "particion-de-lomuto",
+       "titulo": "Partición de Lomuto"
+      },
+      {
+       "slug": "particion-de-hoare",
+       "titulo": "Partición de Hoare"
+      },
+      {
+       "slug": "elegir-el-pivote",
+       "titulo": "Elegir el pivote"
+      },
+      {
+       "slug": "el-peor-caso",
+       "titulo": "El peor caso"
+      },
+      {
+       "slug": "particion-en-tres-partes",
+       "titulo": "Partición en tres partes"
+      },
+      {
+       "slug": "quickselect",
+       "titulo": "Quickselect: el k-ésimo menor"
+      },
+      {
+       "slug": "por-que-es-tan-rapido",
+       "titulo": "Por qué es tan rápido en la práctica"
+      }
+     ]
+    },
+    {
+     "n": 22,
+     "slug": "ordenar-sin-comparar",
+     "titulo": "Ordenar sin comparar",
+     "grafico": "Los números caen en cubetas según sus dígitos.",
+     "lecciones": [
+      {
+       "slug": "el-limite-de-n-log-n",
+       "titulo": "El límite de n log n"
+      },
+      {
+       "slug": "ordenamiento-por-conteo",
+       "titulo": "Ordenamiento por conteo"
+      },
+      {
+       "slug": "radix",
+       "titulo": "Radix"
+      },
+      {
+       "slug": "por-cubetas",
+       "titulo": "Por cubetas"
+      },
+      {
+       "slug": "cuando-conviene-cada-uno",
+       "titulo": "Cuándo conviene cada uno"
+      }
+     ]
+    },
+    {
+     "n": 23,
+     "slug": "ordenar-en-el-mundo-real",
+     "titulo": "Ordenar en el mundo real",
+     "grafico": "El sort de cada lenguaje, por dentro.",
+     "lecciones": [
+      {
+       "slug": "estabilidad",
+       "titulo": "Estabilidad"
+      },
+      {
+       "slug": "timsort",
+       "titulo": "Timsort"
+      },
+      {
+       "slug": "introsort",
+       "titulo": "Introsort"
+      },
+      {
+       "slug": "pdqsort",
+       "titulo": "pdqsort"
+      },
+      {
+       "slug": "ordenar-con-comparadores-propios",
+       "titulo": "Ordenar con comparadores propios"
+      },
+      {
+       "slug": "ordenar-por-varias-llaves",
+       "titulo": "Ordenar por varias llaves"
+      },
+      {
+       "slug": "el-sort-de-cada-lenguaje",
+       "titulo": "El sort de cada lenguaje"
+      },
+      {
+       "slug": "ordenamiento-externo",
+       "titulo": "Ordenamiento externo: más datos que memoria"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "slug": "arboles",
+   "titulo": "Árboles",
+   "secciones": [
+    {
+     "n": 24,
+     "slug": "arboles",
+     "titulo": "Árboles",
+     "grafico": "Un árbol se recorre de cuatro formas y cada una enciende los nodos en otro orden.",
+     "lecciones": [
+      {
+       "slug": "que-es-un-arbol",
+       "titulo": "Qué es un árbol"
+      },
+      {
+       "slug": "raiz-hojas-altura-y-profundidad",
+       "titulo": "Raíz, hojas, altura y profundidad"
+      },
+      {
+       "slug": "arboles-binarios",
+       "titulo": "Árboles binarios"
+      },
+      {
+       "slug": "recorrido-preorden",
+       "titulo": "Recorrido preorden"
+      },
+      {
+       "slug": "inorden",
+       "titulo": "Inorden"
+      },
+      {
+       "slug": "postorden",
+       "titulo": "Postorden"
+      },
+      {
+       "slug": "por-niveles",
+       "titulo": "Por niveles"
+      },
+      {
+       "slug": "representar-un-arbol-en-codigo",
+       "titulo": "Representar un árbol en código"
+      },
+      {
+       "slug": "arboles-en-la-vida-real",
+       "titulo": "Árboles en la vida real"
+      }
+     ]
+    },
+    {
+     "n": 25,
+     "slug": "arboles-binarios-de-busqueda",
+     "titulo": "Árboles binarios de búsqueda",
+     "grafico": "Insertar, buscar y borrar en un árbol que se mantiene ordenado.",
+     "lecciones": [
+      {
+       "slug": "la-propiedad-del-arbol-de-busqueda",
+       "titulo": "La propiedad del árbol de búsqueda"
+      },
+      {
+       "slug": "buscar",
+       "titulo": "Buscar"
+      },
+      {
+       "slug": "insertar",
+       "titulo": "Insertar"
+      },
+      {
+       "slug": "borrar",
+       "titulo": "Borrar: los tres casos"
+      },
+      {
+       "slug": "minimo-maximo-sucesor-y-predecesor",
+       "titulo": "Mínimo, máximo, sucesor y predecesor"
+      },
+      {
+       "slug": "validar-un-arbol",
+       "titulo": "Validar un árbol"
+      },
+      {
+       "slug": "el-problema-de-los-arboles-desbalanceados",
+       "titulo": "El problema de los árboles desbalanceados"
+      }
+     ]
+    },
+    {
+     "n": 26,
+     "slug": "arboles-balanceados",
+     "titulo": "Árboles balanceados",
+     "grafico": "Una rotación devuelve el equilibrio al árbol.",
+     "lecciones": [
+      {
+       "slug": "por-que-balancear",
+       "titulo": "Por qué balancear"
+      },
+      {
+       "slug": "rotaciones",
+       "titulo": "Rotaciones"
+      },
+      {
+       "slug": "arboles-avl",
+       "titulo": "Árboles AVL"
+      },
+      {
+       "slug": "arboles-rojinegros",
+       "titulo": "Árboles rojinegros"
+      },
+      {
+       "slug": "arboles-2-3",
+       "titulo": "Árboles 2-3"
+      },
+      {
+       "slug": "treaps",
+       "titulo": "Treaps"
+      },
+      {
+       "slug": "splay-trees",
+       "titulo": "Splay trees"
+      },
+      {
+       "slug": "cual-usa-cada-lenguaje",
+       "titulo": "Cuál usa cada lenguaje"
+      }
+     ]
+    },
+    {
+     "n": 27,
+     "slug": "monticulos-y-colas-de-prioridad",
+     "titulo": "Montículos y colas de prioridad",
+     "grafico": "El elemento nuevo sube hasta su lugar en el montículo.",
+     "lecciones": [
+      {
+       "slug": "que-es-un-monticulo",
+       "titulo": "Qué es un montículo"
+      },
+      {
+       "slug": "guardarlo-en-un-arreglo",
+       "titulo": "Guardarlo en un arreglo"
+      },
+      {
+       "slug": "insertar-y-subir",
+       "titulo": "Insertar y subir"
+      },
+      {
+       "slug": "sacar-y-bajar",
+       "titulo": "Sacar y bajar"
+      },
+      {
+       "slug": "construir",
+       "titulo": "Construir en O(n)"
+      },
+      {
+       "slug": "heapsort",
+       "titulo": "Heapsort"
+      },
+      {
+       "slug": "cola-de-prioridad",
+       "titulo": "Cola de prioridad"
+      },
+      {
+       "slug": "cambiar-la-prioridad-de-un-elemento",
+       "titulo": "Cambiar la prioridad de un elemento"
+      },
+      {
+       "slug": "los-k-mayores",
+       "titulo": "Los k mayores"
+      },
+      {
+       "slug": "la-mediana-de-un-flujo",
+       "titulo": "La mediana de un flujo"
+      },
+      {
+       "slug": "monticulos-de-cada-lenguaje",
+       "titulo": "Montículos de cada lenguaje"
+      }
+     ]
+    },
+    {
+     "n": 28,
+     "slug": "tries",
+     "titulo": "Tries",
+     "grafico": "Las palabras comparten ramas por sus prefijos.",
+     "lecciones": [
+      {
+       "slug": "que-es-un-trie",
+       "titulo": "Qué es un trie"
+      },
+      {
+       "slug": "insertar-y-buscar",
+       "titulo": "Insertar y buscar"
+      },
+      {
+       "slug": "buscar-por-prefijo",
+       "titulo": "Buscar por prefijo"
+      },
+      {
+       "slug": "autocompletado",
+       "titulo": "Autocompletado"
+      },
+      {
+       "slug": "borrar",
+       "titulo": "Borrar"
+      },
+      {
+       "slug": "tries-comprimidos",
+       "titulo": "Tries comprimidos"
+      },
+      {
+       "slug": "cuando-usar-un-trie",
+       "titulo": "Cuándo usar un trie"
+      }
+     ]
+    },
+    {
+     "n": 29,
+     "slug": "arboles-b-y-b",
+     "titulo": "Árboles B y B+",
+     "grafico": "Un nodo con muchas llaves, como las páginas de una base de datos.",
+     "lecciones": [
+      {
+       "slug": "el-problema-del-disco",
+       "titulo": "El problema del disco"
+      },
+      {
+       "slug": "arboles-b",
+       "titulo": "Árboles B"
+      },
+      {
+       "slug": "insertar-y-dividir-nodos",
+       "titulo": "Insertar y dividir nodos"
+      },
+      {
+       "slug": "borrar-y-fusionar",
+       "titulo": "Borrar y fusionar"
+      },
+      {
+       "slug": "arboles-b-5",
+       "titulo": "Árboles B+"
+      },
+      {
+       "slug": "como-los-usan-las-bases",
+       "titulo": "Cómo los usan las bases de datos"
+      }
+     ]
+    },
+    {
+     "n": 30,
+     "slug": "arboles-para-rangos",
+     "titulo": "Árboles para rangos",
+     "grafico": "Una suma de un tramo que se calcula sin recorrerlo.",
+     "lecciones": [
+      {
+       "slug": "sumas-de-prefijos",
+       "titulo": "Sumas de prefijos"
+      },
+      {
+       "slug": "arbol-de-segmentos",
+       "titulo": "Árbol de segmentos"
+      },
+      {
+       "slug": "actualizaciones-perezosas",
+       "titulo": "Actualizaciones perezosas"
+      },
+      {
+       "slug": "arbol-de-fenwick",
+       "titulo": "Árbol de Fenwick"
+      },
+      {
+       "slug": "tabla-dispersa",
+       "titulo": "Tabla dispersa (sparse table)"
+      },
+      {
+       "slug": "arboles-de-intervalos",
+       "titulo": "Árboles de intervalos"
+      },
+      {
+       "slug": "ancestro-comun-con-saltos-binarios",
+       "titulo": "Ancestro común con saltos binarios"
+      },
+      {
+       "slug": "cual-elegir",
+       "titulo": "Cuál elegir"
+      }
+     ]
+    },
+    {
+     "n": 31,
+     "slug": "union-busqueda",
+     "titulo": "Unión-búsqueda",
+     "grafico": "Grupos que se unen y se consultan casi en tiempo constante.",
+     "lecciones": [
+      {
+       "slug": "conjuntos-disjuntos",
+       "titulo": "Conjuntos disjuntos"
+      },
+      {
+       "slug": "unir-y-buscar",
+       "titulo": "Unir y buscar"
+      },
+      {
+       "slug": "union-por-rango",
+       "titulo": "Unión por rango"
+      },
+      {
+       "slug": "compresion-de-caminos",
+       "titulo": "Compresión de caminos"
+      },
+      {
+       "slug": "complejidad-casi-constante",
+       "titulo": "Complejidad casi constante"
+      },
+      {
+       "slug": "aplicaciones",
+       "titulo": "Aplicaciones"
+      }
+     ]
+    },
+    {
+     "n": 32,
+     "slug": "mas-estructuras",
+     "titulo": "Más estructuras",
+     "grafico": "Estructuras que usan bases de datos, cachés y buscadores.",
+     "lecciones": [
+      {
+       "slug": "skip-list",
+       "titulo": "Skip list"
+      },
+      {
+       "slug": "cache-lru",
+       "titulo": "Caché LRU"
+      },
+      {
+       "slug": "cache-lfu",
+       "titulo": "Caché LFU"
+      },
+      {
+       "slug": "filtro-de-bloom",
+       "titulo": "Filtro de Bloom"
+      },
+      {
+       "slug": "cola-de-prioridad-indexada",
+       "titulo": "Cola de prioridad indexada"
+      },
+      {
+       "slug": "estructuras-persistentes",
+       "titulo": "Estructuras persistentes"
+      },
+      {
+       "slug": "estructuras-para-varios-hilos",
+       "titulo": "Estructuras para varios hilos"
+      },
+      {
+       "slug": "estructuras-para-cadenas",
+       "titulo": "Estructuras para cadenas: cuerdas (ropes)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "slug": "grafos",
+   "titulo": "Grafos",
+   "secciones": [
+    {
+     "n": 33,
+     "slug": "grafos",
+     "titulo": "Grafos",
+     "grafico": "Una red de ciudades dibujada como nodos y aristas.",
+     "lecciones": [
+      {
+       "slug": "que-es-un-grafo",
+       "titulo": "Qué es un grafo"
+      },
+      {
+       "slug": "dirigidos-y-no-dirigidos",
+       "titulo": "Dirigidos y no dirigidos"
+      },
+      {
+       "slug": "con-peso-y-sin-peso",
+       "titulo": "Con peso y sin peso"
+      },
+      {
+       "slug": "matriz-de-adyacencia",
+       "titulo": "Matriz de adyacencia"
+      },
+      {
+       "slug": "lista-de-adyacencia",
+       "titulo": "Lista de adyacencia"
+      },
+      {
+       "slug": "lista-de-aristas",
+       "titulo": "Lista de aristas"
+      },
+      {
+       "slug": "grafos-implicitos",
+       "titulo": "Grafos implícitos: cuadrículas y estados"
+      },
+      {
+       "slug": "grafos-en-la-vida-real",
+       "titulo": "Grafos en la vida real"
+      }
+     ]
+    },
+    {
+     "n": 34,
+     "slug": "busqueda-en-anchura",
+     "titulo": "Búsqueda en anchura (BFS)",
+     "grafico": "Una onda se expande nivel por nivel desde el inicio.",
+     "lecciones": [
+      {
+       "slug": "la-idea",
+       "titulo": "La idea"
+      },
+      {
+       "slug": "la-cola",
+       "titulo": "La cola"
+      },
+      {
+       "slug": "camino-mas-corto-sin-pesos",
+       "titulo": "Camino más corto sin pesos"
+      },
+      {
+       "slug": "bfs-en-cuadriculas",
+       "titulo": "BFS en cuadrículas"
+      },
+      {
+       "slug": "bfs-desde-varios-origenes",
+       "titulo": "BFS desde varios orígenes"
+      },
+      {
+       "slug": "bfs-en-grafos-de-estados",
+       "titulo": "BFS en grafos de estados"
+      },
+      {
+       "slug": "bfs-bidireccional",
+       "titulo": "BFS bidireccional"
+      }
+     ]
+    },
+    {
+     "n": 35,
+     "slug": "busqueda-en-profundidad",
+     "titulo": "Búsqueda en profundidad (DFS)",
+     "grafico": "Un explorador va hasta el fondo y regresa.",
+     "lecciones": [
+      {
+       "slug": "la-idea",
+       "titulo": "La idea"
+      },
+      {
+       "slug": "recursiva-e-iterativa",
+       "titulo": "Recursiva e iterativa"
+      },
+      {
+       "slug": "componentes-conexas",
+       "titulo": "Componentes conexas"
+      },
+      {
+       "slug": "detectar-ciclos",
+       "titulo": "Detectar ciclos"
+      },
+      {
+       "slug": "tiempos-de-entrada-y-salida",
+       "titulo": "Tiempos de entrada y salida"
+      },
+      {
+       "slug": "inundar-una-region",
+       "titulo": "Inundar una región"
+      },
+      {
+       "slug": "bfs-o-dfs",
+       "titulo": "BFS o DFS"
+      }
+     ]
+    },
+    {
+     "n": 36,
+     "slug": "orden-topologico",
+     "titulo": "Orden topológico",
+     "grafico": "Tareas que se ordenan respetando sus dependencias.",
+     "lecciones": [
+      {
+       "slug": "grafos-dirigidos-sin-ciclos",
+       "titulo": "Grafos dirigidos sin ciclos"
+      },
+      {
+       "slug": "algoritmo-de-kahn",
+       "titulo": "Algoritmo de Kahn"
+      },
+      {
+       "slug": "con-dfs",
+       "titulo": "Con DFS"
+      },
+      {
+       "slug": "detectar-dependencias-circulares",
+       "titulo": "Detectar dependencias circulares"
+      },
+      {
+       "slug": "caminos-mas-largos-en-un-dag",
+       "titulo": "Caminos más largos en un DAG"
+      },
+      {
+       "slug": "aplicaciones",
+       "titulo": "Aplicaciones: compilar, instalar paquetes y planificar"
+      }
+     ]
+    },
+    {
+     "n": 37,
+     "slug": "caminos-mas-cortos",
+     "titulo": "Caminos más cortos",
+     "grafico": "Dijkstra avanza como una mancha desde el origen.",
+     "lecciones": [
+      {
+       "slug": "el-problema",
+       "titulo": "El problema"
+      },
+      {
+       "slug": "dijkstra",
+       "titulo": "Dijkstra"
+      },
+      {
+       "slug": "dijkstra-con-monticulo",
+       "titulo": "Dijkstra con montículo"
+      },
+      {
+       "slug": "bellman-ford-y-ciclos-negativos",
+       "titulo": "Bellman-Ford y ciclos negativos"
+      },
+      {
+       "slug": "floyd-warshall",
+       "titulo": "Floyd-Warshall"
+      },
+      {
+       "slug": "a",
+       "titulo": "A*: buscar con una pista"
+      },
+      {
+       "slug": "bfs-0-1",
+       "titulo": "BFS 0-1"
+      },
+      {
+       "slug": "cual-usar-en-cada-caso",
+       "titulo": "Cuál usar en cada caso"
+      }
+     ]
+    },
+    {
+     "n": 38,
+     "slug": "arboles-de-expansion-minima",
+     "titulo": "Árboles de expansión mínima",
+     "grafico": "Unir todas las ciudades con el menor cable posible.",
+     "lecciones": [
+      {
+       "slug": "el-problema",
+       "titulo": "El problema"
+      },
+      {
+       "slug": "kruskal",
+       "titulo": "Kruskal"
+      },
+      {
+       "slug": "prim",
+       "titulo": "Prim"
+      },
+      {
+       "slug": "la-propiedad-del-corte",
+       "titulo": "La propiedad del corte"
+      },
+      {
+       "slug": "aplicaciones",
+       "titulo": "Aplicaciones"
+      }
+     ]
+    },
+    {
+     "n": 39,
+     "slug": "conectividad-avanzada",
+     "titulo": "Conectividad avanzada",
+     "grafico": "Puentes que, si se cortan, separan la red.",
+     "lecciones": [
+      {
+       "slug": "componentes-fuertemente-conexas",
+       "titulo": "Componentes fuertemente conexas"
+      },
+      {
+       "slug": "kosaraju",
+       "titulo": "Kosaraju"
+      },
+      {
+       "slug": "tarjan",
+       "titulo": "Tarjan"
+      },
+      {
+       "slug": "puentes",
+       "titulo": "Puentes"
+      },
+      {
+       "slug": "puntos-de-articulacion",
+       "titulo": "Puntos de articulación"
+      },
+      {
+       "slug": "grafo-de-componentes",
+       "titulo": "Grafo de componentes"
+      }
+     ]
+    },
+    {
+     "n": 40,
+     "slug": "flujo-en-redes",
+     "titulo": "Flujo en redes",
+     "grafico": "Agua que pasa por tuberías con capacidad limitada.",
+     "lecciones": [
+      {
+       "slug": "flujo-maximo",
+       "titulo": "Flujo máximo"
+      },
+      {
+       "slug": "ford-fulkerson",
+       "titulo": "Ford-Fulkerson"
+      },
+      {
+       "slug": "edmonds-karp",
+       "titulo": "Edmonds-Karp"
+      },
+      {
+       "slug": "corte-minimo",
+       "titulo": "Corte mínimo"
+      },
+      {
+       "slug": "emparejamiento-bipartito",
+       "titulo": "Emparejamiento bipartito"
+      },
+      {
+       "slug": "asignacion-de-tareas",
+       "titulo": "Asignación de tareas"
+      }
+     ]
+    },
+    {
+     "n": 41,
+     "slug": "problemas-clasicos-de-grafos",
+     "titulo": "Problemas clásicos de grafos",
+     "grafico": "Colorear un mapa sin que dos vecinos compartan color.",
+     "lecciones": [
+      {
+       "slug": "grafos-bipartitos",
+       "titulo": "Grafos bipartitos"
+      },
+      {
+       "slug": "coloreo",
+       "titulo": "Coloreo"
+      },
+      {
+       "slug": "caminos-de-euler",
+       "titulo": "Caminos de Euler"
+      },
+      {
+       "slug": "caminos-de-hamilton",
+       "titulo": "Caminos de Hamilton"
+      },
+      {
+       "slug": "el-viajante",
+       "titulo": "El viajante"
+      },
+      {
+       "slug": "centralidad-y-pagerank",
+       "titulo": "Centralidad y PageRank"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "slug": "tecnicas-de-diseno",
+   "titulo": "Técnicas de diseño",
+   "secciones": [
+    {
+     "n": 42,
+     "slug": "fuerza-bruta",
+     "titulo": "Fuerza bruta",
+     "grafico": "Probar todas las opciones y ver cuánto tarda.",
+     "lecciones": [
+      {
+       "slug": "cuando-la-fuerza-bruta-basta",
+       "titulo": "Cuándo la fuerza bruta basta"
+      },
+      {
+       "slug": "generar-todas-las-opciones",
+       "titulo": "Generar todas las opciones"
+      },
+      {
+       "slug": "medir-antes-de-optimizar",
+       "titulo": "Medir antes de optimizar"
+      },
+      {
+       "slug": "fuerza-bruta-como-prueba-de-otra",
+       "titulo": "Fuerza bruta como prueba de otra solución"
+      }
+     ]
+    },
+    {
+     "n": 43,
+     "slug": "divide-y-venceras",
+     "titulo": "Divide y vencerás",
+     "grafico": "Un problema se parte en dos, cada mitad en dos, y las respuestas se juntan.",
+     "lecciones": [
+      {
+       "slug": "la-idea",
+       "titulo": "La idea"
+      },
+      {
+       "slug": "el-teorema-maestro",
+       "titulo": "El teorema maestro"
+      },
+      {
+       "slug": "potencia-rapida",
+       "titulo": "Potencia rápida"
+      },
+      {
+       "slug": "multiplicar-numeros-grandes",
+       "titulo": "Multiplicar números grandes: Karatsuba"
+      },
+      {
+       "slug": "el-par-de-puntos-mas-cercano",
+       "titulo": "El par de puntos más cercano"
+      },
+      {
+       "slug": "cuando-funciona",
+       "titulo": "Cuándo funciona"
+      }
+     ]
+    },
+    {
+     "n": 44,
+     "slug": "algoritmos-voraces",
+     "titulo": "Algoritmos voraces",
+     "grafico": "Elegir lo mejor de cada momento, y cuándo eso falla.",
+     "lecciones": [
+      {
+       "slug": "la-idea",
+       "titulo": "La idea"
+      },
+      {
+       "slug": "seleccion-de-actividades",
+       "titulo": "Selección de actividades"
+      },
+      {
+       "slug": "cambio-de-monedas",
+       "titulo": "Cambio de monedas: cuándo funciona y cuándo no"
+      },
+      {
+       "slug": "mochila-fraccionaria",
+       "titulo": "Mochila fraccionaria"
+      },
+      {
+       "slug": "codigos-de-huffman",
+       "titulo": "Códigos de Huffman"
+      },
+      {
+       "slug": "intervalos",
+       "titulo": "Intervalos"
+      },
+      {
+       "slug": "demostrar-que-lo-voraz-es-correcto",
+       "titulo": "Demostrar que lo voraz es correcto"
+      }
+     ]
+    },
+    {
+     "n": 45,
+     "slug": "backtracking",
+     "titulo": "Backtracking",
+     "grafico": "Un árbol de decisiones que se poda cuando un camino no sirve.",
+     "lecciones": [
+      {
+       "slug": "la-plantilla",
+       "titulo": "La plantilla"
+      },
+      {
+       "slug": "subconjuntos",
+       "titulo": "Subconjuntos"
+      },
+      {
+       "slug": "permutaciones",
+       "titulo": "Permutaciones"
+      },
+      {
+       "slug": "combinaciones",
+       "titulo": "Combinaciones"
+      },
+      {
+       "slug": "n-reinas",
+       "titulo": "N reinas"
+      },
+      {
+       "slug": "sudoku",
+       "titulo": "Sudoku"
+      },
+      {
+       "slug": "poda",
+       "titulo": "Poda"
+      },
+      {
+       "slug": "ramificacion-y-acotacion",
+       "titulo": "Ramificación y acotación"
+      }
+     ]
+    },
+    {
+     "n": 46,
+     "slug": "programacion-dinamica",
+     "titulo": "Programación dinámica: la idea",
+     "grafico": "Fibonacci recalcula lo mismo mil veces; con memoria, una sola.",
+     "lecciones": [
+      {
+       "slug": "subproblemas-que-se-repiten",
+       "titulo": "Subproblemas que se repiten"
+      },
+      {
+       "slug": "memoizacion",
+       "titulo": "Memoización"
+      },
+      {
+       "slug": "tabulacion",
+       "titulo": "Tabulación"
+      },
+      {
+       "slug": "los-pasos-para-disenar-una-solucion",
+       "titulo": "Los pasos para diseñar una solución"
+      },
+      {
+       "slug": "fibonacci-y-escaleras",
+       "titulo": "Fibonacci y escaleras"
+      },
+      {
+       "slug": "caminos-en-una-cuadricula",
+       "titulo": "Caminos en una cuadrícula"
+      },
+      {
+       "slug": "reconstruir-la-solucion",
+       "titulo": "Reconstruir la solución"
+      }
+     ]
+    },
+    {
+     "n": 47,
+     "slug": "programacion-dinamica-clasica",
+     "titulo": "Programación dinámica clásica",
+     "grafico": "Una tabla se llena casilla por casilla.",
+     "lecciones": [
+      {
+       "slug": "mochila-0-1",
+       "titulo": "Mochila 0-1"
+      },
+      {
+       "slug": "cambio-de-monedas",
+       "titulo": "Cambio de monedas"
+      },
+      {
+       "slug": "subsecuencia-comun-mas-larga",
+       "titulo": "Subsecuencia común más larga"
+      },
+      {
+       "slug": "distancia-de-edicion",
+       "titulo": "Distancia de edición"
+      },
+      {
+       "slug": "subsecuencia-creciente-mas-larga",
+       "titulo": "Subsecuencia creciente más larga"
+      },
+      {
+       "slug": "particion-de-un-conjunto",
+       "titulo": "Partición de un conjunto"
+      },
+      {
+       "slug": "multiplicar-matrices-en-cadena",
+       "titulo": "Multiplicar matrices en cadena"
+      },
+      {
+       "slug": "cortar-varillas",
+       "titulo": "Cortar varillas"
+      }
+     ]
+    },
+    {
+     "n": 48,
+     "slug": "programacion-dinamica-avanzada",
+     "titulo": "Programación dinámica avanzada",
+     "grafico": "La misma idea aplicada a árboles, intervalos y máscaras.",
+     "lecciones": [
+      {
+       "slug": "en-intervalos",
+       "titulo": "En intervalos"
+      },
+      {
+       "slug": "en-arboles",
+       "titulo": "En árboles"
+      },
+      {
+       "slug": "con-mascaras-de-bits",
+       "titulo": "Con máscaras de bits"
+      },
+      {
+       "slug": "por-digitos",
+       "titulo": "Por dígitos"
+      },
+      {
+       "slug": "ahorrar-memoria",
+       "titulo": "Ahorrar memoria"
+      },
+      {
+       "slug": "optimizaciones-conocidas",
+       "titulo": "Optimizaciones conocidas"
+      }
+     ]
+    },
+    {
+     "n": 49,
+     "slug": "manipulacion-de-bits",
+     "titulo": "Manipulación de bits",
+     "grafico": "Los bits de un número se encienden y se apagan.",
+     "lecciones": [
+      {
+       "slug": "operadores-de-bits",
+       "titulo": "Operadores de bits"
+      },
+      {
+       "slug": "encender-apagar-y-consultar-un-bit",
+       "titulo": "Encender, apagar y consultar un bit"
+      },
+      {
+       "slug": "contar-bits",
+       "titulo": "Contar bits"
+      },
+      {
+       "slug": "potencias-de-dos",
+       "titulo": "Potencias de dos"
+      },
+      {
+       "slug": "xor-y-sus-trucos",
+       "titulo": "XOR y sus trucos"
+      },
+      {
+       "slug": "mascaras-para-conjuntos",
+       "titulo": "Máscaras para conjuntos"
+      },
+      {
+       "slug": "bits-en-cada-lenguaje",
+       "titulo": "Bits en cada lenguaje"
+      }
+     ]
+    },
+    {
+     "n": 50,
+     "slug": "algoritmos-con-numeros",
+     "titulo": "Algoritmos con números",
+     "grafico": "La criba tacha los múltiplos y deja los primos.",
+     "lecciones": [
+      {
+       "slug": "divisibilidad",
+       "titulo": "Divisibilidad"
+      },
+      {
+       "slug": "maximo-comun-divisor",
+       "titulo": "Máximo común divisor: Euclides"
+      },
+      {
+       "slug": "numeros-primos",
+       "titulo": "Números primos"
+      },
+      {
+       "slug": "la-criba-de-eratostenes",
+       "titulo": "La criba de Eratóstenes"
+      },
+      {
+       "slug": "factorizar",
+       "titulo": "Factorizar"
+      },
+      {
+       "slug": "potencia-modular",
+       "titulo": "Potencia modular"
+      },
+      {
+       "slug": "potencia-de-matrices",
+       "titulo": "Potencia de matrices"
+      },
+      {
+       "slug": "aritmetica-modular",
+       "titulo": "Aritmética modular"
+      },
+      {
+       "slug": "combinatoria-con-modulo",
+       "titulo": "Combinatoria con módulo"
+      },
+      {
+       "slug": "numeros-aleatorios",
+       "titulo": "Números aleatorios"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "slug": "cadenas",
+   "titulo": "Cadenas",
+   "secciones": [
+    {
+     "n": 51,
+     "slug": "problemas-con-cadenas",
+     "titulo": "Problemas con cadenas",
+     "grafico": "Dos punteros que se acercan para ver si es palíndromo.",
+     "lecciones": [
+      {
+       "slug": "palindromos",
+       "titulo": "Palíndromos"
+      },
+      {
+       "slug": "anagramas",
+       "titulo": "Anagramas"
+      },
+      {
+       "slug": "contar-caracteres",
+       "titulo": "Contar caracteres"
+      },
+      {
+       "slug": "comparar-y-transformar",
+       "titulo": "Comparar y transformar"
+      },
+      {
+       "slug": "subcadenas-y-subsecuencias",
+       "titulo": "Subcadenas y subsecuencias"
+      }
+     ]
+    },
+    {
+     "n": 52,
+     "slug": "buscar-patrones",
+     "titulo": "Buscar patrones",
+     "grafico": "Un patrón se desliza sobre el texto y salta lo que ya sabe.",
+     "lecciones": [
+      {
+       "slug": "busqueda-ingenua",
+       "titulo": "Búsqueda ingenua"
+      },
+      {
+       "slug": "kmp",
+       "titulo": "KMP"
+      },
+      {
+       "slug": "rabin-karp",
+       "titulo": "Rabin-Karp"
+      },
+      {
+       "slug": "algoritmo-z",
+       "titulo": "Algoritmo Z"
+      },
+      {
+       "slug": "boyer-moore",
+       "titulo": "Boyer-Moore"
+      },
+      {
+       "slug": "buscar-muchos-patrones",
+       "titulo": "Buscar muchos patrones: Aho-Corasick"
+      }
+     ]
+    },
+    {
+     "n": 53,
+     "slug": "cadenas-avanzadas",
+     "titulo": "Cadenas avanzadas",
+     "grafico": "Todos los sufijos de una palabra, ordenados.",
+     "lecciones": [
+      {
+       "slug": "arreglo-de-sufijos",
+       "titulo": "Arreglo de sufijos"
+      },
+      {
+       "slug": "lcp",
+       "titulo": "LCP"
+      },
+      {
+       "slug": "arboles-de-sufijos",
+       "titulo": "Árboles de sufijos"
+      },
+      {
+       "slug": "manacher",
+       "titulo": "Manacher: el palíndromo más largo"
+      },
+      {
+       "slug": "hashing-de-cadenas",
+       "titulo": "Hashing de cadenas"
+      }
+     ]
+    },
+    {
+     "n": 54,
+     "slug": "expresiones-regulares-por-dentro",
+     "titulo": "Expresiones regulares por dentro",
+     "grafico": "Una expresión regular se convierte en un autómata.",
+     "lecciones": [
+      {
+       "slug": "automatas-finitos",
+       "titulo": "Autómatas finitos"
+      },
+      {
+       "slug": "de-la-expresion-al-automata",
+       "titulo": "De la expresión al autómata"
+      },
+      {
+       "slug": "automatas-deterministas-y-no-deterministas",
+       "titulo": "Autómatas deterministas y no deterministas"
+      },
+      {
+       "slug": "retroceso-catastrofico",
+       "titulo": "Retroceso catastrófico"
+      },
+      {
+       "slug": "como-lo-hace-cada-lenguaje",
+       "titulo": "Cómo lo hace cada lenguaje"
+      }
+     ]
+    },
+    {
+     "n": 55,
+     "slug": "compresion",
+     "titulo": "Compresión",
+     "grafico": "Un texto se encoge y vuelve a crecer sin perder nada.",
+     "lecciones": [
+      {
+       "slug": "codificacion-por-longitud",
+       "titulo": "Codificación por longitud"
+      },
+      {
+       "slug": "huffman",
+       "titulo": "Huffman"
+      },
+      {
+       "slug": "lz77",
+       "titulo": "LZ77"
+      },
+      {
+       "slug": "lzw",
+       "titulo": "LZW"
+      },
+      {
+       "slug": "compresion-con-y-sin-perdida",
+       "titulo": "Compresión con y sin pérdida"
+      },
+      {
+       "slug": "lo-que-usan-zip-y-gzip",
+       "titulo": "Lo que usan zip y gzip"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "slug": "patrones-de-entrevista",
+   "titulo": "Patrones de entrevista",
+   "secciones": [
+    {
+     "n": 56,
+     "slug": "dos-punteros",
+     "titulo": "Dos punteros",
+     "grafico": "Dos flechas recorren el arreglo desde los extremos.",
+     "lecciones": [
+      {
+       "slug": "la-idea",
+       "titulo": "La idea"
+      },
+      {
+       "slug": "pares-que-suman-un-valor",
+       "titulo": "Pares que suman un valor"
+      },
+      {
+       "slug": "quitar-duplicados",
+       "titulo": "Quitar duplicados"
+      },
+      {
+       "slug": "mezclar-en-el-lugar",
+       "titulo": "Mezclar en el lugar"
+      },
+      {
+       "slug": "contenedor-con-mas-agua",
+       "titulo": "Contenedor con más agua"
+      },
+      {
+       "slug": "tres-numeros-que-suman-cero",
+       "titulo": "Tres números que suman cero"
+      }
+     ]
+    },
+    {
+     "n": 57,
+     "slug": "ventana-deslizante",
+     "titulo": "Ventana deslizante",
+     "grafico": "Una ventana se estira y se encoge sobre el arreglo.",
+     "lecciones": [
+      {
+       "slug": "ventana-fija",
+       "titulo": "Ventana fija"
+      },
+      {
+       "slug": "ventana-variable",
+       "titulo": "Ventana variable"
+      },
+      {
+       "slug": "la-subcadena-mas-larga-sin-repetir",
+       "titulo": "La subcadena más larga sin repetir"
+      },
+      {
+       "slug": "el-subarreglo-mas-corto",
+       "titulo": "El subarreglo más corto"
+      },
+      {
+       "slug": "ventana-con-un-mapa-de-conteos",
+       "titulo": "Ventana con un mapa de conteos"
+      },
+      {
+       "slug": "errores-comunes",
+       "titulo": "Errores comunes"
+      }
+     ]
+    },
+    {
+     "n": 58,
+     "slug": "sumas-de-prefijos-y-diferencias",
+     "titulo": "Sumas de prefijos y diferencias",
+     "grafico": "Sumas de tramos en un solo paso.",
+     "lecciones": [
+      {
+       "slug": "sumas-de-prefijos",
+       "titulo": "Sumas de prefijos"
+      },
+      {
+       "slug": "subarreglos-que-suman-k",
+       "titulo": "Subarreglos que suman k"
+      },
+      {
+       "slug": "prefijos-en-matrices",
+       "titulo": "Prefijos en matrices"
+      },
+      {
+       "slug": "arreglos-de-diferencias",
+       "titulo": "Arreglos de diferencias"
+      },
+      {
+       "slug": "prefijos-con-mapas",
+       "titulo": "Prefijos con mapas"
+      }
+     ]
+    },
+    {
+     "n": 59,
+     "slug": "pila-y-cola-monotonas",
+     "titulo": "Pila y cola monótonas",
+     "grafico": "Una pila que solo guarda valores crecientes.",
+     "lecciones": [
+      {
+       "slug": "pila-monotona",
+       "titulo": "Pila monótona"
+      },
+      {
+       "slug": "el-siguiente-mayor",
+       "titulo": "El siguiente mayor"
+      },
+      {
+       "slug": "temperaturas-diarias",
+       "titulo": "Temperaturas diarias"
+      },
+      {
+       "slug": "el-rectangulo-mas-grande",
+       "titulo": "El rectángulo más grande"
+      },
+      {
+       "slug": "cola-monotona",
+       "titulo": "Cola monótona: el máximo de una ventana"
+      }
+     ]
+    },
+    {
+     "n": 60,
+     "slug": "intervalos",
+     "titulo": "Intervalos",
+     "grafico": "Reuniones que se superponen y se fusionan.",
+     "lecciones": [
+      {
+       "slug": "ordenar-intervalos",
+       "titulo": "Ordenar intervalos"
+      },
+      {
+       "slug": "fusionar",
+       "titulo": "Fusionar"
+      },
+      {
+       "slug": "insertar",
+       "titulo": "Insertar"
+      },
+      {
+       "slug": "salas-de-reunion",
+       "titulo": "Salas de reunión"
+      },
+      {
+       "slug": "lineas-de-barrido",
+       "titulo": "Líneas de barrido"
+      }
+     ]
+    },
+    {
+     "n": 61,
+     "slug": "patrones-con-listas-enlazadas",
+     "titulo": "Patrones con listas enlazadas",
+     "grafico": "Un puntero va el doble de rápido y alcanza al otro en el ciclo.",
+     "lecciones": [
+      {
+       "slug": "detectar-un-ciclo",
+       "titulo": "Detectar un ciclo"
+      },
+      {
+       "slug": "encontrar-el-inicio-del-ciclo",
+       "titulo": "Encontrar el inicio del ciclo"
+      },
+      {
+       "slug": "el-nodo-del-medio",
+       "titulo": "El nodo del medio"
+      },
+      {
+       "slug": "invertir-por-tramos",
+       "titulo": "Invertir por tramos"
+      },
+      {
+       "slug": "mezclar-listas-ordenadas",
+       "titulo": "Mezclar listas ordenadas"
+      },
+      {
+       "slug": "copiar-una-lista-con-punteros-extra",
+       "titulo": "Copiar una lista con punteros extra"
+      }
+     ]
+    },
+    {
+     "n": 62,
+     "slug": "patrones-con-arboles",
+     "titulo": "Patrones con árboles",
+     "grafico": "El mismo recorrido resuelve diez problemas distintos.",
+     "lecciones": [
+      {
+       "slug": "profundidad-y-diametro",
+       "titulo": "Profundidad y diámetro"
+      },
+      {
+       "slug": "caminos-con-una-suma",
+       "titulo": "Caminos con una suma"
+      },
+      {
+       "slug": "el-ancestro-comun-mas-bajo",
+       "titulo": "El ancestro común más bajo"
+      },
+      {
+       "slug": "serializar-un-arbol",
+       "titulo": "Serializar un árbol"
+      },
+      {
+       "slug": "construir-desde-recorridos",
+       "titulo": "Construir desde recorridos"
+      },
+      {
+       "slug": "arboles-por-niveles",
+       "titulo": "Árboles por niveles"
+      }
+     ]
+    },
+    {
+     "n": 63,
+     "slug": "patrones-con-grafos",
+     "titulo": "Patrones con grafos",
+     "grafico": "Islas, rutas y dependencias con las mismas plantillas.",
+     "lecciones": [
+      {
+       "slug": "contar-islas",
+       "titulo": "Contar islas"
+      },
+      {
+       "slug": "clonar-un-grafo",
+       "titulo": "Clonar un grafo"
+      },
+      {
+       "slug": "cursos-con-requisitos",
+       "titulo": "Cursos con requisitos"
+      },
+      {
+       "slug": "escalera-de-palabras",
+       "titulo": "Escalera de palabras"
+      },
+      {
+       "slug": "red-de-retrasos",
+       "titulo": "Red de retrasos"
+      },
+      {
+       "slug": "ciudades-conectadas",
+       "titulo": "Ciudades conectadas"
+      }
+     ]
+    },
+    {
+     "n": 64,
+     "slug": "los-k-mejores-con-monticulos",
+     "titulo": "Los k mejores con montículos",
+     "grafico": "Un montículo pequeño guarda solo los k más grandes.",
+     "lecciones": [
+      {
+       "slug": "los-k-mas-frecuentes",
+       "titulo": "Los k más frecuentes"
+      },
+      {
+       "slug": "los-k-puntos-mas-cercanos",
+       "titulo": "Los k puntos más cercanos"
+      },
+      {
+       "slug": "mezclar-k-listas",
+       "titulo": "Mezclar k listas"
+      },
+      {
+       "slug": "el-k-esimo-en-una-matriz",
+       "titulo": "El k-ésimo en una matriz"
+      },
+      {
+       "slug": "programar-tareas",
+       "titulo": "Programar tareas"
+      }
+     ]
+    },
+    {
+     "n": 65,
+     "slug": "patrones-de-programacion-dinamica",
+     "titulo": "Patrones de programación dinámica",
+     "grafico": "Diez problemas que parecen distintos y son la misma tabla.",
+     "lecciones": [
+      {
+       "slug": "reconocer-un-problema-de-programacion-dinamica",
+       "titulo": "Reconocer un problema de programación dinámica"
+      },
+      {
+       "slug": "la-mochila-y-sus-variantes",
+       "titulo": "La mochila y sus variantes"
+      },
+      {
+       "slug": "subsecuencias",
+       "titulo": "Subsecuencias"
+      },
+      {
+       "slug": "cuadriculas",
+       "titulo": "Cuadrículas"
+      },
+      {
+       "slug": "dos-cadenas",
+       "titulo": "Dos cadenas"
+      },
+      {
+       "slug": "comprar-y-vender-acciones",
+       "titulo": "Comprar y vender acciones"
+      }
+     ]
+    },
+    {
+     "n": 66,
+     "slug": "disenar-estructuras-de-datos",
+     "titulo": "Diseñar estructuras de datos",
+     "grafico": "Una caché LRU armada con una lista doble y una tabla hash.",
+     "lecciones": [
+      {
+       "slug": "como-se-pide-en-una-entrevista",
+       "titulo": "Cómo se pide en una entrevista"
+      },
+      {
+       "slug": "cache-lru",
+       "titulo": "Caché LRU"
+      },
+      {
+       "slug": "pila-con-minimo",
+       "titulo": "Pila con mínimo"
+      },
+      {
+       "slug": "iterador-sobre-estructuras-anidadas",
+       "titulo": "Iterador sobre estructuras anidadas"
+      },
+      {
+       "slug": "limitador-de-peticiones",
+       "titulo": "Limitador de peticiones"
+      },
+      {
+       "slug": "linea-de-tiempo-de-una-red",
+       "titulo": "Línea de tiempo de una red social"
+      }
+     ]
+    },
+    {
+     "n": 67,
+     "slug": "como-enfrentar-un-problema-de-entrevista",
+     "titulo": "Cómo enfrentar un problema de entrevista",
+     "grafico": "Un problema nuevo resuelto en voz alta, paso a paso.",
+     "lecciones": [
+      {
+       "slug": "reconocer-el-patron",
+       "titulo": "Reconocer el patrón"
+      },
+      {
+       "slug": "preguntar-antes-de-programar",
+       "titulo": "Preguntar antes de programar"
+      },
+      {
+       "slug": "empezar-por-fuerza-bruta",
+       "titulo": "Empezar por fuerza bruta"
+      },
+      {
+       "slug": "mejorar-paso-a-paso",
+       "titulo": "Mejorar paso a paso"
+      },
+      {
+       "slug": "probar-a-mano",
+       "titulo": "Probar a mano"
+      },
+      {
+       "slug": "hablar-mientras-programas",
+       "titulo": "Hablar mientras programas"
+      },
+      {
+       "slug": "cuando-no-sale",
+       "titulo": "Cuando no sale"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 10,
+   "slug": "mas-alla",
+   "titulo": "Más allá",
+   "secciones": [
+    {
+     "n": 68,
+     "slug": "geometria-computacional",
+     "titulo": "Geometría computacional",
+     "grafico": "La envolvente convexa abraza un conjunto de puntos.",
+     "lecciones": [
+      {
+       "slug": "puntos-vectores-y-orientacion",
+       "titulo": "Puntos, vectores y orientación"
+      },
+      {
+       "slug": "interseccion-de-segmentos",
+       "titulo": "Intersección de segmentos"
+      },
+      {
+       "slug": "envolvente-convexa",
+       "titulo": "Envolvente convexa"
+      },
+      {
+       "slug": "punto-dentro-de-un-poligono",
+       "titulo": "Punto dentro de un polígono"
+      },
+      {
+       "slug": "area-de-un-poligono",
+       "titulo": "Área de un polígono"
+      },
+      {
+       "slug": "el-par-mas-cercano",
+       "titulo": "El par más cercano"
+      }
+     ]
+    },
+    {
+     "n": 69,
+     "slug": "algoritmos-aleatorios-y-probabilisticos",
+     "titulo": "Algoritmos aleatorios y probabilísticos",
+     "grafico": "Un filtro de Bloom dice \"quizás\" o \"seguro que no\".",
+     "lecciones": [
+      {
+       "slug": "quicksort-aleatorio",
+       "titulo": "Quicksort aleatorio"
+      },
+      {
+       "slug": "barajar-de-forma-justa",
+       "titulo": "Barajar de forma justa"
+      },
+      {
+       "slug": "muestreo-de-reservorio",
+       "titulo": "Muestreo de reservorio"
+      },
+      {
+       "slug": "monte-carlo-y-las-vegas",
+       "titulo": "Monte Carlo y Las Vegas"
+      },
+      {
+       "slug": "filtros-de-bloom",
+       "titulo": "Filtros de Bloom"
+      },
+      {
+       "slug": "hyperloglog",
+       "titulo": "HyperLogLog: contar sin guardar"
+      },
+      {
+       "slug": "count-min-sketch",
+       "titulo": "Count-Min Sketch"
+      }
+     ]
+    },
+    {
+     "n": 70,
+     "slug": "problemas-dificiles",
+     "titulo": "Problemas difíciles: P y NP",
+     "grafico": "Un problema fácil de verificar pero difícil de resolver.",
+     "lecciones": [
+      {
+       "slug": "problemas-tratables-e-intratables",
+       "titulo": "Problemas tratables e intratables"
+      },
+      {
+       "slug": "p-y-np",
+       "titulo": "P y NP"
+      },
+      {
+       "slug": "np-completo",
+       "titulo": "NP-completo"
+      },
+      {
+       "slug": "reducciones",
+       "titulo": "Reducciones"
+      },
+      {
+       "slug": "algoritmos-de-aproximacion",
+       "titulo": "Algoritmos de aproximación"
+      },
+      {
+       "slug": "heuristicas-y-busqueda-local",
+       "titulo": "Heurísticas y búsqueda local"
+      },
+      {
+       "slug": "que-hacer-ante-un-problema-dificil",
+       "titulo": "Qué hacer ante un problema difícil"
+      }
+     ]
+    },
+    {
+     "n": 71,
+     "slug": "algoritmos-en-sistemas-distribuidos",
+     "titulo": "Algoritmos en sistemas distribuidos",
+     "grafico": "Servidores que se reparten las llaves con un anillo.",
+     "lecciones": [
+      {
+       "slug": "hashing-consistente",
+       "titulo": "Hashing consistente"
+      },
+      {
+       "slug": "relojes-logicos",
+       "titulo": "Relojes lógicos"
+      },
+      {
+       "slug": "consenso",
+       "titulo": "Consenso: la idea de Raft"
+      },
+      {
+       "slug": "map-reduce",
+       "titulo": "Map-reduce"
+      },
+      {
+       "slug": "arboles-de-merkle",
+       "titulo": "Árboles de Merkle"
+      }
+     ]
+    },
+    {
+     "n": 72,
+     "slug": "algoritmos-en-el-mundo-real",
+     "titulo": "Algoritmos en el mundo real",
+     "grafico": "Dónde vive cada algoritmo: tu base de datos, Git, tu GPS y tu buscador.",
+     "lecciones": [
+      {
+       "slug": "indices-de-bases-de-datos",
+       "titulo": "Índices de bases de datos"
+      },
+      {
+       "slug": "el-diff-de-git",
+       "titulo": "El diff de Git"
+      },
+      {
+       "slug": "rutas-en-mapas",
+       "titulo": "Rutas en mapas"
+      },
+      {
+       "slug": "compresion-de-archivos",
+       "titulo": "Compresión de archivos"
+      },
+      {
+       "slug": "hashes-y-criptografia",
+       "titulo": "Hashes y criptografía"
+      },
+      {
+       "slug": "buscadores-y-pagerank",
+       "titulo": "Buscadores y PageRank"
+      },
+      {
+       "slug": "recomendaciones",
+       "titulo": "Recomendaciones"
+      },
+      {
+       "slug": "algoritmos-de-la-ia",
+       "titulo": "Algoritmos de la IA: k vecinos, k-medias y descenso del gradiente"
+      }
+     ]
+    },
+    {
+     "n": 73,
+     "slug": "programacion-competitiva",
+     "titulo": "Programación competitiva",
+     "grafico": "Un problema con límite de tiempo y su veredicto.",
+     "lecciones": [
+      {
+       "slug": "que",
+       "titulo": "Qué es"
+      },
+      {
+       "slug": "plataformas",
+       "titulo": "Plataformas"
+      },
+      {
+       "slug": "leer-los-limites-y-elegir",
+       "titulo": "Leer los límites y elegir la complejidad"
+      },
+      {
+       "slug": "entrada-y-salida-rapidas",
+       "titulo": "Entrada y salida rápidas"
+      },
+      {
+       "slug": "plantillas",
+       "titulo": "Plantillas"
+      },
+      {
+       "slug": "por-que-muchos-usan-c",
+       "titulo": "Por qué muchos usan C++"
+      },
+      {
+       "slug": "como-entrenar",
+       "titulo": "Cómo entrenar"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 11,
+   "slug": "proyectos",
+   "titulo": "Proyectos",
+   "secciones": [
+    {
+     "n": 74,
+     "slug": "proyecto-1",
+     "titulo": "Proyecto 1: tu propia librería de estructuras",
+     "grafico": "Arreglo dinámico, lista, tabla hash y montículo hechos por ti.",
+     "lecciones": [
+      {
+       "slug": "elegir-tu-lenguaje",
+       "titulo": "Elegir tu lenguaje"
+      },
+      {
+       "slug": "arreglo-dinamico",
+       "titulo": "Arreglo dinámico"
+      },
+      {
+       "slug": "lista-doble",
+       "titulo": "Lista doble"
+      },
+      {
+       "slug": "tabla-hash",
+       "titulo": "Tabla hash"
+      },
+      {
+       "slug": "monticulo",
+       "titulo": "Montículo"
+      },
+      {
+       "slug": "arbol-de-busqueda-balanceado",
+       "titulo": "Árbol de búsqueda balanceado"
+      },
+      {
+       "slug": "pruebas",
+       "titulo": "Pruebas"
+      },
+      {
+       "slug": "comparar-con-las-del-lenguaje",
+       "titulo": "Comparar con las del lenguaje"
+      }
+     ]
+    },
+    {
+     "n": 75,
+     "slug": "proyecto-2",
+     "titulo": "Proyecto 2: visualizador de ordenamientos",
+     "grafico": "Tu propia página que anima siete ordenamientos.",
+     "lecciones": [
+      {
+       "slug": "dibujar-el-arreglo",
+       "titulo": "Dibujar el arreglo"
+      },
+      {
+       "slug": "registrar-cada-paso",
+       "titulo": "Registrar cada paso"
+      },
+      {
+       "slug": "siete-algoritmos",
+       "titulo": "Siete algoritmos"
+      },
+      {
+       "slug": "contar-comparaciones-e-intercambios",
+       "titulo": "Contar comparaciones e intercambios"
+      },
+      {
+       "slug": "comparar-con-datos-casi-ordenados",
+       "titulo": "Comparar con datos casi ordenados"
+      },
+      {
+       "slug": "publicarlo",
+       "titulo": "Publicarlo"
+      }
+     ]
+    },
+    {
+     "n": 76,
+     "slug": "proyecto-3",
+     "titulo": "Proyecto 3: buscador con autocompletado y corrector",
+     "grafico": "Escribes \"algoritmso\" y te sugiere \"algoritmos\".",
+     "lecciones": [
+      {
+       "slug": "indice-invertido",
+       "titulo": "Índice invertido"
+      },
+      {
+       "slug": "trie-para-autocompletar",
+       "titulo": "Trie para autocompletar"
+      },
+      {
+       "slug": "distancia-de-edicion",
+       "titulo": "Distancia de edición"
+      },
+      {
+       "slug": "ordenar-resultados",
+       "titulo": "Ordenar resultados"
+      },
+      {
+       "slug": "filtro-de-bloom-para-palabras",
+       "titulo": "Filtro de Bloom para palabras"
+      },
+      {
+       "slug": "pruebas-y-tiempos",
+       "titulo": "Pruebas y tiempos"
+      }
+     ]
+    },
+    {
+     "n": 77,
+     "slug": "proyecto-4",
+     "titulo": "Proyecto 4: rutas en el mapa de tu ciudad",
+     "grafico": "Calles reales y el camino más corto entre dos puntos.",
+     "lecciones": [
+      {
+       "slug": "cargar-calles-de-openstreetmap",
+       "titulo": "Cargar calles de OpenStreetMap"
+      },
+      {
+       "slug": "construir-el-grafo",
+       "titulo": "Construir el grafo"
+      },
+      {
+       "slug": "dijkstra",
+       "titulo": "Dijkstra"
+      },
+      {
+       "slug": "a",
+       "titulo": "A*"
+      },
+      {
+       "slug": "comparar-tiempos",
+       "titulo": "Comparar tiempos"
+      },
+      {
+       "slug": "dibujar-la-ruta-en-el-mapa",
+       "titulo": "Dibujar la ruta en el mapa"
+      },
+      {
+       "slug": "pruebas",
+       "titulo": "Pruebas"
+      }
+     ]
+    },
+    {
+     "n": 78,
+     "slug": "proyecto-5",
+     "titulo": "Proyecto 5: compresor de archivos",
+     "grafico": "Un programa que comprime y descomprime sin perder un bit.",
+     "lecciones": [
+      {
+       "slug": "leer-bytes",
+       "titulo": "Leer bytes"
+      },
+      {
+       "slug": "huffman",
+       "titulo": "Huffman"
+      },
+      {
+       "slug": "lz77",
+       "titulo": "LZ77"
+      },
+      {
+       "slug": "combinar-ambos",
+       "titulo": "Combinar ambos"
+      },
+      {
+       "slug": "medir-la-compresion",
+       "titulo": "Medir la compresión"
+      },
+      {
+       "slug": "comparar-con-gzip",
+       "titulo": "Comparar con gzip"
+      },
+      {
+       "slug": "pruebas",
+       "titulo": "Pruebas"
+      }
+     ]
+    },
+    {
+     "n": 79,
+     "slug": "proyecto-6",
+     "titulo": "Proyecto 6: comparador de textos como el de Git",
+     "grafico": "Dos versiones de un archivo y sus diferencias en colores.",
+     "lecciones": [
+      {
+       "slug": "subsecuencia-comun-mas-larga",
+       "titulo": "Subsecuencia común más larga"
+      },
+      {
+       "slug": "el-algoritmo-de-myers",
+       "titulo": "El algoritmo de Myers"
+      },
+      {
+       "slug": "mostrar-diferencias-por-lineas",
+       "titulo": "Mostrar diferencias por líneas"
+      },
+      {
+       "slug": "por-palabras",
+       "titulo": "Por palabras"
+      },
+      {
+       "slug": "aplicar-un-parche",
+       "titulo": "Aplicar un parche"
+      },
+      {
+       "slug": "pruebas",
+       "titulo": "Pruebas"
+      }
+     ]
+    },
+    {
+     "n": 80,
+     "slug": "proyecto-7",
+     "titulo": "Proyecto 7: laberintos y sudokus",
+     "grafico": "Generar laberintos, resolverlos y resolver cualquier sudoku.",
+     "lecciones": [
+      {
+       "slug": "generar-laberintos-con-dfs",
+       "titulo": "Generar laberintos con DFS"
+      },
+      {
+       "slug": "con-kruskal-aleatorio",
+       "titulo": "Con Kruskal aleatorio"
+      },
+      {
+       "slug": "resolver-con-bfs",
+       "titulo": "Resolver con BFS y A*"
+      },
+      {
+       "slug": "sudoku-con-backtracking",
+       "titulo": "Sudoku con backtracking"
+      },
+      {
+       "slug": "poda-para-ir-mas-rapido",
+       "titulo": "Poda para ir más rápido"
+      },
+      {
+       "slug": "animarlo",
+       "titulo": "Animarlo"
+      }
+     ]
+    },
+    {
+     "n": 81,
+     "slug": "proyecto-8",
+     "titulo": "Proyecto 8: tu propia base de datos de llaves y valores",
+     "grafico": "Guardar, buscar y recorrer por rangos, con datos en disco.",
+     "lecciones": [
+      {
+       "slug": "tabla-hash-en-memoria",
+       "titulo": "Tabla hash en memoria"
+      },
+      {
+       "slug": "skip-list-ordenada",
+       "titulo": "Skip list ordenada"
+      },
+      {
+       "slug": "arbol-b-en-disco",
+       "titulo": "Árbol B en disco"
+      },
+      {
+       "slug": "consultas-por-rango",
+       "titulo": "Consultas por rango"
+      },
+      {
+       "slug": "cache-lru",
+       "titulo": "Caché LRU"
+      },
+      {
+       "slug": "comparar-estructuras",
+       "titulo": "Comparar estructuras"
+      },
+      {
+       "slug": "pruebas",
+       "titulo": "Pruebas"
+      }
+     ]
+    },
+    {
+     "n": 82,
+     "slug": "proyecto-9",
+     "titulo": "Proyecto 9: red social y sus grafos",
+     "grafico": "Amigos en común, sugerencias, grados de separación y comunidades.",
+     "lecciones": [
+      {
+       "slug": "modelar-la-red",
+       "titulo": "Modelar la red"
+      },
+      {
+       "slug": "amigos-en-comun",
+       "titulo": "Amigos en común"
+      },
+      {
+       "slug": "grados-de-separacion-con-bfs",
+       "titulo": "Grados de separación con BFS"
+      },
+      {
+       "slug": "sugerencias-de-amistad",
+       "titulo": "Sugerencias de amistad"
+      },
+      {
+       "slug": "comunidades-con-union-busqueda",
+       "titulo": "Comunidades con unión-búsqueda"
+      },
+      {
+       "slug": "los-mas-influyentes-con-pagerank",
+       "titulo": "Los más influyentes con PageRank"
+      },
+      {
+       "slug": "pruebas",
+       "titulo": "Pruebas"
+      }
+     ]
+    },
+    {
+     "n": 83,
+     "slug": "proyecto-10",
+     "titulo": "Proyecto 10: planificador de proyectos",
+     "grafico": "Tareas con dependencias, la ruta crítica y la agenda del equipo.",
+     "lecciones": [
+      {
+       "slug": "tareas-y-dependencias",
+       "titulo": "Tareas y dependencias"
+      },
+      {
+       "slug": "orden-topologico",
+       "titulo": "Orden topológico"
+      },
+      {
+       "slug": "detectar-ciclos",
+       "titulo": "Detectar ciclos"
+      },
+      {
+       "slug": "ruta-critica",
+       "titulo": "Ruta crítica"
+      },
+      {
+       "slug": "repartir-tareas-con-monticulos",
+       "titulo": "Repartir tareas con montículos"
+      },
+      {
+       "slug": "intervalos-en-el-calendario",
+       "titulo": "Intervalos en el calendario"
+      },
+      {
+       "slug": "pruebas",
+       "titulo": "Pruebas"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 12,
+   "slug": "entrevistas-y-siguiente-paso",
+   "titulo": "Entrevistas y siguiente paso",
+   "secciones": [
+    {
+     "n": 84,
+     "slug": "preguntas-de-entrevista",
+     "titulo": "Preguntas de entrevista",
+     "grafico": "Tarjetas que se voltean.",
+     "lecciones": [
+      {
+       "slug": "complejidad-y-analisis",
+       "titulo": "Complejidad y análisis: 15 preguntas"
+      },
+      {
+       "slug": "estructuras-de-datos",
+       "titulo": "Estructuras de datos: 25"
+      },
+      {
+       "slug": "ordenar-y-buscar",
+       "titulo": "Ordenar y buscar: 10"
+      },
+      {
+       "slug": "grafos",
+       "titulo": "Grafos: 15"
+      },
+      {
+       "slug": "programacion-dinamica-y-tecnicas",
+       "titulo": "Programación dinámica y técnicas: 15"
+      }
+     ]
+    },
+    {
+     "n": 85,
+     "slug": "banco-de-problemas",
+     "titulo": "Banco de problemas",
+     "grafico": "150 problemas ordenados por patrón y dificultad, con solución en cada lenguaje.",
+     "lecciones": [
+      {
+       "slug": "como-usar-el-banco",
+       "titulo": "Cómo usar el banco"
+      },
+      {
+       "slug": "faciles",
+       "titulo": "Fáciles: 50"
+      },
+      {
+       "slug": "medios",
+       "titulo": "Medios: 70"
+      },
+      {
+       "slug": "dificiles",
+       "titulo": "Difíciles: 30"
+      },
+      {
+       "slug": "repaso-espaciado",
+       "titulo": "Repaso espaciado"
+      }
+     ]
+    },
+    {
+     "n": 86,
+     "slug": "entrevistas-simuladas",
+     "titulo": "Entrevistas simuladas",
+     "grafico": "Un problema con tiempo, tu solución y la comparación.",
+     "lecciones": [
+      {
+       "slug": "un-problema-de-arreglos",
+       "titulo": "Un problema de arreglos"
+      },
+      {
+       "slug": "uno-de-arboles",
+       "titulo": "Uno de árboles"
+      },
+      {
+       "slug": "uno-de-grafos",
+       "titulo": "Uno de grafos"
+      },
+      {
+       "slug": "uno-de-programacion-dinamica",
+       "titulo": "Uno de programación dinámica"
+      },
+      {
+       "slug": "disenar-una-estructura",
+       "titulo": "Diseñar una estructura: caché LRU"
+      },
+      {
+       "slug": "explicar-la-complejidad",
+       "titulo": "Explicar la complejidad"
+      }
+     ]
+    },
+    {
+     "n": 87,
+     "slug": "plan-de-estudio",
+     "titulo": "Plan de estudio",
+     "grafico": "Un calendario de 12 semanas que marca tu avance.",
+     "lecciones": [
+      {
+       "slug": "plan-de-12-semanas",
+       "titulo": "Plan de 12 semanas"
+      },
+      {
+       "slug": "plan-corto-de-4-semanas",
+       "titulo": "Plan corto de 4 semanas"
+      },
+      {
+       "slug": "repasar-sin-olvidar",
+       "titulo": "Repasar sin olvidar"
+      },
+      {
+       "slug": "medir-tu-avance",
+       "titulo": "Medir tu avance"
+      }
+     ]
+    },
+    {
+     "n": 88,
+     "slug": "siguiente-paso",
+     "titulo": "Siguiente paso",
+     "grafico": "Un mapa de lo que sigue.",
+     "lecciones": [
+      {
+       "slug": "libros-clasicos-para-seguir",
+       "titulo": "Libros clásicos para seguir"
+      },
+      {
+       "slug": "cursos-universitarios-gratuitos",
+       "titulo": "Cursos universitarios gratuitos"
+      },
+      {
+       "slug": "programacion-competitiva-en-serio",
+       "titulo": "Programación competitiva en serio"
+      },
+      {
+       "slug": "comunidad-en-espanol",
+       "titulo": "Comunidad en español"
+      },
+      {
+       "slug": "mantenerte-en-forma",
+       "titulo": "Mantenerte en forma"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

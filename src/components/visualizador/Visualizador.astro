@@ -1,0 +1,95 @@
+---
+// Reproductor de algoritmos. Dibuja lo que genera el motor.ts del algoritmo y resalta la línea «@paso» del código.
+// La primera vista sale ya dibujada del servidor; el resto, en src/scripts/visualizador.ts.
+import Lineas from '../leccion/Lineas.astro';
+import SelectorLenguaje from '../SelectorLenguaje.astro';
+import { leerCodigo } from '../../lib/codigo';
+import type { Motor } from '../../algoritmos/tipos';
+interface Props { algoritmo: string; compacto?: boolean }
+const { algoritmo, compacto = false } = Astro.props;
+const motores = import.meta.glob<Motor>('../../algoritmos/*/motor.ts');
+const carga = motores[`../../algoritmos/${algoritmo}/motor.ts`];
+if (!carga) throw new Error(`No existe el algoritmo «${algoritmo}»`);
+const motor = await carga();
+const { datos } = motor.leerDatos(Object.fromEntries(motor.CAMPOS.map((c) => [c.nombre, c.valor])));
+const lista = motor.valores(datos);
+const pasos = [...motor.pasos(datos)];
+const p = pasos[0];
+const codigos = await leerCodigo(algoritmo);
+---
+<section class:list={['visor', { compacto }]} data-visualizador={algoritmo} data-compacto={compacto ? '' : undefined} aria-label="Visualizador paso a paso" id={compacto ? undefined : "visualizador"}>
+  <div class="escena">
+    <div class="desliza"><div class="lienzo" data-lienzo style={`--n:${lista.length}`}>
+      <div class="celdas" data-celdas>{lista.map((v, i) => <div class="celda" data-e="normal"><span class="caja">{v}</span><span class="pos">{i}</span></div>)}</div>
+      <div class="punteros" data-punteros aria-hidden="true"></div>
+    </div></div>
+    <p class="frase" data-frase aria-live="polite">{p.frase}</p>
+    <div class="mandos">
+      <button type="button" data-ir="-1" disabled>Anterior</button>
+      <button type="button" class="principal" data-reproducir>Reproducir</button>
+      <button type="button" data-ir="1">Siguiente</button>
+      <input type="range" data-barra min="0" max={pasos.length - 1} value="0" aria-label="Paso" />
+      <span class="npaso" data-npaso>Paso 1 de {pasos.length}</span>
+      {!compacto && <select data-velocidad aria-label="Velocidad"><option value="0.5">Lento</option><option value="1" selected>Normal</option><option value="2">Rápido</option></select>}
+    </div>
+  </div>
+  <div class="codigo">
+    <div class="info">
+      <SelectorLenguaje aviso={!compacto} />
+      <dl data-variables></dl>
+      <dl data-contadores></dl>
+    </div>
+    {codigos.map((c) => <Lineas codigo={c} />)}
+  </div>
+  {!compacto && (
+    <form class="datos" data-datos novalidate>
+      {motor.CAMPOS.map((c) => <label class:list={{ corto: c.corto }}>{c.etiqueta} <input name={c.nombre} value={c.valor} autocomplete="off" spellcheck="false" /></label>)}
+      <button>Usar mis datos</button>
+      <button type="button" data-azar>Al azar</button>
+      <select data-casos aria-label="Casos preparados"><option value="">Casos preparados</option>{motor.CASOS.map((c, i) => <option value={i}>{c.nombre}</option>)}</select>
+      <button type="button" data-compartir>Copiar enlace a este paso</button>
+      <p role="status" data-aviso></p>
+    </form>
+  )}
+</section>
+<script>
+  import '../../scripts/visualizador';
+</script>
+<style>
+  .visor { border: 1px solid color-mix(in srgb, var(--lima) 45%, transparent); background: var(--panel); margin: 12px 0 0; }
+  .escena { padding: 22px 18px 18px; }
+  .desliza { overflow-x: auto; padding-top: 12px; scrollbar-width: thin; }
+  .lienzo { min-width: calc(var(--n) * 25px); max-width: calc(var(--n) * 92px); }
+  .celdas { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+  .visor :global(.celda) { display: grid; gap: 4px; padding: 0 clamp(1px, .3vw, 4px); text-align: center; }
+  .visor :global(.caja) { position: relative; display: grid; place-items: center; height: clamp(46px, 5vw, 62px); border: 1px solid var(--violeta); background: color-mix(in srgb, var(--violeta) 14%, var(--fondo)); font: 700 clamp(.78rem, 1.4vw, 1.2rem) var(--mono); transition: transform .25s, background-color .25s, color .25s; }
+  .visor :global(.pos) { font: .82rem var(--mono); color: var(--texto2); }
+  .visor :global([data-e='descartado'] .caja) { border: 1px dashed #8a83a0; background: none; color: #b8b0c8; text-decoration: line-through; }
+  .visor :global([data-e='actual'] .caja) { border-color: var(--e-actual); background: var(--e-actual); color: var(--sobre-lima); transform: translateY(-9px); }
+  .visor :global([data-e='encontrado'] .caja) { border-color: var(--e-encontrado); background: var(--e-encontrado); color: #00210f; transform: translateY(-9px); box-shadow: 0 0 26px var(--e-encontrado); }
+  .visor :global([data-e='encontrado'] .caja::after) { content: '✓'; position: absolute; top: -2px; right: 3px; font-size: .8em; }
+  .punteros { position: relative; height: 72px; margin-top: 4px; }
+  .visor :global(.puntero) { position: absolute; top: calc(var(--fila) * 23px); left: calc(100% / var(--n) * (var(--i) + .5)); translate: -50% 0; padding: 3px 6px; font: 700 .8rem/1 var(--mono); background: #2f2a3d; transition: left .3s, top .3s; }
+  .visor :global(.puntero[data-p='medio']) { background: var(--lima); color: var(--sobre-lima); }
+  .frase { font-weight: 700; font-size: 1.12rem; line-height: 1.45; min-height: 3em; }
+  .mandos { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
+  .mandos [data-reproducir] { min-width: 128px; }
+  .mandos input { flex: 1 1 110px; }
+  .npaso { font-variant-numeric: tabular-nums; min-width: 7.6em; }
+  .codigo { border-top: 1px solid var(--borde); background: rgba(0, 0, 0, .36); }
+  .info { display: flex; flex-wrap: wrap; gap: 10px 26px; align-items: center; padding: 12px 18px 0; }
+  .info dl { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; font: .92rem var(--mono); }
+  .info :global(div) { display: flex; gap: 7px; }
+  .info :global(dd) { margin: 0; min-width: 2ch; font-weight: 700; color: var(--c-texto); }
+  .datos { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: end; padding: 16px 18px; border-top: 1px solid var(--borde); }
+  .datos label { display: grid; gap: 3px; flex: 1 1 300px; font-size: .94rem; }
+  .datos .corto { flex: 0 0 92px; }
+  .datos input { width: 100%; font-family: var(--mono); }
+  .datos p { flex-basis: 100%; color: var(--c-texto); }
+  .datos p:empty { display: none; }
+  .datos p:global(.error) { color: #ff8585; }
+  .compacto { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+  .compacto .codigo { border-top: 0; border-left: 1px solid var(--borde); }
+  @media (max-width: 1100px) { .compacto { grid-template-columns: minmax(0, 1fr); } .compacto .codigo { border-left: 0; border-top: 1px solid var(--borde); } }
+  @media (max-width: 600px) { .escena { padding-inline: 12px; } .visor :global(.puntero) { font-size: .7rem; padding: 3px; } .mandos button { flex: 1 1 28%; padding-inline: 6px; } .mandos [data-reproducir] { min-width: 0; } }
+</style>
