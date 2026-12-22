@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto 02 · Ábaco · domina-algoritmos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;600;700&family=Red+Hat+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/comun.css">
+<style>
+/* Ábaco: Cuentas que suben y bajan por sus varillas. Une la época de Al-Juarismi con lo que hace hoy tu programa. */
+:root{--fondo:#1d130d;--lateral:#150d08;--sup:#2a1c13;--sup2:#3d2a1d;--borde:#5a4130;--texto:#fbeedd;--texto2:#dcc5ab;--acento:#ff5a4a;--sobre:#1f0603;--apoyo:#66d1ac;--resalte:#ffc46b;--bien:#7ddc9a;--mal:#ff9384;--cod:#150d08;--ck:#ff8b7d;--cf:#66d1ac;--cd:#ffc46b;--f-titulo:'Young Serif', sans-serif;--f-texto:'Figtree', system-ui, sans-serif;--f-mono:'Red Hat Mono', monospace}
+.pieza{height:calc(100% - 26px)!important;display:flex;flex-direction:column-reverse;align-items:center;background:linear-gradient(90deg,transparent calc(50% - 2px),#c9a27a calc(50% - 2px) calc(50% + 2px),transparent calc(50% + 2px))}
+.pieza i{width:min(94%,52px);height:7.6%;margin-top:.5%;border-radius:50%/50%;background:radial-gradient(circle at 35% 25%,#ff9a86,#e23c2f 55%,#a5201a)}
+.celda:nth-child(even) .pieza i{background:radial-gradient(circle at 35% 25%,#b5f0da,#46b992 55%,#1f7a5d)}
+.barras,.escena{border:16px solid #7a4a26;border-radius:10px;background:#241710}.barras{height:calc(var(--alto) + 40px)}.escena{border-width:10px;margin:14px;padding:14px 8px 0}
+[data-e=comparando] .pieza i,[data-e=medio] .pieza i{background:radial-gradient(circle at 35% 25%,#fff3d6,#ffc46b 55%,#c98524)!important}[data-e=moviendo] .pieza i,[data-e=encontrado] .pieza i{background:radial-gradient(circle at 35% 25%,#fff,#fbeedd 60%,#c7ab88)!important}
+.mapa{display:grid;grid-template-columns:1fr;gap:0;border:16px solid #7a4a26;border-radius:10px;background:#241710;padding:10px 0;max-width:1120px}.ruta{display:grid;grid-template-columns:44px 230px minmax(0,1fr) 210px;gap:14px;align-items:center;padding:7px 20px}.ruta:hover{background:#33221a}.r-n{color:var(--resalte);font:1.3rem var(--f-titulo)}.r-t{font-weight:400}.r-u{display:flex;align-items:center;height:32px;background:linear-gradient(transparent 14px,#c9a27a 14px 18px,transparent 18px)}.r-u i{width:19px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 25%,#8a6a52,#5e4433 60%)}.ruta.lista .r-u i{background:radial-gradient(circle at 35% 25%,#ff9a86,#e23c2f 55%,#a5201a)}.ruta.prox .r-s br,.ruta.lista .r-s br{display:block}
+@media(max-width:760px){.ruta{grid-template-columns:30px minmax(0,1fr);padding:9px 12px}.r-u,.r-s{grid-column:2}}
+</style>
+</head>
+<body>
+<script src="comun/datos.js"></script>
+<script>
+window.BOCETO = {
+  logo: "<svg viewBox=\"0 0 42 42\" aria-hidden=\"true\"><rect x=\"3\" y=\"4\" width=\"36\" height=\"34\" rx=\"4\" fill=\"none\" stroke=\"#a8703f\" stroke-width=\"4\"/><path d=\"M13 6v30M21 6v30M29 6v30\" stroke=\"#dcc5ab\" stroke-width=\"1.5\"/><g fill=\"#ff5a4a\"><ellipse cx=\"13\" cy=\"31\" rx=\"5\" ry=\"3.4\"/><ellipse cx=\"21\" cy=\"31\" rx=\"5\" ry=\"3.4\"/><ellipse cx=\"21\" cy=\"24\" rx=\"5\" ry=\"3.4\"/></g><g fill=\"#66d1ac\"><ellipse cx=\"29\" cy=\"31\" rx=\"5\" ry=\"3.4\"/><ellipse cx=\"29\" cy=\"24\" rx=\"5\" ry=\"3.4\"/><ellipse cx=\"29\" cy=\"17\" rx=\"5\" ry=\"3.4\"/></g></svg>",
+  titular: "Contar, comparar, mover",
+  bajada: "Eso es todo lo que hace un algoritmo. Aquí ves cada movimiento, cuenta por cuenta, en nueve lenguajes.",
+  barras: 14,
+  pieza: (f)=>"<i></i>".repeat(Math.max(1,Math.round(f*12))),
+};
+</script>
+<script src="comun/comun.js"></script>
+</body>
+</html>

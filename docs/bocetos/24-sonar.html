@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto 24 · Sonar · domina-algoritmos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Sarabun:wght@400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/base.css">
+<link rel="stylesheet" href="comun/familia.css">
+<style>
+/* Sonar: La búsqueda binaria convertida en un sonar: el haz descarta media circunferencia en cada pulso hasta dar con el dato. */
+:root{--fondo:#050b0d;--a1:#35f0d0;--a2:#ff6b4a;--a3:#ffe28a;--a4:#7fb4ff;--sobre:#00251e;--fh:'Chakra Petch',sans-serif;--ft:'Sarabun',sans-serif;--fm:'Share Tech Mono',monospace}
+:root{--r:3px}.nodo{border-radius:0;transform:rotate(45deg);width:12px;height:12px}.panel,.ru,.visor,.practica{clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,20px 100%,0 calc(100% - 20px))}
+</style>
+</head>
+<body>
+<script src="comun/datos.js"></script>
+<script>
+window.BOCETO = {
+  logo: "<svg viewBox=\"0 0 42 42\" aria-hidden=\"true\"><circle cx=\"21\" cy=\"21\" r=\"18\" fill=\"none\" stroke=\"#35f0d0\" stroke-width=\"2.6\"/><circle cx=\"21\" cy=\"21\" r=\"10\" fill=\"none\" stroke=\"#35f0d0\" stroke-width=\"2\" opacity=\".5\"/><path d=\"M21 21V3a18 18 0 0 1 16 10z\" fill=\"#35f0d0\" opacity=\".6\"/><circle cx=\"28\" cy=\"13\" r=\"3.6\" fill=\"#ff6b4a\"/></svg>",
+  lema: "Busca menos, encuentra antes", panel: "Búsqueda binaria en vivo", ms: 520,
+  titular: "Encuéntralo en <em>seis miradas</em>",
+  bajada: "Hay 63 datos en este círculo. En cada pulso la búsqueda binaria descarta la mitad. Aprende por qué nunca falla.",
+  escena(fondo) {
+const n=63,l=[];let v=3;for(let i=0;i<n;i++)l.push(v+=1+Math.floor(Math.random()*9));let obj=l[Math.floor(Math.random()*n)],a=0,b=n-1,m=-1,k=0,ok=false;
+return{paso(){if(ok)return'fin';if(m>=0){if(l[m]<obj)a=m+1;else b=m-1}m=(a+b)>>1;k++;if(l[m]===obj)ok=true},dibuja(x,w,h){const cx=w*(fondo?.66:.5),cy=h/2,R=Math.min(w,h)*(fondo?.6:.44),an=i=>-Math.PI/2+i/n*Math.PI*2;x.strokeStyle='rgba(255,255,255,.13)';x.lineWidth=1;for(const f of[.3,.55,.8]){x.beginPath();x.arc(cx,cy,R*f,0,7);x.stroke()}x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,R*.9,an(a-.5),an(b+.5));x.closePath();const g=x.createRadialGradient(cx,cy,0,cx,cy,R*.9);g.addColorStop(0,'transparent');g.addColorStop(1,COL[0]);x.fillStyle=g;x.globalAlpha=.36;x.fill();x.globalAlpha=1;for(let i=0;i<n;i++){const d=i>=a&&i<=b,t=an(i);x.fillStyle=ok&&i===m?COL[2]:i===m?COL[1]:d?COL[0]:'rgba(255,255,255,.24)';x.shadowBlur=i===m?26:d&&!fondo?9:0;x.shadowColor=x.fillStyle;x.beginPath();x.arc(cx+Math.cos(t)*R,cy+Math.sin(t)*R,i===m?9:d?4.4:2.6,0,7);x.fill()}x.shadowBlur=0;if(m>=0){x.strokeStyle=ok?COL[2]:COL[1];x.lineWidth=3;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+Math.cos(an(m))*R*.95,cy+Math.sin(an(m))*R*.95);x.stroke()}if(!fondo){x.beginPath();x.arc(cx,cy,R*.27,0,7);x.fillStyle=NEGRO;x.fill();x.textAlign='center';x.fillStyle='#fff';x.font='700 '+R*.2+'px "Chakra Petch"';x.fillText(m<0?'?':l[m],cx,cy+R*.05);x.font='600 '+Math.max(12,R*.078)+'px Sarabun';x.fillStyle=COL[2];x.fillText('busco '+obj,cx,cy+R*.16)}},
+texto:()=>ok?'Encontrado: el '+obj+' apareció en '+k+(k===1?' mirada.':' miradas.'):m<0?'Listo para buscar el '+obj+'.':l[m]+(l[m]<obj?' es menor':' es mayor')+' que '+obj+'. Descarta la otra parte.',cuenta:()=>'Quedan '+(ok?1:b-a+1)+' de 63'}
+  },
+};
+</script>
+<script src="comun/familia.js"></script>
+<script src="comun/motor.js"></script>
+</body>
+</html>

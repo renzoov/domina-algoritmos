@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto 29 · Aurora · domina-algoritmos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@700;900&family=Manrope:wght@400;600;700&family=Azeret+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/base.css">
+<link rel="stylesheet" href="comun/familia.css">
+<style>
+/* Aurora: Un montículo flota sobre una aurora: los nodos de vidrio intercambian lugares hasta que el mayor llega arriba. */
+:root{--fondo:#04080f;--a1:#6ff7c1;--a2:#6cb8ff;--a3:#ff9ad5;--a4:#ffe39a;--sobre:#002417;--fh:'Urbanist',sans-serif;--ft:'Manrope',sans-serif;--fm:'Azeret Mono',monospace}
+:root{--r:16px;--of:.1}body::before{content:"";position:fixed;inset:-20%;z-index:-2;background:radial-gradient(42% 34% at 72% 24%,rgba(48,214,160,.38),transparent),radial-gradient(38% 38% at 44% 12%,rgba(60,120,255,.36),transparent),radial-gradient(30% 34% at 92% 52%,rgba(255,110,190,.25),transparent);animation:au 16s ease-in-out infinite alternate}@keyframes au{to{transform:translate(-7%,5%) rotate(5deg)}}html{background:var(--fondo)}body{background:none}.lateral{background:rgba(4,8,15,.62)}.panel,.ru,.visor,.practica,.muestra,.dequien article{background:rgba(9,16,28,.7);border-color:rgba(255,255,255,.2)}.boton{border-radius:99px}.hero h1 em,.lec h1{background:linear-gradient(90deg,var(--a1),var(--a2) 60%,var(--a3));background-clip:text;color:transparent;text-shadow:none;width:max-content;max-width:100%}.lec h1,.hero h1{font-weight:900}
+</style>
+</head>
+<body>
+<script src="comun/datos.js"></script>
+<script>
+window.BOCETO = {
+  logo: "<svg viewBox=\"0 0 42 42\" aria-hidden=\"true\"><path d=\"M21 9L9 22M21 9l12 13M9 22l-4 12M9 22l5 12M33 22l-5 12M33 22l4 12\" stroke=\"#6cb8ff\" stroke-width=\"2.4\"/><circle cx=\"21\" cy=\"9\" r=\"6.5\" fill=\"#6ff7c1\"/><circle cx=\"9\" cy=\"22\" r=\"5\" fill=\"#6cb8ff\"/><circle cx=\"33\" cy=\"22\" r=\"5\" fill=\"#ff9ad5\"/><g fill=\"#c3c8d6\"><circle cx=\"5\" cy=\"35\" r=\"3\"/><circle cx=\"14\" cy=\"35\" r=\"3\"/><circle cx=\"28\" cy=\"35\" r=\"3\"/><circle cx=\"37\" cy=\"35\" r=\"3\"/></g></svg>",
+  lema: "Algoritmos con claridad", panel: "Montículo en vivo", ms: 480,
+  titular: "Lo difícil, <em>por fin claro</em>",
+  bajada: "Cada nodo se compara con sus hijos y baja hasta su sitio. Mira cómo el mayor llega solo a la cima, sin ordenar los demás.",
+  escena(fondo) {
+const n=31,a=Array.from({length:n},()=>5+Math.floor(Math.random()*94));let act=[],c=0,fin=false,msg='El montículo empieza desordenado.';
+function*hp(){for(let s=(n>>1)-1;s>=0;s--){let i=s;for(;;){let l=2*i+1,r=l+1,m=i;if(l<n){c++;if(a[l]>a[m])m=l}if(r<n){c++;if(a[r]>a[m])m=r}act=[i,l,r].filter(z=>z<n);msg=m===i?a[i]+' ya es mayor que sus hijos.':a[i]+' es menor que '+a[m]+': cambian de lugar.';yield;if(m===i)break;[a[i],a[m]]=[a[m],a[i]];act=[i,m];yield;i=m;if(2*i+1>=n)break}}}const g=hp();
+return{paso(){if(g.next().done){if(!fin){fin=true;act=[0];msg='Listo: '+a[0]+', el mayor, quedó en la cima.'}return'fin'}},dibuja(x,w,h){const p=i=>{const d=Math.floor(Math.log2(i+1)),k=i+1-2**d;return[(k+.5)/2**d*w,h*(.1+d*.2)]};x.lineWidth=2;for(let i=1;i<n;i++){const u=(i-1)>>1,on=act.includes(i)&&act.includes(u);x.strokeStyle=on?COL[0]:'rgba(255,255,255,.24)';x.beginPath();x.moveTo(...p(u));x.lineTo(...p(i));x.stroke()}x.textAlign='center';x.textBaseline='middle';for(let i=0;i<n;i++){const[X,Y]=p(i),d=Math.floor(Math.log2(i+1)),r=Math.min([30,26,23,19,16][d],w/2**d*.44),on=act.includes(i),col=COL[[0,1,2,3,1][d]];x.shadowBlur=on?28:0;x.shadowColor=COL[0];x.fillStyle=NEGRO;x.beginPath();x.arc(X,Y,r,0,7);x.fill();x.shadowBlur=0;x.fillStyle=on?COL[0]:col;x.globalAlpha=on?1:.24;x.fill();x.globalAlpha=1;x.strokeStyle=on?'#fff':col;x.stroke();x.fillStyle=on?'#002417':'#fff';x.font='700 '+Math.max(10,r*.8)+'px Urbanist';x.fillText(a[i],X,Y+1)}},
+texto:()=>msg,cuenta:()=>c+' comparaciones'}
+  },
+};
+</script>
+<script src="comun/familia.js"></script>
+<script src="comun/motor.js"></script>
+</body>
+</html>

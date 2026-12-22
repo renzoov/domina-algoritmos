@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto 14 · Mapa de memoria · domina-algoritmos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chivo:wght@400;700;900&family=Chivo+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/base.css">
+<style>
+/* Mapa de memoria: Una pantalla llena de casillas de memoria que pasan del caos al degradado cuando el algoritmo ordena. En la lección ves direcciones, valores y punteros reales. */
+:root{--fondo:#0c2a2e;--sup:#133a3f;--sup2:#1f5258;--borde:#2a636a;--texto:#f3faf6;--texto2:#bfd8d6;--acento:#ff7a59;--sobre:#2b0a01;--apoyo:#7fd6c9;--resalte:#ffd9a0;--ck:#7fd6c9;--cf:#ff9c82;--cd:#ffd9a0;--fh:'Chivo',sans-serif;--ft:'Chivo',sans-serif;--fm:'Chivo Mono',monospace;--r:0px}
+.top{display:flex;gap:24px;align-items:center;padding:14px clamp(16px,3vw,40px)}.top nav{display:flex;gap:22px;margin-left:auto}.top nav a:hover{color:var(--acento)}
+.campo{position:relative}.mem{position:relative;height:calc(var(--filas)*var(--h));--filas:6;--h:min(7.4vw,96px)}.mem .celda{left:calc(100%/16*var(--x));top:calc(var(--h)*var(--y));width:calc(100%/16);height:var(--h);bottom:auto}.mem .pieza{height:100%;background:color-mix(in oklab,#ffe3b3 calc((1 - var(--f))*100%),#c8321f);color:#2b0a01;font:700 clamp(.6rem,1.15vw,1.02rem)/1 var(--fm);display:grid;place-items:center}.mem .num{display:none}.mem [data-e=comparando] .pieza{background:#7fd6c9}.mem [data-e=moviendo] .pieza{background:#fff}
+.leyenda{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding:14px clamp(16px,3vw,40px);background:var(--sup)}
+.dos{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:50px;padding:46px clamp(16px,3vw,40px)}.dos h1{font-size:clamp(2.7rem,6vw,5.6rem);font-weight:900;letter-spacing:-.03em;line-height:.98}.dos p{font-size:1.14rem;margin-bottom:18px}
+.dirs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0 clamp(16px,3vw,40px) 60px;border:1px solid var(--borde);border-width:1px 0 0 1px}.dirs a{border:1px solid var(--borde);border-width:0 1px 1px 0;padding:16px 18px 20px;min-height:148px}.dirs a:hover{background:var(--sup)}.dirs code{color:var(--apoyo)}.dirs b{display:block;font-size:1.3rem;line-height:1.2;margin:10px 0 4px}.dirs .si{background:var(--acento);color:var(--sobre)}.dirs .si code{color:inherit}
+.con{display:grid;grid-template-columns:230px minmax(0,1fr);border-top:1px solid var(--borde)}.lateral{padding:22px 10px 22px clamp(12px,2vw,28px);border-right:1px solid var(--borde)}
+.lec h1{font-size:clamp(2.6rem,5vw,4.4rem);font-weight:900;letter-spacing:-.03em}.lec>section{padding:26px clamp(16px,3vw,40px)}.lec h2{font-size:1.6rem;margin-bottom:8px;color:var(--apoyo)}.lec p{max-width:66ch}
+.ram{background:#071d20}.ram .celdas{height:132px}.ram .celda{justify-content:stretch}.ram .pieza{height:104px;border:2px solid #0c2a2e;background:#ffd9a0;color:#2b0a01;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 clamp(1rem,2.3vw,2rem)/1.1 var(--fm)}.ram small{font:400 clamp(.5rem,.85vw,.78rem) var(--fm)}.ram [data-e=descartado] .pieza{background:#1f5258;color:#a9cfcc}.ram [data-e=medio] .pieza{background:var(--acento)}.ram [data-e=encontrado] .pieza{background:#8fe3a0}
+.regs{display:flex;flex-wrap:wrap;gap:8px 34px;font:1rem var(--fm)}.regs b{font-size:1.5rem;color:var(--resalte);margin-left:8px}.par{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}
+@media(max-width:920px){.top nav{display:none}.top .menu{margin-left:auto}.dos,.par,.con{grid-template-columns:minmax(0,1fr)}.dirs{grid-template-columns:repeat(2,minmax(0,1fr))}.con{display:block}.mem{--h:9vw}}
+</style>
+</head>
+<body>
+<script src="comun/datos.js"></script>
+<script>
+const LOGO='<svg viewBox="0 0 42 42"><path d="M3 3h12v12H3z" fill="#ffe3b3"/><path d="M15 3h12v12H15zM3 15h12v12H3z" fill="#ffb38a"/><path d="M27 3h12v12H27zM15 15h12v12H15zM3 27h12v12H3z" fill="#ff7a59"/><path d="M27 15h12v12H27zM15 27h12v12H15zM27 27h12v12H27z" fill="#c8321f"/></svg>';
+const dir=(i)=>'0x'+(4096+i*4).toString(16);
+window.BOCETO={ritmo:45,pieza:(f,v,i)=>`${v}<small>${dir(i)}</small>`,
+html(T){return `<header class="top"><a class="marca" href="#portada">${LOGO}<span>domina<b>algoritmos</b></span></a><nav><a href="#rutas">Rutas</a><a>Problemas</a><a>Proyectos</a><a>Buscar</a></nav>${T.idioma}${T.menu}</header>
+<main id="portada"><style>.mem small{display:none}</style><div class="mem fila" data-barras="96" data-cols="16"></div><div class="leyenda">${T.alg}<span><b class="x-comp"></b> comparaciones</span><span><b class="x-mov"></b> movimientos</span>${T.ordenar}</div>
+<section class="dos"><h1>Mira la memoria mientras piensa</h1><div><p>Eso de arriba son 96 números guardados en memoria. Un algoritmo los está ordenando ahora mismo, casilla por casilla.</p><p>Aprende qué hace, cuánto cuesta y cómo se escribe en nueve lenguajes.</p><a class="boton" href="#leccion">Ver la búsqueda binaria</a></div></section>
+<section class="dirs" id="rutas">${T.rutas.map(r=>`<a class="${r.listo?'si':''}" ${r.listo?'href="#leccion"':''}><code>Ruta ${r.n}</code><b>${r.t}</b>${r.s} secciones<br>${r.listo||'Próximamente'}</a>`).join('')}</section></main>
+<main id="leccion" hidden><div class="con"><aside class="lateral">${T.temario}</aside><article class="lec"><section><h1>Búsqueda binaria</h1><p style="margin-top:14px;font-size:1.1rem">${T.problema}</p></section>
+<section class="ram"><div class="fila celdas" data-celdas></div><div class="fila punteros"></div><div class="regs"><span>izquierda<b class="x-izq"></b></span><span>derecha<b class="x-der"></b></span><span>medio<b class="x-medio"></b></span><span>elementos mirados<b class="x-vistos"></b></span></div><p class="x-frase" style="margin:14px 0 4px"></p>${T.mandos}</section>
+<section class="par"><div>${T.idioma}<pre data-codigo style="background:#071d20;padding:14px 0;margin-top:10px"></pre></div><div><h2>La idea</h2><p>${T.idea}</p><h2 style="margin-top:22px">Prueba con tus datos</h2>${T.datos}</div></section>
+<section class="par"><div><h2>Cuánto cuesta</h2>${T.costos}</div><div><h2>Ponte a prueba</h2>${T.prueba}</div></section><section style="background:var(--sup)"><h2>Ojo con esto</h2><p>${T.ojo}</p></section></article></div></main><footer class="leyenda">Creado por <b>@renzoov</b></footer>`}};
+</script>
+<script src="comun/motor.js"></script>
+</body>
+</html>

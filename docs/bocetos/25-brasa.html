@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto 25 · Brasa · domina-algoritmos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@600;700&family=Instrument+Sans:wght@400;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/base.css">
+<link rel="stylesheet" href="comun/familia.css">
+<style>
+/* Brasa: Una tabla de programación dinámica se enciende casilla por casilla, como carbón, y al final brilla el camino de la respuesta. */
+:root{--fondo:#0a0705;--a1:#ff7a2f;--a2:#ffd166;--a3:#ff4d6d;--a4:#8fd0ff;--sobre:#2b0e00;--fh:'Familjen Grotesk',sans-serif;--ft:'Instrument Sans',sans-serif;--fm:'DM Mono',monospace}
+:root{--r:5px}.nodo{border-radius:2px}.sec.on .nodo{background:var(--a2);border-color:var(--a2)}.secs::before{display:none}.ru{border-width:1px 1px 1px 6px}.hero h1 em{background:linear-gradient(90deg,var(--a2),var(--a1) 60%,var(--a3));background-clip:text;color:transparent;text-shadow:none}
+</style>
+</head>
+<body>
+<script src="comun/datos.js"></script>
+<script>
+window.BOCETO = {
+  logo: "<svg viewBox=\"0 0 42 42\" aria-hidden=\"true\"><g><path d=\"M4 4h10v10H4z\" fill=\"#5b2410\"/><path d=\"M16 4h10v10H16zM4 16h10v10H4z\" fill=\"#a83c12\"/><path d=\"M16 16h10v10H16z\" fill=\"#ff7a2f\"/><path d=\"M28 16h10v10H28zM16 28h10v10H16z\" fill=\"#ffa53d\"/><path d=\"M28 28h10v10H28z\" fill=\"#ffd166\"/></g></svg>",
+  lema: "Resuelve una vez, recuerda siempre", panel: "Distancia de edición en vivo", ms: 75,
+  titular: "Problemas grandes, <em>casilla por casilla</em>",
+  bajada: "Esta tabla calcula cuántos cambios separan dos palabras. Cada casilla aprovecha las anteriores: eso es programación dinámica.",
+  escena(fondo) {
+const P=fondo?['estructurasdedatosyalgoritmos','programaciondinamica']:[['algoritmo','logaritmo'],['ordenar','adornar'],['camino','molino']][Math.floor(Math.random()*3)],A=P[0],B2=P[1],n=B2.length+1,m=A.length+1,t=Array.from({length:n},()=>Array(m).fill(null));let k=0,cam=[],fin=false;
+return{paso(){if(k<n*m){const i=(k/m)|0,j=k%m;t[i][j]=!i?j:!j?i:Math.min(t[i-1][j]+1,t[i][j-1]+1,t[i-1][j-1]+(A[j-1]===B2[i-1]?0:1));k++;return}if(!cam.length)cam.push([n-1,m-1]);else{const[i,j]=cam[cam.length-1];if(!i&&!j){fin=true;return'fin'}const op=[];if(i&&j&&t[i][j]===t[i-1][j-1]+(A[j-1]===B2[i-1]?0:1))op.push([i-1,j-1]);if(i&&t[i][j]===t[i-1][j]+1)op.push([i-1,j]);if(j&&t[i][j]===t[i][j-1]+1)op.push([i,j-1]);cam.push(op[0])}},
+dibuja(x,w,h){const e=fondo?0:1,s=fondo?Math.max(w/m,h/n):Math.min((w-24)/(m+e),(h-20)/(n+e)),ox=(w-s*(m+e))/2+s*e,oy=(h-s*(n+e))/2+s*e;x.textAlign='center';x.textBaseline='middle';const cs=new Set(cam.map(c=>c+''));if(!fondo){x.font='700 '+s*.52+'px "Familjen Grotesk"';x.fillStyle=COL[1];for(let j=1;j<m;j++)x.fillText(A[j-1],ox+(j+.5)*s,oy-s*.45);for(let i=1;i<n;i++)x.fillText(B2[i-1],ox-s*.45,oy+(i+.5)*s)}for(let i=0;i<n;i++)for(let j=0;j<m;j++){const v=t[i][j],c=cs.has(i+','+j),u=k-1===i*m+j;const f=v===null?0:1-Math.min(1,v/(Math.max(n,m)*.8));x.fillStyle=v===null?'rgba(255,255,255,.05)':c?COL[1]:'hsl('+(8+f*22)+' '+(70+f*30)+'% '+(13+f*39)+'%)';x.shadowBlur=(c||u)&&!fondo?20:0;x.shadowColor=COL[1];x.beginPath();x.roundRect(ox+j*s+2,oy+i*s+2,s-4,s-4,s*.13);x.fill();x.shadowBlur=0;if(u){x.strokeStyle='#fff';x.lineWidth=2;x.stroke()}if(v!==null&&!fondo){x.fillStyle=c||f>.72?'#200a00':'#fff';x.font='500 '+s*.4+'px "DM Mono"';x.fillText(v,ox+(j+.5)*s,oy+(i+.53)*s)}}},
+texto:()=>cam.length?'De «'+A+'» a «'+B2+'» hay '+t[n-1][m-1]+' cambios.':'Cada casilla mira a sus tres vecinas y elige la más barata.',cuenta:()=>Math.min(k,n*m)+' de '+n*m+' casillas'}
+  },
+};
+</script>
+<script src="comun/familia.js"></script>
+<script src="comun/motor.js"></script>
+</body>
+</html>

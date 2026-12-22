@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto 03 · Mosaico · domina-algoritmos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Mulish:wght@400;600;700&family=Spline+Sans+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/comun.css">
+<style>
+/* Mosaico: Azulejos de ocho puntas de la época en que nació la palabra «algoritmo»: una regla simple repetida hasta formar algo grande. */
+:root{--fondo:#0b1c5c;--lateral:#081547;--sup:#132870;--sup2:#20398c;--borde:#3a55ad;--texto:#ffffff;--texto2:#ccd7ff;--acento:#35dcca;--sobre:#04201f;--apoyo:#ffc14d;--resalte:#ffd98a;--bien:#7df0b0;--mal:#ff9b8f;--cod:#081547;--ck:#35dcca;--cf:#ffc14d;--cd:#ffa9c0;--f-titulo:'Reem Kufi', sans-serif;--f-texto:'Mulish', system-ui, sans-serif;--f-mono:'Spline Sans Mono', monospace}
+:root{--est:polygon(50% 0,63% 18%,85% 15%,82% 37%,100% 50%,82% 63%,85% 85%,63% 82%,50% 100%,37% 82%,15% 85%,18% 63%,0 50%,18% 37%,15% 15%,37% 18%)}
+body{background-image:conic-gradient(from 45deg at 50% 50%,#0e2168 25%,transparent 0 50%,#0e2168 0 75%,transparent 0);background-size:56px 56px}
+.pieza{height:calc(100% - 26px)!important;display:flex;flex-direction:column-reverse;align-items:center}.pieza i{height:14.2%;aspect-ratio:1;max-width:100%;background:radial-gradient(circle,#ffc14d 0 24%,#0b1c5c 25% 34%,#35dcca 35%);clip-path:var(--est)}
+.celda:nth-child(3n) .pieza i{background:radial-gradient(circle,#fff 0 24%,#0b1c5c 25% 34%,#5b8cff 35%)}.celda:nth-child(3n+1) .pieza i{background:radial-gradient(circle,#35dcca 0 24%,#0b1c5c 25% 34%,#ffc14d 35%)}
+[data-e=comparando] .pieza i,[data-e=medio] .pieza i{background:radial-gradient(circle,#0b1c5c 0 24%,#fff 25%)!important}[data-e=moviendo] .pieza i,[data-e=encontrado] .pieza i{background:radial-gradient(circle,#fff 0 24%,#ff7a6b 25%)!important}
+h1,h2,h3,.r-t{word-spacing:.14em}.barras{height:calc(var(--alto) + 50px);border-bottom:6px solid var(--apoyo)}
+.mapa{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 4px;max-width:1000px}.ruta{aspect-ratio:1;clip-path:var(--est);background:#20398c;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:19%}.ruta.lista{background:#0f7f80}.ruta:nth-child(even).prox{background:#2a47a6}.ruta:hover{background:#3a55ad}.r-n{color:var(--apoyo);font:700 1.7rem/1 var(--f-titulo)}.r-s{font-size:.84rem}
+@media(max-width:1100px){.mapa{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:760px){.mapa{grid-template-columns:repeat(2,minmax(0,1fr))}.r-s{display:none}.r-t{font-size:.95rem}}
+</style>
+</head>
+<body>
+<script src="comun/datos.js"></script>
+<script>
+window.BOCETO = {
+  logo: "<svg viewBox=\"0 0 42 42\" aria-hidden=\"true\"><path d=\"M21 2l6 9 11-2-2 11 4 1-9 6 2 11-11-2-6 6-6-9-8 1 2-11-3-3 9-6-2-9 9 1z\" fill=\"#35dcca\"/><rect x=\"13\" y=\"13\" width=\"16\" height=\"16\" fill=\"#0b1c5c\"/><rect x=\"13\" y=\"13\" width=\"16\" height=\"16\" fill=\"#ffc14d\" transform=\"rotate(45 21 21) scale(.62) translate(13 13)\"/></svg>",
+  titular: "Una regla simple, repetida",
+  bajada: "Así se arma un mosaico y así funciona un algoritmo. Míralo pieza por pieza, en tu lenguaje.",
+  barras: 14,
+  pieza: (f)=>"<i></i>".repeat(Math.max(1,Math.round(f*7))),
+};
+</script>
+<script src="comun/comun.js"></script>
+</body>
+</html>

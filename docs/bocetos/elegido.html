@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diseño elegido · Tablero de puntos · domina-algoritmos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@800;900&family=Onest:wght@400;600;700&family=Reddit+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/base.css">
+<link rel="stylesheet" href="comun/familia.css">
+<style>
+/* Tablero de puntos: Un tablero de miles de puntos que se encienden, con títulos hechos de la misma trama. Crudo, preciso y muy reconocible. */
+:root{--fondo:#080808;--a1:#ff4b2b;--a2:#ffffff;--a3:#ffb02e;--a4:#9fd6ff;--sobre:#2a0500;--fh:'Doto',sans-serif;--ft:'Onest',sans-serif;--fm:'Reddit Mono',monospace}
+:root{--r:0px}h1,h2,.lat-t,.ru i,.dequien span,.creo b,.camino p{font-weight:900!important}.hero h1{font-size:clamp(3rem,5.4vw,5.4rem);line-height:.98}.lec h1{font-size:clamp(2.9rem,5vw,4.6rem)}.ru i{font-size:2.6rem}.ru b,.dequien h3{font-family:var(--ft)}body{background-image:radial-gradient(rgba(255,255,255,.085) 1.2px,transparent 1.6px);background-size:13px 13px}.nodo{border-width:0;background:#4a4a4a}.secs::before{background:none;border-left:3px dotted #555;width:0}.lat-t{color:#fff}.marca b{color:var(--a1)}
+.secs .sec:nth-child(4n+1) .nodo{background:var(--a1)}.secs .sec:nth-child(4n+2) .nodo{background:var(--a2)}.secs .sec:nth-child(4n+3) .nodo{background:var(--a3)}.secs .sec:nth-child(4n) .nodo{background:var(--a4)}.lat-t{color:var(--a1)}:root{--of:.1}
+.fondo-pt{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.75}body:has(#leccion:not([hidden])) .fondo-pt{opacity:.45}body .fondo-pt.oscuro{opacity:1!important}.elige-fondo{position:fixed;z-index:50;right:16px;bottom:16px;display:flex;align-items:center;gap:6px;padding:6px;background:#0b090f;border:2px solid var(--a1);white-space:nowrap}.elige-fondo a{display:grid;place-items:center;min-width:44px;min-height:44px;padding:0 12px;font-weight:700}.elige-fondo a:hover{background:var(--a1);color:#141f00}.elige-fondo span{min-width:130px;text-align:center;line-height:1.3;font-size:.94rem}.elige-fondo b{display:block;color:var(--a1)}
+.pie-pt{margin-top:30px;padding:0 clamp(16px,3vw,44px) 28px;background:#0b090f}.franja{display:block;width:calc(100% + 2*clamp(16px,3vw,44px));margin-inline:calc(-1*clamp(16px,3vw,44px));height:54px;border-block:1px solid #352c45}.pp-filas{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:20px 40px;padding-top:20px}.pp-lema{max-width:62ch;font-size:.96rem;color:var(--texto2)}.pp-lema b{color:#fff}.pp-lema em{font-style:normal;color:var(--a1)}.pp-lic{font-size:.88rem;color:var(--texto2);margin-top:4px}.pp-lic a{color:var(--a4);text-decoration:underline}
+.pp-autor{display:flex;align-items:center;gap:8px;margin-top:10px}.pp-firma{width:147px;height:40px}.pp-gh{display:grid;place-items:center;width:36px;height:36px;border:1px solid #5b4a78}.pp-gh:hover{border-color:var(--a1);color:var(--a1)}.pp-gh svg{width:18px;fill:currentColor}.pie-pt nav{display:grid;grid-template-columns:auto auto;gap:7px 28px;font-weight:600}.pie-pt nav a{width:max-content;border-bottom:2px dotted var(--a2)}.pie-pt nav a:hover{color:var(--a1);border-color:var(--a1)}
+.ojo{border-color:#ff2d2d;background:#1d0707}.ojo b{color:#ff4a4a}[data-e=encontrado] .pieza{background:#00e676;border-color:#00e676;box-shadow:0 0 30px #00e676}
+</style>
+</head>
+<body>
+<script src="comun/datos.js"></script>
+<script>
+window.BOCETO = {
+  logo: "<svg viewBox=\"0 0 42 42\" aria-hidden=\"true\"><circle cx=\"5\" cy=\"5\" r=\"3.1\" fill=\"#3a3a3a\"/><circle cx=\"13\" cy=\"5\" r=\"3.1\" fill=\"#3a3a3a\"/><circle cx=\"21\" cy=\"5\" r=\"3.1\" fill=\"#3a3a3a\"/><circle cx=\"29\" cy=\"5\" r=\"3.1\" fill=\"#3a3a3a\"/><circle cx=\"37\" cy=\"5\" r=\"3.1\" fill=\"#ff4b2b\"/><circle cx=\"5\" cy=\"13\" r=\"3.1\" fill=\"#3a3a3a\"/><circle cx=\"13\" cy=\"13\" r=\"3.1\" fill=\"#3a3a3a\"/><circle cx=\"21\" cy=\"13\" r=\"3.1\" fill=\"#3a3a3a\"/><circle cx=\"29\" cy=\"13\" r=\"3.1\" fill=\"#ff4b2b\"/><circle cx=\"37\" cy=\"13\" r=\"3.1\" fill=\"#ff4b2b\"/><circle cx=\"5\" cy=\"21\" r=\"3.1\" fill=\"#3a3a3a\"/><circle cx=\"13\" cy=\"21\" r=\"3.1\" fill=\"#3a3a3a\"/><circle cx=\"21\" cy=\"21\" r=\"3.1\" fill=\"#ff4b2b\"/><circle cx=\"29\" cy=\"21\" r=\"3.1\" fill=\"#ff4b2b\"/><circle cx=\"37\" cy=\"21\" r=\"3.1\" fill=\"#ff4b2b\"/><circle cx=\"5\" cy=\"29\" r=\"3.1\" fill=\"#3a3a3a\"/><circle cx=\"13\" cy=\"29\" r=\"3.1\" fill=\"#ff4b2b\"/><circle cx=\"21\" cy=\"29\" r=\"3.1\" fill=\"#ff4b2b\"/><circle cx=\"29\" cy=\"29\" r=\"3.1\" fill=\"#ff4b2b\"/><circle cx=\"37\" cy=\"29\" r=\"3.1\" fill=\"#ff4b2b\"/><circle cx=\"5\" cy=\"37\" r=\"3.1\" fill=\"#ff4b2b\"/><circle cx=\"13\" cy=\"37\" r=\"3.1\" fill=\"#ff4b2b\"/><circle cx=\"21\" cy=\"37\" r=\"3.1\" fill=\"#ff4b2b\"/><circle cx=\"29\" cy=\"37\" r=\"3.1\" fill=\"#ff4b2b\"/><circle cx=\"37\" cy=\"37\" r=\"3.1\" fill=\"#ff4b2b\"/></svg>",
+  lema: "Punto por punto", panel: "Ordenamiento por mezcla en vivo", ms: 60,
+  titular: "Todo encaja, <em>punto por punto</em>",
+  bajada: "Divide, ordena y mezcla: así avanza este tablero. Cada columna es un dato y cada encendido, un paso del algoritmo.",
+  escena(fondo) {
+const P=window.PALETA,tono=(i,y)=>{if(!P)return'#d9d9d9';const D=P.dots,k=D.length;return D[P.modo==='valor'?Math.min(k-1,Math.floor((a[i]-1)/(F-1)*k)):P.modo==='filas'?Math.min(k-1,Math.floor(y/F*k)):P.modo==='alterna'?i%k:Math.min(k-1,Math.floor(i/n*k))]};const n=fondo?80:46,F=fondo?44:25,a=Array.from({length:n},(_,i)=>1+Math.round(i/(n-1)*(F-2))).sort(()=>Math.random()-.5);let r=[0,n-1],on=-1,c=0,fin=false;
+function*mz(l,h){if(l>=h)return;const m=(l+h)>>1;yield*mz(l,m);yield*mz(m+1,h);const t=a.slice(l,h+1);let i=0,j=m+1-l;for(let k=l;k<=h;k++){a[k]=j>h-l||(i<=m-l&&(c++,t[i]<=t[j]))?t[i++]:t[j++];r=[l,h];on=k;yield}}const g=mz(0,n-1);
+return{paso(){if(g.next().done){fin=true;on=-1;r=[0,n-1];return'fin'}},dibuja(x,w,h){const s=fondo?w/n:Math.min((w-20)/n,(h-16)/F),ox=(w-s*n)/2,oy=(h+s*F)/2;for(let i=0;i<n;i++)for(let y=0;y<F;y++){const e=y<a[i],d=i>=r[0]&&i<=r[1];x.fillStyle=e?(P?(fin?tono(i,y):i===on?COL[0]:d?(P.modo==='filas'&&P.dots.length===1?COL[1]:'#ffffff'):tono(i,y)):i===on?COL[2]:d?COL[0]:'#d9d9d9'):'rgba(255,255,255,.1)';x.globalAlpha=e&&!d&&!P?.6:1;x.beginPath();x.arc(ox+(i+.5)*s,oy-(y+.5)*s,s*(e?.4:.2),0,7);x.fill()}x.globalAlpha=1},
+texto:()=>fin?'Todas las mitades quedaron mezcladas en orden.':'Mezcla las posiciones '+r[0]+' a '+r[1]+', que ya venían ordenadas por mitades.',cuenta:()=>c+' comparaciones'}
+  },
+};
+</script>
+<script src="logos.js"></script>
+<script src="paletas.js"></script>
+<script>
+{ const q = new URLSearchParams(location.search), l = LOGOS[(q.get('l') || 6) - 1], p = PALETAS.find((x) => x[0] === q.get('p'));
+  if (l) BOCETO.logo = dibujaLogo(l[2], { apagados: false }); if (p) ponPaleta(p);
+  const c = paletaMezcla(q.get('x')) || PALETAS2[(q.get('c') || 25) - 1]; if (c) { window.PALETA = c; ponPaleta2(c); } }
+</script>
+<script src="comun/familia.js"></script>
+<script src="pies.js"></script>
+<script src="fondos.js"></script>
+<script>
+addEventListener('DOMContentLoaded', () => {
+  const q = new URLSearchParams(location.search), n = Math.min(FONDOS.length, Math.max(1, +q.get('b') || 5)), F = FONDOS[n - 1]; montaFondo(F);
+  if (!q.has('b') || window !== top) return;
+  const u = (k) => { q.set('b', ((k + FONDOS.length - 1) % FONDOS.length) + 1); return '?' + q + location.hash; }, d = document.createElement('div'); d.className = 'elige-fondo';
+  const pon = () => { d.innerHTML = `<a href="${u(n - 1)}" aria-label="Fondo anterior">‹</a><span><b>Fondo ${n} de ${FONDOS.length}</b>${F.n}</span><a href="${u(n + 1)}" aria-label="Fondo siguiente">›</a><a href="index.html">Ver todos</a>`; }; pon(); addEventListener('hashchange', pon); document.body.append(d);
+});
+</script>
+<script>
+{ const html = BOCETO.html; BOCETO.html = (T) => html(T).replace(/<footer class="pie">[\s\S]*?<\/footer>/, pieHTML);
+  addEventListener('DOMContentLoaded', () => { montaPie(document.querySelector('.pie-pt'), PIE_ELEGIDO); if (location.hash === '#pie') setTimeout(() => document.querySelector('.pie-pt').scrollIntoView({ block: 'end' }), 400); }); }
+</script>
+<script src="comun/motor.js"></script>
+</body>
+</html>

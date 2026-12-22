@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto 06 · Ecualizador · domina-algoritmos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Sora:wght@400;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/comun.css">
+<style>
+/* Ecualizador: Una consola de sonido: cada dato es un canal con su nivel, y el visualizador se maneja como un equipo de música. */
+:root{--fondo:#151615;--lateral:#0e0f0e;--sup:#212321;--sup2:#303330;--borde:#454945;--texto:#f3f5ef;--texto2:#c5cbc0;--acento:#b6f36b;--sobre:#101a04;--apoyo:#ffb35c;--resalte:#ffe27a;--bien:#7ff0a8;--mal:#ff8a7a;--cod:#0e0f0e;--ck:#b6f36b;--cf:#ffb35c;--cd:#8fdcff;--f-titulo:'Unbounded', sans-serif;--f-texto:'Sora', system-ui, sans-serif;--f-mono:'DM Mono', monospace}
+.pieza{height:calc(100% - 26px)!important;background:repeating-linear-gradient(0deg,#151615 0 4px,transparent 4px 14px),linear-gradient(0deg,#7fd85a 0 55%,#ffd34d 55% 80%,#ff6d5a 80%)}.pieza::before{content:"";position:absolute;inset:0 0 calc(var(--f)*100%);background:repeating-linear-gradient(0deg,#151615 0 4px,#2a2d2a 4px 14px)}
+.hero-arte,.escena{background:#0e0f0e;border-radius:14px;padding:22px 20px 10px;border:1px solid var(--borde)}.escena{margin:14px;}.escena .pieza,.hero-arte .pieza{--z:#0e0f0e}
+[data-e=comparando] .pieza,[data-e=medio] .pieza{background:repeating-linear-gradient(0deg,#0e0f0e 0 4px,transparent 4px 14px),#fff}[data-e=moviendo] .pieza,[data-e=encontrado] .pieza{background:repeating-linear-gradient(0deg,#0e0f0e 0 4px,transparent 4px 14px),#5cd0ff}
+.hero{display:grid;grid-template-columns:minmax(300px,4fr) 7fr;gap:0 36px;align-items:end}.hero h1{font-size:clamp(2rem,3.1vw,3rem)}.hero-pie{grid-column:1/-1;background:var(--sup);padding:14px 20px;border-radius:14px}.hero-arte{margin:0}
+.mapa{grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;background:var(--sup);padding:14px;border-radius:14px}.ruta{background:#0e0f0e;border-radius:8px;height:430px;padding:14px 6px;display:flex;flex-direction:column;align-items:center;gap:12px}.ruta:hover{background:#303330}.r-n{font:700 1.15rem var(--f-titulo);color:var(--apoyo)}.r-t{writing-mode:vertical-rl;transform:rotate(180deg);flex:1;font-size:1rem;font-weight:500;display:flex;align-items:center;text-align:left}.r-u{display:flex;flex-direction:column;justify-content:flex-end;gap:3px;height:120px}.r-u i{width:34px;height:7px;background:#454945}.ruta.lista .r-u i{background:var(--acento)}.r-s{font-size:0}.ruta .r-s br{display:none}.ruta.lista .r-s::after{content:"Lista";font-size:.84rem;color:var(--acento)}.ruta.prox .r-s::after{content:"Pronto";font-size:.84rem}
+@media(max-width:1000px){.hero{display:block}.hero-arte{margin-top:24px}.mapa{overflow-x:auto;grid-template-columns:repeat(12,74px)}}
+</style>
+</head>
+<body>
+<script src="comun/datos.js"></script>
+<script>
+window.BOCETO = {
+  logo: "<svg viewBox=\"0 0 42 42\" aria-hidden=\"true\"><rect x=\"2\" y=\"2\" width=\"38\" height=\"38\" rx=\"8\" fill=\"#303330\"/><path d=\"M12 8v26M21 8v26M30 8v26\" stroke=\"#0e0f0e\" stroke-width=\"3\"/><rect x=\"7\" y=\"22\" width=\"10\" height=\"7\" rx=\"2\" fill=\"#b6f36b\"/><rect x=\"16\" y=\"11\" width=\"10\" height=\"7\" rx=\"2\" fill=\"#ffb35c\"/><rect x=\"25\" y=\"17\" width=\"10\" height=\"7\" rx=\"2\" fill=\"#ff6d5a\"/></svg>",
+  titular: "Sube el volumen a tus datos",
+  bajada: "Cada comparación y cada movimiento, a la vista. Pausa, retrocede y cambia la velocidad como en una consola.",
+  barras: 20,
+  pieza: ()=>"",
+};
+</script>
+<script src="comun/comun.js"></script>
+</body>
+</html>

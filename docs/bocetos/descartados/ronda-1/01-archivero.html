@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto 01 · Archivero · domina-algoritmos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;700&family=Source+Sans+3:wght@400;600;700&family=Source+Code+Pro:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/comun.css">
+<style>
+/* Archivero: Cada dato vive en un cajón con su etiqueta. Ordenar es cambiar cajones de sitio; buscar es abrir solo los que hacen falta. */
+:root{--fondo:#10211f;--lateral:#0b1917;--sup:#18302d;--sup2:#25463f;--borde:#3a5f58;--texto:#f5efdf;--texto2:#c9d6cb;--acento:#ff8a5c;--sobre:#241008;--apoyo:#8fd6bf;--resalte:#ffd98a;--bien:#8fe0a0;--mal:#ff8d8d;--cod:#0b1917;--ck:#ff9d78;--cf:#8fd6bf;--cd:#ffd98a;--f-titulo:'Zilla Slab', sans-serif;--f-texto:'Source Sans 3', system-ui, sans-serif;--f-mono:'Source Code Pro', monospace}
+.pieza{background:linear-gradient(#39706a,#2c5751);border:2px solid #0b1917;border-radius:4px;display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:10px;box-shadow:inset 0 2px #5a958d}
+.et{font:700 1rem/1.5 var(--f-mono);background:#f5efdf;color:#10211f;padding:0 7px;border:2px solid #b8a36b}.ti{width:44%;height:7px;border-radius:0 0 7px 7px;background:#d5c08a}
+.barras .pieza{height:calc((.24 + var(--f)*.76)*(100% - 26px))}.celdas .pieza{height:104px}.num{visibility:hidden}.celdas .num{height:8px}
+.fila.barras{border-bottom:14px solid #0b1917}[data-e=comparando] .pieza{background:#4f8f86}[data-e=moviendo] .pieza,[data-e=medio] .pieza{background:var(--acento);transform:translateY(-14px)}[data-e=encontrado] .pieza{background:#4fae72;transform:translateY(-14px)}
+.mapa{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:#0b1917;padding:10px;border-radius:8px;max-width:1160px}.ruta{background:linear-gradient(#2f5d57,#264c47);padding:18px 18px 34px;position:relative;box-shadow:inset 0 2px #5a958d;border-radius:4px;min-height:172px}.r-n{position:absolute;right:16px;top:12px;font:700 1.5rem var(--f-titulo);color:#bfe3d8}.r-t{background:#f5efdf;color:#10211f;padding:7px 10px;border:2px solid #b8a36b;margin:26px 0 10px}.ruta::after{content:"";position:absolute;bottom:14px;left:calc(50% - 32px);width:64px;height:10px;background:#d5c08a;border-radius:0 0 10px 10px}.ruta.lista{background:#c9552c}.ruta.lista .r-n{color:#fff}
+@media(max-width:760px){.mapa{grid-template-columns:repeat(2,minmax(0,1fr))}.et{font-size:.66rem;padding:0 2px}}
+</style>
+</head>
+<body>
+<script src="comun/datos.js"></script>
+<script>
+window.BOCETO = {
+  logo: "<svg viewBox=\"0 0 42 42\" aria-hidden=\"true\"><rect x=\"4\" y=\"3\" width=\"34\" height=\"36\" rx=\"3\" fill=\"#2f5d57\"/><path d=\"M4 15h34M4 27h34\" stroke=\"#10211f\" stroke-width=\"2\"/><rect x=\"13\" y=\"6\" width=\"16\" height=\"6\" fill=\"#f5efdf\"/><rect x=\"13\" y=\"18\" width=\"16\" height=\"6\" fill=\"#ff8a5c\"/><rect x=\"13\" y=\"30\" width=\"16\" height=\"6\" fill=\"#f5efdf\"/></svg>",
+  titular: "Cada dato en su cajón",
+  bajada: "Aprende a guardar, buscar y ordenar viendo cómo se mueve cada dato, con el código en tu lenguaje.",
+  barras: 14,
+  pieza: (f,v)=>`<i class="et">${v}</i><i class="ti"></i>`,
+};
+</script>
+<script src="comun/comun.js"></script>
+</body>
+</html>

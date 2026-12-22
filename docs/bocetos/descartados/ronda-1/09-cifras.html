@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto 09 · Cifras gigantes · domina-algoritmos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700&family=Azeret+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/comun.css">
+<style>
+/* Cifras gigantes: Solo números y letra enorme sobre un color plano. El dato es el dibujo: sin metáforas, directo y muy gráfico. */
+:root{--fondo:#4a0718;--lateral:#39040f;--sup:#5e1024;--sup2:#7a1a33;--borde:#97304c;--texto:#fff3f0;--texto2:#ffc9cf;--acento:#ff9fc0;--sobre:#3a0312;--apoyo:#ffd9a0;--resalte:#ffe28f;--bien:#a5efb0;--mal:#ffb199;--cod:#39040f;--ck:#ff9fc0;--cf:#ffd9a0;--cd:#b9e6ff;--f-titulo:'Anton', sans-serif;--f-texto:'Archivo', system-ui, sans-serif;--f-mono:'Azeret Mono', monospace}
+:root{--radio:0px}.pieza{height:auto!important;font:400 1rem/1 var(--f-titulo);text-align:center;color:#ff9fc0}.num{display:none}
+.barras .pieza{font-size:calc((.2 + var(--f)*.8)*min(19vw,290px));line-height:.95}.barras{height:min(20vw,300px)}.barras .celda{align-items:center;padding:0;transition:left .2s}
+.barras .celda:nth-child(even) .pieza{color:#ffd9a0}.barras{border-bottom:10px solid #fff3f0}[data-e=comparando] .pieza{color:#fff!important}[data-e=moviendo] .pieza{color:#ff5a4d!important}
+.celdas{height:110px}.celdas .pieza{font-size:clamp(1.15rem,2.9vw,2.75rem)}.celdas [data-e=descartado]{opacity:1}.celdas [data-e=descartado] .pieza{color:#a34a62;text-decoration:line-through;text-decoration-thickness:4px}[data-e=medio] .pieza{background:#ff9fc0;color:#4a0718}[data-e=encontrado] .pieza{background:#a5efb0;color:#0d2a12}
+.hero h1{font-size:clamp(3rem,7.4vw,7rem);max-width:none;line-height:1}h1,h2,h3{font-weight:400}.leccion h1{font-size:clamp(3rem,6vw,5.4rem)}
+.mapa{display:block;border-top:6px solid var(--texto)}.ruta{display:grid;grid-template-columns:130px minmax(0,1fr) 230px;align-items:center;gap:20px;border-bottom:2px solid var(--borde);padding:6px 0}.r-n{font:400 4.6rem/1.15 var(--f-titulo);color:#c25674}.ruta.lista .r-n{color:var(--acento)}.r-t{font-weight:400;font-size:clamp(1.5rem,3vw,2.6rem)}.ruta.lista:hover{background:var(--acento);color:var(--sobre)}.ruta.lista:hover .r-n{color:inherit}
+@media(max-width:760px){.ruta{grid-template-columns:62px minmax(0,1fr)}.r-n{font-size:2.6rem}.r-s{grid-column:2}}
+</style>
+</head>
+<body>
+<script src="comun/datos.js"></script>
+<script>
+window.BOCETO = {
+  logo: "<svg viewBox=\"0 0 42 42\" aria-hidden=\"true\"><rect width=\"42\" height=\"42\" fill=\"#ff9fc0\"/><path d=\"M6 34V14l-3 2v-5l5-4h4v27zM17 34v-5l8-12c1-2 0-4-1-4s-2 1-2 4h-5c0-6 3-9 7-9s7 3 7 8c0 3-1 5-3 8l-4 6h7v4zM34 34v-6h5v6z\" fill=\"#4a0718\"/></svg>",
+  titular: "De un millón a veinte",
+  bajada: "Eso logra un buen algoritmo: veinte pasos en lugar de un millón. Aprende a verlo, medirlo y escribirlo.",
+  barras: 9,
+  pieza: (f,v)=>`<b>${v}</b>`,
+};
+</script>
+<script src="comun/comun.js"></script>
+</body>
+</html>

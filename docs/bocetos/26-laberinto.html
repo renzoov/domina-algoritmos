@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto 26 · Laberinto · domina-algoritmos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tektur:wght@600;800&family=Exo+2:wght@400;600;700&family=Overpass+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/base.css">
+<link rel="stylesheet" href="comun/familia.css">
+<style>
+/* Laberinto: La web genera un laberinto con DFS y lo resuelve con A*. Cada visita tiene uno nuevo, también en el fondo. */
+:root{--fondo:#06070f;--a1:#ffe14d;--a2:#5b8cff;--a3:#ff6fb1;--a4:#5ff2c2;--sobre:#262000;--fh:'Tektur',sans-serif;--ft:'Exo 2',sans-serif;--fm:'Overpass Mono',monospace}
+:root{--r:4px}.nodo{border-radius:3px}.secs::before{background:repeating-linear-gradient(var(--a1) 0 4px,transparent 4px 11px);width:4px;left:9px}.panel{border:3px solid var(--a2);box-shadow:0 0 44px color-mix(in srgb,var(--a2) 30%,transparent)}.ru{border-width:2px}
+</style>
+</head>
+<body>
+<script src="comun/datos.js"></script>
+<script>
+window.BOCETO = {
+  logo: "<svg viewBox=\"0 0 42 42\" aria-hidden=\"true\"><path d=\"M4 4h34v34H4zM12 4v18M12 30h18V12H20v10\" fill=\"none\" stroke=\"#5b8cff\" stroke-width=\"3.6\"/><circle cx=\"25\" cy=\"22\" r=\"4\" fill=\"#ffe14d\"/></svg>",
+  lema: "Siempre hay un camino", panel: "DFS y A* en vivo", ms: 38,
+  titular: "Siempre hay un <em>camino mejor</em>",
+  bajada: "Primero un algoritmo construye el laberinto; después otro encuentra la salida mirando lo menos posible. Los dos los escribirás tú.",
+  escena(fondo) {
+const X=fondo?46:25,Y=fondo?28:14,N=X*Y,ab=Array.from({length:N},()=>new Set()),vis=new Set([0]),pila=[0];let fase=0,cerr=new Set(),de={},g={0:0},ab2=[0],cam=[];const ve=u=>{const x=u%X,y=(u/X)|0,r=[];if(x)r.push(u-1);if(x<X-1)r.push(u+1);if(y)r.push(u-X);if(y<Y-1)r.push(u+X);return r},hh=u=>X-1-u%X+Y-1-((u/X)|0);const uno=()=>{if(!pila.length){for(let i=0;i<N*.045;i++){const u=Math.floor(Math.random()*N),v=ve(u)[0];ab[u].add(v);ab[v].add(u)}fase=1;return}const u=pila[pila.length-1],o=ve(u).filter(v=>!vis.has(v));if(!o.length)pila.pop();else{const v=o[Math.floor(Math.random()*o.length)];ab[u].add(v);ab[v].add(u);vis.add(v);pila.push(v)}};
+if(fondo)while(!fase)uno();
+return{paso(){if(!fase){for(let i=0;i<7&&!fase;i++)uno();return}if(fase===1){for(let i=0;i<2;i++){ab2.sort((a,b)=>g[a]+hh(a)-g[b]-hh(b)||hh(a)-hh(b));const u=ab2.shift();cerr.add(u);if(u===N-1){for(let v=u;v!==undefined;v=de[v])cam.unshift(v);fase=2;return}for(const v of ab[u])if(!(v in g)||g[u]+1<g[v]){g[v]=g[u]+1;de[v]=u;if(!ab2.includes(v))ab2.push(v)}}return}return'fin'},
+dibuja(x,w,h){const s=Math.min((w-20)/X,(h-20)/Y)*(fondo?1.12:1),ox=(w-s*X)/2,oy=(h-s*Y)/2,c=u=>[ox+(u%X+.5)*s,oy+(((u/X)|0)+.5)*s];for(const u of cerr){const[a,b]=c(u);x.fillStyle=COL[2];x.globalAlpha=.24;x.fillRect(a-s/2,b-s/2,s,s)}x.globalAlpha=1;x.strokeStyle=COL[1];x.lineWidth=fondo?1.5:2.4;x.lineCap='round';x.shadowBlur=fondo?0:7;x.shadowColor=COL[1];x.beginPath();for(let u=0;u<N;u++){const a=ox+u%X*s,b=oy+((u/X)|0)*s;if(!ab[u].has(u+1)||u%X===X-1){x.moveTo(a+s,b);x.lineTo(a+s,b+s)}if(!ab[u].has(u+X)){x.moveTo(a,b+s);x.lineTo(a+s,b+s)}}x.rect(ox,oy,s*X,s*Y);x.stroke();if(cam.length){x.strokeStyle=COL[0];x.shadowColor=COL[0];x.shadowBlur=18;x.lineWidth=s*.27;x.lineJoin='round';x.beginPath();cam.forEach((u,i)=>x[i?'lineTo':'moveTo'](...c(u)));x.stroke()}for(const[u,k]of[[0,3],[N-1,0]]){x.fillStyle=COL[k];x.shadowColor=COL[k];x.shadowBlur=16;x.beginPath();x.arc(...c(u),s*.3,0,7);x.fill()}if(!fase&&pila.length){x.fillStyle='#fff';x.beginPath();x.arc(...c(pila[pila.length-1]),s*.26,0,7);x.fill()}},
+texto:()=>!fase?'DFS abre pasillos y retrocede cuando no puede seguir.':fase===1?'A* busca la salida guiado por la distancia que falta.':'Salida encontrada en '+(cam.length-1)+' pasos.',cuenta:()=>fase?cerr.size+' de '+N+' casillas miradas':vis.size+' de '+N+' abiertas'}
+  },
+};
+</script>
+<script src="comun/familia.js"></script>
+<script src="comun/motor.js"></script>
+</body>
+</html>

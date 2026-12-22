@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Logo y paleta · domina-algoritmos</title>
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@900&family=Onest:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box;min-width:0}body{margin:0;background:#080808 radial-gradient(rgba(255,255,255,.085) 1.2px,transparent 1.6px) 0 0/13px 13px;color:#f7f7f7;font:17px/1.5 Onest,sans-serif;padding:28px clamp(16px,3vw,44px) 60px}
+h1{font:900 clamp(2rem,4vw,3.2rem)/1 Doto,monospace;margin:0 0 10px}h2{font:700 1.15rem Onest;margin:0}p{margin:0}.intro{max-width:74ch;color:#dedede;margin-bottom:20px}a{color:var(--a1)}
+button{font:inherit;color:inherit;cursor:pointer;text-align:left}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.pal{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:10px 0 24px}.pal button{background:#121212;border:2px solid #3b3b3b;padding:10px 12px}.pal button[aria-pressed=true]{border-color:#fff}.pal i{display:inline-block;width:18px;height:18px;border-radius:50%;margin:6px 5px 0 0}.pal b,.pal small{display:block}.pal small{color:#cfcfcf;font-size:.84rem}
+.todo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;align-items:start}.logos{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:10px}
+.logos button{background:#101010;border:2px solid #333;padding:16px;display:grid;grid-template-columns:92px 1fr;gap:6px 16px;align-items:center}.logos button[aria-pressed=true]{border-color:var(--a1)}.gr svg{width:92px;height:92px;display:block}.logos p{font-size:.92rem;line-height:1.4;color:#d8d8d8}
+.uso{grid-column:1/-1;display:flex;align-items:center;gap:14px;border-top:2px dotted #444;padding-top:10px}.mar{display:flex;align-items:center;gap:8px;font:900 1.12rem/1 Doto,monospace}.mar em{font-style:normal;color:var(--a1)}.mar svg{width:30px;height:30px}.pest{margin-left:auto;display:flex;align-items:center;gap:7px;background:#2b2c30;border-radius:8px 8px 0 0;padding:5px 10px;font:12px system-ui}.pest svg{width:16px;height:16px}
+.previa{position:sticky;top:16px}.marco{position:relative;overflow:hidden;border:2px solid var(--a1);aspect-ratio:16/10;margin-top:10px}.marco iframe{position:absolute;inset:0 auto auto 0;width:1440px;height:900px;border:0;transform-origin:0 0}.fila{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.fila a{background:var(--a1);color:var(--sobre);font-weight:700;text-decoration:none;padding:9px 16px}
+.luz{animation:luz .3s both}@keyframes luz{from{opacity:.12}60%{opacity:1;filter:brightness(1.7)}}@media(prefers-reduced-motion:reduce){.luz{animation:none}}
+@media(max-width:1100px){.todo{grid-template-columns:minmax(0,1fr)}.previa{position:static;grid-row:1}.pal{grid-template-columns:repeat(3,1fr)}}@media(max-width:640px){.logos{grid-template-columns:minmax(0,1fr)}.pal{grid-template-columns:repeat(2,1fr)}}
+.uso{flex-wrap:wrap}.mar,.pest,.uso svg{flex:none}.pest{margin-left:0;border-radius:8px}
+</style></head><body>
+<h1>Logo y colores</h1>
+<p class="intro">El diseño elegido es el 28, Tablero de puntos. Toca una paleta y un logo: la vista previa los muestra juntos en la web. <a href="ronda-3.html">Volver a la ronda 3</a>.</p>
+<h2>Paleta</h2><div class="pal" id="pal"></div>
+<div class="todo"><section><h2>Logo</h2><div class="logos" id="logos"></div></section>
+<section class="previa"><h2 id="que"></h2><div class="marco"><iframe title="Vista previa del diseño elegido" tabindex="-1"></iframe></div><div class="fila"><a id="vp">Abrir portada</a><a id="vl">Abrir lección</a></div></section></div>
+<script src="logos.js"></script>
+<script>
+{ const $ = (s) => document.querySelector(s); let l = 1, p = 'B';
+  $('#pal').innerHTML = PALETAS.map((x) => `<button type="button" data-p="${x[0]}"><b>${x[0]} · ${x[1]}</b><small>${x[7]}</small>${x.slice(2, 6).map((c) => `<i style="background:${c}"></i>`).join('')}</button>`).join('');
+  $('#logos').innerHTML = LOGOS.map(([n, d, m], i) => `<button type="button" data-l="${i + 1}"><span class="gr">${dibujaLogo(m, { anima: true })}</span><span><h2>${i + 1} · ${n}</h2><p>${d}</p></span><span class="uso"><span class="mar">${dibujaLogo(m, { apagados: false })}<span>domina<em>.algoritmos</em></span></span><span class="pest">${dibujaLogo(m, { apagados: false })}Algoritmos</span></span></button>`).join('');
+  const pinta = () => { const P = PALETAS.find((x) => x[0] === p); ponPaleta(P);
+    document.querySelectorAll('[data-p]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.p === p)); document.querySelectorAll('[data-l]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.l == l));
+    $('#que').textContent = `Vista previa: logo ${l} con paleta ${p}`; const u = `elegido.html?l=${l}&p=${p}`; $('#vp').href = $('iframe').src = u; $('#vl').href = u + '#leccion'; };
+  const ajusta = () => { $('iframe').style.transform = `scale(${$('.marco').clientWidth / 1440})`; }; addEventListener('resize', ajusta); ajusta();
+  document.onclick = (e) => { const b = e.target.closest('[data-p],[data-l]'); if (!b) return; if (b.dataset.p) p = b.dataset.p; else { l = +b.dataset.l; const g = b.querySelector('.gr'); g.innerHTML = g.innerHTML; } pinta(); }; pinta(); }
+</script></body></html>

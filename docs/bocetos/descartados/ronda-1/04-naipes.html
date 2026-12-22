@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto 04 · Naipes · domina-algoritmos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Karla:wght@400;600;700&family=Inconsolata:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/comun.css">
+<style>
+/* Naipes: Ordenar cartas en la mano es el algoritmo que todos hacemos sin saberlo. La baraja sirve para ordenar, buscar y apilar. */
+:root{--fondo:#2a1233;--lateral:#1f0c26;--sup:#3a1c46;--sup2:#50295f;--borde:#6c3f7d;--texto:#fff4e6;--texto2:#e2c9e6;--acento:#ff5d73;--sobre:#2b0410;--apoyo:#7fd8ff;--resalte:#ffd07a;--bien:#86e3a4;--mal:#ff9f9f;--cod:#1f0c26;--ck:#ff8b9b;--cf:#7fd8ff;--cd:#ffd07a;--f-titulo:'Abril Fatface', sans-serif;--f-texto:'Karla', system-ui, sans-serif;--f-mono:'Inconsolata', monospace}
+.pieza{height:auto!important;aspect-ratio:5/7.4;background:#fff4e6;color:#2a1233;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 6px 0 #16071c;font:1.7rem/1 var(--f-titulo)}.pieza i{font:1.5rem/1.2 serif}.celda:nth-child(even) .pieza{color:#c9203b}.celda:nth-child(even) .pieza i{font-size:0}.celda:nth-child(even) .pieza i::after{content:"♥";font-size:1.5rem}
+.barras{height:calc(var(--alto) + 20px);margin-right:4%}.barras .celda{justify-content:flex-start}.barras .pieza{width:150%;transform:translateY(calc((1 - var(--f))*190px))}.barras .num{display:none}.celdas .num{visibility:hidden;height:10px}
+[data-e=comparando] .pieza{outline:5px solid var(--apoyo)}[data-e=moviendo] .pieza{outline:5px solid var(--resalte)}.celdas [data-e=medio] .pieza{outline:5px solid var(--acento);transform:translateY(-16px)}[data-e=encontrado] .pieza{outline:5px solid var(--bien);transform:translateY(-16px)}.celdas [data-e=descartado]{opacity:1}[data-e=descartado] .pieza{background:repeating-linear-gradient(45deg,#8c2f55 0 5px,#6d2145 5px 10px);color:transparent!important;border:3px solid #cda7c9}
+.mapa{grid-template-columns:repeat(6,minmax(0,1fr));gap:18px 14px}.ruta{background:repeating-linear-gradient(45deg,#4b2558 0 8px,#43204f 8px 16px);border:2px solid #7d5090;border-radius:12px;padding:14px;min-height:246px;display:flex;flex-direction:column;box-shadow:0 7px 0 #16071c;transition:transform .2s}.ruta:hover{transform:translateY(-10px)}.ruta.lista{background:#fff4e6;color:#2a1233;border-color:#fff4e6}.r-n{font:2.4rem/1 var(--f-titulo)}.ruta.lista .r-n{color:#c9203b}.r-t{font-weight:400;margin:12px 0 auto;font-size:1.16rem}
+@media(max-width:1200px){.mapa{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:760px){.mapa{grid-template-columns:repeat(2,minmax(0,1fr))}.pieza{font-size:1rem;border-radius:4px}.pieza i{display:none}.barras .pieza{width:170%;transform:translateY(calc((1 - var(--f))*150px))}}
+</style>
+</head>
+<body>
+<script src="comun/datos.js"></script>
+<script>
+window.BOCETO = {
+  logo: "<svg viewBox=\"0 0 42 42\" aria-hidden=\"true\"><rect x=\"5\" y=\"8\" width=\"21\" height=\"29\" rx=\"3\" fill=\"#ff5d73\" transform=\"rotate(-12 15 22)\"/><rect x=\"15\" y=\"5\" width=\"22\" height=\"31\" rx=\"3\" fill=\"#fff4e6\" transform=\"rotate(8 26 20)\"/><path d=\"M27 12c5 6 7 8 7 11a4 4 0 0 1-6 3l1 5h-5l2-5a4 4 0 0 1-6-4c0-3 4-5 7-10z\" fill=\"#2a1233\"/></svg>",
+  titular: "Ya sabes ordenar cartas",
+  bajada: "Entonces ya conoces tu primer algoritmo. Ponle nombre, mide cuánto cuesta y escríbelo en tu lenguaje.",
+  barras: 13,
+  pieza: (f, v) => `<b>${v}</b><i>♠</i>`,
+};
+</script>
+<script src="comun/comun.js"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto 22 · Ramas de luz · domina-algoritmos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;800&family=Karla:wght@400;600;700&family=Fragment+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/base.css">
+<link rel="stylesheet" href="comun/familia.css">
+<style>
+/* Ramas de luz: Una función que se llama a sí misma dibuja un árbol luminoso. Cada rama es una llamada recursiva. */
+:root{--fondo:#0b080a;--a1:#ff7d9c;--a2:#ffc65c;--a3:#7ff0cf;--a4:#b9a4ff;--sobre:#2b0410;--fh:'Gabarito',sans-serif;--ft:'Karla',sans-serif;--fm:'Fragment Mono',monospace}
+:root{--r:14px}.secs::before{background:linear-gradient(var(--a1),var(--a2))}.nodo{border-radius:50% 50% 50% 0;transform:rotate(45deg)}.hero h1 em{background:linear-gradient(90deg,var(--a1),var(--a2));background-clip:text;color:transparent;text-shadow:none}
+</style>
+</head>
+<body>
+<script src="comun/datos.js"></script>
+<script>
+window.BOCETO = {
+  logo: "<svg viewBox=\"0 0 42 42\" aria-hidden=\"true\"><path d=\"M21 39V25M21 25L10 14M21 25l11-11M10 14L5 5M10 14l6-9M32 14l-6-9M32 14l5-9\" stroke=\"#ff7d9c\" stroke-width=\"3.6\" fill=\"none\" stroke-linecap=\"round\"/><g fill=\"#ffc65c\"><circle cx=\"5\" cy=\"5\" r=\"3\"/><circle cx=\"16\" cy=\"5\" r=\"3\"/><circle cx=\"26\" cy=\"5\" r=\"3\"/><circle cx=\"37\" cy=\"5\" r=\"3\"/></g></svg>",
+  lema: "Una idea que se ramifica", panel: "Recursión en vivo", ms: 60,
+  titular: "Ideas simples que <em>crecen</em>",
+  bajada: "Una función que se llama a sí misma dibuja este árbol entero. Aprende a leerla, a medirla y a escribir la tuya.",
+  escena(fondo) {
+const D=fondo?10:9,ab=.36+Math.random()*.2,to=[];let t=0;const tot=2**D-1;(function crea(x,y,a,l,d){if(d===D)return;const p=x+Math.cos(a)*l,q=y+Math.sin(a)*l;to.push([x,y,p,q,d]);crea(p,q,a-ab-Math.sin(d*7+ab*30)*.09,l*.79,d+1);crea(p,q,a+ab+Math.cos(d*5+ab*40)*.09,l*.79,d+1)})(0,0,-Math.PI/2,1,0);
+const orden=fondo?[...to].sort((a,b)=>a[4]-b[4]):to;const xs=to.flatMap(r=>[r[0],r[2]]),ys=to.flatMap(r=>[r[1],r[3]]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys,0);
+return{paso(){if(t>=tot)return'fin';t=Math.min(tot,t+4)},dibuja(x,w,h){const s=Math.min((w-30)/(x1-x0),(h-26)/(y1-y0)),ox=w*(fondo?.62:.5)-(x0+x1)/2*s,oy=h-12-y1*s;x.lineCap='round';for(let i=0;i<t;i++){const[a,b,c,e,d]=orden[i],k=d/(D-1);x.strokeStyle=d<3?COL[0]:d<6?COL[1]:COL[2];x.globalAlpha=.55+.45*k;x.lineWidth=Math.max(1.1,(1-k)*9);x.beginPath();x.moveTo(ox+a*s,oy+b*s);x.lineTo(ox+c*s,oy+e*s);x.stroke();if(d===D-1){x.fillStyle=COL[2];x.fillRect(ox+c*s-1.6,oy+e*s-1.6,3.2,3.2)}}x.globalAlpha=1;if(t&&t<tot){const[,,c,e]=orden[t-1];x.fillStyle='#fff';x.shadowBlur=22;x.shadowColor=COL[1];x.beginPath();x.arc(ox+c*s,oy+e*s,5,0,7);x.fill()}},
+texto:()=>t<tot?'Llamada '+t+' de '+tot+', a '+(orden[Math.max(0,t-1)][4]+1)+' niveles de profundidad.':'Listo: '+D+' niveles necesitaron '+tot+' llamadas.',cuenta:()=>'Profundidad '+D}
+  },
+};
+</script>
+<script src="comun/familia.js"></script>
+<script src="comun/motor.js"></script>
+</body>
+</html>

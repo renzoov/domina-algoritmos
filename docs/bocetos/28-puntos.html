@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto 28 · Tablero de puntos · domina-algoritmos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@800;900&family=Onest:wght@400;600;700&family=Reddit+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/base.css">
+<link rel="stylesheet" href="comun/familia.css">
+<style>
+/* Tablero de puntos: Un tablero de miles de puntos que se encienden, con títulos hechos de la misma trama. Crudo, preciso y muy reconocible. */
+:root{--fondo:#080808;--a1:#ff4b2b;--a2:#ffffff;--a3:#ffb02e;--a4:#9fd6ff;--sobre:#2a0500;--fh:'Doto',sans-serif;--ft:'Onest',sans-serif;--fm:'Reddit Mono',monospace}
+:root{--r:0px}h1,h2,.lat-t,.ru i,.dequien span,.creo b,.camino p{font-weight:900!important}.hero h1{font-size:clamp(3rem,5.4vw,5.4rem);line-height:.98}.lec h1{font-size:clamp(2.9rem,5vw,4.6rem)}.ru i{font-size:2.6rem}.ru b,.dequien h3{font-family:var(--ft)}body{background-image:radial-gradient(rgba(255,255,255,.085) 1.2px,transparent 1.6px);background-size:13px 13px}.nodo{border-width:0;background:#4a4a4a}.secs::before{background:none;border-left:3px dotted #555;width:0}.lat-t{color:#fff}.marca b{color:var(--a1)}
+</style>
+</head>
+<body>
+<script src="comun/datos.js"></script>
+<script>
+window.BOCETO = {
+  logo: "<svg viewBox=\"0 0 42 42\" aria-hidden=\"true\"><circle cx=\"5\" cy=\"5\" r=\"3.1\" fill=\"#3a3a3a\"/><circle cx=\"13\" cy=\"5\" r=\"3.1\" fill=\"#3a3a3a\"/><circle cx=\"21\" cy=\"5\" r=\"3.1\" fill=\"#3a3a3a\"/><circle cx=\"29\" cy=\"5\" r=\"3.1\" fill=\"#3a3a3a\"/><circle cx=\"37\" cy=\"5\" r=\"3.1\" fill=\"#ff4b2b\"/><circle cx=\"5\" cy=\"13\" r=\"3.1\" fill=\"#3a3a3a\"/><circle cx=\"13\" cy=\"13\" r=\"3.1\" fill=\"#3a3a3a\"/><circle cx=\"21\" cy=\"13\" r=\"3.1\" fill=\"#3a3a3a\"/><circle cx=\"29\" cy=\"13\" r=\"3.1\" fill=\"#ff4b2b\"/><circle cx=\"37\" cy=\"13\" r=\"3.1\" fill=\"#ff4b2b\"/><circle cx=\"5\" cy=\"21\" r=\"3.1\" fill=\"#3a3a3a\"/><circle cx=\"13\" cy=\"21\" r=\"3.1\" fill=\"#3a3a3a\"/><circle cx=\"21\" cy=\"21\" r=\"3.1\" fill=\"#ff4b2b\"/><circle cx=\"29\" cy=\"21\" r=\"3.1\" fill=\"#ff4b2b\"/><circle cx=\"37\" cy=\"21\" r=\"3.1\" fill=\"#ff4b2b\"/><circle cx=\"5\" cy=\"29\" r=\"3.1\" fill=\"#3a3a3a\"/><circle cx=\"13\" cy=\"29\" r=\"3.1\" fill=\"#ff4b2b\"/><circle cx=\"21\" cy=\"29\" r=\"3.1\" fill=\"#ff4b2b\"/><circle cx=\"29\" cy=\"29\" r=\"3.1\" fill=\"#ff4b2b\"/><circle cx=\"37\" cy=\"29\" r=\"3.1\" fill=\"#ff4b2b\"/><circle cx=\"5\" cy=\"37\" r=\"3.1\" fill=\"#ff4b2b\"/><circle cx=\"13\" cy=\"37\" r=\"3.1\" fill=\"#ff4b2b\"/><circle cx=\"21\" cy=\"37\" r=\"3.1\" fill=\"#ff4b2b\"/><circle cx=\"29\" cy=\"37\" r=\"3.1\" fill=\"#ff4b2b\"/><circle cx=\"37\" cy=\"37\" r=\"3.1\" fill=\"#ff4b2b\"/></svg>",
+  lema: "Punto por punto", panel: "Ordenamiento por mezcla en vivo", ms: 60,
+  titular: "Todo encaja, <em>punto por punto</em>",
+  bajada: "Divide, ordena y mezcla: así avanza este tablero. Cada columna es un dato y cada encendido, un paso del algoritmo.",
+  escena(fondo) {
+const n=fondo?80:46,F=fondo?44:25,a=Array.from({length:n},(_,i)=>1+Math.round(i/(n-1)*(F-2))).sort(()=>Math.random()-.5);let r=[0,n-1],on=-1,c=0,fin=false;
+function*mz(l,h){if(l>=h)return;const m=(l+h)>>1;yield*mz(l,m);yield*mz(m+1,h);const t=a.slice(l,h+1);let i=0,j=m+1-l;for(let k=l;k<=h;k++){a[k]=j>h-l||(i<=m-l&&(c++,t[i]<=t[j]))?t[i++]:t[j++];r=[l,h];on=k;yield}}const g=mz(0,n-1);
+return{paso(){if(g.next().done){fin=true;on=-1;r=[0,n-1];return'fin'}},dibuja(x,w,h){const s=fondo?w/n:Math.min((w-20)/n,(h-16)/F),ox=(w-s*n)/2,oy=(h+s*F)/2;for(let i=0;i<n;i++)for(let y=0;y<F;y++){const e=y<a[i],d=i>=r[0]&&i<=r[1];x.fillStyle=e?(i===on?COL[2]:d?COL[0]:'#d9d9d9'):'rgba(255,255,255,.1)';x.globalAlpha=e&&!d?.6:1;x.beginPath();x.arc(ox+(i+.5)*s,oy-(y+.5)*s,s*(e?.4:.2),0,7);x.fill()}x.globalAlpha=1},
+texto:()=>fin?'Todas las mitades quedaron mezcladas en orden.':'Mezcla las posiciones '+r[0]+' a '+r[1]+', que ya venían ordenadas por mitades.',cuenta:()=>c+' comparaciones'}
+  },
+};
+</script>
+<script src="comun/familia.js"></script>
+<script src="comun/motor.js"></script>
+</body>
+</html>

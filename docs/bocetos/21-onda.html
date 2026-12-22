@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto 21 · Onda BFS · domina-algoritmos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;800&family=Figtree:wght@400;600;700&family=Red+Hat+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/base.css">
+<link rel="stylesheet" href="comun/familia.css">
+<style>
+/* Onda BFS: Una búsqueda en anchura se expande como una onda por la cuadrícula y rodea los muros. Toca un punto para lanzar otra. */
+:root{--fondo:#07090a;--a1:#c6ff4a;--a2:#46d9ff;--a3:#ff8a5c;--a4:#d59bff;--sobre:#142000;--fh:'Syne',sans-serif;--ft:'Figtree',sans-serif;--fm:'Red Hat Mono',monospace}
+.nodo{box-shadow:0 0 0 3px var(--fondo),0 0 0 4px color-mix(in srgb,var(--a1) 40%,transparent)}.rt{border-radius:99px}.boton{border-radius:99px}.marca{font-size:.84rem}.lat-t,.camino p{font-size:.84rem}.ru b{font-size:1rem}.hero h1{font-size:clamp(2.2rem,3.7vw,3.7rem)}.lec h1{font-size:clamp(2rem,3.4vw,3rem)}@media(max-width:600px){.ru b{font-size:.84rem;overflow-wrap:anywhere}}
+</style>
+</head>
+<body>
+<script src="comun/datos.js"></script>
+<script>
+window.BOCETO = {
+  logo: "<svg viewBox=\"0 0 42 42\" aria-hidden=\"true\"><circle cx=\"21\" cy=\"21\" r=\"5\" fill=\"#c6ff4a\"/><circle cx=\"21\" cy=\"21\" r=\"11\" fill=\"none\" stroke=\"#c6ff4a\" stroke-width=\"3\" opacity=\".75\"/><circle cx=\"21\" cy=\"21\" r=\"18\" fill=\"none\" stroke=\"#46d9ff\" stroke-width=\"2.4\" stroke-dasharray=\"7 5\"/></svg>",
+  lema: "Paso a paso, nodo a nodo", panel: "BFS en vivo", ms: 110,
+  titular: "Mira pensar a un <em>algoritmo</em>",
+  bajada: "Una onda sale de un punto y encuentra el camino más corto a todos los demás. Toca cualquier punto para lanzar otra.",
+  escena(fondo) {
+const X=fondo?44:26,Y=fondo?28:15,N=X*Y,muro=Array.from({length:N},()=>Math.random()<.27);let dist,cola,cap,max;
+const lanza=(o)=>{muro[o]=false;dist=Array(N).fill(-1);dist[o]=0;cola=[o];cap=0;max=1};const ini=Math.floor(Y/2)*X+Math.floor(X*(fondo?.7:.3));for(let z=0;z<40;z++){const vi=new Set([ini]);muro[ini]=false;for(const u of vi)for(const v of[u%X?u-1:-1,u%X<X-1?u+1:-1,u-X,u+X])if(v>=0&&v<N&&!muro[v])vi.add(v);if(vi.size>N*.6)break;for(let i=0;i<N;i++)muro[i]=Math.random()<.27}lanza(ini);
+return{paso(){const sig=[];for(const u of cola){const x=u%X,y=(u/X)|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const p=x+a,q=y+b,v=q*X+p;if(p>=0&&q>=0&&p<X&&q<Y&&!muro[v]&&dist[v]<0){dist[v]=dist[u]+1;sig.push(v)}}}if(!sig.length)return'fin';cola=sig;cap++;max=cap},
+dibuja(x,w,h){const s=Math.min(w/X,h/Y),ox=(w-s*X)/2,oy=(h-s*Y)/2;for(let i=0;i<N;i++){const cx=ox+(i%X+.5)*s,cy=oy+(((i/X)|0)+.5)*s;if(muro[i]){x.fillStyle='rgba(255,255,255,.13)';x.fillRect(cx-s*.36,cy-s*.36,s*.72,s*.72);continue}const d=dist[i],f=d<0?0:Math.max(.16,1-(cap-d)/9);x.beginPath();x.arc(cx,cy,d<0?s*.09:s*(.14+.24*f),0,7);x.fillStyle=d<0?'rgba(255,255,255,.3)':d===0?COL[2]:d===cap?COL[0]:COL[1];x.globalAlpha=d<0?1:.28+.72*f;x.shadowBlur=d===cap||d===0?16:0;x.shadowColor=x.fillStyle;x.fill();x.globalAlpha=1;x.shadowBlur=0}},
+texto:()=>'La onda está a '+cap+' pasos del origen. En la cola hay '+cola.length+(cola.length===1?' punto.':' puntos.'),cuenta:()=>dist.filter(d=>d>=0).length+' visitados',toca(a,b){const el=document.querySelector('#viva'),w=el.clientWidth,h=el.clientHeight,s=Math.min(w/X,h/Y),p=Math.floor((a*w-(w-s*X)/2)/s),q=Math.floor((b*h-(h-s*Y)/2)/s);if(p>=0&&q>=0&&p<X&&q<Y)lanza(q*X+p),this.pausa=0}}
+  },
+};
+</script>
+<script src="comun/familia.js"></script>
+<script src="comun/motor.js"></script>
+</body>
+</html>

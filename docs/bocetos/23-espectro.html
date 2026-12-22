@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto 23 · Espectro · domina-algoritmos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;900&family=Red+Hat+Text:wght@400;600;700&family=Red+Hat+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/base.css">
+<link rel="stylesheet" href="comun/familia.css">
+<style>
+/* Espectro: Tubos de luz de todos los colores que se ordenan hasta formar un arcoíris. El color hace visible el orden. */
+:root{--fondo:#060609;--a1:#ff5f8f;--a2:#5aa9ff;--a3:#ffd34f;--a4:#5fe6a8;--sobre:#2b0311;--fh:'Red Hat Display',sans-serif;--ft:'Red Hat Text',sans-serif;--fm:'Red Hat Mono',monospace}
+:root{--of:.07;--esp:linear-gradient(90deg,#5aa9ff,#5fe6a8,#ffd34f,#ff9a55,#ff5f8f)}.hero h1 em,.lec h1{background:var(--esp);background-clip:text;color:transparent;text-shadow:none;width:max-content;max-width:100%}.secs::before{width:3px;background:linear-gradient(#5aa9ff,#5fe6a8,#ffd34f,#ff9a55,#ff5f8f)}.nodo{width:18px;height:8px;border-radius:8px;left:2px;top:14px}.panel{border:2px solid transparent;background:linear-gradient(#0a0a0f,#0a0a0f) padding-box,var(--esp) border-box}.avance i{background:var(--esp)}
+</style>
+</head>
+<body>
+<script src="comun/datos.js"></script>
+<script>
+window.BOCETO = {
+  logo: "<svg viewBox=\"0 0 42 42\" aria-hidden=\"true\"><g stroke-width=\"5\" stroke-linecap=\"round\"><path d=\"M6 34v-6\" stroke=\"#5aa9ff\"/><path d=\"M14 34V21\" stroke=\"#5fe6a8\"/><path d=\"M22 34V15\" stroke=\"#ffd34f\"/><path d=\"M30 34V10\" stroke=\"#ff9a55\"/><path d=\"M38 34V5\" stroke=\"#ff5f8f\"/></g></svg>",
+  lema: "Del caos al orden", panel: "Quicksort en vivo", ms: 55,
+  titular: "Del caos al <em>orden</em>",
+  bajada: "Observa cómo se mueve cada dato hasta encontrar su sitio. Después cambia los números, mide los pasos y escríbelo.",
+  escena(fondo) {
+const n=fondo?70:44,a=Array.from({length:n},(_,i)=>(i+1)/n).sort(()=>Math.random()-.5);let act=[],c=0,m=0,fin=false,piv=-1;
+function*q(l,r){if(l>=r)return;let p=l;for(let j=l;j<r;j++){c++;piv=r;yield[j,p];if(a[j]<a[r]){if(j!==p){[a[j],a[p]]=[a[p],a[j]];m++}p++}}[a[p],a[r]]=[a[r],a[p]];m++;yield[p,r];yield*q(l,p-1);yield*q(p+1,r)}const g=q(0,n-1);
+return{paso(){const r=g.next();if(r.done){fin=true;act=[];piv=-1;return'fin'}act=r.value},dibuja(x,w,h){const s=(w-28)/n;for(let i=0;i<n;i++){const v=a[i],H=215-v*225,on=act.includes(i);x.lineCap='round';x.lineWidth=s*.56;x.strokeStyle=on||i===piv?'#fff':'hsl('+H+' 95% 64%)';x.shadowBlur=fondo?0:on?26:11;x.shadowColor='hsl('+H+' 95% 60%)';x.beginPath();x.moveTo(14+(i+.5)*s,h-16);x.lineTo(14+(i+.5)*s,h-16-v*(h-46));x.stroke()}},
+texto:()=>fin?'Ordenado: el color ya va de azul a rosa.':'Compara cada tubo con el pivote, que está en blanco.',cuenta:()=>c+' comparaciones, '+m+' cambios'}
+  },
+};
+</script>
+<script src="comun/familia.js"></script>
+<script src="comun/motor.js"></script>
+</body>
+</html>

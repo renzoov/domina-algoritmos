@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto 08 · Puerto · domina-algoritmos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800&family=Saira:wght@400;600;700&family=Overpass+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/comun.css">
+<style>
+/* Puerto: Contenedores apilados y una grúa que los mueve. Las estructuras de datos son justo eso: formas de guardar y sacar carga. */
+:root{--fondo:#13222e;--lateral:#0d1922;--sup:#1c313f;--sup2:#294556;--borde:#3d5e72;--texto:#f4f7f5;--texto2:#bfd0d8;--acento:#ffb02e;--sobre:#241500;--apoyo:#6fc7e8;--resalte:#ffcf7d;--bien:#85dba0;--mal:#ff9079;--cod:#0d1922;--ck:#ff9a6b;--cf:#6fc7e8;--cd:#ffcf7d;--f-titulo:'Saira Condensed', sans-serif;--f-texto:'Saira', system-ui, sans-serif;--f-mono:'Overpass Mono', monospace}
+.pieza{height:calc(100% - 26px)!important;display:flex;flex-direction:column-reverse;gap:1.2%}.pieza i{height:11.2%;background:repeating-linear-gradient(90deg,rgba(0,0,0,.2) 0 2px,transparent 2px 7px),var(--col);border:1px solid rgba(0,0,0,.45);box-shadow:inset 0 3px rgba(255,255,255,.22);transition:background-color .2s}
+.celda{--col:#d9503f}.celda:nth-child(4n+1){--col:#2f8fb8}.celda:nth-child(4n+2){--col:#3f9c7a}.celda:nth-child(4n+3){--col:#d58a2a}[data-e=comparando],[data-e=medio]{--col:#f4f7f5!important}[data-e=moviendo],[data-e=encontrado]{--col:#ffd84a!important}
+.celda::before{content:"";position:absolute;left:50%;top:-34px;width:3px;height:0;background:#f4f7f5;transition:height .15s}[data-e=moviendo]::before,[data-e=medio]::before,[data-e=encontrado]::before{height:44px}
+.barras,.celdas{margin-top:34px}.barras::before,.celdas::before{content:"";position:absolute;left:0;right:0;top:-40px;height:9px;background:repeating-linear-gradient(135deg,#ffb02e 0 14px,#13222e 14px 20px)}.barras{border-bottom:12px solid #3d5e72}
+.hero-arte{padding-top:14px}h1{text-transform:none;font-weight:800;letter-spacing:-.01em}.hero h1{font-size:clamp(2.8rem,5.6vw,5rem)}
+.mapa{grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;border-bottom:12px solid #3d5e72;padding-bottom:5px}.ruta{grid-column:span 4;background:repeating-linear-gradient(90deg,rgba(0,0,0,.13) 0 3px,transparent 3px 14px),#38576a;padding:16px 20px;border:1px solid #0d1922;box-shadow:inset 0 4px rgba(255,255,255,.14);display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 16px;min-height:112px;align-content:center}.ruta:nth-child(4){background-color:#a93527}.ruta:nth-child(5){background-color:#1f6d90}.ruta:nth-child(6){background-color:#28745a}.ruta:nth-child(2){background-color:#93590f}.ruta:hover{filter:brightness(1.15)}.r-n{grid-row:span 2;font:800 3.2rem/1 var(--f-titulo)}.r-t{font-size:1.5rem;font-weight:600;align-self:end}
+@media(max-width:1000px){.ruta{grid-column:span 6}}@media(max-width:600px){.ruta{grid-column:span 12}}
+</style>
+</head>
+<body>
+<script src="comun/datos.js"></script>
+<script>
+window.BOCETO = {
+  logo: "<svg viewBox=\"0 0 42 42\" aria-hidden=\"true\"><path d=\"M4 8h34M10 8v30M10 8l12-6 16 6\" fill=\"none\" stroke=\"#ffb02e\" stroke-width=\"3.4\"/><path d=\"M29 8v9\" stroke=\"#f4f7f5\" stroke-width=\"2\"/><rect x=\"21\" y=\"17\" width=\"17\" height=\"10\" fill=\"#d9503f\"/><rect x=\"21\" y=\"28\" width=\"17\" height=\"10\" fill=\"#2f8fb8\"/></svg>",
+  titular: "Mueve la carga sin perder tiempo",
+  bajada: "Guardar, buscar y ordenar bien es cuestión de estructura. Mira cada maniobra y escríbela en tu lenguaje.",
+  barras: 14,
+  pieza: (f)=>"<i></i>".repeat(Math.max(1,Math.round(f*8))),
+};
+</script>
+<script src="comun/comun.js"></script>
+</body>
+</html>

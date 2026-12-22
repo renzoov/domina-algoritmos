@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto 11 · Depurador · domina-algoritmos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Reddit+Sans:wght@400;600;800&family=Reddit+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/base.css">
+<style>
+/* Depurador: La web entera es un depurador: archivos por lenguaje, línea activa, variables y pila de pasos. La explicación vive en un panel, como la documentación de un editor. */
+:root{--fondo:#1f232b;--lat:#191c23;--sup:#272c36;--sup2:#363d4a;--borde:#3c4452;--texto:#eef1f6;--texto2:#bcc5d3;--acento:#ffd24a;--sobre:#231b00;--apoyo:#7db7ff;--resalte:#ffb27d;--ck:#7db7ff;--cf:#ffd24a;--cd:#ffb27d;--fh:'Reddit Sans',sans-serif;--ft:'Reddit Sans',sans-serif;--fm:'Reddit Mono',monospace;--r:4px}
+body{display:grid;grid-template-columns:52px 236px minmax(0,1fr);min-height:100vh;padding-bottom:34px}
+.riel{background:#14161c;display:flex;flex-direction:column;align-items:center;gap:20px;padding:14px 0;position:sticky;top:0;height:100vh}.riel svg{width:34px}.riel a{font:700 .72rem/1.2 var(--ft);writing-mode:vertical-rl;padding:10px 4px;color:var(--texto2)}.riel a:first-child{writing-mode:initial;padding:0}.riel a:hover{color:var(--acento)}
+.lateral{background:var(--lat);border-right:1px solid var(--borde);padding:14px 10px;position:sticky;top:0;height:100vh;overflow:auto}.lateral>p{font-weight:800;padding:4px 8px 12px}
+.pest{display:flex;overflow-x:auto;background:var(--lat);border-bottom:1px solid var(--borde)}.pest button{flex:none;border:0;border-radius:0;background:none;border-right:1px solid var(--borde);font:600 .88rem var(--fm);color:var(--texto2);white-space:nowrap}body[data-l=Python] [data-pon-idioma=Python],.pest .on{background:var(--fondo);color:var(--acento)}
+.ide{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);border-bottom:1px solid var(--borde)}.ide .cod{padding:14px 0;border-right:1px solid var(--borde);counter-reset:l}.cod{counter-reset:l}.cod .lin{padding-left:12px}.cod .lin::before{counter-increment:l;content:counter(l);display:inline-block;width:2.6ch;margin-right:22px;text-align:right;color:#8793a7}.cod .viva::before{color:var(--acento)}
+.panel h3{font-size:.95rem;padding:9px 16px;background:var(--sup);border-block:1px solid var(--borde)}.panel:first-child h3{border-top:0}.panel>div{padding:14px 16px}.celdas{height:150px}
+.pieza{background:#56739b;border-radius:2px 2px 0 0;margin:0 3px}[data-e=medio] .pieza{background:var(--acento)}[data-e=encontrado] .pieza{background:#8fe3a0}[data-e=descartado] .pieza{background:none;border:2px dashed #5a6577}[data-e=descartado] .num{color:#8793a7}
+.vars{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:4px 18px;font:1rem var(--fm)}.vars dt{color:var(--apoyo)}.vars dd{margin:0;font-weight:700}
+.intro{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px;padding:40px 32px 20px;align-items:end}.intro h1{font-size:clamp(2.2rem,4vw,3.7rem);font-weight:800}.intro p{color:var(--texto2);font-size:1.1rem;margin-bottom:16px}
+.arbol{padding:30px 32px 50px}.arbol h2{font-size:1.7rem;margin-bottom:14px}.arbol a{display:grid;grid-template-columns:28px 250px 110px 1fr;gap:12px;padding:7px 10px;border-radius:4px;align-items:center}.arbol a:hover{background:var(--sup)}.arbol i{width:20px;height:15px;background:#5a6577;border-radius:2px;position:relative}.arbol i::before{content:"";position:absolute;top:-4px;width:10px;height:5px;background:inherit;border-radius:2px 2px 0 0}.arbol .si i{background:var(--acento)}.arbol b{font-size:1.08rem}.arbol span{color:var(--texto2);font-size:.95rem}.arbol .si span:last-child{color:var(--acento)}
+.lec{display:grid;grid-template-columns:minmax(300px,.8fr) minmax(0,1.5fr)}.doc{padding:26px 28px 40px;border-right:1px solid var(--borde)}.doc h1{font-size:2.5rem;margin-bottom:12px}.doc h2{font-size:1.25rem;color:var(--apoyo);margin:26px 0 6px}
+.estado{position:fixed;inset:auto 0 0;background:var(--acento);color:var(--sobre);display:flex;gap:24px;align-items:center;height:32px;padding:0 16px;font:700 .86rem var(--fm);z-index:5;white-space:nowrap;overflow:hidden}
+@media(max-width:920px){body{display:block}.riel a:nth-of-type(n+4){display:none}.riel{position:static;height:auto;flex-direction:row;padding:10px 16px}.riel a{writing-mode:initial}.riel .menu{margin-left:auto}.ide,.intro,.lec{grid-template-columns:minmax(0,1fr)}.intro{padding:28px 16px}.arbol{padding:20px 12px}.arbol a{grid-template-columns:24px 1fr auto}.arbol span:last-child{display:none}.lec .banco{order:-1}}
+</style>
+</head>
+<body>
+<script src="comun/datos.js"></script>
+<script>
+const LOGO='<svg viewBox="0 0 42 42"><path d="M8 5h26v32H8z" fill="#363d4a"/><path d="M13 12h16M13 20h9M13 28h13" stroke="#7db7ff" stroke-width="3"/><circle cx="30" cy="20" r="6" fill="#ffd24a"/></svg>';
+const EXT={Python:'py',JavaScript:'js',TypeScript:'ts',Java:'java','C#':'cs',Go:'go',Rust:'rs','C++':'cpp',PHP:'php'};
+window.BOCETO={autoBusca:true,pieza:()=>'',
+alPaso(){const l=document.querySelector('.x-lenguaje').textContent;document.body.dataset.l='';document.querySelectorAll('.pest button').forEach(b=>b.classList.toggle('on',b.dataset.ponIdioma===l))},
+html(T){const pest=`<div class="pest">${T.idiomas.map(l=>`<button data-pon-idioma="${l}">busqueda.${EXT[l]}</button>`).join('')}</div>`;
+const lado=`<div><section class="panel"><h3>Lista</h3><div><div class="fila celdas" data-celdas></div><div class="fila punteros"></div></div></section><section class="panel"><h3>Variables</h3><div><dl class="vars"><dt>izquierda</dt><dd class="x-izq"></dd><dt>derecha</dt><dd class="x-der"></dd><dt>medio</dt><dd class="x-medio"></dd><dt>lista[medio]</dt><dd class="x-valor"></dd></dl></div></section><section class="panel"><h3>Qué está pasando</h3><div><p class="x-frase"></p>${T.mandos}</div></section></div>`;
+return `<nav class="riel"><a href="#portada" aria-label="Inicio">${LOGO}</a><a>Problemas</a><a>Proyectos</a><a>Diccionario</a><a>Buscar</a>${T.menu}</nav><aside class="lateral"><p>domina-algoritmos</p>${T.temario}</aside>
+<div><main id="portada">${pest}<div class="ide"><pre class="cod" data-codigo></pre>${lado}</div>
+<section class="intro"><h1>Pon un punto de pausa en cualquier algoritmo</h1><div><p>Avanza línea por línea, mira cada variable y cambia de lenguaje sin perder el paso. Son 592 lecciones en nueve lenguajes.</p><a class="boton" href="#leccion">Abrir búsqueda binaria</a></div></section>
+<section class="arbol" id="rutas"><h2>Las 12 rutas</h2>${T.rutas.map(r=>`<a class="${r.listo?'si':''}" ${r.listo?'href="#leccion"':''}><i></i><b>${r.n}. ${r.t}</b><span>${r.s} secciones</span><span>${r.listo?'Disponible: '+r.listo:'Próximamente'}</span></a>`).join('')}</section></main>
+<main id="leccion" hidden><div class="lec"><article class="doc"><h1>Búsqueda binaria</h1><p>${T.problema}</p><h2>La idea</h2><p>${T.idea}</p><h2>Cuánto cuesta</h2>${T.costos}<h2>Ojo con esto</h2><p>${T.ojo}</p><h2>Ponte a prueba</h2>${T.prueba}</article><div class="banco">${pest}<pre class="cod" data-codigo style="padding:14px 0"></pre>${lado}<div style="padding:16px">${T.datos}</div></div></div></main></div>
+<footer class="estado"><span class="x-npaso"></span><span class="x-lenguaje"></span><span>Creado por @renzoov</span></footer>`}};
+</script>
+<script src="comun/motor.js"></script>
+</body>
+</html>

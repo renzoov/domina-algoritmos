@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto 10 · Telar · domina-algoritmos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Alegreya+Sans:wght@400;500;700&family=Cousine:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/comun.css">
+<style>
+/* Telar: Hilos de lana que se cruzan en orden sobre fondo negro, con los colores de un tejido andino. Cada ruta es una franja del tejido. */
+:root{--fondo:#1a1718;--lateral:#121011;--sup:#282324;--sup2:#3a3334;--borde:#574c4d;--texto:#fff6ea;--texto2:#dccfc3;--acento:#f0457f;--sobre:#2a0211;--apoyo:#38c6bd;--resalte:#ffbe3d;--bien:#93d977;--mal:#ff9a78;--cod:#121011;--ck:#ff7fa8;--cf:#5fd6ce;--cd:#ffbe3d;--f-titulo:'Marcellus', sans-serif;--f-texto:'Alegreya Sans', system-ui, sans-serif;--f-mono:'Cousine', monospace}
+body{font-size:18px}.celda{--col:#f0457f;--c2:#a81d50}.celda:nth-child(5n+1){--col:#ffbe3d;--c2:#b97d0c}.celda:nth-child(5n+2){--col:#38c6bd;--c2:#147f78}.celda:nth-child(5n+3){--col:#fff6ea;--c2:#bfae9d}.celda:nth-child(5n+4){--col:#ff7a45;--c2:#b5451a}
+.pieza{background:repeating-linear-gradient(135deg,var(--col) 0 6px,var(--c2) 6px 8px);border-radius:0 0 3px 3px}.pieza::after{content:"";position:absolute;left:18%;right:18%;top:100%;height:18px;background:repeating-linear-gradient(90deg,var(--col) 0 2px,transparent 2px 5px)}
+.barras .celda,.celdas .celda{justify-content:flex-start;padding-inline:1px}.celda .num{margin-top:18px}.barras .num{visibility:hidden}.barras,.celdas{border-top:12px solid #8a5a34}.barras{margin-inline:calc(clamp(16px,3vw,44px)*-1)}.celdas{height:200px}
+[data-e=comparando] .pieza,[data-e=medio] .pieza{background:#fff;box-shadow:0 0 0 3px var(--acento)}[data-e=moviendo] .pieza,[data-e=encontrado] .pieza{background:repeating-linear-gradient(45deg,#93d977 0 6px,#4d8c35 6px 8px)}
+.hero{display:flex;flex-direction:column}.hero-arte{order:-1;margin:calc(clamp(28px,4vw,56px)*-1) 0 26px}h1,h2,h3{font-weight:400}
+.mapa{display:block}.ruta{display:grid;grid-template-columns:56px minmax(0,1fr) 230px;gap:18px;align-items:center;padding:13px 22px;background:#282324;border-bottom:7px double #574c4d}.ruta:nth-child(4){background:#a81d50}.ruta:nth-child(5){background:#0f6b65}.ruta:nth-child(6){background:#9c3d15}.ruta:nth-child(2){background:#805403}.ruta:hover{filter:brightness(1.18)}.r-n{font:2rem var(--f-titulo)}.r-t{font-weight:400;font-size:1.5rem}
+@media(max-width:760px){.ruta{grid-template-columns:36px minmax(0,1fr)}.r-s{grid-column:2}}
+</style>
+</head>
+<body>
+<script src="comun/datos.js"></script>
+<script>
+window.BOCETO = {
+  logo: "<svg viewBox=\"0 0 42 42\" aria-hidden=\"true\"><g stroke-width=\"5\"><path d=\"M3 9h36\" stroke=\"#f0457f\"/><path d=\"M3 21h36\" stroke=\"#ffbe3d\"/><path d=\"M3 33h36\" stroke=\"#38c6bd\"/></g><g stroke=\"#fff6ea\" stroke-width=\"5\"><path d=\"M9 3v12M9 27v12M21 15v12M33 3v12M33 27v12\"/></g></svg>",
+  titular: "El orden se teje hilo a hilo",
+  bajada: "Cada algoritmo sigue un patrón. Aprende a verlo, a repetirlo y a escribirlo en nueve lenguajes.",
+  barras: 22,
+  pieza: ()=>"",
+};
+</script>
+<script src="comun/comun.js"></script>
+</body>
+</html>

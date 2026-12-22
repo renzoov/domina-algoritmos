@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto 13 · Pistas en paralelo · domina-algoritmos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&family=Spline+Sans+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/base.css">
+<style>
+/* Pistas en paralelo: Como un editor de video: varias pistas avanzan a la vez y comparas quién termina antes. En la lección, toda la búsqueda se ve de golpe en una línea de tiempo. */
+:root{--fondo:#17191d;--sup:#22262c;--sup2:#363c45;--borde:#373e48;--texto:#f5f6f8;--texto2:#c0c7d1;--acento:#ff6b57;--sobre:#2a0601;--apoyo:#4fc3f7;--resalte:#ffcf5c;--ck:#4fc3f7;--cf:#ff8d7c;--cd:#c6e26b;--fh:'Instrument Sans',sans-serif;--ft:'Instrument Sans',sans-serif;--fm:'Spline Sans Mono',monospace;--r:5px}
+body{display:grid;grid-template-columns:240px minmax(0,1fr)}.lateral{background:#101215;padding:18px 12px;position:sticky;top:0;height:100vh;overflow:auto}.lateral .temario{margin-top:24px}
+.top{display:flex;gap:22px;align-items:center;padding:14px 32px;font-size:.97rem}.top a:hover{color:var(--acento)}.top>:nth-child(1){margin-right:auto}
+.pista{display:grid;grid-template-columns:170px minmax(0,1fr) 150px;border-top:1px solid var(--borde);height:132px;--col:#ff6b57}.pista:nth-child(2){--col:#4fc3f7}.pista:nth-child(3){--col:#c6e26b}.pista:nth-child(4){--col:#ffcf5c}.pista>div:first-child{background:var(--sup);padding:16px 18px;border-left:7px solid var(--col)}.pista h3{font-size:1.2rem}.pista span{font-size:.92rem;color:var(--texto2)}.pista .fila{margin:12px 14px 0}.pista .num{display:none}.pista .pieza{height:calc(var(--f)*100%);margin:0 1.5px;background:color-mix(in srgb,var(--col) 62%,#17191d)}.pista [data-e=comparando] .pieza{background:#fff}.pista [data-e=moviendo] .pieza,.pista [data-e=listo] .pieza{background:var(--col)}
+.meta{display:flex;flex-direction:column;justify-content:center;padding-left:14px}.meta b{font:700 2.1rem/1 var(--fm);color:var(--col)}.pista[data-listo="1"] .meta::after{content:"Terminó";font-weight:700}
+.titular{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px;padding:30px 32px 26px;align-items:end}.titular h1{font-size:clamp(2.4rem,4.7vw,4.3rem);letter-spacing:-.025em}.titular p{font-size:1.1rem;color:var(--texto2);margin-bottom:14px}.acciones{padding:16px 32px;border-top:1px solid var(--borde)}
+.gantt{padding:40px 32px 60px}.gantt h2{font-size:2rem;margin-bottom:18px}.gantt a{display:block;margin:5px 0 5px calc(var(--a)*1%);width:calc(var(--w)*1%);min-width:230px;background:var(--sup2);border-radius:5px;padding:7px 14px;font-weight:700;line-height:1.3}.gantt small{display:block;font-weight:400;font-size:.87rem}.gantt .si{background:var(--apoyo);color:#04202c}.gantt a.si:nth-of-type(odd){background:var(--resalte);color:#2c2000}
+.lec{padding:8px 32px 60px}.lec h1{font-size:3.2rem;letter-spacing:-.02em}.lec h2{font-size:1.5rem;color:var(--apoyo);margin:0 0 8px}.lec>p{max-width:66ch;margin:10px 0 22px}
+.estudio{border:1px solid var(--borde);border-radius:8px;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}.mira{padding:20px 22px;background:var(--sup)}.celdas{height:180px}.celdas .pieza{background:var(--apoyo);margin:0 3px}[data-e=descartado] .pieza{background:#454d59!important;height:6px!important}.celdas [data-e=medio] .pieza{background:var(--resalte)}.celdas [data-e=encontrado] .pieza{background:#c6e26b}.fuente{background:#101215;padding:12px 0}.fuente>div{padding:0 16px 10px}
+.linea{grid-column:1/-1;border-top:1px solid var(--borde);padding:16px 22px 20px;overflow-x:auto}.tiempo{display:grid;grid-template-columns:repeat(var(--p),minmax(70px,1fr));gap:4px;margin-bottom:14px}.tiempo button{height:150px;padding:0;position:relative;background:#101215;border-color:transparent}.tiempo button.on{border-color:#fff}.tiempo i{position:absolute;left:8px;right:8px;background:var(--apoyo);border-radius:3px;opacity:.75}.tiempo b{position:absolute;left:calc(50% - 7px);width:14px;height:14px;border-radius:50%;background:var(--resalte);margin-top:-7px}.tiempo span{position:absolute;bottom:3px;left:0;right:0;font-size:.8rem}
+.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;margin-top:38px}
+@media(max-width:920px){body{display:block}.titular,.estudio,.tres{grid-template-columns:minmax(0,1fr)}.top,.titular,.gantt,.lec,.acciones{padding-inline:16px}.top a:not(.marca){display:none}.pista{grid-template-columns:92px minmax(0,1fr) 84px;height:96px;overflow:hidden}.pista>div:first-child{padding:10px 8px}.pista h3{font-size:.93rem}.pista span{font-size:.76rem}.meta b{font-size:1.3rem}.meta{padding-left:4px}.pista .meta span{font-size:.68rem}.gantt a{margin-left:0;width:100%}}
+</style>
+</head>
+<body>
+<script src="comun/datos.js"></script>
+<script>
+const LOGO='<svg viewBox="0 0 42 42"><path d="M3 9h24M10 21h28M3 33h16" stroke-width="8"/><path d="M3 9h24" stroke="#ff6b57" stroke-width="8"/><path d="M12 21h27" stroke="#4fc3f7" stroke-width="8"/><path d="M3 33h17" stroke="#c6e26b" stroke-width="8"/></svg>';
+window.BOCETO={ritmo:90,pieza:()=>'',
+alCargar(pasos,l,ir){const t=document.querySelector('.tiempo');t.style.setProperty('--p',pasos.length);const y=(v)=>v/l.length*78+4;t.innerHTML=pasos.map((p,i)=>`<button type="button" aria-label="Ir al paso ${i+1}">${p.izq<=p.der?`<i style="top:${y(p.izq)}%;height:${(p.der-p.izq+1)/l.length*78}%"></i>`:''}${p.medio!==undefined?`<b style="top:${y(p.medio+.5)}%"></b>`:''}<span>${i+1}</span></button>`).join('');[...t.children].forEach((b,i)=>b.onclick=()=>ir(i))},
+alPaso(p,l,x,n){document.querySelectorAll('.tiempo button').forEach((b,i)=>b.classList.toggle('on',i===n))},
+html(T){let a=0;const tot=89;return `<aside class="lateral"><a class="marca" href="#portada">${LOGO}<span>domina<b>algoritmos</b></span></a>${T.temario}</aside><div><header class="top"><span>${T.menu}</span><a href="#rutas">Rutas</a><a>Problemas</a><a>Proyectos</a><a>Buscar</a>${T.idioma}</header>
+<main id="portada"><section class="titular"><h1>Mismos datos, cuatro algoritmos. ¿Quién gana?</h1><div><p>Todos parten del mismo desorden y dan un paso a la vez. Aprende por qué unos terminan antes.</p><a class="boton" href="#leccion">Empezar con la búsqueda binaria</a></div></section>
+<section>${['Quicksort','Inserción','Selección','Burbuja'].map(n=>`<div class="pista" data-pista><div><h3>${n}</h3><span><b class="x-mov"></b> movimientos</span></div><div class="fila" data-barras="28" data-alg="${n}"></div><div class="meta"><b class="x-comp"></b><span>comparaciones</span></div></div>`).join('')}</section><div class="acciones">${T.ordenar}</div>
+<section class="gantt" id="rutas"><h2>Tu recorrido en 12 rutas</h2>${T.rutas.map(r=>{const h=`<a class="${r.listo?'si':''}" ${r.listo?'href="#leccion"':''} style="--a:${a/tot*76};--w:${r.s/tot*100+9}">${r.n}. ${r.t}<small>${r.s} secciones · ${r.listo||'Próximamente'}</small></a>`;a+=r.s;return h}).join('')}</section></main>
+<main id="leccion" class="lec" hidden><h1>Búsqueda binaria</h1><p>${T.problema}</p><section class="estudio"><div class="mira"><div class="fila celdas" data-celdas></div><div class="fila punteros"></div><p class="x-frase"></p>${T.mandos}</div><div class="fuente"><div>${T.idioma}</div><pre data-codigo></pre></div><div class="linea"><p style="margin-bottom:10px">Toda la búsqueda de un vistazo: la barra es lo que queda por mirar y el punto, el medio. Toca un paso para saltar a él.</p><div class="tiempo"></div>${T.datos}</div></section>
+<div class="tres"><section><h2>La idea</h2><p>${T.idea}</p></section><section><h2>Cuánto cuesta</h2>${T.costos}</section><section><h2>Ponte a prueba</h2>${T.prueba}</section></div><h2 style="margin-top:36px">Ojo con esto</h2><p>${T.ojo}</p></main><footer class="acciones">Creado por <b>@renzoov</b></footer></div>`}};
+</script>
+<script src="comun/motor.js"></script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto 16 · Ciudad al anochecer · domina-algoritmos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Albert+Sans:wght@400;600;700&family=Overpass+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/base.css">
+<style>
+/* Ciudad al anochecer: Un cartel ilustrado: los edificios se ordenan solos contra el atardecer. En la lección, las ventanas de lo descartado se apagan. */
+:root{--fondo:#1d1638;--sup:#2b2150;--sup2:#43356f;--borde:#544589;--texto:#fff5ea;--texto2:#d9cdea;--acento:#ffb04f;--sobre:#2d1500;--apoyo:#ff8f8a;--resalte:#ffd27a;--ck:#ff8f8a;--cf:#ffd27a;--cd:#9fd8ff;--fh:'Yeseva One',serif;--ft:'Albert Sans',sans-serif;--fm:'Overpass Mono',monospace;--r:8px}h1,h2,h3{font-weight:400}
+.cartel{position:relative;min-height:min(100vh,900px);background:linear-gradient(#2b1b4d 0,#6b2c6b 32%,#d1495b 58%,#ff8a5c 76%,#ffc56e 90%);display:flex;flex-direction:column;overflow:hidden}.sol{position:absolute;left:58%;bottom:19%;width:min(34vw,430px);aspect-ratio:1;border-radius:50%;background:#ffdf9b}
+.lejos{position:absolute;left:0;right:0;bottom:80px;width:100%;height:38%}
+.top{position:relative;z-index:3;display:flex;gap:24px;align-items:center;padding:18px clamp(16px,4vw,56px)}.top nav{display:flex;gap:22px;margin-left:auto}.top select,.top button{background:rgba(29,22,56,.7)}
+.lema{position:relative;z-index:2;padding:min(4vh,40px) clamp(16px,4vw,56px)}.lema h1{font-size:clamp(3rem,7vw,6.6rem);max-width:11ch;line-height:.98}.lema p{max-width:42ch;font-size:1.18rem;margin:16px 0 20px}
+.barras{margin-top:auto;height:min(44vh,400px);z-index:2;margin-inline:clamp(4px,2vw,30px)}.barras .num{color:#2d1500;background:#ffe2b0;height:22px;line-height:22px;margin:0 4px}
+.pieza{height:calc((.12 + var(--f)*.88)*(100% - 26px));margin:0 3px;background:radial-gradient(#ffd27a 0 0) 0 0/0 0,var(--ed,#241a47);--v:#ffcf6b}.pieza::before{content:"";position:absolute;inset:12px 14% 6px;background:repeating-linear-gradient(0deg,var(--ed,#241a47) 0 9px,transparent 9px 20px),repeating-linear-gradient(90deg,var(--v) 0 28%,var(--ed,#241a47) 28% 36%)}.celda:nth-child(3n){--ed:#3a2560}.celda:nth-child(3n+1){--ed:#1a2350}.celda:nth-child(4n+1) .pieza::after{content:"";position:absolute;left:44%;bottom:100%;width:5px;height:26px;background:var(--ed)}.celda:nth-child(4n+2) .pieza::after{content:"";position:absolute;inset:auto 18% 100%;height:16px;background:var(--ed);clip-path:polygon(50% 0,100% 100%,0 100%)}.celda:nth-child(4n+3) .pieza::after{content:"";position:absolute;inset:auto 30% 100%;height:10px;background:var(--ed)}
+[data-e=comparando],[data-e=medio]{--ed:#fff5ea!important}[data-e=comparando] .pieza,[data-e=medio] .pieza{--v:#d1495b}[data-e=moviendo],[data-e=encontrado]{--ed:#ffb04f!important}[data-e=moviendo] .pieza,[data-e=encontrado] .pieza{--v:#7a2c00}[data-e=descartado] .pieza{--v:transparent;opacity:.75}
+.calle{background:#140f29;position:relative;z-index:3;padding:16px clamp(16px,4vw,56px)}
+.barrios{padding:60px clamp(16px,4vw,56px)}.barrios h2{font-size:clamp(2rem,4vw,3.2rem);margin-bottom:28px}.barrios>div{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:end;gap:26px 10px}.barrios a{border-bottom:12px solid #140f29;height:calc(150px + var(--s)*17px);background:#33265f;padding:18px 14px;border-radius:4px 4px 0 0;display:flex;flex-direction:column;transition:transform .2s}.barrios a:hover{transform:translateY(-8px)}.barrios .si{background:linear-gradient(#ff8a5c,#d1495b);color:#fff}.barrios span{font:2.2rem/1 var(--fh);color:var(--resalte)}.barrios b{font-size:1.1rem;line-height:1.2;margin:8px 0 auto}.barrios small{font-size:.88rem}
+.lec{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:0 56px;padding:36px clamp(16px,4vw,56px) 60px;max-width:1400px}.portico{background:linear-gradient(#2b1b4d,#8a3568 70%,#e06a5a);padding-bottom:0}.portico h1{font-size:clamp(3rem,6vw,5.4rem)}.portico .in{padding:20px clamp(16px,4vw,56px) 0}.portico .celdas{height:min(38vh,300px);margin-top:20px}.portico .celdas .num{font-size:1.05rem}.tira{background:#140f29;padding:8px clamp(16px,4vw,56px) 20px}.lec h2{font-size:1.9rem;color:var(--apoyo);margin:30px 0 8px}.lec p{max-width:64ch}.cod{background:#140f29;border-radius:10px;padding:14px 0;margin-top:10px}.lateral{border-left:1px solid var(--borde);padding-left:20px}
+@media(max-width:920px){.top nav{display:none}.top .menu{margin-left:auto}.lec{display:block}.barrios>div{grid-template-columns:repeat(2,minmax(0,1fr))}.barrios a{height:auto;min-height:150px}.sol{width:60vw;left:36%}}
+</style>
+</head>
+<body>
+<script src="comun/datos.js"></script>
+<script>
+const LOGO='<svg viewBox="0 0 42 42"><circle cx="25" cy="17" r="13" fill="#ffc56e"/><path d="M3 38V26h9v12M14 38V18h9v20M25 38V9h11v29" fill="#fff5ea"/><path d="M28 14h2v3h-2zM32 14h2v3h-2zM28 21h2v3h-2zM32 21h2v3h-2zM17 23h3v3h-3zM6 30h3v3H6z" fill="#6b2c6b"/></svg>';
+window.BOCETO={pieza:()=>'',html(T){const top=`<header class="top"><a class="marca" href="#portada">${LOGO}<span>domina<b>algoritmos</b></span></a><nav><a href="#rutas">Rutas</a><a>Problemas</a><a>Proyectos</a><a>Buscar</a></nav>${T.idioma}`;
+return `<main id="portada"><section class="cartel"><div class="sol"></div><svg class="lejos" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true"><path fill="#a63d63" opacity=".75" d="M0 300V170h60v-50h70v80h50V90h60v100h80v-60h50V70h40v110h90v-50h60v90h70V110h80v70h60V60h50v120h80v-40h70v60h60V120h90v80h80v-50h60v150z"/></svg>${top}</header><div class="lema"><h1>El orden aparece solo</h1><p>Mira cómo un algoritmo acomoda una ciudad entera, edificio por edificio. Después lo escribes tú.</p><a class="boton" href="#leccion">Ver la búsqueda binaria</a></div><div class="fila barras" data-barras="18"></div></section>
+<div class="calle acciones">${T.alg}<span><b class="x-comp"></b> comparaciones</span><span><b class="x-mov"></b> movimientos</span>${T.ordenar}</div>
+<section class="barrios" id="rutas"><h2>Doce rutas por recorrer</h2><div>${T.rutas.map(r=>`<a class="${r.listo?'si':''}" ${r.listo?'href="#leccion"':''} style="--s:${r.s}"><span>${r.n}</span><b>${r.t}</b><small>${r.s} secciones<br>${r.listo||'Próximamente'}</small></a>`).join('')}</div></section></main>
+<main id="leccion" hidden><section class="portico">${top}${T.menu}</header><div class="in"><h1>Búsqueda binaria</h1><p style="max-width:60ch;margin-top:12px;font-size:1.1rem">${T.problema}</p><div class="fila celdas" data-celdas></div></div></section><div class="tira"><div class="fila punteros"></div><p class="x-frase" style="min-height:2em"></p>${T.mandos}</div>
+<div class="lec"><article>${T.idioma}<pre class="cod" data-codigo></pre><div style="margin-top:20px">${T.datos}</div><h2>La idea</h2><p>${T.idea}</p><h2>Cuánto cuesta</h2>${T.costos}<h2>Ojo con esto</h2><p>${T.ojo}</p><h2>Ponte a prueba</h2>${T.prueba}</article><aside class="lateral">${T.temario}</aside></div></main><footer class="calle">Creado por <b>@renzoov</b></footer>`}};
+</script>
+<script src="comun/motor.js"></script>
+</body>
+</html>

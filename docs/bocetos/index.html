@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Fondo de la web · domina-algoritmos</title>
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@900&family=Onest:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--a1:#b6ff00;--a2:#a550ff}*{box-sizing:border-box;min-width:0}body{margin:0;background:#060508;color:#fff;font:17px/1.5 Onest,sans-serif;padding:30px clamp(16px,3vw,44px) 60px}h1{font:900 clamp(2rem,4vw,3.2rem)/1 Doto,monospace;margin:0 0 10px;color:var(--a1)}p{margin:0}.intro{max-width:80ch;margin-bottom:18px;color:#dcdcdc}.intro a{color:var(--a1)}.con{display:flex;gap:8px;margin-bottom:26px}button{font:700 1rem Onest;min-height:44px;padding:8px 18px;border:2px solid var(--a2);background:none;color:#fff;cursor:pointer}button[aria-pressed=true]{background:var(--a1);border-color:var(--a1);color:#141f00}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(560px,100%),1fr));gap:36px 26px}h2{margin:0;font-size:1.25rem}h2 b{color:var(--a1)}.que{color:#dcdcdc;margin-bottom:10px;min-height:3em}.v{display:block;position:relative;aspect-ratio:16/10;overflow:hidden;border:2px solid #352c45}.v:hover,.v:focus-visible{border-color:var(--a1)}iframe{position:absolute;inset:0 auto auto 0;width:1440px;height:900px;border:0;transform-origin:0 0;pointer-events:none}
+</style></head><body><h1>Fondo de la web</h1><p class="intro">Toca cualquiera para abrir la web completa con ese fondo. Dentro, el control de abajo pasa al siguiente. Todo lo demás es lo que ya elegiste. Antes: <a href="redes.html">imagen para redes</a>.</p>
+<div class="con" role="group" aria-label="Qué mostrar"><button data-v="" aria-pressed="true">Portada</button><button data-v="#leccion" aria-pressed="false">Lección</button></div><main></main>
+<script src="pies.js"></script><script src="fondos.js"></script><script>
+{ document.querySelector('main').innerHTML = FONDOS.map((F, i) => `<section><h2><b>${i + 1}</b> · ${F.n}</h2><p class="que">${F.d}</p><a class="v" href="elegido.html?b=${i + 1}" data-u="elegido.html?b=${i + 1}"><iframe src="elegido.html?b=${i + 1}" loading="lazy" tabindex="-1" title="Fondo ${F.n}"></iframe></a></section>`).join('');
+  const vs = [...document.querySelectorAll('.v')], bs = [...document.querySelectorAll('button')], aj = () => vs.forEach((v) => { v.firstElementChild.style.transform = `scale(${v.clientWidth / 1440})`; }); addEventListener('resize', aj); aj();
+  bs.forEach((b) => { b.onclick = () => { bs.forEach((x) => x.setAttribute('aria-pressed', x === b)); vs.forEach((v) => { v.href = v.dataset.u + b.dataset.v; v.firstElementChild.src = v.href; }); }; }); }
+</script></body></html>

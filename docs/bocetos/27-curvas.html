@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto 27 · Curvas · domina-algoritmos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira:wght@600;800&family=Albert+Sans:wght@400;600;700&family=Spline+Sans+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/base.css">
+<link rel="stylesheet" href="comun/familia.css">
+<style>
+/* Curvas: Seis complejidades salen a la vez y compiten mientras la entrada crece. La O grande se entiende en tres segundos. */
+:root{--fondo:#07080c;--a1:#4f9bff;--a2:#ff5a4f;--a3:#ffd24a;--a4:#59e0a0;--sobre:#00132e;--fh:'Saira',sans-serif;--ft:'Albert Sans',sans-serif;--fm:'Spline Sans Mono',monospace}
+body{background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:34px 34px}#fondo{z-index:-1}.nodo{width:16px;height:5px;border-radius:0;top:15px;left:3px}.ru{background:linear-gradient(0deg,color-mix(in srgb,var(--c) 20%,var(--fondo)),var(--fondo) 62%)}
+</style>
+</head>
+<body>
+<script src="comun/datos.js"></script>
+<script>
+window.BOCETO = {
+  logo: "<svg viewBox=\"0 0 42 42\" aria-hidden=\"true\"><path d=\"M4 38V4M4 38h34\" stroke=\"#c3c8d6\" stroke-width=\"2.6\"/><path d=\"M6 36C22 35 25 24 27 5\" stroke=\"#ff5a4f\" stroke-width=\"3.6\" fill=\"none\"/><path d=\"M6 36L37 13\" stroke=\"#ffd24a\" stroke-width=\"3.6\"/><path d=\"M6 36C10 28 20 27 38 26\" stroke=\"#4f9bff\" stroke-width=\"3.6\" fill=\"none\"/></svg>",
+  lema: "Mide antes de correr", panel: "La carrera de curvas", ms: 45,
+  titular: "Rápido no es <em>suerte</em>",
+  bajada: "Seis algoritmos arrancan juntos. Cuando los datos crecen, unos ni se inmutan y otros se disparan. Aprende a reconocerlos.",
+  escena(fondo) {
+const C=[['1',()=>1,'#c9b6ff'],['log n',n=>Math.log2(n+1),COL[0]],['n',n=>n,COL[3]],['n log n',n=>n*Math.log2(n+1),COL[2]],['n²',n=>n*n,'#ff9a45'],['2ⁿ',n=>2**n,COL[1]]];let n=1;const T=32,M=110;const f=v=>v>=1000?Math.round(v).toLocaleString('es').replace(/\u00a0/g,' '):Math.round(v);
+return{paso(){if(n>=T)return'fin';n=Math.min(T,n+.22)},dibuja(x,w,h){const L=fondo?0:46,R=w-(fondo?0:92),t=26,b=h-(fondo?0:36),X=v=>L+(v-1)/(T-1)*(R-L),Y=v=>b-v/M*(b-t);x.strokeStyle='rgba(255,255,255,.28)';x.lineWidth=1.5;if(!fondo){x.beginPath();x.moveTo(L,t-10);x.lineTo(L,b);x.lineTo(R+8,b);x.stroke();x.fillStyle='#c3c8d6';x.font='600 13px "Albert Sans"';x.textAlign='center';x.fillText('datos',(L+R)/2,h-11);x.save();x.translate(17,(t+b)/2);x.rotate(-Math.PI/2);x.fillText('pasos',0,0);x.restore()}let ult=[];C.forEach(([nom,g,col])=>{x.strokeStyle=col;x.lineWidth=fondo?3:4;x.shadowBlur=fondo?0:14;x.shadowColor=col;x.beginPath();let px,py;for(let i=1;i<=n;i+=.1){const y=Y(g(i));if(y<t-4)break;px=X(i);py=y;i===1?x.moveTo(px,py):x.lineTo(px,py)}x.stroke();x.shadowBlur=0;x.fillStyle=col;x.beginPath();x.arc(px,py,fondo?4:6,0,7);x.fill();ult.push([nom,px,py,col])});if(!fondo){x.textAlign='left';x.font='700 15px "Spline Sans Mono"';let ant=1e9;ult.sort((a,b)=>b[2]-a[2]).forEach(([nom,px,py,col])=>{let y=Math.min(py+5,py<t+8?py-8:ant-17);if(py>=t+8)ant=y;x.fillStyle=col;x.fillText(nom,py<t+8?px-14:px+12,y)})}},
+texto:()=>{const k=Math.floor(n);return'Con '+k+(k===1?' dato':' datos')+': log n da '+f(Math.log2(k+1))+' pasos, n² da '+f(k*k)+' y 2ⁿ da '+f(2**k)+'.'},cuenta:()=>'n = '+Math.floor(n)}
+  },
+};
+</script>
+<script src="comun/familia.js"></script>
+<script src="comun/motor.js"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto 30 · Prismas · domina-algoritmos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@600;800&family=Hanken+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/base.css">
+<link rel="stylesheet" href="comun/familia.css">
+<style>
+/* Prismas: Una ciudad de prismas en tres dimensiones que se acomoda por altura, de atrás hacia adelante. Volumen y luz sin dejar el negro. */
+:root{--fondo:#09070f;--a1:#a78bff;--a2:#ff8f4d;--a3:#4fe3ff;--a4:#ffe066;--sobre:#13052e;--fh:'Rubik',sans-serif;--ft:'Hanken Grotesk',sans-serif;--fm:'JetBrains Mono',monospace}
+.nodo{border-radius:0;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);border:0;background:color-mix(in srgb,var(--a1) 60%,var(--fondo));width:17px;height:18px;left:2px;top:9px}.ru{box-shadow:inset 0 3px 0 var(--c)}.ru:hover{box-shadow:inset 0 3px 0 var(--c),0 0 30px color-mix(in srgb,var(--c) 32%,transparent)}.hero h1 em{color:var(--a2);text-shadow:0 0 34px color-mix(in srgb,var(--a2) 50%,transparent)}.panel{background:radial-gradient(circle at 50% 70%,#231847,#0c0916 72%)}
+</style>
+</head>
+<body>
+<script src="comun/datos.js"></script>
+<script>
+window.BOCETO = {
+  logo: "<svg viewBox=\"0 0 42 42\" aria-hidden=\"true\"><path d=\"M21 3l15 8.5v19L21 39 6 30.5v-19z\" fill=\"#5a3fd0\"/><path d=\"M21 3l15 8.5L21 20 6 11.5z\" fill=\"#d5c8ff\"/><path d=\"M36 11.5v19L21 39V20z\" fill=\"#ff8f4d\"/></svg>",
+  lema: "Estructuras con volumen", panel: "Ordenamiento Shell en vivo", ms: 85,
+  titular: "Dale <em>forma</em> a tus datos",
+  bajada: "Setenta prismas se acomodan por altura mientras el algoritmo compara de lejos y luego de cerca. Así se entiende de un vistazo.",
+  escena(fondo) {
+const X=10,Y=7,n=X*Y,a=Array.from({length:n},(_,i)=>(i+1)/n).sort(()=>Math.random()-.5);let act=[],c=0,m=0,h0=0,fin=false;
+function*sh(){for(let h=n>>1;h;h>>=1)for(let i=h;i<n;i++)for(let j=i;j>=h;j-=h){h0=h;c++;act=[j,j-h];yield;if(a[j]<=a[j-h])break;[a[j],a[j-h]]=[a[j-h],a[j]];m++;yield}}const g=sh();
+return{paso(){if(g.next().done){fin=true;act=[];return'fin'}g.next().done},dibuja(x,w,h){const s=Math.min(w/(X+Y)*1.75,h/(X+Y)*2.3),q=s*.5,ox=w/2+(Y-X)*s/4,oy=h*(fondo?.34:.36),al=h*.3;const car=(p,f)=>{x.fillStyle=f;x.beginPath();p.forEach((z,i)=>x[i?'lineTo':'moveTo'](...z));x.closePath();x.fill()};for(let i=0;i<n;i++){const cx=i%X,cy=(i/X)|0,px=ox+(cx-cy)*s*.5,py=oy+(cx+cy)*q*.5,H=6+a[i]*al,u=s*.44,v=u*.5,on=act.includes(i),T=on?55:258-a[i]*90,t=py-H;x.shadowBlur=0;car([[px-u,t],[px,t+v],[px,py+v],[px-u,py]],'hsl('+T+' 78% '+(on?48:35)+'%)');car([[px+u,t],[px,t+v],[px,py+v],[px+u,py]],'hsl('+T+' 78% '+(on?36:23)+'%)');x.shadowBlur=on&&!fondo?24:0;x.shadowColor='#ffe066';car([[px,t-v],[px+u,t],[px,t+v],[px-u,t]],'hsl('+T+' 96% '+(on?74:69)+'%)')}},
+texto:()=>fin?'Listo: los más altos quedaron atrás y los más bajos, adelante.':'Compara prismas separados por '+h0+(h0===1?' lugar.':' lugares.'),cuenta:()=>c+' comparaciones'}
+  },
+};
+</script>
+<script src="comun/familia.js"></script>
+<script src="comun/motor.js"></script>
+</body>
+</html>

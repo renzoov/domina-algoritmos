@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto 05 · Arrecife · domina-algoritmos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Nunito+Sans:wght@400;600;700&family=Fragment+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/comun.css">
+<style>
+/* Arrecife: Corales que crecen y cambian de lugar en el fondo del mar. Las ramas del coral son también los árboles y los grafos. */
+:root{--fondo:#052b36;--lateral:#032029;--sup:#0a3a47;--sup2:#125263;--borde:#1f6a7c;--texto:#f0fbf7;--texto2:#b9dcdf;--acento:#ff8066;--sobre:#2c0a03;--apoyo:#6fe3d2;--resalte:#ffd27a;--bien:#9be88f;--mal:#ff9db0;--cod:#032029;--ck:#ff9c87;--cf:#6fe3d2;--cd:#ffd27a;--f-titulo:'Gloock', sans-serif;--f-texto:'Nunito Sans', system-ui, sans-serif;--f-mono:'Fragment Mono', monospace}
+body{background-image:linear-gradient(#0b4a5a,#052b36 700px)}.pieza svg{width:100%;height:100%;overflow:visible}.pieza path{fill:none;stroke:var(--col);stroke-width:clamp(4px,.62vw,9px);stroke-linecap:round;transition:stroke .2s}
+.celda{--col:#ff8066}.celda:nth-child(4n+1){--col:#ffb3a1}.celda:nth-child(4n+2){--col:#f2668b}.celda:nth-child(4n+3){--col:#ffd27a}
+.hero-arte{margin-inline:calc(clamp(16px,3vw,44px)*-1);padding:0 clamp(16px,3vw,44px) 0;background:radial-gradient(120% 60px at 30% 100%,#d9b98a 98%,transparent),linear-gradient(transparent calc(100% - 34px),#c7a473 0)}.hero-arte .num{color:#2a1b08}
+[data-e=comparando],[data-e=medio]{--col:#fff!important}[data-e=moviendo],[data-e=encontrado]{--col:#6fe3d2!important}
+.mapa{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 26px;max-width:1120px}.ruta{padding:20px 0 22px 66px;position:relative;border-top:1px solid var(--borde)}.r-n{position:absolute;left:0;top:18px;width:48px;height:48px;display:grid;place-items:center;border-radius:50% 50% 46% 54%;background:#125263;font:1.4rem var(--f-titulo)}.ruta.lista .r-n{background:var(--acento);color:var(--sobre)}.r-t{font-weight:400;font-size:1.36rem}.r-s{color:var(--texto2);margin-top:4px}.ruta:hover .r-t{color:var(--acento)}h1,h2,h3{font-weight:400}
+@media(max-width:1000px){.mapa{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<script src="comun/datos.js"></script>
+<script>
+window.BOCETO = {
+  logo: "<svg viewBox=\"0 0 42 42\" aria-hidden=\"true\"><path d=\"M21 40Q19 33 21 27M21 27Q11 23 10 16M21 27Q31 22 32 15M10 16Q4 12 4 6M10 16Q16 11 15 4M32 15Q26 10 26 4M32 15Q38 11 38 6\" fill=\"none\" stroke=\"#ff8066\" stroke-width=\"4.4\" stroke-linecap=\"round\"/></svg>",
+  titular: "Mira crecer cada idea",
+  bajada: "Algoritmos que se mueven, árboles que se ramifican y grafos que se exploran, con el código en tu lenguaje.",
+  barras: 14,
+  pieza: (f,v,i)=>`<svg viewBox="0 0 40 100" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M20 100Q17 82 20 66M20 66Q10 54 9 38M20 66Q31 54 30 36M9 38Q3 28 3 16M9 38Q15 28 14 12M30 36Q24 24 24 6M30 36Q37 26 37 14"/></svg>`,
+};
+</script>
+<script src="comun/comun.js"></script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto 12 · Cuaderno ejecutable · domina-algoritmos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:wght@500;700&family=Sometype+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/base.css">
+<style>
+/* Cuaderno ejecutable: Cada idea es una celda que se ejecuta y muestra su resultado debajo, como en Jupyter. Se lee de arriba abajo, como un artículo, y todo se puede tocar. */
+:root{--fondo:#25211f;--sup:#302b28;--sup2:#4a423d;--borde:#514842;--texto:#f6eee3;--texto2:#d3c6b8;--acento:#5fe0c0;--sobre:#04261d;--apoyo:#ff9d76;--resalte:#ffd08a;--ck:#ff9d76;--cf:#5fe0c0;--cd:#ffd08a;--fh:'Literata',serif;--ft:'Literata',serif;--fm:'Sometype Mono',monospace;--r:8px}
+.barra{display:flex;gap:22px;align-items:center;padding:12px 28px;border-bottom:1px solid var(--borde)}.barra nav{display:flex;gap:20px;margin-left:auto}.barra nav a:hover{color:var(--acento)}
+.cuerpo{display:grid;grid-template-columns:250px minmax(0,1fr)}.lateral{padding:26px 10px 26px 20px;position:sticky;top:0;height:100vh;overflow:auto}
+.hoja{padding:34px clamp(16px,4vw,60px) 60px 0;max-width:1180px}.cel{display:grid;grid-template-columns:74px minmax(0,1fr);margin-bottom:30px}.cel>i{font:700 .92rem/1.6 var(--fm);color:var(--apoyo);padding-top:4px}.cel h1{font-size:clamp(2.4rem,4.8vw,4.2rem);max-width:17ch}.cel h2{font-size:1.85rem;margin-bottom:10px}.cel>div>p{max-width:64ch;font-size:1.14rem}
+.ent{background:var(--sup);border:1px solid var(--borde);border-radius:8px 8px 0 0;padding:12px 16px;font:1rem var(--fm);display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}.ent code{flex:1 1 280px}.sal{border:1px solid var(--borde);border-top:0;border-radius:0 0 8px 8px;padding:20px;background:#1c1917}
+.barras{height:270px}.celdas{height:150px}.pieza{border-radius:4px 4px 0 0;margin:0 9%;background:#f3e9dc}[data-e=comparando] .pieza,[data-e=medio] .pieza{background:var(--apoyo)}[data-e=moviendo] .pieza,[data-e=encontrado] .pieza{background:var(--acento)}[data-e=descartado] .pieza{background:repeating-linear-gradient(45deg,#6a5f57 0 3px,transparent 3px 8px)}[data-e=descartado] .num{color:#9f9184}
+.tabla{width:100%;border-collapse:collapse}.tabla th{text-align:left;color:var(--apoyo);padding:6px 8px}.tabla td{border-top:1px solid var(--borde);padding:9px 8px}.tabla tr[data-si]{cursor:pointer}.tabla tr[data-si] td:last-child{color:var(--acento)}.tabla a{font-weight:700}
+.x-frase{margin:14px 0}.resp{grid-template-columns:repeat(4,1fr)}
+@media(max-width:920px){.cuerpo{display:block}.barra{padding:12px 16px}.barra nav{display:none}.barra .menu{margin-left:auto}.hoja{padding:24px 16px}.cel{display:block}.tabla td:nth-child(3),.tabla th:nth-child(3){display:none}}
+</style>
+</head>
+<body>
+<script src="comun/datos.js"></script>
+<script>
+const LOGO='<svg viewBox="0 0 42 42"><path d="M12 5H5v32h7M30 5h7v32h-7" fill="none" stroke="#ff9d76" stroke-width="4"/><path d="M15 12l14 9-14 9z" fill="#5fe0c0"/></svg>';
+window.BOCETO={pieza:()=>'',html(T){let k=0;const c=(h)=>`<section class="cel"><i>[${++k}]</i><div>${h}</div></section>`;
+const portada=c(`<h1>Un cuaderno que ejecuta cada idea</h1><p style="margin-top:16px">Lee, pulsa y cambia los datos. Cada algoritmo corre de verdad delante de ti, en tu lenguaje.</p>`)
++c(`<div class="ent"><code>ordenar(datos)</code>${T.alg}${T.ordenar}</div><div class="sal"><div class="fila barras" data-barras="18"></div><p style="margin-top:10px"><b class="x-comp"></b> comparaciones y <b class="x-mov"></b> movimientos</p></div>`)
++c(`<h2 id="rutas">Doce rutas</h2><div class="ent"><code>mostrar(rutas)</code></div><div class="sal"><table class="tabla"><tr><th>#</th><th>Ruta</th><th>Secciones</th><th>Estado</th></tr>${T.rutas.map(r=>`<tr><td>${r.n}</td><td>${r.listo?`<a href="#leccion">${r.t}</a>`:r.t}</td><td>${r.s}</td><td ${r.listo?'style="color:var(--acento)"':''}>${r.listo||'Próximamente'}</td></tr>`).join('')}</table></div>`)
++c(`<h2>De dónde vienen</h2><p><strong>Al-Juarismi, siglo IX.</strong> ${T.juarismi}</p><p style="margin-top:12px"><strong>Edsger Dijkstra, 1956.</strong> ${T.dijkstra}</p>`);k=0;
+const lec=c(`<h1>Búsqueda binaria</h1><p style="margin-top:16px">${T.problema}</p>`)
++c(`<h2>Míralo paso a paso</h2><div class="ent"><code>buscar(lista, <span class="x-objetivo"></span>)</code><span>izquierda <b class="x-izq"></b></span><span>derecha <b class="x-der"></b></span><span>medio <b class="x-medio"></b></span></div><div class="sal"><div class="fila celdas" data-celdas></div><div class="fila punteros"></div><p class="x-frase"></p>${T.mandos}</div>`)
++c(`<div class="ent"><code>El código</code>${T.idioma}</div><div class="sal" style="padding:16px 0"><pre data-codigo></pre></div>`)
++c(`<div class="ent"><code>Prueba con tus datos</code></div><div class="sal">${T.datos}</div>`)+c(`<h2>La idea</h2><p>${T.idea}</p>`)
++c(`<h2>Cuánto cuesta</h2><div class="ent"><code>comparar(1_000_000)</code></div><div class="sal">${T.costos}</div>`)+c(`<h2>Ojo con esto</h2><p>${T.ojo}</p>`)+c(`<h2>Ponte a prueba</h2><div class="sal" style="border-top:1px solid var(--borde);border-radius:8px">${T.prueba}</div>`);
+return `<header class="barra"><a class="marca" href="#portada">${LOGO}<span>domina<b>algoritmos</b></span></a><nav><a href="#rutas">Rutas</a><a>Problemas</a><a>Proyectos</a><a>Buscar</a></nav>${T.menu}</header><div class="cuerpo"><aside class="lateral">${T.temario}<p style="padding:20px 8px 0;font-size:.95rem">Creado por <b>@renzoov</b></p></aside><div><main id="portada" class="hoja">${portada}</main><main id="leccion" class="hoja" hidden>${lec}</main></div></div>`}};
+</script>
+<script src="comun/motor.js"></script>
+</body>
+</html>

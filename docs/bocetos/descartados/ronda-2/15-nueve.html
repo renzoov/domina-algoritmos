@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto 15 · Nueve a la vez · domina-algoritmos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;800&family=M+PLUS+1+Code:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun/base.css">
+<style>
+/* Nueve a la vez: Los nueve lenguajes en pantalla, resaltando la misma línea al mismo tiempo. Es lo que ninguna otra web tiene, convertido en la identidad. */
+:root{--fondo:#111a2e;--sup:#1a2642;--sup2:#2b3b61;--borde:#33456f;--texto:#f4f7ff;--texto2:#c1cce6;--acento:#ffab7a;--sobre:#2e1000;--apoyo:#8bd3ff;--resalte:#f6e58d;--ck:#8bd3ff;--cf:#ffab7a;--cd:#f6e58d;--fh:'Hanken Grotesk',sans-serif;--ft:'Hanken Grotesk',sans-serif;--fm:'M PLUS 1 Code',monospace;--r:10px}
+body{display:grid;grid-template-columns:244px minmax(0,1fr)}.lateral{padding:20px 12px;position:sticky;top:0;height:100vh;overflow:auto;background:#0c1322}.lateral .temario{margin-top:26px}
+.top{display:flex;gap:22px;align-items:center;justify-content:flex-end;padding:14px 32px}.top a:hover{color:var(--acento)}
+.cab{padding:20px 32px 26px;display:flex;flex-wrap:wrap;gap:20px 50px;align-items:end;justify-content:space-between}.cab h1{font-size:clamp(2.6rem,5.2vw,4.8rem);font-weight:800;letter-spacing:-.03em;max-width:13ch}.cab>div{max-width:400px}.cab p{color:var(--texto2);margin-bottom:14px;font-size:1.08rem}
+.muro{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:0 32px}.muro article{background:var(--sup);border-radius:10px;overflow:hidden;height:300px;--acento:var(--c)}.muro h3{padding:9px 16px;font-size:1.05rem;background:var(--c);color:#10182b}.muro pre{font-size:.72rem;line-height:1.52;padding:9px 0;overflow:hidden}.muro .lin{padding:0 12px}.muro .viva{color:#fff;background:color-mix(in srgb,var(--c) 42%,transparent)}
+.cinta{position:sticky;bottom:0;background:#0c1322;margin-top:14px;padding:12px 32px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:30px;align-items:center;border-top:1px solid var(--borde);z-index:2}.cinta .celdas{height:44px}.cinta .punteros{height:20px}.cinta .x-frase{min-height:0}
+.celda{justify-content:center}.celdas .num{display:none}.pieza{height:44px!important;margin:0 2px;border-radius:7px;background:var(--sup2);display:grid;place-items:center;font:600 1.05rem var(--fm)}[data-e=medio] .pieza{background:var(--resalte);color:#231d00}[data-e=encontrado] .pieza{background:#8fe3a0;color:#0b1d10}[data-e=descartado] .pieza{background:none;border:1px dashed #5b6f9e;color:#a3b1d3;text-decoration:line-through}
+.rut{padding:60px 32px}.rut h2{font-size:2.2rem;font-weight:800;margin-bottom:20px}.rut ol{columns:3;column-gap:34px;list-style:none;padding:0;margin:0}.rut li{break-inside:avoid;padding:14px 0;border-top:2px solid var(--borde)}.rut b{font-size:1.25rem;display:block}.rut .si{border-color:var(--acento)}.rut .si b{color:var(--acento)}
+.lec{padding:0 32px 60px}.lec h1{font-size:3.6rem;font-weight:800;letter-spacing:-.03em}.lec h2{font-size:1.6rem;margin:36px 0 8px;color:var(--apoyo)}.lec p{max-width:66ch}.fijo{position:sticky;top:0;background:var(--fondo);padding:16px 0 12px;z-index:3;border-bottom:1px solid var(--borde)}.fijo .celdas{height:64px}.fijo .pieza{height:60px!important;font-size:1.4rem}.fijo .punteros{height:28px}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:16px}.duo>div{background:var(--sup);border-radius:10px;overflow:hidden;padding:12px 0}.duo header{padding:0 16px 10px}.duo pre{font-size:.85rem}.par{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:50px}
+@media(max-width:920px){body{display:block}.top{padding:12px 16px}.top a:not(.marca){display:none}.top .menu{margin-right:auto}.cab,.rut,.lec{padding-inline:16px}.muro{padding:0 16px;grid-template-columns:repeat(9,78vw);overflow-x:auto}.cinta{padding:10px 16px;grid-template-columns:minmax(0,1fr);gap:4px}.cinta .mandos input,.cinta .x-npaso{display:none}.rut ol{columns:1}.duo,.par{grid-template-columns:minmax(0,1fr)}.pieza{font-size:.78rem!important}.lec h1{font-size:2.5rem}.fijo{position:static}}
+</style>
+</head>
+<body>
+<script src="comun/datos.js"></script>
+<script>
+const LOGO='<svg viewBox="0 0 42 42">'+['#8bd3ff','#f6e58d','#5ea0ff','#ff9b8a','#c7a6ff','#79e0e6','#ffab7a','#9fc0ff','#b8b5ff'].map((c,i)=>`<rect x="${3+i%3*13}" y="${3+Math.floor(i/3)*13}" width="10" height="10" rx="3" fill="${c}"/>`).join('')+'</svg>';
+const COL=['#8bd3ff','#f6e58d','#7db0ff','#ff9b8a','#d0b0ff','#79e0e6','#ffab7a','#a8c4ff','#c3bfff'];
+window.BOCETO={autoBusca:true,pieza:(f,v)=>v,html(T){return `<aside class="lateral"><a class="marca" href="#portada">${LOGO}<span>domina<b>algoritmos</b></span></a>${T.temario}</aside><div><header class="top">${T.menu}<a href="#rutas">Rutas</a><a>Problemas</a><a>Proyectos</a><a>Buscar</a>${T.idioma}</header>
+<main id="portada"><section class="cab"><h1>Un algoritmo, nueve lenguajes</h1><div><p>Todos ejecutan el mismo paso a la vez. Quédate con el tuyo o compáralos.</p><a class="boton" href="#leccion">Ver la búsqueda binaria</a></div></section>
+<section class="muro">${T.idiomas.map((l,i)=>`<article style="--c:${COL[i]}"><h3>${l}</h3><pre data-codigo="${l}"></pre></article>`).join('')}</section>
+<div class="cinta"><div><div class="fila celdas" data-celdas></div><div class="fila punteros"></div></div><div><p class="x-frase"></p>${T.mandos}</div></div>
+<section class="rut" id="rutas"><h2>Doce rutas, 592 lecciones</h2><ol>${T.rutas.map(r=>`<li class="${r.listo?'si':''}"><a ${r.listo?'href="#leccion"':''}><b>${r.n}. ${r.t}</b>${r.s} secciones · ${r.listo||'Próximamente'}</a></li>`).join('')}</ol></section></main>
+<main id="leccion" class="lec" hidden><h1>Búsqueda binaria</h1><p style="margin:14px 0 20px">${T.problema}</p><div class="fijo"><div class="fila celdas" data-celdas></div><div class="fila punteros"></div><p class="x-frase" style="min-height:0;margin:6px 0 10px"></p>${T.mandos}</div>
+<section class="duo"><div><header>${T.idioma}</header><pre data-codigo></pre></div><div><header><b style="line-height:42px">Comparado con Rust</b></header><pre data-codigo="Rust"></pre></div></section><h2>Prueba con tus datos</h2>${T.datos}
+<div class="par"><section><h2>La idea</h2><p>${T.idea}</p><h2>Ojo con esto</h2><p>${T.ojo}</p></section><section><h2>Cuánto cuesta</h2>${T.costos}<h2>Ponte a prueba</h2>${T.prueba}</section></div></main><footer style="padding:20px 32px">Creado por <b>@renzoov</b></footer></div>`}};
+</script>
+<script src="comun/motor.js"></script>
+</body>
+</html>

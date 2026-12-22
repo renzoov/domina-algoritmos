@@ -1,0 +1,128 @@
+# domina-algoritmos: decisiones
+
+Acordadas el 2026-12-21 en una sesión de preguntas y respuestas (grill-me, una pregunta a la vez). El temario está en [`temario.md`](temario.md). Desde ahora este documento es la referencia; `ideas/domina-algoritmos.md` queda como historia.
+
+## Producto
+
+- Web de la familia domina-*, en español, para aprender **algoritmos y estructuras de datos** a fondo, con dos objetivos: entender de verdad y pasar entrevistas técnicas.
+- **Público:** quien ya programa en al menos un lenguaje. No hacen falta matemáticas avanzadas: la sección 3 enseña lo necesario.
+- **Fuera:** criptografía a fondo y aprendizaje automático a fondo (domina-ia).
+- **Base técnica: domina-arquitectura** (organización, navegación y páginas). De domina-csharp se toman el editor y la verificación de ejemplos; de domina-web, la idea de un motor de simulación con pruebas. El diseño es propio.
+
+## Lenguajes y código
+
+- **Nueve lenguajes:** Python, JavaScript, TypeScript, Java, C#, Go, Rust, C++ y PHP.
+- **Los 9 van solo en las lecciones que implementan un algoritmo o una estructura**, y ninguna se publica si falta alguno. Las conceptuales usan gráficos y, si hace falta, pseudocódigo. Las que tratan un lenguaje concreto (17.1, 17.3…) muestran solo ese.
+- **Nombres en español**, sin tildes ni ñ, con las convenciones de cada lenguaje (`busqueda_binaria`, `busquedaBinaria`, `BusquedaBinaria`). Lo que nadie traduce queda en inglés: `hash`, `heap`, `trie`, BFS, DFS.
+- El algoritmo sigue **los mismos pasos en los 9**. La versión con la librería del lenguaje va aparte, en «En tu lenguaje».
+- **Verificación en el PC del autor:** un comando ejecuta los ejemplos, comprueba que los 9 den el mismo resultado y guarda la salida. C++ se compila en un contenedor de **Docker**; TypeScript es dependencia del proyecto. En Cloudflare solo se comprueba que todo esté verificado.
+- **Se ejecutan en la página JavaScript, TypeScript y Python** (Pyodide, que se descarga al pulsar «Ejecutar»). Los otros seis muestran su salida verificada y se corren con el `.zip` de la sección. Más lenguajes en WebAssembly: después de la primera versión.
+- **Selector de lenguaje:** se elige una vez y toda la web lo respeta (se guarda en el navegador). Python por defecto, con un aviso discreto para cambiarlo. Está en la cabecera y sobre cada bloque de código. En pantallas anchas se pueden comparar dos lenguajes. La dirección de la página no cambia con el lenguaje.
+
+## Visualizador
+
+- **Un solo reproductor** para todos los algoritmos, con los mismos controles y distintos dibujos.
+- **Una implementación en TypeScript puro**, con pruebas, genera los pasos. El código de cada lenguaje lleva marcas en comentarios (`@paso comparar`), ocultas para el alumno, que dicen qué línea corresponde a cada paso. La compilación falla si falta una marca. GSAP solo anima el dibujo.
+- **Controles:** anterior, reproducir o pausar, siguiente, velocidad, barra de pasos y flechas del teclado.
+- **Se ve:** el dibujo, el código con la línea resaltada, las variables, una frase por paso y los contadores (comparaciones, intercambios o visitas, y memoria extra).
+- **Datos del alumno:** propios, al azar o casos preparados. Hay un tamaño máximo por algoritmo y un aviso claro si la entrada no es válida.
+- **Enlace para compartir** con los datos y el paso exacto.
+- **Dibujos de la primera entrega:** arreglo, árbol, grafo, cuadrícula, cola y curvas.
+- En el móvil, el dibujo arriba y el código debajo. Con «reducir movimiento», los pasos cambian sin animación.
+- Cada estado tiene un **color fijo en toda la web y también una forma o etiqueta**, para no depender solo del color.
+
+## Lecciones
+
+Estructura fija para las lecciones con algoritmo. Los bloques con (*) son obligatorios:
+
+1. **El problema** (*)
+2. **Míralo paso a paso** (*): el visualizador va antes de la explicación.
+3. **La idea** (*): por qué funciona, con gráficos y poco texto.
+4. **El código** (*)
+5. **Cuánto cuesta** (*): tiempo y memoria en el mejor caso, el promedio y el peor.
+6. **En tu lenguaje**: la versión de la librería, si existe.
+7. **Ojo con esto**: errores típicos y casos borde.
+8. **Cuándo usarlo y cuándo no** (*)
+9. **En resumen** (*): de 3 a 5 ideas clave.
+10. **Ponte a prueba** (*): preguntas al costado, como en domina-arquitectura.
+
+- **Conceptuales:** el problema, la idea con al menos un gráfico interactivo, el resumen y las preguntas.
+- **Quién lo creó:** franja bajo el título, solo con datos verificados y su fuente.
+- **Temas repetidos:** una lección principal explica a fondo y las demás lo retoman desde otro ángulo, con un resumen breve y un enlace. El código y el visualizador se escriben una vez.
+
+| Tema | Principal | Se retoma en |
+|---|---|---|
+| Caché LRU | 32.2 | 66.2, 81.5, 86.5 |
+| Filtro de Bloom | 32.4 | 69.5, 76.5 |
+| Huffman | 55.2 | 44.5, 78.2 |
+| Par de puntos más cercano | 43.5 | 68.6 |
+| Sumas de prefijos | 30.1 | 58.1 |
+| Pila con mínimo | 14.7 | 66.3 |
+
+## Ejercicios
+
+1. **Sé el algoritmo:** el alumno decide el siguiente paso y el motor lo comprueba.
+2. **Predice el estado:** el visualizador se detiene y el alumno dice cómo queda la estructura.
+3. **Rompe el algoritmo:** buscar una entrada que provoque el peor caso o haga fallar una versión con un error.
+4. **¿Cuánto cuesta?:** elegir la complejidad de un código y comprobarla viendo crecer los pasos.
+5. **Constrúyelo tú:** escribir la función en JavaScript, TypeScript o Python, con pruebas en la página. Los demás lenguajes, con el `.zip`.
+
+Cada lección con algoritmo lleva uno o dos, además de las preguntas. El **Reto** de cada sección mezcla varios y termina con un «Constrúyelo tú».
+
+## Banco de problemas
+
+- 150 problemas en `/problemas`, que **crecen con las secciones**, con filtros por patrón, dificultad y estado.
+- Cada uno trae enunciado, ejemplos, pistas de una en una, editor con pruebas, solución en los 9 lenguajes (de la fuerza bruta a la mejor) y complejidad.
+- **Enunciados propios.** No se copian textos ni ejemplos de otras plataformas; solo se indica el nombre con que se conoce el problema en inglés.
+- **Repaso espaciado** con los datos guardados en el navegador.
+
+## Proyectos
+
+- Los 10 del temario. Cada uno es un programa de consola con entrada y salida, para que **las mismas pruebas sirvan en los 9 lenguajes**.
+- **Punto de partida en los 9** (un `.zip` por lenguaje) y **solución completa en Python, TypeScript y Java**; las otras seis llegan después.
+- **La parte visual se entrega hecha** y lee la salida del programa. En el proyecto 2 los algoritmos van en cualquier lenguaje y la página que los anima, en TypeScript.
+- Cada proyecto sale cuando están publicadas las secciones que practica.
+
+## Páginas
+
+- **Primera entrega:** portada, diccionario (`/glosario`), tabla de costos (`/costos`), problemas (`/problemas`), Mi progreso (con exportar e importar), buscador y 404.
+- **Más adelante:** laboratorio (`/laboratorio`, comparar dos algoritmos con los mismos datos), «¿Qué estructura me conviene?», proyectos y creadores.
+
+**Portada, en este orden:** barras que se ordenan solas con el motor real · mapa de las 12 rutas · «Míralo en tu lenguaje» con búsqueda binaria · «De dónde vienen» (Al-Juarismi y Dijkstra, y una línea de tiempo) · cómo moverte por la web. Los datos históricos se verifican antes de publicar.
+
+## Diseño
+
+- **Elegido el 2026-12-21: boceto 28, «Tablero de puntos»** (ronda 3), en `docs/bocetos/elegido.html`: fondo casi negro con trama de puntos, títulos en Doto, texto en Onest y código en Reddit Mono. **Logo: 6, «Camino»** (en `docs/bocetos/logos.js`). El rojo original casi coincide con el de domina-arquitectura, así que se cambió. **Paleta: 25, «Lima y violeta»**: fondo `#060508`, lima `#b6ff00` (principal), violeta `#a550ff`, fucsia `#ff2fa0`, celeste `#00d5ff`, texto `#ffffff` y `#dcdcdc`, texto sobre lima `#141f00`. Cada columna del tablero toma su color según su valor: `#5a14ff`, `#8a2cff`, `#c41fff`, `#ff2fa0`, `#ffd500`, `#b6ff00`. Nada de pasteles. **Pie:** firma 7, «Lluvia de puntos», en tamaño pequeño, con la franja 3, «Letrero luminoso» (`docs/bocetos/pies.js`). **Imagen para redes:** la 10, «Doble tablero» (`docs/bocetos/redes.html`). **Fondo:** 5, «Lluvia», oscurecida: cada color tiene un brillo máximo para que cualquier texto conserve un contraste de 4,5 (`BRILLO` en `docs/bocetos/fondos.js`).
+- **Solo modo oscuro.** Barra lateral con el logo arriba y contenido alineado a la izquierda.
+- Por etapas, siempre con alternativas: 10 bocetos → logo y favicon → pie de página con la firma @renzoov animada → imagen para redes → tipografía y paleta.
+- **Nada parecido a las webs hermanas** (pizarrón, metro, neón, placa de circuito, pizarra digital).
+- Sin textos en gris apagado ni lecciones «demasiado blancas».
+- Bocetos en `docs/bocetos/`, con una página para compararlos.
+
+## Libros y fuentes
+
+- Antes de escribir cada sección se revisan los índices de los libros que la tratan. Un cambio al temario lo decide el usuario. **Nada se copia.**
+- Los datos se comprueban en fuentes originales: artículos de los autores y documentación oficial de cada lenguaje.
+- La web indica la versión de cada lenguaje con que se verificó el código. Cada sección termina con «Para leer más».
+
+## Publicación
+
+- Repositorio `renzoov/domina-algoritmos`, licencia MIT para el código y CC BY 4.0 para el contenido.
+- `https://domina-algoritmos.pages.dev` en Cloudflare Pages (falta comprobar que el nombre esté libre).
+- La compilación falla si falta una marca, si un ejemplo no está verificado o si una prueba no pasa.
+- Reporte de errores por lección, mapa del sitio, `robots.txt` e imagen para compartir.
+- Se publica al terminar la primera entrega; después, por sección.
+
+## Orden de trabajo
+
+- [x] Decisiones y temario.
+- [x] Diseño: boceto, logo, paleta, pie, imagen para redes y fondo, elegidos el 2026-12-21. Se ve completo en `docs/bocetos/elegido.html`.
+- [ ] Base de la web y lección piloto, **18.2 Búsqueda binaria**, para revisión.
+- [ ] Primera entrega: secciones **4, 18, 25 y 34** (30 lecciones y 4 retos), con sus problemas y páginas.
+- [ ] Publicar y seguir con las rutas en orden, de la 1 a la 12. Lo que falte aparece como «próximamente».
+
+## Por comprobar
+
+- [ ] Pyodide en la página: peso, tiempo de carga y límites.
+- [ ] Nombre libre en Cloudflare Pages.
+- [ ] Datos históricos de la portada (Al-Juarismi; Dijkstra en 1956, los veinte minutos y el café).
