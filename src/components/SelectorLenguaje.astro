@@ -1,29 +1,53 @@
 ---
 // Lenguaje del alumno: se elige una vez y toda la web lo respeta.
+// «menu» es el desplegable de la cabecera; «pestanas», los 9 lenguajes a la vista sobre cada bloque de código.
 import { LENGUAJES } from '../data/lenguajes';
-interface Props { aviso?: boolean }
-const { aviso = false } = Astro.props;
+interface Props { tipo?: 'menu' | 'pestanas' }
+const { tipo = 'menu' } = Astro.props;
+// Nombres cortos, para que los 9 quepan siempre en una fila
+const CORTOS: Record<string, string> = { javascript: 'JS', typescript: 'TS' };
 ---
-<label class="selector">
-  {aviso && <span class="aviso">¿Usas otro lenguaje?</span>}
-  <select data-selector-lenguaje aria-label="Tu lenguaje">
-    {LENGUAJES.map((l) => <option value={l.id}>{l.nombre}</option>)}
-  </select>
-</label>
+{tipo === 'menu' ? (
+  <label class="menu" title="Elige el lenguaje en que ves el código de toda la web">
+    <span class="icono" aria-hidden="true">&lt;/&gt;</span>
+    <select data-selector-lenguaje aria-label="Lenguaje del código en toda la web">{LENGUAJES.map((l) => <option value={l.id}>{l.nombre}</option>)}</select>
+  </label>
+) : (
+  <div class="pestanas" role="group" aria-label="Elige tu lenguaje">
+    {LENGUAJES.map((l) => <button type="button" data-pon-lenguaje={l.id} title={l.nombre} aria-label={l.nombre}>{CORTOS[l.id] ?? l.nombre}</button>)}
+  </div>
+)}
 
 <script>
   import { AL_CAMBIAR_LENGUAJE, elegirLenguaje, lenguajeActual } from '../scripts/guardado';
-  const todos = document.querySelectorAll<HTMLSelectElement>('[data-selector-lenguaje]');
-  const iguala = () => todos.forEach((s) => { s.value = lenguajeActual(); });
-  todos.forEach((s) => s.addEventListener('change', () => elegirLenguaje(s.value)));
+  const menus = document.querySelectorAll<HTMLSelectElement>('[data-selector-lenguaje]');
+  const pestanas = document.querySelectorAll<HTMLButtonElement>('[data-pon-lenguaje]');
+  const iguala = () => {
+    const l = lenguajeActual();
+    menus.forEach((s) => { s.value = l; });
+    pestanas.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ponLenguaje === l)));
+  };
+  menus.forEach((s) => s.addEventListener('change', () => elegirLenguaje(s.value)));
+  pestanas.forEach((b) => b.addEventListener('click', () => elegirLenguaje(b.dataset.ponLenguaje!)));
   document.addEventListener(AL_CAMBIAR_LENGUAJE, iguala);
   addEventListener('pageshow', iguala);
   iguala();
 </script>
 
 <style>
-  .selector { display: inline-flex; align-items: center; gap: 10px; }
-  .aviso { font-size: .92rem; color: var(--texto2); }
-  :global([data-elegido]) .aviso { display: none; }
-  @media (max-width: 600px) { .aviso { display: none; } }
+  .menu { display: flex; align-items: center; border: 2px solid var(--violeta); background: var(--panel); transition: box-shadow .2s; }
+  .menu:hover, .menu:focus-within { box-shadow: 0 0 20px color-mix(in srgb, var(--violeta) 60%, transparent); }
+  .icono { align-self: stretch; display: grid; place-items: center; padding: 0 10px; background: #8a2cff; font: 700 .95rem var(--mono); }
+  /* Flecha propia, separada del borde: la del navegador queda pegada */
+  .menu select { flex: 1; min-width: 0; align-self: stretch; padding: 0 40px 0 14px; border: 0; appearance: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23b978ff' stroke-width='2.4'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 15px center / 12px 8px; font-weight: 700; cursor: pointer; }
+  .menu option { background: var(--panel); color: #fff; }
+  .menu select:focus-visible { outline-offset: 0; }
+
+  /* Una sola fila: la letra y el espacio se ajustan al ancho de la barra. El punto de cada lenguaje se enciende al elegirlo */
+  .pestanas { container-type: inline-size; display: flex; border-bottom: 1px solid var(--borde); background: #120d1b; }
+  .pestanas button { position: relative; flex: 1 1 auto; min-height: 56px; padding: 4px clamp(3px, 1.4cqw, 16px) 16px; border: 0; background: none; font: 700 clamp(.78rem, 2.6cqw, .98rem) var(--mono); color: #fff; transition: background-color .15s; }
+  .pestanas button::after { content: ''; position: absolute; left: 50%; bottom: 10px; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: #5b5468; transition: background-color .15s; }
+  .pestanas button:hover:not([aria-pressed='true']) { background: color-mix(in srgb, var(--violeta) 26%, transparent); }
+  .pestanas button:hover::after { background: var(--violeta-texto); }
+  .pestanas button:focus-visible { outline-offset: -3px; }
 </style>

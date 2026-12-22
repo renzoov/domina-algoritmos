@@ -1,18 +1,39 @@
 ---
+// Cierre de la lección: un tablero de puntos que enciende un visto cuando el alumno la marca como estudiada.
 interface Props { id: string }
+const DIBUJO = ['......1', '.....1.', '1...1..', '.1.1...', '..1....'];
+const puntos = DIBUJO.flatMap((f, y) => [...f].map((v, x) => ({ x, y, on: v === '1' })));
 ---
-<button type="button" class="principal marcar" data-marcar={Astro.props.id} aria-pressed="false"><span class="no">Marcar como estudiada</span><span class="si">✓ Lección estudiada</span></button>
+<button type="button" class="marcar" data-marcar={Astro.props.id} aria-pressed="false">
+  <svg viewBox="-.4 -.4 7.8 5.8" aria-hidden="true">{puntos.map((p) => <circle cx={p.x + .5} cy={p.y + .5} r={p.on ? .42 : .17} class:list={{ on: p.on }} style={p.on ? `--k:${p.x}` : undefined} />)}</svg>
+  <span class="textos">
+    <span class="no"><b>Ya la estudié</b><small>Enciende el visto y suma un punto a tu ruta</small></span>
+    <span class="si"><b>¡Lección estudiada!</b><small>Pulsa otra vez para desmarcarla</small></span>
+  </span>
+</button>
 <script>
   import { AL_AVANZAR, leerProgreso, marcar } from '../../scripts/guardado';
   const b = document.querySelector<HTMLButtonElement>('[data-marcar]')!;
   const pinta = () => b.setAttribute('aria-pressed', String(leerProgreso().has(b.dataset.marcar!)));
-  b.onclick = () => marcar(b.dataset.marcar!, b.getAttribute('aria-pressed') !== 'true');
+  b.onclick = () => { const si = b.getAttribute('aria-pressed') !== 'true'; b.classList.toggle('recien', si); marcar(b.dataset.marcar!, si); };
   document.addEventListener(AL_AVANZAR, pinta);
   pinta();
 </script>
 <style>
-  .marcar { margin-top: 34px; }
+  .marcar { display: flex; align-items: center; gap: 22px; width: 100%; max-width: 560px; margin-top: 40px; padding: 18px 24px; text-align: left; border: 2px dashed var(--lima); background: var(--panel); transition: background-color .25s, color .25s, box-shadow .25s; }
+  svg { flex: none; width: 92px; fill: #5b5468; }
+  .on { fill: #6d6480; transform-box: fill-box; transform-origin: center; transition: fill .2s calc(var(--k) * 45ms); }
+  .textos b { display: block; font: 900 1.75rem/1.1 var(--titulo); color: var(--lima); }
+  .textos small { display: block; margin-top: 4px; font-size: .97rem; font-weight: 400; color: var(--texto2); }
+  .marcar:hover { box-shadow: 0 0 30px color-mix(in srgb, var(--lima) 30%, transparent); }
+  .marcar:hover .on { fill: var(--lima); }
   .si, [aria-pressed='true'] .no { display: none; }
-  [aria-pressed='true'] .si { display: inline; }
-  .marcar[aria-pressed='true'] { background: none; color: var(--lima); }
+  [aria-pressed='true'] .si { display: block; }
+  .marcar[aria-pressed='true'] { border-style: solid; background: var(--lima); }
+  [aria-pressed='true'] svg { fill: #6f9b00; }
+  [aria-pressed='true'] .on, .marcar[aria-pressed='true']:hover .on { fill: var(--sobre-lima); }
+  [aria-pressed='true'] .textos b, [aria-pressed='true'] .textos small { color: var(--sobre-lima); }
+  .recien .on { animation: enciende .45s calc(var(--k) * 70ms) cubic-bezier(.3, 1.7, .5, 1) backwards; }
+  @keyframes enciende { from { transform: scale(0) translateY(-3px); } }
+  @media (max-width: 600px) { .marcar { gap: 16px; padding: 16px; } svg { width: 66px; } .textos b { font-size: 1.4rem; } }
 </style>

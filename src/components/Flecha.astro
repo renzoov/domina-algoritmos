@@ -1,0 +1,13 @@
+---
+// Flecha hecha de puntos. Con la clase «anda» en un contenedor al pasar el ratón, sus puntos se encienden en la dirección en que apunta.
+interface Props { hacia: 'izquierda' | 'derecha' }
+const { hacia } = Astro.props;
+const DIBUJO = ['...1..', '....1.', '111111', '....1.', '...1..'];
+const puntos = DIBUJO.flatMap((f, y) => [...f].flatMap((v, x) => (v === '1' ? [{ x: hacia === 'derecha' ? x : 5 - x, y, k: x }] : [])));
+---
+<svg class="flecha-puntos" viewBox="0 0 6 5" aria-hidden="true">{puntos.map((p) => <circle cx={p.x + .5} cy={p.y + .5} r=".42" style={`--k:${p.k}`} />)}</svg>
+<style is:global>
+  .flecha-puntos { flex: none; width: 1.25em; fill: currentColor; }
+  :is(a, button:not(:disabled)):is(:hover, :focus-visible) > .flecha-puntos circle { animation: flecha-anda .9s calc(var(--k) * 90ms) infinite; }
+  @keyframes flecha-anda { 0%, 60%, 100% { opacity: 1; } 25% { opacity: .15; } }
+</style>

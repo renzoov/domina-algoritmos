@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Las rutas de la cabecera · 11 bocetos · domina-algoritmos</title>
+<style>
+@font-face{font-family:Doto;font-weight:900;src:url(../../public/fuentes/doto-latin-900-normal.woff2)}
+@font-face{font-family:Onest;font-weight:400;src:url(../../public/fuentes/onest-latin-400-normal.woff2)}
+@font-face{font-family:Onest;font-weight:600;src:url(../../public/fuentes/onest-latin-600-normal.woff2)}
+@font-face{font-family:Onest;font-weight:700;src:url(../../public/fuentes/onest-latin-700-normal.woff2)}
+@font-face{font-family:'Reddit Mono';font-weight:700;src:url(../../public/fuentes/reddit-mono-latin-700-normal.woff2)}
+:root{color-scheme:dark;--fondo:#060508;--panel:#0b090f;--borde:rgba(255,255,255,.2);--lima:#b6ff00;--vio:#b978ff;--vf:#8a2cff;--fuc:#ff7cc4;--cel:#00d5ff;--sobre:#141f00;--t2:#dcdcdc;--off:#5b5468;--d:'Doto',monospace;--m:'Reddit Mono',monospace}
+*{box-sizing:border-box;min-width:0}body{margin:0;padding:34px clamp(14px,4vw,60px) 80px;color:#fff;font:17px/1.55 Onest,sans-serif;background:var(--fondo) radial-gradient(rgba(255,255,255,.085) 1.2px,transparent 1.6px) 0 0/13px 13px}
+h1{font:900 clamp(2.2rem,4vw,3.4rem)/1 var(--d);color:var(--lima);margin:0 0 12px}.intro{max-width:70ch;color:var(--t2);margin:0 0 20px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}:focus-visible{outline:3px solid var(--cel);outline-offset:2px}
+.vista{position:sticky;top:0;z-index:30;display:flex;gap:10px;padding:12px 0;margin-bottom:14px;background:var(--fondo)}.vista button{padding:9px 18px;border:2px solid var(--vf);font-weight:700}.vista [aria-pressed=true]{background:var(--vf)}
+section{margin:0 0 46px;max-width:1070px}h2{display:flex;gap:14px;align-items:baseline;font:700 1.3rem/1.2 Onest;margin:0}h2 i{font:900 2.1rem/1 var(--d);color:var(--lima)}section>p{margin:6px 0 14px;color:var(--t2);max-width:80ch}
+.marco{border:1px dashed #4a4358;background:var(--fondo);transition:width .2s}.movil .marco{width:375px;max-width:100%}
+.top{container-type:inline-size;padding:16px}.fila{display:flex;align-items:center;justify-content:flex-end;gap:14px}.nav{flex:1;display:flex;justify-content:flex-end}
+.leng{flex:none;display:flex;align-items:center;border:2px solid #a550ff;background:var(--panel);font-weight:700}.leng b{padding:9px 10px;background:var(--vf);font:700 .95rem/1.5 var(--m)}.leng span{padding:0 12px}
+.falso{padding:8px 16px 26px;font:900 2.1rem/1 var(--d);color:#fff;opacity:.9}
+.pt{width:12px;height:12px;border-radius:50%;background:var(--off);display:block}
+/* 0 actual */
+.a0{display:flex;gap:10px;justify-content:flex-end}.a0 button{min-height:44px;padding:6px 15px;border:1px solid var(--borde);background:var(--panel);font-weight:600;font-size:.94rem}.a0 .on{border-color:var(--lima);color:var(--lima)}.a0 button:hover{border-color:#a550ff}
+@container(max-width:600px){.a0 button:not(.todas){display:none}.nav:has(.a0),.a0{justify-content:flex-start}}
+/* 1 riel */
+.a1{flex:1;display:grid;gap:4px}.a1 p{margin:0;font-weight:700;line-height:1.3}.a1 p b{font:900 1.3rem/1 var(--d);color:var(--lima);margin-right:8px}.a1 div{display:flex;position:relative}.a1 div::before{content:'';position:absolute;left:4%;right:4%;top:50%;border-top:3px dotted #4a4358;margin-top:-1.5px}
+.a1 button{flex:1;height:32px;display:grid;place-items:center;position:relative}.a1 .pt{transition:scale .15s}.a1 .antes .pt{background:var(--vio)}.a1 .on .pt{background:var(--lima);scale:1.7;box-shadow:0 0 12px var(--lima)}.a1 button:hover .pt{scale:1.6;background:#fff}
+/* 2 casillas */
+.a2{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}.a2 button{display:flex;align-items:center;height:46px;border:1px solid var(--borde);background:var(--panel)}.a2 i{width:40px;text-align:center;font:900 1.35rem/1 var(--d);color:var(--t2)}.a2 span{max-width:0;overflow:hidden;white-space:nowrap;font-weight:700;font-size:.95rem;transition:max-width .3s,padding .3s}
+.a2 .on{background:var(--lima);border-color:var(--lima);color:var(--sobre)}.a2 .on i{color:var(--sobre)}.a2 .on span{max-width:230px;padding-right:13px}.a2 button:hover{border-color:#a550ff}.a2 button:hover i{color:var(--vio)}.a2 .on:hover i{color:var(--sobre)}
+@container(max-width:600px){.a2{justify-content:flex-start}.a2 i{width:34px}.a2 button{height:40px}}
+/* 3 boton y panel */
+.a3{position:relative}.a3>button{display:flex;align-items:center;gap:12px;min-height:50px;padding:6px 16px;border:2px solid var(--lima);background:var(--panel);font-weight:700}.a3>button i{font:900 1.6rem/1 var(--d);color:var(--lima)}.a3>button u{text-decoration:none;color:var(--lima)}
+.a3 ol{display:none;position:absolute;z-index:20;right:0;top:58px;width:min(760px,96cqw);grid-template-columns:repeat(3,1fr);gap:6px;list-style:none;margin:0;padding:14px;border:2px solid var(--lima);background:var(--panel);box-shadow:0 20px 50px #000}.a3.ab ol{display:grid}.a3 ol button{display:grid;grid-template-columns:36px 1fr;align-items:center;width:100%;min-height:54px;padding:6px 10px;border:1px solid var(--borde);font-weight:600;font-size:.95rem;line-height:1.25}.a3 ol i{font:900 1.4rem/1 var(--d);color:var(--vio)}.a3 ol .on{background:var(--lima);color:var(--sobre)}.a3 ol .on i{color:var(--sobre)}.a3 ol button:hover{border-color:var(--lima)}
+@container(max-width:600px){.a3 ol{grid-template-columns:1fr 1fr;right:auto;left:0}.a3>button span{max-width:130px;font-size:.9rem;line-height:1.2}.nav:has(.a3){justify-content:flex-start}}
+/* 4 vecinas */
+.a4{flex:1;display:grid;grid-template-columns:1fr auto 1fr auto;border:1px solid var(--borde);background:var(--panel)}.a4 button{display:flex;align-items:center;gap:10px;min-height:58px;padding:6px 14px;font-size:.93rem;font-weight:600;line-height:1.25}.a4 svg{width:32px;flex:none;fill:var(--vio)}.a4 .sig{justify-content:flex-end;text-align:right}.a4 .aq{background:var(--lima);color:var(--sobre);font-weight:700;padding-inline:20px}.a4 .aq i{font:900 1.8rem/1 var(--d)}.a4 .td{border-left:1px solid var(--borde);font:900 1.15rem/1 var(--d);color:var(--vio)}.a4 button:not(.aq):hover{background:#1b1229}
+@container(max-width:600px){.a4{grid-template-columns:auto 1fr auto}.a4 .ant span,.a4 .sig span,.a4 .td{display:none}}
+/* 5 arreglo */
+.a5{flex:1;display:grid;grid-template-columns:repeat(12,1fr);gap:4px;padding-bottom:27px}.a5 button{position:relative;height:44px;border:1px solid #a550ff;background:#1a0f2a;font:700 1.05rem var(--m);text-align:center}.a5 .antes{border:1px dashed #8a83a0;background:none;color:#c9c2d6}.a5 .on{background:var(--lima);border-color:var(--lima);color:var(--sobre);translate:0 -5px}.a5 span{display:none;position:absolute;top:50px;left:50%;translate:-50% 0;padding:3px 9px;white-space:nowrap;font:700 .84rem/1.3 var(--m);background:#2f2a3d;color:#fff;z-index:2}.a5 .on span{display:block;background:var(--lima);color:var(--sobre)}.a5 button:hover span{display:block;z-index:3}.a5 button:first-child span,.a5 button:nth-child(2) span{left:0;translate:0}.a5 button:nth-child(n+10) span{left:auto;right:0;translate:0}
+@container(max-width:600px){.a5{gap:2px}.a5 button{font-size:.86rem;height:40px}.a5 button:nth-child(-n+4) span{left:0;translate:0}.a5 button:nth-child(n+8) span{left:auto;right:0;translate:0}}
+/* 6 barras */
+.a6{flex:1;display:flex;align-items:flex-end;gap:18px;justify-content:flex-end}.a6 p{margin:0;text-align:right;line-height:1.2;font-weight:700}.a6 p small{display:block;font:900 1.1rem/1.1 var(--d);color:var(--lima)}.a6 div{display:flex;align-items:flex-end}.a6 button{display:flex;flex-direction:column;justify-content:flex-end;gap:2px;height:64px;padding:0 5px}.a6 .pt{width:8px;height:8px;background:var(--c);opacity:.55}.a6 .on .pt{background:var(--lima);opacity:1;box-shadow:0 0 8px var(--lima)}.a6 button:hover .pt{opacity:1;background:#fff}
+@container(max-width:600px){.a6{flex-direction:column-reverse;align-items:flex-start;gap:8px}.a6 p{text-align:left}.a6 button{padding:0 3px}.a6 .pt{width:7px;height:7px}}
+/* 7 cinta */
+.a7{flex:1;display:flex;overflow-x:auto;scrollbar-width:none;mask:linear-gradient(90deg,transparent,#000 36px calc(100% - 36px),transparent)}.a7 button{flex:none;padding:10px 18px 16px;font-weight:600;position:relative;color:var(--t2)}.a7 button::after{content:'';position:absolute;left:18px;right:18px;bottom:4px;height:6px;background:radial-gradient(circle,var(--off) 2px,transparent 2.4px) 0 0/8px 6px}.a7 .on{color:var(--lima);font-weight:700}.a7 .on::after{background-image:radial-gradient(circle,var(--lima) 2.6px,transparent 3px)}.a7 button:hover{color:#fff}
+/* 8 etapas */
+.a8{flex:1}.a8 div{display:flex}.a8 .g button{flex:1;padding:8px 12px;border:1px solid var(--borde);border-bottom:0;background:var(--panel);font:900 1.1rem/1.2 var(--d);color:var(--t2)}.a8 .g button+button{border-left:0}.a8 .g .on{background:var(--c);color:#0b090f}.a8 .r{border:1px solid var(--borde);border-top:3px solid var(--c);background:var(--panel);flex-wrap:wrap}.a8 .r button{flex:1 1 auto;padding:9px 12px;font-size:.92rem;font-weight:600;text-align:center}.a8 .r .on{color:var(--c);box-shadow:inset 0 -3px var(--c)}.a8 .r button:hover{background:#1b1229}
+@container(max-width:600px){.a8 .g button{padding:7px 5px;font-size:.88rem;text-align:center}.a8 .r button{flex-basis:50%;font-size:.86rem;padding:8px 6px}}
+/* 9 rejilla */
+.a9{flex:1;display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:var(--borde);border:1px solid var(--borde)}.a9 button{display:flex;gap:8px;align-items:center;min-height:46px;padding:5px 9px;background:var(--panel);font-size:.82rem;font-weight:600;line-height:1.15}.a9 i{flex:none;font:900 1.2rem/1 var(--d);color:var(--c)}.a9 .on{background:var(--lima);color:var(--sobre)}.a9 .on i{color:var(--sobre)}.a9 button:hover:not(.on){background:#1b1229}
+@container(max-width:600px){.a9{grid-template-columns:repeat(3,1fr)}.a9 button{padding:5px 7px;font-size:.78rem}}
+/* 10 letrero */
+.a10{flex:1;display:grid;grid-template-columns:auto 1fr auto;align-items:center;border:2px solid #352c45;background:#0b090f radial-gradient(circle,#2b2536 1.4px,transparent 1.8px) 0 0/8px 8px}.a10>button{height:66px;padding:0 14px}.a10 svg{display:block;width:34px;fill:var(--lima)}.a10>button:hover{background:var(--lima)}.a10>button:hover svg{fill:var(--sobre)}.a10>div{padding:7px 4px;text-align:center}.a10 p{margin:0;font:900 1.55rem/1.1 var(--d);color:var(--lima);text-shadow:0 0 16px #b6ff0088;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.a10 .pp{display:flex;justify-content:center}.a10 .pp button{padding:6px}.a10 .pt{width:9px;height:9px}.a10 .on .pt{background:var(--lima)}.a10 .pp button:hover .pt{background:#fff}
+@container(max-width:600px){.a10 p{font-size:1.08rem;white-space:normal}.a10 .pp button{padding:6px 3px}.a10>button{padding:0 9px}.a10 svg{width:26px}}
+/* en el móvil, las que necesitan todo el ancho van debajo del lenguaje */
+@container(max-width:600px){.fila.ancho{flex-direction:column-reverse;align-items:stretch}.fila.ancho .leng{align-self:flex-end}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<h1>Las rutas de la cabecera</h1>
+<p class="intro">El diseño actual y 10 propuestas. Todos se pueden pulsar: cambia de ruta para ver cómo responde cada uno. El marco punteado tiene el ancho real de la cabecera en una pantalla de 1440 px.</p>
+<div class="vista"><button aria-pressed="true" data-v="">Escritorio</button><button aria-pressed="false" data-v="movil">Móvil</button></div>
+<main></main>
+<script>
+const R=['Empezar bien','Fundamentos y análisis','Estructuras lineales','Buscar y ordenar','Árboles','Grafos','Técnicas de diseño','Cadenas','Patrones de entrevista','Más allá','Proyectos','Entrevistas y siguiente paso'];
+const C=['#b6ff00','#b978ff','#ff7cc4','#00d5ff'],on=(i,a)=>i===a?'on':i<a?'antes':'',b=(i,a,h,x='')=>`<button type="button" data-i="${i}" class="${on(i,a)}" title="${R[i]}" aria-label="Ruta ${i+1}: ${R[i]}" ${i===a?'aria-current="true"':''} ${x}>${h}</button>`,todas=(a,f)=>R.map((n,i)=>b(i,a,f(n,i))).join('');
+const fl=(izq)=>`<svg viewBox="0 0 6 5" aria-hidden="true">${['...1..','....1.','111111','....1.','...1..'].flatMap((f,y)=>[...f].map((v,x)=>v==='1'?`<circle cx="${(izq?5-x:x)+.5}" cy="${y+.5}" r=".42"/>`:'')).join('')}</svg>`;
+const E=[['Empezar',0,2],['Aprender',2,8],['Dominar',8,10],['Practicar',10,12]];
+const B=[
+['El actual','Tres rutas a la vista (la tuya y sus vecinas) y un botón que lleva a todas.',0,a=>{const d=Math.max(0,Math.min(9,a-1));return[0,1,2].map(k=>b(d+k,a,`${d+k+1} · ${R[d+k]}`)).join('')+'<button type="button" class="todas">Todas (12)</button>'}],
+['Riel de puntos','Las 12 rutas son paradas de una línea. Arriba se lee dónde estás; las que ya pasaste quedan en violeta.',1,a=>`<p><b>${a+1}/12</b>${R[a]}</p><div>${todas(a,()=>'<span class="pt"></span>')}</div>`],
+['Casillas que se abren','Las 12 como números. Solo la tuya se abre y muestra su nombre; el resto lo dice al pasar el ratón.',1,a=>todas(a,(n,i)=>`<i>${i+1}</i><span>${n}</span>`)],
+['Un botón y un panel','Lo más limpio: un solo botón con tu ruta. Al pulsarlo se abre un panel con las 12 y sus nombres.',0,a=>`<button type="button" data-abre aria-expanded="false"><i>${a+1}</i><span>${R[a]}</span><u>▾</u></button><ol>${R.map((n,i)=>`<li>${b(i,a,`<i>${i+1}</i>${n}`)}</li>`).join('')}</ol>`],
+['Anterior, aquí, siguiente','Tu ruta al centro, en lima, y las vecinas a los lados con las flechas de puntos de la lección.',1,a=>(a?`<button type="button" data-i="${a-1}" class="ant" aria-label="Ruta ${a}: ${R[a-1]}">${fl(1)}<span>${R[a-1]}</span></button>`:'<span></span>')+`<button type="button" class="aq"><i>${a+1}</i>${R[a]}</button>`+(a<11?`<button type="button" data-i="${a+1}" class="sig" aria-label="Ruta ${a+2}: ${R[a+1]}"><span>${R[a+1]}</span>${fl(0)}</button>`:'<span></span>')+'<button type="button" class="td">Las 12</button>'],
+['Un arreglo con su puntero','Las rutas son un arreglo de 12 casillas, igual que en el visualizador. Un puntero señala la tuya con su nombre.',1,a=>todas(a,(n,i)=>`${i+1}<span>${n}</span>`)],
+['Barras ordenadas','Doce columnas de puntos de menor a mayor, como el tablero de la portada. La tuya se enciende en lima.',1,a=>`<p><small>Ruta ${a+1}</small>${R[a]}</p><div>${R.map((n,i)=>b(i,a,'<span class="pt"></span>'.repeat(1+Math.round(i*5/11)),`style="--c:${['#7a45ff','#8a2cff','#c41fff','#ff2fa0','#ffd500','#ffd500'][Math.floor(i/2)]}"`)).join('')}</div>`],
+['Cinta deslizante','Los 12 nombres completos en una cinta que se desliza y se centra en tu ruta, subrayada con puntos.',1,a=>todas(a,(n,i)=>`${i+1} · ${n}`)],
+['Cuatro etapas','Las rutas se agrupan en cuatro etapas, cada una con su color. Debajo aparecen las rutas de la etapa elegida.',1,(a,g)=>{const k=g??E.findIndex(e=>a>=e[1]&&a<e[2]);return`<div class="g" style="--c:${C[k]}">${E.map((e,i)=>`<button type="button" data-g="${i}" class="${i===k?'on':''}">${e[0]}</button>`).join('')}</div><div class="r" style="--c:${C[k]}">${R.map((n,i)=>i>=E[k][1]&&i<E[k][2]?b(i,a,`${i+1} · ${n}`):'').join('')}</div>`}],
+['Todas a la vista','Las 12 con su nombre, siempre visibles, en una rejilla de dos filas. Nada escondido, aunque ocupa más alto.',1,a=>R.map((n,i)=>b(i,a,`<i>${i+1}</i>${n}`,`style="--c:${C[i%4]}"`)).join('')],
+['Letrero luminoso','Un letrero de puntos con el nombre de tu ruta, flechas para pasar de una a otra y 12 luces debajo.',1,a=>`<button type="button" data-i="${(a+11)%12}" aria-label="Ruta anterior">${fl(1)}</button><div><p>${a+1} · ${R[a]}</p><div class="pp">${todas(a,()=>'<span class="pt"></span>')}</div></div><button type="button" data-i="${(a+1)%12}" aria-label="Ruta siguiente">${fl(0)}</button>`],
+];
+const main=document.querySelector('main');
+B.forEach(([n,d,ancho,f],k)=>{const s=document.createElement('section');s.id='b'+k;s.innerHTML=`<h2><i>${k}</i>${n}</h2><p>${d}</p><div class="marco"><div class="top"><div class="fila ${ancho?'ancho':''}"><nav class="nav" aria-label="${n}"><div class="a${k}"></div></nav><div class="leng" aria-hidden="true"><b>&lt;/&gt;</b><span>Python ▾</span></div></div></div><div class="falso">Búsqueda binaria</div></div>`;main.append(s);
+ const c=s.querySelector('.a'+k);if(ancho)c.style.flex='1';let a=3;
+ const pinta=g=>{c.innerHTML=f(a,g);if(k===7){const o=c.querySelector('.on');c.scrollLeft=o.offsetLeft-c.offsetLeft-(c.clientWidth-o.offsetWidth)/2}};
+ c.onclick=e=>{const x=e.target.closest('button');if(!x)return;if('abre'in x.dataset){x.setAttribute('aria-expanded',c.classList.toggle('ab'));return}if(x.dataset.g){pinta(+x.dataset.g);return}if(x.dataset.i===undefined)return;const i=x.dataset.i;a=+i;c.classList.remove('ab');pinta();c.querySelector(`[data-i="${i}"]`)?.focus({preventScroll:true})};
+ s.pinta=pinta;pinta()});
+document.querySelectorAll('.vista button').forEach(v=>v.onclick=()=>{document.body.className=v.dataset.v;document.querySelectorAll('.vista button').forEach(x=>x.setAttribute('aria-pressed',x===v));setTimeout(()=>document.querySelector('#b7').pinta(),260)});
+</script>
+</body>
+</html>

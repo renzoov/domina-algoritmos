@@ -17,7 +17,8 @@ Acordadas el 2026-12-21 en una sesión de preguntas y respuestas (grill-me, una 
 - El algoritmo sigue **los mismos pasos en los 9**. La versión con la librería del lenguaje va aparte, en «En tu lenguaje».
 - **Verificación en el PC del autor:** un comando ejecuta los ejemplos, comprueba que los 9 den el mismo resultado y guarda la salida. C++ se compila en un contenedor de **Docker**; TypeScript es dependencia del proyecto. En Cloudflare solo se comprueba que todo esté verificado.
 - **Se ejecutan en la página JavaScript, TypeScript y Python** (Pyodide, que se descarga al pulsar «Ejecutar»). Los otros seis muestran su salida verificada y se corren con el `.zip` de la sección. Más lenguajes en WebAssembly: después de la primera versión.
-- **Selector de lenguaje:** se elige una vez y toda la web lo respeta (se guarda en el navegador). Python por defecto, con un aviso discreto para cambiarlo. Está en la cabecera y sobre cada bloque de código. En pantallas anchas se pueden comparar dos lenguajes. La dirección de la página no cambia con el lenguaje.
+- **Rutas en la cabecera:** un letrero de puntos de la misma altura que el selector de lenguaje, con el nombre de la ruta (lleva al mapa de las 12), flechas a las vecinas y una luz por ruta. Elegido entre 11 bocetos: `docs/bocetos/rutas-arriba.html`, n.º 10 (2026-12-22).
+- **Selector de lenguaje:** se elige una vez y toda la web lo respeta (se guarda en el navegador). Python por defecto, con un aviso discreto para cambiarlo. En la cabecera es un desplegable violeta; sobre cada bloque de código, los 9 en una sola fila (JavaScript y TypeScript como JS y TS), con el elegido en violeta y su punto en lima. El celeste no gustó ahí (2026-12-22). La portada explica para qué sirve, después de las 12 rutas. En pantallas anchas se pueden comparar dos lenguajes. La dirección de la página no cambia con el lenguaje.
 
 ## Visualizador
 

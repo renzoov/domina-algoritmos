@@ -1,6 +1,7 @@
 ---
 // Reproductor de algoritmos. Dibuja lo que genera el motor.ts del algoritmo y resalta la línea «@paso» del código.
 // La primera vista sale ya dibujada del servidor; el resto, en src/scripts/visualizador.ts.
+import Flecha from '../Flecha.astro';
 import Lineas from '../leccion/Lineas.astro';
 import SelectorLenguaje from '../SelectorLenguaje.astro';
 import { leerCodigo } from '../../lib/codigo';
@@ -25,17 +26,17 @@ const codigos = await leerCodigo(algoritmo);
     </div></div>
     <p class="frase" data-frase aria-live="polite">{p.frase}</p>
     <div class="mandos">
-      <button type="button" data-ir="-1" disabled>Anterior</button>
+      <button type="button" data-ir="-1" disabled><Flecha hacia="izquierda" />Anterior</button>
       <button type="button" class="principal" data-reproducir>Reproducir</button>
-      <button type="button" data-ir="1">Siguiente</button>
+      <button type="button" data-ir="1">Siguiente<Flecha hacia="derecha" /></button>
       <input type="range" data-barra min="0" max={pasos.length - 1} value="0" aria-label="Paso" />
       <span class="npaso" data-npaso>Paso 1 de {pasos.length}</span>
       {!compacto && <select data-velocidad aria-label="Velocidad"><option value="0.5">Lento</option><option value="1" selected>Normal</option><option value="2">Rápido</option></select>}
     </div>
   </div>
   <div class="codigo">
+    <SelectorLenguaje tipo="pestanas" />
     <div class="info">
-      <SelectorLenguaje aviso={!compacto} />
       <dl data-variables></dl>
       <dl data-contadores></dl>
     </div>
@@ -73,6 +74,8 @@ const codigos = await leerCodigo(algoritmo);
   .visor :global(.puntero[data-p='medio']) { background: var(--lima); color: var(--sobre-lima); }
   .frase { font-weight: 700; font-size: 1.12rem; line-height: 1.45; min-height: 3em; }
   .mandos { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
+  .mandos [data-ir] { display: inline-flex; align-items: center; justify-content: center; gap: 9px; }
+  .mandos [data-ir] :global(.flecha-puntos) { color: var(--lima); }
   .mandos [data-reproducir] { min-width: 128px; }
   .mandos input { flex: 1 1 110px; }
   .npaso { font-variant-numeric: tabular-nums; min-width: 7.6em; }
@@ -91,5 +94,5 @@ const codigos = await leerCodigo(algoritmo);
   .compacto { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
   .compacto .codigo { border-top: 0; border-left: 1px solid var(--borde); }
   @media (max-width: 1100px) { .compacto { grid-template-columns: minmax(0, 1fr); } .compacto .codigo { border-left: 0; border-top: 1px solid var(--borde); } }
-  @media (max-width: 600px) { .escena { padding-inline: 12px; } .visor :global(.puntero) { font-size: .7rem; padding: 3px; } .mandos button { flex: 1 1 28%; padding-inline: 6px; } .mandos [data-reproducir] { min-width: 0; } }
+  @media (max-width: 600px) { .escena { padding-inline: 12px; } .visor :global(.puntero) { font-size: .7rem; padding: 3px; } .mandos button { flex: 1 1 28%; padding-inline: 6px; } .mandos [data-ir] :global(.flecha-puntos) { display: none; } .mandos [data-reproducir] { min-width: 0; } }
 </style>

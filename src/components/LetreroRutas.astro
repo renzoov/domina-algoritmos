@@ -1,0 +1,58 @@
+---
+// Letrero de puntos de la cabecera: la ruta actual, flechas a las vecinas y una luz por ruta.
+// Tiene la misma altura que el selector de lenguaje, que va al lado (ver .top en Layout.astro).
+import Flecha from './Flecha.astro';
+import { RUTAS, type Ruta } from '../data/temario';
+interface Props { ruta: Ruta }
+const { ruta } = Astro.props;
+const total = RUTAS.length, i = RUTAS.indexOf(ruta);
+const ant = RUTAS[(i + total - 1) % total], sig = RUTAS[(i + 1) % total];
+const letras = (r: Ruta) => `${r.n} · ${r.titulo}`.length;
+---
+<nav class="letrero" aria-label="Rutas" data-rutas>
+  <a class="lado" href={`/${ant.slug}`} data-n={ant.n} data-titulo={ant.titulo} aria-label={`Ruta anterior: ${ant.titulo}`}><Flecha hacia="izquierda" /></a>
+  <div class="centro">
+    <a class="nombre" href="/#rutas" title={`Ver las ${total} rutas`} aria-label={`Ruta ${ruta.n}: ${ruta.titulo}. Ver las ${total} rutas`} style={`--letras:${letras(ruta)}`} data-nombre><span data-num>{ruta.n} · </span><span data-texto>{ruta.titulo}</span></a>
+    <div class="luces">
+      {RUTAS.map((r) => <a href={`/${r.slug}`} class:list={{ on: r === ruta }} data-n={r.n} data-titulo={r.titulo} aria-label={`Ruta ${r.n}: ${r.titulo}`} aria-current={r === ruta ? 'true' : undefined} />)}
+    </div>
+  </div>
+  <a class="lado" href={`/${sig.slug}`} data-n={sig.n} data-titulo={sig.titulo} aria-label={`Ruta siguiente: ${sig.titulo}`}><Flecha hacia="derecha" /></a>
+</nav>
+
+<script>
+  // Al pasar por una luz o una flecha, el letrero muestra el nombre de esa ruta
+  document.querySelectorAll<HTMLElement>('[data-rutas]').forEach((l) => {
+    const nombre = l.querySelector<HTMLElement>('[data-nombre]')!, num = l.querySelector('[data-num]')!, texto = l.querySelector('[data-texto]')!;
+    const n0 = num.textContent!, t0 = texto.textContent!;
+    const pon = (n: string, t: string) => { num.textContent = n; texto.textContent = t; nombre.style.setProperty('--letras', String(n.length + t.length)); };
+    const muestra = (e: Event) => { const a = (e.target as Element).closest<HTMLElement>('[data-titulo]'); if (a) pon(`${a.dataset.n} · `, a.dataset.titulo!); else pon(n0, t0); };
+    l.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') muestra(e); });
+    l.addEventListener('focusin', muestra);
+    l.addEventListener('pointerleave', () => pon(n0, t0));
+    l.addEventListener('focusout', () => pon(n0, t0));
+  });
+</script>
+
+<style>
+  .letrero { container-type: inline-size; display: grid; grid-template-columns: 42px minmax(0, 1fr) 42px; border: 2px solid #4a3d63; background: var(--panel) radial-gradient(circle, #2b2536 1.2px, transparent 1.6px) 0 0 / 7px 7px; }
+  .lado { display: grid; place-items: center; color: var(--lima); transition: background-color .15s, color .15s; }
+  .lado :global(.flecha-puntos) { width: 24px; }
+  .lado:is(:hover, :focus-visible) { background: var(--lima); color: var(--sobre-lima); }
+  .centro { display: grid; grid-template-rows: 1fr 17px; }
+  /* La letra se ajusta al nombre para que siempre quepa en una línea: en Doto cada letra mide unos .6em */
+  .nombre { display: block; align-self: end; overflow: hidden; text-align: center; white-space: pre; text-decoration: none; font: 900 min(1.3rem, calc((100cqw - 92px) / var(--letras) / .62))/1.15 var(--titulo); color: var(--lima); text-shadow: 0 0 14px color-mix(in srgb, var(--lima) 50%, transparent); }
+  .nombre:hover { color: #fff; }
+  .luces { display: flex; justify-content: center; }
+  .luces a { flex: 0 1 20px; display: grid; place-items: center; }
+  .luces a::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #6d6480; transition: background-color .15s, scale .15s; }
+  .luces a:hover::before { background: #fff; scale: 1.4; }
+  .luces .on::before { background: var(--lima); box-shadow: 0 0 8px var(--lima); }
+  /* En el móvil sobra el número: ya lo dicen las luces */
+  @container (max-width: 380px) {
+    .nombre { font-size: min(1.3rem, calc((100cqw - 90px) / (var(--letras) - 4) / .62)); }
+    .nombre [data-num] { display: none; }
+    .lado :global(.flecha-puntos) { width: 22px; }
+  }
+  .letrero a:focus-visible { outline-offset: -2px; }
+</style>

@@ -1,4 +1,5 @@
 ---
+import Flecha from '../Flecha.astro';
 // Cuadro «Ponte a prueba»: una pregunta a la vez, con las opciones mezcladas y el puntaje al final.
 interface Pregunta { pregunta: string; opciones: { texto: string; bien?: boolean }[]; explica: string }
 interface Props { preguntas: Pregunta[] }
@@ -16,21 +17,25 @@ const html = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').repla
     </div>
   ))}
   <p class="final" data-final hidden role="status"></p>
-  <button type="button" class="principal seguir" data-seguir hidden></button>
+  <button type="button" class="seguir" data-seguir disabled><span class="textos"><b data-rotulo>Siguiente</b><small data-pista>Acierta para continuar</small></span><Flecha hacia="derecha" /></button>
 </section>
 <script>
   const cuadro = document.querySelector<HTMLElement>('[data-prueba]')!;
   const preguntas = [...cuadro.querySelectorAll<HTMLElement>('[data-pregunta]')], puntos = [...cuadro.querySelectorAll<HTMLElement>('.puntos li')];
   const final = cuadro.querySelector<HTMLElement>('[data-final]')!, seguir = cuadro.querySelector<HTMLButtonElement>('[data-seguir]')!;
+  const rotulo = seguir.querySelector<HTMLElement>('[data-rotulo]')!, pista = seguir.querySelector<HTMLElement>('[data-pista]')!;
   let n = 0, aciertos = 0, fallo = false;
+  // Siempre a la vista, pero apagado hasta acertar
+  const boton = (texto: string, ayuda: string, activo: boolean) => { rotulo.textContent = texto; pista.textContent = ayuda; seguir.disabled = !activo; };
+  const texto = () => (n === preguntas.length - 1 ? 'Ver resultado' : 'Siguiente');
   const mezcla = <T,>(xs: T[]) => { const c = [...xs]; for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } return c; };
   function muestra() {
     fallo = false;
     preguntas.forEach((p, i) => { p.hidden = i !== n; });
     puntos.forEach((p, i) => { p.className = i === n ? 'on' : i < n ? 'hecha' : ''; });
-    seguir.hidden = n < preguntas.length;
+    if (n < preguntas.length) boton(texto(), 'Acierta para continuar', false);
     final.hidden = n < preguntas.length;
-    if (n === preguntas.length) { final.textContent = aciertos === n ? `${n} de ${n} a la primera. ¡Perfecto!` : `Acertaste ${aciertos} de ${n} a la primera.`; seguir.textContent = 'Otra vez'; }
+    if (n === preguntas.length) { final.textContent = aciertos === n ? `${n} de ${n} a la primera. ¡Perfecto!` : `Acertaste ${aciertos} de ${n} a la primera.`; boton('Otra vez', 'Las opciones cambian de orden', true); }
   }
   function empieza() {
     n = aciertos = 0;
@@ -51,26 +56,34 @@ const html = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').repla
     b.className = 'bien';
     p.querySelectorAll('button').forEach((x) => { x.disabled = true; });
     nota.innerHTML = `✓ Correcto. ${nota.dataset.explica}`;
-    seguir.textContent = n === preguntas.length - 1 ? 'Ver resultado' : 'Siguiente';
-    seguir.hidden = false;
+    boton(texto(), n === preguntas.length - 1 ? 'Terminaste las preguntas' : `Vamos a la pregunta ${n + 2}`, true);
+    seguir.focus({ preventScroll: true });
   }));
   seguir.onclick = () => { if (n === preguntas.length) empieza(); else { n++; muestra(); } };
   empieza();
 </script>
 <style>
-  .cuadro { padding: 20px; border: 1px solid var(--violeta); background: color-mix(in srgb, var(--violeta) 8%, var(--panel)); }
-  h2 { font-size: 1.7rem; color: var(--violeta-texto); }
-  .puntos { display: flex; gap: 9px; list-style: none; padding: 0; margin: 14px 0; }
-  .puntos li { width: 34px; height: 34px; display: grid; place-items: center; border: 2px solid var(--borde); border-radius: 50%; font-weight: 700; }
+  .cuadro { padding: clamp(20px, 2vw, 32px); border: 1px solid var(--violeta); background: color-mix(in srgb, var(--violeta) 8%, var(--panel)); }
+  h2 { font-size: clamp(1.9rem, 2.4vw, 2.6rem); color: var(--violeta-texto); }
+  .puntos { display: flex; gap: 9px; list-style: none; padding: 0; margin: 18px 0 20px; }
+  .puntos li { width: 42px; height: 42px; display: grid; place-items: center; border: 2px solid var(--borde); border-radius: 50%; font-weight: 700; }
   .puntos :global(.on) { border-color: var(--fucsia); color: #ff7cc4; }
   .puntos :global(.hecha) { border-color: var(--lima); background: var(--lima); color: var(--sobre-lima); }
-  .enunciado { font-weight: 700; line-height: 1.45; }
-  .opciones { display: grid; gap: 8px; margin: 12px 0; }
-  .opciones button { text-align: left; font-weight: 400; line-height: 1.4; }
+  .enunciado { font-weight: 700; font-size: 1.22rem; line-height: 1.45; }
+  .opciones { display: grid; gap: 11px; margin: 18px 0; }
+  .opciones button { min-height: 56px; padding: 12px 18px; text-align: left; font-weight: 400; font-size: 1.07rem; line-height: 1.4; }
   .opciones button:disabled { opacity: 1; }
   .opciones :global(.bien) { border-color: var(--bien); background: #00301a; }
   .opciones :global(.mal) { border-color: var(--mal); background: #350d10; }
-  .nota { font-size: .97rem; }
+  .nota { font-size: 1.04rem; }
   .final { font-weight: 700; font-size: 1.15rem; }
-  .seguir { margin-top: 14px; }
+  .seguir { display: flex; align-items: center; justify-content: space-between; gap: 18px; width: 100%; min-height: 78px; margin-top: 20px; padding: 12px 22px; text-align: left; border: 2px solid var(--lima); background: var(--lima); color: var(--sobre-lima); transition: background-color .25s, color .25s, box-shadow .25s; }
+  .textos b { display: block; font: 900 1.6rem/1.1 var(--titulo); }
+  .textos small { display: block; margin-top: 3px; font-size: .95rem; font-weight: 600; }
+  .seguir :global(.flecha-puntos) { width: 54px; }
+  .seguir:not(:disabled) { animation: despierta .45s cubic-bezier(.3, 1.6, .5, 1); }
+  .seguir:not(:disabled):is(:hover, :focus-visible) { border-color: var(--lima); background: #d2ff5c; box-shadow: 0 0 30px color-mix(in srgb, var(--lima) 45%, transparent); }
+  .seguir:disabled { opacity: 1; cursor: not-allowed; border: 2px dashed #7d6a9c; background: transparent; color: #c9c2d6; }
+  .seguir:disabled :global(.flecha-puntos) { color: #6d6480; }
+  @keyframes despierta { from { transform: scale(.95); } }
 </style>

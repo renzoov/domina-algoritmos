@@ -14,8 +14,8 @@ const fuera = codigos.filter((c) => !EN_LA_PAGINA.includes(c.lenguaje));
 const iniciales = Object.fromEntries(Object.entries(pagina.enPagina).map(([l, x]) => [l, `${codigos.find((c) => c.lenguaje === l)!.texto}\n\n${x.llamada}\n`]));
 ---
 <div class="caja" data-el-codigo>
+  <SelectorLenguaje tipo="pestanas" />
   <div class="barra">
-    <SelectorLenguaje />
     <label class="otro">Comparar con <select data-comparar><option value="">ninguno</option>{codigos.map((c) => <option value={c.lenguaje}>{c.nombre}</option>)}</select></label>
     <button type="button" data-copiar>Copiar</button>
   </div>
@@ -53,5 +53,5 @@ const iniciales = Object.fromEntries(Object.entries(pagina.enPagina).map(([l, x]
   .version { padding: 0 18px 12px; font-size: .9rem; color: var(--texto2); }
   .salida { margin-top: 14px; padding: 12px 18px; border-left: 4px solid var(--violeta); background: var(--panel); }
   .salida b { font-family: var(--mono); color: var(--c-texto); }
-  @media (max-width: 1100px) { .otro, [data-dos] { display: none; } .barra { justify-content: space-between; } }
+  @media (max-width: 1100px) { .otro, [data-dos] { display: none; } .barra { justify-content: flex-end; } }
 </style>

@@ -28,12 +28,25 @@ const primera = listas[0];
   </section>
   <section class="blo">
     <h2>Míralo en tu lenguaje</h2>
-    <p>El mismo paso, resaltado en el código que tú usas.</p>
+    <p>Cada algoritmo está escrito en 9 lenguajes. Dinos cuál usas con el botón <span class="mini"><span aria-hidden="true">&lt;/&gt;</span><b data-lenguaje-nombre>Python</b></span> de arriba y toda la web te mostrará el código en él.</p>
+    <ol class="usos">
+      <li><b>Elige una vez</b>Arriba, en cualquier página, o en la barra que está sobre cada código. Las dos hacen lo mismo.</li>
+      <li><b>Cambia todo el código</b>El de la animación y el de la solución. Con Python, JavaScript y TypeScript, además, resuelves los ejercicios aquí mismo.</li>
+      <li><b>Se queda guardado</b>Este navegador lo recuerda para la próxima lección. Puedes cambiarlo cuando quieras.</li>
+    </ol>
+    <p class="prueba">Pruébalo aquí: pulsa otro lenguaje y mira cómo cambia el código.</p>
     <Visualizador algoritmo="busqueda-binaria" compacto />
   </section>
 </Layout>
 <script>
   import '../scripts/tablero';
+  import { LENGUAJES } from '../data/lenguajes';
+  import { AL_CAMBIAR_LENGUAJE, lenguajeActual } from '../scripts/guardado';
+  // El botón dibujado en la explicación muestra el lenguaje elegido
+  const nombre = document.querySelector('[data-lenguaje-nombre]')!;
+  const iguala = () => { nombre.textContent = LENGUAJES.find((l) => l.id === lenguajeActual())?.nombre ?? 'Python'; };
+  document.addEventListener(AL_CAMBIAR_LENGUAJE, iguala);
+  iguala();
 </script>
 <style>
   .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: clamp(26px, 3.4vw, 58px); align-items: center; padding: clamp(18px, 3.4vw, 48px) var(--margen) 56px; max-width: 1500px; }
@@ -59,6 +72,15 @@ const primera = listas[0];
   .ru b { font-size: 1.16rem; line-height: 1.25; }
   .ru span { font-size: .94rem; color: var(--texto2); }
   .ru .es { margin-top: auto; color: var(--c); font-weight: 700; }
+  .mini { display: inline-flex; border: 1px solid var(--violeta); background: var(--panel); color: #fff; font-size: .9em; line-height: 1.5; white-space: nowrap; }
+  .mini > * { padding: 0 9px; }
+  .mini > span { background: #8a2cff; font: 700 .9em/1.7 var(--mono); }
+  .usos { counter-reset: uso; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 0 0 26px; padding: 0; list-style: none; }
+  .usos li { counter-increment: uso; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; align-content: start; padding: 16px 18px; border: 1px solid color-mix(in srgb, var(--violeta) 55%, transparent); background: var(--panel); line-height: 1.5; }
+  .usos li::before { content: counter(uso); grid-row: span 2; font: 900 2.4rem/1 var(--titulo); color: var(--lima); }
+  .usos b { font-size: 1.12rem; }
+  .blo > .prueba { margin-bottom: 12px; color: #fff; font-weight: 700; }
+  @media (max-width: 920px) { .usos { grid-template-columns: minmax(0, 1fr); gap: 10px; } }
   @media (max-width: 1240px) { .hero { grid-template-columns: minmax(0, 1fr); } .rutas { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 920px) { .rutas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
   @media (max-width: 600px) { .ru { padding: 13px; } .ru b { font-size: 1.02rem; } }

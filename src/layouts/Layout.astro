@@ -2,23 +2,19 @@
 // Estructura de todas las páginas: barra lateral con la ruta, cabecera con las rutas y el lenguaje, contenido y pie.
 import Base from './Base.astro';
 import Lateral from '../components/Lateral.astro';
+import LetreroRutas from '../components/LetreroRutas.astro';
 import Pie from '../components/Pie.astro';
 import SelectorLenguaje from '../components/SelectorLenguaje.astro';
-import { RUTAS, type Leccion, type Ruta, type Seccion } from '../data/temario';
+import type { Leccion, Ruta, Seccion } from '../data/temario';
 interface Props { titulo?: string; descripcion?: string; ruta: Ruta; seccion?: Seccion; leccion?: Leccion }
 const { titulo, descripcion, ruta, seccion, leccion } = Astro.props;
-// La ruta actual y sus vecinas: siempre tres
-const desde = Math.max(0, Math.min(RUTAS.length - 3, ruta.n - 2));
 ---
 <Base titulo={titulo} descripcion={descripcion}>
   <div class="marco">
     <Lateral ruta={ruta} seccion={seccion} leccion={leccion} />
     <div>
       <header class="top">
-        <nav aria-label="Rutas">
-          {RUTAS.slice(desde, desde + 3).map((r) => <a class:list={['rt', { on: r === ruta }]} href={`/${r.slug}`} aria-current={r === ruta ? 'true' : undefined}>{r.n} · {r.titulo}</a>)}
-          <a class="rt todas" href="/#rutas">Todas ({RUTAS.length})</a>
-        </nav>
+        <LetreroRutas ruta={ruta} />
         <SelectorLenguaje />
       </header>
       <main><slot /></main>
@@ -28,14 +24,11 @@ const desde = Math.max(0, Math.min(RUTAS.length - 3, ruta.n - 2));
 </Base>
 <style>
   .marco { display: grid; grid-template-columns: 284px minmax(0, 1fr); }
-  .top, nav { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; align-items: center; }
-  .top { padding: 16px var(--margen); }
-  .rt { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 15px; border: 1px solid var(--borde); background: var(--panel); font-weight: 600; font-size: .94rem; text-decoration: none; }
-  .rt:hover { border-color: var(--violeta); }
-  .rt.on { border-color: var(--lima); color: var(--lima); }
-  @media (max-width: 920px) {
-    .marco { grid-template-columns: minmax(0, 1fr); }
-    .top { justify-content: space-between; flex-wrap: nowrap; }
-    .rt:not(.todas) { display: none; }
+  /* El letrero de rutas y el selector de lenguaje tienen siempre la misma altura */
+  .top { display: grid; grid-template-columns: minmax(0, 400px) 196px; grid-auto-rows: 48px; gap: 12px; justify-content: end; padding: 16px var(--margen); }
+  @media (max-width: 920px) { .marco { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 640px) {
+    .top { grid-template-columns: minmax(0, 1fr); }
+    .top > :global(.menu) { width: 196px; justify-self: end; }
   }
 </style>
