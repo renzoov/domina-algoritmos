@@ -1,0 +1,112 @@
+---
+minutos: 9
+resumen: "De barato a caro. Si el cable une dos grupos distintos, se pone. Si no, se tira."
+preguntas:
+  - pregunta: "¿Cuándo descarta Kruskal un cable?"
+    opciones:
+      - texto: "Cuando es caro"
+      - texto: "Cuando sus dos extremos ya están unidos"
+        bien: true
+      - texto: "Cuando sale del inicio"
+    explica: "Pondría un ciclo, y no uniría nada nuevo."
+  - pregunta: "¿Qué estructura necesita?"
+    opciones:
+      - texto: "Una cola"
+      - texto: "Unión-búsqueda"
+        bien: true
+      - texto: "Una matriz"
+    explica: "Para saber si dos nodos están ya en el mismo grupo."
+  - pregunta: "¿Qué parte es la más cara?"
+    opciones:
+      - texto: "Ordenar las aristas"
+        bien: true
+      - texto: "Unir los grupos"
+      - texto: "Sumar"
+    explica: "Lo demás es casi una operación por arista."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tienes la lista de precios. Lo primero que se le ocurre a cualquiera: poner **el cable más barato**. Después, el siguiente más barato. ¿Hasta cuándo? ¿Y qué pasa si un cable barato no sirve para nada, porque esas dos casas ya estaban conectadas?
+
+## Míralo paso a paso
+
+<Dibujo id="exp-kruskal" />
+
+## La idea
+
+1. **Ordena** los cables de barato a caro.
+2. Para cada uno: ¿une dos grupos **distintos**?
+3. Si sí, ponlo, y los dos grupos pasan a ser uno.
+4. Si no, tíralo. Haría un ciclo.
+5. Para cuando tengas n − 1.
+
+Al principio cada casa es un grupo. Los cables van apareciendo por todo el mapa, sin orden aparente, y los trozos se van juntando hasta que queda uno.
+
+Lo publicó Joseph Kruskal en 1956.
+
+## ¿Están ya unidos?
+
+Es la única pregunta difícil, y ya tienes la herramienta: [unión-búsqueda](/arboles/union-busqueda/unir-y-buscar). «¿Tienen el mismo jefe?» se contesta casi al instante. Cuando la estudiaste, te prometimos que serviría para esto.
+
+## El código
+
+<ElCodigo algoritmo="expansion-kruskal" />
+
+| Cable | Precio | ¿Qué pasa? | Total |
+|---|---|---|---|
+| 4-5 | 1 | se pone | 1 |
+| 1-2 | 2 | se pone | 3 |
+| 3-4 | 3 | se pone | 6 |
+| 3-5 | 4 | **ya unidos** | 6 |
+| 0-2 | 5 | se pone | 11 |
+| 0-1 | 6 | **ya unidos** | 11 |
+| 1-3 | 7 | se pone | **18** |
+
+Los de 8 y 9 sobran: ya hay 5 cables. El código los mira igualmente y los descarta. Se puede parar antes, con un `si` más.
+
+Mira el **3-5**. Cuesta 4, más barato que los dos últimos que se han puesto. Pero el 3 y el 5 ya se comunican por el 4. No aporta nada, por barato que sea.
+
+## Cuánto cuesta
+
+Ordenar m aristas: **`O(m log m)`**. Las preguntas y uniones, casi nada. Todo el trabajo está en **ordenar**.
+
+Si las aristas llegan ya ordenadas, o los precios son números pequeños y puedes [contar](/buscar-y-ordenar/ordenar-sin-comparar/ordenamiento-por-conteo), es casi lineal.
+
+## Cuándo elegirlo
+
+- Tienes una **lista de aristas**, que es como suelen llegar los datos.
+- El grafo es **disperso**.
+- Quieres **parar a medias**: si paras con 3 grupos, tienes tres redes separadas, lo más alejadas posible entre sí. Lo usarás en la 38.5.
+
+## Es un algoritmo voraz
+
+Kruskal coge siempre lo mejor que ve en ese momento, y nunca se arrepiente. A eso se le llama **voraz**. En casi todos los problemas esa actitud **falla**: lo mejor de ahora te cierra algo mejor después. Aquí no falla nunca, y eso hay que demostrarlo. Los voraces tendrán su propia sección en la ruta 7.
+
+## Inténtalo
+
+<Construyelo ejercicio="cable-minimo" pide="Cuenta cuántos cables has puesto: si no llegan a n − 1, el grafo estaba partido." />
+
+## Dudas frecuentes
+
+**¿Y si hay empates de precio?** Da igual cuál vaya primero. Puede cambiar la red, pero no el total.
+
+**¿Puedo usar una búsqueda en vez de unión-búsqueda?** Sí: antes de cada cable, mirar si ya se llega. Funciona y es `O(m × n)`. Para una red pequeña, vale.
+
+**¿Y la red más cara?** Ordena de caro a barato. Lo demás es igual.
+
+<Ojo>
+
+**Une los jefes, no los nodos.** `jefe[a] = b` rompe la estructura: hay que hacer `jefe[busca(a)] = busca(b)`. Es el fallo más común, y en ejemplos pequeños a veces no se nota.
+
+</Ojo>
+
+## En resumen
+
+- **Ordena**, y pon los que unen **grupos distintos**.
+- La unión-búsqueda contesta «¿ya están unidos?».
+- **`O(m log m)`**: lo caro es ordenar.

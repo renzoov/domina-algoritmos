@@ -1,0 +1,119 @@
+---
+minutos: 9
+resumen: "Las tuberías que forman el tapón. Lo máximo que pasa es justo lo mínimo que cuesta cortar."
+preguntas:
+  - pregunta: "¿Qué es la capacidad de un corte?"
+    opciones:
+      - texto: "La suma de todas las tuberías"
+      - texto: "Lo que cabe por las que van del lado del inicio al del fin"
+        bien: true
+      - texto: "La mayor de todas"
+    explica: "Las que van en sentido contrario no cuentan."
+  - pregunta: "El flujo máximo es 13. ¿Cuánto vale el corte mínimo?"
+    opciones:
+      - texto: "13"
+        bien: true
+      - texto: "Menos de 13"
+      - texto: "No se sabe"
+    explica: "Siempre son iguales."
+  - pregunta: "¿Cómo se encuentra?"
+    opciones:
+      - texto: "Probando todos los cortes"
+      - texto: "Con los nodos a los que aún se llega cuando ya no hay caminos"
+        bien: true
+      - texto: "Con las tuberías más estrechas"
+    explica: "Son el lado del inicio."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Ya sabes que llegan 13 litros. Ahora el ayuntamiento pregunta: «¿qué tubería cambiamos para que llegue más?». Ensanchar la 0-1 no sirve de nada, aunque sea la primera. ¿Cuáles son las que **mandan**?
+
+Otra pregunta que parece distinta: hay un vertido, y hay que **aislar** la ciudad cerrando tuberías. Cerrar una cuesta lo que cabe por ella. ¿Cuál es la manera más barata?
+
+Es **la misma pregunta**.
+
+## Míralo paso a paso
+
+<Dibujo id="flu-corte" />
+
+## La idea
+
+Un [corte](/grafos/arboles-de-expansion-minima/la-propiedad-del-corte) reparte los nodos en dos lados. Aquí, con el **inicio en uno y el fin en el otro**. Su capacidad es lo que cabe por las tuberías que van **del lado del inicio al del fin**.
+
+Toda el agua tiene que cruzar. Así que, para **cualquier** corte:
+
+> flujo ≤ capacidad del corte
+
+El corte más pequeño es el que más aprieta. Y resulta que no solo aprieta: **se alcanza**.
+
+> **Flujo máximo = corte mínimo**
+
+## Los cortes del dibujo
+
+| Lado del inicio | Cruzan | Suma |
+|---|---|---|
+| 0 | 9 + 6 | 15 |
+| 0, 1, 2 | 5 + 8 | **13** |
+| 0, 1, 2, 4 | 5 + 2 + 7 | 14 |
+| 0, 1, 2, 3, 4 | 7 + 7 | 14 |
+
+En la tercera fila, la 4-3 cuenta porque va hacia fuera. Una que **entrara** en el lado del inicio no contaría.
+
+## Por qué son iguales
+
+Cuando Ford-Fulkerson para, mira a qué nodos **aún se llega** desde el inicio por tramos con hueco. Es un lado. El fin no está, o habría un camino.
+
+Ahora fíjate en una tubería que sale de ese lado. Está **llena**: si tuviera hueco, su otro extremo estaría en el lado. Y las que entran van **vacías**: si llevaran agua, se podría devolver, y también se llegaría.
+
+Así que lo que cruza es justo la capacidad del corte. El flujo es **igual** a ese corte. Como ningún flujo puede pasar de ningún corte, ese flujo es el máximo, y ese corte, el mínimo.
+
+De paso, queda demostrado que Ford-Fulkerson termina **en el máximo**.
+
+## El código
+
+<ElCodigo algoritmo="flujo-corte" />
+
+Este manda los litros de uno en uno, para que sea corto. Lo importante está al final: la última búsqueda, la que **falla**, deja en `lado` los nodos alcanzados. Con el reparto del dibujo:
+
+| Desde | Hueco hacia |
+|---|---|
+| 0 | 1 (quedan 2) |
+| 1 | 2 (queda 1); a la 3, nada |
+| 2 | a la 4, nada |
+
+Se llega a 0, 1 y 2. Las tuberías que salen: **1-3** y **2-4**. Son las que hay que ensanchar, o las que hay que cerrar.
+
+## Dónde aparece
+
+- **Fotos**: separar a una persona del fondo. Cada punto es un nodo, y cortar entre dos puntos muy distintos es barato.
+- **Redes**: cuántos cables hay que romper para incomunicar.
+- **Decisiones**: elegir proyectos que dependen unos de otros, con el mayor beneficio.
+
+El origen es menos amable. En 1955, el ejército de Estados Unidos estudió cómo interrumpir los trenes de la Unión Soviética con el menor esfuerzo. De aquel estudio salió este teorema.
+
+## Inténtalo
+
+<Construyelo ejercicio="corte-mas-barato" pide="No busques el corte: calcula el flujo máximo. En una calle de doble sentido, el precio va en los dos sentidos de la tabla." />
+
+## Dudas frecuentes
+
+**¿Ensanchar una tubería del corte siempre ayuda?** No siempre. Si hay **dos** cortes mínimos, el otro sigue apretando. Aquí hay uno solo, así que sí.
+
+**¿Hay que probar todos los cortes?** Con 100 nodos son 2⁹⁸, un número de 30 cifras. Nunca se prueban: se calcula el flujo.
+
+<Ojo>
+
+**El corte mínimo no son «las tuberías llenas».** La 0-2 va llena, y no está en el corte. Tampoco son las más estrechas: la 4-3 es de 2, y no manda. Hay que mirar los dos lados.
+
+</Ojo>
+
+## En resumen
+
+- Todo flujo cabe en todo corte. **El máximo es igual al mínimo.**
+- Un lado: los nodos a los que **aún se llega** al final.
+- Sirve para el tapón, y para **separar** lo más barato posible.

@@ -1,0 +1,112 @@
+---
+minutos: 8
+resumen: "Mapas, redes sociales, tareas, recomendaciones. Lo difícil casi nunca es el algoritmo, sino darse cuenta de que hay un grafo."
+preguntas:
+  - pregunta: "Asignaturas con requisitos. ¿Qué grafo es?"
+    opciones:
+      - texto: "Dirigido: «esta va antes que aquella»"
+        bien: true
+      - texto: "No dirigido"
+      - texto: "Con pesos"
+    explica: "El requisito tiene sentido en una sola dirección."
+  - pregunta: "Quieres recomendar amigos. ¿A quién miras?"
+    opciones:
+      - texto: "A cualquiera"
+      - texto: "A los amigos de tus amigos"
+        bien: true
+      - texto: "A los que tienen más amigos"
+    explica: "Están a dos aristas de ti."
+  - pregunta: "¿Cuál es el primer paso ante un problema así?"
+    opciones:
+      - texto: "Elegir el algoritmo"
+      - texto: "Decir qué son los nodos y qué son las aristas"
+        bien: true
+      - texto: "Escribir la matriz"
+    explica: "Sin eso no se puede elegir nada."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Los enunciados no dicen «dado un grafo». Dicen: «una empresa tiene 40 almacenes…», «para compilar este archivo hace falta aquel…», «¿cuántos mensajes hay que reenviar para que se enteren todos?». Lo importante es aprender a **ver el grafo** que hay debajo.
+
+## Míralo paso a paso
+
+<Dibujo id="grafo-real" />
+
+## Cuatro preguntas
+
+Ante un problema nuevo, contesta por escrito:
+
+1. **¿Qué son los nodos?** Las cosas, o las situaciones.
+2. **¿Qué son las aristas?** Cuándo se unen dos.
+3. **¿Tienen dirección?** ¿Es mutuo?
+4. **¿Tienen peso?** ¿Cuesta lo mismo usar una que otra?
+
+Y después, la quinta: **¿qué me preguntan?** Con eso sale el algoritmo casi solo:
+
+| Te preguntan | Mira en la sección |
+|---|---|
+| ¿Se puede llegar? ¿Cuántos grupos hay? | 35 |
+| ¿Cuántos pasos, como mínimo? | 34 |
+| ¿Cuál es el camino más barato? | 37 |
+| ¿En qué orden lo hago? | 36 |
+| ¿Cómo lo conecto todo gastando menos? | 38 |
+| ¿Qué pasa si falla esto? | 39 |
+| ¿Cuánto puede pasar por aquí? | 40 |
+
+Guarda esta tabla: es el mapa de la ruta.
+
+## Un ejemplo completo
+
+«En una clase hay alumnos que no se llevan bien. Quiero hacer dos equipos sin que dos que se llevan mal estén juntos. ¿Se puede?»
+
+- Nodos: los alumnos.
+- Aristas: «no se llevan bien».
+- ¿Dirección? No: es mutuo.
+- ¿Peso? No.
+- Pregunta: ¿se pueden pintar los nodos con **dos colores** sin que dos vecinos tengan el mismo?
+
+No hay ni una palabra de grafos en el enunciado, y es un problema clásico con nombre: el de los grafos **bipartitos**, en la sección 41.
+
+## Dónde están
+
+**En los mapas.** Los cruces son nodos y las calles, aristas dirigidas con minutos como peso. Un país entero son decenas de millones de nodos.
+
+**En las redes sociales.** «Personas que quizá conozcas» son, sobre todo, los amigos de tus amigos: nodos a **dos aristas** de ti.
+
+**En los programas.** Qué archivo necesita a cuál, qué función llama a cuál. El [recolector de basura](/fundamentos-y-analisis/como-se-guardan-los-datos/el-recolector-de-basura) recorre el grafo de los objetos de la memoria: a lo que no llega, lo borra.
+
+**En una hoja de cálculo.** Si C1 usa A1 y B1, hay flechas hacia C1. Cambias A1, y solo se recalcula lo que se alcanza desde ahí.
+
+**En la biología.** Qué proteína actúa sobre cuál, por dónde se contagia una enfermedad.
+
+## Seis grados
+
+Se dice que dos personas cualesquiera están unidas por una cadena de unos seis conocidos. En 2016, Facebook midió su red: entre dos de sus usuarios había de media unas **cuatro aristas y media**. En una red de más de mil millones de nodos.
+
+Eso tiene una consecuencia práctica: en una red social, «los que están a cuatro pasos» puede ser **casi todo el mundo**. Buscar sin límite sale carísimo.
+
+## Inténtalo
+
+<Construyelo ejercicio="amigos-en-comun" pide="Mete los de uno en un conjunto y mira cuáles de los del otro están dentro." />
+
+## Dudas frecuentes
+
+**¿Uso una base de datos de grafos?** Existen, como Neo4j, y son cómodas si preguntas mucho por caminos largos. Para la mayoría de proyectos, dos tablas normales, nodos y aristas, son suficientes.
+
+**¿Hay bibliotecas?** Sí: NetworkX en Python, JGraphT en Java, petgraph en Rust. Ningún lenguaje de los ocho trae grafos en su biblioteca estándar, porque hay demasiadas maneras de usarlos.
+
+<Ojo>
+
+**No todo es un grafo.** Si las relaciones son siempre de uno a muchos, sin vueltas, es un árbol, y es más fácil. Si no hay relaciones, es una lista.
+
+</Ojo>
+
+## En resumen
+
+- **Nodos, aristas, dirección, peso** y qué preguntan.
+- La pregunta elige el algoritmo.
+- Los enunciados **no dicen** «grafo»: hay que verlo.

@@ -1,0 +1,127 @@
+---
+minutos: 9
+resumen: "Cada nodo guarda solo a sus vecinos. Es la forma que usarás casi siempre."
+preguntas:
+  - pregunta: "¿Qué guarda cada nodo?"
+    opciones:
+      - texto: "Una fila con todos los nodos"
+      - texto: "La lista de sus vecinos"
+        bien: true
+      - texto: "Solo su grado"
+    explica: "Lo que no existe no ocupa sitio."
+  - pregunta: "Un grafo no dirigido tiene 5 aristas. ¿Cuántos números hay en todas las listas?"
+    opciones:
+      - texto: "5"
+      - texto: "10"
+        bien: true
+      - texto: "25"
+    explica: "Cada arista se apunta en sus dos extremos."
+  - pregunta: "¿Qué es más lento que con una matriz?"
+    opciones:
+      - texto: "Saber si dos nodos concretos están unidos"
+        bien: true
+      - texto: "Recorrer los vecinos"
+      - texto: "Guardarla"
+    explica: "Hay que buscar en una de las listas."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Una red con un millón de personas y 200 amigos cada una. La [matriz](/grafos/grafos/matriz-de-adyacencia) tendría un billón de casillas, y 999 800 de cada millón serían ceros. Estás pagando por guardar **lo que no hay**.
+
+## Míralo paso a paso
+
+<Dibujo id="grafo-lista" />
+
+## La idea
+
+Guarda, para cada nodo, **solo la lista de sus vecinos**. Es la **lista de adyacencia**. Es como la agenda de tu teléfono: tienes apuntados a los tuyos, no a toda la humanidad con un «no» al lado.
+
+Al añadir la arista a-b en un grafo no dirigido, se apunta **dos veces**: b en la lista de a, y a en la de b. En uno dirigido, solo la primera.
+
+## El código
+
+<ElCodigo algoritmo="lista-adyacencia" />
+
+Con las mismas aristas de antes:
+
+| Nodo | Vecinos |
+|---|---|
+| 0 | 1, 2 |
+| 1 | 0, 2, 3 |
+| 2 | 0, 1 |
+| 3 | 1, 4 |
+| 4 | 3 |
+
+En total, diez números: dos por cada una de las cinco aristas.
+
+## Cuánto cuesta
+
+Con n nodos y m aristas, y llamando *grado* al número de vecinos:
+
+| Operación | Matriz | Lista |
+|---|---|---|
+| ¿Están unidos? | 1 | grado |
+| Recorrer vecinos | n | **grado** |
+| Recorrer todo | n² | **n + m** |
+| Memoria | n² | **n + m** |
+
+Ese **n + m** lo verás en toda la ruta. Quiere decir «mirar cada nodo una vez y cada arista una vez», o dos si no hay flechas. Es lo mejor que se puede esperar: para leer un grafo entero hay que leerlo.
+
+Con el millón de personas: 200 millones de números, unos 800 MB. Mucho, pero posible. La matriz no cabía.
+
+## Por qué gana casi siempre
+
+Los algoritmos de grafos no suelen preguntar «¿está 5 unido con 8?». Preguntan **«¿a dónde puedo ir desde aquí?»**, una y otra vez. Eso es justo lo que la lista da hecho.
+
+## Con pesos y con nombres
+
+**Con pesos**, cada vecino va con su número:
+
+```
+A → (B, 9) (C, 3)
+B → (A, 9) (E, 8) (C, 4)
+```
+
+**Con nombres**, usa una tabla hash en vez de un arreglo: de «Lima» a su lista. Es más cómodo y algo más lento. Para grafos grandes, pasa los nombres a números al leer los datos.
+
+**Con preguntas de parejas**, guarda un **conjunto** por nodo en vez de una lista. Tienes lo mejor de los dos: vecinos juntos y respuesta inmediata. A cambio, bastante más memoria.
+
+## Una versión compacta
+
+Si el grafo no va a cambiar, puedes guardar todas las listas **seguidas en un solo arreglo**, y en otro, dónde empieza cada una:
+
+```
+vecinos:  1 2 | 0 2 3 | 0 1 | 1 4 | 3
+empieza:  0     2       5     7     9
+```
+
+Los vecinos del 1 van de la posición 2 a la 4. Se llama **CSR**. No hay enlaces ni objetos sueltos, y la [caché](/fundamentos-y-analisis/medir-de-verdad/la-cache-del-procesador) lo agradece. Es lo que usan los programas que trabajan con grafos enormes.
+
+## Inténtalo
+
+<Construyelo ejercicio="lista-desde-aristas" pide="Primero crea las n listas vacías. Después, cada arista en los dos sentidos. Al final, ordena." />
+
+## Dudas frecuentes
+
+**¿Importa el orden de los vecinos?** Para que funcione, no. Pero cambia **en qué orden** recorres el grafo. Si dos programas correctos dan recorridos distintos, suele ser por eso.
+
+**¿Y para borrar una arista?** Hay que buscarla en las dos listas. Con conjuntos es inmediato.
+
+**¿Tiene que ser una lista enlazada?** No, a pesar del nombre. Un arreglo dinámico es mejor.
+
+<Ojo>
+
+**Los nodos sin vecinos también existen.** Si construyes la tabla hash solo a partir de las aristas, los nodos aislados no aparecen, y al contar te faltarán.
+
+</Ojo>
+
+## En resumen
+
+- Cada nodo, **la lista de sus vecinos**.
+- Memoria y recorrido: **`O(n + m)`**.
+- Es la opción **por defecto**; la matriz, para casos especiales.

@@ -1,0 +1,118 @@
+---
+minutos: 8
+resumen: "Las dos lo recorren todo y cuestan lo mismo. La pregunta que te hacen decide cuál."
+preguntas:
+  - pregunta: "¿Cuál da el camino con menos pasos?"
+    opciones:
+      - texto: "Anchura"
+        bien: true
+      - texto: "Profundidad"
+      - texto: "Las dos"
+    explica: "Solo la que avanza por capas."
+  - pregunta: "¿Cuál usas para detectar un ciclo en un grafo dirigido?"
+    opciones:
+      - texto: "Anchura"
+      - texto: "Profundidad"
+        bien: true
+      - texto: "Ninguna"
+    explica: "Hay que saber qué nodos están en el camino actual."
+  - pregunta: "¿Y para contar componentes?"
+    opciones:
+      - texto: "Solo anchura"
+      - texto: "Solo profundidad"
+      - texto: "Cualquiera de las dos"
+        bien: true
+    explica: "Solo importa a quién se llega, no en qué orden."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tienes dos formas de recorrer un grafo. Las dos visitan todo, las dos cuestan `O(n + m)`. ¿Da igual cuál uses? En la mitad de los problemas, sí. En la otra mitad, una funciona y la otra **da mal el resultado**.
+
+## Míralo paso a paso
+
+<Dibujo id="dfs-compara" />
+
+En el mismo mapa, la anchura mira más casillas y encuentra el camino de 5 pasos. La profundidad ha tenido suerte y ha mirado menos, pero su camino mide 9.
+
+## Las diferencias
+
+| | Anchura | Profundidad |
+|---|---|---|
+| Guarda en | una cola | una pila |
+| Avanza | por capas | hasta el fondo |
+| Camino mínimo | **sí** | no |
+| Sabe el camino actual | no | **sí** |
+
+Todo lo demás sale de ahí.
+
+## Cuándo, anchura
+
+- «El **menor número** de pasos, movimientos, saltos.»
+- «El **más cercano**.»
+- «Todo lo que está a **dos pasos o menos**.»
+- El grafo puede ser **infinito**, o hondísimo, y la solución está cerca. La profundidad podría meterse por una rama sin fin y no volver nunca.
+
+## Cuándo, profundidad
+
+- **Ciclos** en un grafo dirigido.
+- **Ordenar** tareas con dependencias.
+- **Puentes** y grupos con ida y vuelta.
+- **Todos** los caminos o todas las combinaciones: hay que probar, deshacer y probar otra cosa. Tendrá su propia sección en la ruta 7: *backtracking*.
+- Preguntas sobre **lo que cuelga** de cada nodo: tamaños, alturas, sumas.
+
+## Cuándo da igual
+
+- ¿Se puede llegar?
+- ¿Cuántos grupos hay?
+- Inundar una zona.
+- Copiar un grafo.
+
+Usa la que te salga más natural. La recursiva es más corta; la cola no se cae con grafos hondos.
+
+## La memoria
+
+Las dos guardan los visitados. La diferencia está en los pendientes:
+
+- **Anchura**: una capa entera. En un árbol donde cada nodo tiene 10 hijos, la capa 6 son **un millón**.
+- **Profundidad**: un camino y los hermanos pendientes. En ese mismo árbol, unos **60**.
+- Al revés, en una cadena de un millón de nodos, la anchura guarda **uno** y la profundidad, **el millón**.
+
+Grafo ancho, profundidad. Grafo hondo, anchura.
+
+## Lo mejor de las dos
+
+Existe la **profundización iterativa**: una búsqueda en profundidad que no pasa del nivel 1. Si no encuentra nada, otra que no pasa del 2. Luego del 3…
+
+Parece un desperdicio repetir todo cada vez. Pero si cada nodo tiene 10 hijos, los niveles anteriores suman poco más de **una décima parte** del último. Da el camino más corto, como la anchura, con la memoria de la profundidad. Los programas de ajedrez trabajan así.
+
+## Probar todos los caminos
+
+Un caso donde la profundidad es la única opción natural: escribir **todos** los caminos entre dos nodos. Aquí **no** se marcan los visitados para siempre, porque un nodo puede estar en varios caminos. Se lleva el camino actual, se añade al bajar y se quita al volver.
+
+<Construyelo ejercicio="todos-los-caminos" pide="Como no hay ciclos, no hace falta marcar nada. Pasa el camino a la función y guarda una copia al llegar." />
+
+Cuidado: puede haber **muchísimos**. Con 20 rombos seguidos, cada uno con dos lados, son más de un millón.
+
+## Dudas frecuentes
+
+**En una entrevista, ¿cuál digo?** Si aparece «mínimo» o «más corto» y no hay pesos, anchura. Si no, di que las dos sirven y explica por qué eliges una.
+
+**¿DFS encuentra antes la meta?** A veces, por suerte. En el dibujo ha ocurrido. No puedes contar con ello.
+
+**¿Y si hay pesos?** Ninguna de las dos da el camino más barato. Espera a la sección 37.
+
+<Ojo>
+
+**«Encuentra un camino» y «encuentra el camino más corto» son preguntas distintas.** Con DFS, la segunda pasa las pruebas pequeñas, donde solo hay un camino, y falla con las grandes.
+
+</Ojo>
+
+## En resumen
+
+- **Mínimo o cercano**: anchura.
+- **Ciclos, orden, todos los caminos, lo que cuelga**: profundidad.
+- Llegar y contar grupos: **cualquiera**.

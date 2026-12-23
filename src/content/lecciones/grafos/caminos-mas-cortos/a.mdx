@@ -1,0 +1,125 @@
+---
+titulo: "A*: buscar con una pista"
+minutos: 10
+resumen: "Dijkstra busca en todas direcciones. Si tienes una pista de hacia dónde está la meta, úsala."
+preguntas:
+  - pregunta: "¿Con qué número ordena A* el montículo?"
+    opciones:
+      - texto: "Lo andado"
+      - texto: "La pista"
+      - texto: "Lo andado más la pista de lo que falta"
+        bien: true
+    explica: "Es una estimación del camino entero pasando por ahí."
+  - pregunta: "¿Qué no puede hacer la pista para que el resultado sea el mejor?"
+    opciones:
+      - texto: "Pasarse: decir más de lo que falta de verdad"
+        bien: true
+      - texto: "Quedarse corta"
+      - texto: "Ser 0"
+    explica: "Si exagera, puede descartar el buen camino."
+  - pregunta: "¿Qué es A* con una pista que siempre vale 0?"
+    opciones:
+      - texto: "Un error"
+      - texto: "Dijkstra"
+        bien: true
+      - texto: "Una búsqueda en profundidad"
+    explica: "Se ordena solo por lo andado."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Vas de Madrid a Barcelona. Dijkstra empieza a mirar en todas direcciones por igual: antes de llegar a Barcelona habrá explorado Lisboa. Una persona no haría eso, porque **sabe que Barcelona está al este**.
+
+## Míralo paso a paso
+
+<Dibujo id="cam-estrella" />
+
+Los dos encuentran un camino de 11 pasos. Dijkstra mira 68 casillas; con la pista, **23**.
+
+## La idea
+
+Dijkstra ordena por lo **andado**. A* (se lee «a estrella») ordena por
+
+**lo andado + lo que parece que falta**
+
+Ese segundo número es la **pista**. En los libros se llama *heurística*. No tiene que ser exacta: es una estimación rápida, sin mirar el mapa.
+
+Una casilla a 5 pasos del inicio que se acerca a la meta tendrá una suma pequeña y se mirará pronto. Una a 2 pasos en dirección contraria tendrá una suma grande, y quizá no se mire nunca.
+
+## Qué pista usar
+
+| Movimiento | Pista |
+|---|---|
+| Cuatro direcciones | filas que faltan + columnas que faltan |
+| Ocho direcciones | la mayor de las dos |
+| En un mapa | la línea recta |
+
+La primera se llama **distancia Manhattan**, por sus calles en cuadrícula.
+
+## La regla de oro
+
+La pista **no puede pasarse**. Tiene que ser menor o igual que lo que falta de verdad.
+
+La línea recta cumple: ninguna carretera es más corta. Contar filas y columnas, también: los muros solo pueden **alargar** el camino.
+
+¿Por qué importa? Supón que el camino bueno pasa por un sitio desde el que faltan 3, y la pista dice 50. Se quedará al fondo del montículo, y saldrá antes la meta por un camino peor. Si nunca exagera, eso **no puede pasar**: cuando sale la meta con un total, todos los que quedan prometen, como mínimo, eso mismo.
+
+- Pista **0**: es Dijkstra. Seguro y lento.
+- Pista que **se queda corta**: sigue siendo exacto, y más rápido.
+- Pista **perfecta**: va directo a la meta.
+- Pista que **exagera**: puede dar un camino peor.
+
+En los juegos a veces se exagera a propósito: un camino casi bueno, en la mitad de tiempo.
+
+## El código
+
+Es Dijkstra con un cambio: lo que se mete en el montículo.
+
+<ElCodigo algoritmo="camino-estrella" />
+
+En el [laberinto de la sección 34](/grafos/busqueda-en-anchura/bfs-en-cuadriculas), el principio:
+
+| Casilla | Andado | Pista | Total |
+|---|---|---|---|
+| (0, 0) | 0 | 9 | **9** |
+| (0, 1) | 1 | 8 | 9 |
+| (1, 0) | 1 | 8 | 9 |
+| (2, 1) | 3 | 6 | 9 |
+| (2, 2) | 4 | 5 | 9 |
+| (1, 2) | 5 | 6 | **11** |
+
+Mientras avanza hacia la meta, el total no cambia: lo que sube lo andado lo baja la pista. Cuando un muro obliga a **alejarse**, el total sube a 11. Al final, 13.
+
+## ¿Es siempre más rápido?
+
+No en el peor caso: si el mapa está lleno de trampas, mirará casi lo mismo que Dijkstra, haciendo además la cuenta de la pista. Pero en mapas normales gana mucho.
+
+Lo publicaron en 1968 Peter Hart, Nils Nilsson y Bertram Raphael, para que **Shakey**, uno de los primeros robots móviles, encontrara su camino.
+
+## Inténtalo
+
+<Construyelo ejercicio="es-buena-pista" pide="Calcula las distancias de verdad desde la meta, y comprueba que ninguna pista las supera." />
+
+## Dudas frecuentes
+
+**¿Sirve si no hay mapa?** Sí, si se te ocurre una pista. En un puzle de piezas: cuántas están fuera de su sitio. Cada movimiento arregla una como mucho, así que nunca exagera.
+
+**¿Y si busco lo más cercano de varios?** No hay una dirección clara. Usa Dijkstra, o la pista hacia el más próximo de ellos.
+
+**¿Cuenta la distancia ya andada?** Es imprescindible. Si ordenas **solo** por la pista, vas de cabeza hacia la meta, te metes en callejones y el camino no es el mejor.
+
+<Ojo>
+
+**La pista y los pesos, en la misma unidad.** Si los pesos son minutos y la pista son kilómetros, puede exagerar. Divide entre la velocidad **más alta** posible.
+
+</Ojo>
+
+## En resumen
+
+- Se ordena por **andado + pista**.
+- Si la pista **no exagera**, el camino es el mejor.
+- Pista 0 es Dijkstra; cuanto más se acerque a la verdad, menos se mira.

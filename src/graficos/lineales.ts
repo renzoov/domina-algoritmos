@@ -16,6 +16,15 @@ import { arbolesb } from './arbolesb.ts';
 import { rangos } from './rangos.ts';
 import { conjuntos } from './conjuntos.ts';
 import { mas } from './mas.ts';
+import { grafos } from './grafos.ts';
+import { anchura } from './anchura.ts';
+import { profundidad } from './profundidad.ts';
+import { topologico } from './topologico.ts';
+import { caminos } from './caminos.ts';
+import { expansion } from './expansion.ts';
+import { conectividad } from './conectividad.ts';
+import { flujo } from './flujo.ts';
+import { clasicos } from './clasicos.ts';
 
 export interface Dibujo { nombre: string; etiqueta?: string; opciones?: string[]; hace: (opcion: string) => Lamina[] }
-export const DIBUJOS: Record<string, Dibujo> = { ...cadenas, ...enlazadas, ...pilas, ...colas, ...tablas, ...busqueda, ...ordenar, ...arboles, ...abb, ...balanceados, ...monticulos, ...tries, ...arbolesb, ...rangos, ...conjuntos, ...mas };
+export const DIBUJOS: Record<string, Dibujo> = { ...cadenas, ...enlazadas, ...pilas, ...colas, ...tablas, ...busqueda, ...ordenar, ...arboles, ...abb, ...balanceados, ...monticulos, ...tries, ...arbolesb, ...rangos, ...conjuntos, ...mas, ...grafos, ...anchura, ...profundidad, ...topologico, ...caminos, ...expansion, ...conectividad, ...flujo, ...clasicos };

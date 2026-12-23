@@ -1,0 +1,106 @@
+---
+minutos: 8
+resumen: "Elige un pasillo, llega hasta el fondo y vuelve solo cuando no queda nada. Así se explora un laberinto de verdad."
+preguntas:
+  - pregunta: "¿Qué hace la búsqueda en profundidad al llegar a un nodo?"
+    opciones:
+      - texto: "Baja al primer vecino sin visitar"
+        bien: true
+      - texto: "Visita a todos sus vecinos antes de seguir"
+      - texto: "Vuelve al inicio"
+    explica: "Sigue bajando mientras pueda."
+  - pregunta: "¿Cuándo se vuelve hacia atrás?"
+    opciones:
+      - texto: "Después de cada paso"
+      - texto: "Cuando no queda ningún vecino sin visitar"
+        bien: true
+      - texto: "Nunca"
+    explica: "Entonces se regresa a quien nos trajo, por si le quedan otros."
+  - pregunta: "¿Da el camino con menos pasos?"
+    opciones:
+      - texto: "Sí, siempre"
+      - texto: "No, puede dar un rodeo"
+        bien: true
+      - texto: "Solo con pesos"
+    explica: "Da un camino, no necesariamente el mejor."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+La [búsqueda en anchura](/grafos/busqueda-en-anchura/la-idea) mira en todas direcciones a la vez. Una persona dentro de un laberinto no puede: tiene un solo cuerpo. No va a dar un paso por cada pasillo y volver al centro.
+
+Lo que hace es elegir uno, seguirlo, y si no lleva a nada, volver al último cruce y probar otro. ¿Se puede recorrer así un grafo entero sin perderse ni dejarse nada?
+
+## Míralo paso a paso
+
+<Dibujo id="dfs-explora" />
+
+## La idea
+
+En la mitología griega, Teseo entró en el laberinto con un hilo atado a la puerta. Tú haces lo mismo:
+
+1. Entra en un nodo y **márcalo**.
+2. Si tiene algún vecino sin marcar, **baja** a él, soltando hilo.
+3. Si no le queda ninguno, **vuelve** por el hilo al anterior.
+4. Cuando vuelvas al inicio y no le quede nada, has terminado.
+
+Es la **búsqueda en profundidad**: *depth-first search*, o **DFS**. El «hilo» es el camino desde el inicio hasta donde estás. En el dibujo, los nodos azules.
+
+## Con números
+
+Desde el 0, probando siempre primero el vecino de número menor:
+
+| Estoy en | Vecinos | Qué hago |
+|---|---|---|
+| 0 | 2, 4 | bajo al 2 |
+| 2 | 0, 3 | el 0 está visto; bajo al 3 |
+| 3 | 2, 4, 5 | bajo al 4 |
+| 4 | 0, 1, 3 | bajo al 1 |
+| 1 | 4, 6 | bajo al 6 |
+| 6 | 1 | nada: vuelvo |
+
+Se vuelve del 6 al 1, al 4 y al 3. Al 3 le quedaba el **5**. Se baja, se vuelve, y ya no queda nada. El orden es 0, 2, 3, 4, 1, 6, 5.
+
+El 4 es vecino directo del 0. Pero DFS llegó a él **dando un rodeo** de tres pasos. No le importa: su trabajo es **recorrer**, no buscar el camino más corto.
+
+## Entonces, ¿para qué sirve?
+
+Porque al ir hasta el fondo y volver, sabe cosas que la onda no sabe:
+
+- Al volver de un nodo, conoce **todo lo que hay detrás** de él.
+- En cada momento tiene el **camino exacto** que lo ha llevado hasta ahí.
+
+Con la primera se encuentran puentes y se ordenan tareas. Con la segunda se detectan ciclos. Las secciones 36 y 39 viven de esto.
+
+Ya la has usado: el [preorden](/arboles/arboles/recorrido-preorden) y el [postorden](/arboles/arboles/postorden) de un árbol son DFS. Hacer algo al entrar es lo primero; al salir, lo segundo.
+
+## Cuánto cuesta
+
+Lo mismo que la otra: cada nodo se visita una vez y cada arista se mira una o dos. **`O(n + m)`**. La memoria, `O(n)` para los marcados y para el hilo.
+
+## Inténtalo
+
+<Construyelo ejercicio="hasta-donde-llego" pide="Una función que marca el nodo y se llama a sí misma con cada vecino sin marcar. Al final, ordena los marcados." />
+
+## Dudas frecuentes
+
+**¿El orden de visita es siempre el mismo?** Depende del orden de los vecinos. Hay muchos recorridos en profundidad válidos.
+
+**¿Y si el grafo está partido en trozos?** Recorre solo el trozo del inicio. Para verlo todo, repite desde cada nodo sin marcar.
+
+**¿Quién la inventó?** La idea de explorar laberintos así es del siglo XIX, de Charles Trémaux. En los años setenta, Robert Tarjan y John Hopcroft mostraron todo lo que se podía sacar de ella.
+
+<Ojo>
+
+**Marca el nodo al entrar, antes de mirar a sus vecinos.** Si lo marcas al final, el primer vecino te verá sin marcar y bajará otra vez a ti. Y tú a él. Hasta que el programa se caiga.
+
+</Ojo>
+
+## En resumen
+
+- **Hasta el fondo**, y atrás solo cuando no queda nada.
+- Marca al entrar. Cuesta **`O(n + m)`**.
+- No da el camino más corto, pero sabe **qué hay detrás** de cada nodo.

@@ -1,0 +1,104 @@
+---
+minutos: 8
+resumen: "Unir todas las casas con el menor cable posible. No sobra ninguno, y la solución siempre es un árbol."
+preguntas:
+  - pregunta: "Hay que unir 10 casas. ¿Cuántos cables hacen falta, como mínimo?"
+    opciones:
+      - texto: "10"
+      - texto: "9"
+        bien: true
+      - texto: "45"
+    explica: "Uno menos que casas."
+  - pregunta: "¿Por qué la mejor red no tiene ciclos?"
+    opciones:
+      - texto: "Quitar un cable de un ciclo ahorra dinero, y todo sigue unido"
+        bien: true
+      - texto: "Porque está prohibido"
+      - texto: "Porque no caben"
+    explica: "Los demás cables del ciclo dan un camino alternativo."
+  - pregunta: "¿Es lo mismo que el camino más corto?"
+    opciones:
+      - texto: "Sí"
+      - texto: "No: aquí se minimiza el total, no la distancia entre dos"
+        bien: true
+      - texto: "Solo con pesos iguales"
+    explica: "Entre dos casas concretas puede haber un rodeo."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Una compañía tiene que llevar internet a seis casas. Conoce el precio de cada cable posible. No importa si la señal da un rodeo: solo que **todas** queden conectadas. ¿Qué cables pone para gastar lo mínimo?
+
+En 1926, Otakar Borůvka resolvió esta misma pregunta para la red eléctrica de Moravia. Fue mucho antes de que existieran las computadoras.
+
+## Míralo paso a paso
+
+<Dibujo id="exp-problema" />
+
+## La idea
+
+Mira cualquier solución que tenga un **ciclo**. Quita un cable de ese ciclo. ¿Queda alguien aislado? No: se llega dando la vuelta por el otro lado. Y has ahorrado. Así que la red más barata **no tiene ciclos**.
+
+Unido y sin ciclos: es un **árbol**. Y un árbol con n nodos tiene siempre **n − 1** aristas.
+
+Se llama **árbol de expansión** porque se extiende hasta todos los nodos. Y **mínimo**, si no hay otro más barato. En inglés, *minimum spanning tree*, **MST**.
+
+## Probarlos todos, no
+
+En el dibujo hay 9 cables, y se eligen 5: son 126 maneras de escogerlos. Se puede probar. Pero si 20 casas pueden unirse todas con todas, los árboles posibles son 20 multiplicado por sí mismo 18 veces: un número de **24 cifras**.
+
+Hace falta un método que decida cable a cable **sin arrepentirse**.
+
+## No es el camino más corto
+
+Es la confusión más común:
+
+| | Camino más corto | Expansión mínima |
+|---|---|---|
+| Minimiza | la distancia desde un sitio | el total de cable |
+| Importa el inicio | sí | **no** |
+| Resultado | un árbol | un árbol |
+
+En la red mínima del dibujo se pone 0-2-1, y no el cable 0-1. Para ir de la 0 a la 1 se recorre 5 + 2 = 7, cuando había uno directo de **6**. Es peor para esa pareja. Pero en total se gasta menos.
+
+## Puede haber varias
+
+Si dos cables cuestan lo mismo, puede haber varias redes mínimas. Todas tienen el **mismo total**. Si todos los precios son distintos, solo hay **una**.
+
+## Cuándo existe
+
+Solo si el grafo es **conexo**. Si está partido en trozos, ningún cable los une, y lo más que se puede hacer es un árbol en cada trozo: un **bosque**.
+
+## Los dos métodos
+
+- **Kruskal** mira los cables de barato a caro, y pone los que unen algo nuevo.
+- **Prim** empieza en una casa y va creciendo, siempre por el cable más barato que sale.
+
+Son sencillísimos, casi lo primero que se le ocurriría a cualquiera. Lo sorprendente es que **funcionan**. En la lección 38.4 verás por qué.
+
+## Inténtalo
+
+<Construyelo ejercicio="une-sin-que-sobre" pide="Un árbol tiene n − 1 aristas y ningún ciclo. Con unión-búsqueda, si un cable une a dos que ya lo estaban, sobra." />
+
+## Dudas frecuentes
+
+**¿Y si se pueden poner nodos en medio, como postes?** Es otro problema, el del árbol de Steiner, y es dificilísimo. Aquí los cables van solo de casa a casa.
+
+**¿Vale con precios negativos?** Sí. No hay ningún problema: aquí nadie da vueltas.
+
+**¿Y con flechas?** No. En un grafo dirigido es otro problema, con otro algoritmo.
+
+<Ojo>
+
+**Tener n − 1 cables no basta.** Pueden formar un ciclo en un lado y dejar una casa sola en el otro. Hay que comprobar las dos cosas: el número y que no haya ciclos.
+
+</Ojo>
+
+## En resumen
+
+- Unir **todo** gastando **lo mínimo**: siempre es un árbol.
+- **n − 1** aristas, sin ciclos.
+- No da caminos cortos: minimiza **el total**.

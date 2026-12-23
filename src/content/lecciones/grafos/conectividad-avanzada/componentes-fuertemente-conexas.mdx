@@ -1,0 +1,108 @@
+---
+minutos: 8
+resumen: "Con flechas, poder ir no es poder volver. Los grupos donde sí se va y se vuelve entre todos."
+preguntas:
+  - pregunta: "Desde A se llega a B, pero no al revés. ¿Están en la misma componente fuerte?"
+    opciones:
+      - texto: "Sí"
+      - texto: "No"
+        bien: true
+      - texto: "Depende de los pesos"
+    explica: "Hace falta poder ir y también volver."
+  - pregunta: "Un grafo dirigido sin ciclos, con 5 nodos. ¿Cuántas componentes fuertes tiene?"
+    opciones:
+      - texto: "1"
+      - texto: "0"
+      - texto: "5"
+        bien: true
+    explica: "Sin ciclos no se vuelve a ningún sitio: cada nodo está solo."
+  - pregunta: "¿Cómo sabes si todo el grafo es una sola?"
+    opciones:
+      - texto: "Desde un nodo se llega a todos, y desde todos se llega a él"
+        bien: true
+      - texto: "Tiene n flechas"
+      - texto: "Todos tienen un vecino"
+    explica: "Dos búsquedas: con las flechas del derecho y del revés."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+El ayuntamiento convierte muchas calles en calles de un solo sentido. Al día siguiente, una vecina llama: puede ir de su casa al trabajo, pero **no encuentra cómo volver**.
+
+En un grafo sin flechas eso no puede pasar: si vas, vuelves por el mismo sitio. Con flechas, «estar conectados» deja de ser una idea sencilla.
+
+## Míralo paso a paso
+
+<Dibujo id="con-fuertes" />
+
+## La idea
+
+Dos nodos están **fuertemente conectados** si se puede ir del primero al segundo **y también** del segundo al primero. No hace falta que sea por el mismo camino.
+
+Una **componente fuertemente conexa** es un grupo lo más grande posible donde eso se cumple entre **todas** las parejas. En inglés, *strongly connected component*, **SCC**. Aquí las llamaremos también **grupos**.
+
+Cada nodo está en **un grupo y solo uno**. Como mínimo, en el suyo propio, él solo.
+
+## Ciclos
+
+Si vas de A a B y vuelves, has dado una **vuelta**: un ciclo. Por eso:
+
+- Los nodos de un ciclo están siempre en el mismo grupo.
+- Si dos ciclos se tocan en un nodo, son el mismo grupo.
+- Si el grafo **no tiene ciclos**, cada nodo es un grupo.
+
+## En el dibujo
+
+| Grupo | La vuelta que lo une |
+|---|---|
+| 0, 1, 2 | 0 → 1 → 2 → 0 |
+| 3, 4, 5 | 3 → 4 → 5 → 3 |
+| 6, 7 | 6 → 7 → 6 |
+
+Del primer grupo se pasa al segundo por 2 → 3 y por 1 → 4. Pero **ninguna** flecha vuelve. Quien sale del primer grupo no regresa.
+
+## Débil y fuerte
+
+Si olvidas el sentido de las flechas y todo queda unido, el grafo es **débilmente conexo**. El del dibujo lo es. Pero no es **fuertemente** conexo: tiene tres grupos.
+
+## ¿Es todo un solo grupo?
+
+Hay un truco para saberlo sin probar todas las parejas. Elige un nodo cualquiera, el 0:
+
+1. ¿Desde el 0 se llega **a todos**? Una búsqueda.
+2. ¿Desde todos se llega **al 0**? Da la vuelta a las flechas y haz otra búsqueda desde el 0.
+
+Si las dos salen bien, para ir de A a B siempre puedes pasar por el 0. Son dos recorridos, `O(n + m)`, en vez de uno por cada nodo.
+
+Dar la vuelta a las flechas convierte «quién llega hasta mí» en «hasta dónde llego». Es la idea en la que se basa la lección siguiente.
+
+## Dónde aparecen
+
+- **Webs**: páginas que se enlazan entre ellas.
+- **Programas**: módulos que se necesitan unos a otros en círculo. Un grupo de más de uno es un problema de diseño.
+- **Redes sociales**: comunidades donde todos se siguen, aunque sea a través de otros.
+
+## Inténtalo
+
+<Construyelo ejercicio="ida-y-vuelta" pide="Una búsqueda desde el 0 con la lista normal, y otra con la lista al revés. Las dos tienen que llegar a todos." />
+
+## Dudas frecuentes
+
+**¿Por qué no hago una búsqueda desde cada nodo?** Funciona, y con pocos nodos está bien. Es `O(n × (n + m))`: con 100 000 nodos no acaba.
+
+**¿Y las componentes de la sección 35?** Eran para grafos **sin** flechas. Con flechas, aquel método da resultados que dependen de por dónde empieces.
+
+<Ojo>
+
+**Una flecha entre dos nodos no los pone en el mismo grupo.** Hace falta un camino de vuelta, aunque sea largo. Y dos nodos sin ninguna flecha entre ellos sí pueden estar en el mismo.
+
+</Ojo>
+
+## En resumen
+
+- **Fuerte**: se va **y se vuelve**.
+- Cada nodo está en un solo grupo; los ciclos los forman.
+- Para saber si todo es uno: **dos búsquedas**, del derecho y del revés.

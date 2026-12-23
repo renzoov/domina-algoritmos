@@ -1,0 +1,126 @@
+---
+minutos: 8
+resumen: "Solo las parejas, una detrás de otra. Es como llegan los datos, y lo que necesitan algunos algoritmos."
+preguntas:
+  - pregunta: "¿Qué guarda una lista de aristas?"
+    opciones:
+      - texto: "Cada arista: de dónde, a dónde y su peso"
+        bien: true
+      - texto: "Los vecinos de cada nodo"
+      - texto: "Una tabla de n por n"
+    explica: "Una fila por arista, y nada más."
+  - pregunta: "¿Qué se hace mal con ella?"
+    opciones:
+      - texto: "Ordenar por peso"
+      - texto: "Recorrer todas las aristas"
+      - texto: "Encontrar los vecinos de un nodo"
+        bien: true
+    explica: "Hay que mirarlas todas."
+  - pregunta: "¿Cuánto cuesta pasarla a lista de adyacencia?"
+    opciones:
+      - texto: "Una pasada"
+        bien: true
+      - texto: "Ordenar"
+      - texto: "Una pasada por cada nodo"
+    explica: "Se lee cada arista y se apunta en sus extremos."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Te dan un archivo con carreteras. En cada línea, dos ciudades y los kilómetros:
+
+```
+A B 9
+B E 8
+A C 3
+```
+
+Eso **ya es** un grafo. ¿Hace falta convertirlo en algo antes de usarlo? Depende de lo que vayas a preguntar.
+
+## Míralo paso a paso
+
+<Dibujo id="grafo-aristas" />
+
+## La idea
+
+Una **lista de aristas** es un arreglo donde cada elemento es una arista: `[a, b]`, o `[a, b, peso]`. Es la forma más simple y la que menos ocupa: **m** elementos.
+
+Es buena cuando el algoritmo piensa en **aristas**, no en nodos: «dame la más barata», «repasa todas una vez».
+
+## El código
+
+Un ejemplo de algo que se hace muy bien así: contar el grado de todos los nodos en **una sola pasada**.
+
+<ElCodigo algoritmo="lista-de-aristas" />
+
+| Arista | Grados |
+|---|---|
+| al empezar | 0 0 0 0 0 |
+| 0-1 | 1 1 0 0 0 |
+| 0-2 | 2 1 1 0 0 |
+| 1-2 | 2 2 2 0 0 |
+| 1-3 | 2 3 2 1 0 |
+| 3-4 | 2 3 2 2 1 |
+
+## Las tres, comparadas
+
+| | Matriz | Vecinos | Aristas |
+|---|---|---|---|
+| Memoria | n² | n + m | m |
+| ¿Unidos? | 1 | grado | m |
+| Vecinos | n | grado | m |
+| Por peso | malo | malo | **bien** |
+
+## Quién la usa
+
+- **Kruskal**, para la red más barata: ordena las aristas por peso y las va probando. Es la sección 38.
+- **Bellman-Ford**, para caminos con pesos negativos: repasa todas las aristas una y otra vez. Sección 37.
+- Los **archivos** y las bases de datos: una tabla `amistades` con dos columnas es exactamente esto.
+
+## Convertir
+
+Lo habitual es leer aristas y pasarlas a lista de adyacencia **nada más empezar**:
+
+```
+para cada nodo, una lista vacía
+para cada arista (a, b, peso)
+    añadir (b, peso) a la lista de a
+    si no es dirigido
+        añadir (a, peso) a la lista de b
+```
+
+Es una pasada, `O(n + m)`. Puedes tener las dos a la vez si te hacen falta: el grafo es el mismo.
+
+## Darle la vuelta a un grafo
+
+A veces interesa el grafo **al revés**: no «a quién sigue», sino «quién lo sigue». Con una lista de aristas es ridículamente fácil: cambia cada `[a, b]` por `[b, a]`. Con listas de vecinos hay que recorrerlas todas y construir otras.
+
+No es un capricho. En la sección 39 hay un algoritmo, el de Kosaraju, que funciona gracias a recorrer el grafo del derecho y del revés.
+
+## Inténtalo
+
+<Construyelo ejercicio="dale-la-vuelta" pide="Si b está en la lista de a, a tiene que estar en la nueva lista de b. Recorriendo los nodos en orden, las listas ya salen ordenadas." />
+
+## Dudas frecuentes
+
+**¿Cómo sé cuántos nodos hay?** Con las aristas solas, no puedes: los aislados no aparecen. Por eso los enunciados dan siempre n aparte.
+
+**¿Guardo las dos direcciones si no es dirigido?** En la lista de aristas, no: una vez basta. Las dos direcciones se ponen al convertir.
+
+**¿Y las aristas repetidas?** Mira si importan. Para caminos cortos, quédate con la de menor peso. Para contar, puede que quieras las dos.
+
+<Ojo>
+
+**No busques vecinos en una lista de aristas dentro de un bucle.** Es `O(m)` cada vez, y con n nodos, `O(n × m)`. Una conversión de una línea al principio lo arregla.
+
+</Ojo>
+
+## En resumen
+
+- Una fila por **arista**. Lo mínimo posible.
+- Buena para **ordenar y repasar** aristas; mala para vecinos.
+- Suele ser el **punto de partida**: se lee y se convierte.

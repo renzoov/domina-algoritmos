@@ -1,0 +1,117 @@
+---
+minutos: 9
+resumen: "Una cola guarda a los que esperan. El detalle que casi todo el mundo falla: marcar al entrar, no al salir."
+preguntas:
+  - pregunta: "¿Por qué una cola y no una pila?"
+    opciones:
+      - texto: "El primero en entrar es el más cercano, y tiene que salir primero"
+        bien: true
+      - texto: "Ocupa menos"
+      - texto: "Es más moderna"
+    explica: "Con una pila saldría el último descubierto, y se perdería el orden por capas."
+  - pregunta: "¿Cuándo se marca un nodo como visto?"
+    opciones:
+      - texto: "Al sacarlo de la cola"
+      - texto: "Al meterlo en la cola"
+        bien: true
+      - texto: "Al terminar"
+    explica: "Si esperas a sacarlo, puede entrar varias veces."
+  - pregunta: "¿Cuánto cuesta recorrer un grafo de n nodos y m aristas?"
+    opciones:
+      - texto: "O(n × m)"
+      - texto: "O(n²) siempre"
+      - texto: "O(n + m)"
+        bien: true
+    explica: "Cada nodo entra una vez, y cada arista se mira una o dos veces."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Avanzar por capas parece pedir una lista por cada capa. Funciona, pero hay algo más simple. ¿Y si tienes **una sola fila de espera** y siempre atiendes al que lleva más tiempo en ella?
+
+## Míralo paso a paso
+
+<Dibujo id="bfs-cola" />
+
+## La idea
+
+Una [cola](/estructuras-lineales/colas/que-es-una-cola): se entra por detrás y se sale por delante.
+
+1. Mete el inicio y márcalo.
+2. Saca el primero.
+3. Mete, y marca, a sus vecinos sin marcar.
+4. Vuelve al paso 2 mientras quede alguien.
+
+¿Por qué salen por capas? Los de distancia 1 entran todos **antes** que los de distancia 2, porque a estos los meten los primeros. Como nadie se cuela, salen en el mismo orden. En la cola solo puede haber, como mucho, **dos capas a la vez**: lo que queda de una y lo que se lleva de la siguiente.
+
+## El código
+
+<ElCodigo algoritmo="bfs-orden" />
+
+Con la lista de vecinos del dibujo:
+
+| Sale | Entran | Cola |
+|---|---|---|
+| — | 0 | 0 |
+| 0 | 2, 4 | 2, 4 |
+| 2 | 3 | 4, 3 |
+| 4 | 1 | 3, 1 |
+| 3 | 5 | 1, 5 |
+| 1 | 6 | 5, 6 |
+| 5 | nadie | 6 |
+| 6 | nadie | vacía |
+
+El orden es 0, 2, 4, 3, 1, 5, 6.
+
+## Marcar al entrar
+
+Mira el nodo 3. Es vecino del 2 y del 4, y los dos salen antes que él.
+
+- **Marcando al entrar**: el 2 lo mete y lo marca. El 4 lo ve marcado y no hace nada.
+- **Marcando al salir**: el 2 lo mete. El 4 ve que no está marcado, porque aún espera, y **lo mete otra vez**.
+
+Aquí sería un nodo repetido. En un tablero abierto, cada casilla puede llegar por muchos sitios, y las copias se multiplican capa tras capa. El programa da el resultado correcto y tarda **muchísimo**. Es el fallo más común con BFS, y difícil de ver porque la respuesta está bien.
+
+## Cuánto cuesta
+
+Cada nodo entra **una vez** en la cola. Al salir, mira a sus vecinos. Sumando todos, se mira cada arista una vez, o dos si no hay flechas. En total, **`O(n + m)`**.
+
+La memoria es `O(n)`: los vistos y la cola. En un grafo muy ancho, una sola capa puede tener casi todos los nodos.
+
+Con una [matriz](/grafos/grafos/matriz-de-adyacencia) sería `O(n²)`, porque para ver los vecinos hay que leer filas enteras.
+
+## Cuidado con la cola de tu lenguaje
+
+- **Python**: `deque`, con `popleft()`. Con una lista, `pop(0)` mueve todos los demás.
+- **JavaScript y TypeScript**: `shift()` puede ser lento en arreglos grandes. El ejemplo avanza con un índice y no saca nada.
+- **Java**: `ArrayDeque`, mejor que `LinkedList`.
+- **C#**: `Queue<T>`. **Rust**: `VecDeque`. **PHP**: `SplQueue`.
+- **Go**: un *slice* con un índice, como en el ejemplo.
+
+## Inténtalo
+
+<Construyelo ejercicio="orden-de-visita" pide="Marca el inicio y mételo en la cola. Al mirar a un vecino sin marcar, márcalo en ese momento." />
+
+## Dudas frecuentes
+
+**¿Cómo sé en qué capa voy?** Guarda la distancia de cada nodo: la de quien lo descubre, más 1. Ese arreglo sirve además de «vistos», con −1 para los que faltan.
+
+**¿Y para procesar una capa entera?** Mira cuántos hay en la cola y saca justo esos. Los que entren mientras tanto son de la siguiente.
+
+**¿Y si el grafo tiene varios trozos?** Repite desde cada nodo sin marcar. Lo verás en la sección 35.
+
+<Ojo>
+
+**Cambia la cola por una pila y tendrás otro algoritmo**, la búsqueda en profundidad. Recorre todo igual de bien, pero ya **no** da distancias mínimas.
+
+</Ojo>
+
+## En resumen
+
+- Una **cola** hace que salgan por capas sin contarlas.
+- Se marca **al entrar**.
+- Cuesta **`O(n + m)`**: cada nodo y cada arista, una vez.

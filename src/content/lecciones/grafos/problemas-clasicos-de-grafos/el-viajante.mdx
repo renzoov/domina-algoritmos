@@ -1,0 +1,114 @@
+---
+minutos: 10
+resumen: "La vuelta más corta por todos los sitios. Exacta con pocos, y casi buena con muchos."
+preguntas:
+  - pregunta: "¿Por qué falla ir siempre al más cercano?"
+    opciones:
+      - texto: "Los que se dejan para el final pueden estar muy lejos"
+        bien: true
+      - texto: "Porque hay empates"
+      - texto: "Porque no visita todos"
+    explica: "El último tramo y la vuelta salen carísimos."
+  - pregunta: "¿Qué guarda el método de Held y Karp?"
+    opciones:
+      - texto: "Todas las rutas"
+      - texto: "Para cada grupo visitado y cada último sitio, lo mínimo"
+        bien: true
+      - texto: "Solo la mejor ruta"
+    explica: "El orden de los de en medio ya no importa."
+  - pregunta: "¿Qué garantiza el método de la red mínima?"
+    opciones:
+      - texto: "La mejor ruta"
+      - texto: "Como mucho el doble de la mejor"
+        bien: true
+      - texto: "Nada"
+    explica: "Si las distancias son de verdad, sin atajos raros."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Una furgoneta sale del almacén, reparte en varios sitios y vuelve. ¿En qué orden conviene ir para hacer **los menos kilómetros**?
+
+Es el problema del **viajante**. Se entiende en diez segundos. Y es, probablemente, el problema difícil más estudiado de la historia.
+
+## Míralo paso a paso
+
+<Dibujo id="cla-viaje" />
+
+## Primer intento: el más cercano
+
+Lo que haría cualquiera: ir siempre al sitio más cercano sin visitar. En el dibujo:
+
+| | Ruta | Total |
+|---|---|---|
+| El más cercano | 0-5-1-4-2-3 | **102** |
+| La mejor | 0-2-4-1-3-5 | **73** |
+
+Un **40 % de más**. Los primeros tramos son buenísimos: 11, 11 y 8. Pero deja para el final dos sitios en puntas opuestas: 15, 32 y 25.
+
+## Probarlo todo
+
+Con n sitios hay (n − 1)! ÷ 2 vueltas distintas:
+
+| Sitios | Vueltas |
+|---|---|
+| 6 | 60 |
+| 10 | 181 440 |
+| 20 | 60 000 billones |
+
+Encontrar la ruta es al menos tan difícil como el ciclo de Hamilton. No se conoce ningún método rápido.
+
+## La idea de Held y Karp
+
+Supón que ya visitaste el 0, el 2, el 4 y el 1, y que estás **en el 1**. Para lo que queda, ¿importa si fuiste 0-2-4-1 o 0-4-2-1? **No.** Solo importa cuál de las dos fue más corta.
+
+Así que se guarda, para cada **grupo de sitios visitados** y cada **último sitio**, el mejor total. Lo demás se olvida.
+
+- `0-2-4-1`: 14 + 15 + 8 = **37**
+- `0-4-2-1`: 14 + 15 + 22 = 51: se tira
+
+Y con ella, se tiran de golpe **todas** las rutas que empezaban así.
+
+## El código
+
+<ElCodigo algoritmo="clasico-viajante" />
+
+El grupo se guarda en un número, con un **bit por sitio**. El grupo {0, 1, 2, 4} es 1 + 2 + 4 + 16 = 23. Preguntar si b está es mirar su bit; añadirlo, encenderlo.
+
+Cuesta **`O(2ⁿ × n²)`**. Sigue siendo enorme, pero con 20 sitios son unos 400 millones de pasos: segundos, no siglos. Michael Held y Richard Karp lo publicaron en 1962. Es **programación dinámica**, que verás a fondo en la ruta 8.
+
+## Cuando hay cientos
+
+Se renuncia a la perfección, pero **sabiendo a cuánto** estás de ella.
+
+**La red mínima.** Une todos los sitios con el menor cable: 54. La mejor ruta mide **al menos** eso, porque al quitarle un tramo queda una red que lo une todo. Recorre esa red en profundidad, saltando lo ya visitado: 0-2-5-1-3-4, que mide **88**. Nunca pasa del **doble** de la mejor.
+
+**Mejorar a mano.** Toma una ruta cualquiera. Si dos tramos **se cruzan**, descrúzalos: siempre se acorta. Repite hasta que no quede ninguno. Es tan simple que sorprende lo bien que va: suele quedar a un 5 % de la mejor.
+
+Con mucho trabajo, en 2006 se resolvió **exactamente** un caso de 85 900 puntos, sacado del diseño de un chip.
+
+## Inténtalo
+
+<Construyelo ejercicio="la-ruta-mas-corta" pide="Con tan pocos sitios puedes probar todas las rutas. Si te animas, hazlo con grupos y bits." />
+
+## Dudas frecuentes
+
+**¿Y si no hay que volver?** Quita el último tramo: el mínimo de la última fila, sin sumar la vuelta.
+
+**¿Cómo lo hacen las empresas de reparto?** Con métodos aproximados. Además tienen horarios, varios camiones y tráfico. Una ruta un 3 % peor, en un segundo, vale más que la perfecta mañana.
+
+<Ojo>
+
+**La garantía del doble pide distancias normales**: que ir de a a b directamente nunca sea más largo que dando un rodeo. Con precios de avión eso falla a menudo, y no hay garantía ninguna.
+
+</Ojo>
+
+## En resumen
+
+- El más cercano es fácil, y puede salir **muy caro**.
+- Exacto: guardar el mejor por **grupo y último sitio**. `O(2ⁿ × n²)`.
+- Con muchos: **red mínima** o descruzar tramos.

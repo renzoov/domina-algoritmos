@@ -1,0 +1,107 @@
+---
+minutos: 8
+resumen: "Con kilómetros en las aristas, menos paradas no es menos camino. Todo se basa en una sola operación: mejorar."
+preguntas:
+  - pregunta: "¿Por qué no sirve la búsqueda en anchura con pesos?"
+    opciones:
+      - texto: "Cuenta aristas, no kilómetros"
+        bien: true
+      - texto: "Es demasiado lenta"
+      - texto: "No admite flechas"
+    explica: "Puede preferir una arista de 100 a dos de 1."
+  - pregunta: "El 2 está a 3 y hay una arista de 2 a 1 con peso 2. El 1 tenía un 7. ¿Qué se apunta?"
+    opciones:
+      - texto: "7"
+      - texto: "5"
+        bien: true
+      - texto: "9"
+    explica: "3 + 2 = 5, que mejora el 7."
+  - pregunta: "¿Qué significa «infinito» al empezar?"
+    opciones:
+      - texto: "Que el nodo no existe"
+      - texto: "Que todavía no se conoce ningún camino hasta él"
+        bien: true
+      - texto: "Que hay un error"
+    explica: "Cualquier camino real será mejor."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+De tu casa al trabajo hay una carretera directa de 7 kilómetros. También puedes pasar por otro barrio: 3 kilómetros y luego 2. Son dos tramos en vez de uno, y es **más corto**.
+
+La [búsqueda en anchura](/grafos/busqueda-en-anchura/la-idea) habría elegido la directa, porque solo cuenta aristas. Hace falta algo que **sume**.
+
+## Míralo paso a paso
+
+<Dibujo id="cam-mejora" />
+
+## La idea: mejorar
+
+Lleva, para cada nodo, **la mejor distancia conocida** hasta ahora. Al empezar, el inicio tiene un 0 y los demás, **infinito**: no se conoce ningún camino.
+
+Y hay una sola operación. Mira una arista de a hacia b y pregúntate: **si voy a b pasando por a, ¿llego con menos?**
+
+```
+si dist[a] + peso < dist[b]
+    dist[b] = dist[a] + peso
+```
+
+En los libros se llama *relajar* la arista. Aquí la llamaremos **mejorar**.
+
+Fíjate en dos cosas. La distancia de un nodo **solo puede bajar**, nunca subir. Y si llega un momento en que **ninguna** arista mejora nada, las distancias son las correctas: si hubiera un camino mejor, alguna de sus aristas mejoraría algo.
+
+## El orden lo es todo
+
+Entonces basta con ir mejorando aristas hasta que nada cambie. ¿En qué orden?
+
+Mal orden: mejoras el 1 con un 7, desde ahí mejoras otros diez nodos, y luego descubres que el 1 estaba a 5. Hay que **rehacer** los diez. En un caso malo, esto se repite una cantidad enorme de veces.
+
+Los algoritmos de esta sección hacen todos lo mismo: **mejorar aristas**. Lo que los diferencia es el orden:
+
+| Algoritmo | En qué orden |
+|---|---|
+| Dijkstra | Desde el nodo más cercano |
+| Bellman-Ford | Todas, muchas veces |
+| Floyd-Warshall | Por el nodo de en medio |
+| A* | Hacia donde parece estar la meta |
+
+## Qué se pregunta
+
+- **De uno a uno**: de tu casa al trabajo.
+- **De uno a todos**: del almacén a cada tienda.
+- **De todos a todos**: una tabla con todas las distancias.
+
+Una sorpresa: para «de uno a uno» no se conoce nada mejor, en general, que hacer «de uno a todos» y parar antes. Para saber que un camino es el mejor hay que descartar los demás.
+
+## Un trozo de un camino corto es corto
+
+Si el camino más corto de A a E pasa por C, entonces su trozo **de A a C** es el camino más corto de A a C. ¿Por qué? Si hubiera uno mejor, lo cambiarías y el camino entero mejoraría. Pero ya era el mejor.
+
+Por eso basta con guardar **un padre** por nodo, como hicimos en BFS.
+
+## Inténtalo
+
+<Construyelo ejercicio="una-ronda-de-mejoras" pide="Recorre las aristas una vez, y usa siempre las distancias ya cambiadas. Si no se sabe la de a, no se puede mejorar b." />
+
+## Dudas frecuentes
+
+**¿Funciona con flechas?** Sí. En un grafo no dirigido, cada arista se mira en los dos sentidos.
+
+**¿Qué pongo como infinito?** Python, JavaScript y PHP tienen uno de verdad. En los demás se usa el entero más grande, con cuidado: sumarle algo lo convierte en un número **negativo**, y parecerá una distancia estupenda.
+
+**¿Y si dos nodos tienen dos carreteras?** Quédate con la más corta.
+
+<Ojo>
+
+**No vale restar o sumar lo mismo a todas las aristas.** Sumar 10 a cada una castiga a los caminos con más tramos, y el más corto puede cambiar.
+
+</Ojo>
+
+## En resumen
+
+- **Mejorar**: si por a se llega a b con menos, se cambia.
+- Cuando ninguna arista mejora, **has terminado**.
+- Los algoritmos se diferencian en **el orden**.

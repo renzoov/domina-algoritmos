@@ -1,0 +1,110 @@
+---
+minutos: 10
+resumen: "Con pesos negativos no hay orden bueno. Se repasan todas las aristas, una y otra vez, y así también se descubren las trampas."
+preguntas:
+  - pregunta: "¿Cuántas rondas hacen falta como mucho, con n nodos?"
+    opciones:
+      - texto: "n × n"
+      - texto: "n − 1"
+        bien: true
+      - texto: "2"
+    explica: "Un camino sin repetir nodos tiene, como mucho, n − 1 aristas."
+  - pregunta: "En la ronda n todavía mejora algo. ¿Qué significa?"
+    opciones:
+      - texto: "Que hay que hacer otra"
+      - texto: "Que hay un ciclo negativo"
+        bien: true
+      - texto: "Que falta un nodo"
+    explica: "Un camino con n aristas repite algún nodo, y solo mejora si la vuelta resta."
+  - pregunta: "¿Qué ventaja tiene frente a Dijkstra?"
+    opciones:
+      - texto: "Es más rápido"
+      - texto: "Admite pesos negativos"
+        bien: true
+      - texto: "Usa menos código"
+    explica: "Es más lento, pero no da nada por definitivo antes de tiempo."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Cambias 100 euros por dólares, los dólares por yenes y los yenes otra vez por euros. ¿Puedes acabar con **más de 100**? Si pasas las ganancias a pesos negativos, la pregunta es si hay un ciclo que resta.
+
+Dijkstra no sirve: con un negativo, [se equivoca](/grafos/caminos-mas-cortos/dijkstra). Y si hay un ciclo así, ni siquiera existe el camino más corto: das otra vuelta y es más corto todavía.
+
+## Míralo paso a paso
+
+<Dibujo id="cam-bellman" />
+
+## La idea
+
+Como no hay forma de saber cuándo un nodo es definitivo, **no cierres ninguno**. Repasa **todas** las aristas, mejorando lo que puedas. Y otra vez. Y otra.
+
+¿Cuándo parar? Fíjate en lo que garantiza cada ronda:
+
+- Después de la ronda 1 están bien los caminos más cortos de **una** arista.
+- Después de la 2, los de **dos**.
+- Después de la k, los de **k**.
+
+Un camino que no repite nodos tiene como mucho **n − 1** aristas. Así que, tras n − 1 rondas, están todos.
+
+## El código
+
+<ElCodigo algoritmo="camino-bellman" />
+
+Las aristas, en el orden en que se leen: 1→3 (2), 2→1 (−3), 0→1 (4), 0→2 (5).
+
+| Ronda | 0 | 1 · 2 · 3 | Qué mejora |
+|---|---|---|---|
+| inicio | 0 | ∞ · ∞ · ∞ | |
+| 1 | 0 | 4 · 5 · ∞ | 0→1 y 0→2 |
+| 2 | 0 | **2** · 5 · 6 | 1→3 y 2→1 |
+| 3 | 0 | 2 · 5 · **4** | 1→3 otra vez |
+| 4 | 0 | 2 · 5 · 4 | nada |
+
+El orden de las aristas era **el peor posible**, y ha necesitado las 3 rondas. Con 0→2 la primera, habría bastado una. Por eso el código para en cuanto una ronda no cambia nada: casi siempre termina mucho antes.
+
+## La ronda de más
+
+Tras n − 1 rondas no debería mejorar nada. Si en la ronda **n** algo mejora, hay un camino de n aristas mejor que todos los de n − 1. Con n aristas, repite un nodo por fuerza. O sea, ha dado una vuelta, y la vuelta **resta**.
+
+Es un **ciclo negativo**. Con la arista 3→2 de peso −2, el ciclo 2→1→3→2 suma −3 + 2 − 2 = **−3**. Cada vuelta «ahorra» 3, para siempre. La función devuelve una lista vacía: no hay respuesta.
+
+## Cuánto cuesta
+
+n rondas de m aristas: **`O(n × m)`**. Con mil nodos y diez mil aristas, diez millones: bien. Con un millón de nodos, ni lo intentes.
+
+## Dónde se usa
+
+- **Cambio de monedas**, buscando ciclos que ganan dinero. Para pasar de multiplicar a sumar se usan logaritmos.
+- **En las redes**: el protocolo RIP. Cada router solo sabe lo que le cuentan sus vecinos, y mejora sus distancias con eso. No hace falta que nadie conozca el mapa entero.
+- **Con límite de aristas**: «como mucho 2 escalas» es hacer exactamente 3 rondas.
+
+En ese último caso hay un detalle: cada ronda tiene que usar las distancias **de la ronda anterior**, en una copia. Si no, en una sola ronda se pueden encadenar varias aristas.
+
+## Inténtalo
+
+<Construyelo ejercicio="vuelo-con-escalas" pide="Una ronda por vuelo permitido. Lee de las distancias viejas y escribe en una copia." />
+
+## Dudas frecuentes
+
+**¿Afecta un ciclo negativo que está lejos?** Solo si se llega a él desde el inicio. Si no, el código no lo ve, y las distancias son correctas.
+
+**¿Y un grafo no dirigido con una arista negativa?** Ir y volver por ella ya es un ciclo negativo. No tiene solución con este método.
+
+**¿Por qué se llama así?** Por Richard Bellman y Lester Ford, que lo publicaron por separado en los años cincuenta.
+
+<Ojo>
+
+**Infinito menos 3 no es una mejora.** Con el entero más grande, `infinito + (−3)` es menor que infinito, y el programa cree que ha encontrado un camino. Comprueba primero que a la arista **se llega**.
+
+</Ojo>
+
+## En resumen
+
+- **Todas** las aristas, **n − 1** rondas. Admite negativos.
+- Si mejora en la ronda **n**, hay un **ciclo negativo**.
+- Cuesta **`O(n × m)`**, y para antes si no cambia nada.

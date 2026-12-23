@@ -1,0 +1,116 @@
+---
+minutos: 9
+resumen: "Una tabla con todas las parejas posibles. Preguntar es inmediato, pero ocupa n por n aunque casi todo sean ceros."
+preguntas:
+  - pregunta: "¿Cuánto cuesta saber si dos nodos están unidos?"
+    opciones:
+      - texto: "Mirar una casilla"
+        bien: true
+      - texto: "Recorrer una fila"
+      - texto: "Recorrer la tabla"
+    explica: "Fila a, columna b."
+  - pregunta: "¿Cuántas casillas tiene para 1000 nodos?"
+    opciones:
+      - texto: "1000"
+      - texto: "2000"
+      - texto: "Un millón"
+        bien: true
+    explica: "1000 × 1000, haya las aristas que haya."
+  - pregunta: "En un grafo no dirigido, ¿cómo es la matriz?"
+    opciones:
+      - texto: "Simétrica: la casilla a, b es igual que la b, a"
+        bien: true
+      - texto: "Toda de unos"
+      - texto: "La mitad de grande"
+    explica: "La arista vale en los dos sentidos."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un grafo dibujado se entiende de un vistazo, pero una computadora no ve dibujos. Hay que convertirlo en números. ¿Cómo guardas «el 1 está unido con el 3»?
+
+La forma más directa: una tabla con **todas las parejas** y, en cada casilla, un sí o un no.
+
+## Míralo paso a paso
+
+<Dibujo id="grafo-matriz" />
+
+## La idea
+
+Numera los nodos de 0 a n − 1. Una **matriz de adyacencia** es una tabla de n filas y n columnas. En la fila a, columna b hay un 1 si existe la arista de a a b, y un 0 si no. *Adyacente* quiere decir «que está al lado».
+
+- **No dirigido**: cada arista pone **dos** unos. La tabla es **simétrica**: si la doblas por la diagonal, las dos mitades coinciden.
+- **Dirigido**: cada flecha pone uno solo.
+- **Con pesos**: en vez de 1, el peso. Y donde no hay arista, infinito.
+
+La diagonal es cada nodo consigo mismo: ceros, si no hay lazos.
+
+## El código
+
+<ElCodigo algoritmo="matriz-adyacencia" />
+
+La tabla que sale:
+
+| | 0 | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|---|
+| **0** | 0 | 1 | 1 | 0 | 0 |
+| **1** | 1 | 0 | 1 | 1 | 0 |
+| **2** | 1 | 1 | 0 | 0 | 0 |
+| **3** | 0 | 1 | 0 | 0 | 1 |
+| **4** | 0 | 0 | 0 | 1 | 0 |
+
+¿1 y 3? Fila 1, columna 3: hay un 1. **Sí**. ¿1 y 4? Hay un 0. **No**. Y el grado del 1 es la suma de su fila: 1 + 1 + 1 = **3**.
+
+## Cuánto cuesta
+
+| Operación | Costo |
+|---|---|
+| ¿Están unidos? | `O(1)` |
+| Añadir o quitar una arista | `O(1)` |
+| Todos los vecinos de uno | `O(n)` |
+| Memoria | `O(n²)` |
+
+La tercera fila molesta más de lo que parece. Para ver los 3 vecinos de un nodo hay que mirar **las n casillas** de su fila. Un recorrido del grafo entero cuesta `O(n²)`, aunque haya cuatro aristas.
+
+Y la última es la que manda. Con un millón de nodos son **un billón** de casillas. Con un bit en cada una, 125 GB, casi todos ceros.
+
+## Cuándo usarla
+
+- El grafo es **pequeño**: hasta unos pocos miles de nodos.
+- Es **denso**: casi todos con casi todos.
+- Preguntas muchísimas veces por una **pareja** concreta.
+- El algoritmo la pide, como Floyd-Warshall en la sección 37.
+
+Si no se cumple nada de eso, la lista de la lección siguiente es mejor.
+
+## Una sorpresa
+
+Multiplica la matriz por sí misma y mira la casilla a, b. Sale **cuántos caminos de dos aristas** hay entre a y b. Con la tercera potencia, los de tres. No es magia: al multiplicar, sumas para cada nodo intermedio k si hay arista de a a k **y** de k a b.
+
+## Inténtalo
+
+<Construyelo ejercicio="matriz-sin-flechas" pide="Compara cada casilla con la que tiene la fila y la columna cambiadas, y revisa la diagonal." />
+
+## Dudas frecuentes
+
+**¿Y si mis nodos son nombres?** Dales un número con una tabla hash. Es el primer paso de casi todos los programas con grafos.
+
+**¿Puedo guardar solo media tabla si es simétrica?** Sí, y ahorras la mitad. Casi nunca merece el lío.
+
+**¿Añadir un nodo es fácil?** No: hay que hacer una tabla más grande y copiarla.
+
+<Ojo>
+
+**Crear las filas mal es un clásico.** En Python, `[[0] * n] * n` repite **la misma fila** n veces: cambias una y cambian todas. Lo mismo en JavaScript con `fill([])`. Crea una fila nueva cada vez.
+
+</Ojo>
+
+## En resumen
+
+- Una casilla por cada **pareja** de nodos.
+- Preguntar es **inmediato**; ocupa **n²**.
+- Para grafos **pequeños o densos**.

@@ -1,0 +1,75 @@
+---
+titulo: "Reto: un peaje gratis"
+minutos: 25
+resumen: "Un vale para pasar gratis un solo peaje. ¿Dónde conviene gastarlo?"
+preguntas:
+  - pregunta: "¿Cuándo es definitiva una distancia en Dijkstra?"
+    opciones:
+      - texto: "Al ponerla por primera vez"
+      - texto: "Cuando el nodo sale como el más cercano"
+        bien: true
+      - texto: "Al final del todo"
+    explica: "Antes todavía puede bajar."
+  - pregunta: "Bellman-Ford mejora algo en la ronda n. ¿Qué hay?"
+    opciones:
+      - texto: "Un ciclo negativo"
+        bien: true
+      - texto: "Un error en los datos"
+      - texto: "Un nodo aislado"
+    explica: "Un camino de n aristas da una vuelta, y esa vuelta resta."
+  - pregunta: "En Floyd-Warshall, ¿qué bucle va fuera?"
+    opciones:
+      - texto: "El del inicio"
+      - texto: "El del nodo intermedio"
+        bien: true
+      - texto: "Da igual"
+    explica: "Cada vuelta se apoya en la tabla de la anterior."
+  - pregunta: "En A*, la pista dice 10 y faltan 7. ¿Qué puede pasar?"
+    opciones:
+      - texto: "Nada"
+      - texto: "Que el camino no sea el mejor"
+        bien: true
+      - texto: "Que no termine"
+    explica: "Exagera, y puede descartar el bueno."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Este reto junta la sección: Dijkstra, un montículo y un estado con algo más que el lugar.
+
+## Primera parte
+
+<Clasifica titulo="¿Verdad o mentira?" pide="Todas suenan bien. Piensa un ejemplo pequeño antes de contestar." opciones={["Verdad", "Mentira"]} casos={[{ texto: "Si sumo 10 a todas las aristas, el camino más corto es el mismo.", es: "Mentira", porque: "Castiga más a los caminos con más tramos." }, { texto: "Si multiplico todas las aristas por 10, el camino más corto es el mismo.", es: "Verdad", porque: "Todos los caminos crecen en la misma proporción." }, { texto: "Un trozo de un camino más corto también es un camino más corto.", es: "Verdad", porque: "Si hubiera uno mejor, cambiarías ese trozo y mejorarías el total." }, { texto: "Dijkstra funciona si hay un solo peso negativo.", es: "Mentira", porque: "Basta uno para que un nodo cerrado pudiera mejorar." }, { texto: "Con todos los pesos iguales a 1, Dijkstra y BFS dan lo mismo.", es: "Verdad", porque: "La mancha avanza capa a capa." }, { texto: "El camino más corto puede repetir una ciudad.", es: "Mentira", porque: "Sin ciclos negativos, quitar la vuelta nunca lo alarga." }]} />
+
+## Segunda parte
+
+Vas de una ciudad a otra por carreteras con peaje. Tienes **un vale** para pasar gratis por **una** de ellas. ¿Cuánto pagas, como mínimo?
+
+**Pista 1.** ¿Y si buscas el camino más barato y le quitas el peaje más caro? Mira este caso: por arriba, 2 + 2. Por abajo, 1 + 9. El más barato es el de arriba, 4, y con el vale queda en 2. Pero por abajo, con el vale, pagas **1**. No funciona.
+
+**Pista 2.** Hay algo que cambia lo que puedes hacer después: si **ya has gastado** el vale. Eso va en el estado.
+
+**Pista 3.** El nodo es (ciudad, vale gastado). Por cada carretera hay dos movimientos: pagar y quedarte como estás, o usar el vale, si lo tienes, y pasar a «gastado».
+
+<Construyelo ejercicio="peaje-gratis" pide="Dijkstra con dos distancias por ciudad: con el vale y sin él. Al llegar a la meta vale cualquiera de las dos." />
+
+En el ejemplo, de la 0 a la 3:
+
+| Sale | Pagado | ¿Vale gastado? |
+|---|---|---|
+| ciudad 0 | 0 | no |
+| ciudad 1 | 0 | sí |
+| ciudad 2 | 0 | sí |
+| ciudad 2 | 1 | no |
+| ciudad 3 | **1** | sí |
+
+Se paga la barata, de 1, y se usa el vale en la de 9.
+
+## Lo que te llevas
+
+- Una sola operación, **mejorar**, en distintos órdenes.
+- **Dijkstra** con montículo para casi todo; **Bellman-Ford** si hay negativos; **Floyd** para todas las parejas.
+- Una **pista** que no exagera ahorra muchísimo.
+- Las condiciones raras, **en el estado**.
+
+Hasta aquí querías ir de un sitio a otro. Cambia la pregunta: tienes que **conectar** todas las ciudades con cable, y pagas por metro. No importa cuánto tarde nadie en llegar, solo que estén unidas y gastar lo mínimo. Es la siguiente sección.

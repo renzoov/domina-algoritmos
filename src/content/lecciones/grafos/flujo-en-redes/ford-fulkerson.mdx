@@ -1,0 +1,116 @@
+---
+minutos: 10
+resumen: "Buscar un camino con hueco y llenarlo, una y otra vez. El truco es poder devolver agua."
+preguntas:
+  - pregunta: "¿Qué se busca en cada vuelta?"
+    opciones:
+      - texto: "El camino más corto"
+      - texto: "Un camino con hueco del inicio al fin"
+        bien: true
+      - texto: "La tubería más ancha"
+    explica: "Por él se empuja lo que quepa en su tramo más estrecho."
+  - pregunta: "¿Qué se apunta al empujar 3 litros de a hacia b?"
+    opciones:
+      - texto: "Solo que caben 3 menos"
+      - texto: "Que caben 3 menos de a hacia b, y 3 más de b hacia a"
+        bien: true
+      - texto: "Nada"
+    explica: "Lo segundo permite devolverlos después."
+  - pregunta: "¿Cuándo termina?"
+    opciones:
+      - texto: "Cuando no queda ningún camino con hueco"
+        bien: true
+      - texto: "Cuando todas las tuberías están llenas"
+      - texto: "A las n vueltas"
+    explica: "Pueden quedar muchas con sitio."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+La idea que se le ocurre a cualquiera: busca un camino con sitio, llénalo, busca otro. Cuando no haya más, listo.
+
+Pruébalo en el dibujo. El primer camino es 0 → 1 → 2 → 3, y pasan 3 litros. Ahora la 0-1 está llena, y la 2-3 también. **No queda ningún camino.** ¿El máximo es 3?
+
+No: es **6**. El primer camino fue una mala elección, y ha tapado los demás. ¿Hay que adivinar siempre el bueno?
+
+## Míralo paso a paso
+
+En rosa, la tubería por la que se **devuelve** agua.
+
+<Dibujo id="flu-ford" />
+
+## La idea
+
+No hace falta adivinar. Hace falta **poder arrepentirse**.
+
+Si de 1 a 2 van 3 litros, se puede «ir» de 2 a 1: basta con **dejar de mandar** esos 3. No es agua que vaya hacia atrás. Es agua que se desvía.
+
+Mira la segunda vuelta del dibujo: 0 → 2 → 1 → 3.
+
+- Llegan 3 litros nuevos al 2, desde el 0.
+- Con esos se llena la 2-3, así que los 3 que venían del 1 ya no hacen falta ahí.
+- El 1 los manda por la 1-3, que estaba vacía.
+
+Resultado: 6 litros, y nada por la 1-2. Se ha corregido el error **sin empezar de nuevo**.
+
+## El algoritmo
+
+Se guarda en una tabla el **resto**: lo que aún cabe en cada sentido.
+
+1. Busca un camino del inicio al fin donde todos los tramos tengan resto.
+2. Mira su tramo **más estrecho**: eso es lo que pasa.
+3. En cada tramo, **réstalo** de la ida y **súmalo** a la vuelta.
+4. Repite hasta que no haya camino.
+
+Es de Lester Ford y Delbert Fulkerson, de 1956. El camino se llama *camino de aumento*.
+
+## El código
+
+<ElCodigo algoritmo="flujo-ford" />
+
+El resto, después de cada vuelta:
+
+| Tramo | Al empezar | Vuelta 1 | Vuelta 2 |
+|---|---|---|---|
+| 0→1 | 3 | 0 | 0 |
+| 0→2 | 3 | 3 | 0 |
+| 1→2 | 3 | 0 | 3 |
+| **2→1** | 0 | **3** | 0 |
+| 1→3 | 3 | 3 | 0 |
+| 2→3 | 3 | 0 | 0 |
+
+La fila en negrita es la clave. Esa tubería **no existe**. Tiene hueco solo porque antes se mandó agua en sentido contrario.
+
+## Cuánto cuesta
+
+Cada vuelta es una búsqueda, y añade al menos 1. Si el máximo es F, hay como mucho F vueltas: **`O(F × m)`** con lista de vecinos.
+
+Fíjate en que depende del **tamaño de los números**, no solo del grafo. Con tuberías de un millón y mala suerte al elegir, se puede avanzar de uno en uno: dos millones de vueltas en un grafo de **cuatro nodos**. La lección siguiente lo arregla.
+
+## Inténtalo
+
+<Construyelo ejercicio="agua-que-llega" pide="Pasa la lista de tuberías a una tabla. Si hay dos iguales, suma lo que cabe." />
+
+## Dudas frecuentes
+
+**¿Por qué termina en el máximo, y no antes?** Porque, si no queda camino, hay un corte lleno. Lo verás en la 40.4: es una demostración preciosa.
+
+**¿Funciona con decimales?** Con números raros, como raíces, puede no acabar nunca. Con enteros, siempre acaba, y la respuesta es entera.
+
+**¿Tengo que usar una tabla?** Es lo más corto. Con muchos nodos se usa una lista de aristas, y cada una guarda dónde está su vuelta.
+
+<Ojo>
+
+**Si olvidas sumar a la vuelta, el programa funciona casi siempre.** Da un número razonable, y a veces el correcto. Es de los fallos más difíciles de ver: prueba siempre con el rombo del dibujo.
+
+</Ojo>
+
+## En resumen
+
+- **Camino con hueco**, llenarlo, repetir.
+- Al empujar, se resta de la ida y se **suma a la vuelta**.
+- Devolver agua corrige las malas elecciones. **`O(F × m)`**.

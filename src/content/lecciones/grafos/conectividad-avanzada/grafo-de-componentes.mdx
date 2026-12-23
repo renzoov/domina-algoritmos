@@ -1,0 +1,116 @@
+---
+minutos: 8
+resumen: "Cada grupo se convierte en un nodo. Sale un grafo sin ciclos, y muchos problemas se vuelven fáciles."
+preguntas:
+  - pregunta: "¿Por qué el grafo de grupos no tiene ciclos?"
+    opciones:
+      - texto: "Porque si los tuviera, esos grupos serían uno solo"
+        bien: true
+      - texto: "Porque se borran"
+      - texto: "Porque no tiene flechas"
+    explica: "En un ciclo de grupos se podría ir y volver entre todos."
+  - pregunta: "¿Qué flechas se conservan?"
+    opciones:
+      - texto: "Todas"
+      - texto: "Las que van de un grupo a otro distinto, sin repetir"
+        bien: true
+      - texto: "Ninguna"
+    explica: "Las de dentro ya no aportan nada."
+  - pregunta: "¿A cuántos grupos hay que avisar para que la noticia llegue a todos?"
+    opciones:
+      - texto: "A uno"
+      - texto: "A todos"
+      - texto: "A los que no reciben ninguna flecha"
+        bien: true
+    explica: "A esos no puede llegar por otro camino."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+En una empresa, cada persona reenvía las noticias a las de su lista. Quieres que se entere todo el mundo, llamando **a las menos posibles**. ¿A quién?
+
+Si no hubiera ciclos, sería fácil: a las que nadie avisa. Pero hay círculos de personas que se avisan entre sí. En un círculo, a todas las avisa alguien, y aun así puede que no se entere **ninguna**.
+
+## Míralo paso a paso
+
+<Dibujo id="con-condensado" />
+
+## La idea
+
+Dentro de un grupo da igual con quién empieces: se enteran todos. Así que trata el grupo entero como **una sola cosa**.
+
+1. Encuentra los grupos, con Kosaraju o Tarjan.
+2. Cada grupo es **un nodo**.
+3. Por cada flecha a → b del original, si están en grupos distintos, pon una flecha entre los grupos. Sin repetir.
+
+El resultado es el **grafo de componentes**, o la **condensación** del grafo.
+
+## Nunca tiene ciclos
+
+Supón que hubiera un ciclo entre dos grupos: del grupo A se va al B, y del B al A. Entonces, desde cualquier nodo de A se iría a cualquiera de B y se volvería. Serían **el mismo grupo**. Contradicción.
+
+Es un grafo dirigido sin ciclos: un **DAG**. Y con un DAG ya sabes hacer muchas cosas: [orden topológico](/grafos/orden-topologico/grafos-dirigidos-sin-ciclos), el camino más largo, contar caminos.
+
+> Cualquier grafo dirigido, por enredado que esté, es un DAG de grupos.
+
+## El código
+
+<ElCodigo algoritmo="conexion-condensa" />
+
+| Flecha | Grupos | |
+|---|---|---|
+| 0 → 1, 1 → 2, 2 → 0 | 0 y 0 | dentro |
+| 1 → 4 | 0 y 1 | se pone **0-1** |
+| 2 → 3 | 0 y 1 | repetida |
+| 3 → 4, 4 → 5, 5 → 3 | 1 y 1 | dentro |
+| 5 → 6 | 1 y 2 | se pone **1-2** |
+| 6 → 7, 7 → 6 | 2 y 2 | dentro |
+
+De 11 flechas quedan **2**. El código recibe el grupo de cada nodo, el que da la 39.2 o la 39.3.
+
+## La noticia
+
+Con el grafo de grupos, el problema del principio es fácil. Hay que avisar a una persona de **cada grupo al que no entra ninguna flecha**.
+
+- Es **necesario**: a ese grupo no le llegará de fuera.
+- Es **suficiente**: desde cualquier otro grupo, retrocede por las flechas. Como no hay ciclos, acabas en uno sin entradas.
+
+En el dibujo, solo el grupo de 0, 1 y 2: basta **una llamada**, a cualquiera de los tres.
+
+## La receta
+
+Cuando un problema es fácil sin ciclos, y tu grafo los tiene:
+
+1. **Condensa.**
+2. Resuelve en el DAG.
+3. Traduce la respuesta a los nodos.
+
+Ejemplo: cada cruce tiene unas monedas, y quieres la ruta que más recoge, pudiendo repetir cruces. Con ciclos parece un lío. Pero dentro de un grupo puedes recogerlas **todas**. Suma las de cada grupo, y busca el camino más valioso en el DAG.
+
+## Inténtalo
+
+<Construyelo ejercicio="avisos-minimos" pide="Encuentra los grupos, marca los que reciben una flecha de fuera, y cuenta los que quedan sin marcar." />
+
+## Dudas frecuentes
+
+**¿Tengo que construir el grafo de verdad?** Muchas veces no. Para los avisos basta con saber qué grupos reciben alguna flecha de fuera.
+
+**¿Cómo evito las repetidas?** Con un conjunto. En muchos problemas ni molestan, y te ahorras quitarlas.
+
+**¿Hace falta calcular el orden topológico?** No: los números de Kosaraju ya van en ese orden, y los de Tarjan, justo al revés.
+
+<Ojo>
+
+**Cuenta entradas de grupos, no de nodos.** En un círculo de tres personas, todas reciben una flecha. Pero vienen de dentro. Si miras los nodos, dirás que no hay que avisar a nadie.
+
+</Ojo>
+
+## En resumen
+
+- **Un nodo por grupo**, y solo las flechas entre grupos distintos.
+- Siempre sale un **DAG**.
+- **Condensar, resolver, traducir.**

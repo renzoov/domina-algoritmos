@@ -1,0 +1,107 @@
+---
+minutos: 10
+resumen: "Dos recorridos en profundidad: uno apunta el orden de salida y el otro va con las flechas al revés."
+preguntas:
+  - pregunta: "¿Qué se guarda en la primera pasada?"
+    opciones:
+      - texto: "Las distancias"
+      - texto: "El orden en que se sale de cada nodo"
+        bien: true
+      - texto: "Los ciclos"
+    explica: "El último en salir será el primero de la segunda."
+  - pregunta: "¿Con qué grafo se hace la segunda?"
+    opciones:
+      - texto: "Con todas las flechas al revés"
+        bien: true
+      - texto: "Con el mismo"
+      - texto: "Con uno sin flechas"
+    explica: "Así no se puede escapar hacia los grupos siguientes."
+  - pregunta: "¿Cuánto cuesta?"
+    opciones:
+      - texto: "O(n²)"
+      - texto: "O(n + m)"
+        bien: true
+      - texto: "O(m log n)"
+    explica: "Dos recorridos y dar la vuelta a las flechas."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Quieres los grupos de ida y vuelta de un grafo grande. Si haces una búsqueda desde el 0 en el dibujo, llegas a **todos**: se cuela del primer grupo al segundo, y del segundo al tercero. No separa nada.
+
+Pero si empezaras por el **6**, solo llegarías al 6 y al 7: justo su grupo. Luego el 3: su grupo. Luego el 0. El orden lo arregla todo. ¿Cómo se sabe ese orden sin conocer los grupos?
+
+## Míralo paso a paso
+
+<Dibujo id="con-kosaraju" />
+
+## La idea
+
+1. Recorre en **profundidad**, y apunta cada nodo **al salir** de él.
+2. Da la vuelta a **todas** las flechas.
+3. Mira los nodos del **último que salió al primero**. Desde cada uno sin grupo, haz una búsqueda: todo lo nuevo que toque es **un grupo**.
+
+La ideó S. Rao Kosaraju en 1978, y Micha Sharir la publicó por su cuenta en 1981.
+
+## Por qué funciona
+
+Dos observaciones.
+
+**Dar la vuelta no cambia los grupos.** Si había ida y vuelta entre A y B, la sigue habiendo: la ida es ahora la vuelta.
+
+**El último en salir está en un grupo al que no entra nadie.** De un nodo se sale cuando ya se ha terminado con todo lo que tiene delante. Así que el grupo de más arriba siempre acaba el último. Es la misma idea del [orden topológico con DFS](/grafos/orden-topologico/con-dfs).
+
+Junta las dos. Empiezas en el grupo de arriba, con las flechas al revés. Del grupo salían flechas hacia los demás; ahora **entran**. No hay por dónde escapar: la búsqueda se queda encerrada en su grupo.
+
+Al siguiente le pasa igual: solo podría escapar hacia un grupo que **ya está marcado**.
+
+## El código
+
+<ElCodigo algoritmo="conexion-kosaraju" />
+
+En el dibujo se sale en este orden: 7, 6, 5, 4, 3, 2, 1, 0. Del revés: 0, 1, 2, …, 7.
+
+| Empieza | Al revés se llega a | Grupo |
+|---|---|---|
+| 0 | 0, 2, 1 | 0 |
+| 1, 2 | ya tienen grupo | |
+| 3 | 3, 5, 4 | 1 |
+| 4, 5 | ya tienen grupo | |
+| 6 | 6, 7 | 2 |
+| 7 | ya tiene grupo | |
+
+Mira el **3** en la segunda pasada. Con las flechas al revés, del 3 se va al 5 **y al 2**. Pero el 2 ya tiene grupo: no se toca.
+
+## Cuánto cuesta
+
+Un recorrido, dar la vuelta y otro recorrido: **`O(n + m)`**. Y la memoria de una segunda lista de vecinos.
+
+## Un regalo
+
+Los grupos salen numerados en **orden topológico**: las flechas entre grupos van siempre de un número menor a uno mayor. Lo aprovecharás en la 39.6.
+
+## Inténtalo
+
+<Construyelo ejercicio="grupos-de-ida-y-vuelta" pide="Las dos pasadas, y cuenta cuántas veces empieza una búsqueda nueva en la segunda." />
+
+## Dudas frecuentes
+
+**¿La segunda pasada tiene que ser en profundidad?** No. Solo importa a qué nodos llega. Puede ser una BFS, o la pila del código. La primera **sí**: el orden de salida solo existe en profundidad.
+
+**¿Puedo dar la vuelta en la primera, en vez de en la segunda?** Sí. Salen los mismos grupos, numerados al revés.
+
+<Ojo>
+
+**Se apunta al salir, no al entrar.** Con el orden de entrada falla, y lo malo es que en muchos grafos pequeños acierta por casualidad. La línea que apunta va **después** del bucle de vecinos.
+
+</Ojo>
+
+## En resumen
+
+- Primera pasada: **orden de salida**.
+- Segunda: **flechas al revés**, empezando por el último que salió.
+- Cada búsqueda nueva es un grupo. **`O(n + m)`**.

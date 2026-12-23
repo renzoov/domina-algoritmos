@@ -1,0 +1,138 @@
+---
+minutos: 10
+resumen: "Cuatro líneas con recursión, o una pila en tus manos. Hacen lo mismo, salvo cuando el grafo es muy hondo."
+preguntas:
+  - pregunta: "En la versión recursiva, ¿dónde está la pila?"
+    opciones:
+      - texto: "Es la pila de llamadas del propio lenguaje"
+        bien: true
+      - texto: "No hay pila"
+      - texto: "En la lista de vecinos"
+    explica: "Cada llamada pendiente es un nodo del camino."
+  - pregunta: "¿Por qué se meten los vecinos al revés en la versión con pila?"
+    opciones:
+      - texto: "Para que quepan"
+      - texto: "Para que el primero quede arriba y salga antes"
+        bien: true
+      - texto: "Porque es más rápido"
+    explica: "Lo último que entra es lo primero que sale."
+  - pregunta: "Un grafo es una cadena de un millón de nodos. ¿Qué versión usas?"
+    opciones:
+      - texto: "La recursiva"
+      - texto: "La de la pila propia"
+        bien: true
+      - texto: "Ninguna sirve"
+    explica: "Un millón de llamadas pendientes agotan la pila en la mayoría de lenguajes."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Para volver hay que recordar **por dónde se vino**. Ese recuerdo es una pila: el último cruce es el primero al que se vuelve. ¿La llevas tú, o se la dejas al lenguaje?
+
+## Míralo paso a paso
+
+<Dibujo id="dfs-pila" />
+
+## Con recursión
+
+Al llamar a una función desde otra, el lenguaje guarda dónde te quedaste. Eso **ya es** el hilo de Teseo:
+
+```
+baja(nodo)
+    marcar nodo
+    para cada vecino v
+        si no está marcado
+            baja(v)
+```
+
+Es la versión que se escribe en una pizarra. Corta, y difícil de hacer mal.
+
+## Con una pila propia
+
+Un arreglo donde metes y sacas por el mismo lado:
+
+```
+pila = [inicio]
+mientras haya algo en la pila
+    sacar un nodo
+    si ya está marcado, saltarlo
+    marcarlo
+    meter sus vecinos sin marcar, al revés
+```
+
+Es la búsqueda en anchura **cambiando la cola por una pila**, con un detalle distinto que ahora verás.
+
+## El código
+
+<ElCodigo algoritmo="dfs-orden" />
+
+La pila crece por la derecha:
+
+| Sale | Orden | Pila después |
+|---|---|---|
+| 0 | 0 | 4, 2 |
+| 2 | 0 2 | 4, 3 |
+| 3 | 0 2 3 | 4, 5, 4 |
+| 4 | 0 2 3 4 | 4, 5, 1 |
+| 1 | …4 1 | 4, 5, 6 |
+| 6 | …1 6 | 4, 5 |
+| 5 | …6 5 | 4 |
+| 4 | ya visto | vacía |
+
+## Aquí se marca al salir
+
+Mira el **4**: entró dos veces. Lo metió el 0 y después el 3. En BFS era un error; aquí es **necesario**.
+
+El 4 que metió el 0 está debajo de todo. Si lo marcaras al entrar, el 3 no podría meterlo, y saldría el último, después del 5. Seguiría visitándolo todo, pero el orden **ya no sería** el de la recursión: no habría ido al fondo.
+
+¿Importa? Para saber a dónde se llega o contar grupos, **no**: puedes marcar al entrar y ahorrar copias. Para ciclos, tiempos y puentes, **sí**.
+
+El precio de las copias es pequeño: en total entran, como mucho, tantas como aristas miradas.
+
+## Cuál usar
+
+La recursiva tiene un límite: la **pila de llamadas** se agota. Más o menos:
+
+| Lenguaje | Llamadas seguidas |
+|---|---|
+| Python | 1000, de serie |
+| JavaScript | unas 10 000 |
+| Java, C#, Rust | decenas de miles |
+| Go | millones |
+
+En un grafo ancho no llegas nunca. Pero un mapa de mil por mil con un pasillo en espiral tiene **medio millón** de pasos de hondo. Si no controlas los datos, usa una pila propia.
+
+Lo viste en [de recursión a iteración](/fundamentos-y-analisis/recursion/de-recursion-a-iteracion).
+
+## Hacer algo al volver
+
+En la recursiva basta una línea después del bucle. En la otra no hay un «después» claro. Dos soluciones:
+
+- Guarda en la pila el nodo **y por qué vecino vas**. Mientras le queden, sigue arriba.
+- Mete el nodo **dos veces**: una para entrar y otra, con una marca, para salir.
+
+## Inténtalo
+
+<Construyelo ejercicio="orden-en-profundidad" pide="Escríbelo primero con recursión. Cuando pase, prueba con una pila y compara los resultados." />
+
+## Dudas frecuentes
+
+**¿Cuál es más rápida?** Se parecen mucho. La pila propia evita el costo de cada llamada, pero hace copias.
+
+**¿En Python puedo subir el límite?** Con `sys.setrecursionlimit`. Para unos miles más está bien. Para un millón, mejor la pila.
+
+<Ojo>
+
+**No recorras y cambies la misma lista.** `red[nodo].reverse()` en JavaScript da la vuelta **al grafo**, no a una copia, y la siguiente búsqueda saldrá distinta.
+
+</Ojo>
+
+## En resumen
+
+- La recursión usa la **pila de llamadas**; la otra, la tuya.
+- Con pila propia: vecinos **al revés** y marcar **al salir** da el mismo orden.
+- Grafos muy **hondos**: pila propia.

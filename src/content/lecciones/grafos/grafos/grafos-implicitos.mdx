@@ -1,0 +1,118 @@
+---
+titulo: "Grafos implícitos: cuadrículas y estados"
+minutos: 10
+resumen: "Un laberinto, un tablero o un rompecabezas son grafos, aunque nadie haya escrito sus aristas."
+preguntas:
+  - pregunta: "¿Qué es un grafo implícito?"
+    opciones:
+      - texto: "Uno cuyos vecinos se calculan al preguntar"
+        bien: true
+      - texto: "Uno sin nodos"
+      - texto: "Uno sin aristas"
+    explica: "No se guarda: hay una regla que dice a dónde puedes ir."
+  - pregunta: "¿Cuántas vecinas tiene una casilla en la esquina, sin diagonales?"
+    opciones:
+      - texto: "4"
+      - texto: "3"
+      - texto: "2"
+        bien: true
+    explica: "Las otras dos se salen del tablero."
+  - pregunta: "En un rompecabezas, ¿qué es un nodo?"
+    opciones:
+      - texto: "Una pieza"
+      - texto: "Una colocación completa de las piezas"
+        bien: true
+      - texto: "Un movimiento"
+    explica: "Los movimientos son las aristas."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un robot en un almacén de cien por cien casillas. ¿Cómo llega a la salida? No hay ciudades ni carreteras. Nadie te ha dado un grafo.
+
+Pero lo hay. Cada **casilla** es un nodo. Y hay arista entre dos si se puede **pasar** de una a otra.
+
+## Míralo paso a paso
+
+<Dibujo id="grafo-implicito" />
+
+## La idea
+
+¿Hace falta guardar esas aristas? No. Hay una **regla** que las da: desde la fila f, columna c, se va a la de arriba, la de abajo, la izquierda y la derecha, si no se salen y no son un muro.
+
+Un **grafo implícito** es eso: no está escrito en ninguna parte. Cuando el algoritmo pregunta «¿qué vecinos tiene este?», tú los **calculas**.
+
+## Los cuatro pasos
+
+En vez de cuatro `si` casi iguales, pon los movimientos en una lista y recórrela:
+
+<ElCodigo algoritmo="vecinas-de-casilla" />
+
+Para la fila 1, columna 2, en un tablero de 4 × 5:
+
+| Hacia | Fila, columna | Número |
+|---|---|---|
+| Arriba | 0, 2 | 2 |
+| Abajo | 2, 2 | 12 |
+| Izquierda | 1, 1 | 6 |
+| Derecha | 1, 3 | 8 |
+
+Con las diagonales son ocho pasos. Con los saltos de un caballo de ajedrez, otros ocho distintos. **Solo cambia la lista.**
+
+## Dos números o uno
+
+Una casilla es una pareja (fila, columna). A veces conviene un solo número, por ejemplo para usarlo como posición de un arreglo:
+
+- número = fila × columnas + columna
+- fila = número ÷ columnas, sin decimales
+- columna = el resto de esa división
+
+El 8, con 5 columnas: fila 1, columna 3.
+
+## Los estados
+
+Ahora la idea grande. Un nodo no tiene por qué ser un **lugar**. Puede ser una **situación**.
+
+En el cubo de Rubik, cada nodo es una forma de tener el cubo, y cada arista, un giro. Resolverlo es encontrar un **camino** desde el cubo desordenado hasta el ordenado. Resolverlo en los menos giros posibles es encontrar **el camino más corto**.
+
+| Problema | Nodo | Arista |
+|---|---|---|
+| Laberinto | Casilla | Un paso |
+| Cubo | Cómo está el cubo | Un giro |
+| Dos jarras de agua | Litros en cada una | Llenar, vaciar o pasar |
+| Ascensor | Piso | Subir o bajar |
+| Cambiar una palabra | Palabra | Cambiar una letra |
+
+A eso se le llama **espacio de estados**. Muchos problemas que parecen imposibles se resuelven en cuanto los ves así: **qué es una situación, y qué movimientos hay desde ella**.
+
+## Pueden ser enormes
+
+El cubo tiene unos 43 trillones de estados: un 43 con dieciocho ceros. No se pueden guardar. Pero tampoco hace falta: solo existen los que vas visitando. Por eso ser implícito no es un detalle, es lo que permite **empezar**.
+
+## Inténtalo
+
+<Construyelo ejercicio="saltos-de-caballo" pide="Una lista con los ocho saltos, y contar los que caen dentro." />
+
+## Dudas frecuentes
+
+**¿Cuánto cuesta recorrer un tablero?** Hay filas × columnas nodos, y cada uno tiene 4 aristas como mucho. `O(filas × columnas)`.
+
+**¿Cómo apunto los estados visitados?** Si son casillas, con una tabla del mismo tamaño. Si son situaciones raras, conviértelas en un texto o un número y usa un conjunto.
+
+**¿Qué meto en el estado?** Todo lo que cambia lo que puedes hacer después. Si hay llaves y puertas, no basta con la casilla: hace falta **qué llaves llevas**.
+
+<Ojo>
+
+**Comprueba los límites antes de mirar la casilla.** `mapa[x][y]` con x = −1 da un error en unos lenguajes, y en Python lee **la última fila** sin avisar. Primero el límite, después el contenido.
+
+</Ojo>
+
+## En resumen
+
+- Los vecinos se **calculan** con una regla.
+- Una lista de **movimientos** evita repetir código.
+- Un nodo puede ser una **situación**, y resolver es encontrar un camino.

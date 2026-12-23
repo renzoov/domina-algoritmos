@@ -1,0 +1,113 @@
+---
+minutos: 9
+resumen: "Saber que hay 3 pasos no basta: quieres saber cuáles. Cada nodo apunta quién lo descubrió y se vuelve hacia atrás."
+preguntas:
+  - pregunta: "¿Qué guarda cada nodo para poder reconstruir el camino?"
+    opciones:
+      - texto: "El camino entero"
+      - texto: "Quién lo descubrió"
+        bien: true
+      - texto: "Todos sus vecinos"
+    explica: "Con un solo dato por nodo basta: se sigue hacia atrás."
+  - pregunta: "¿Por dónde se empieza a reconstruir?"
+    opciones:
+      - texto: "Por el final"
+        bien: true
+      - texto: "Por el inicio"
+      - texto: "Por el medio"
+    explica: "Cada nodo sabe de dónde vino, no a dónde se fue."
+  - pregunta: "El destino no tiene padre apuntado. ¿Qué significa?"
+    opciones:
+      - texto: "Que el camino mide 0"
+      - texto: "Que no se puede llegar"
+        bien: true
+      - texto: "Que hay un error"
+    explica: "La onda terminó sin tocarlo."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+BFS te dice que el 5 está a **3 pasos** del 0. Muy bien, ¿y por dónde se va? Un mapa que solo dijera «son 3 cruces» no serviría de mucho.
+
+Guardar el camino entero en cada nodo funciona, pero gasta muchísimo: cada camino copia el anterior y le añade uno.
+
+## Míralo paso a paso
+
+<Dibujo id="bfs-camino" />
+
+## La idea
+
+Cuando un nodo descubre a otro, apunta **quién ha sido**. Un solo dato: su **padre**. Es como dejar en cada cruce un cartel que diga «vine por aquí».
+
+Al llegar al destino, sigue los carteles **hacia atrás**: del 5 al 3, del 3 al 2, del 2 al 0. Dale la vuelta y tienes el camino.
+
+## El código
+
+<ElCodigo algoritmo="bfs-camino" />
+
+Del 0 al 5, los padres quedan así:
+
+| Nodo | Padre |
+|---|---|
+| 2 | 0 |
+| 4 | 0 |
+| 3 | 2 |
+| 1 | 4 |
+| 5 | 3 |
+
+Se empieza en el **5**: su padre es el 3. El del 3 es el 2. El del 2 es el 0, que es el inicio. Hacia atrás sale 5, 3, 2, 0; al derecho, **0, 2, 3, 5**.
+
+Dos detalles del código:
+
+- «Padre» hace también de **visto**: si tiene padre, ya se descubrió. Al inicio se le pone algo especial, para que nadie lo descubra a él.
+- Se **para** en cuanto el destino tiene padre. No hace falta recorrer el resto.
+
+## Un árbol escondido
+
+Mira en el dibujo las aristas marcadas. Cada nodo tiene un solo padre, y no hay ciclos: es un **árbol** dentro del grafo, con el inicio como raíz. Se llama **árbol de caminos mínimos**.
+
+Eso quiere decir que con **un solo recorrido** tienes el camino más corto desde el inicio **a todos** los nodos, no solo a uno. Para otro destino, vuelve a seguir los carteles, sin buscar otra vez.
+
+## Hay varios caminos
+
+Del 0 al 5 hay dos caminos de 3 pasos: por el 2 y por el 4. ¿Cuál sale? El del primero que descubrió al 3, que depende del orden de los vecinos. Los dos son correctos.
+
+Si te piden **cuántos** caminos mínimos hay, lleva otro contador. El inicio tiene 1. Cuando un nodo mira a un vecino que está justo una capa más allá, le **suma** los suyos:
+
+| Nodo | Le suman | Caminos |
+|---|---|---|
+| 2 y 4 | el 0 | 1 cada uno |
+| 3 | el 2 y el 4 | 1 + 1 = 2 |
+| 5 | el 3 | 2 |
+
+## Cuánto cuesta
+
+La búsqueda, `O(n + m)`. Reconstruir, tantos pasos como tenga el camino. La memoria extra es **un número por nodo**.
+
+## Inténtalo
+
+<Construyelo ejercicio="camino-corto" pide="Guarda el padre al descubrir cada nodo. Al final, ve de b hacia atrás añadiendo por delante." />
+
+## Dudas frecuentes
+
+**¿Puedo evitar darle la vuelta?** Sí: busca desde el destino hacia el inicio. Entonces cada padre señala el **siguiente** paso. Si hay flechas, tienes que seguirlas al revés.
+
+**¿Y si el inicio y el final son el mismo?** El camino es ese único nodo, y mide 0. Pruébalo siempre: es donde más se falla.
+
+**¿Vale para el camino más largo?** No. Es un problema muchísimo más difícil, y en general no se conoce un algoritmo rápido.
+
+<Ojo>
+
+**No cambies el padre de un nodo ya descubierto.** El primero que llega es el del camino más corto. Si lo cambias con cada vecino que lo mira, acabas con un camino más largo, o dando vueltas.
+
+</Ojo>
+
+## En resumen
+
+- Cada nodo apunta **quién lo descubrió**.
+- El camino se lee **del final al principio** y se da la vuelta.
+- Un recorrido da los caminos mínimos **a todos** los nodos.

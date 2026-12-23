@@ -1,0 +1,75 @@
+---
+titulo: "Reto: los grupos más separados"
+minutos: 25
+resumen: "Reparte puntos en grupos lo más separados posible, parando Kruskal en el momento justo."
+preguntas:
+  - pregunta: "¿Cuántas aristas tiene una red mínima de 50 nodos?"
+    opciones:
+      - texto: "50"
+      - texto: "49"
+        bien: true
+      - texto: "1225"
+    explica: "Siempre una menos que nodos."
+  - pregunta: "¿Cuándo descarta Kruskal una arista?"
+    opciones:
+      - texto: "Cuando sus extremos ya están en el mismo grupo"
+        bien: true
+      - texto: "Cuando es la más cara"
+      - texto: "Cuando toca el inicio"
+    explica: "Cerraría un ciclo."
+  - pregunta: "¿Qué guarda Prim para cada nodo de fuera?"
+    opciones:
+      - texto: "Su distancia al inicio"
+      - texto: "El precio del cable más barato que lo une con la zona"
+        bien: true
+      - texto: "Su número de vecinos"
+    explica: "Sin sumar nada."
+  - pregunta: "¿Qué arista de un ciclo no hace falta nunca?"
+    opciones:
+      - texto: "La más barata"
+      - texto: "La más cara"
+        bien: true
+      - texto: "La última"
+    explica: "El resto del ciclo mantiene todo unido."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Este reto junta la sección: Kruskal, los grupos y la propiedad del corte.
+
+## Primera parte
+
+<Clasifica titulo="¿Red mínima o camino más corto?" pide="Pregúntate si importa el total de todo, o la distancia entre dos sitios." opciones={["Red mínima", "Camino más corto", "Ninguna"]} casos={[{ texto: "Asfaltar carreteras para que se pueda ir de cualquier pueblo a cualquier otro, gastando lo menos posible.", es: "Red mínima", porque: "Unirlo todo con el menor total." }, { texto: "Que cada tienda reciba el pan del horno central cuanto antes.", es: "Camino más corto", porque: "Importa la distancia desde un sitio a cada uno." }, { texto: "Separar 500 clientes en 4 grupos muy distintos.", es: "Red mínima", porque: "Kruskal, parando cuando quedan 4 grupos." }, { texto: "Una red de datos que siga funcionando si se corta cualquier cable.", es: "Ninguna", porque: "Un árbol se parte con un solo corte: hacen falta cables de más." }, { texto: "Unir 2000 sensores repartidos por un campo con el menor cable.", es: "Red mínima", porque: "Puntos en un plano: Prim simple." }, { texto: "La ambulancia que tarda menos en llegar a un cruce.", es: "Camino más corto", porque: "Distancias entre sitios concretos, desde varios orígenes." }]} />
+
+## Segunda parte
+
+Tienes puntos en una recta y quieres repartirlos en **k grupos** lo más separados que puedas. La **separación** es la distancia entre los dos puntos más cercanos que están en grupos distintos. ¿Cuánto vale, en el mejor reparto?
+
+**Pista 1.** Los puntos muy cercanos tienen que ir en el mismo grupo. Si separas dos que están a distancia 1, la separación será 1, o menos.
+
+**Pista 2.** Une los dos más cercanos. Ahora, otra vez los dos más cercanos que **no estén ya juntos**. ¿Te suena?
+
+**Pista 3.** Cada unión quita un grupo. Empiezas con uno por punto. Cuando queden k, **para**. La siguiente arista que uniría dos grupos mide justo la separación.
+
+<Construyelo ejercicio="grupos-mas-separados" pide="Todas las parejas, ordenadas por distancia. Cuidado: la respuesta es la siguiente que une dos grupos distintos, no la siguiente de la lista." />
+
+Con 1, 2, 3, 20, 21, 50 y tres grupos:
+
+| Une | Distancia | Grupos |
+|---|---|---|
+| 1 y 2 | 1 | 5 |
+| 2 y 3 | 1 | 4 |
+| 20 y 21 | 1 | 3: **parar** |
+| 1 y 3 | 2 | ya juntos: se salta |
+| 3 y 20 | **17** | es la separación |
+
+En una recta hay un atajo: ordenar los puntos y mirar los huecos. Pero este método sirve igual para puntos en un plano, fotos o canciones: solo necesita saber **la distancia entre dos**.
+
+## Lo que te llevas
+
+- **n − 1** aristas, sin ciclos, y el total más bajo.
+- **Kruskal** ordena y une grupos; **Prim** hace crecer una zona.
+- La más barata de un **corte** es segura; la más cara de un **ciclo** sobra.
+- Parar antes, o añadir un nodo, resuelve problemas que no parecían de cables.
+
+Un árbol es la red más barata, y también la más **frágil**: se corta por cualquier sitio. En una red de verdad, ¿qué cables son imprescindibles? ¿Qué cruce, si se cierra, deja incomunicada a media ciudad? Es la siguiente sección.

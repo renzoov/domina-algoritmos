@@ -1,0 +1,130 @@
+---
+minutos: 9
+resumen: "Todas las distancias entre todas las parejas, con tres bucles. Primero sin paradas, después permitiendo pasar por cada nodo."
+preguntas:
+  - pregunta: "¿Qué va en el bucle de fuera?"
+    opciones:
+      - texto: "El inicio"
+      - texto: "El final"
+      - texto: "El nodo intermedio"
+        bien: true
+    explica: "Si va dentro, el resultado sale mal."
+  - pregunta: "¿Cuánto cuesta con n nodos?"
+    opciones:
+      - texto: "O(n²)"
+      - texto: "O(n³)"
+        bien: true
+      - texto: "O(n log n)"
+    explica: "Tres bucles de n."
+  - pregunta: "¿Para cuántos nodos es razonable?"
+    opciones:
+      - texto: "Unos cientos"
+        bien: true
+      - texto: "Un millón"
+      - texto: "Cien mil"
+    explica: "Con 500 son 125 millones de pasos. Con cien mil, mil billones."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Una empresa con 200 almacenes quiere una tabla con la distancia entre **cada dos**. Puedes lanzar Dijkstra desde cada uno. O escribir **cinco líneas** que lo hacen todo de una vez.
+
+## Míralo paso a paso
+
+<Dibujo id="cam-floyd" />
+
+## La idea
+
+Usa una [matriz](/grafos/grafos/matriz-de-adyacencia): fila, el inicio; columna, el final. Al empezar solo están las aristas directas.
+
+Ahora permite **hacer parada en el nodo 0**. Para cada pareja i, j: ¿es mejor ir de i a 0 y de 0 a j? Si lo es, cámbialo. Después permite parar también en el 1. Después en el 2…
+
+Cuando has permitido todos, tienes la mejor distancia sin ninguna restricción.
+
+```
+para cada nodo k
+    para cada inicio i
+        para cada final j
+            si d[i][k] + d[k][j] < d[i][j]
+                cambiar d[i][j]
+```
+
+## Por qué la k va fuera
+
+Es **el** error con este algoritmo. La k tiene que ser el bucle de fuera.
+
+Al terminar la vuelta k, la tabla contiene las mejores distancias usando como paradas **solo los nodos de 0 a k**. La vuelta siguiente se apoya en eso: d[i][k] y d[k][j] ya son las mejores con las paradas anteriores.
+
+Con la k dentro, cada pareja se calcula una vez y se abandona, cuando sus trozos aún no estaban listos.
+
+## El código
+
+<ElCodigo algoritmo="camino-floyd" />
+
+Lo que mejora en cada vuelta:
+
+| Parada nueva | Mejoras |
+|---|---|
+| 0 | 3→1 en 7, 3→2 en 12 |
+| 1 | 0→2 baja de 8 a **5**, 3→2 a 9 |
+| 2 | 0→3 en **6**, 1→3 en 3 |
+| 3 | 1→0 en 7, 2→0 en 5, 2→1 en **8** |
+
+De 0 a 2 había una arista directa de 8, y por el 1 se llega con 3 + 2 = 5. En la vuelta siguiente, 0→3 **aprovecha** ese 5: 5 + 1 = 6.
+
+El resultado:
+
+| | 0 | 1 | 2 | 3 |
+|---|---|---|---|---|
+| **0** | 0 | 3 | 5 | 6 |
+| **1** | 7 | 0 | 2 | 3 |
+| **2** | 5 | 8 | 0 | 1 |
+| **3** | 4 | 7 | 9 | 0 |
+
+## Cuánto cuesta
+
+**`O(n³)`** de tiempo y `O(n²)` de memoria, haya las aristas que haya.
+
+| Nodos | Pasos |
+|---|---|
+| 100 | 1 millón |
+| 500 | 125 millones |
+| 5000 | 125 000 millones |
+
+Los bucles son tan simples que cada paso es rapidísimo. Hasta unos cientos de nodos, es la mejor opción casi por comodidad.
+
+## O Dijkstra desde todos
+
+n veces Dijkstra cuesta `O(n × (n + m) log n)`. En un grafo **disperso** gana, y con mucha diferencia si es grande. En uno **denso**, o con **pesos negativos**, gana Floyd.
+
+## Lo que da de propina
+
+- **Ciclos negativos**: si al final alguna casilla de la diagonal es menor que 0, ese nodo está en uno.
+- **¿Se puede llegar?** Cambia los números por sí o no, el mínimo por «o» y la suma por «y». Es la versión que publicó Stephen Warshall en 1962, el mismo año que Robert Floyd la de las distancias.
+- **La peor carretera**: cambia la suma por el mayor. Da el camino cuyo peor tramo es lo mejor posible.
+
+## Inténtalo
+
+<Construyelo ejercicio="ciudad-mas-tranquila" pide="Llena la tabla en los dos sentidos, pasa Floyd-Warshall y cuenta en cada fila cuántas no superan el límite." />
+
+## Dudas frecuentes
+
+**¿No hace falta una copia de la tabla en cada vuelta?** No. En la vuelta k, la fila k y la columna k no cambian: pasar por k para ir a k no ahorra nada.
+
+**¿Y para saber el camino?** Guarda otra tabla con el **siguiente paso** de i hacia j. Cuando mejora pasando por k, el siguiente paso hacia j es el que había hacia k.
+
+<Ojo>
+
+**La diagonal empieza en 0.** De un nodo a sí mismo no hay que andar. Si la dejas en infinito, algunas sumas saldrán bien y otras no, según el grafo.
+
+</Ojo>
+
+## En resumen
+
+- **Todas** las parejas, permitiendo una parada más en cada vuelta.
+- La **k, fuera**.
+- **`O(n³)`**: perfecto hasta unos cientos de nodos.

@@ -1,0 +1,108 @@
+---
+minutos: 8
+resumen: "Kilómetros, minutos o euros en cada arista. El camino con menos paradas puede no ser el más corto."
+preguntas:
+  - pregunta: "¿Qué es el peso de una arista?"
+    opciones:
+      - texto: "Cuántos nodos une"
+      - texto: "Un número que dice lo que cuesta usarla"
+        bien: true
+      - texto: "Su grado"
+    explica: "Kilómetros, minutos, dinero, lo que sea."
+  - pregunta: "Un camino usa 2 aristas y otro 3. ¿Cuál es más corto?"
+    opciones:
+      - texto: "El de 2"
+      - texto: "El de 3"
+      - texto: "Depende de los pesos"
+        bien: true
+    explica: "Sin pesos, el de 2. Con pesos, hay que sumar."
+  - pregunta: "¿Puede un peso ser negativo?"
+    opciones:
+      - texto: "Sí, por ejemplo si ganas algo al pasar"
+        bien: true
+      - texto: "No, nunca"
+      - texto: "Solo en los árboles"
+    explica: "Es posible, y obliga a usar otros algoritmos."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Quieres ir de A a E. Hay un camino con una parada y otro con dos. ¿Cuál tomas? Si te digo que el primero mide 17 kilómetros y el segundo 9, la respuesta cambia. Las líneas del dibujo no lo cuentan todo: **unas cuestan más que otras**.
+
+## Míralo paso a paso
+
+<Dibujo id="grafo-pesos" />
+
+## La idea
+
+El **peso** es un número en cada arista: lo que cuesta usarla. Puede ser cualquier cosa que tenga sentido **sumar** a lo largo del camino:
+
+| Grafo | Peso |
+|---|---|
+| Carreteras | Kilómetros o minutos |
+| Vuelos | Precio |
+| Red de datos | Milisegundos |
+| Tuberías | Litros por segundo |
+
+La última es distinta: los litros **no se suman**. Una tubería tras otra deja pasar lo que deje la más estrecha. Será la sección 40.
+
+El **largo de un camino** es la suma de sus pesos. Si el grafo no tiene pesos, es como si todos valieran **1**, y el largo es el número de aristas.
+
+## Cambia el algoritmo
+
+| | Camino más corto |
+|---|---|
+| Sin pesos | Búsqueda en anchura |
+| Con pesos positivos | Dijkstra |
+| Con alguno negativo | Bellman-Ford |
+
+La primera es mucho más simple y rápida. Por eso, antes de nada: **¿de verdad necesito pesos?** Para «el menor número de trasbordos» no hacen falta, aunque sepas los minutos.
+
+## Pesos negativos
+
+Parecen raros, pero existen. Si el peso es el dinero que gastas, una arista negativa es un tramo en el que **ganas**: recoges un paquete y te pagan.
+
+Traen un problema muy serio. Si hay un ciclo cuya suma es negativa, puedes dar vueltas y cada vez «gastas» menos. No existe el camino más corto: siempre hay uno mejor. Lo verás en la sección 37.
+
+## Guardarlos
+
+Junto a cada vecino, su peso:
+
+```
+A: (B, 9) (C, 3)
+B: (A, 9) (E, 8) (C, 4)
+C: (A, 3) (D, 2) (B, 4)
+```
+
+## Elegir bien qué contar
+
+Un mapa puede darte **el más corto**, **el más rápido** y **el más barato**, y ser tres caminos distintos. El grafo es el mismo; cambian los pesos. Muchas veces, lo difícil de un problema no es el algoritmo, sino darse cuenta de **qué hay que poner en las aristas**.
+
+Un truco útil: a veces el costo está en los **nodos**, como un peaje en cada ciudad. Pásalo a las aristas: entrar en una ciudad cuesta la carretera **más** el peaje. Así sirven los algoritmos de siempre.
+
+## Inténtalo
+
+<Construyelo ejercicio="largo-de-un-camino" pide="Guarda los pesos en una tabla hash, con la pareja de nodos como llave, en los dos sentidos." />
+
+## Dudas frecuentes
+
+**¿Puede un peso ser cero?** Sí: un tramo gratis. La mayoría de los algoritmos lo aceptan sin problema.
+
+**¿Los pesos pueden tener decimales?** Sí, pero sumar decimales acumula pequeños errores. Mejor enteros: metros en vez de kilómetros con coma, céntimos en vez de euros.
+
+**¿El peso tiene que ser la distancia del dibujo?** No. Una línea larga puede pesar 1 y una corta, 100. El dibujo no manda.
+
+<Ojo>
+
+**No uses 0 para «no hay arista».** Un peso de 0 es una arista gratis. Para decir que no existe usa infinito, −1 o nada, y ten claro cuál has elegido.
+
+</Ojo>
+
+## En resumen
+
+- El **peso** es lo que cuesta cada arista; el camino mide **la suma**.
+- Menos aristas **no** significa más corto.
+- Sin pesos, todo es más fácil: úsalos solo si hacen falta.

@@ -1,0 +1,106 @@
+---
+minutos: 8
+resumen: "Redes de cable, agrupar datos parecidos, dibujar laberintos y aproximar problemas imposibles."
+preguntas:
+  - pregunta: "¿Cómo se hacen k grupos con Kruskal?"
+    opciones:
+      - texto: "Parando cuando quedan k grupos"
+        bien: true
+      - texto: "Haciendo k redes"
+      - texto: "Quitando k nodos"
+    explica: "Los que quedan por unir son los más alejados."
+  - pregunta: "Cada casa puede hacer un pozo o conectarse a otra. ¿Cómo se mete el pozo en el grafo?"
+    opciones:
+      - texto: "No se puede"
+      - texto: "Con un nodo inventado, «agua», unido a cada casa por el precio de su pozo"
+        bien: true
+      - texto: "Sumando su precio a todas las tuberías"
+    explica: "Hacer un pozo es poner esa arista."
+  - pregunta: "Kruskal con precios al azar en una cuadrícula. ¿Qué sale?"
+    opciones:
+      - texto: "Un error"
+      - texto: "Un laberinto con un único camino entre dos casillas"
+        bien: true
+      - texto: "Una espiral"
+    explica: "Es un árbol: todo unido y sin ciclos."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+¿Cuántas veces en tu vida vas a tender cable? Seguramente ninguna. Pero «unir cosas gastando poco» aparece disfrazado en sitios que no tienen nada que ver con cables.
+
+## Míralo paso a paso
+
+<Dibujo id="exp-grupos" />
+
+## Agrupar lo que se parece
+
+Tienes puntos: clientes, fotos, especies. Quieres **tres grupos** de cosas parecidas. La distancia entre dos dice cuánto se diferencian.
+
+Haz Kruskal, pero **para** cuando queden tres grupos. Se han unido siempre los más cercanos, así que los que quedan separados son los **más alejados** posibles.
+
+Es lo mismo que hacer la red entera y quitarle las **dos aristas más caras**.
+
+En estadística se llama *agrupamiento por enlace simple*. Tiene un defecto que conviene conocer: una fila de puntos muy seguidos, como un puente, puede unir dos grupos que a simple vista están separados.
+
+## Un nodo inventado
+
+Un pueblo necesita agua. Cada casa puede **hacer un pozo**, cada uno con su precio, o traerla con una **tubería** desde otra casa. ¿Qué es lo más barato?
+
+Hay dos clases de decisiones, y eso no encaja en una red mínima. Hasta que añades un nodo: **el agua**, bajo tierra. Hacer un pozo en la casa x es poner una arista entre x y el agua.
+
+Ahora la pregunta es: **unirlo todo**, el agua incluida, con el menor precio. Kruskal, sin cambiar una línea.
+
+| Antes | Después |
+|---|---|
+| Pozo en la casa 0, precio 1 | arista agua-0, de 1 |
+| Tubería 0-1, precio 1 | arista 0-1, de 1 |
+
+Ya viste este truco con [varios orígenes](/grafos/busqueda-en-anchura/bfs-desde-varios-origenes). Cuando algo no encaja, prueba a **añadir un nodo**.
+
+## Hacer laberintos
+
+Toma una cuadrícula con muros entre todas las casillas. Mezcla los muros al azar y recórrelos: si separa dos casillas que **no** están unidas, derríbalo.
+
+Es Kruskal con precios al azar. El resultado es un árbol: desde cualquier casilla se llega a cualquier otra, y por **un único camino**. Un laberinto perfecto, en veinte líneas.
+
+## Redes de verdad
+
+Una red eléctrica o de fibra parte de la red mínima, pero **nunca se queda en ella**. Es un árbol: si se rompe **un solo cable**, la red se parte en dos. En la práctica se añaden cables de más a propósito.
+
+Cómo saber qué cables son así de peligrosos es la sección siguiente.
+
+Dentro de una red de oficina ocurre al revés. Los aparatos están conectados con cables de sobra, y los mensajes podrían dar vueltas sin fin. El protocolo **STP**, de Radia Perlman, los pone de acuerdo para usar solo un árbol, y dejar los demás cables de reserva.
+
+## Aproximar lo imposible
+
+Un repartidor tiene que pasar por 50 sitios y volver, recorriendo lo mínimo. Es el problema del viajante, y nadie sabe resolverlo rápido.
+
+Pero la red mínima da una pista. Si a la ruta perfecta le quitas un tramo, queda un árbol que lo une todo. Así que la ruta perfecta cuesta **más** que la red mínima. Y recorriendo la red de ida y vuelta, saltándote lo repetido, tienes una ruta que cuesta como mucho **el doble** de la perfecta.
+
+No es la mejor, pero sabes **lo lejos que puedes estar** de ella. Lo verás en la sección 41.
+
+## Inténtalo
+
+<Construyelo ejercicio="pozos-o-tuberias" pide="Añade el nodo «agua» con el número n, y una arista por cada pozo." />
+
+## Dudas frecuentes
+
+**¿Cómo reconozco el problema?** Por la frase «**conectar todos** con el menor costo **total**». Si dice «desde un sitio a los demás», es Dijkstra.
+
+**¿Y si un cable ya está puesto?** Ponle precio 0, o une esos dos nodos antes de empezar.
+
+<Ojo>
+
+**Mínimo no quiere decir robusto.** Si te piden que la red aguante una avería, un árbol es justo lo que **no** debes construir.
+
+</Ojo>
+
+## En resumen
+
+- **Parar antes** hace grupos separados.
+- Un **nodo inventado** convierte dos decisiones en una.
+- «Conectar todo, total mínimo»: red mínima. Pero un árbol **no aguanta averías**.

@@ -1,0 +1,106 @@
+---
+minutos: 9
+resumen: "La arista que, si se corta, parte la red. Se encuentran todas en un solo recorrido."
+preguntas:
+  - pregunta: "¿Qué es un puente?"
+    opciones:
+      - texto: "La arista más cara"
+      - texto: "Una arista que, si se quita, separa la red"
+        bien: true
+      - texto: "La que une dos ciclos"
+    explica: "No hay otro camino que la sustituya."
+  - pregunta: "¿Puede ser puente una arista de un ciclo?"
+    opciones:
+      - texto: "No, nunca"
+        bien: true
+      - texto: "Sí, siempre"
+      - texto: "Solo si pesa mucho"
+    explica: "Queda el resto del ciclo para dar la vuelta."
+  - pregunta: "¿Cuál es la condición para la arista x-v?"
+    opciones:
+      - texto: "bajo[v] < entra[x]"
+      - texto: "bajo[v] > entra[x]"
+        bien: true
+      - texto: "entra[v] = entra[x]"
+    explica: "Desde v no se sube ni siquiera hasta x."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Una empresa tiene varias oficinas unidas con cables. Una excavadora corta **uno**, y media empresa se queda sin red. Los otros cables se han cortado otras veces y no pasó nada. ¿Cuáles son los peligrosos? Quieres saberlo **antes** de la excavadora.
+
+## Míralo paso a paso
+
+En rosa, los puentes. Cada nodo lleva **entrada / bajo**.
+
+<Dibujo id="con-puentes" />
+
+## La idea
+
+Un **puente** es una arista que, al quitarla, deja la red en más trozos que antes. Aquí trabajamos **sin flechas**.
+
+Otra forma de decirlo: una arista es un puente si **no está en ningún ciclo**. Si está en uno, el resto del ciclo da la vuelta.
+
+La forma simple es quitar cada arista y mirar si todo sigue unido: `O(m × (n + m))`. Con el número **bajo** de Tarjan se hace de una vez.
+
+## La condición
+
+Recorres en profundidad. Desde x bajas a v, que es nuevo. Cuando vuelves de v, su **bajo** dice lo más arriba que se puede subir desde ahí **sin usar la arista x-v**.
+
+- Si `bajo[v] <= entra[x]`: se sube hasta x, o más arriba, por otro sitio. **No** es un puente.
+- Si `bajo[v] > entra[x]`: no se llega ni a x. Todo lo de debajo cuelga de esa arista. **Es un puente.**
+
+## El código
+
+<ElCodigo algoritmo="conexion-puentes" />
+
+| Se vuelve de | bajo[v] | entra[x] | ¿Puente? |
+|---|---|---|---|
+| 2, a 1 | 1 | 2 | no |
+| 6, a 5 | **7** | 6 | **5-6** |
+| 5, a 4 | 4 | 5 | no |
+| 4, a 3 | 4 | 4 | no |
+| 3, a 1 | **4** | 2 | **1-3** |
+| 1, a 0 | 1 | 1 | no |
+
+Mira la fila **4, a 3**. Son iguales: desde el 4 se sube hasta el 3 por otro camino, el del 5. No es un puente. Por eso la condición es «mayor», y no «mayor o igual».
+
+## Saltarse al padre
+
+Sin flechas, desde v siempre se ve a x: es la arista por la que has llegado. Si la contaras como «otro camino hacia arriba», **nada** sería un puente nunca. Por eso se salta.
+
+Hay un caso delicado: **dos cables entre los mismos dos nodos**. Entonces ninguno es un puente, porque queda el otro. Pero si saltas a todos los vecinos iguales al padre, te saltas los dos. Con cables repetidos hay que saltar por **número de arista**, no por nodo.
+
+## Qué se hace con un puente
+
+Lo normal es añadir un cable que forme un ciclo con él. En el dibujo, un cable 0-6 lo arregla todo: haría una gran vuelta que pasa por los dos puentes.
+
+En un árbol, **todas** las aristas son puentes. Es la fragilidad de la que hablaba el reto de la sección anterior.
+
+## Inténtalo
+
+<Construyelo ejercicio="cables-criticos" pide="Primero haz la lista de vecinos. Al final, pon cada puente con el menor delante, y ordena." />
+
+## Dudas frecuentes
+
+**¿Y si la red ya estaba partida?** Se empieza un recorrido en cada trozo, como hace el código.
+
+**¿Existe con flechas?** Hay ideas parecidas, pero son otros algoritmos. Este necesita que las aristas vayan en los dos sentidos.
+
+**¿Un puente es la arista con más tráfico?** Muchas veces sí, porque no hay alternativa. Pero ser puente depende solo de la **forma** de la red.
+
+<Ojo>
+
+**Mayor, no mayor o igual.** Con `>=` marcarías como puentes aristas que están en un ciclo. Esa otra condición existe, y es la de la lección siguiente: sirve para **nodos**.
+
+</Ojo>
+
+## En resumen
+
+- **Puente**: al quitarlo, la red se parte. No está en ningún ciclo.
+- `bajo[v] > entra[x]`.
+- Todos de una vez, en **`O(n + m)`**.

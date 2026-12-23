@@ -1,0 +1,112 @@
+---
+minutos: 9
+resumen: "Una amistad va en los dos sentidos. Seguir a alguien, en uno. Esa diferencia cambia hasta dónde puedes llegar."
+preguntas:
+  - pregunta: "A sigue a B en una red social. ¿Qué arista es?"
+    opciones:
+      - texto: "Dirigida, de A a B"
+        bien: true
+      - texto: "No dirigida"
+      - texto: "Dos aristas"
+    explica: "B no tiene por qué seguir a A."
+  - pregunta: "En un grafo dirigido se llega de A a B. ¿Y de B a A?"
+    opciones:
+      - texto: "Siempre"
+      - texto: "No se sabe"
+        bien: true
+      - texto: "Nunca"
+    explica: "Hay que comprobarlo: las flechas pueden no dejar volver."
+  - pregunta: "¿Qué es el grado de entrada?"
+    opciones:
+      - texto: "Las flechas que salen"
+      - texto: "Las flechas que llegan"
+        bien: true
+      - texto: "El primer nodo"
+    explica: "Las que salen son el grado de salida."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+En un mapa de carreteras, si puedes ir de A a B, puedes volver. En el centro de una ciudad hay **calles de un solo sentido**, y para volver quizá tengas que dar un rodeo, o no haya manera. No se pueden dibujar igual.
+
+## Míralo paso a paso
+
+<Dibujo id="grafo-sentido" />
+
+## La idea
+
+- **No dirigido**: la arista va en los dos sentidos. Se dibuja con una línea.
+- **Dirigido**: la arista tiene **principio y final**. Se dibuja con una flecha.
+
+| No dirigidos | Dirigidos |
+|---|---|
+| Amistades | Seguir a alguien |
+| Carreteras de doble sentido | Calles de un sentido |
+| Cables entre computadoras | Enlaces entre páginas |
+| Estar en el mismo equipo | Tareas: «va antes que» |
+
+Para saber cuál es el tuyo, hazte una pregunta: **si A está unido con B, ¿está B unido con A, siempre?** Si la respuesta es sí, no dirigido.
+
+## Uno se puede escribir como el otro
+
+Una arista sin flecha es lo mismo que **dos flechas**, una de ida y otra de vuelta. Así se guardan casi siempre en el código: al leer la arista A-B, se apunta B como vecino de A, **y** A como vecino de B.
+
+Un grafo dirigido solo apunta lo primero. Es **una línea de diferencia** en el programa, y uno de los errores más comunes de toda la ruta.
+
+## Dos grados en vez de uno
+
+Con flechas, cada nodo tiene:
+
+- **Grado de salida**: cuántas salen. A cuántos sigues.
+- **Grado de entrada**: cuántas llegan. Cuántos te siguen.
+
+Con las flechas del dibujo:
+
+| Nodo | Salen | Entran |
+|---|---|---|
+| A | 1 | 1 |
+| B | 2 | 1 |
+| C | 1 | 1 |
+| D | 1 | 2 |
+| E | 1 | 1 |
+
+Las dos columnas suman lo mismo, 6: cada flecha sale de un sitio y entra en otro.
+
+Un nodo con entrada 0 no espera a nadie. En las tareas es **por dónde se puede empezar**, y de ahí saldrá un algoritmo entero en la sección 36.
+
+## Llegar ya no es mutuo
+
+En el dibujo dirigido, desde A llegas a D. Desde D no llegas a A: solo puedes ir a E y volver.
+
+Entonces «estar conectados» deja de ser una palabra clara. ¿Conectados de ida, o también de vuelta? Cuando se puede ir **y volver** entre todos los de un grupo, se dice que es **fuertemente conexo**. A, B y C lo son. D y E también. Encontrar esos grupos es la sección 39.
+
+## Ciclos
+
+En un grafo dirigido, el ciclo tiene que **seguir las flechas**. A→B→C→A es un ciclo. Pero si hubiera A→B, A→C y B→C no lo sería: el dibujo forma un triángulo, y siguiendo las flechas no vuelves nunca a A.
+
+Un grafo dirigido **sin ciclos** se llama **DAG**, por *directed acyclic graph*. Aparece por todas partes: tareas, asignaturas, hojas de cálculo.
+
+## Inténtalo
+
+<Construyelo ejercicio="la-persona-famosa" pide="Cuenta lo que entra y lo que sale. La famosa tiene n − 1 de entrada y 0 de salida." />
+
+## Dudas frecuentes
+
+**¿Puede haber flechas en los dos sentidos?** Sí, como D y E en el dibujo. Son dos aristas distintas, y si tienen peso, puede ser diferente en cada una: subir una montaña cuesta más que bajarla.
+
+**¿Se pueden mezclar calles de uno y de dos sentidos?** Trata el grafo como dirigido y pon dos flechas en las de doble sentido.
+
+<Ojo>
+
+**Lee bien hacia dónde va la flecha.** Un enunciado puede dar `[a, b]` y decir «para hacer a, antes hay que hacer b». Ahí la flecha útil va **de b a a**. Escríbelo en un comentario antes de empezar.
+
+</Ojo>
+
+## En resumen
+
+- **¿Es mutuo?** Si sí, no dirigido. Si no, flechas.
+- Sin flechas se guarda en **los dos sentidos**.
+- Con flechas hay grado de **entrada** y de **salida**, y llegar no significa poder volver.

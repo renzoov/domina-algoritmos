@@ -1,0 +1,113 @@
+---
+minutos: 10
+resumen: "Volver a un nodo visitado no siempre es un ciclo. Lo es si ese nodo está en el camino que te ha traído hasta aquí."
+preguntas:
+  - pregunta: "En un grafo dirigido, ¿cuándo hay un ciclo?"
+    opciones:
+      - texto: "Al encontrar un nodo ya visitado"
+      - texto: "Al encontrar un nodo que está en marcha"
+        bien: true
+      - texto: "Al encontrar un nodo terminado"
+    explica: "En marcha quiere decir que está en el camino actual."
+  - pregunta: "¿Por qué un nodo terminado no cierra un ciclo?"
+    opciones:
+      - texto: "Porque ya se vio todo lo que alcanza, y no llegaba hasta aquí"
+        bien: true
+      - texto: "Porque no tiene flechas"
+      - texto: "Porque se ha borrado"
+    explica: "Si llegara hasta aquí, aún estaría en marcha."
+  - pregunta: "En un grafo no dirigido, ¿qué vecino hay que ignorar?"
+    opciones:
+      - texto: "El de número menor"
+      - texto: "Aquel desde el que acabas de llegar"
+        bien: true
+      - texto: "Ninguno"
+    explica: "Es la misma arista, vista desde el otro lado."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+La celda A1 de una hoja de cálculo usa B1. B1 usa C1. Y alguien escribe en C1 una fórmula que usa A1. ¿Cuánto vale A1? No hay respuesta, y si el programa intenta calcularla, no termina nunca. La hoja tiene que **darse cuenta antes**.
+
+Lo mismo con un archivo que necesita a otro, o con tareas que se esperan entre sí.
+
+## Míralo paso a paso
+
+<Dibujo id="dfs-ciclo" />
+
+## Visitado no basta
+
+La primera idea: si llego a un nodo **ya visitado**, hay un ciclo. Mira el grafo «Sin ciclo» del dibujo. A la E se llega por C y también por D. La segunda vez ya está visitada, y **no hay ningún ciclo**: son dos caminos al mismo sitio.
+
+Hay que distinguir dos clases de visitados.
+
+## La idea: tres estados
+
+- **Nuevo**: aún no se ha entrado.
+- **En marcha**: se ha entrado, pero no se ha salido. Está en el **camino actual**.
+- **Terminado**: se vio todo lo que hay detrás, y se salió.
+
+Al mirar una flecha hacia v:
+
+| v está | Significa |
+|---|---|
+| Nuevo | Se baja |
+| Terminado | Otro camino al mismo sitio. No pasa nada |
+| **En marcha** | **Ciclo** |
+
+¿Por qué? Si v está en marcha, hay un camino de v hasta mí: el que me ha traído. Y acabo de encontrar una flecha de mí a v. Cerrado.
+
+## El código
+
+<ElCodigo algoritmo="dfs-ciclo" />
+
+En el grafo con ciclo:
+
+| Paso | En marcha | Pasa que |
+|---|---|---|
+| Entro en A | A | bajo a B |
+| Entro en B | A, B | bajo a C |
+| Entro en C | A, B, C | bajo a E |
+| Entro en E | A, B, C, E | E → B, y B está **en marcha** |
+
+El ciclo es B, C, E, B: la parte del camino desde B. Si guardas el camino, puedes enseñárselo a la persona: «la celda C usa E, que usa B, que usa C». Mucho más útil que «hay un error».
+
+## Sin flechas es más fácil
+
+En un grafo **no dirigido** no existe el caso de «otro camino al mismo sitio»: dos caminos entre dos nodos **son** un ciclo, porque puedes ir por uno y volver por el otro. Basta con visitado o no.
+
+Pero hay una trampa. Bajas de A a B. Al mirar los vecinos de B, el primero es A, ya visitado. ¿Ciclo? No: es **la misma arista** por la que has venido. Hay que pasar el nodo del que vienes e **ignorarlo**.
+
+También hay un atajo sin buscar: un grafo no dirigido **sin** ciclos tiene exactamente **n − (número de grupos)** aristas. Si hay más, hay alguno.
+
+## Empezar desde todos
+
+El ciclo puede estar en un trozo al que no se llega desde el 0. Hay que empezar desde **cada nodo nuevo**, como con las componentes. Los estados no se borran entre una vez y otra: así el total sigue en `O(n + m)`.
+
+## Inténtalo
+
+<Construyelo ejercicio="hay-un-ciclo" pide="Este es sin flechas. Pasa a la función el nodo del que vienes, y empieza desde todos los trozos." />
+
+## Dudas frecuentes
+
+**¿Se puede con BFS?** En no dirigidos, sí, de la misma forma. En dirigidos existe otra manera, contando flechas de entrada: es el algoritmo de Kahn, en la siguiente sección.
+
+**¿Y contar cuántos ciclos hay?** Es otro problema, muy difícil: puede haber una cantidad enorme.
+
+**¿Un lazo es un ciclo?** Sí, una flecha de un nodo a sí mismo. El código lo detecta: al mirarla, el nodo está en marcha.
+
+<Ojo>
+
+**No te olvides de pasar a «terminado».** Si los nodos se quedan en marcha al salir, cualquier segundo camino parecerá un ciclo, y dirás que hay errores donde no los hay.
+
+</Ojo>
+
+## En resumen
+
+- Con flechas, **tres estados**: ciclo es encontrar uno **en marcha**.
+- Sin flechas, dos estados e **ignorar** de dónde vienes.
+- Hay que empezar **desde todos** los nodos nuevos.

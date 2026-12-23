@@ -1,0 +1,117 @@
+---
+minutos: 10
+resumen: "¿Cuánto dura un proyecto si hay varias personas trabajando a la vez? Lo que mida la cadena más larga."
+preguntas:
+  - pregunta: "Una tarea espera a dos, que terminan el día 3 y el día 7. ¿Cuándo empieza?"
+    opciones:
+      - texto: "El día 3"
+      - texto: "El día 7"
+        bien: true
+      - texto: "El día 10"
+    explica: "Tiene que esperar a la última."
+  - pregunta: "¿Qué es el camino crítico?"
+    opciones:
+      - texto: "La cadena más larga: si se retrasa algo de ella, se retrasa todo"
+        bien: true
+      - texto: "La tarea más difícil"
+      - texto: "El camino con más nodos"
+    explica: "Las demás tareas tienen margen."
+  - pregunta: "¿Por qué hace falta que no haya ciclos?"
+    opciones:
+      - texto: "Para que quepa en memoria"
+      - texto: "Para que cada nodo se calcule cuando los anteriores ya están terminados"
+        bien: true
+      - texto: "No hace falta"
+    explica: "Sin ciclos hay un orden, y con el orden basta una pasada."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Construir una casa: cimientos, paredes, techo, luz, pintura. Cada tarea dura unos días, y algunas se pueden hacer **a la vez** si hay gente. ¿Cuántos días hacen falta, como mínimo? No es la suma de todo. ¿Y en qué tarea merece la pena correr más?
+
+## Míralo paso a paso
+
+<Dibujo id="topo-largo" />
+
+## La idea
+
+Una tarea empieza cuando termina **la última** de las que espera. Y termina cuando ha pasado lo que dura:
+
+- empieza = el **mayor** de los finales de las anteriores, o 0 si no espera a nadie
+- termina = empieza + dura
+
+Para calcular una necesitas haber calculado las anteriores. ¿Y en qué orden garantizas eso? En **orden topológico**. Una sola pasada, y está hecho.
+
+## El código
+
+Es el algoritmo de Kahn con una línea más:
+
+<ElCodigo algoritmo="topo-largo" />
+
+| Tarea | Dura | Espera a | Días |
+|---|---|---|---|
+| 0 | 3 | nadie | 0 a 3 |
+| 1 | 2 | nadie | 0 a 2 |
+| 2 | 4 | 0 y 1 | 3 a 7 |
+| 3 | 1 | 1 | 2 a 3 |
+| 4 | 2 | 2 y 3 | 7 a 9 |
+| 5 | 5 | 4 | 9 a **14** |
+
+La tarea 4 espera a la 2, que acaba el día 7, y a la 3, que acaba el 3. Empieza el **7**. El proyecto dura **14 días**, aunque los trabajos suman 17.
+
+## El camino crítico
+
+¿De dónde sale el 14? De la cadena 0, 2, 4, 5: 3 + 4 + 2 + 5. Es el **camino más largo** del grafo, y se llama **camino crítico**.
+
+- Si una de esas tareas se retrasa un día, **todo** el proyecto se retrasa un día.
+- La tarea 3 termina el día 3, y nadie la necesita hasta el 7. Tiene **4 días de margen**.
+
+Si puedes contratar a una persona más, ponla en la 0, la 2, la 4 o la 5. Acelerar la 3 no sirve de **nada**. Es de lo más útil que te llevarás de esta sección, también fuera de la programación.
+
+Para encontrarlo, guarda en cada tarea **quién le hizo esperar**, y vuelve hacia atrás desde la que termina la última, como con los padres en BFS.
+
+## El camino más largo, ¿no era difícil?
+
+En un grafo cualquiera, sí: nadie conoce un algoritmo rápido. Lo que lo hace difícil son **los ciclos**, porque hay que recordar por dónde has pasado para no repetir.
+
+Sin ciclos no puedes repetir aunque quieras. El orden topológico garantiza que, al llegar a un nodo, todo lo anterior está **cerrado**. Por eso aquí cuesta **`O(n + m)`**.
+
+## La misma pasada, otras preguntas
+
+Cambia la operación y tendrás otra respuesta:
+
+| Pregunta | En cada flecha a→b |
+|---|---|
+| Camino más largo | el mayor |
+| Camino más corto | el menor |
+| Cuántos caminos hay | la suma |
+
+La segunda es interesante: en un DAG, el camino más corto sale en una pasada, **incluso con pesos negativos**.
+
+Calcular cada cosa a partir de otras ya calculadas, en un orden que nunca te deja a medias, es la idea de la **programación dinámica**, la técnica más temida de la ruta 7. Acabas de usarla.
+
+## Inténtalo
+
+<Construyelo ejercicio="semestres-minimos" pide="Cada asignatura dura un semestre. Lleva en qué semestre cae cada una, y no te olvides del caso imposible." />
+
+## Dudas frecuentes
+
+**¿Y si solo hay dos personas?** Entonces no todo lo que se puede hacer a la vez cabe. Es otro problema, mucho más difícil. El camino crítico sigue siendo un **mínimo**: por debajo de eso no se puede.
+
+**¿Puede haber varios caminos críticos?** Sí, si empatan. Entonces hay que acelerar los dos para ganar un día.
+
+<Ojo>
+
+**Es el mayor, no la suma, de los que esperas.** Se están haciendo a la vez. Sumarlos sería suponer que trabaja una sola persona.
+
+</Ojo>
+
+## En resumen
+
+- Empieza cuando acaba **la última** que espera.
+- En orden topológico basta **una pasada**.
+- El **camino crítico** dice dónde merece la pena correr.

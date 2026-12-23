@@ -1,0 +1,108 @@
+---
+minutos: 10
+resumen: "El más cercano de los que faltan ya no puede mejorar. Se cierra, y se miran sus carreteras."
+preguntas:
+  - pregunta: "¿Qué nodo elige Dijkstra en cada paso?"
+    opciones:
+      - texto: "El de número menor"
+      - texto: "El que tiene menor distancia de los que no se han cerrado"
+        bien: true
+      - texto: "El último visto"
+    explica: "Su distancia ya no puede mejorar."
+  - pregunta: "¿Por qué se puede dar por definitiva?"
+    opciones:
+      - texto: "Cualquier otro camino pasaría por un nodo que ya está más lejos"
+        bien: true
+      - texto: "Porque se ha mirado dos veces"
+      - texto: "Porque tiene menos aristas"
+    explica: "Y las aristas solo suman."
+  - pregunta: "¿Qué condición tienen que cumplir los pesos?"
+    opciones:
+      - texto: "Ser enteros"
+      - texto: "No ser negativos"
+        bien: true
+      - texto: "Ser todos distintos"
+    explica: "Con un peso negativo, dar un rodeo podría restar."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Quieres mejorar las aristas en el orden bueno: mirar las carreteras de un nodo **una sola vez**, cuando su distancia ya sea la definitiva. ¿Cómo sabes, a mitad de camino, que una distancia ya no va a cambiar?
+
+Edsger Dijkstra lo resolvió en 1956, tomando un café. Ya conoces [su historia](/empezar-bien/historia-de-los-algoritmos/dijkstra-y-el-camino-mas-corto). Ahora vas a programarlo.
+
+## Míralo paso a paso
+
+<Dibujo id="cam-dijkstra" />
+
+## La idea
+
+De todos los nodos sin cerrar, mira el que tiene la **distancia más pequeña**. Esa ya es la buena.
+
+¿Seguro? Supón que hay otro camino mejor hasta él. Tendría que salir de la zona cerrada por algún otro nodo abierto. Pero todos los abiertos están **igual o más lejos**, y desde ahí las aristas solo suman. No puede llegar con menos.
+
+1. El inicio está a 0; los demás, a infinito.
+2. Elige el abierto **más cercano** y ciérralo.
+3. **Mejora** a sus vecinos.
+4. Repite hasta cerrarlos todos.
+
+Es una mancha que crece desde el inicio, como en BFS, pero avanza en **kilómetros** y no en pasos. Si todos los pesos son 1, hace exactamente lo mismo que BFS.
+
+## El código
+
+<ElCodigo algoritmo="camino-dijkstra" />
+
+| Cierra | Distancias 1, 2, 3, 4, 5 |
+|---|---|
+| 0, a 0 | 7 **3** ∞ ∞ ∞ |
+| 2, a 3 | **5** 3 11 12 ∞ |
+| 1, a 5 | 5 3 **9** 12 ∞ |
+| 3, a 9 | 5 3 9 **11** 14 |
+| 4, a 11 | 5 3 9 11 **12** |
+| 5, a 12 | 5 3 9 11 12 |
+
+Mira el **5**. Primero tuvo un 14, por la carretera directa desde el 3. Después el 4 lo bajó a 12. Y el **1** pasó de 7 a 5 antes de cerrarse. Los números de los abiertos son provisionales; los de los cerrados, no.
+
+## Cuánto cuesta
+
+En cada vuelta se buscan los n nodos para encontrar el más cercano, y hay n vueltas: **`O(n²)`**. Las aristas se miran una vez o dos en total, y no cambian la cuenta.
+
+En un grafo denso es lo mejor que hay. En un mapa de carreteras, con millones de cruces y tres o cuatro calles en cada uno, buscar el mínimo a mano es carísimo. Eso se arregla en la [lección siguiente](/grafos/caminos-mas-cortos/dijkstra-con-monticulo).
+
+## Por qué no admite negativos
+
+Mira este grafo: de A a B cuesta 2, de A a C cuesta 5, y de C a B, **−4**.
+
+- Dijkstra cierra B a 2, porque es el más cercano.
+- Después cierra C a 5, y descubre B a 5 − 4 = **1**.
+- Demasiado tarde: B ya estaba cerrado, y todo lo calculado desde él está mal.
+
+La demostración decía «las aristas solo suman». Con un negativo, eso es falso.
+
+## Inténtalo
+
+<Construyelo ejercicio="tiempo-de-aviso" pide="Dijkstra desde el inicio. La respuesta es la distancia más grande, si se ha llegado a todos." />
+
+## Dudas frecuentes
+
+**¿Puedo parar antes?** Sí: cuando **cierres** la meta. No cuando le pongas una distancia por primera vez, porque aún puede bajar.
+
+**¿Y si dos abiertos empatan?** Elige cualquiera.
+
+**¿Da también el camino?** Sí, guardando quién hizo la última mejora de cada nodo. En el dibujo, las líneas verdes del final.
+
+<Ojo>
+
+**Parar al ver la meta por primera vez es el error típico.** En el ejemplo, al 5 se le puso un 14 la primera vez. La respuesta era 12.
+
+</Ojo>
+
+## En resumen
+
+- Cierra siempre **el abierto más cercano**, y mejora a sus vecinos.
+- Lo cerrado es **definitivo**, si no hay pesos negativos.
+- Así cuesta **`O(n²)`**.

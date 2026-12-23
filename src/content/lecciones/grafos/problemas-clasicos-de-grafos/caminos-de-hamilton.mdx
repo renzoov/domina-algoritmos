@@ -1,0 +1,125 @@
+---
+minutos: 9
+resumen: "Pasar por todos los nodos una sola vez. Se parece mucho al de Euler, y nadie sabe hacerlo rápido."
+preguntas:
+  - pregunta: "¿Qué se visita una sola vez en un camino de Hamilton?"
+    opciones:
+      - texto: "Cada nodo"
+        bien: true
+      - texto: "Cada arista"
+      - texto: "Cada componente"
+    explica: "Pueden quedar aristas sin usar."
+  - pregunta: "¿Cómo se busca?"
+    opciones:
+      - texto: "Contando los impares"
+      - texto: "Probando, y echándose atrás cuando no sale"
+        bien: true
+      - texto: "Con BFS"
+    explica: "No se conoce ninguna regla sencilla."
+  - pregunta: "¿Por qué no basta con marcar los visitados y no volver nunca?"
+    opciones:
+      - texto: "Porque ocupa mucho"
+      - texto: "Porque un nodo que no servía por un camino puede servir por otro"
+        bien: true
+      - texto: "Porque habría ciclos"
+    explica: "Al retroceder hay que quitarle la marca."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+En 1857, William Hamilton vendió un juego: un sólido con 20 esquinas, cada una con el nombre de una ciudad. Había que visitar **todas las ciudades**, sin repetir ninguna, y volver a casa.
+
+Se parece muchísimo al paseo de los puentes. Allí eran todas las **líneas**; aquí, todos los **puntos**. Un cambio de una palabra. ¿Habrá también un truco de contar?
+
+No. Nadie lo ha encontrado.
+
+## Míralo paso a paso
+
+<Dibujo id="cla-hamilton" />
+
+## La idea
+
+Un **camino de Hamilton** pasa por **todos los nodos una sola vez**. Si además se puede volver al principio, es un **ciclo de Hamilton**.
+
+Como no hay regla, se prueba:
+
+1. Desde donde estás, elige un vecino sin visitar.
+2. Sigue desde él.
+3. Si no hay salida, **vuelve atrás** y prueba otro.
+
+A esto se le llama **vuelta atrás**, o *backtracking*. Tendrá su propia sección en la ruta 7.
+
+## El código
+
+<ElCodigo algoritmo="clasico-hamilton" />
+
+En el dibujo hay 6 nodos, y la búsqueda se equivoca bastante antes de acertar:
+
+| Ruta | Problema |
+|---|---|
+| 0-1-2-3-4-5 | del 5 no se vuelve al 0 |
+| 0-1-2-3-5-4 | del 4, tampoco |
+| 0-1-2-4-3-5 | del 5, tampoco |
+| 0-1-2-4-5-3 | del 3, tampoco |
+| 0-1-3-2-4-5 | del 5, tampoco |
+| 0-1-3-4-2 | se queda sin salida, falta el 5 |
+| 0-1-3-4-5 | se queda sin salida, falta el 2 |
+| 0-1-3-5-4-2 | **¡sí!** |
+
+Mira el **2**. En las cuatro primeras rutas iba en tercer lugar, y no salía. En la buena va al final. No era un mal nodo: estaba en un mal momento. Por eso, al volver atrás, se **quita de la ruta**.
+
+## Euler y Hamilton
+
+| | Euler | Hamilton |
+|---|---|---|
+| Todas las… | aristas | nodos |
+| ¿Existe? | contar impares | probar |
+| Costo | `O(n + m)` | exponencial |
+
+Con 30 nodos muy conectados, probar puede tardar más que la edad del universo.
+
+## Un problema NP-completo
+
+Hay una familia de miles de problemas con dos cosas en común:
+
+- **Comprobar** una solución es fácil. Si te doy la ruta, la revisas en un momento.
+- **Encontrarla**, nadie sabe hacerlo rápido.
+
+Se llaman **NP-completos**. Hamilton es uno. Decidir si bastan 3 colores es otro. Y están conectados: si alguien resolviera **uno** rápido, los resolvería **todos**.
+
+¿Es imposible, o no lo hemos encontrado? Es la pregunta más famosa de la informática, **P contra NP**. Hay un millón de dólares para quien la conteste.
+
+## Qué se hace entonces
+
+- Con **pocos nodos**: probar, o el truco de la lección siguiente, que llega a unos 20.
+- **Cortar antes**: si un nodo sin visitar se queda aislado, vuelve atrás ya.
+- **Elegir mejor**: primero el vecino con menos salidas.
+- Mirar si es un caso **especial**. En un grafo dirigido sin ciclos es facilísimo: basta el orden topológico.
+
+También hay garantías: si cada nodo es vecino de **al menos la mitad** de los nodos, y hay 3 o más, el ciclo existe siempre. Lo demostró Gabriel Dirac en 1952.
+
+## Inténtalo
+
+<Construyelo ejercicio="visita-todos-los-nodos" pide="Aquí no hay que volver al principio, pero el camino puede empezar en cualquier nodo: pruébalos todos." />
+
+## Dudas frecuentes
+
+**¿Dónde se usa de verdad?** El recorrido del caballo por todo el tablero de ajedrez es uno. También ordenar pasos de una fábrica, cuando solo algunos pueden ir seguidos.
+
+**¿Y si puedo repetir nodos?** Entonces es fácil: cualquier recorrido en profundidad los visita todos.
+
+<Ojo>
+
+**No lo confundas con Euler.** Antes de escribir código, pregúntate: ¿tengo que pasar por todos los **sitios** o por todos los **tramos**? De la respuesta depende que tardes un segundo o un siglo.
+
+</Ojo>
+
+## En resumen
+
+- Todos los **nodos** una vez.
+- No hay regla: **probar y volver atrás**.
+- Es **NP-completo**: fácil de comprobar, difícil de encontrar.

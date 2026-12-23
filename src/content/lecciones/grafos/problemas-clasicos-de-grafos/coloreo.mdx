@@ -1,0 +1,122 @@
+---
+minutos: 9
+resumen: "Que dos vecinos no compartan color, con los menos colores posibles. Fácil de hacer, dificilísimo de hacer perfecto."
+preguntas:
+  - pregunta: "¿Qué hace el método voraz?"
+    opciones:
+      - texto: "Da a cada nodo el primer color que no use ningún vecino"
+        bien: true
+      - texto: "Prueba todas las maneras"
+      - texto: "Usa siempre dos colores"
+    explica: "Rápido, pero puede gastar colores de más."
+  - pregunta: "¿De qué depende cuántos colores usa?"
+    opciones:
+      - texto: "Solo del grafo"
+      - texto: "Del orden en que se pintan los nodos"
+        bien: true
+      - texto: "Del lenguaje"
+    explica: "Con un buen orden usa los mínimos."
+  - pregunta: "¿Cuántos colores bastan para cualquier mapa plano?"
+    opciones:
+      - texto: "3"
+      - texto: "4"
+        bien: true
+      - texto: "7"
+    explica: "Es el teorema de los cuatro colores."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+En un mapa, dos países que se tocan no pueden llevar el mismo color, o no se vería la frontera. Imprimir cada color cuesta dinero. ¿Cuántos hacen falta?
+
+En 1852, Francis Guthrie coloreaba un mapa de los condados de Inglaterra y notó que le bastaban **cuatro**. ¿Sería siempre así? La respuesta tardó **124 años**.
+
+## Míralo paso a paso
+
+<Dibujo id="cla-mapa" />
+
+## La idea
+
+Un mapa es un grafo: un nodo por país, y una arista si se tocan. **Colorear** es dar a cada nodo un color distinto del de sus vecinos.
+
+El método más simple es **voraz**. Para cada nodo, en un orden cualquiera:
+
+1. Mira qué colores usan ya sus vecinos.
+2. Dale el **primero que no usen**.
+
+Siempre da un coloreo correcto. Pero no siempre el de menos colores.
+
+## El orden lo cambia todo
+
+Prueba las dos opciones del dibujo:
+
+| Orden | A | B | C | D | E | Colores |
+|---|---|---|---|---|---|---|
+| A, C, D, B, E | 1 | 3 | 1 | 2 | 4 | **4** |
+| B, D, E, A, C | 3 | 1 | 2 | 2 | 3 | **3** |
+
+En el primero, cuando le toca a **E**, sus vecinos B, C y D ya usan el 3, el 1 y el 2. Necesita un cuarto. Si C y D hubieran coincidido en color, habría bastado con tres.
+
+Un buen truco es empezar por los nodos con **más vecinos**, que son los más difíciles de contentar. No es infalible, pero ayuda mucho.
+
+## El código
+
+<ElCodigo algoritmo="clasico-coloreo" />
+
+Cuesta `O(n + m)` si los colores de los vecinos se guardan en un conjunto.
+
+## Un tope seguro
+
+Si un nodo tiene d vecinos, ellos ocupan como mucho d colores. Así que el d + 1 está libre. El voraz nunca usa más de:
+
+> el mayor número de vecinos **+ 1**
+
+## Y el mínimo
+
+El menor número de colores posible se llama **número cromático**. Calcularlo es un problema muy serio:
+
+- ¿Bastan **2**? Fácil: es ver si es bipartito.
+- ¿Bastan **3**? Nadie conoce un método rápido que sirva siempre.
+
+Es un salto enorme entre el 2 y el 3. Para grafos pequeños se prueba todo, echándose atrás cuando no sale. Para los grandes, el voraz con un buen orden.
+
+## Los cuatro colores
+
+Un mapa no es un grafo cualquiera: se dibuja en un plano **sin que se crucen** las aristas. En 1976, Kenneth Appel y Wolfgang Haken demostraron que para esos bastan siempre cuatro. Usaron una computadora para comprobar casi 2000 casos, y mucha gente tardó años en aceptarlo.
+
+## Dónde aparece
+
+| Nodos | Arista si… | Colores |
+|---|---|---|
+| Exámenes | comparten alumnos | horas |
+| Antenas | se molestan | frecuencias |
+| Variables | se usan a la vez | registros |
+| Casillas de sudoku | misma fila, columna o caja | cifras |
+
+Un sudoku es un grafo de 81 nodos que hay que colorear con 9 colores, y algunos ya vienen puestos.
+
+## Inténtalo
+
+<Construyelo ejercicio="colores-que-hacen-falta" pide="Prueba con 1 color, luego con 2, luego con 3… Para cada número, da un color a cada nodo y échate atrás si no sale." />
+
+## Dudas frecuentes
+
+**¿Hay siempre un orden con el que el voraz acierta?** Sí: siempre existe uno perfecto. Lo difícil es saber cuál.
+
+**¿Y si se colorean las aristas?** Es otro problema, útil para calendarios de partidos.
+
+<Ojo>
+
+**Que el voraz use 4 colores no quiere decir que hagan falta 4.** Solo dice que con 4 se puede. Para asegurar que 3 no bastan hay que demostrarlo, por ejemplo encontrando cuatro nodos que se tocan todos entre sí.
+
+</Ojo>
+
+## En resumen
+
+- **Voraz**: el primer color que no use ningún vecino.
+- El **orden** decide cuántos gasta. Tope: más vecinos + 1.
+- Dos colores, fácil. Tres o más, dificilísimo.

@@ -1,0 +1,115 @@
+---
+minutos: 10
+resumen: "Buscar el más cercano es lo que hace un montículo. Con él, un mapa de millones de cruces se resuelve en un momento."
+preguntas:
+  - pregunta: "¿Qué aporta el montículo?"
+    opciones:
+      - texto: "Da el nodo más cercano sin mirarlos todos"
+        bien: true
+      - texto: "Ahorra memoria"
+      - texto: "Permite pesos negativos"
+    explica: "Sacar el menor cuesta el logaritmo del tamaño."
+  - pregunta: "Sale del montículo la pareja (7, 1), pero el 1 ya tiene distancia 5. ¿Qué se hace?"
+    opciones:
+      - texto: "Cambiar la distancia a 7"
+      - texto: "Tirarla"
+        bien: true
+      - texto: "Volver a meterla"
+    explica: "Es una pareja vieja: después se encontró algo mejor."
+  - pregunta: "¿Cuánto cuesta en total?"
+    opciones:
+      - texto: "O(n²)"
+      - texto: "O((n + m) log n)"
+        bien: true
+      - texto: "O(n × m)"
+    explica: "Cada mejora mete una pareja, y meter o sacar cuesta un logaritmo."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+La versión anterior mira **todos** los nodos para encontrar el más cercano. Con un millón de cruces son un millón de miradas, un millón de veces: un billón. Y casi todas para nada, porque cerca de la mancha hay unos pocos cientos de candidatos.
+
+## Míralo paso a paso
+
+<Dibujo id="cam-monticulo" />
+
+## La idea
+
+«Dame el más pequeño, muchas veces, mientras siguen llegando otros» es la descripción exacta de una [cola de prioridad](/arboles/monticulos-y-colas-de-prioridad/cola-de-prioridad).
+
+Mete parejas **(distancia, nodo)**. El montículo las ordena por distancia y siempre te da la menor.
+
+El problema viene al **mejorar** un nodo que ya está dentro. El 1 está con un 7, y ahora vale 5. ¿Cómo se cambia? Dos maneras:
+
+- Cambiarlo de verdad, con una [cola indexada](/arboles/mas-estructuras/cola-de-prioridad-indexada).
+- **No cambiarlo**: mete otra pareja, (5, 1), y deja la vieja donde está.
+
+La segunda es la que usa casi todo el mundo. La nueva saldrá **antes**, porque es menor. Cuando salga la vieja, verás que su distancia es peor que la apuntada, y la tiras.
+
+## El código
+
+Este guarda también los padres, y devuelve el camino:
+
+<ElCodigo algoritmo="camino-monticulo" />
+
+| Sale | Entran | Quedan |
+|---|---|---|
+| 0:0 | 7:1, 3:2 | 3:2, 7:1 |
+| 3:2 | **5:1**, 11:3, 12:4 | 5:1, 7:1, 11:3, 12:4 |
+| 5:1 | 9:3 | 7:1, 9:3, 11:3, 12:4 |
+| 7:1 | **vieja** | 9:3, 11:3, 12:4 |
+| 9:3 | 11:4, 14:5 | 11:3, 11:4, 12:4, 14:5 |
+| 11:3 | **vieja** | 11:4, 12:4, 14:5 |
+| 11:4 | 12:5 | 12:4, 12:5, 14:5 |
+
+Luego sale la 12:4, vieja, y por fin la **12:5**. Es la meta: se para. La 14:5 se queda dentro, y da igual.
+
+El camino, de atrás adelante: 5, 4, 3, 1, 2, 0. Cinco tramos y 12 kilómetros. Con menos tramos había uno de tres, 0-1-3-5, que mide 16.
+
+## Cuánto cuesta
+
+Cada arista puede provocar una mejora, y cada mejora mete una pareja. Meter y sacar cuesta un logaritmo:
+
+**`O((n + m) log n)`**
+
+| | n² | con montículo |
+|---|---|---|
+| Un millón de cruces, 3 millones de calles | un billón | unos 80 millones |
+| 1000 nodos, todos con todos | un millón | unos 5 millones |
+
+Mira la segunda fila: en un grafo **denso** gana la versión simple. Es raro, pero pasa.
+
+## En tu lenguaje
+
+- **Python** `heapq`, **Java** `PriorityQueue`, **C#** `PriorityQueue`, **PHP** `SplMinHeap`.
+- **Rust**: `BinaryHeap` saca el **mayor**. Se envuelve en `Reverse`.
+- **Go**: `container/heap` pide que escribas cinco funciones cortas.
+- **JavaScript y TypeScript** no traen ninguno. Usa el que hiciste en la sección 27.
+
+## Inténtalo
+
+<Construyelo ejercicio="ruta-mas-barata" pide="Pasa las aristas a vecinos en los dos sentidos. En JavaScript, para estos tamaños, vale con ordenar un arreglo en vez de un montículo." />
+
+## Dudas frecuentes
+
+**¿Cuántas parejas viejas puede haber?** Tantas como mejoras: como mucho, el número de aristas. El montículo crece un poco, y el costo total no cambia.
+
+**¿Puedo usar un conjunto de cerrados en vez de comparar distancias?** Sí: si el nodo ya está cerrado, tira la pareja. Es lo mismo.
+
+**¿Así funciona mi mapa del teléfono?** Es la base, con mucho trabajo hecho de antemano. Por ejemplo, saber que para ir lejos casi siempre se pasa por autopistas.
+
+<Ojo>
+
+**La distancia va primero en la pareja.** Si metes (nodo, distancia), el montículo ordena por número de nodo. No da ningún error, y los caminos salen mal.
+
+</Ojo>
+
+## En resumen
+
+- Parejas **(distancia, nodo)** en un montículo.
+- Al mejorar, **mete otra**; al sacar una vieja, **tírala**.
+- **`O((n + m) log n)`**: la versión de siempre, salvo en grafos densos.

@@ -1,0 +1,106 @@
+---
+minutos: 8
+resumen: "Como una onda en el agua: primero todo lo que está a un paso, después lo que está a dos. Así se sabe a qué distancia queda cada nodo."
+preguntas:
+  - pregunta: "¿En qué orden visita los nodos la búsqueda en anchura?"
+    opciones:
+      - texto: "Del más cercano al más lejano"
+        bien: true
+      - texto: "Del número menor al mayor"
+      - texto: "Al azar"
+    explica: "Primero los que están a un paso, después los de dos."
+  - pregunta: "Un nodo es vecino de dos nodos de la capa 2 y no se había visto. ¿A qué distancia está?"
+    opciones:
+      - texto: "2"
+      - texto: "3"
+        bien: true
+      - texto: "4"
+    explica: "Está a un paso más que quien lo descubre."
+  - pregunta: "¿Qué pasa si no apuntas los nodos vistos?"
+    opciones:
+      - texto: "Nada"
+      - texto: "Va más rápido"
+      - texto: "Puede dar vueltas sin fin"
+        bien: true
+    explica: "En un ciclo volverías a los mismos una y otra vez."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+En una red social quieres saber a cuántos pasos estás de otra persona. ¿Es tu amiga? ¿Amiga de una amiga? Podrías seguir una cadena de amistades cualquiera, pero si llegas en 9 pasos no sabes si había otra de 2.
+
+Hace falta una forma de mirar que **garantice** que la primera vez que llegas a alguien es por el camino con menos pasos.
+
+## Míralo paso a paso
+
+<Dibujo id="bfs-onda" />
+
+## La idea
+
+Tira una piedra a un estanque. La onda llega antes a lo que está cerca. Haz lo mismo con el grafo:
+
+1. El inicio está a distancia **0**.
+2. Sus vecinos están a distancia **1**.
+3. Los vecinos de esos, si no se habían visto, a distancia **2**.
+4. Y así, hasta que una capa no descubra a nadie.
+
+Es la **búsqueda en anchura**. En inglés, *breadth-first search*, y todo el mundo la llama **BFS**. Se llama así porque avanza a lo ancho: termina una capa entera antes de empezar la siguiente.
+
+Ya la conoces: el recorrido [por niveles](/arboles/arboles/por-niveles) de un árbol es esto mismo. Lo nuevo es que en un grafo se puede volver a un nodo ya visto, y hay que **apuntarlos**.
+
+## Con números
+
+Desde el 0, en el grafo del dibujo:
+
+| Capa | Nodos | Descubiertos por |
+|---|---|---|
+| 0 | 0 | — |
+| 1 | 2, 4 | el 0 |
+| 2 | 3, 1 | el 2 y el 4 |
+| 3 | 5, 6 | el 3 y el 1 |
+
+Fíjate en el **3**. Es vecino del 2 y también del 4. Lo descubre el 2, y cuando el 4 lo mira ya está visto. No se cuenta dos veces.
+
+## Por qué da el camino más corto
+
+Supón que un nodo está a 3 pasos de verdad. Entonces tiene un vecino que está a 2. Ese vecino se visitó en la capa 2, y en ese momento miró a **todos** sus vecinos. Así que nuestro nodo se descubrió, como muy tarde, en la capa 3.
+
+¿Y pudo descubrirse antes? No: si estuviera en la capa 2, habría un camino de 2 pasos, y hemos dicho que está a 3. **Capa y distancia son lo mismo.**
+
+Eso vale con una condición: que **todas las aristas cuenten igual**. Si unas miden 1 y otras 50, la onda no avanza a la misma velocidad por todas, y hace falta otro algoritmo, en la sección 37.
+
+## Lo que contesta
+
+- **¿A cuántos pasos está?** La capa.
+- **¿Se puede llegar?** Si la onda termina sin tocarlo, no.
+- **¿Qué hay a dos pasos o menos?** Se para en la capa 2.
+- **¿Quién está más lejos?** Los de la última capa.
+
+Si el grafo está partido en trozos, la onda se queda en el suyo.
+
+## Inténtalo
+
+<Construyelo ejercicio="nodos-a-k-pasos" pide="Guarda la capa actual en una lista. Repite k veces: junta los vecinos sin ver, márcalos y esa es la nueva capa." />
+
+## Dudas frecuentes
+
+**¿Importa el orden dentro de una capa?** Para las distancias, no. Cambia quién descubre a quién, y por tanto **qué** camino corto encuentras si hay varios.
+
+**¿Funciona con flechas?** Sí, sin cambiar nada. La onda solo avanza en el sentido de las flechas, y las distancias de ida y de vuelta pueden ser distintas.
+
+**¿Quién la inventó?** Edward F. Moore la publicó en 1959, buscando el camino más corto para salir de un laberinto.
+
+<Ojo>
+
+**«Menos pasos» no es «menos kilómetros».** BFS cuenta aristas. En un mapa con distancias te dará el camino con menos cruces, que puede ser el más largo.
+
+</Ojo>
+
+## En resumen
+
+- Avanza **por capas**, de cerca a lejos.
+- La capa en la que aparece un nodo es su **distancia mínima**.
+- Hay que **apuntar los vistos**, y todas las aristas deben valer igual.

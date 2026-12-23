@@ -1,0 +1,118 @@
+---
+minutos: 9
+resumen: "El cubo de pintura de un programa de dibujo, o contar islas en un mapa: todo lo que toca a una casilla y es igual."
+preguntas:
+  - pregunta: "¿Qué hace el cubo de pintura?"
+    opciones:
+      - texto: "Cambia la casilla y todas las que se tocan y son del mismo color"
+        bien: true
+      - texto: "Pinta toda la imagen"
+      - texto: "Pinta una fila"
+    explica: "Se extiende hasta que encuentra otro color."
+  - pregunta: "¿Cómo se sabe que hay una isla nueva?"
+    opciones:
+      - texto: "Al ver agua"
+      - texto: "Al encontrar tierra que ninguna inundación ha marcado"
+        bien: true
+      - texto: "Al llegar al borde"
+    explica: "Si fuera de una anterior, ya estaría marcada."
+  - pregunta: "¿Qué puede fallar con la versión recursiva en una imagen grande?"
+    opciones:
+      - texto: "Nada"
+      - texto: "Que pinte dos veces"
+      - texto: "Que se agote la pila de llamadas"
+        bien: true
+    explica: "Una región de un millón de píxeles puede tener una cadena larguísima."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+En un programa de dibujo eliges el cubo, haces clic en una zona blanca y se pinta entera, sin salirse de los bordes. ¿Cómo sabe el programa hasta dónde llegar? Nadie le ha dicho qué forma tiene la zona.
+
+## Míralo paso a paso
+
+<Dibujo id="dfs-islas" />
+
+## La idea
+
+Es una componente conexa en una cuadrícula: dos casillas están unidas si **se tocan** y **son iguales**. En inglés, *flood fill*: llenar inundando.
+
+```
+inunda(fila, columna)
+    si está fuera o es de otro color
+        salir
+    cambiarla
+    inunda las cuatro vecinas
+```
+
+Fíjate en la forma: la función **se llama sin preguntar** y comprueba al entrar. Son tres líneas menos que comprobar antes de cada una de las cuatro llamadas, y se lee mejor.
+
+Al cambiar la casilla ya queda **marcada**: deja de ser del color buscado, y no se volverá a entrar.
+
+## Contar islas
+
+Recorre el mapa entero. Cada vez que veas tierra, es una isla que no conocías: cuenta una y **húndela entera**. Así no la contarás dos veces.
+
+<ElCodigo algoritmo="dfs-islas" />
+
+Con el mapa del dibujo:
+
+| Encuentro tierra en | Se hunden | Islas |
+|---|---|---|
+| fila 0, columna 0 | 3 casillas | 1 |
+| fila 0, columna 4 | 2 | 2 |
+| fila 2, columna 2 | 1 | 3 |
+| fila 3, columna 0 | 2 | 4 |
+| fila 3, columna 3 | 2 | 5 |
+
+La casilla (2, 2) toca en diagonal a otras dos. En diagonal **no cuenta**, así que es una isla aparte. Si el enunciado dice que sí cuentan, son ocho direcciones, y en este mapa saldrían 3 islas.
+
+## Cuánto cuesta
+
+Cada casilla se hunde una vez, y se la mira unas pocas más, desde sus vecinas. **`O(filas × columnas)`**.
+
+## La trampa del cubo de pintura
+
+Pintas de rojo una zona que **ya es roja**. La casilla se cambia de rojo a rojo: sigue siendo del color buscado, y la función vuelve a entrar en ella. Para siempre.
+
+La solución es una línea al principio: **si el color nuevo es igual al viejo, no hagas nada**.
+
+## Una foto grande
+
+Una imagen de 4000 × 3000 tiene 12 millones de píxeles. Si el fondo es liso, la recursión puede encadenar millones de llamadas, y el programa se cae. Tres salidas:
+
+- Una **pila propia**, como la versión de Python y la de Rust del ejemplo.
+- Una **cola**: el mismo resultado, y la zona crece como una mancha.
+- Por **tramos**: pinta toda la fila seguida de una vez, y busca huecos arriba y abajo. Es lo que hacen los programas de dibujo, porque mete muchísimas menos cosas en la pila.
+
+## Dónde aparece
+
+- El **Buscaminas**: al abrir una casilla sin minas cerca, se abre toda la zona.
+- Juegos de unir fichas: ¿cuántas del mismo color se tocan?
+- Encontrar manchas en una radiografía, o letras en un texto escaneado.
+
+## Inténtalo
+
+<Construyelo ejercicio="isla-mas-grande" pide="Haz que la función devuelva cuántas casillas hunde: 1, más lo que devuelvan las cuatro llamadas." />
+
+## Dudas frecuentes
+
+**¿Puedo cambiar el mapa que me dan?** Funciona y ahorra memoria, pero lo estropeas. Los ejemplos trabajan sobre una copia.
+
+**¿Y si quiero la forma, no solo el tamaño?** Guarda las casillas de cada isla. Para comparar dos formas, réstales a todas la primera: así da igual en qué parte del mapa estén.
+
+<Ojo>
+
+**Cambia la casilla antes de llamar a las vecinas.** Si lo haces después, dos casillas se llaman una a la otra sin fin.
+
+</Ojo>
+
+## En resumen
+
+- Comprueba **al entrar**, cambia, y llama a las cuatro.
+- Isla nueva = tierra **sin hundir**.
+- Imágenes grandes: **pila propia**. Y cuidado si el color ya es el mismo.

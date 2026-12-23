@@ -1,0 +1,113 @@
+---
+minutos: 8
+resumen: "Compilar, instalar paquetes, recalcular una hoja. Detrás de todos está el mismo orden."
+preguntas:
+  - pregunta: "Cambias un archivo de un proyecto. ¿Qué hay que volver a compilar?"
+    opciones:
+      - texto: "Todo"
+      - texto: "Solo ese archivo"
+      - texto: "Ese archivo y todo lo que se alcanza desde él"
+        bien: true
+    explica: "Lo que depende de él, y lo que depende de eso."
+  - pregunta: "¿Qué es una tanda?"
+    opciones:
+      - texto: "Tareas que ya se pueden hacer y no se necesitan entre sí"
+        bien: true
+      - texto: "Una lista ordenada"
+      - texto: "Un ciclo"
+    explica: "Se pueden repartir entre varios procesadores."
+  - pregunta: "En una hoja de cálculo cambia una celda. ¿En qué orden se recalcula?"
+    opciones:
+      - texto: "De arriba abajo"
+      - texto: "En orden topológico"
+        bien: true
+      - texto: "Al azar"
+    explica: "Cada celda, después de las que usa."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Escribes `npm install` y aparecen 300 paquetes, en algún orden, y todo funciona. Pulsas «compilar» y un programa enorme tarda diez segundos en vez de diez minutos. Cambias una celda y se actualizan justo las que tienen que hacerlo. Los tres resuelven **el mismo problema**.
+
+## Míralo paso a paso
+
+<Dibujo id="topo-paquetes" />
+
+## Instalar paquetes
+
+Tu aplicación necesita `web`, que necesita `texto`, que necesita `base`. Se empieza en la aplicación y se baja en profundidad: [solo aparece lo necesario](/grafos/orden-topologico/con-dfs). `base` hace falta por varios caminos, pero se instala **una vez**.
+
+La parte difícil de un instalador real no es esa. Es que `web` puede pedir `base` en su versión 2 y `red`, en la 3. Elegir versiones que convivan es un problema durísimo, sin algoritmo rápido conocido.
+
+## Compilar
+
+Aquí hay dos ideas encima del orden:
+
+**Solo lo que ha cambiado.** Si tocas `texto`, hay que rehacer `texto` y todo lo que se alcanza desde él: `web` y `app`. `red` y `datos` se quedan como estaban. Es una búsqueda desde el nodo cambiado, y después el orden topológico **de esos**.
+
+**Todo lo que se pueda a la vez.** Los que no se necesitan entre sí van en la misma **tanda**, cada uno en un procesador:
+
+| Tanda | Paquetes |
+|---|---|
+| 1 | base |
+| 2 | red, texto |
+| 3 | web, datos |
+| 4 | app |
+
+Para sacar las tandas usa Kahn, pero en cada vuelta saca **todos** los que haya en la cola. Los que entren mientras tanto son de la tanda siguiente. Es el mismo truco de las capas en BFS.
+
+El número de tandas es el largo de la cadena más larga: el [camino crítico](/grafos/orden-topologico/caminos-mas-largos-en-un-dag), si todo dura igual. Por muchos procesadores que compres, no bajarás de ahí.
+
+La herramienta `make`, de 1976, ya trabajaba así. Los programas de hoy hacen lo mismo con más comodidades.
+
+## Hojas de cálculo
+
+Cada celda con fórmula tiene flechas desde las que usa. Al cambiar una:
+
+1. Busca todo lo que se alcanza desde ella.
+2. Recalcúlalo en orden topológico.
+
+Sin el orden, una celda podría calcularse con un valor **viejo** de otra. Y si al escribir una fórmula aparece un ciclo, la hoja te avisa de la referencia circular.
+
+Las páginas web modernas hacen algo muy parecido: cambia un dato y se vuelven a dibujar solo las partes que dependen de él.
+
+## Más sitios
+
+- **Procesar datos**: descargar, limpiar, juntar, hacer el informe. Herramientas como Airflow llaman *DAG* a cada trabajo.
+- **Bases de datos**: al borrar o cargar tablas unidas por claves foráneas, primero unas y luego otras.
+- **Plan de estudios**: qué puedes llevar este semestre.
+- **Recetas**: el horno se enciende antes, y mientras se calienta, se mezcla.
+
+## Reconocerlo
+
+En el enunciado aparece alguna de estas frases:
+
+- «antes de», «después de», «requiere», «depende de»
+- «¿es posible terminar todas?»: hay que buscar ciclos
+- «¿en qué orden?»: el orden topológico
+- «¿cuánto se tarda, como mínimo, si se puede hacer a la vez?»: el camino más largo
+
+## Inténtalo
+
+<Construyelo ejercicio="por-tandas" pide="En cada vuelta, todas las que tienen el contador a 0. Después, réstales a las que esperaban." />
+
+## Dudas frecuentes
+
+**¿Se escribe esto a mano en un trabajo?** A veces, y son veinte líneas. Python lo trae hecho: `graphlib.TopologicalSorter`, y hasta da las tandas.
+
+**¿Y si las dependencias cambian mientras se trabaja?** Hay versiones que mantienen el orden al añadir flechas. Para casi todo, volver a calcularlo es suficiente.
+
+<Ojo>
+
+**«Funciona en mi máquina» puede ser un orden con suerte.** Si te olvidas de declarar una dependencia, a veces saldrá antes por casualidad. Un día cambiará el orden y fallará. Declara **todas**.
+
+</Ojo>
+
+## En resumen
+
+- Lo que cambia: **búsqueda** desde ahí. En qué orden: **topológico**.
+- Las **tandas** dicen qué se hace a la vez.
+- Pistas: «antes de», «depende de», «requiere».

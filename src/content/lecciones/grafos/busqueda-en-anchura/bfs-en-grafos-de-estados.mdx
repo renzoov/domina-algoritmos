@@ -1,0 +1,116 @@
+---
+minutos: 10
+resumen: "Dos jarras, un candado, un cubo. El nodo es una situación, y resolver es encontrar el camino más corto."
+preguntas:
+  - pregunta: "Tienes jarras de 3 y 5 litros. ¿Qué es un estado?"
+    opciones:
+      - texto: "Una jarra"
+      - texto: "Cuántos litros hay en cada una"
+        bien: true
+      - texto: "Un movimiento"
+    explica: "Con esos dos números sabes todo lo que puedes hacer después."
+  - pregunta: "¿Cuántos estados hay, como mucho?"
+    opciones:
+      - texto: "8"
+      - texto: "15"
+      - texto: "24"
+        bien: true
+    explica: "La primera tiene de 0 a 3 litros, y la segunda, de 0 a 5: 4 × 6."
+  - pregunta: "Un laberinto tiene una llave. ¿Qué hay que añadir al estado?"
+    opciones:
+      - texto: "Si la llevas o no"
+        bien: true
+      - texto: "Cuántos pasos has dado"
+      - texto: "El mapa entero"
+    explica: "La misma casilla con llave y sin ella son situaciones distintas."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tienes una jarra de 3 litros, otra de 5 y un grifo. Las jarras no tienen marcas. ¿Cómo mides **exactamente 4 litros**, y en cuántos pasos como mínimo?
+
+Puedes probar a mano y quizá salga. Pero ¿cómo sabes que no había algo más corto? ¿Y si pidieran 3 litros con jarras de 2 y 4, y no se pudiera?
+
+## Míralo paso a paso
+
+<Dibujo id="bfs-jarras" />
+
+## La idea
+
+Describe la situación con números: (litros en la primera, litros en la segunda). Se empieza en (0, 0). Eso es un **estado**, y es un nodo.
+
+Desde cualquier estado hay seis movimientos: llenar una, llenar la otra, vaciar una, vaciar la otra, y pasar agua en un sentido o en el otro. Cada uno lleva a otro estado: son las **aristas**.
+
+Todos los movimientos cuentan 1. La pregunta «¿en cuántos pasos?» es, palabra por palabra, **el camino más corto sin pesos**.
+
+## Pasar agua
+
+Es el único movimiento con truco. Al pasar de la primera a la segunda se para cuando la primera se vacía **o** la segunda se llena, lo que ocurra antes. Se pasa el **menor** de los dos:
+
+- lo que hay en la primera: `a`
+- lo que falta en la segunda: `cb − b`
+
+## El código
+
+<ElCodigo algoritmo="bfs-jarras" />
+
+La solución que encuentra:
+
+| Paso | Movimiento | Estado |
+|---|---|---|
+| 1 | llenar la de 5 | (0, 5) |
+| 2 | pasar a la de 3 | (3, 2) |
+| 3 | vaciar la de 3 | (0, 2) |
+| 4 | pasar a la de 3 | (2, 0) |
+| 5 | llenar la de 5 | (2, 5) |
+| 6 | pasar a la de 3 | (3, 4) |
+
+Con jarras de 2 y 4 y meta 3, la cola se vacía y devuelve **−1**. No es que no haya sabido: ha mirado todas las situaciones posibles. Es una **demostración** de que no se puede. Tiene sentido: con 2 y 4 solo salen números pares.
+
+## Qué va en el estado
+
+La regla: **todo lo que cambia lo que puedes hacer después, y nada más**.
+
+- **Poco**: en un laberinto con llave, guardar solo la casilla. Volver a pasar por una casilla, ahora con la llave, parecerá «ya visto», y te quedarás sin solución.
+- **Demasiado**: guardar también cuántos pasos llevas. Entonces ningún estado se repite nunca, y la búsqueda no termina.
+
+## Contar antes de programar
+
+Multiplica las posibilidades de cada parte:
+
+| Problema | Estados |
+|---|---|
+| Jarras de 3 y 5 | 4 × 6 = 24 |
+| Candado de 4 ruedas | 10 000 |
+| Mapa de 100 × 100 con 3 llaves | 10 000 × 8 |
+| Puzle de 15 piezas | unos 10 billones |
+
+Las llaves son 8 porque cada una se tiene o no: 2 × 2 × 2. Hasta unos pocos millones, adelante. Con los 10 billones del puzle de 15, una búsqueda a secas **no puede**.
+
+## Inténtalo
+
+<Construyelo ejercicio="candado-de-tres-ruedas" pide="El estado es el texto de tres cifras. Tiene seis vecinos. Mete las prohibidas en los vistos desde el principio." />
+
+## Dudas frecuentes
+
+**¿Cómo guardo un estado en el conjunto de vistos?** Tiene que poder compararse por su **contenido**. Una tupla en Python, un `record` en Java. En JavaScript, dos arreglos iguales son distintos para un `Set`: conviértelos en texto.
+
+**¿Y si los movimientos cuestan distinto?** Entonces es un grafo con pesos: Dijkstra, en la sección 37.
+
+**¿El cubo de Rubik se resuelve así?** Con la idea, sí, pero con muchos trucos encima. En 2010 se demostró que cualquier cubo se resuelve en **20 giros** o menos.
+
+<Ojo>
+
+**Comprueba primero si el inicio ya es la meta.** La respuesta es 0, y muchos programas devuelven otra cosa porque solo miran la meta al descubrir vecinos.
+
+</Ojo>
+
+## En resumen
+
+- **Estado**: todo lo que importa para seguir. **Movimiento**: arista.
+- Menos movimientos = **camino más corto**.
+- Si la cola se vacía, está **demostrado** que no se puede.

@@ -1,0 +1,107 @@
+---
+minutos: 9
+resumen: "Lo mismo, pero eligiendo siempre el camino con menos tramos. Ya no importa lo grandes que sean los números."
+preguntas:
+  - pregunta: "¿Qué cambia respecto a Ford-Fulkerson?"
+    opciones:
+      - texto: "El camino se busca con BFS"
+        bien: true
+      - texto: "No se devuelve agua"
+      - texto: "Se empieza por el final"
+    explica: "Así sale siempre el que tiene menos tramos."
+  - pregunta: "¿De qué depende el número de vueltas?"
+    opciones:
+      - texto: "De lo que cabe en las tuberías"
+      - texto: "Solo de los nodos y las aristas"
+        bien: true
+      - texto: "Del azar"
+    explica: "Como mucho, unas n × m vueltas."
+  - pregunta: "¿Cómo se recupera el camino?"
+    opciones:
+      - texto: "Probando todos"
+      - texto: "Con el nodo del que se vino a cada uno"
+        bien: true
+      - texto: "No hace falta"
+    explica: "Del fin hacia atrás, como en BFS."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un rombo de cuatro nodos. Las cuatro tuberías de fuera son de un **millón**, y la del medio, de **1**. Si la búsqueda en profundidad elige siempre el camino que pasa por el medio, cada vuelta añade **un litro**: por el medio hacia allá, por el medio hacia acá, otra vez hacia allá… Dos millones de vueltas.
+
+A simple vista se resuelve en **dos**: por arriba, y por abajo. ¿Qué tienen esos dos caminos de especial? Que son **los más cortos**.
+
+## Míralo paso a paso
+
+<Dibujo id="flu-karp" />
+
+## La idea
+
+Busca el camino con **BFS**. BFS da el que tiene [menos tramos](/grafos/busqueda-en-anchura/camino-mas-corto-sin-pesos). El resto del algoritmo no cambia: el más estrecho, restar, sumar a la vuelta.
+
+Es una línea de diferencia, y lo cambia todo. Jack Edmonds y Richard Karp lo publicaron en 1972. Yefim Dinitz había llegado a algo parecido, y más rápido, en 1970.
+
+## Por qué ayuda
+
+Cada vuelta deja **llena** al menos una tubería: la más estrecha del camino. Para volver a usarla, antes hay que devolver agua por ella.
+
+Con caminos cortísimos, eso obliga a que el camino sea cada vez **más largo**. Una tubería solo puede ser «la más estrecha» unas n ÷ 2 veces, porque ningún camino tiene más de n nodos.
+
+Con m tuberías, son unas n × m vueltas como mucho, y cada una cuesta m: **`O(n × m²)`**. Los litros no aparecen por ningún lado.
+
+## El código
+
+<ElCodigo algoritmo="flujo-karp" />
+
+| Vuelta | Camino | Más estrecho | Total |
+|---|---|---|---|
+| 1 | 0-1-3-5 | 5 | 5 |
+| 2 | 0-2-4-5 | 6 | 11 |
+| 3 | 0-1-2-4-5 | 1 | 12 |
+| 4 | 0-1-2-4-3-5 | 1 | **13** |
+
+Los caminos nunca se acortan: 3, 3, 4 y 5 tramos. Los dos primeros son los fáciles; los otros dos **aprovechan los restos**, dando un rodeo.
+
+En la vuelta 3 manda la 4-5: de 7 ya llevaba 6. En la 4 manda la 2-4: de 8 llevaba 7.
+
+## Cuál usar
+
+| | Cuándo |
+|---|---|
+| Ford-Fulkerson | el máximo es pequeño |
+| Edmonds-Karp | lo normal |
+| Dinic | redes grandes |
+
+**Dinic** es el de Dinitz, con el nombre mal escrito desde hace cincuenta años. Con una sola BFS llena **todos** los caminos cortos de golpe. Si algún día necesitas flujo de verdad, usa una biblioteca que lo tenga.
+
+## Caminos que no se comparten
+
+Un uso muy bonito: ponle a cada calle una capacidad de **1**. Entonces cada litro usa calles que nadie más usa. El flujo máximo es el **número de rutas sin ninguna calle en común**.
+
+Sirve para saber cuántas averías aguanta una red. Si hay 3 rutas separadas, hacen falta al menos 3 cortes para incomunicar.
+
+## Inténtalo
+
+<Construyelo ejercicio="rutas-sin-compartir" pide="Cada calle deja pasar 1. Cada camino que encuentra la BFS es una ruta más." />
+
+## Dudas frecuentes
+
+**¿No sería mejor el camino con más hueco?** También es buena idea, y también tiene un límite razonable. Edmonds y Karp la propusieron en el mismo artículo. La de BFS es más fácil de escribir.
+
+**¿Sigue haciendo falta la vuelta?** Sí, siempre. BFS elige mejor, pero también se equivoca.
+
+<Ojo>
+
+**La BFS recorre el resto, no el grafo original.** Tiene que poder ir por las vueltas, que en el dibujo de la red no aparecen.
+
+</Ojo>
+
+## En resumen
+
+- Ford-Fulkerson **con BFS**: siempre el camino de menos tramos.
+- **`O(n × m²)`**: no depende de los litros.
+- Con capacidades de 1, cuenta **rutas separadas**.

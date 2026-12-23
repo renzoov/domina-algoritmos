@@ -1,0 +1,122 @@
+---
+minutos: 8
+resumen: "Divide las casas en dos lados. El cable más barato que cruza siempre es seguro. Por eso funcionan los dos algoritmos."
+preguntas:
+  - pregunta: "¿Qué es un corte?"
+    opciones:
+      - texto: "Quitar una arista"
+      - texto: "Repartir los nodos en dos lados"
+        bien: true
+      - texto: "Un cable roto"
+    explica: "Las aristas que van de un lado al otro son las que cruzan."
+  - pregunta: "¿Qué dice la propiedad?"
+    opciones:
+      - texto: "La arista más barata que cruza un corte está en alguna red mínima"
+        bien: true
+      - texto: "La más cara nunca se usa"
+      - texto: "Solo hay un corte"
+    explica: "Se puede poner sin miedo a equivocarse."
+  - pregunta: "¿Qué corte usa Prim?"
+    opciones:
+      - texto: "Ninguno"
+      - texto: "La zona a un lado, y lo demás al otro"
+        bien: true
+      - texto: "Uno al azar"
+    explica: "El cable más barato que sale de la zona cruza ese corte."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Kruskal y Prim ponen el cable más barato que ven y no se arrepienten nunca. ¿Por qué no se equivocan? En muchos problemas, coger siempre lo mejor del momento sale mal. ¿Qué tiene este de especial?
+
+Que funcione en el ejemplo [no demuestra nada](/fundamentos-y-analisis/demostrar-que-un-algoritmo-funciona/por-que-probar-no-basta). Vamos a verlo de verdad, y basta con una sola idea.
+
+## Míralo paso a paso
+
+<Dibujo id="exp-corte" />
+
+## La idea
+
+Un **corte** es repartir los nodos en dos lados, como quieras. Algunas aristas tienen un extremo en cada lado: **cruzan** el corte.
+
+> **Propiedad del corte.** Para cualquier corte, la arista más barata que lo cruza está en alguna red mínima.
+
+Da igual cómo hagas el corte. El dibujo tiene tres muy distintos, y en los tres se cumple.
+
+## Por qué es verdad
+
+Llama **e** a la más barata que cruza. Supón que alguien te trae una red mínima que **no la usa**.
+
+1. Añade e a su red. Ahora hay un **ciclo**, porque en un árbol cualquier arista de más lo crea.
+2. Ese ciclo cruza el corte por e. Como es un ciclo, tiene que **volver**: cruza por otra arista, llámala f.
+3. e es la más barata que cruza, así que cuesta **igual o menos** que f.
+4. Quita f. Todo sigue unido, y la red cuesta igual o menos.
+
+Esa red nueva usa e, y es al menos igual de buena. Fin.
+
+Se llama **argumento de intercambio**: tomas una solución supuestamente mejor y la cambias, sin empeorarla, hasta que se parece a la tuya. Lo volverás a usar con los algoritmos voraces.
+
+## Con números
+
+En el dibujo, con el corte {0, 1, 2} y {3, 4, 5}:
+
+| Cruza | Precio |
+|---|---|
+| 1-3 | **7** |
+| 2-3 | 8 |
+| 2-4 | 9 |
+
+Alguien trae una red con 2-3, de 8. Cambia 2-3 por 1-3: sigue todo unido, y cuesta **1 menos**. Su red no era la mínima.
+
+## Prim usa el corte
+
+Un lado es la **zona**, y el otro, lo de fuera. Los cables que salen de la zona son justo los que cruzan. Prim pone el más barato. La propiedad dice que es seguro. Cada paso es un corte nuevo.
+
+## Kruskal también
+
+Kruskal mira la arista a-b, la más barata que queda. Si a y b están en grupos distintos, haz este corte: **el grupo de a** a un lado, y todo lo demás al otro.
+
+¿Hay alguna más barata que cruce? No: se habría mirado antes, y se habría puesto, uniendo ese grupo con otro. Así que a-b es la más barata que cruza ese corte. Segura.
+
+Dos algoritmos que parecen distintos, y son **la misma idea** con cortes diferentes.
+
+## La otra cara: los ciclos
+
+Hay una propiedad gemela, para saber qué **no** poner:
+
+> La arista **más cara** de un ciclo no hace falta nunca.
+
+Si está en la red, quítala, y el resto del ciclo mantiene la unión. Es lo que hace Kruskal al descartar: cuando la arista cerraría un ciclo, es la más cara de él, porque las otras se pusieron antes.
+
+## Para qué te sirve
+
+Con las dos propiedades contestas preguntas sin volver a calcularlo todo:
+
+- **Baja el precio de un cable.** Añádelo a la red: aparece un ciclo. Quita el más caro de ese ciclo.
+- **Se rompe un cable.** La red se parte en dos: es un corte. Pon el más barato que lo cruce.
+- **¿Este cable es imprescindible?** Lo es si es el más barato de algún corte **y no empata** con otro.
+
+## Inténtalo
+
+<Construyelo ejercicio="cable-imprescindible" pide="La forma simple: calcula el costo mínimo con él y sin él, y compara." />
+
+## Dudas frecuentes
+
+**¿Tengo que probar todos los cortes?** No. La propiedad se usa para **demostrar**. Los algoritmos eligen ellos solos los cortes que les convienen.
+
+**¿Y si dos aristas empatan como más baratas?** Cualquiera de las dos es segura, pero **de una en una**. Poner las dos a la vez puede hacer un ciclo.
+
+<Ojo>
+
+**La propiedad habla de la más barata que cruza, no de la más barata del grafo.** Y dice que está en **alguna** red mínima. Si hay empates, puede haber otra red que no la use.
+
+</Ojo>
+
+## En resumen
+
+- **Corte**: los nodos en dos lados. La más barata que cruza **es segura**.
+- Se demuestra **intercambiando** una arista.
+- Prim y Kruskal son el mismo argumento con cortes distintos.

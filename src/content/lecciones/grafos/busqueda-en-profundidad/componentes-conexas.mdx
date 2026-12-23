@@ -1,0 +1,112 @@
+---
+minutos: 8
+resumen: "Un grafo puede estar partido en trozos. Se empieza en un nodo, se marca todo lo que alcanza y se repite con lo que queda."
+preguntas:
+  - pregunta: "¿Qué es una componente conexa?"
+    opciones:
+      - texto: "Un grupo donde se llega de cualquiera a cualquiera, y a nadie más"
+        bien: true
+      - texto: "Un nodo con muchos vecinos"
+      - texto: "Un ciclo"
+    explica: "Es un trozo entero del grafo."
+  - pregunta: "Un nodo sin aristas, ¿es una componente?"
+    opciones:
+      - texto: "Sí, él solo"
+        bien: true
+      - texto: "No"
+      - texto: "Solo si es el primero"
+    explica: "Se cuenta como un grupo de uno."
+  - pregunta: "¿Cuántas veces hay que empezar una búsqueda?"
+    opciones:
+      - texto: "Una por nodo"
+      - texto: "Una por arista"
+      - texto: "Una por grupo"
+        bien: true
+    explica: "Los demás nodos del grupo ya están marcados."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Una red de computadoras. ¿Están todas conectadas, o hay grupos aislados? ¿Cuántos? ¿Puede la 3 hablar con la 7?
+
+Una búsqueda desde la 0 te dice a quién llega **la 0**. Los demás siguen sin respuesta.
+
+## Míralo paso a paso
+
+<Dibujo id="dfs-componentes" />
+
+## La idea
+
+Una **componente conexa** es un trozo del grafo: dentro se llega de cualquiera a cualquiera, y no hay aristas hacia fuera.
+
+Mira los nodos uno por uno. Si uno **no tiene grupo**, es de un grupo nuevo: búscale todo lo que alcanza y ponles el mismo número. Si ya lo tiene, sáltalo.
+
+El número de grupos es el número de veces que **has tenido que empezar**.
+
+## El código
+
+<ElCodigo algoritmo="dfs-componentes" />
+
+Con los nueve nodos del dibujo:
+
+| Miro | ¿Tiene grupo? | Qué pasa |
+|---|---|---|
+| 0 | no | grupo 0: 0, 1, 2, 3 |
+| 1, 2, 3 | sí | se saltan |
+| 4 | no | grupo 1: 4, 5, 6 |
+| 5, 6 | sí | se saltan |
+| 7 | no | grupo 2: solo él |
+| 8 | no | grupo 3: solo él |
+
+Con el arreglo hecho, saber si dos están conectados es **comparar dos números**: el 3 y el 7 son de los grupos 0 y 2. No.
+
+Aquí se marca al entrar, porque el orden no importa. Podrías usar una cola y sería lo mismo: para esto, BFS y DFS **valen igual**.
+
+## Cuánto cuesta
+
+Parece que un bucle con una búsqueda dentro es `O(n × (n + m))`. No lo es. Cada nodo se marca **una sola vez en todo el programa**, no una vez por búsqueda. En total, **`O(n + m)`**.
+
+Es una cuenta que ya conoces del costo amortizado: no multipliques los bucles, cuenta cuántas veces pasa cada cosa **en total**.
+
+## O con unión-búsqueda
+
+En la ruta anterior hiciste esto mismo con [conjuntos disjuntos](/arboles/union-busqueda/conjuntos-disjuntos). ¿Cuál elegir?
+
+| Situación | Mejor |
+|---|---|
+| Ya tienes todas las aristas | Búsqueda |
+| Las aristas van llegando | Unión-búsqueda |
+| Quieres los nodos de cada grupo | Búsqueda |
+| Solo tienes una lista de aristas | Unión-búsqueda |
+
+## Dónde aparece
+
+- **Islas** en un mapa, o manchas en una foto. Es la lección 35.6.
+- **Cuentas repetidas**: si dos cuentas comparten teléfono, o correo, son de la misma persona. Cada componente es una persona.
+- **¿Se puede unir todo?** Con g grupos hacen falta **g − 1** aristas nuevas.
+
+## Inténtalo
+
+<Construyelo ejercicio="cuantos-grupos" pide="Pasa las aristas a listas de vecinos. Después, cuenta cuántas veces empiezas." />
+
+## Dudas frecuentes
+
+**¿Y con flechas?** La palabra «conexa» se complica, porque se puede ir y no volver. Hay dos versiones: no hacer caso de las flechas, o exigir ida y vuelta. La segunda es la sección 39.
+
+**¿Cuántas aristas necesita un grafo conexo?** Al menos n − 1. Con menos, seguro que está partido. Con más, puede estarlo o no.
+
+<Ojo>
+
+**Recorre los nodos, no las aristas.** Si solo empiezas desde nodos que aparecen en alguna arista, los aislados no se cuentan. El 7 y el 8 del dibujo son dos grupos.
+
+</Ojo>
+
+## En resumen
+
+- Un grupo por cada vez que **empiezas**.
+- El bucle no multiplica: sigue siendo **`O(n + m)`**.
+- Si las aristas van llegando, **unión-búsqueda**.

@@ -1,0 +1,76 @@
+---
+titulo: "Reto: fichas de dominó"
+minutos: 25
+resumen: "Llenar un tablero roto con fichas de dominó. Parece un puzle, y es un emparejamiento."
+preguntas:
+  - pregunta: "¿A qué es igual el flujo máximo?"
+    opciones:
+      - texto: "A la tubería más ancha"
+      - texto: "Al corte mínimo"
+        bien: true
+      - texto: "A lo que sale del inicio"
+    explica: "Es el teorema central de la sección."
+  - pregunta: "¿Para qué sirve sumar a la vuelta?"
+    opciones:
+      - texto: "Para poder corregir una mala elección"
+        bien: true
+      - texto: "Para contar mejor"
+      - texto: "Para que haya ciclos"
+    explica: "Devolver agua es desviarla."
+  - pregunta: "¿Qué aporta BFS en Edmonds-Karp?"
+    opciones:
+      - texto: "Usa menos memoria"
+      - texto: "Las vueltas no dependen de lo grandes que sean los números"
+        bien: true
+      - texto: "Encuentra más flujo"
+    explica: "Los dos llegan al mismo máximo."
+  - pregunta: "¿Qué capacidad tienen las aristas en un emparejamiento?"
+    opciones:
+      - texto: "1"
+        bien: true
+      - texto: "n"
+      - texto: "Infinita"
+    explica: "Cada una se usa o no se usa."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Este reto no habla de agua ni de tareas. Descubrir que lo es forma parte del reto.
+
+## Primera parte
+
+<Clasifica titulo="¿Qué problema es?" pide="Mira si se reparte una cantidad, si se separa algo o si se hacen parejas." opciones={["Flujo máximo", "Corte mínimo", "Emparejamiento", "Asignación con costo"]} casos={[{ texto: "Cuántas personas por minuto pueden salir de un estadio.", es: "Flujo máximo", porque: "Pasillos y puertas con un tope." }, { texto: "Qué carreteras cerrar, gastando lo menos posible, para aislar un incendio.", es: "Corte mínimo", porque: "Separar dos sitios al menor precio." }, { texto: "Repartir 30 turnos: cada persona dijo cuáles puede hacer. Que se cubran los más posibles.", es: "Emparejamiento", porque: "Puede o no puede: sin precios." }, { texto: "Mandar 8 taxis a 8 clientes para que la suma de kilómetros sea la menor.", es: "Asignación con costo", porque: "Cada pareja tiene un precio." }, { texto: "Cuántos megas por segundo puede recibir una oficina usando todos los cables a la vez.", es: "Flujo máximo", porque: "Se suman todos los caminos." }, { texto: "Separar el gato del fondo en una foto, por donde más cambia el color.", es: "Corte mínimo", porque: "Cortar por donde sale barato." }]} />
+
+## Segunda parte
+
+Tienes un tablero con algunas casillas **rotas**. Cada ficha de dominó tapa **dos casillas vecinas**. ¿Cuántas fichas caben, como mucho?
+
+Contar casillas no basta. En esta T hay cuatro libres:
+
+```
+. . .
+# . #
+```
+
+¿Caben dos fichas? La casilla de abajo **solo** puede ir con la del centro, y entonces las dos esquinas quedan solas. Cabe **una**.
+
+**Pista 1.** Pinta el tablero como el del ajedrez. Una ficha tapa siempre **una blanca y una negra**.
+
+**Pista 2.** Dos equipos, y cada ficha es una pareja de uno con otro. ¿Te suena?
+
+**Pista 3.** Las «personas» son las casillas donde fila + columna es par. Sus «tareas», las vecinas libres. Pide a la dueña que se cambie, si está ocupada.
+
+<Construyelo ejercicio="fichas-de-domino" pide="Busca pareja para cada casilla blanca. Para guardar la dueña de una negra, usa la fila y la columna como clave." />
+
+El caso de las **dos esquinas rotas** es famoso. En un tablero de 4 × 4 sin dos esquinas opuestas quedan 14 casillas: cabrían 7 fichas. Pero las dos esquinas son del **mismo color**. Quedan 8 de uno y 6 del otro, y solo caben **6**.
+
+Nadie tiene que probar millones de maneras. Basta con contar colores.
+
+## Lo que te llevas
+
+- **Hueco**, y poder **devolver**: con eso, cualquier mal comienzo se arregla.
+- El **máximo** que pasa es el **mínimo** que cuesta cortar.
+- Emparejar es flujo de 1 en 1. Con precios, la cadena más barata.
+- Mucho problema disfrazado: turnos, fotos, dominó.
+
+Has pintado un tablero con dos colores, y eso lo ha resuelto todo. ¿Qué grafos se pueden pintar con dos? ¿Y con tres, o con cuatro, como un mapa? Es la última sección de la ruta, con los problemas más famosos de los grafos.

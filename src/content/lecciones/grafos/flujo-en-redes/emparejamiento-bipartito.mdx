@@ -1,0 +1,114 @@
+---
+minutos: 9
+resumen: "Personas y tareas. Si la que quiero está ocupada, quizá su dueño pueda cambiarse a otra."
+preguntas:
+  - pregunta: "¿Qué es un emparejamiento?"
+    opciones:
+      - texto: "Parejas en las que nadie se repite"
+        bien: true
+      - texto: "Todas las aristas"
+      - texto: "Una pareja por persona, siempre"
+    explica: "Puede quedar gente sin pareja."
+  - pregunta: "La tarea que quiero está ocupada. ¿Qué se hace?"
+    opciones:
+      - texto: "Se busca otra persona"
+      - texto: "Se pregunta si quien la tiene puede cambiarse a otra"
+        bien: true
+      - texto: "Se deja sin hacer"
+    explica: "Y esa puede preguntar a su vez a una tercera."
+  - pregunta: "¿Qué tiene que ver con el flujo?"
+    opciones:
+      - texto: "Nada"
+      - texto: "Es un flujo donde todo tiene capacidad 1"
+        bien: true
+      - texto: "Es más difícil"
+    explica: "Del inicio a las personas, a las tareas y al fin."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Cuatro personas y cuatro tareas. Cada persona sabe hacer solo algunas. A coge la tarea 0. Llega B, que **solo** sabe hacer la 0. ¿Se queda sin nada?
+
+A también sabía hacer la 1. Si A se cambia, trabajan los dos. Con cuatro personas lo ves. Con cuatrocientas, hace falta un método.
+
+## Míralo paso a paso
+
+<Dibujo id="flu-parejas" />
+
+## La idea
+
+Un grafo es **bipartito** si sus nodos se reparten en dos equipos, y todas las aristas van **de un equipo al otro**. Personas y tareas, por ejemplo: nunca hay una arista entre dos personas.
+
+Un **emparejamiento** es un grupo de aristas que no comparten ningún nodo: cada persona con una tarea como mucho, y cada tarea con una persona como mucho. Buscamos el que tenga **más parejas**.
+
+El método, persona por persona:
+
+1. Mira las tareas que sabe hacer.
+2. Si hay una **libre**, suya.
+3. Si está **ocupada**, pregunta a su dueño: «¿puedes cambiarte a otra?». Es la misma pregunta, otra vez.
+4. Si puede, se cambia, y la tarea queda libre.
+
+Es una búsqueda en profundidad. En cada intento, cada tarea se pregunta **una sola vez**.
+
+## El código
+
+<ElCodigo algoritmo="flujo-parejas" />
+
+| Llega | Qué pasa | Dueños de 0, 1, 2, 3 |
+|---|---|---|
+| A | la 0, libre | A · · · |
+| B | la 0; A pasa a la 1 | B A · · |
+| C | la 1 no; la 2, libre | B A C · |
+| D | la 2; C pasa a la 3 | B A D C |
+
+Mira a **C**. Primero quiere la 1, que es de A. A pregunta por la 0, que es de B. B no sabe hacer nada más. Así que no, y C sigue con la 2.
+
+## Por qué es el máximo
+
+Cada cambio en cadena alterna: una arista nueva, una que se suelta, otra nueva. Empieza y acaba en alguien libre, así que hay **una nueva más** que soltadas. Siempre se gana una pareja.
+
+Claude Berge demostró en 1957 lo que falta: si no existe ninguna cadena así, el emparejamiento **ya es el máximo**. Y una persona que no pudo entrar en su turno tampoco podrá más tarde, así que basta con un intento cada una.
+
+## Es flujo
+
+Añade un inicio unido a cada persona, y un fin unido a cada tarea. Todas las capacidades, **1**. Cada litro es una pareja. «Pídele que se cambie» es **devolver agua**.
+
+Por eso está en esta sección. El código es más corto porque aprovecha que todo es 1.
+
+## Cuánto cuesta
+
+Una búsqueda por persona: **`O(n × m)`**. Para redes enormes existe Hopcroft-Karp, que hace muchas cadenas a la vez: `O(m × √n)`.
+
+## Cuándo no se puede
+
+Si tres personas saben hacer, entre todas, solo dos tareas, una se queda fuera. Philip Hall demostró en 1935 que **ese es el único motivo** posible: si todo grupo de k personas sabe hacer al menos k tareas, hay sitio para todas.
+
+Así, cuando alguien se queda fuera, puedes enseñarle el grupo culpable.
+
+## Inténtalo
+
+<Construyelo ejercicio="cuantas-tareas-se-hacen" pide="Cuenta cuántas veces la función de colocar dice que sí." />
+
+## Dudas frecuentes
+
+**¿Importa el orden de las personas?** El número de parejas, no. Quién se queda con qué, sí.
+
+**¿Y si una persona puede hacer dos tareas?** Ponla dos veces. O usa flujo, con capacidad 2.
+
+**¿Y si no hay dos equipos?** Por ejemplo, hacer parejas dentro de una clase. Existe un algoritmo, el de las flores de Edmonds, y es mucho más complicado.
+
+<Ojo>
+
+**Las tareas vistas se vacían para cada persona, no para cada pregunta.** Si las vacías dentro de la recursión, dos personas se pasan la pregunta para siempre. Si no las vacías nunca, dejas a gente fuera sin motivo.
+
+</Ojo>
+
+## En resumen
+
+- Dos equipos, y parejas **sin repetir a nadie**.
+- ¿Ocupada? Que su dueño **se cambie**, si puede.
+- Es flujo con capacidad **1**. `O(n × m)`.

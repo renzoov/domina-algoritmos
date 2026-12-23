@@ -1,0 +1,114 @@
+---
+minutos: 8
+resumen: "Dos equipos sin que dos rivales queden juntos. Se decide coloreando, y solo falla con los ciclos impares."
+preguntas:
+  - pregunta: "¿Qué es un grafo bipartito?"
+    opciones:
+      - texto: "El que tiene dos nodos"
+      - texto: "El que se puede repartir en dos equipos sin aristas dentro de ninguno"
+        bien: true
+      - texto: "El que está partido en dos trozos"
+    explica: "Todas las aristas van de un equipo al otro."
+  - pregunta: "¿Qué lo impide?"
+    opciones:
+      - texto: "Un ciclo cualquiera"
+      - texto: "Un ciclo con un número impar de nodos"
+        bien: true
+      - texto: "Tener muchas aristas"
+    explica: "En un ciclo impar, al dar la vuelta los colores chocan."
+  - pregunta: "¿Es bipartito un árbol?"
+    opciones:
+      - texto: "Siempre"
+        bien: true
+      - texto: "Nunca"
+      - texto: "Solo si es binario"
+    explica: "No tiene ciclos, así que tampoco impares."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Vas a hacer dos equipos con gente de tu clase. Hay parejas que se llevan fatal, y no quieres que queden juntas. ¿Se puede?
+
+Con tres personas que se llevan mal entre sí, no: dos caerán en el mismo equipo. Pero con treinta personas y cincuenta enemistades, ¿cómo lo sabes?
+
+## Míralo paso a paso
+
+<Dibujo id="cla-lados" />
+
+## La idea
+
+Un grafo es **bipartito** si sus nodos se pueden repartir en dos equipos y **todas** las aristas van de un equipo al otro. Ya usaste uno así con [las personas y las tareas](/grafos/flujo-en-redes/emparejamiento-bipartito). Allí los equipos venían dados. Ahora hay que **encontrarlos**.
+
+El método no tiene nada que decidir:
+
+1. Pon a una persona en el equipo azul.
+2. Todos sus rivales van **obligados** al rosa.
+3. Los rivales de esos, obligados al azul.
+4. Si alguien tiene que ir a los dos, **no se puede**.
+
+Es una BFS que va pintando. Como cada color es obligado, si hay un choque no es por haber elegido mal: es imposible de verdad.
+
+## El código
+
+<ElCodigo algoritmo="clasico-bipartito" />
+
+| Sale | Pinta | Comprueba |
+|---|---|---|
+| 0 (azul) | 1 y 3, rosa | |
+| 1 (rosa) | 2 y 4, azul | el 0, bien |
+| 3 (rosa) | | el 0 y el 4, bien |
+| 2 (azul) | 5, rosa | el 1, bien |
+| 4 (azul) | | el 1, el 3 y el 5, bien |
+| 5 (rosa) | | el 2 y el 4, bien |
+
+En el segundo grafo hay una arista más, la 2-4. Los dos son azules: choque.
+
+## Los ciclos impares
+
+Da la vuelta a un ciclo cambiando de color a cada paso: azul, rosa, azul, rosa… Si tiene un número **par** de nodos, al volver todo encaja. Si es **impar**, el último y el primero quedan del mismo color.
+
+Y al revés también es verdad:
+
+> Un grafo es bipartito si, y solo si, no tiene ningún ciclo **impar**.
+
+Por eso los árboles lo son siempre: no tienen ciclos. Y un tablero también, con sus casillas blancas y negras: era el truco del dominó.
+
+En el dibujo, la arista 2-4 crea el ciclo 1-2-4, de **tres** nodos.
+
+## Para qué sirve saberlo
+
+Muchos problemas dificilísimos se vuelven fáciles en un grafo bipartito. El emparejamiento es un ejemplo. El **coloreo**, que es la lección siguiente, es otro: con dos equipos bastan dos colores.
+
+Por eso conviene preguntarlo siempre: **¿mi grafo tiene dos lados?** Alumnos y cursos, películas y espectadores, compradores y productos.
+
+## Cuánto cuesta
+
+Un recorrido: **`O(n + m)`**.
+
+## Inténtalo
+
+<Construyelo ejercicio="dos-equipos" pide="Cuidado: puede haber varios trozos. Hay que empezar una vez en cada uno." />
+
+## Dudas frecuentes
+
+**¿Se puede hacer con DFS?** Sí, exactamente igual. O con unión-búsqueda: los rivales de una persona van todos juntos.
+
+**¿Hay más de una solución?** En cada trozo hay dos: la que sale y la contraria. Con k trozos, 2ᵏ maneras.
+
+**¿Los equipos quedan igualados?** No tienen por qué. Repartirlos por igual, dando la vuelta a algunos trozos, es otro problema.
+
+<Ojo>
+
+**No basta con mirar el primer trozo.** Si el grafo está partido, el choque puede estar en un trozo al que nunca se llega desde el 0. Es el fallo más común en este ejercicio.
+
+</Ojo>
+
+## En resumen
+
+- Dos equipos, y todas las aristas **cruzan**.
+- Se pinta con BFS: cada color es **obligado**.
+- Solo lo impide un ciclo **impar**. `O(n + m)`.

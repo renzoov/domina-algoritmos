@@ -1,0 +1,116 @@
+---
+minutos: 8
+resumen: "¿A qué distancia queda el hospital más cercano, para todas las casas a la vez? Se empieza con todos los hospitales en la cola."
+preguntas:
+  - pregunta: "¿Qué cambia respecto a la búsqueda normal?"
+    opciones:
+      - texto: "Que al empezar hay varios nodos en la cola"
+        bien: true
+      - texto: "Que hay varias colas"
+      - texto: "Que se repite una vez por origen"
+    explica: "Todos con distancia 0. El resto es igual."
+  - pregunta: "Hay 50 hospitales. ¿Cuánto cuesta frente a uno solo?"
+    opciones:
+      - texto: "50 veces más"
+      - texto: "Lo mismo"
+        bien: true
+      - texto: "El doble"
+    explica: "Cada nodo se sigue visitando una vez."
+  - pregunta: "¿Qué distancia obtiene cada nodo?"
+    opciones:
+      - texto: "La suma a todos los orígenes"
+      - texto: "La del origen más lejano"
+      - texto: "La del origen más cercano"
+        bien: true
+    explica: "La primera onda que llega es la del más cercano."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Una ciudad con 50 hospitales y un millón de cruces. Para **cada** cruce, ¿a cuántos pasos queda el hospital más cercano?
+
+La primera idea: una búsqueda desde cada cruce hasta tocar un hospital. Un millón de búsquedas. La segunda: una desde cada hospital, y quedarse con la menor. Son 50 recorridos enteros. Se puede hacer con **uno**.
+
+## Míralo paso a paso
+
+<Dibujo id="bfs-varios" />
+
+## La idea
+
+Tira **varias piedras a la vez** al estanque. Cada punto del agua se mueve cuando le llega la primera onda, que es la de la piedra más cercana.
+
+En el código, el único cambio es el principio: en vez de meter un nodo en la cola, mete **todos los orígenes**, todos con distancia 0. Lo demás es exactamente igual.
+
+## Por qué funciona
+
+Imagina un nodo nuevo, inventado, unido a todos los hospitales. Una búsqueda normal desde él tendría en la capa 1 a todos los hospitales, en la 2 a los que están a un paso de alguno, y así. Empezar con todos en la cola es lo mismo, **saltándose** ese nodo inventado.
+
+Es un truco que vuelve a menudo: cuando hay varios inicios, piensa en **un inicio más** que los una.
+
+## El código
+
+<ElCodigo algoritmo="bfs-varios" />
+
+En el grafo de siempre, con orígenes 5 y 6:
+
+| Sale | Descubre | Distancia |
+|---|---|---|
+| 5 | 3 | 1 |
+| 6 | 1 | 1 |
+| 3 | 2, 4 | 2 |
+| 1 | nadie: el 4 ya está | — |
+| 2 | 0 | 3 |
+
+El 4 está a 2 pasos del 5 y a 2 del 6. Llega antes la onda del 5, pero la distancia es la misma.
+
+## Cuánto cuesta
+
+**`O(n + m)`**, haya 1 origen o 1000. Cada nodo entra en la cola una sola vez, lo descubra quien lo descubra.
+
+| Manera | Recorridos |
+|---|---|
+| Desde cada cruce | un millón |
+| Desde cada hospital | 50 |
+| Todos a la vez | **1** |
+
+## Saber también cuál
+
+A veces no quieres solo la distancia, sino **qué** hospital es. Guarda en cada nodo su origen: el inicio se apunta a sí mismo, y cada nodo copia el de quien lo descubre.
+
+Con eso el mapa queda repartido en **zonas**, una por hospital. Es como se decide a qué tienda le toca cada calle.
+
+## Dónde aparece
+
+- **Algo que se extiende**: un fuego, un rumor, una enfermedad. ¿Cuándo llega a todos? La respuesta es la distancia más grande.
+- **Distancia al borde**: todos los bordes son orígenes.
+- **Escapar de un fuego**: una búsqueda para el fuego y otra para ti. Puedes pisar una casilla si llegas **antes** que él.
+
+La pista en el enunciado es la palabra **«más cercano»** junto a «para cada», o que varias cosas empiecen **al mismo tiempo**.
+
+## Inténtalo
+
+<Construyelo ejercicio="naranjas-podridas" pide="Mete todas las podridas en la cola con minuto 0. El último minuto que veas es la respuesta, si no queda ninguna sana." />
+
+## Dudas frecuentes
+
+**¿Importa el orden de los orígenes?** Para las distancias, no. Para saber qué origen gana en un empate, sí: el que entró antes.
+
+**¿Y si no hay ninguno?** La cola empieza vacía y todos se quedan en −1. Tiene sentido: no se llega desde ninguna parte.
+
+**¿Y si quiero la distancia al más lejano?** Esto no sirve. Hace falta un recorrido por origen.
+
+<Ojo>
+
+**Mételos todos antes de empezar.** Si metes el primero, recorres, y luego metes el segundo, el primero ya ha marcado todo el grafo con sus distancias, y el segundo no podrá mejorarlas.
+
+</Ojo>
+
+## En resumen
+
+- Todos los orígenes a la cola, con **distancia 0**.
+- Cada nodo recibe la distancia al **más cercano**.
+- Cuesta lo mismo que uno solo. Pista: «el más cercano», «a la vez».

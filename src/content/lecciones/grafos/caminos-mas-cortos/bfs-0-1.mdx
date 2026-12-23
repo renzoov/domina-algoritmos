@@ -1,0 +1,118 @@
+---
+minutos: 8
+resumen: "Si cada paso es gratis o cuesta 1, no hace falta un montículo: basta una cola por la que se entra por los dos lados."
+preguntas:
+  - pregunta: "Un paso gratis, ¿por dónde entra en la cola?"
+    opciones:
+      - texto: "Por delante"
+        bien: true
+      - texto: "Por detrás"
+      - texto: "Da igual"
+    explica: "Está a la misma distancia que el que acaba de salir."
+  - pregunta: "¿Cuánto cuesta?"
+    opciones:
+      - texto: "O((n + m) log n)"
+      - texto: "O(n + m)"
+        bien: true
+      - texto: "O(n²)"
+    explica: "Entrar por cualquiera de los dos lados es inmediato."
+  - pregunta: "¿Sirve si los pesos son 0, 1 y 2?"
+    opciones:
+      - texto: "Sí, igual"
+      - texto: "No así: la cola dejaría de estar ordenada"
+        bien: true
+      - texto: "Solo con flechas"
+    explica: "Con dos valores basta con dos sitios. Para más, hacen falta más colas."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un mapa lleno de muros. Andar es gratis, pero para atravesar un muro tienes que romperlo. ¿Cuántos hay que romper, como mínimo, para cruzar?
+
+Los pesos no son iguales, así que BFS no sirve. Dijkstra sí. Pero solo hay **dos pesos**, el 0 y el 1. ¿De verdad hace falta un montículo para ordenar dos valores?
+
+## Míralo paso a paso
+
+<Dibujo id="cam-cero-uno" />
+
+## La idea
+
+¿Por qué funciona BFS con una cola normal? Porque la cola está siempre **ordenada**: primero los de distancia d, después los de d + 1. Nunca hay más de dos valores.
+
+Con pesos 0 y 1 pasa casi lo mismo. Sale un nodo a distancia d:
+
+- Un vecino que cuesta **1** está a d + 1. Va **al final**, como siempre.
+- Un vecino **gratis** está a d. Es de los más cercanos: va **delante de todos**.
+
+La cola sigue ordenada, y el siguiente en salir es siempre el más cercano. Es Dijkstra, sin montículo.
+
+Hace falta una [cola doble](/estructuras-lineales/colas/cola-doble), por la que se puede meter por delante y por detrás.
+
+## El código
+
+<ElCodigo algoritmo="camino-cero-uno" />
+
+En JavaScript, TypeScript y Go no hay una cola así, y se usan **dos listas**: una para el costo de ahora y otra para el siguiente. Lo gratis va a la primera; lo que cuesta 1, a la segunda. Al vaciarse la primera, se cambian.
+
+En el mapa del dibujo:
+
+| Rompiendo | Se llega a |
+|---|---|
+| 0 | 3 casillas, las de la esquina |
+| 1 | 13 casillas más |
+| 2 | otras 13, con **la salida** |
+
+## Aquí un nodo puede entrar dos veces
+
+En BFS, la primera vez que ves un nodo es la buena. Aquí **no**: puede verse primero con un costo de 1, por encima de un muro, y después gratis dando la vuelta.
+
+Por eso el código no pregunta «¿visto?», sino «**¿mejora?**». Es la operación de siempre. Un nodo puede entrar una segunda vez, y no más: su distancia solo puede bajar de d + 1 a d.
+
+## Cuánto cuesta
+
+**`O(n + m)`**, sin el logaritmo. En un tablero grande se nota.
+
+Con pesos pequeños, por ejemplo del 0 al 5, hay una versión con **una lista por costo**: seis en vez de dos. Se conoce como algoritmo de Dial.
+
+## Dónde aparece
+
+El truco está en **reconocerlo**. Casi nunca te hablan de pesos 0 y 1:
+
+| Gratis | Cuesta 1 |
+|---|---|
+| Seguir la flecha del suelo | Girarla |
+| Seguir en la misma línea de metro | Hacer transbordo |
+| Usar la calle en su sentido | Ir en contra |
+| Seguir recto | Girar |
+
+En los dos últimos, el estado puede tener que incluir **en qué dirección vas** o en qué línea estás.
+
+La frase que lo delata: «el **menor número** de cambios», o de roturas, o de infracciones, cuando lo demás no cuesta.
+
+## Inténtalo
+
+<Construyelo ejercicio="girar-flechas" pide="Desde cada casilla hay cuatro movimientos: el de su flecha es gratis, y los otros tres cuestan 1." />
+
+## Dudas frecuentes
+
+**¿Y si los pesos son 0 y 5?** Vale igual: es 0 y 1 con otra unidad. Lo importante es que haya un cero y **un solo** valor más.
+
+**¿Y si son 1 y 2?** Parte cada arista de 2 en dos de 1, con un nodo inventado en medio, y usa BFS normal.
+
+**¿Puedo hacerlo con Dijkstra y ya?** Sí, y para tamaños normales es suficiente. Esto es más rápido y, en muchos lenguajes, más corto.
+
+<Ojo>
+
+**No marques los nodos como vistos al entrar**, por costumbre. Aquí es un error: te quedarías con la primera distancia, que puede no ser la buena.
+
+</Ojo>
+
+## En resumen
+
+- Gratis, **delante**; cuesta 1, **detrás**.
+- Se pregunta si **mejora**, no si está visto.
+- Dijkstra sin montículo: **`O(n + m)`**.

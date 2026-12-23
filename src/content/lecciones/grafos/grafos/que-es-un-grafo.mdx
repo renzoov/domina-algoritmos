@@ -1,0 +1,110 @@
+---
+minutos: 9
+resumen: "Puntos unidos por líneas, sin ninguna regla más. Con eso se dibujan ciudades, amistades, páginas y tareas."
+preguntas:
+  - pregunta: "¿Qué es una arista?"
+    opciones:
+      - texto: "Un punto del grafo"
+      - texto: "La unión entre dos nodos"
+        bien: true
+      - texto: "El número de nodos"
+    explica: "Los puntos son los nodos, y las líneas, las aristas."
+  - pregunta: "¿En qué se diferencia un árbol de un grafo cualquiera?"
+    opciones:
+      - texto: "El árbol no tiene ciclos y está todo unido"
+        bien: true
+      - texto: "El árbol tiene más nodos"
+      - texto: "El grafo no tiene nodos"
+    explica: "Un árbol es un caso especial de grafo."
+  - pregunta: "Un nodo tiene 4 aristas. ¿Cómo se llama ese 4?"
+    opciones:
+      - texto: "Su peso"
+      - texto: "Su grado"
+        bien: true
+      - texto: "Su altura"
+    explica: "El grado cuenta las aristas que lo tocan."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+En un [árbol](/arboles/arboles/que-es-un-arbol), cada nodo cuelga de uno solo. Pero en el mundo casi nada es así. A una ciudad se llega por varias carreteras. Tú eres amigo de Ana, Ana de Luis, y Luis también de ti. Si lo dibujas, sale una **red**, con vueltas y atajos.
+
+Hace falta una estructura **sin reglas**: cualquiera puede unirse con cualquiera.
+
+## Míralo paso a paso
+
+<Dibujo id="grafo-partes" />
+
+## La idea
+
+Un **grafo** son dos cosas:
+
+- **Nodos**: las cosas. También se llaman *vértices*.
+- **Aristas**: las uniones entre dos nodos.
+
+Nada más. No hay raíz, ni arriba y abajo, ni izquierda y derecha. La **posición** en el dibujo no significa nada: puedes mover los nodos por el papel y, si las uniones son las mismas, es **el mismo grafo**.
+
+## Las palabras que hacen falta
+
+| Palabra | Qué es |
+|---|---|
+| Vecino | Un nodo unido a otro por una arista |
+| Grado | Cuántas aristas tocan a un nodo |
+| Camino | Nodos seguidos, cada uno unido al siguiente |
+| Ciclo | Un camino que vuelve al principio sin repetir aristas |
+| Conexo | Desde cualquier nodo se llega a todos |
+
+En el dibujo, el grado de B es 3; A-B-D-E es un camino; y A-B-C-A, un ciclo.
+
+Un grafo puede estar **partido** en trozos que no se tocan. Cada trozo se llama **componente**. Los encontrarás en la sección 35.
+
+## Un árbol es un grafo
+
+Un árbol es un grafo **conexo y sin ciclos**. Todo lo de esta ruta sirve también para árboles. Al revés, no: en un grafo tendrás que preocuparte de algo que en un árbol no pasaba nunca.
+
+**Puedes volver a un sitio en el que ya has estado.** Si no apuntas por dónde has pasado, darás vueltas para siempre. Casi todos los algoritmos de esta ruta llevan una lista de **visitados**.
+
+## Cuántas aristas puede haber
+
+En adelante, **n** será el número de nodos y **m** el de aristas.
+
+Si todos están unidos con todos, cada nodo tiene n − 1 vecinos. Son n × (n − 1), pero así cuentas cada arista dos veces: **n × (n − 1) ÷ 2**.
+
+| Nodos | Aristas, como mucho |
+|---|---|
+| 5 | 10 |
+| 100 | 4950 |
+| Un millón | Casi medio billón |
+
+Los grafos reales tienen muchísimas menos. En una red social con un millón de personas, cada una tiene unos cientos de amigos, no un millón. Se dice que son **dispersos**. Si tienen casi todas las aristas posibles, son **densos**. Esa diferencia decidirá cómo guardarlos.
+
+## Los siete puentes
+
+En 1736, la ciudad de Königsberg tenía siete puentes, y sus vecinos se preguntaban si se podía dar un paseo cruzando **cada uno una sola vez**. Leonhard Euler vio que el mapa no importaba: solo qué trozos de tierra unía cada puente. Con eso demostró que **era imposible**, y nació la teoría de grafos. Verás su truco en la última sección de la ruta.
+
+## Inténtalo
+
+<Construyelo ejercicio="grado-de-cada-nodo" pide="Cada arista toca a dos nodos: suma 1 a los dos." />
+
+## Dudas frecuentes
+
+**¿Puede un nodo estar unido consigo mismo?** Puede: se llama *lazo*. Y puede haber dos aristas entre los mismos nodos. En esta ruta no los habrá, salvo que se diga.
+
+**¿Un nodo puede no tener aristas?** Sí. Es un nodo aislado, y sigue siendo parte del grafo.
+
+**¿Es lo mismo que una gráfica?** No. Una gráfica de barras muestra números. Un grafo muestra **relaciones**.
+
+<Ojo>
+
+**La suma de todos los grados es el doble de las aristas.** Cada arista cuenta en sus dos extremos. Es una comprobación rápida: si te sale impar, hay un error.
+
+</Ojo>
+
+## En resumen
+
+- Un grafo son **nodos y aristas**; el dibujo no importa.
+- **Grado, camino, ciclo** y **componente** son las palabras básicas.
+- Puede haber vueltas: hay que **apuntar por dónde has pasado**.

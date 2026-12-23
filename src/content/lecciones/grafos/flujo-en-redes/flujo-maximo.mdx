@@ -1,0 +1,111 @@
+---
+minutos: 8
+resumen: "Tuberías con un tope cada una. ¿Cuánta agua llega como mucho? Dos reglas y un cuello de botella."
+preguntas:
+  - pregunta: "Por una tubería de 5 pasan 3. ¿Cuánto hueco queda?"
+    opciones:
+      - texto: "5"
+      - texto: "2"
+        bien: true
+      - texto: "8"
+    explica: "Lo que cabe menos lo que lleva."
+  - pregunta: "Entran 7 litros en un cruce que no es el inicio ni el fin. ¿Cuántos salen?"
+    opciones:
+      - texto: "7"
+        bien: true
+      - texto: "Los que quepan"
+      - texto: "Ninguno"
+    explica: "El agua no se crea ni se pierde por el camino."
+  - pregunta: "Una ruta pasa por tuberías de 9, 5 y 7. ¿Cuánta agua lleva como mucho?"
+    opciones:
+      - texto: "21"
+      - texto: "9"
+      - texto: "5"
+        bien: true
+    explica: "Manda la más estrecha."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Una ciudad recibe agua de un depósito. Entre los dos hay una red de tuberías, unas anchas y otras estrechas. En verano falta agua. ¿Cuánta puede llegar **como máximo**? ¿Y qué tubería habría que ensanchar?
+
+Hasta ahora, el número de una arista era una **distancia**. Ahora es un **tope**: lo que cabe. Y la pregunta deja de ser «¿por dónde voy?». Es «¿cuánto cabe, usando **todos** los caminos a la vez?».
+
+## Míralo paso a paso
+
+En las tuberías se lee **lo que lleva / lo que cabe**.
+
+<Dibujo id="flu-maximo" />
+
+## Las palabras
+
+- **Red de flujo**: un grafo con flechas donde cada una tiene una **capacidad**, lo que cabe.
+- **Inicio** (o fuente): de donde sale todo. Aquí, el 0.
+- **Fin** (o sumidero): adonde llega todo. Aquí, el 5.
+- **Flujo**: cuánto lleva cada tubería.
+
+## Dos reglas
+
+Para que un reparto sea posible:
+
+1. **No pasarse.** Cada tubería lleva entre 0 y su capacidad.
+2. **No perder nada.** En cada cruce del medio, sale justo **lo que entra**.
+
+El inicio y el fin son la excepción: de uno solo sale, y al otro solo llega. Lo que sale del inicio es igual a lo que llega al fin. Esa cantidad es el **valor** del flujo, y es la que queremos hacer lo más grande posible.
+
+## Un reparto, comprobado
+
+En la opción «Dos caminos» llegan 11 litros:
+
+| Cruce | Entra | Sale |
+|---|---|---|
+| 1 | 5 | 5 |
+| 2 | 6 | 6 |
+| 3 | 5 | 5 |
+| 4 | 6 | 6 |
+
+Las dos reglas se cumplen. Pero no es el máximo: caben **13**.
+
+## Por qué no es fácil
+
+Podrías pensar en sumar las tuberías que salen del depósito: 9 + 6 = **15**. O las que llegan a la ciudad: 7 + 7 = **14**. Ninguna de las dos es la respuesta. El tapón está **en medio**, y no se ve a simple vista.
+
+Tampoco vale calcular el mejor camino y ya está. El mejor lleva 6. Hace falta combinar varios, y pueden **estorbarse**: dos caminos que usan la misma tubería se reparten el sitio.
+
+## No es solo agua
+
+| Qué fluye | Las aristas | El tope |
+|---|---|---|
+| Coches | calles | coches por hora |
+| Datos | cables | megas por segundo |
+| Personas | puertas | personas por minuto |
+| Mercancía | trenes | vagones al día |
+
+Y las sorpresas vienen después: repartir **tareas**, o separar una persona del fondo de una foto, son también problemas de flujo.
+
+## Inténtalo
+
+<Construyelo ejercicio="flujo-valido" pide="Dos comprobaciones: que ninguna tubería se pase, y que en cada nodo del medio entre lo mismo que sale." />
+
+## Dudas frecuentes
+
+**¿Y si hay varios depósitos?** Añade un nodo inventado, con una tubería sin tope a cada uno. El truco de siempre.
+
+**¿Y si el tope está en el cruce, y no en la tubería?** Parte el cruce en dos, «entrada» y «salida», y únelos con una tubería de ese tope.
+
+**¿Puede haber varios repartos máximos?** Sí, muchos. Todos llevan el mismo total.
+
+<Ojo>
+
+**El flujo es una cantidad por segundo, no un viaje.** Todas las tuberías funcionan a la vez. No hay un orden, ni un litro que vaya primero.
+
+</Ojo>
+
+## En resumen
+
+- **Capacidad**: lo que cabe. **Flujo**: lo que pasa.
+- No pasarse, y que en cada cruce **salga lo que entra**.
+- El máximo lo decide un tapón que suele estar **en medio**.

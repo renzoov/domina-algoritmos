@@ -1,0 +1,79 @@
+---
+titulo: "Reto: contar lagos"
+minutos: 25
+resumen: "Distingue un lago del mar: agua que no llega al borde del mapa por ningún camino."
+preguntas:
+  - pregunta: "Desde un nodo se ve otro que está «en marcha». ¿Qué has encontrado?"
+    opciones:
+      - texto: "Un ciclo"
+        bien: true
+      - texto: "Una componente"
+      - texto: "El final"
+    explica: "Hay camino de él hasta ti, y ahora de ti hasta él."
+  - pregunta: "El nodo a tiene 3/10 y el b, 11/14. ¿Cuelga b de a?"
+    opciones:
+      - texto: "Sí"
+      - texto: "No, los intervalos están separados"
+        bien: true
+      - texto: "No se sabe"
+    explica: "b entra cuando a ya ha salido."
+  - pregunta: "Un pasillo de un millón de casillas. ¿Qué evitas?"
+    opciones:
+      - texto: "La recursión"
+        bien: true
+      - texto: "La cola"
+      - texto: "La pila propia"
+    explica: "Un millón de llamadas pendientes agotan la pila de llamadas."
+  - pregunta: "Un grafo tiene 10 nodos, 3 grupos y ningún ciclo. ¿Cuántas aristas tiene?"
+    opciones:
+      - texto: "9"
+      - texto: "7"
+        bien: true
+      - texto: "10"
+    explica: "Sin ciclos, son n menos el número de grupos."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Este reto junta la sección: elegir la búsqueda, inundar regiones y pensar **desde dónde** conviene empezar.
+
+## Primera parte
+
+<Clasifica titulo="¿Anchura o profundidad?" pide="Busca la palabra «mínimo», y pregúntate si hace falta conocer el camino actual." opciones={["Anchura", "Profundidad", "Cualquiera"]} casos={[{ texto: "El menor número de transbordos en el metro.", es: "Anchura", porque: "Menor número de pasos: por capas." }, { texto: "Saber si las fórmulas de una hoja se llaman en círculo.", es: "Profundidad", porque: "Hay que saber qué está en marcha." }, { texto: "Contar las manchas de una imagen.", es: "Cualquiera", porque: "Solo importa qué píxeles se tocan." }, { texto: "Escribir todas las rutas posibles entre dos salas de un museo.", es: "Profundidad", porque: "Se prueba un camino, se deshace y se prueba otro." }, { texto: "La farmacia más cercana.", es: "Anchura", porque: "La primera que toca la onda es la más cercana." }, { texto: "Saber si dos computadoras están en la misma red.", es: "Cualquiera", porque: "Basta con ver si se llega." }]} />
+
+## Segunda parte
+
+En un mapa, `#` es tierra y `.` es agua. Un **lago** es una zona de agua que **no llega al borde** del mapa. ¿Cuántos hay?
+
+**Pista 1.** Contar zonas de agua es contar islas al revés. Eso ya sabes hacerlo. El problema es saber cuáles tocan el borde.
+
+**Pista 2.** Podrías inundar cada zona y, mientras tanto, apuntar si has pisado el borde. Funciona. Pero hay algo más simple si le das la vuelta a la pregunta.
+
+**Pista 3.** ¿Qué agua **no** es de un lago? La que se alcanza **desde el borde**. Empieza por ahí: inunda desde cada casilla del borde y hazla desaparecer. Lo que quede son lagos.
+
+<Construyelo ejercicio="cuenta-los-lagos" pide="Primero, inunda desde los cuatro bordes. Después, cuenta las zonas de agua que quedan." />
+
+En este mapa, la zona de la derecha sale por abajo:
+
+```
+#####
+#.#.#
+###.#
+```
+
+| Paso | Agua que queda |
+|---|---|
+| Al empezar | 3 casillas |
+| Inundar desde el borde | 1 casilla |
+| Contar | **1 lago** |
+
+**Empezar por el otro lado** es un truco que vale para mucho: en vez de preguntar a cada zona si llega al borde, pregunta al borde a dónde llega.
+
+## Lo que te llevas
+
+- **Hasta el fondo y volver**, con recursión o con una pila.
+- **Tres estados** para los ciclos; dos horas para saber qué cuelga de qué.
+- Inundar es buscar en una cuadrícula.
+- Mínimo, anchura; camino actual, profundidad.
+
+En la lección de los tiempos quedó una promesa: las horas de salida esconden un orden. Sirve para vestirse, para cocinar y para instalar programas: **qué hacer antes de qué**. Es la siguiente sección.

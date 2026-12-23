@@ -1,0 +1,123 @@
+---
+minutos: 9
+resumen: "Un reloj que avanza al entrar y al salir. Con dos números por nodo se sabe al instante si uno cuelga de otro."
+preguntas:
+  - pregunta: "¿Cuándo avanza el reloj?"
+    opciones:
+      - texto: "Solo al entrar"
+      - texto: "Al entrar en un nodo y al salir de él"
+        bien: true
+      - texto: "Cada segundo"
+    explica: "Por eso, con n nodos, acaba en 2n."
+  - pregunta: "El 1 tiene 2/7 y el 4 tiene 5/6. ¿Cuelga el 4 del 1?"
+    opciones:
+      - texto: "Sí, su intervalo está dentro"
+        bien: true
+      - texto: "No"
+      - texto: "No se puede saber"
+    explica: "2 < 5 y 6 < 7."
+  - pregunta: "¿Pueden dos intervalos cruzarse a medias?"
+    opciones:
+      - texto: "Sí, a menudo"
+      - texto: "No: uno contiene al otro, o están separados"
+        bien: true
+      - texto: "Solo en grafos dirigidos"
+    explica: "Se sale primero de lo último en que se entró."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Una empresa con cien mil personas y un millón de preguntas: ¿está Marta por debajo de Raúl? Subir desde Marta de responsable en responsable funciona, pero en una cadena larga son muchos pasos **por cada pregunta**.
+
+¿Se puede contestar mirando dos números?
+
+## Míralo paso a paso
+
+<Dibujo id="dfs-tiempos" />
+
+## La idea
+
+Lleva un **reloj** durante la búsqueda en profundidad. Suma 1 cada vez que entras en un nodo y cada vez que sales. Apunta las dos horas.
+
+El nodo que está debajo de otro se visita **mientras** el de arriba está en marcha: se entra después y se sale antes. Su intervalo queda **dentro**, como una caja en otra caja.
+
+- **b cuelga de a** si a entra antes que b, y b sale antes que a.
+
+Dos comparaciones. Da igual lo grande que sea el árbol.
+
+## El código
+
+<ElCodigo algoritmo="dfs-tiempos" />
+
+| Nodo | Entra | Sale |
+|---|---|---|
+| 0 | 1 | 12 |
+| 1 | 2 | 7 |
+| 3 | 3 | 4 |
+| 4 | 5 | 6 |
+| 2 | 8 | 11 |
+| 5 | 9 | 10 |
+
+- ¿4 bajo 1? El intervalo 5–6 está dentro de 2–7. **Sí**.
+- ¿4 bajo 2? El 5–6 y el 8–11 están separados. **No**.
+
+## Son paréntesis
+
+Escribe un `(` al entrar y un `)` al salir:
+
+```
+0( 1( 3() 4() ) 2( 5() ) )
+```
+
+Siempre salen bien emparejados, porque se sale primero de lo último en que se entró. Es una [pila](/estructuras-lineales/pilas/parentesis-balanceados). Por eso dos intervalos **nunca se cruzan a medias**: o uno dentro de otro, o separados.
+
+## Cuánto cuesta
+
+Preparar los tiempos es **una búsqueda**: `O(n)` en un árbol. Después, cada pregunta es **`O(1)`**. Con un millón de preguntas, esa preparación se paga sola.
+
+## Un subárbol es un tramo
+
+Otra forma de verlo. Ordena los nodos por hora de entrada: 0, 1, 3, 4, 2, 5. Los que cuelgan del 1 son 1, 3, 4: **seguidos**. Los del 2 son 2, 5: seguidos también.
+
+Un subárbol entero se convierte en un **tramo de un arreglo**. ¿«Suma los sueldos de todo el equipo de Marta»? Es la suma de un tramo, y eso ya sabes hacerlo muy rápido con un [árbol de Fenwick](/arboles/arboles-para-rangos/arbol-de-fenwick), aunque los sueldos cambien.
+
+## En un grafo cualquiera
+
+En un grafo con vueltas, las horas permiten **clasificar** las flechas. Con una flecha de u a v, al mirarla:
+
+| Flecha | v está |
+|---|---|
+| De árbol | nuevo: se baja por ella |
+| Hacia atrás | en marcha: **hay un ciclo** |
+| Hacia delante | terminado, y cuelga de u |
+| Cruzada | terminado, en otra rama |
+
+Y la hora de **salida** guarda un secreto: si no hay ciclos, al ordenar los nodos **de la última salida a la primera** todas las flechas van hacia delante. Es el orden topológico, en la próxima sección.
+
+## Inténtalo
+
+<Construyelo ejercicio="quien-manda-a-quien" pide="Calcula las horas una sola vez, y contesta cada pregunta con dos comparaciones." />
+
+## Dudas frecuentes
+
+**¿Tengo que contar también las salidas?** Hay otra versión en la que el reloj solo avanza al entrar, y al salir se apunta la última hora usada. Sirve igual. Elige una y no las mezcles.
+
+**¿Y si el árbol cambia?** Hay que calcularlo de nuevo. Esto es para árboles que se quedan quietos.
+
+**¿Un nodo cuelga de sí mismo?** Con las comparaciones estrictas, no. Con «menor o igual», sí. Mira qué te piden.
+
+<Ojo>
+
+**Los números dependen del orden de los hijos**, pero las respuestas no. No compares tus tiempos con los de otra persona: compara las respuestas.
+
+</Ojo>
+
+## En resumen
+
+- El reloj avanza **al entrar y al salir**.
+- **Dentro** del intervalo = cuelga de él. `O(1)` por pregunta.
+- Un subárbol es un **tramo seguido** en el orden de entrada.

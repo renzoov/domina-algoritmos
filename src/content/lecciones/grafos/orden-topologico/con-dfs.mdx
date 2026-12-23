@@ -1,0 +1,118 @@
+---
+minutos: 9
+resumen: "Al salir de un nodo, todo lo que va después ya está colocado. Ponlo delante y tendrás el orden."
+preguntas:
+  - pregunta: "¿Cuándo se añade un nodo al orden?"
+    opciones:
+      - texto: "Al entrar en él"
+      - texto: "Al salir de él"
+        bien: true
+      - texto: "Cuando llega a 0"
+    explica: "Entonces todo lo que depende de él ya se ha añadido."
+  - pregunta: "La lista de salidas se llena por el final. ¿Qué falta?"
+    opciones:
+      - texto: "Ordenarla"
+      - texto: "Darle la vuelta"
+        bien: true
+      - texto: "Quitar repetidos"
+    explica: "Lo primero en salir es lo último que hay que hacer."
+  - pregunta: "¿Por qué no vale el orden de entrada?"
+    opciones:
+      - texto: "Se puede entrar en un nodo antes que en otro del que depende"
+        bien: true
+      - texto: "Es más lento"
+      - texto: "Tiene repetidos"
+    explica: "Con dos flechas hacia el mismo sitio, la segunda puede venir de un nodo que aún no se ha visto."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Kahn empieza por el principio: lo que no espera a nadie. También se puede pensar **desde el final**. ¿Qué tarea puede ir la última? Una de la que no dependa nada. Y la [búsqueda en profundidad](/grafos/busqueda-en-profundidad/la-idea) llega al final de los caminos antes que a ningún otro sitio.
+
+## Míralo paso a paso
+
+<Dibujo id="topo-dfs" />
+
+## La idea
+
+Baja en profundidad desde cualquier nodo. Cuando **sales** de él, has visitado todo lo que se alcanza siguiendo sus flechas, es decir, todo lo que va **después**. Y todo eso ya está en la lista.
+
+Así que ponlo **delante de todos**. Es seguro: lo que tiene que ir detrás, ya está detrás.
+
+Es exactamente el **postorden**, dado la vuelta.
+
+## El código
+
+En vez de añadir por delante, que en un arreglo es lento, se añade por el final y se da la vuelta **una vez** al terminar:
+
+<ElCodigo algoritmo="topo-dfs" />
+
+Con las seis tareas:
+
+| Pasa | Lista, por el final |
+|---|---|
+| Baja 0, 2, 4, 5 | |
+| Sale del 5 | 5 |
+| Sale del 4, del 2 y del 0 | 5, 4, 2, 0 |
+| Empieza en el 1, baja al 3 | |
+| Sale del 3 | 5, 4, 2, 0, 3 |
+| Sale del 1 | 5, 4, 2, 0, 3, 1 |
+
+Al revés: **1, 3, 0, 2, 4, 5**. No es el mismo orden que dio Kahn, y es igual de válido. Compruébalo: el 2 espera al 0 y al 1, y los dos están antes. El 4 espera al 2 y al 3: también.
+
+## Por qué no sirve el orden de entrada
+
+Es la tentación: «los visito siguiendo las flechas, así que ya salen en orden». Mira las entradas: 0, 2, 4, 5, 1, 3. El **2** sale antes que el **1**, y el 2 espera al 1. Mal.
+
+DFS entró en el 2 por el 0, sin saber que había otra flecha que le llegaba. Al **salir**, en cambio, no hay duda posible.
+
+## Por qué funciona siempre
+
+Toma una flecha a→b. ¿Sale b antes que a? Al mirar esa flecha desde a:
+
+- Si b es **nuevo**, se baja a él, y se sale de b antes que de a. Bien.
+- Si b ha **terminado**, ya había salido. Bien.
+- Si b está **en marcha**, hay un ciclo, y hemos dicho que no los hay.
+
+Siempre sale b antes. Al dar la vuelta, a queda delante.
+
+## Kahn o DFS
+
+| | Kahn | DFS |
+|---|---|---|
+| Piensa desde | el principio | el final |
+| Ciclos | faltan nodos | hacen falta tres estados |
+| Tandas a la vez | fácil | no |
+| Solo lo que necesita uno | no | **fácil** |
+
+La última fila es importante. Para instalar **un** paquete no quieres ordenar los dos millones que existen. Empieza la búsqueda en él, siguiendo «necesita a», y visitarás solo lo que hace falta.
+
+En ese caso las flechas van al revés, de lo que necesita a lo necesitado, y la lista de salidas sale ya **en el orden bueno**: no hay que darle la vuelta.
+
+## Inténtalo
+
+<Construyelo ejercicio="plan-de-instalacion" pide="Baja por lo que necesita cada paquete, y añádelo al salir. Piensa si hay que darle la vuelta." />
+
+## Dudas frecuentes
+
+**¿Importa por qué nodo empiezo?** No. Cambia qué orden sale, pero siempre es válido.
+
+**¿Y si no compruebo los ciclos?** Dará una lista cualquiera, sin avisar, y estará mal. Si no te fías de los datos, usa los tres estados.
+
+**¿Puede agotar la pila de llamadas?** Sí, con una cadena de miles de tareas. Kahn no tiene ese problema.
+
+<Ojo>
+
+**Una sola lista para todas las búsquedas.** Si creas una por cada inicio y luego las juntas, el orden entre ellas puede quedar mal. Y se da la vuelta al final del todo, no tras cada una.
+
+</Ojo>
+
+## En resumen
+
+- Añade cada nodo **al salir** y da la vuelta a la lista.
+- El orden de **entrada no vale**.
+- Ideal para «solo lo que necesita este»; Kahn, para tandas y ciclos.

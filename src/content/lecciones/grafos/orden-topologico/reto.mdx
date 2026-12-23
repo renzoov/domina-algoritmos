@@ -1,0 +1,82 @@
+---
+titulo: "Reto: el alfabeto secreto"
+minutos: 25
+resumen: "Descubre el alfabeto de una lengua desconocida a partir de un diccionario ordenado."
+preguntas:
+  - pregunta: "¿Cuándo no existe un orden topológico?"
+    opciones:
+      - texto: "Cuando hay un ciclo"
+        bien: true
+      - texto: "Cuando hay muchos nodos"
+      - texto: "Cuando el grafo está partido"
+    explica: "Los del ciclo se esperan entre sí."
+  - pregunta: "En Kahn, la cola tiene tres nodos a la vez. ¿Qué significa?"
+    opciones:
+      - texto: "Un error"
+      - texto: "Que hay más de un orden posible"
+        bien: true
+      - texto: "Que hay un ciclo"
+    explica: "Podrías sacar cualquiera de los tres."
+  - pregunta: "Tres tareas de 5, 8 y 2 días, y ninguna espera a otra. ¿Cuánto dura el proyecto con gente suficiente?"
+    opciones:
+      - texto: "15"
+      - texto: "8"
+        bien: true
+      - texto: "5"
+    explica: "Se hacen a la vez: manda la más larga."
+  - pregunta: "Con DFS, ¿cuándo se añade cada nodo?"
+    opciones:
+      - texto: "Al entrar"
+      - texto: "Al salir, y al final se da la vuelta"
+        bien: true
+      - texto: "Al verlo por segunda vez"
+    explica: "Al salir, todo lo posterior ya está."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Este reto junta la sección, y añade lo más difícil: aquí nadie te da el grafo. Hay que **sacarlo** de los datos.
+
+## Primera parte
+
+<Clasifica titulo="¿Qué te están pidiendo?" pide="Todas se resuelven con un DAG. Di qué parte de la sección usarías." opciones={["Un orden", "Buscar un ciclo", "Camino más largo", "Tandas"]} casos={[{ texto: "El plan de estudios, ¿es posible o alguna asignatura se pide a sí misma dando un rodeo?", es: "Buscar un ciclo", porque: "Es posible solo si no hay ninguno." }, { texto: "Hay que cargar 40 tablas de una base de datos sin romper las claves foráneas.", es: "Un orden", porque: "Cada tabla, después de las que usa." }, { texto: "¿Cuándo estará lista la casa, con todos los equipos trabajando?", es: "Camino más largo", porque: "La cadena más larga marca el final." }, { texto: "Repartir la compilación entre 8 procesadores.", es: "Tandas", porque: "Grupos de tareas que no se necesitan entre sí." }, { texto: "Una hoja de cálculo no termina nunca de calcular.", es: "Buscar un ciclo", porque: "Alguna fórmula se usa a sí misma, directamente o no." }, { texto: "¿Qué tarea conviene acelerar para terminar antes?", es: "Camino más largo", porque: "Solo sirve acelerar las del camino crítico." }]} />
+
+## Segunda parte
+
+Encuentras un diccionario en una lengua desconocida. Usa nuestras letras, pero en **otro orden**. Las palabras están ordenadas según ese alfabeto:
+
+```
+wrt
+wrf
+er
+ett
+rftt
+```
+
+¿Cuál es el alfabeto?
+
+**Pista 1.** ¿Qué te dice que `wrt` vaya antes que `wrf`? Son iguales hasta la tercera letra. Ahí se decide: la **t** va antes que la **f**.
+
+**Pista 2.** De cada dos palabras seguidas sale **una sola** regla, la de la primera letra distinta. Las siguientes no dicen nada.
+
+**Pista 3.** Cada letra es un nodo y cada regla, una flecha. Lo que piden es un orden topológico.
+
+| Palabras | Primera diferencia | Flecha |
+|---|---|---|
+| wrt, wrf | t y f | t → f |
+| wrf, er | w y e | w → e |
+| er, ett | r y t | r → t |
+| ett, rftt | e y r | e → r |
+
+Todo encadenado: w → e → r → t → f. El alfabeto es **wertf**.
+
+<Construyelo ejercicio="alfabeto-secreto" pide="Dos casos son imposibles: un ciclo, y una palabra que va antes que su propio principio, como «ab» antes que «a»." />
+
+## Lo que te llevas
+
+- **Kahn**: contadores, cola, y ciclos gratis.
+- **DFS**: añadir al salir y dar la vuelta.
+- Enseñar **el ciclo**, no solo decir que existe.
+- El **camino crítico** en una pasada.
+
+Hasta aquí, casi todas las aristas valían lo mismo. En un mapa de verdad, una carretera mide 3 kilómetros y otra, 300. Es hora de volver al problema con el que empezó esta web: **el camino más corto**.

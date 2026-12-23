@@ -1,0 +1,75 @@
+---
+titulo: "Reto: la llave y la puerta"
+minutos: 25
+resumen: "Un laberinto con una llave y una puerta: la misma casilla puede ser dos nodos distintos."
+preguntas:
+  - pregunta: "¿Qué estructura usa la búsqueda en anchura?"
+    opciones:
+      - texto: "Una cola"
+        bien: true
+      - texto: "Una pila"
+      - texto: "Un montículo"
+    explica: "El que antes entra, antes sale: así va por capas."
+  - pregunta: "¿Cuándo da BFS el camino más corto?"
+    opciones:
+      - texto: "Siempre"
+      - texto: "Cuando todas las aristas cuentan igual"
+        bien: true
+      - texto: "Solo en árboles"
+    explica: "Con pesos distintos hace falta otro algoritmo."
+  - pregunta: "Para saber el supermercado más cercano a cada casa, ¿qué metes en la cola al empezar?"
+    opciones:
+      - texto: "Todas las casas"
+      - texto: "Un supermercado"
+      - texto: "Todos los supermercados"
+        bien: true
+    explica: "Con distancia 0, y un solo recorrido."
+  - pregunta: "Un mapa de 50 × 50 con 2 llaves. ¿Cuántos estados hay?"
+    opciones:
+      - texto: "2502"
+      - texto: "5000"
+      - texto: "10 000"
+        bien: true
+    explica: "2500 casillas por 4 combinaciones de llaves."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Este reto junta la sección: una cuadrícula, una onda y un estado que es algo más que un lugar.
+
+## Primera parte
+
+<Clasifica titulo="¿Qué búsqueda usarías?" pide="Mira cuántos inicios hay, si conoces el destino y si los pasos cuestan igual." opciones={["Un origen", "Varios orígenes", "Dos ondas", "BFS no sirve"]} casos={[{ texto: "La distancia de tu casa a todos los cruces del barrio.", es: "Un origen", porque: "Un inicio, y quieres todas las distancias." }, { texto: "El extintor más cercano a cada habitación.", es: "Varios orígenes", porque: "Todos los extintores entran a la vez en la cola." }, { texto: "La cadena de amistades entre dos personas concretas de una red enorme.", es: "Dos ondas", porque: "Conoces los dos extremos, y las capas crecen muchísimo." }, { texto: "La ruta con menos kilómetros entre dos ciudades.", es: "BFS no sirve", porque: "Las aristas tienen pesos distintos." }, { texto: "Cuánto tarda un rumor que empiezan cinco personas en llegar a todos.", es: "Varios orígenes", porque: "Cinco inicios a la vez, y la respuesta es la mayor distancia." }, { texto: "El menor número de movimientos para medir 4 litros con dos jarras.", es: "Un origen", porque: "Se sale de las dos vacías, y cada movimiento cuenta 1." }]} />
+
+## Segunda parte
+
+Un laberinto con muros `#`, una llave `k` y puertas `P`. Una puerta solo se cruza **si ya tienes la llave**. ¿Cuántos pasos hay, como mínimo, de la `S` a la `E`?
+
+**Pista 1.** Mira este mapa: `k.S.PE`. Hay que ir a la izquierda a por la llave y **volver a pasar** por la S. Si la S está marcada como vista, no puedes.
+
+**Pista 2.** ¿Es la misma situación estar en la S **sin** llave que **con** llave? No. Son dos nodos distintos.
+
+**Pista 3.** El estado es (fila, columna, ¿llave?). Marca como visto el estado entero. Al pisar la `k`, la tercera parte pasa a «sí» y ya no cambia.
+
+<Construyelo ejercicio="llave-y-puerta" pide="La misma onda de siempre, con tres datos en vez de dos, y una comprobación más en las puertas." />
+
+En `k.S.PE`, los pasos:
+
+| Pasos | Casilla | ¿Llave? |
+|---|---|---|
+| 0 | S | no |
+| 2 | k | **sí** |
+| 4 | S otra vez | sí |
+| 6 | P | sí |
+| 7 | E | sí |
+
+Es como tener **dos copias** del laberinto, una encima de otra. La llave es la escalera que sube a la de arriba, donde las puertas están abiertas.
+
+## Lo que te llevas
+
+- **Por capas**, con una cola, marcando **al entrar**.
+- El **padre** de cada nodo da el camino.
+- **Varios orígenes** cuestan lo mismo que uno; **dos ondas**, mucho menos.
+- El nodo puede ser una **situación** completa.
+
+La onda va a lo ancho y no deja nada atrás. Pero hay otra manera de explorar: elegir un pasillo, ir **hasta el fondo** y solo entonces volver. No da el camino más corto, pero descubre cosas que la onda no ve. Es la siguiente sección.

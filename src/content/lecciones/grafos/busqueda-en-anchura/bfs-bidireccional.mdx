@@ -1,0 +1,114 @@
+---
+minutos: 9
+resumen: "Dos ondas, una desde cada punta. Cuando se tocan, hay camino, y se ha mirado muchísimo menos."
+preguntas:
+  - pregunta: "¿Por qué se miran menos nodos?"
+    opciones:
+      - texto: "Dos ondas pequeñas suman menos que una grande"
+        bien: true
+      - texto: "Porque va el doble de rápido"
+      - texto: "Porque se saltan nodos"
+    explica: "Las capas crecen muy deprisa; a mitad de camino aún son pequeñas."
+  - pregunta: "¿Qué hace falta para usarla?"
+    opciones:
+      - texto: "Un árbol"
+      - texto: "Conocer el destino"
+        bien: true
+      - texto: "Pesos"
+    explica: "La segunda onda sale de él."
+  - pregunta: "¿Qué onda conviene avanzar?"
+    opciones:
+      - texto: "Siempre la del inicio"
+      - texto: "La más grande"
+      - texto: "La que tiene la capa más pequeña"
+        bien: true
+    explica: "Cuesta menos, y ayuda a mantener las dos pequeñas."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+En una red social cada persona tiene unos 100 amigos. Quieres el camino entre dos personas que están a 6 pasos. La onda descubre 100 personas en la capa 1, unas 10 000 en la 2, un millón en la 3… En la 6, **un billón**. Bueno, no hay tanta gente: has recorrido la red entera.
+
+## Míralo paso a paso
+
+<Dibujo id="bfs-dos-ondas" />
+
+## La idea
+
+Sabes de dónde sales **y a dónde vas**. Usa las dos cosas: lanza una onda desde cada punta. Cuando se toquen, el camino está hecho: lo que lleva una más lo que lleva la otra.
+
+Es como dos equipos que cavan un túnel desde los dos lados de la montaña.
+
+## Por qué ahorra tanto
+
+Si cada nodo descubre b nodos nuevos y hay d pasos:
+
+| | Nodos, más o menos |
+|---|---|
+| Una onda | b multiplicado d veces |
+| Dos ondas | 2 × (b multiplicado d ÷ 2 veces) |
+
+Con b = 10 y d = 6: **un millón** frente a 2 × 1000 = **2000**. Quinientas veces menos. Las capas crecen multiplicando, y lo caro son **las últimas**. Con dos ondas, ninguna llega a esas capas.
+
+En un tablero, donde las capas crecen poco a poco, se gana menos: en el dibujo, 49 casillas en vez de 68.
+
+## El código
+
+<ElCodigo algoritmo="bfs-bidireccional" />
+
+Avanza **una capa entera** cada vez, de la onda que tenga la capa más pequeña. Del 5 al 6:
+
+| Avanza | Capa nueva | ¿Se tocan? |
+|---|---|---|
+| la del 5 | 3 | no |
+| la del 5 | 2, 4 | no |
+| la del 6 | 1 | no |
+| la del 6 | desde el 1 mira al 4 | **sí** |
+
+La del 5 avanza dos veces seguidas porque, con capas iguales, el código no cambia de lado. Cuando su capa tiene dos nodos, le toca a la otra.
+
+El 4 está a 2 pasos del 5. El 1, a 1 del 6, y la arista entre ellos suma 1 más: 2 + 1 + 1 = **4**.
+
+## ¿Seguro que es el más corto?
+
+Cuando la onda del inicio ha terminado la capa p y la del final la capa q, sin tocarse, ya sabes que **no hay** ningún camino de p + q pasos o menos. El siguiente contacto da p + q + 1, y no puede haber nada mejor.
+
+Por eso se avanza **por capas** y no nodo a nodo. Si mezclas nodos de capas distintas, el primer contacto podría no ser el mejor.
+
+## Cuándo usarla
+
+- Conoces el destino **exacto**. Si es «cualquier casilla con tesoro», no.
+- Se puede ir **hacia atrás**. Con flechas, la segunda onda necesita el grafo al revés.
+- Las capas crecen **mucho**: redes sociales, palabras, rompecabezas.
+
+Si el grafo es pequeño, o quieres las distancias a todos, la búsqueda normal es más simple y basta.
+
+## Inténtalo
+
+En 1877, Lewis Carroll, el de *Alicia*, inventó un juego: pasar de una palabra a otra cambiando una letra cada vez.
+
+<Construyelo ejercicio="cambiar-una-palabra" pide="Dos palabras son vecinas si se diferencian en una letra. Resuélvelo primero con una onda. Después, si quieres, con dos." />
+
+## Dudas frecuentes
+
+**¿Cómo saco el camino?** Guarda los padres de cada lado. Desde el punto de contacto, sigue unos hasta el inicio y los otros hasta el final.
+
+**¿Y si no hay camino?** Una de las dos ondas se queda sin capa y se termina. Suele ser rápido: basta con que **una** esté en un trozo pequeño.
+
+**¿Sirve con pesos?** Hay una versión de Dijkstra con dos frentes, pero decidir cuándo parar es bastante más delicado.
+
+<Ojo>
+
+**Comprueba si el inicio y el final son el mismo.** Las dos ondas empiezan tocándose, y sin esa línea el programa daría 2, o algo peor.
+
+</Ojo>
+
+## En resumen
+
+- **Dos ondas** que se encuentran a mitad de camino.
+- Donde las capas se multiplican, ahorra **cientos de veces**.
+- Por **capas enteras**, y avanzando la más pequeña.

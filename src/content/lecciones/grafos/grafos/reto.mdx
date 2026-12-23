@@ -1,0 +1,74 @@
+---
+titulo: "Reto: personas que quizá conozcas"
+minutos: 20
+resumen: "Decide cómo es cada grafo y programa las sugerencias de amistad de una red social."
+preguntas:
+  - pregunta: "Un grafo no dirigido tiene grados 3, 2, 2 y 1. ¿Cuántas aristas tiene?"
+    opciones:
+      - texto: "8"
+      - texto: "4"
+        bien: true
+      - texto: "3"
+    explica: "Los grados suman 8, el doble de las aristas."
+  - pregunta: "Un millón de nodos con 10 vecinos cada uno. ¿Cómo lo guardas?"
+    opciones:
+      - texto: "Matriz"
+      - texto: "Lista de adyacencia"
+        bien: true
+      - texto: "Da igual"
+    explica: "La matriz tendría un billón de casillas."
+  - pregunta: "¿Qué forma es mejor para ordenar las aristas por peso?"
+    opciones:
+      - texto: "Lista de aristas"
+        bien: true
+      - texto: "Matriz"
+      - texto: "Lista de adyacencia"
+    explica: "Es una lista: se ordena y ya está."
+  - pregunta: "Un laberinto de 10 × 10 sin muros. ¿Cuántos nodos tiene?"
+    opciones:
+      - texto: "100"
+        bien: true
+      - texto: "40"
+      - texto: "400"
+    explica: "Uno por casilla."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Este reto junta la sección: reconocer el grafo, elegir cómo guardarlo y recorrer los vecinos de los vecinos.
+
+## Primera parte
+
+<Clasifica titulo="¿Qué grafo es?" pide="Pregúntate si la relación es mutua y si unas aristas cuestan más que otras." opciones={["Sin flechas ni pesos", "Con flechas", "Con pesos"]} casos={[{ texto: "Personas que son amigas.", es: "Sin flechas ni pesos", porque: "Es mutuo, y no hay nada que medir." }, { texto: "Páginas que enlazan a otras.", es: "Con flechas", porque: "El enlace va en un solo sentido." }, { texto: "Pueblos unidos por carreteras de doble sentido, para ir por el camino más corto.", es: "Con pesos", porque: "Importan los kilómetros." }, { texto: "Asignaturas y sus requisitos.", es: "Con flechas", porque: "Una va antes que la otra." }, { texto: "Las casillas de un tablero por las que se mueve una torre de una en una.", es: "Sin flechas ni pesos", porque: "Se puede volver, y cada paso cuesta lo mismo." }, { texto: "Aeropuertos y el precio del billete, igual a la ida y a la vuelta.", es: "Con pesos", porque: "El precio es el peso." }]} />
+
+## Segunda parte
+
+Una red social quiere sugerir **un** amigo a una persona. Será alguien que **no** sea ella ni ya su amigo, y que tenga con ella **el mayor número de amigos en común**. Si hay empate, el de número menor. Si nadie tiene ninguno en común, −1.
+
+La red llega como lista de adyacencia.
+
+**Pista 1.** ¿Dónde están los candidatos? En las listas de tus amigos. No hace falta mirar a toda la red.
+
+**Pista 2.** Recorre a cada amigo y, dentro, a cada amigo **suyo**. Cada vez que aparece alguien, es **un amigo en común más**.
+
+**Pista 3.** Lleva un contador por persona. Salta a la propia persona y a los que ya son sus amigos: un conjunto te lo dice al instante.
+
+<Construyelo ejercicio="sugiere-un-amigo" pide="Al final, busca el contador más alto empezando por el número menor: así el empate se resuelve solo." />
+
+Para la persona 0, con amigos 1 y 2, si el 1 conoce a 0 y 3, y el 2 conoce a 0, 3 y 4:
+
+| Miro a | Aparecen | Contadores |
+|---|---|---|
+| amigo 1 | 0 (soy yo), 3 | 3: uno |
+| amigo 2 | 0 (soy yo), 3, 4 | 3: dos, 4: uno |
+
+Gana el **3**, con dos amigos en común.
+
+## Lo que te llevas
+
+- **Nodos y aristas**, con o sin flechas, con o sin pesos.
+- **Lista de adyacencia** por defecto; matriz si es pequeño o denso; lista de aristas para ordenar.
+- Muchos grafos **no se guardan**: se calculan.
+- Primero qué son los nodos y las aristas; después, el algoritmo.
+
+Has mirado a dos aristas de distancia. ¿Y si quieres llegar a **cualquier** distancia, y saber cuántos pasos hay hasta cada nodo? Hay que ir por capas, como una onda en el agua. Es la siguiente sección.

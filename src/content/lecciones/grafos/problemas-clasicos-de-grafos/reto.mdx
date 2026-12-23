@@ -1,0 +1,86 @@
+---
+titulo: "Reto: ordena los billetes"
+minutos: 25
+resumen: "Reconstruir un viaje con los billetes desordenados. Un problema de Euler con una trampa."
+preguntas:
+  - pregunta: "¿Qué impide que un grafo sea bipartito?"
+    opciones:
+      - texto: "Un ciclo impar"
+        bien: true
+      - texto: "Un ciclo par"
+      - texto: "Un puente"
+    explica: "Al dar la vuelta, los dos colores chocan."
+  - pregunta: "Quieres pasar por todas las calles una vez. ¿Qué es?"
+    opciones:
+      - texto: "Hamilton"
+      - texto: "Euler"
+        bien: true
+      - texto: "Viajante"
+    explica: "Todas las aristas: basta con contar impares."
+  - pregunta: "¿Qué tienen en común los problemas NP-completos?"
+    opciones:
+      - texto: "Son imposibles"
+      - texto: "Comprobar una solución es fácil, y nadie sabe encontrarla rápido"
+        bien: true
+      - texto: "Tienen números grandes"
+    explica: "Y si uno se resolviera rápido, también todos los demás."
+  - pregunta: "¿Cómo se acorta fácilmente una ruta de viajante?"
+    opciones:
+      - texto: "Descruzando dos tramos que se cruzan"
+        bien: true
+      - texto: "Quitando un sitio"
+      - texto: "Empezando por otro"
+    explica: "Descruzar siempre acorta."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Es el último reto de la ruta. Antes de escribir nada, hay que **reconocer** el problema.
+
+## Primera parte
+
+<Clasifica titulo="¿Qué problema clásico es?" pide="Pregúntate si hay que pasar por sitios, pasar por tramos o repartir en grupos." opciones={["Coloreo", "Euler", "Viajante"]} casos={[{ texto: "Una máquina quitanieves tiene que limpiar todas las calles del barrio sin repetir.", es: "Euler", porque: "Todas las calles: aristas." }, { texto: "Poner los exámenes en las menos horas posibles, sin que nadie tenga dos a la vez.", es: "Coloreo", porque: "Las horas son los colores." }, { texto: "Un taladro hace 200 agujeros en una placa y vuelve al principio, moviéndose lo mínimo.", es: "Viajante", porque: "Todos los puntos, y la ruta más corta." }, { texto: "Dibujar un logotipo de un solo trazo.", es: "Euler", porque: "Todas las líneas una vez." }, { texto: "Dar canal a cada antena sin que se molesten las cercanas.", es: "Coloreo", porque: "Vecinas, canales distintos." }, { texto: "Visitar 12 ciudades en tren gastando lo menos posible y volver a casa.", es: "Viajante", porque: "Todas las ciudades, al menor precio." }]} />
+
+## Segunda parte
+
+Se te han caído los billetes de avión de un viaje. Cada uno dice **desde** y **hasta**. El viaje empezó en Lima (LIM), y se usaron **todos**, una vez cada uno. ¿Por qué ciudades pasaste, en orden? Si hay varias maneras, da la primera en orden alfabético.
+
+**Pista 1.** ¿Qué hay que usar una sola vez, las ciudades o los billetes? Los billetes son las **flechas**. Es un camino de **Euler**, no de Hamilton.
+
+**Pista 2.** Caminar siempre a la primera ciudad por orden alfabético puede fallar. Mira la trampa:
+
+```
+LIM → BOG
+LIM → MEX
+MEX → LIM
+```
+
+BOG va antes que MEX. Pero de BOG no sale nada, y te quedarían dos billetes sin usar.
+
+**Pista 3.** Hierholzer lo arregla solo: al quedarse sin salida, **apunta** y retrocede. BOG se apunta primero, y como el resultado se lee del revés, queda **al final**.
+
+<Construyelo ejercicio="ordena-los-billetes" pide="Ordena los destinos de cada ciudad. Camina con una pila, apunta al quedarte sin billetes, y da la vuelta al final." />
+
+| Pila | Apuntado |
+|---|---|
+| LIM, BOG | |
+| LIM | BOG |
+| LIM, MEX, LIM | BOG |
+| | BOG, LIM, MEX, LIM |
+
+Del revés: LIM, MEX, LIM, BOG. Los tres billetes, en orden.
+
+Si hubieras visto aquí un camino de Hamilton, habrías escrito una búsqueda que prueba todo. Con 40 billetes, no acabaría.
+
+## Lo que te llevas
+
+- **Dos equipos**: pintar y ver si choca. **Más colores**: voraz, con buen orden.
+- **Tramos**, Euler, fácil. **Sitios**, Hamilton, dificilísimo.
+- Cuando lo perfecto no llega a tiempo, una aproximación **con garantía**.
+- Reconocer el problema vale más que saberse el código.
+
+## Y con esto acaba la ruta
+
+Empezaste con puntos y rayas. Ahora sabes recorrer una red, ordenarla, encontrar el mejor camino, unirla con poco cable, ver por dónde se rompe y cuánto cabe por ella.
+
+Has usado, sin que tuvieran nombre todavía, varias **maneras de pensar**: probarlo todo, coger siempre lo mejor, volver atrás, no repetir cuentas. La siguiente ruta trata de ellas. Empieza por la más humilde, y la más útil para no equivocarse: la **fuerza bruta**.

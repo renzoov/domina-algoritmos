@@ -1,0 +1,129 @@
+---
+minutos: 9
+resumen: "Cuál es el nodo más importante. Depende de qué signifique importante, y Google empezó con una respuesta."
+preguntas:
+  - pregunta: "¿Qué idea hay detrás de PageRank?"
+    opciones:
+      - texto: "Gana la página con más enlaces"
+      - texto: "Un enlace vale más si viene de una página importante"
+        bien: true
+      - texto: "Gana la más antigua"
+    explica: "Y una página reparte su importancia entre las que enlaza."
+  - pregunta: "¿Para qué se salta al azar el 15 % de las veces?"
+    opciones:
+      - texto: "Para no quedarse atrapado en un rincón de la red"
+        bien: true
+      - texto: "Para ir más rápido"
+      - texto: "Para que haya sorpresas"
+    explica: "Así cualquier página recibe algo."
+  - pregunta: "¿Qué mide la intermediación?"
+    opciones:
+      - texto: "Los vecinos"
+      - texto: "Por cuántos caminos cortos se pasa por ese nodo"
+        bien: true
+      - texto: "La distancia al centro"
+    explica: "Un nodo con pocos vecinos puede ser paso obligado."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+En 1998 los buscadores contaban palabras. Buscabas «gatos», y salía primero la página que más veces lo repetía. Cualquiera podía hacer trampa.
+
+Larry Page y Sergey Brin, dos estudiantes de Stanford, miraron la web de otra forma: como un **grafo**. Cada enlace es una flecha. ¿Se puede saber, solo con las flechas, **qué página es importante**?
+
+## Míralo paso a paso
+
+<Dibujo id="cla-paginas" />
+
+## Qué es ser importante
+
+Hay varias respuestas, y ninguna es «la buena». Se llaman medidas de **centralidad**:
+
+- **Grado**: cuántos vecinos tiene.
+- **Cercanía**: lo cerca que está de todos los demás.
+- **Intermediación**: por cuántos caminos cortos se pasa por él.
+
+En la red de [los puentes](/grafos/conectividad-avanzada/puentes), comparando tres nodos:
+
+| Nodo | Vecinos | Suma de distancias | Parejas que lo cruzan |
+|---|---|---|---|
+| 1 | 3 | 10 | 8 |
+| 3 | 3 | **9** | **9** |
+| 5 | 3 | 11 | 5 |
+
+Los tres empatan en vecinos. Pero el 3 está más cerca de todos, y más gente pasa por él.
+
+Para la distancia hace falta una BFS desde cada nodo. Para contar los caminos hay un algoritmo muy bonito, el de Brandes, que también usa una BFS por nodo.
+
+## La idea de PageRank
+
+Contar flechas no sirve: basta con crear mil páginas falsas que te enlacen. PageRank dice:
+
+> Eres importante si te enlazan páginas **importantes**.
+
+Parece un círculo sin salida. Se resuelve imaginando a alguien que navega sin rumbo, pulsando enlaces **al azar**, para siempre. La importancia de una página es la parte del tiempo que pasa en ella.
+
+Para calcularlo:
+
+1. Todas empiezan con el mismo peso.
+2. Cada página **reparte** el suyo a partes iguales entre las que enlaza.
+3. Repite hasta que los números casi no cambien.
+
+## Dos arreglos
+
+- **Rincones sin salida.** Unas páginas que solo se enlazan entre ellas se quedarían con todo. Por eso, el 15 % de las veces la persona **se cansa** y salta a una página cualquiera.
+- **Páginas sin enlaces.** De ellas también se salta a cualquiera.
+
+## El código
+
+<ElCodigo algoritmo="clasico-pagerank" />
+
+De cada cien visitas:
+
+| Vuelta | 0 | 1 | 2 | 3 |
+|---|---|---|---|---|
+| 0 | 25 | 25 | 25 | 25 |
+| 1 | 25 | 14 | 57 | 4 |
+| 2 | 52 | 14 | 30 | 4 |
+| 3 | 29 | 26 | 41 | 4 |
+| 50 | 37 | 20 | **39** | 4 |
+
+La cuenta de la 2, en la primera vuelta: recibe la mitad de la 0 (12,5), toda la 1 (25) y toda la 3 (25). Son 62,5. El 85 % es 53, y con los 3,75 que recibe cualquiera, **57**.
+
+Mira la **0**. Tiene **un solo enlace**, igual que la 1. Pero el suyo viene de la 2, la mejor, que no enlaza a nadie más. Acaba con casi el doble.
+
+La 3 no la enlaza nadie: se queda con lo mínimo.
+
+## Cuánto cuesta
+
+Cada vuelta recorre todas las flechas: `O(n + m)`. Con unas 50 vueltas basta, incluso con millones de páginas.
+
+## Dónde más se usa
+
+La misma idea ordena equipos según a quién ganan, artículos científicos según quién los cita, y especies según quién depende de ellas. Google usa hoy cientos de señales más, pero todo empezó aquí.
+
+## Inténtalo
+
+<Construyelo ejercicio="pagina-mas-importante" pide="No te olvides de las páginas sin enlaces: reparten lo suyo entre todas." />
+
+## Dudas frecuentes
+
+**¿Por qué 0,85?** Es el número que eligieron sus autores. Con uno más alto los enlaces pesan más, y tarda más en asentarse.
+
+**¿Importa cómo se empieza?** No. Con el salto al azar, siempre se llega a los mismos números.
+
+<Ojo>
+
+**Usa una lista nueva en cada vuelta.** Si sumas sobre la misma, unas páginas reparten pesos ya cambiados y otras no. Y comprueba que todo sume 1: si baja, se te escapa el peso de alguna página sin enlaces.
+
+</Ojo>
+
+## En resumen
+
+- Importante puede ser tener **vecinos**, estar **cerca** o ser **paso obligado**.
+- **PageRank**: importa quien recibe enlaces de los importantes.
+- Repartir y repetir, con un **salto al azar** del 15 %.

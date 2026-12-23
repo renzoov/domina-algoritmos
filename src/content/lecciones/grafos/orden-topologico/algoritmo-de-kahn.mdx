@@ -1,0 +1,112 @@
+---
+minutos: 9
+resumen: "Haz lo que no espera a nadie, bórralo, y mira quién se ha quedado libre. Repite."
+preguntas:
+  - pregunta: "¿Qué se cuenta al empezar?"
+    opciones:
+      - texto: "Cuántas flechas le llegan a cada nodo"
+        bien: true
+      - texto: "Cuántas flechas salen"
+      - texto: "Cuántos nodos hay en cada grupo"
+    explica: "Son las cosas a las que está esperando."
+  - pregunta: "¿Cuándo entra un nodo en la cola?"
+    opciones:
+      - texto: "Al verlo por primera vez"
+      - texto: "Cuando su cuenta llega a 0"
+        bien: true
+      - texto: "Al principio, todos"
+    explica: "Ya no espera a nadie."
+  - pregunta: "La cola se vacía y faltan nodos por salir. ¿Qué ha pasado?"
+    opciones:
+      - texto: "Un error del programa"
+      - texto: "Hay un ciclo"
+        bien: true
+      - texto: "El grafo no es conexo"
+    explica: "Los del ciclo se esperan unos a otros y nunca bajan a 0."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Sabes que siempre hay alguna tarea que no espera a nadie. La haces. ¿Y después? Podrías volver a mirar todas las flechas para encontrar la siguiente, pero con miles de tareas eso es repetir el mismo trabajo una y otra vez.
+
+## Míralo paso a paso
+
+<Dibujo id="topo-kahn" />
+
+## La idea
+
+Piensa en una lista de tareas en la que cada una lleva un **contador**: a cuántas espera.
+
+1. Cuenta las flechas que **llegan** a cada nodo.
+2. Los que tienen 0 entran en una cola.
+3. Saca uno: es el siguiente en el orden.
+4. Resta 1 a todos los que lo esperaban. El que **llegue a 0** entra en la cola.
+5. Repite hasta vaciar la cola.
+
+No hace falta borrar flechas de verdad: **restar 1** es como quitarla. Lo publicó Arthur Kahn en 1962.
+
+## El código
+
+<ElCodigo algoritmo="topo-kahn" />
+
+Con las seis tareas del dibujo:
+
+| Sale | Contadores 2, 3, 4, 5 | Cola |
+|---|---|---|
+| — | 2 1 2 1 | 0, 1 |
+| 0 | 1 1 2 1 | 1 |
+| 1 | **0 0** 2 1 | 2, 3 |
+| 2 | 0 0 1 1 | 3 |
+| 3 | 0 0 **0** 1 | 4 |
+| 4 | 0 0 0 **0** | 5 |
+| 5 | | vacía |
+
+La tarea 2 espera a la 0 y a la 1. Al salir la 0 baja a 1, y aún no puede. Al salir la 1 baja a 0, y entra.
+
+## Si hay un ciclo
+
+Los nodos de un ciclo se esperan unos a otros. Ninguno llega nunca a 0, ninguno entra en la cola. El algoritmo **termina igual**, pero con menos nodos de los que había.
+
+Por eso la última línea compara: si han salido todos, hay orden; si no, había un ciclo. Es una forma **gratis** de detectarlos.
+
+## Cuánto cuesta
+
+Cada nodo entra y sale de la cola una vez. Cada flecha se mira dos: al contar y al restar. **`O(n + m)`**.
+
+## Si importa cuál va antes
+
+Cuando hay varias listas, la cola saca la que lleva más tiempo esperando. ¿Y si quieres la de número menor, o la más urgente? Cambia la cola por un [montículo](/arboles/monticulos-y-colas-de-prioridad/que-es-un-monticulo). El resto del código no cambia, y pasa a costar `O((n + m) log n)`.
+
+Es un buen ejemplo de cómo se combinan las piezas: **el algoritmo dice qué está disponible, y la estructura decide cuál tomar**.
+
+## ¿El orden es único?
+
+Kahn también lo dice. Si en algún momento hay **dos o más** en la cola, podías elegir cualquiera: hay más de un orden. Si siempre hay exactamente uno, el orden es único.
+
+## Inténtalo
+
+<Construyelo ejercicio="un-orden-de-tareas" pide="Aquí se pide siempre la de número menor. Con pocas tareas, basta con buscar el primer contador a 0." />
+
+## Dudas frecuentes
+
+**¿Puedo usar una pila en vez de una cola?** Sí. Sale otro orden, igual de válido.
+
+**¿Qué hago con los nodos sin flechas?** Tienen el contador a 0 desde el principio. Entran los primeros, y no se pierden.
+
+**¿Y si una flecha está repetida?** Suma dos veces y resta dos veces. Sale bien, si el recorrido también la lee dos veces.
+
+<Ojo>
+
+**No metas en la cola a quien «baje», sino a quien llegue a 0.** Un nodo que espera a tres bajará tres veces. Si entra las tres, saldrá repetido y antes de tiempo.
+
+</Ojo>
+
+## En resumen
+
+- Un **contador** de esperas por nodo; los de 0, a la cola.
+- Al sacar uno, **resta 1** a quien lo esperaba.
+- Si faltan nodos al final, **hay un ciclo**. Cuesta `O(n + m)`.

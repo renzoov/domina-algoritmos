@@ -1,0 +1,122 @@
+---
+minutos: 10
+resumen: "Los mismos grupos en un solo recorrido, con dos números por nodo y una pila."
+preguntas:
+  - pregunta: "¿Qué es el «bajo» de un nodo?"
+    opciones:
+      - texto: "Su profundidad"
+      - texto: "El número de entrada más pequeño al que sabe volver"
+        bien: true
+      - texto: "El número de hijos"
+    explica: "Dice hasta dónde se puede subir desde él."
+  - pregunta: "¿Cuándo es un nodo el principio de un grupo?"
+    opciones:
+      - texto: "Cuando su número de entrada y su bajo son iguales"
+        bien: true
+      - texto: "Cuando no tiene vecinos"
+      - texto: "Cuando es el 0"
+    explica: "No puede volver más arriba de sí mismo."
+  - pregunta: "¿Para qué sirve la pila?"
+    opciones:
+      - texto: "Para no usar funciones"
+      - texto: "Para saber qué nodos no tienen grupo todavía"
+        bien: true
+      - texto: "Para ordenar"
+    explica: "Al cerrar un grupo se sacan todos los suyos."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Kosaraju recorre el grafo dos veces y guarda una copia al revés. Si el grafo casi no cabe en memoria, es mucho. ¿Se puede averiguar todo **en un solo recorrido**?
+
+Robert Tarjan demostró que sí en 1972. Y la herramienta que inventó, un segundo número por nodo, sirve para mucho más: la usarás en las dos lecciones siguientes.
+
+## Míralo paso a paso
+
+Cada nodo lleva dos números: **entrada / bajo**.
+
+<Dibujo id="con-tarjan" />
+
+## La idea
+
+Al recorrer en profundidad, cada nodo recibe dos números:
+
+- **Entrada**: el turno en que se llegó. No cambia nunca.
+- **Bajo**: la entrada **más pequeña** a la que sabe volver. Empieza siendo la suya.
+
+El bajo contesta a: «si sigo desde aquí, ¿hasta dónde puedo **subir**?».
+
+Si de un nodo no se puede subir más arriba de **sí mismo**, sus dos números son iguales. Todo lo que hay debajo sin cerrar vuelve hasta él, y no más: es **un grupo**.
+
+## La pila
+
+Cada nodo entra en una pila al visitarlo, y **se queda** ahí aunque se salga de él. Al encontrar el principio de un grupo, se saca todo hasta llegar a él: ese es el grupo.
+
+Los que están en la pila son los que todavía **no tienen grupo**.
+
+## Cómo se calcula el bajo
+
+Para cada vecino v de x hay tres casos:
+
+| v | Qué se hace |
+|---|---|
+| nuevo | se baja, y al volver: `min(bajo[x], bajo[v])` |
+| en la pila | `min(bajo[x], entra[v])` |
+| con grupo | **nada** |
+
+El tercero es el que se olvida. Si v ya tiene grupo, ese grupo está cerrado: desde él no se vuelve a x.
+
+## El código
+
+<ElCodigo algoritmo="conexion-tarjan" />
+
+| Paso | entra / bajo | Pila |
+|---|---|---|
+| llega al 2 | 3 / 3 | 0 1 2 |
+| 2 ve al 0 | 3 / **1** | 0 1 2 |
+| llega al 5 | 6 / 6 | 0 1 2 3 4 5 |
+| 5 ve al 3 | 6 / **4** | 0 1 2 3 4 5 |
+| llega al 7 | 8 / 8 | … 5 6 7 |
+| 7 ve al 6 | 8 / **7** | … 5 6 7 |
+| 6 acaba: 7 / 7 | iguales | salen 7 y 6 |
+| 3 acaba: 4 / 4 | iguales | salen 5, 4 y 3 |
+| 0 acaba: 1 / 1 | iguales | salen 2, 1 y 0 |
+
+El primer grupo en cerrarse es el **último** del recorrido: el que no tiene salida. Por eso los números van al revés que en Kosaraju: 2, 2, 2, 1, 1, 1, 0, 0. Son los mismos grupos.
+
+## Kosaraju o Tarjan
+
+| | Kosaraju | Tarjan |
+|---|---|---|
+| Recorridos | 2 | 1 |
+| Grafo al revés | sí | no |
+| Recordarlo | fácil | cuesta |
+| Costo | `O(n + m)` | `O(n + m)` |
+
+Si puedes elegir y no te sobra tiempo, Kosaraju: es difícil equivocarse. Tarjan, si la memoria importa, o si ya lo tienes escrito.
+
+## Inténtalo
+
+<Construyelo ejercicio="el-grupo-mas-grande" pide="Al vaciar la pila de un grupo, cuenta cuántos sacas." />
+
+## Dudas frecuentes
+
+**¿El bajo es exactamente lo más arriba que se puede subir?** No siempre: a veces se queda algo por encima. Pero solo importa si es **igual** o **menor** que la entrada, y eso sí es siempre correcto.
+
+**¿Se puede hacer sin recursión?** Sí, guardando en una pila propia por qué vecino iba cada nodo. Es necesario en grafos muy profundos.
+
+<Ojo>
+
+**Comprueba que el vecino sigue en la pila.** Si usas también los que ya tienen grupo, una flecha hacia un grupo cerrado baja el número sin motivo, y se juntan grupos que no van juntos.
+
+</Ojo>
+
+## En resumen
+
+- **Entrada** y **bajo**: cuándo llegué, y hasta dónde puedo volver.
+- Iguales: aquí empieza un grupo. Se saca de la **pila**.
+- Un solo recorrido, **`O(n + m)`**.

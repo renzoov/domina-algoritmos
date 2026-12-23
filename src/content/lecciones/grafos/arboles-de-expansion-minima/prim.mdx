@@ -1,0 +1,119 @@
+---
+minutos: 9
+resumen: "Una zona que crece desde una casa, siempre por el cable más barato que sale de ella. Es casi Dijkstra."
+preguntas:
+  - pregunta: "¿Qué cable elige Prim en cada paso?"
+    opciones:
+      - texto: "El más barato de todos"
+      - texto: "El más barato que une la zona con algo de fuera"
+        bien: true
+      - texto: "El más corto desde el inicio"
+    explica: "Uno entre dos nodos de dentro no aporta nada."
+  - pregunta: "¿En qué se diferencia de Dijkstra?"
+    opciones:
+      - texto: "Guarda el precio del cable, sin sumar lo anterior"
+        bien: true
+      - texto: "Usa una cola"
+      - texto: "No usa pesos"
+    explica: "Dijkstra suma la distancia desde el inicio."
+  - pregunta: "¿Importa la casa por la que se empieza?"
+    opciones:
+      - texto: "Mucho"
+      - texto: "No cambia el total"
+        bien: true
+      - texto: "Solo si es la 0"
+    explica: "Se llega a una red mínima desde cualquiera."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Kruskal pone cables sueltos por todo el mapa. En una obra de verdad es incómodo: preferirías **un solo tramo** que vaya creciendo, con todo lo construido funcionando ya. ¿Se puede, sin gastar más?
+
+## Míralo paso a paso
+
+<Dibujo id="exp-prim" />
+
+## La idea
+
+1. Empieza con una casa cualquiera: es la **zona**.
+2. Mira los cables que salen de la zona hacia fuera.
+3. Pon **el más barato**. La casa del otro lado entra en la zona.
+4. Repite hasta que no quede nadie fuera.
+
+Los cables entre dos casas de la zona no se miran: harían un ciclo. Ni los que están enteros fuera: aún no toca.
+
+La publicó Robert Prim en 1957. Vojtěch Jarník la había descubierto en 1930, y Dijkstra también llegó a ella, en 1959.
+
+## Casi Dijkstra
+
+Para cada casa de fuera se guarda **el cable más barato que la une con la zona**. Compara la línea que cambia:
+
+| | Al mirar un vecino v |
+|---|---|
+| Dijkstra | `dist[nodo] + peso` |
+| Prim | `peso` |
+
+Nada más. Dijkstra pregunta a cuánto está **del inicio**; Prim, a cuánto está **de la zona**.
+
+## El código
+
+<ElCodigo algoritmo="expansion-prim" />
+
+Lo que cuesta unir cada casa de fuera:
+
+| Entra | Precio | Cables hacia 1, 2, 3, 4, 5 |
+|---|---|---|
+| 0 | — | 6 **5** ∞ ∞ ∞ |
+| 2 | 5 | **2** · 8 9 ∞ |
+| 1 | 2 | · · **7** 9 ∞ |
+| 3 | 7 | · · · **3** 4 |
+| 4 | 3 | · · · · **1** |
+| 5 | 1 | |
+
+Total: 5 + 2 + 7 + 3 + 1 = **18**. Los mismos cinco cables que Kruskal, en otro orden.
+
+Fíjate en la casa **1**. Unirla costaba 6 desde la 0. Al entrar la 2, baja a **2**. Cada casa que entra puede abaratar las demás.
+
+## Cuánto cuesta
+
+Esta versión busca la más barata mirando todas: **`O(n²)`**. Con un montículo, igual que en Dijkstra, **`O((n + m) log n)`**.
+
+| Grafo | Mejor |
+|---|---|
+| Disperso, con lista de aristas | Kruskal |
+| Disperso, con lista de vecinos | Prim con montículo |
+| Denso | **Prim simple** |
+
+El caso denso es muy común y se nota poco: «une estos 1000 puntos del plano». Cada punto se puede unir con **todos** los demás: medio millón de cables. Kruskal tendría que crearlos y ordenarlos. Prim ni siquiera los guarda: calcula la distancia cuando la necesita.
+
+## Con montículo
+
+Los cambios son los de siempre: meter parejas (precio, casa), sacar la menor, y **tirarla si la casa ya está dentro**. En los apuntes de la sección anterior tienes el molde: solo hay que quitar la suma.
+
+## Inténtalo
+
+<Construyelo ejercicio="unir-puntos" pide="No hace falta crear los cables. Guarda para cada punto su distancia a la zona, y actualízala cuando entre uno nuevo." />
+
+## Dudas frecuentes
+
+**¿Y si el grafo está partido?** En algún momento el más barato es infinito. Si es así, para: no se puede unir todo.
+
+**¿Cómo sé entre qué casas va cada cable?** Guarda, junto al precio, desde qué casa de la zona viene.
+
+**¿Da el camino más corto desde el inicio?** No. En el ejemplo, de la 0 a la 1 se tarda 7 por la red, y el cable directo era de 6.
+
+<Ojo>
+
+**Si te sale la suma acumulada, has escrito Dijkstra.** Es un fallo que cuesta ver, porque también devuelve un árbol. Comprueba que en `cable[v]` guardas un solo precio.
+
+</Ojo>
+
+## En resumen
+
+- La **zona** crece por el cable más barato que **sale** de ella.
+- Es Dijkstra **sin sumar**.
+- El mejor para grafos **densos** y puntos en un plano.

@@ -1,0 +1,76 @@
+---
+titulo: "Reto: las flechas que faltan"
+minutos: 25
+resumen: "Cuántas flechas faltan para que se pueda ir de cualquier sitio a cualquier otro."
+preguntas:
+  - pregunta: "¿Qué condición marca un puente x-v?"
+    opciones:
+      - texto: "bajo[v] > entra[x]"
+        bien: true
+      - texto: "bajo[v] >= entra[x]"
+      - texto: "bajo[v] = entra[v]"
+    explica: "Con el igual, es la de los puntos de articulación."
+  - pregunta: "En Kosaraju, ¿por qué nodo empieza la segunda pasada?"
+    opciones:
+      - texto: "Por el 0"
+      - texto: "Por el último del que se salió"
+        bien: true
+      - texto: "Por el primero del que se salió"
+    explica: "Está en un grupo al que no entra ninguno."
+  - pregunta: "¿Puede el grafo de componentes tener ciclos?"
+    opciones:
+      - texto: "Sí"
+      - texto: "No"
+        bien: true
+      - texto: "Solo si es pequeño"
+    explica: "Esos grupos serían el mismo."
+  - pregunta: "En un árbol de 8 nodos, ¿cuántos puentes hay?"
+    opciones:
+      - texto: "1"
+      - texto: "0"
+      - texto: "7"
+        bien: true
+    explica: "Todas sus aristas: no hay ciclos."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Este reto usa el grafo de componentes para una pregunta que, sin él, parece dificilísima.
+
+## Primera parte
+
+<Clasifica titulo="¿Qué buscas en la red?" pide="Mira si las aristas tienen sentido, y si lo que falla es una conexión o un sitio." opciones={["Componentes fuertes", "Puentes", "Puntos de articulación"]} casos={[{ texto: "Qué servidor, si se apaga, deja a otros sin comunicación.", es: "Puntos de articulación", porque: "Falla un nodo, con todas sus conexiones." }, { texto: "Qué carreteras de doble sentido no se pueden cortar por obras sin aislar un pueblo.", es: "Puentes", porque: "Falla una arista." }, { texto: "Qué archivos de un programa se necesitan unos a otros en círculo.", es: "Componentes fuertes", porque: "Hay flechas, y se va y se vuelve." }, { texto: "Si, con las calles de sentido único, todos los barrios pueden ir y volver.", es: "Componentes fuertes", porque: "Tiene que haber una sola." }, { texto: "Qué estación de metro conviene no cerrar nunca.", es: "Puntos de articulación", porque: "Se cierra un nodo." }, { texto: "Dónde poner un segundo cable, porque solo hay uno que una dos zonas.", es: "Puentes", porque: "Es una arista sin alternativa." }]} />
+
+## Segunda parte
+
+Una ciudad tiene calles de un solo sentido. ¿Cuántas flechas hay que **añadir**, como mínimo, para poder ir de cualquier cruce a cualquier otro?
+
+**Pista 1.** Dentro de un grupo fuerte ya se puede. Solo importa el **grafo de componentes**.
+
+**Pista 2.** A un grupo sin **entradas** hay que ponerle, al menos, una flecha que entre. A uno sin **salidas**, una que salga.
+
+**Pista 3.** Una flecha nueva puede arreglar **dos cosas a la vez**: sale de un grupo sin salidas y entra en uno sin entradas. Así que hacen falta tantas como el **mayor** de los dos números.
+
+<Construyelo ejercicio="enlaces-que-faltan" pide="Cuenta los grupos sin entradas y los grupos sin salidas, y devuelve el mayor. Con un solo grupo, la respuesta es 0." />
+
+Con un nodo 0 que apunta a 1, 2 y 3:
+
+| | Grupos | Cuántos |
+|---|---|---|
+| Sin entradas | {0} | 1 |
+| Sin salidas | {1}, {2}, {3} | **3** |
+
+Hacen falta **3**: 1 → 0, 2 → 0 y 3 → 0. Con dos, uno de ellos seguiría sin salida.
+
+El caso de **un solo grupo** engaña: no tiene entradas ni salidas, así que contaría 1 y 1. Pero no falta nada.
+
+Que el mayor sea **suficiente** siempre es más difícil de ver. Lo demostraron Kapali Eswaran y Robert Tarjan en 1976.
+
+## Lo que te llevas
+
+- **Fuerte** es ir y volver. Kosaraju, con dos pasadas; Tarjan, con una.
+- **Entrada** y **bajo** sirven para grupos, puentes y nodos críticos.
+- Puente: `>`. Punto de articulación: `>=`, y la raíz aparte.
+- Con ciclos: **condensa**, y trabaja con un DAG.
+
+Ya sabes si una red está unida, y por dónde se rompe. Falta una pregunta: **cuánto** cabe por ella. Tienes tuberías de distinto grosor, y quieres llevar toda el agua que puedas de un depósito a una ciudad. ¿Cuánta llega? Es la siguiente sección.

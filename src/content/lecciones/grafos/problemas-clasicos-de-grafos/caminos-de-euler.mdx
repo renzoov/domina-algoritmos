@@ -1,0 +1,120 @@
+---
+minutos: 9
+resumen: "Pasar por todas las líneas una sola vez. Los siete puentes que inventaron los grafos."
+preguntas:
+  - pregunta: "¿Qué se recorre una sola vez en un camino de Euler?"
+    opciones:
+      - texto: "Cada nodo"
+      - texto: "Cada arista"
+        bien: true
+      - texto: "Cada color"
+    explica: "Por los nodos se puede pasar varias veces."
+  - pregunta: "Un grafo de una pieza tiene 4 nodos con un número impar de aristas. ¿Hay camino de Euler?"
+    opciones:
+      - texto: "Sí"
+      - texto: "No"
+        bien: true
+      - texto: "Depende del inicio"
+    explica: "Como mucho puede haber dos."
+  - pregunta: "¿Dónde empieza, si hay dos impares?"
+    opciones:
+      - texto: "En uno de ellos, y acaba en el otro"
+        bien: true
+      - texto: "En cualquiera"
+      - texto: "En el de más aristas"
+    explica: "Los demás, cada vez que se entra, se sale."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+En el siglo XVIII, la gente de Königsberg jugaba a esto los domingos: dar un paseo que cruzara los **siete puentes** de la ciudad, sin repetir ninguno. Nadie lo conseguía. ¿Era torpeza, o era imposible?
+
+En 1736, Leonhard Euler demostró que era imposible. Para hacerlo dibujó puntos y líneas, y olvidó todo lo demás. Aquel fue **el primer grafo** de la historia.
+
+## Míralo paso a paso
+
+<Dibujo id="cla-euler" />
+
+## La idea
+
+Un **camino de Euler** pasa por **todas las aristas una sola vez**. Es el juego de dibujar sin levantar el lápiz.
+
+Fíjate en un punto por el que **pasas**: entras por una línea y sales por otra. Gastas las líneas de **dos en dos**. Así que tiene que tener un número **par**.
+
+Solo hay dos excepciones: el punto donde **empiezas** y el punto donde **acabas**. Esos pueden ser impares.
+
+Si el dibujo es de una sola pieza:
+
+| Puntos impares | ¿Se puede? |
+|---|---|
+| 0 | sí, y se vuelve al principio |
+| 2 | sí, de uno al otro |
+| más | **no** |
+
+No puede haber justo uno: el número de impares es siempre par.
+
+En Königsberg los cuatro sitios son impares: 3, 3, 5 y 3. Imposible. No hace falta probar ni un solo paseo. En [la primera lección de la ruta](/grafos/grafos/que-es-un-grafo) te prometimos este truco: es contar líneas.
+
+## Y encontrarlo
+
+Que exista no te dice cuál es. Si caminas sin pensar, puedes acabar en un punto **sin salida** cuando aún faltan líneas.
+
+Carl Hierholzer dio la solución en 1873:
+
+1. Camina, borrando las líneas, hasta que no puedas seguir.
+2. **Apunta** ese punto y retrocede uno.
+3. Si desde ahí queda alguna línea, síguela. Ese desvío se mete **en medio** del camino.
+4. Al final, lo apuntado es el recorrido, del revés.
+
+## El código
+
+<ElCodigo algoritmo="clasico-euler" />
+
+La casita, empezando en el 0:
+
+- Camina: 0, 1, 2, 0, 3, 1. En el 1 no quedan líneas.
+- Apunta el **1**, y vuelve al 3. Del 3 aún salen líneas.
+- Sigue: 2, 4, 3. En el 3 ya no quedan.
+- Todo lo demás es retroceder y apuntar.
+
+Resultado: 1, 3, 4, 2, 3, 0, 2, 1, 0. Son 9 puntos para **8 líneas**. El desvío por el tejado se ha colado en su sitio.
+
+## Cuánto cuesta
+
+Cada línea se borra una vez: **`O(n + m)`** con listas de vecinos. El código usa una tabla, que es más corta de escribir, y tarda algo más.
+
+## Con flechas
+
+La regla cambia un poco: de cada nodo tienen que **salir tantas como entran**. Las excepciones: el inicio, con una salida de más, y el final, con una entrada de más.
+
+## Dónde aparece
+
+- El **camión de la basura** o la máquina de nieve: pasar por todas las calles sin repetir.
+- Una máquina que **corta o dibuja** sin levantar la herramienta.
+- Reconstruir **ADN**: se leen trozos pequeños, y cada trozo es una flecha. El genoma es un camino de Euler.
+
+## Inténtalo
+
+<Construyelo ejercicio="sin-levantar-el-lapiz" pide="Dos condiciones: dos impares como mucho, y que todas las líneas estén en la misma pieza." />
+
+## Dudas frecuentes
+
+**¿Y si hay que repetir alguna calle?** Es el problema del cartero chino: qué calles repetir para andar lo mínimo. Se resuelve emparejando los impares.
+
+**¿Sirve empezar por cualquier impar?** Sí, por cualquiera de los dos. Si no hay impares, por cualquier punto con líneas.
+
+<Ojo>
+
+**Contar impares no basta.** Dos triángulos separados tienen todos los puntos pares, y no se pueden dibujar de un trazo. Comprueba también que las líneas estén **unidas**.
+
+</Ojo>
+
+## En resumen
+
+- Todas las **aristas** una vez.
+- **0 o 2** nodos impares, y una sola pieza.
+- Hierholzer: caminar, y **apuntar al retroceder**. `O(n + m)`.

@@ -1,0 +1,126 @@
+---
+minutos: 9
+resumen: "Decir «hay un ciclo» no ayuda a nadie. Hay que decir cuál, para que alguien pueda arreglarlo."
+preguntas:
+  - pregunta: "Kahn termina y faltan 4 nodos. ¿Están los 4 en el ciclo?"
+    opciones:
+      - texto: "Sí, siempre"
+      - texto: "No: algunos solo esperan al ciclo"
+        bien: true
+      - texto: "Ninguno lo está"
+    explica: "También se quedan atascados los que van detrás."
+  - pregunta: "¿Cómo se sabe qué nodos forman el ciclo exacto?"
+    opciones:
+      - texto: "Con el camino actual de la búsqueda en profundidad, desde el nodo repetido"
+        bien: true
+      - texto: "Con los contadores"
+      - texto: "Ordenándolos"
+    explica: "Del nodo repetido hasta el actual, todo es el ciclo."
+  - pregunta: "¿Cuál es la forma habitual de romper un ciclo entre dos módulos?"
+    opciones:
+      - texto: "Borrar uno"
+      - texto: "Sacar lo común a un tercero"
+        bien: true
+      - texto: "Cargarlos dos veces"
+    explica: "Los dos dependen del nuevo, y ya no se necesitan entre sí."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Instalas un proyecto y sale: *Error: circular dependency*. Muy bien. Hay 1200 módulos. ¿**Cuáles**? Un programa que detecta el problema pero no dice dónde está te deja casi igual que antes.
+
+## Míralo paso a paso
+
+<Dibujo id="topo-circular" />
+
+## Los atascados
+
+Con el algoritmo de Kahn, los nodos que no salen están **atascados**. En el dibujo son 2, 3, 4 y 5. Pero mira el **5**: no está en ningún círculo. Solo espera al 4, que sí lo está.
+
+- **Atascado**: no se puede hacer nunca.
+- **En el ciclo**: es uno de los culpables.
+
+Si le dices a alguien que el problema está en el 5, buscará donde no es.
+
+## La idea
+
+La búsqueda en profundidad lleva el **camino actual**. Cuando una flecha apunta a un nodo de ese camino, el ciclo es la parte que va **desde ese nodo hasta el final**:
+
+```
+camino: 0, 2, 4, 3
+el 3 apunta al 2, que está en el camino
+ciclo:     2, 4, 3
+```
+
+El 0 es solo por donde se llegó. No tiene culpa.
+
+## El código
+
+<ElCodigo algoritmo="topo-circulares" />
+
+| Entro en | Camino | Miro |
+|---|---|---|
+| 0 | 0 | el 2: nuevo |
+| 2 | 0, 2 | el 4: nuevo |
+| 4 | 0, 2, 4 | el 3: nuevo |
+| 3 | 0, 2, 4, 3 | el 2: **en el camino** |
+
+Resultado: **2, 4, 3**. Se lee «el 2 va antes que el 4, el 4 antes que el 3, y el 3 antes que el 2».
+
+Para que se lea bien, buscamos el nodo dentro del camino, y eso es `O(camino)` cada vez. En un grafo enorme, usa los tres estados para la pregunta y busca la posición **solo cuando ya sabes** que hay ciclo.
+
+## Un buen mensaje
+
+Compara:
+
+```
+Error: dependencia circular.
+```
+
+```
+Dependencia circular:
+  pedidos → clientes → facturas → pedidos
+```
+
+El segundo se arregla en cinco minutos. Repite el primero al final, para que se vea que se cierra.
+
+## Cómo se arreglan
+
+Detectarlo es del programa. **Arreglarlo es de las personas**, y suele indicar que algo está mal repartido:
+
+- **Sacar lo común.** Si `clientes` y `pedidos` se necesitan, casi siempre comparten algo. Pásalo a un tercero, y que los dos dependan de él.
+- **Quitar una flecha.** A veces una de las dependencias es por una tontería.
+- **Juntarlos.** Si de verdad no pueden vivir separados, quizá son uno solo.
+- **Retrasarlo.** Pedir una de las piezas solo cuando se use, no al cargar. Funciona, pero esconde el problema.
+
+## Donde el ciclo no es un error
+
+Que dos funciones se llamen entre sí es normal: es recursión. Que dos páginas se enlacen, también. Un ciclo es un problema cuando la flecha significa **«tiene que estar terminado antes»**.
+
+En los programas que se esperan unos a otros mientras funcionan, un ciclo así tiene nombre: **bloqueo mutuo** o *deadlock*. El programa A tiene el archivo 1 y espera el 2. B tiene el 2 y espera el 1. Los dos se quedan parados para siempre. Las bases de datos buscan ciclos en ese grafo y cancelan a uno.
+
+## Inténtalo
+
+<Construyelo ejercicio="tareas-atascadas" pide="Haz Kahn y devuelve los que no han salido." />
+
+## Dudas frecuentes
+
+**¿Y si hay varios ciclos?** El código encuentra uno. Se arregla y se vuelve a probar. Para ver de golpe todos los grupos enredados, están las componentes fuertemente conexas de la sección 39.
+
+**¿Puede un nodo depender de sí mismo?** Sí, y es un ciclo de uno. El código lo encuentra: al mirar la flecha, él mismo está en el camino.
+
+<Ojo>
+
+**No basta con mirar parejas.** Comprobar si A necesita a B y B a A solo encuentra ciclos de dos. Los que dan problemas de verdad pasan por seis o siete.
+
+</Ojo>
+
+## En resumen
+
+- **Atascado** no es lo mismo que **culpable**.
+- El ciclo es el camino actual **desde el nodo repetido**.
+- Enseña el ciclo entero: así se puede arreglar.

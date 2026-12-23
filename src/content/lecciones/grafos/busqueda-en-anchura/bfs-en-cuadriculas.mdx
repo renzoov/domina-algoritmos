@@ -1,0 +1,110 @@
+---
+minutos: 10
+resumen: "Un laberinto es un grafo de casillas. La misma onda, con cuatro vecinos calculados al vuelo."
+preguntas:
+  - pregunta: "¿Qué es un nodo en un laberinto?"
+    opciones:
+      - texto: "Una casilla libre"
+        bien: true
+      - texto: "Un muro"
+      - texto: "Una fila"
+    explica: "Y hay arista entre dos casillas libres que se tocan."
+  - pregunta: "¿Qué se comprueba primero de una casilla vecina?"
+    opciones:
+      - texto: "Que no sea muro"
+      - texto: "Que esté dentro del mapa"
+        bien: true
+      - texto: "Que no esté vista"
+    explica: "Si está fuera, mirar su contenido da error."
+  - pregunta: "Un mapa de 1000 × 1000. ¿Cuántas casillas visita BFS, como mucho?"
+    opciones:
+      - texto: "2000"
+      - texto: "Un millón"
+        bien: true
+      - texto: "Un billón"
+    explica: "Cada casilla, una vez."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un personaje de un juego tiene que llegar a la salida. Hay muros en medio. En línea recta serían 9 pasos, pero no se puede pasar. ¿Cuántos son de verdad, y cómo se sabe que no hay un camino mejor?
+
+## Míralo paso a paso
+
+<Dibujo id="bfs-laberinto" />
+
+## La idea
+
+Es un [grafo implícito](/grafos/grafos/grafos-implicitos): cada casilla libre es un nodo, y sus vecinas son las de arriba, abajo, izquierda y derecha. El algoritmo **no cambia nada**. Solo cambia de dónde salen los vecinos: en vez de leerlos de una lista, se calculan.
+
+Una casilla vecina vale si cumple tres cosas, **en este orden**:
+
+1. Está **dentro** del mapa.
+2. **No es** un muro.
+3. **No se ha visto** aún.
+
+## El código
+
+<ElCodigo algoritmo="bfs-cuadricula" />
+
+En vez de un conjunto de vistos hay una tabla de **distancias**, con −1 para «sin visitar». Hace los dos trabajos a la vez.
+
+El principio, con el mapa del dibujo:
+
+| Sale | Vecinas que entran | Distancia |
+|---|---|---|
+| (0, 0) | (1, 0) y (0, 1) | 1 |
+| (1, 0) | (2, 0) | 2 |
+| (0, 1) | ninguna: muros y vistas | — |
+| (2, 0) | (3, 0) y (2, 1) | 3 |
+
+La (0, 1) es un callejón sin salida. La onda entra, no encuentra nada y sigue por otro lado. No hay que «volver atrás»: los demás están esperando en la cola.
+
+La salida se alcanza en el paso **13**. Cuatro más que en línea recta.
+
+## Cuánto cuesta
+
+Con f filas y c columnas hay f × c nodos, y cada uno mira a 4 vecinas. **`O(f × c)`**, tiempo y memoria. Un mapa de mil por mil es un millón de casillas: una fracción de segundo.
+
+## Los errores de siempre
+
+**Cambiar filas y columnas.** En `mapa[f][c]`, primero la **fila**, que es lo vertical. Si piensas en «x, y» como en matemáticas, acabarás con todo girado. Usa nombres como `fila` y `columna`.
+
+**Números negativos.** Al subir desde la fila 0 sale −1. En Python y en PHP, una posición negativa **lee desde el final** en listas o en textos, sin avisar. En Rust, restar 1 a un 0 sin signo es un error: por eso el ejemplo usa `wrapping_sub`.
+
+**Un mapa cuadrado para probar.** Si las filas y las columnas son iguales, no notarás que las has cambiado. Prueba con uno alargado.
+
+## Variaciones
+
+- **En diagonal**: ocho movimientos en vez de cuatro.
+- **Teletransporte**: una casilla tiene un vecino más, en la otra punta.
+- **Un caballo de ajedrez**: sus ocho saltos. ¿En cuántos llega de una esquina a la otra?
+- **Terrenos que cuestan distinto**: el barro vale 3 y el camino 1. Aquí BFS **ya no sirve**. Es la sección 37.
+
+## Inténtalo
+
+<Construyelo ejercicio="laberinto-con-salida" pide="Primero recorre el mapa para encontrar la S. Después, la onda, y para al sacar la E de la cola." />
+
+## Dudas frecuentes
+
+**¿Puedo marcar los vistos en el propio mapa?** Sí, cambiando la casilla por un `#`. Ahorra memoria, pero **estropeas** los datos de quien te los dio. Dilo, o copia el mapa.
+
+**¿Y para dibujar el camino?** Guarda el padre de cada casilla, igual que en la [lección anterior](/grafos/busqueda-en-anchura/camino-mas-corto-sin-pesos).
+
+**¿Los juegos usan esto?** En mapas pequeños, sí. En los grandes se usa A*, que mira hacia dónde está la meta. También en la 37.
+
+<Ojo>
+
+**El inicio también puede ser un muro**, o la meta. En algunos enunciados lo es a propósito. Compruébalo antes de empezar.
+
+</Ojo>
+
+## En resumen
+
+- Casilla libre, **nodo**; las que se tocan, **vecinas**.
+- **Dentro, libre y sin ver**, en ese orden.
+- La tabla de distancias sirve también de vistos. Cuesta **filas × columnas**.

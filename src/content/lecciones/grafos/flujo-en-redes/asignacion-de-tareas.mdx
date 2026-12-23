@@ -1,0 +1,118 @@
+---
+minutos: 10
+resumen: "Ahora cada pareja tiene un precio. Repartir todas las tareas gastando lo menos posible."
+preguntas:
+  - pregunta: "¿Por qué falla coger siempre lo más barato?"
+    opciones:
+      - texto: "Puede dejar a otra persona solo con una tarea carísima"
+        bien: true
+      - texto: "Porque hay empates"
+      - texto: "No falla"
+    explica: "Lo que ahorras ahora lo pagas después."
+  - pregunta: "A deja una tarea de 1 y pasa a una de 4. ¿Cuánto sube el total?"
+    opciones:
+      - texto: "4"
+      - texto: "5"
+      - texto: "3"
+        bien: true
+    explica: "Se resta lo que costaba antes, y se suma lo nuevo."
+  - pregunta: "¿Por qué se usa la idea de Bellman-Ford y no la de Dijkstra?"
+    opciones:
+      - texto: "Es más rápida"
+      - texto: "Hay cambios que restan"
+        bien: true
+      - texto: "No hay diferencia"
+    explica: "Pesos negativos: Dijkstra no vale."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tres personas, tres tareas, y todas saben hacer de todo. Pero no cobran lo mismo:
+
+| | Tarea 0 | Tarea 1 | Tarea 2 |
+|---|---|---|---|
+| A | 1 | 2 | 6 |
+| B | 2 | 6 | 7 |
+| C | 5 | 4 | 6 |
+
+Una tarea para cada una. A coge la 0, que cuesta 1: un chollo. Pero deja a B con la 1, por 6. ¿Cuál es el reparto **más barato**?
+
+## Míralo paso a paso
+
+<Dibujo id="flu-asignar" />
+
+## Probarlo todo
+
+Con 3 personas hay 6 repartos. Con 10, más de 3 millones. Con 20, más de 2 **trillones**. Hace falta algo mejor.
+
+## La idea
+
+Las personas llegan de una en una, como en la lección anterior. La diferencia: entre todas las cadenas de cambios posibles, se elige **la que menos sube el total**.
+
+Cuando p deja la tarea t y pasa a la u, el total cambia en:
+
+> − lo que cobra por t + lo que cobra por u
+
+Una cadena de cambios es un **camino**, y su precio, la suma. Buscar la cadena más barata es buscar el **camino más corto**. Como hay restas, los pesos pueden ser negativos: toca la idea de [Bellman-Ford](/grafos/caminos-mas-cortos/bellman-ford-y-ciclos-negativos).
+
+## El código
+
+<ElCodigo algoritmo="flujo-asignar" />
+
+`sube[u]` es lo que sube el total si, al final de la cadena, se ocupa la tarea u.
+
+| Llega | sube | Elige | Total |
+|---|---|---|---|
+| A | **1** 2 6 | la 0 | 1 |
+| B | 2 **3** 7 | la 1, moviendo a A | 4 |
+| C | 3 4 **6** | la 2 | **10** |
+
+Mira a **B**. Ocupar la 1 directamente le costaría 6. Pero hay otra manera: B coge la 0 (2), y A la deja (−1) y pasa a la 1 (+2). Sube **3**. La mitad.
+
+Con C, las tareas 0 y 1 tienen números más bajos, pero están **ocupadas**: solo se puede acabar en una libre.
+
+El resultado: B hace la 0, A la 1 y C la 2. Cuesta 2 + 2 + 6 = **10**. Con prisa salían 13.
+
+## Por qué nunca se equivoca
+
+Después de cada persona, el reparto es **el mejor posible** para las que han llegado. Si hubiera un cambio en círculo que lo abaratara, sería un ciclo negativo, y elegir siempre la cadena más barata impide que aparezca.
+
+Con eso queda claro que la persona siguiente también se coloca de la mejor manera.
+
+## Cuánto cuesta
+
+Por cada persona, varias pasadas sobre una tabla de n × n. En el peor caso `O(n⁴)`; en la práctica, bastante menos.
+
+El método clásico es el **húngaro**. Harold Kuhn lo publicó en 1955, y le puso ese nombre por dos matemáticos húngaros, Dénes Kőnig y Jenő Egerváry. En su versión rápida es `O(n³)`: ajusta los precios para que no haya negativos, y así puede usar Dijkstra. Está en muchas bibliotecas, como `linear_sum_assignment` de SciPy.
+
+## Es flujo con precio
+
+A las tuberías se les añade un **costo por litro**. «El flujo máximo más barato» es un problema muy general: transportes, turnos, repartos. Y se resuelve igual: caminos de aumento, eligiendo siempre el más barato.
+
+## Inténtalo
+
+<Construyelo ejercicio="costo-de-asignar" pide="Calcula el reparto y suma los precios. Si prefieres empezar por lo simple, prueba todos los repartos: los ejemplos son pequeños." />
+
+## Dudas frecuentes
+
+**¿Y si quiero el reparto más caro?** Por ejemplo, si los números son puntos. Cambia el signo de todos los precios.
+
+**¿Y si hay más tareas que personas?** Añade personas inventadas que cobren 0. Las tareas que les toquen quedan sin hacer.
+
+**¿Y si alguien no sabe hacer una tarea?** Ponle un precio enorme. Si aparece en el resultado, es que no había solución.
+
+<Ojo>
+
+**Mejorar por parejas no basta.** Ir intercambiando dos personas mientras el total baje parece razonable. Pero se puede quedar atascado: a veces hace falta un cambio entre **tres** a la vez.
+
+</Ojo>
+
+## En resumen
+
+- Cambiarse de t a u cuesta **− antes + ahora**.
+- Para cada persona, la **cadena más barata**: un camino más corto con negativos.
+- El método **húngaro** hace lo mismo en `O(n³)`.

@@ -1,0 +1,108 @@
+---
+minutos: 8
+resumen: "El calcetín va antes que el zapato. Con muchas reglas así, ¿existe un orden que las cumpla todas?"
+preguntas:
+  - pregunta: "¿Qué es un DAG?"
+    opciones:
+      - texto: "Un grafo dirigido sin ciclos"
+        bien: true
+      - texto: "Un grafo sin aristas"
+      - texto: "Un árbol con pesos"
+    explica: "Por las siglas en inglés de directed acyclic graph."
+  - pregunta: "¿Qué es un orden topológico?"
+    opciones:
+      - texto: "Los nodos de menor a mayor"
+      - texto: "Los nodos en fila, con todas las flechas hacia delante"
+        bien: true
+      - texto: "El camino más corto"
+    explica: "Cada nodo aparece después de todos los que van antes que él."
+  - pregunta: "¿Cuántos órdenes topológicos puede tener un DAG?"
+    opciones:
+      - texto: "Siempre uno"
+      - texto: "Ninguno"
+      - texto: "Uno o más"
+        bien: true
+    explica: "Lo que no se espera entre sí puede ir en cualquier orden."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Te vistes por la mañana. El calcetín va antes que el zapato. El pantalón, antes que el zapato y que el cinturón. La camisa, antes que el cinturón y que el abrigo. ¿En qué orden te pones las seis cosas?
+
+Aquí lo haces sin pensar. Ahora imagina 4000 piezas de un programa donde cada una necesita a otras. Nadie puede ordenar eso a ojo.
+
+## Míralo paso a paso
+
+<Dibujo id="topo-ropa" />
+
+## La idea
+
+Cada cosa es un nodo. Cada regla «a va antes que b», una flecha de **a hacia b**. Un **orden topológico** es poner todos los nodos en fila de manera que **ninguna flecha vaya hacia atrás**.
+
+*Topológico* suena muy serio, pero solo quiere decir que respeta cómo están conectados.
+
+## Puede haber muchos
+
+La camisa y el calcetín no tienen nada que ver. Da igual cuál va primero. Por eso valen los dos órdenes del dibujo, y muchos más.
+
+No es un defecto, es **información**: lo que puede ir en cualquier orden también se puede hacer **a la vez**, si hay más de una persona.
+
+Cuando el orden es único, cada nodo está obligado a ir justo detrás del anterior: hay una flecha entre **cada dos seguidos**.
+
+## O puede no haber ninguno
+
+A espera a B, B espera a C y C espera a A. ¿Quién empieza? Nadie. Si hay un **ciclo**, no existe ningún orden.
+
+Y al revés también es verdad: **si no hay ciclos, siempre existe** alguno. ¿Por qué? Elige un nodo cualquiera y camina hacia atrás por las flechas que le llegan. Como no hay ciclos, nunca repites, y los nodos se acaban. Así que terminas en uno al que **no le llega ninguna flecha**. Ese puede ir el primero. Quítalo y repite con los que quedan.
+
+Esa demostración ya es un algoritmo. Será la próxima lección.
+
+A estos grafos se les llama **DAG**: dirigidos y acíclicos, sin ciclos. Es la palabra que verás en todas partes.
+
+## Un DAG no es un árbol
+
+En un árbol, cada nodo tiene un solo padre. En un DAG puede tener **varios**: al zapato le llegan flechas del calcetín y del pantalón. Todo árbol es un DAG, si pones las flechas de padre a hijo, pero no al revés.
+
+| | ¿Varios padres? | ¿Ciclos? |
+|---|---|---|
+| Árbol | no | no |
+| DAG | **sí** | no |
+| Dirigido cualquiera | sí | sí |
+
+## Dónde están
+
+- Asignaturas y sus requisitos.
+- Recetas: antes de hornear, mezclar.
+- La historia de un proyecto en **Git**: cada commit apunta a su anterior, y una fusión, a dos.
+- Fórmulas de una hoja de cálculo.
+
+## Comprobar uno
+
+Comprobar es más fácil que encontrar. Apunta en qué **posición** está cada nodo. Después, para cada flecha a→b, mira que la posición de a sea menor.
+
+Con el orden malo del dibujo: el zapato está en la posición 0 y el calcetín en la 2. La flecha calcetín→zapato va de la 2 a la 0: **hacia atrás**.
+
+## Inténtalo
+
+<Construyelo ejercicio="orden-valido" pide="Primero, que estén todos y sin repetir. Después, cada flecha, comparando posiciones." />
+
+## Dudas frecuentes
+
+**¿Hacia dónde va la flecha?** De lo que se hace antes a lo que se hace después. Algunos enunciados dan lo contrario, «a necesita b». Dibuja una y decide.
+
+**¿Tiene sentido sin flechas?** En un grafo no dirigido, no: no hay antes ni después.
+
+<Ojo>
+
+**No es ordenar de menor a mayor.** Los números de los nodos no significan nada. Un algoritmo de ordenamiento normal no sirve, porque de muchas parejas no se sabe cuál va antes.
+
+</Ojo>
+
+## En resumen
+
+- **Orden topológico**: todas las flechas hacia delante.
+- Existe si, y solo si, **no hay ciclos**.
+- Suele haber varios: lo que no se espera puede ir **a la vez**.

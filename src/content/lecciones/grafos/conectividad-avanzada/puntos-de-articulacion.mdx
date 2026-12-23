@@ -1,0 +1,114 @@
+---
+minutos: 9
+resumen: "El nodo que, si falla, incomunica a los demás. Casi el mismo código que los puentes, y un caso especial."
+preguntas:
+  - pregunta: "¿Qué es un punto de articulación?"
+    opciones:
+      - texto: "Un nodo que, al quitarlo con sus aristas, separa la red"
+        bien: true
+      - texto: "El nodo con más vecinos"
+      - texto: "El primero del recorrido"
+    explica: "Los demás solo se comunicaban a través de él."
+  - pregunta: "¿Cuál es la condición, si x no es la raíz?"
+    opciones:
+      - texto: "bajo[v] > entra[x]"
+      - texto: "bajo[v] >= entra[x]"
+        bien: true
+      - texto: "bajo[v] = 0"
+    explica: "Llegar hasta x no sirve: x ya no está."
+  - pregunta: "¿Cuándo lo es la raíz del recorrido?"
+    opciones:
+      - texto: "Siempre"
+      - texto: "Nunca"
+      - texto: "Cuando tiene más de un hijo"
+        bien: true
+    explica: "Sus ramas solo se unen a través de ella."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+En la lección anterior se cortaba un cable. Ahora se quema **un aparato entero**, y con él mueren todos sus cables. O se inunda una estación de metro. ¿Qué estaciones, si se cierran, dejan incomunicadas a las otras?
+
+## Míralo paso a paso
+
+<Dibujo id="con-quitar" />
+
+## La idea
+
+Un **punto de articulación** es un nodo que, al quitarlo, deja a los demás en más trozos que antes.
+
+La forma simple: quitar cada nodo y contar componentes. `O(n × (n + m))`. Con el **bajo**, otra vez, sale en un recorrido.
+
+## Un signo de diferencia
+
+Bajas de x a v. Al volver:
+
+| | Condición | Por qué |
+|---|---|---|
+| Puente x-v | `bajo[v] > entra[x]` | no se llega ni a x |
+| Punto x | `bajo[v] >= entra[x]` | llegar **a x** no vale |
+
+Si quitas el **cable**, llegar a x por otro lado te salva. Si quitas **x**, llegar a x no sirve de nada: hay que llegar **más arriba**. Por eso entra el igual.
+
+## La raíz es especial
+
+La raíz, donde empieza el recorrido, no tiene nada encima. Todos los bajos son mayores o iguales que su entrada, así que la condición se cumple **siempre**, y siempre diría que sí.
+
+Para ella, la pregunta es otra: **¿cuántos hijos tiene** en el recorrido? Un hijo es un vecino al que se bajó desde ella porque era nuevo.
+
+- **Uno**: desde ese hijo se llegó a todo. La raíz sobra.
+- **Dos o más**: si las ramas estuvieran unidas por otro sitio, la primera ya habría visitado la segunda. Solo las une la raíz. **Es crítica.**
+
+## El código
+
+<ElCodigo algoritmo="conexion-articulacion" />
+
+| Nodo x | Vuelve de | bajo[v] ≥ entra[x] | |
+|---|---|---|---|
+| 1 | 2 | 1 ≥ 2, no | |
+| 5 | 6 | 6 ≥ 6, sí | **el 5** |
+| 4 | 5 | 4 ≥ 5, no | |
+| 3 | 4 | 4 ≥ 4, **sí** | **el 3** |
+| 1 | 3 | 2 ≥ 2, sí | **el 1** |
+| 0 | raíz | un solo hijo | no |
+
+El **3** es el caso bonito. La arista 3-4 no es un puente, porque del 4 se vuelve al 3 por el 5. Pero si desaparece el 3, el 4 y el 5 se quedan solos con el 6.
+
+El **0** es la raíz, y tiene dos vecinos. Pero solo **un hijo**: al 2 se llegó a través del 1.
+
+## Puentes y puntos
+
+- Los extremos de un puente son puntos de articulación, **salvo** los que están en la punta. El 6 está en un puente y no es crítico: si falla, los demás siguen unidos.
+- Puede haber puntos **sin ningún puente**: dos ciclos que se tocan en un solo nodo.
+
+¿Y el padre? Aquí no hace falta saltárselo. Verlo da `bajo[v] = entra[x]`, y eso ya cumple la condición.
+
+## Redes que aguantan
+
+Una red sin puntos de articulación se llama **biconexa**: entre dos nodos cualesquiera hay siempre dos caminos que no comparten nodos por el medio. Es lo que se busca al diseñar una red eléctrica o un centro de datos.
+
+## Inténtalo
+
+<Construyelo ejercicio="cruces-criticos" pide="Cuenta los hijos solo cuando bajas a un vecino nuevo. Y guarda los críticos en un conjunto: el mismo puede salir varias veces." />
+
+## Dudas frecuentes
+
+**¿Por qué un conjunto?** Un nodo con tres ramas colgando cumple la condición tres veces. Con una lista saldría repetido.
+
+**¿Importa por dónde empiezo?** El resultado es el mismo. Los números cambian, pero los nodos críticos no.
+
+<Ojo>
+
+**Para la raíz se cuentan hijos, no vecinos.** En un triángulo, la raíz tiene dos vecinos y un solo hijo. Si cuentas vecinos, dirás que es crítica, y no lo es.
+
+</Ojo>
+
+## En resumen
+
+- **Punto de articulación**: el nodo que mantiene unidos a otros.
+- `bajo[v] >= entra[x]`, con **igual**.
+- La raíz, aparte: crítica si tiene **más de un hijo**.

@@ -1,0 +1,99 @@
+---
+minutos: 8
+resumen: "Tres preguntas bastan para elegir: ¿hay pesos?, ¿hay negativos?, ¿de uno o de todos?"
+preguntas:
+  - pregunta: "Un laberinto donde cada paso cuesta lo mismo. ¿Qué usas?"
+    opciones:
+      - texto: "BFS"
+        bien: true
+      - texto: "Dijkstra"
+      - texto: "Floyd-Warshall"
+    explica: "Sin pesos, lo simple gana."
+  - pregunta: "150 ciudades, y quieres la distancia entre todas las parejas. ¿Qué usas?"
+    opciones:
+      - texto: "BFS"
+      - texto: "Floyd-Warshall"
+        bien: true
+      - texto: "A*"
+    explica: "Son pocos nodos: poco más de 3 millones de pasos."
+  - pregunta: "Grafo dirigido, sin ciclos, con pesos negativos. ¿Qué es lo más rápido?"
+    opciones:
+      - texto: "Bellman-Ford"
+      - texto: "Una pasada en orden topológico"
+        bien: true
+      - texto: "Dijkstra"
+    explica: "Sin ciclos hay un orden, y basta una pasada."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Conoces siete formas de encontrar un camino corto. En una entrevista, o en un proyecto, tienes un minuto para elegir. Elegir de más es escribir cincuenta líneas donde bastaban diez. Elegir de menos es dar **respuestas malas** que parecen buenas.
+
+## Tres preguntas
+
+**1. ¿Todas las aristas cuentan igual?** Sí: **BFS**. Has terminado.
+
+**2. ¿Hay pesos negativos?** Sí: **Bellman-Ford**. Salvo que no haya ciclos: entonces, orden topológico.
+
+**3. ¿De uno, o de todos a todos?** De uno: **Dijkstra**. De todos, con pocos nodos: **Floyd-Warshall**.
+
+Y dos mejoras, si hace falta:
+
+- ¿Los pesos son solo 0 y 1? **BFS 0-1**.
+- ¿Hay una meta concreta y sabes hacia dónde está? **A\***.
+
+## Míralo todo junto
+
+| Algoritmo | Pesos | Costo |
+|---|---|---|
+| BFS | iguales | n + m |
+| BFS 0-1 | 0 y 1 | n + m |
+| Orden topológico | todos, sin ciclos | n + m |
+| Dijkstra | no negativos | (n + m) log n |
+| Bellman-Ford | todos | n × m |
+| Floyd-Warshall | todos | n³ |
+
+A* cuesta como Dijkstra en el peor caso, y bastante menos en la práctica.
+
+## Practica
+
+<Clasifica titulo="¿Con cuál lo resuelves?" pide="Hazte las tres preguntas en orden." opciones={["BFS", "Dijkstra", "Bellman-Ford", "Floyd-Warshall", "A*"]} casos={[{ texto: "El menor número de clics entre dos páginas de una enciclopedia.", es: "BFS", porque: "Cada clic cuenta 1." }, { texto: "Del almacén a cada una de 50 000 direcciones, en minutos.", es: "Dijkstra", porque: "Un inicio, pesos positivos, muchos destinos." }, { texto: "Una tabla con la distancia entre cada dos de 80 estaciones.", es: "Floyd-Warshall", porque: "Todas las parejas y pocos nodos." }, { texto: "Saber si cambiando monedas en círculo se gana dinero.", es: "Bellman-Ford", porque: "Es buscar un ciclo negativo." }, { texto: "Un personaje de un juego que va a un punto concreto de un mapa enorme.", es: "A*", porque: "Una meta y una pista clara: la distancia en línea recta." }, { texto: "Un viaje en el que en algunos tramos te pagan por llevar paquetes.", es: "Bellman-Ford", porque: "Hay pesos negativos." }]} />
+
+## Cambiar lo que se suma
+
+Dijkstra no necesita que los pesos se **sumen**. Necesita que un camino, al alargarse, **no mejore**. Con esa idea resuelve más cosas:
+
+- **El peor tramo.** El costo de un camino es su arista más grande. En vez de sumar, quédate con el **mayor**. Sirve para «¿qué camino evita las cuestas más duras?».
+- **La probabilidad.** Cada tramo funciona con cierta probabilidad, y se **multiplican**. Como son menores que 1, solo pueden bajar. Se busca la **mayor**, con un montículo que saque el máximo.
+- **El más ancho.** Por un camino cabe lo que quepa por su tramo más estrecho. Se busca el que tenga el **mínimo más grande**.
+
+Es el mismo programa con una línea distinta.
+
+## O cambiar los nodos
+
+Otras veces no cambia la suma, sino **qué es un nodo**. «Con un descuento que se usa una sola vez», «como mucho tres peajes», «el depósito tiene 40 litros». El estado pasa a ser (ciudad, descuentos que quedan) o (ciudad, litros), como con la [llave del laberinto](/grafos/busqueda-en-anchura/bfs-en-grafos-de-estados). El algoritmo es Dijkstra, sin tocar nada.
+
+## Inténtalo
+
+<Construyelo ejercicio="el-camino-menos-duro" pide="Dijkstra en una cuadrícula. El costo de un camino no es la suma de los saltos, sino el mayor." />
+
+## Dudas frecuentes
+
+**¿Puedo usar siempre Dijkstra?** Si no hay negativos, dará la respuesta correcta. Será algo más lento que BFS cuando no hay pesos, y mucho más código.
+
+**¿Y el camino más corto que pasa por varios sitios?** Si el orden está dado, suma varios Dijkstra. Si puedes elegir el orden, es el problema del **viajante**, y es dificilísimo. Está en la última sección.
+
+<Ojo>
+
+**Mira los tamaños antes de elegir.** Con 200 nodos, cualquiera vale: elige el más corto de escribir. Con 200 000, Bellman-Ford y Floyd-Warshall quedan descartados desde el principio.
+
+</Ojo>
+
+## En resumen
+
+- **¿Pesos? ¿Negativos? ¿De uno o de todos?**
+- Dijkstra sirve siempre que alargar el camino **no lo mejore**.
+- Si hay una condición rara, métela **en el estado**.
