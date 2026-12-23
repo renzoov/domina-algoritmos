@@ -2,7 +2,7 @@
 // Barra lateral: logo, avance de la ruta y sus secciones, con las lecciones de cada una.
 import Logo from './Logo.astro';
 import { LEMA, NOMBRE } from '../data/sitio';
-import { cuantas, direccion, direcciones, type Leccion, type Ruta, type Seccion } from '../data/temario';
+import { RETO, cuantas, direccion, direcciones, type Leccion, type Ruta, type Seccion } from '../data/temario';
 interface Props { ruta: Ruta; seccion?: Seccion; leccion?: Leccion }
 const { ruta, seccion, leccion } = Astro.props;
 const listas = await direcciones();
@@ -28,6 +28,7 @@ const total = cuantas(ruta);
                     ? <a href={d} data-leccion={d} class:list={{ actual: l === leccion }} aria-current={l === leccion ? 'page' : undefined}>{l.titulo}<span class="hecha" hidden> ✓<span class="solo-lector"> estudiada</span></span></a>
                     : <span class="prox" title="Próximamente">{l.titulo}</span>}</li>;
                 })}
+                {listas.has(direccion(ruta, s, RETO)) && <li><a href={direccion(ruta, s, RETO)} data-reto={direccion(ruta, s, RETO)} class:list={['reto', { actual: s === seccion && leccion?.slug === 'reto' }]} aria-current={s === seccion && leccion?.slug === 'reto' ? 'page' : undefined}>Reto<span class="hecha" hidden> ✓<span class="solo-lector"> hecho</span></span></a></li>}
               </ol>
             </details>
           </li>
@@ -49,6 +50,8 @@ const total = cuantas(ruta);
         a.querySelector<HTMLElement>('.hecha')!.hidden = !si;
         if (si) n++;
       });
+      const reto = s.querySelector<HTMLElement>('[data-reto]');
+      if (reto) reto.querySelector<HTMLElement>('.hecha')!.hidden = !hechas.has(reto.dataset.reto!);
       s.querySelector('[data-cuenta]')!.textContent = String(n);
       total += n;
     });
@@ -92,6 +95,7 @@ const total = cuantas(ruta);
   .sec li a, .prox { display: block; padding: 6px 11px; text-decoration: none; }
   .sec li a:hover { color: var(--lima); }
   .prox { color: var(--texto2); }
+  .sec .reto { font-weight: 700; color: #ffd500; }
   .sec .actual { background: color-mix(in srgb, var(--lima) 17%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lima) 60%, transparent); font-weight: 700; }
   .hecha { color: var(--lima); }
   @media (max-width: 920px) {

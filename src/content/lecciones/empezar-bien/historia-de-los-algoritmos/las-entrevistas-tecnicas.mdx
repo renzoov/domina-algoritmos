@@ -1,0 +1,78 @@
+---
+minutos: 8
+resumen: "Qué es una entrevista técnica de algoritmos, qué se evalúa en cada parte y qué dice la ciencia sobre los nervios."
+preguntas:
+  - pregunta: "Te dan un problema. ¿Qué haces primero?"
+    opciones:
+      - texto: Escribir código enseguida, para no perder tiempo.
+      - texto: Repetirlo con tus palabras y preguntar lo que no está claro.
+        bien: true
+      - texto: Decir que ya lo conoces.
+    explica: "Resolver el problema equivocado cuesta mucho más que dos minutos de preguntas."
+  - pregunta: "Solo se te ocurre una solución lenta. ¿Qué conviene?"
+    opciones:
+      - texto: Explicarla, decir cuánto cuesta y buscar desde ahí una mejor.
+        bien: true
+      - texto: Quedarte en silencio hasta encontrar la óptima.
+      - texto: Cambiar de problema.
+    explica: "Una solución lenta que funciona es un punto de partida, y muestra cómo piensas."
+  - pregunta: "En el estudio de 2020, ¿qué pasó con quienes resolvieron el problema a solas?"
+    opciones:
+      - texto: Les fue igual que a los demás.
+      - texto: Les fue peor, porque nadie los ayudó.
+      - texto: Les fue mucho mejor que a quienes tenían a alguien mirando.
+        bien: true
+    explica: "Con alguien mirando, el rendimiento bajó a menos de la mitad."
+---
+import Entrevista from '../../../../components/graficos/Entrevista.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Muchas empresas incluyen en su selección una **entrevista técnica**: te dan un problema y lo resuelves delante de otra persona, explicando lo que piensas.
+
+Casi nunca se parece al trabajo diario. Pero es frecuente, tiene reglas conocidas y **se puede practicar**.
+
+## Míralo paso a paso
+
+Así podría repartirse una entrevista de 45 minutos. Los tiempos son orientativos: cambian según la empresa.
+
+<Entrevista />
+
+## La idea
+
+Fíjate en que programar ocupa **un tercio** del tiempo. El resto es entender, pensar, probar y conversar.
+
+| Lo que miran | Cómo se nota |
+|---|---|
+| Que entiendes el problema | Preguntas antes de empezar |
+| Que sabes comparar soluciones | Dices cuánto cuesta cada una |
+| Que escribes código claro | Se lee sin que lo expliques |
+| Que revisas tu trabajo | Encuentras tus errores antes que ellos |
+| Que se puede trabajar contigo | Escuchas las pistas y las usas |
+
+## Los nervios son reales
+
+En 2020, investigadores de la Universidad Estatal de Carolina del Norte y de Microsoft hicieron un experimento con 48 estudiantes de informática. La mitad resolvió un problema en una pizarra frente a un entrevistador. La otra mitad, a solas.
+
+[A quienes tenían a alguien mirando les fue la mitad de bien](https://news.ncsu.edu/2020/07/tech-job-interviews-anxiety/). Los autores concluyeron que estas entrevistas pueden dejar fuera a **buenos programadores**.
+
+<Ojo>
+
+**Un mal resultado no mide lo que vales.** Mide cómo te fue ese día, con ese problema y con alguien mirando.
+
+**Practica en voz alta.** Resolver en silencio y resolver explicando son dos habilidades distintas. La segunda también se entrena.
+
+</Ojo>
+
+## Cómo te ayuda esta web
+
+- Aprendes el **porqué** de cada algoritmo, no solo el código.
+- Los ejercicios te piden decidir el siguiente paso, igual que en una entrevista.
+- La ruta 12 está dedicada a las entrevistas: preguntas, problemas y simulacros.
+
+## En resumen
+
+- Primero entiende, después piensa y **al final programa**.
+- Una solución lenta y bien explicada vale más que el silencio.
+- Los nervios bajan el rendimiento de cualquiera. Practicar en voz alta ayuda.

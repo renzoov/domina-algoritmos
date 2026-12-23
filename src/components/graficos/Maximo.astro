@@ -1,0 +1,38 @@
+---
+// Experimento de la lección de Knuth: cuántas veces cambia «mayor» al recorrer 10 números en un orden al azar.
+---
+<figure class="max" data-maximo>
+  <div class="barras" data-barras aria-hidden="true"></div>
+  <p class="dice" data-dice role="status"></p>
+  <div class="botones"><button type="button" data-veces="1">Probar otra lista</button><button type="button" class="principal" data-veces="1000">Probar 1000 listas</button></div>
+  <dl><div><dt>Listas probadas</dt><dd data-total>0</dd></div><div><dt>Promedio de cambios</dt><dd data-media>–</dd></div><div><dt>Lo que dice la fórmula</dt><dd data-formula></dd></div></dl>
+</figure>
+<script>
+  import { cambiosDeMaximo, cambiosEsperados } from '../../graficos/historia';
+  const f = document.querySelector<HTMLElement>('[data-maximo]')!, $ = (s: string) => f.querySelector<HTMLElement>(s)!;
+  const N = 10, decimal = (x: number) => x.toFixed(2).replace('.', ',');
+  let total = 0, suma = 0;
+  const alAzar = () => { const l = Array.from({ length: N }, (_, i) => i + 1); for (let i = N - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
+  function prueba(veces: number) {
+    let lista: number[] = [], donde: number[] = [];
+    for (let i = 0; i < veces; i++) { lista = alAzar(); donde = cambiosDeMaximo(lista); total++; suma += donde.length; }
+    $('[data-barras]').replaceChildren(...lista.map((x, i) => { const s = document.createElement('span'); s.style.height = `${x * 10}%`; s.textContent = String(x); s.className = i === 0 ? 'primero' : donde.includes(i) ? 'cambia' : ''; return s; }));
+    $('[data-dice]').textContent = `En ${veces > 1 ? 'la última' : 'esta'} lista, «mayor» empieza en ${lista[0]} y ${donde.length ? `cambia ${donde.length} ${donde.length === 1 ? 'vez' : 'veces'}: ${donde.map((i) => lista[i]).join(', ')}` : 'no cambia nunca'}.`;
+    $('[data-total]').textContent = String(total);
+    $('[data-media]').textContent = decimal(suma / total);
+  }
+  $('[data-formula]').textContent = decimal(cambiosEsperados(N));
+  f.querySelectorAll<HTMLButtonElement>('[data-veces]').forEach((b) => { b.onclick = () => prueba(Number(b.dataset.veces)); });
+  prueba(1);
+</script>
+<style>
+  .max { margin: 18px 0; padding: 18px; border: 1px solid color-mix(in srgb, var(--lima) 45%, transparent); background: var(--panel); }
+  .barras { display: flex; align-items: end; gap: 6px; height: 170px; }
+  .barras :global(span) { flex: 1; display: grid; justify-items: center; align-items: start; min-height: 24px; background: #3a3150; font: 700 .95rem/1.6 var(--mono); }
+  .barras :global(.primero) { background: var(--violeta); }
+  .barras :global(.cambia) { background: var(--lima); color: var(--sobre-lima); }
+  .dice { min-height: 3.4em; margin: 14px 0 8px; font-weight: 700; }
+  .botones { display: flex; flex-wrap: wrap; gap: 9px; }
+  dl { display: flex; flex-wrap: wrap; gap: 12px 34px; margin: 18px 0 0; }
+  dt { font-size: .95rem; color: var(--texto2); } dd { margin: 0; font: 900 1.9rem/1.1 var(--titulo); color: var(--lima); }
+</style>

@@ -1,0 +1,10 @@
+---
+import Laminas from './Laminas.astro';
+---
+<Laminas id="mayor" nombre="Buscar el mayor de una lista"><label>Tu lista<input type="text" value="12, 7, 25, 9, 31, 4" data-lista style="width: 15em" autocomplete="off" /></label></Laminas>
+<script>
+  import { leerLista, mayor } from '../../graficos/empezar';
+  import { laminas } from '../../scripts/laminas';
+  const lista = document.querySelector<HTMLInputElement>('[data-laminas="mayor"] [data-lista]')!;
+  lista.oninput = laminas('mayor', () => { const l = leerLista(lista.value); return l?.length && l.length <= 10 ? mayor(l) : 'Escribe de 1 a 10 números enteros, separados por comas.'; });
+</script>

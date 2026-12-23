@@ -1,0 +1,71 @@
+---
+minutos: 8
+resumen: "Qué es una estructura de datos y qué cambia al guardar los mismos cuatro números de cinco formas distintas."
+preguntas:
+  - pregunta: "¿Qué es una estructura de datos?"
+    opciones:
+      - texto: "Un tipo de base de datos."
+      - texto: "Una forma de organizar los datos para usarlos bien."
+        bien: true
+      - texto: "Una lista muy larga."
+    explica: "Los datos son los mismos; cambia cómo están colocados y qué resulta fácil."
+  - pregunta: "Necesitas ir muchas veces a la posición 500. ¿Cuál te conviene?"
+    opciones:
+      - texto: "Un arreglo."
+        bien: true
+      - texto: "Una lista enlazada."
+      - texto: "Una pila."
+    explica: "En un arreglo se llega a cualquier posición de una vez. En una lista enlazada hay que pasar por las anteriores."
+  - pregunta: "El botón «Deshacer» recupera lo último que hiciste. ¿Qué estructura es?"
+    opciones:
+      - texto: "Una tabla hash."
+      - texto: "Un árbol."
+      - texto: "Una pila."
+        bien: true
+    explica: "El último cambio en entrar es el primero en salir."
+---
+import Estructuras from '../../../../components/graficos/Estructuras.astro';
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Guardas ropa en una maleta, en un armario o en una percha. La ropa es la misma, pero **encontrar una camisa** cuesta distinto en cada sitio. Con los datos pasa igual.
+
+## Míralo paso a paso
+
+Estos son los mismos cuatro números, el 7, el 3, el 9 y el 5, guardados de cinco formas.
+
+<Estructuras />
+
+## La idea
+
+Una **estructura de datos** es una forma de organizar los datos. Cada una hace fáciles unas operaciones y difíciles otras.
+
+| Estructura | Se le da bien | Le cuesta |
+|---|---|---|
+| Arreglo | Ir a una posición | Meter algo en el medio |
+| Lista enlazada | Meter o quitar donde ya estás | Llegar a una posición |
+| Pila | Sacar lo último que entró | Buscar algo del fondo |
+| Tabla hash | Buscar por clave | Mantener un orden |
+| Árbol de búsqueda | Buscar sin perder el orden | Es más difícil de programar |
+
+**No hay una mejor que todas.** La pregunta correcta es: ¿qué voy a hacer más veces con estos datos?
+
+## Elige la estructura
+
+<Clasifica titulo="¿Cuál usarías?" pide="Piensa en la operación que más se repite." opciones={["Arreglo", "Pila", "Tabla hash"]} casos={[{ texto: "Guardar las temperaturas de cada hora y consultar la de las 15.", es: "Arreglo", porque: "La hora es la posición: vas directo." }, { texto: "Encontrar el teléfono de una persona por su nombre.", es: "Tabla hash", porque: "El nombre es la clave y te lleva a su casilla." }, { texto: "Volver a la página anterior del navegador.", es: "Pila", porque: "La última página visitada es la primera a la que vuelves." }, { texto: "Saber si un correo ya está registrado, entre millones.", es: "Tabla hash", porque: "Buscas por clave, sin recorrer los demás." }, { texto: "Recorrer los píxeles de una fila, uno tras otro.", es: "Arreglo", porque: "Están juntos y en orden." }]} />
+
+<Ojo>
+
+**Los nombres cambian según el lenguaje.** La tabla hash es `dict` en Python, `Map` en JavaScript y `HashMap` en Java.
+
+**La lista de Python es un arreglo.** Se llama `list`, pero por dentro no es una lista enlazada.
+
+</Ojo>
+
+## En resumen
+
+- Una estructura decide **cómo se guardan** los datos y qué resulta barato.
+- Elige según la operación que más vas a repetir.
+- Cada una tiene su sección más adelante; por ahora basta con saber que existen.

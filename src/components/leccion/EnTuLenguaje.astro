@@ -7,6 +7,7 @@ import { LENGUAJES } from '../../data/lenguajes';
 interface Props { algoritmo: string }
 const codigos = await leerCodigo(Astro.props.algoritmo, 'libreria');
 const notas = leerPagina(Astro.props.algoritmo).libreria;
+if (!notas) throw new Error(`Faltan las notas de librería de ${Astro.props.algoritmo}`);
 const html = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/`([^`]+)`/g, '<code>$1</code>');
 ---
 {LENGUAJES.map((l) => {

@@ -2,13 +2,18 @@
 // Ejercicio «Constrúyelo tú»: escribir la función y comprobarla con pruebas en la página.
 import Editor from './Editor.astro';
 import { leerPagina } from '../../algoritmos/pagina';
-interface Props { algoritmo: string }
-const p = leerPagina(Astro.props.algoritmo);
+import type { Ejercicio } from '../../ejercicios/tipos';
+// «algoritmo» toma el ejercicio de src/algoritmos; «ejercicio», de src/ejercicios
+type Props = ({ algoritmo: string } | { ejercicio: string }) & { pide?: string };
+const { pide = 'Escribe la función sin mirar el código de arriba.' } = Astro.props;
+const sueltos = import.meta.glob<Ejercicio>(['../../ejercicios/*.ts', '!../../ejercicios/tipos.ts'], { import: 'default', eager: true });
+const p = 'algoritmo' in Astro.props ? leerPagina(Astro.props.algoritmo) : sueltos[`../../ejercicios/${Astro.props.ejercicio}.ts`];
+if (!p) throw new Error('No existe ese ejercicio');
 const de = (k: 'plantilla' | 'funcion') => Object.fromEntries(Object.entries(p.enPagina).map(([l, x]) => [l, x[k]]));
 ---
 <section class="ejercicio" aria-labelledby="construye-titulo">
   <h3 id="construye-titulo">Constrúyelo tú</h3>
-  <p>Escribe la función sin mirar el código de arriba. Hay {p.pruebas.length} pruebas esperándola, con casos borde incluidos.</p>
+  <p>{pide} Hay {p.pruebas.length} pruebas esperándola, con casos borde incluidos.</p>
   <Editor modo="reto" codigos={de('plantilla')} funciones={de('funcion')} pruebas={p.pruebas} />
   <p data-l="java csharp go rust cpp php" class="fuera">Este ejercicio se hace en la página con Python, JavaScript o TypeScript. Cambia el lenguaje arriba para intentarlo.</p>
 </section>

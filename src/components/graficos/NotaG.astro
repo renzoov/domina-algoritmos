@@ -1,0 +1,12 @@
+---
+import Laminas from './Laminas.astro';
+---
+<Laminas id="nota-g" nombre="Las primeras operaciones del programa de Ada Lovelace">
+  <label>Valor de n<select data-n>{[2, 3, 4, 5].map((n) => <option selected={n === 4}>{n}</option>)}</select></label>
+</Laminas>
+<script>
+  import { notaG } from '../../graficos/historia';
+  import { laminas } from '../../scripts/laminas';
+  const n = document.querySelector<HTMLSelectElement>('[data-laminas="nota-g"] [data-n]')!;
+  n.onchange = laminas('nota-g', () => notaG(Number(n.value)));
+</script>

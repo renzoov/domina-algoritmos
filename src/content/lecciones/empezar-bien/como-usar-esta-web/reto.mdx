@@ -1,0 +1,67 @@
+---
+titulo: "Reto: cinco pasos y un problema"
+minutos: 15
+resumen: "Ordena los cinco pasos y úsalos para resolver un problema con trampas: el segundo mayor de una lista."
+preguntas:
+  - pregunta: "¿Qué haces justo después de entender el problema?"
+    opciones:
+      - texto: "Escribir el código."
+      - texto: "Resolver a mano algunos ejemplos, también los raros."
+        bien: true
+      - texto: "Calcular el costo."
+    explica: "Los ejemplos descubren lo que el enunciado no dice."
+  - pregunta: "Tu función del segundo mayor falla solo con 8, 5, 8. ¿Qué tipo de caso es?"
+    opciones:
+      - texto: "Una lista vacía."
+      - texto: "Un caso con repetidos."
+        bien: true
+      - texto: "Un caso con negativos."
+    explica: "El mayor aparece dos veces, y no debe contarse como segundo."
+  - pregunta: "Sigues un pseudocódigo en papel y un valor no cuadra. ¿Qué encontraste?"
+    opciones:
+      - texto: "Un problema del papel."
+      - texto: "El paso exacto donde está el error, o donde lo entendiste mal."
+        bien: true
+      - texto: "Nada útil."
+    explica: "Para eso sirve la prueba de escritorio."
+  - pregunta: "Resolviste un problema mirando la solución. ¿Qué haces dentro de unos días?"
+    opciones:
+      - texto: "Nada, ya está hecho."
+      - texto: "Leerla otra vez."
+      - texto: "Intentarlo de nuevo sin mirar."
+        bien: true
+    explica: "Recordar sin ayuda es lo que lo fija."
+  - pregunta: "El visualizador te muestra algo que no entiendes. ¿Qué pruebas primero?"
+    opciones:
+      - texto: "Retroceder un paso y decir en voz alta qué cambió."
+        bien: true
+      - texto: "Pasar a otra lección."
+      - texto: "Reproducirlo a toda velocidad."
+    explica: "Ve despacio y compara un paso con el siguiente."
+---
+import Ordena from '../../../../components/graficos/Ordena.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Este reto usa todo lo de la sección: el método, el editor y los casos borde. Al final tienes las preguntas de **Ponte a prueba**.
+
+## Primera parte
+
+<Ordena titulo="Los cinco pasos" pide="Pulsa los pasos en el orden en que conviene hacerlos." primera="¿Por dónde empiezas?" sigue="¿Qué sigue?" fallo="Hay algo que conviene hacer antes." fin="¡Los cinco pasos en orden!" cosas={[{ titulo: "Entender", que: "Qué entra, qué sale y qué falta por saber" }, { titulo: "Hacer ejemplos", que: "A mano, con casos normales y raros" }, { titulo: "Fuerza bruta", que: "Algo que funcione, aunque sea lento" }, { titulo: "Mejorar", que: "Quitar el trabajo que se repite" }, { titulo: "Probar", que: "Pasar la solución por todos los ejemplos" }]} />
+
+## Segunda parte
+
+Tu función recibe una lista y devuelve el **segundo número más grande**. Los repetidos cuentan una sola vez: en 8, 5, 8 la respuesta es 5.
+
+Usa los cinco pasos. Antes de escribir, decide qué sale en estos casos: todos iguales, un solo elemento y la lista vacía.
+
+<Construyelo ejercicio="segundo-mayor" pide="Escribe la función desde cero. Si no hay un segundo, devuelve el valor vacío de tu lenguaje, como indica el comentario." />
+
+¿La ordenaste? Es una buena primera solución. Después intenta hacerlo **en una sola pasada**, con dos candidatos en vez de uno.
+
+## Terminaste la ruta 1
+
+- Sabes de dónde vienen los algoritmos y **qué son**.
+- Sabes que una estructura y un algoritmo **se eligen juntos**.
+- Tienes un **método** para los problemas nuevos y sabes practicar.
+
+La ruta 2 empieza a medir: cuánto cuesta un algoritmo y cómo saberlo sin usar un reloj.

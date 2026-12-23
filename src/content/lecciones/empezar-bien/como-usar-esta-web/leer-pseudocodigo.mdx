@@ -1,0 +1,75 @@
+---
+minutos: 7
+resumen: "Qué es el pseudocódigo, qué significan sus símbolos y cómo seguirlo línea por línea con lápiz y papel."
+preguntas:
+  - pregunta: "En pseudocódigo, ¿qué significa «total ← 0»?"
+    opciones:
+      - texto: "Pregunta si total es 0."
+      - texto: "Guarda un 0 en total."
+        bien: true
+      - texto: "Resta total."
+    explica: "La flecha señala dónde se guarda el valor."
+  - pregunta: "¿Se puede ejecutar el pseudocódigo?"
+    opciones:
+      - texto: "Sí, en cualquier computadora."
+      - texto: "No: es para personas."
+        bien: true
+      - texto: "Solo en Python."
+    explica: "No tiene reglas estrictas. Sirve para explicar la idea."
+  - pregunta: "Con la lista 3, 8, 5, 2, ¿cuánto devuelve «sumaPares»?"
+    opciones:
+      - texto: "18"
+      - texto: "8"
+      - texto: "10"
+        bien: true
+    explica: "Solo el 8 y el 2 son pares: 8 + 2 = 10."
+---
+import Pseudocodigo from '../../../../components/graficos/Pseudocodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Los libros explican los algoritmos en un lenguaje que **no es ninguno**. Se llama pseudocódigo: está entre una explicación y un programa. No se ejecuta; se lee.
+
+## Míralo paso a paso
+
+Esta función suma los números pares de una lista. Sigue la línea resaltada y mira cómo cambian los valores.
+
+<Pseudocodigo />
+
+## Los símbolos
+
+| Se escribe | Se lee |
+|---|---|
+| `total ← 0` | Guarda 0 en total |
+| `si … entonces` | Haz lo de abajo solo si se cumple |
+| `para cada n en lista` | Repite con cada elemento |
+| `mientras …` | Repite mientras se cumpla |
+| `lista[i]` | El elemento de la posición i |
+| `devolver total` | Termina y entrega ese valor |
+
+Las líneas con más espacio a la izquierda están **dentro** de la anterior, como en Python.
+
+## Seguirlo a mano
+
+Lo que hace el dibujo se llama **prueba de escritorio**, y puedes hacerla en papel:
+
+1. Dibuja una columna por cada variable.
+2. Avanza línea por línea, sin saltarte ninguna.
+3. Cuando un valor cambie, anótalo debajo del anterior.
+
+Es lento, y por eso funciona: encuentras el error justo donde aparece.
+
+<Ojo>
+
+**Cada libro lo escribe a su manera.** Unos usan `←`, otros `=` o `:=`. Fíjate en la idea.
+
+**Mira dónde empiezan a contar.** Muchos libros empiezan en la posición 1. En esta web y en los nueve lenguajes, la primera es la **0**.
+
+</Ojo>
+
+## En resumen
+
+- El pseudocódigo explica la idea **sin atarse a un lenguaje**.
+- La flecha guarda un valor.
+- Seguirlo con papel es la mejor forma de entenderlo y de encontrar errores.

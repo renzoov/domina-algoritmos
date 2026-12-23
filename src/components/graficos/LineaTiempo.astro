@@ -1,0 +1,19 @@
+---
+// Gráfico principal de la sección 0: de Euclides a las entrevistas técnicas.
+import { HITOS } from '../../data/hitos';
+---
+<ol class="linea" aria-label="Línea de tiempo de los algoritmos">
+  {HITOS.map((h) => <li><a href={h.url}><span class="anio">{h.anio}</span><b>{h.titulo}</b><span>{h.que}</span></a></li>)}
+</ol>
+<style>
+  .linea { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 26px 0; margin: 22px 0; padding: 0; list-style: none; }
+  li { --c: var(--lima); position: relative; padding: 26px 14px 0 0; }
+  li:nth-child(4n + 2) { --c: var(--violeta-texto); } li:nth-child(4n + 3) { --c: #ff7cc4; } li:nth-child(4n) { --c: var(--celeste); }
+  li::before { content: ''; position: absolute; left: 0; right: 0; top: 6px; border-top: 4px dotted #55506a; }
+  li::after { content: ''; position: absolute; left: 0; top: 0; width: 16px; height: 16px; border-radius: 50%; background: var(--c); transition: box-shadow .2s, scale .2s; }
+  li:hover::after { scale: 1.25; box-shadow: 0 0 16px var(--c); }
+  .linea a { display: grid; gap: 2px; color: var(--texto); text-decoration: none; line-height: 1.4; }
+  .linea a:hover b { text-decoration: underline; }
+  .anio { font: 900 1.45rem/1.15 var(--titulo); color: var(--c); }
+  a > span:last-child { font-size: .95rem; color: var(--texto2); }
+</style>

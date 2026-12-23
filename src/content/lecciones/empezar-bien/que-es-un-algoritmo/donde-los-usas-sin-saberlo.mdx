@@ -1,0 +1,60 @@
+---
+minutos: 6
+resumen: "Algoritmos y estructuras de datos que usas cada día: el mapa, el botón Deshacer, los archivos .zip y las recomendaciones."
+preguntas:
+  - pregunta: "¿Qué estructura encaja con el botón «Deshacer»?"
+    opciones:
+      - texto: "Una cola."
+      - texto: "Una pila."
+        bien: true
+      - texto: "Un grafo."
+    explica: "Se deshace primero lo último que hiciste."
+  - pregunta: "Un mapa de calles, visto como estructura de datos, es…"
+    opciones:
+      - texto: "Un grafo: cruces unidos por calles."
+        bien: true
+      - texto: "Una pila de calles."
+      - texto: "Una lista ordenada."
+    explica: "Cada cruce es un punto y cada calle, una unión con su distancia."
+  - pregunta: "¿Cómo hace un .zip para ocupar menos sin perder nada?"
+    opciones:
+      - texto: "Borra lo menos importante."
+      - texto: "Escribe más corto lo que se repite."
+        bien: true
+      - texto: "Baja la calidad."
+    explica: "Al abrirlo, recuperas el archivo exacto."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+
+## El problema
+
+Parece que los algoritmos son cosa de programadores. Pero hoy ya usaste decenas **sin verlos**.
+
+## Un día cualquiera
+
+| Lo que haces | Lo que hay detrás |
+|---|---|
+| Pides una ruta en el mapa | Un grafo y un algoritmo de camino más corto |
+| Pulsas «Deshacer» | Una pila de cambios |
+| Imprimes tres documentos seguidos | Una cola: sale primero el que llegó primero |
+| Abres un archivo .zip | [Compresión](https://www.rfc-editor.org/rfc/rfc1951): lo repetido se escribe más corto |
+| Ordenas tus fotos por fecha | Un algoritmo de ordenamiento |
+| Entras en tu cuenta | Una búsqueda por clave en un índice |
+
+Cada programa tiene sus propios detalles. La tabla muestra la idea principal, no todo lo que hay dentro.
+
+## Descubre qué hay detrás
+
+<Clasifica titulo="¿Qué hay detrás?" pide="Elige la idea que mejor encaja con cada situación." opciones={["Pila", "Cola", "Grafo", "Ordenamiento"]} casos={[{ texto: "Personas que esperan turno en un banco.", es: "Cola", porque: "El primero en llegar es el primero en ser atendido." }, { texto: "Amigos en común en una red social.", es: "Grafo", porque: "Cada persona es un punto y cada amistad, una unión." }, { texto: "Ver los productos del más barato al más caro.", es: "Ordenamiento", porque: "Los mismos datos, colocados por precio." }, { texto: "Cerrar ventanas emergentes, una encima de otra.", es: "Pila", porque: "Solo puedes cerrar la de arriba." }, { texto: "Vuelos entre ciudades, con sus escalas.", es: "Grafo", porque: "Ciudades unidas por vuelos." }]} />
+
+## La idea
+
+Los problemas se repiten **con otra ropa**. Turnos de un hospital y documentos por imprimir son, en el fondo, la misma cola. Cuando reconoces la forma del problema, ya tienes media solución.
+
+Prueba esto hoy: elige una aplicación que uses mucho y pregúntate qué guarda, en qué orden lo muestra y cómo lo encuentra tan rápido.
+
+## En resumen
+
+- Usas algoritmos cada vez que buscas, ordenas, comprimes o pides una ruta.
+- Problemas distintos por fuera pueden ser **iguales por dentro**.
+- Aprender a ver esa forma es más útil que saberse el código.

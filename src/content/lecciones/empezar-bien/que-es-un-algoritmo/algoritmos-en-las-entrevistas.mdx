@@ -1,0 +1,73 @@
+---
+minutos: 7
+resumen: "Cómo leer el enunciado de un problema de entrevista y reconocer qué idea lo resuelve."
+preguntas:
+  - pregunta: "El enunciado dice que la lista está ordenada. ¿Qué te sugiere?"
+    opciones:
+      - texto: "Nada: es un detalle."
+      - texto: "Que quizá puedas descartar la mitad en cada paso."
+        bien: true
+      - texto: "Que hay que ordenarla otra vez."
+    explica: "Los datos del enunciado casi siempre están por algo."
+  - pregunta: "Reconoces la pista, pero la idea no funciona. ¿Qué haces?"
+    opciones:
+      - texto: "Insistir hasta que salga."
+      - texto: "Probarla con un ejemplo, ver por qué falla y cambiar de idea."
+        bien: true
+      - texto: "Rendirte."
+    explica: "Las pistas sugieren por dónde empezar. No aseguran nada."
+  - pregunta: "¿Qué es mejor para prepararte?"
+    opciones:
+      - texto: "Memorizar 300 soluciones."
+      - texto: "Entender pocas ideas y reconocerlas en problemas nuevos."
+        bien: true
+      - texto: "Leer soluciones sin escribir código."
+    explica: "En la entrevista te cambiarán el enunciado. La idea sigue sirviendo."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+En la [historia de las entrevistas](/empezar-bien/historia-de-los-algoritmos/las-entrevistas-tecnicas) viste cómo se reparte el tiempo. Falta lo más difícil: te leen un problema que **nunca viste**. ¿Por dónde empiezas?
+
+## La idea
+
+Los problemas son miles, pero las ideas que los resuelven son **pocas y se repiten**. El enunciado suele traer pistas:
+
+| Si el enunciado dice… | Prueba con… |
+|---|---|
+| «La lista está ordenada» | Búsqueda binaria o dos punteros |
+| «¿Ya apareció?», «¿cuántas veces?» | Una tabla hash |
+| «El camino más corto», «está conectado» | Un grafo |
+| «Todas las combinaciones» | Backtracking |
+| «Los k mayores» | Un heap |
+
+No te preocupes si no conoces esos nombres: **cada uno tiene su sección** en esta web.
+
+## Practica con las pistas
+
+<Clasifica titulo="¿Qué idea probarías primero?" pide="Lee el enunciado y busca la pista." opciones={["Búsqueda binaria", "Tabla hash", "Grafo"]} casos={[{ texto: "En una lista de un millón de precios, ordenada de menor a mayor, encuentra el primero que pase de 100.", es: "Búsqueda binaria", porque: "La lista está ordenada: puedes descartar mitades." }, { texto: "Di qué palabra se repite más en un texto.", es: "Tabla hash", porque: "Cada palabra es una clave y su valor, las veces que apareció." }, { texto: "Encuentra la menor cantidad de vuelos para ir de Lima a Tokio.", es: "Grafo", porque: "Ciudades unidas por vuelos, y buscas el camino más corto." }, { texto: "Di si en una lista desordenada hay algún número repetido.", es: "Tabla hash", porque: "Vas guardando los que ya viste y preguntas por cada uno." }, { texto: "Averigua si dos personas están conectadas por amigos de amigos.", es: "Grafo", porque: "Personas unidas por amistades: hay que recorrer las uniones." }]} />
+
+## Qué se espera de ti
+
+1. **Preguntas** antes de empezar: ¿puede estar vacía?, ¿hay repetidos?
+2. Propones algo **sencillo que funcione**, aunque sea lento.
+3. Dices **cuánto cuesta** y buscas cómo mejorarlo.
+4. Lo escribes y lo **pruebas** con un ejemplo.
+
+Son casi los mismos cinco pasos que verás en la [siguiente sección](/empezar-bien/como-usar-esta-web/los-cinco-pasos-para-resolver).
+
+<Ojo>
+
+**Una pista no es una regla.** «Ordenada» suele apuntar a la búsqueda binaria, pero no siempre. Comprueba la idea con un ejemplo pequeño.
+
+**No todas las empresas preguntan esto.** Algunas piden un proyecto o una conversación técnica. Pregunta antes cómo será.
+
+</Ojo>
+
+## En resumen
+
+- Hay muchos problemas, pero **pocas ideas**.
+- Lee el enunciado buscando pistas: cada dato suele estar por algo.
+- La ruta 12 está dedicada por completo a las entrevistas.

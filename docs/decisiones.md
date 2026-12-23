@@ -48,6 +48,9 @@ Estructura fija para las lecciones con algoritmo. Los bloques con (*) son obliga
 10. **Ponte a prueba** (*): preguntas al costado, como en domina-arquitectura.
 
 - **Conceptuales:** el problema, la idea con al menos un gráfico interactivo, el resumen y las preguntas.
+- **Reto de cada sección:** es el archivo `reto.mdx` de su carpeta. Lleva preguntas mezcladas, un ejercicio propio y un «Constrúyelo tú». Se marca como hecho, pero no suma en las lecciones estudiadas.
+- **Gráficos por láminas:** los que no son un arreglo usan `Laminas.astro` (anterior, reproducir y siguiente). Los pasos se calculan en `src/graficos/`, sin tocar la página, y llevan pruebas.
+- **Ejercicios sin algoritmo propio:** están en `src/ejercicios/`, con pruebas y una solución que se comprueba al compilar. Los de clasificar casos usan `Clasifica.astro`; los de ordenar pasos, `Ordena.astro`.
 - **Quién lo creó:** franja bajo el título, solo con datos verificados y su fuente.
 - **Temas repetidos:** una lección principal explica a fondo y las demás lo retoman desde otro ángulo, con un resumen breve y un enlace. El código y el visualizador se escriben una vez.
 
@@ -118,7 +121,8 @@ Cada lección con algoritmo lleva uno o dos, además de las preguntas. El **Reto
 
 - [x] Decisiones y temario.
 - [x] Diseño: boceto, logo, paleta, pie, imagen para redes y fondo, elegidos el 2026-12-21. Se ve completo en `docs/bocetos/elegido.html`.
-- [ ] Base de la web y lección piloto, **18.2 Búsqueda binaria**: construida el 2026-12-22, **falta la revisión del autor**. Por ahora el dibujo se anima con CSS; GSAP se agrega cuando un dibujo lo necesite.
+- [ ] Base de la web y lección piloto, **18.2 Búsqueda binaria**: construida el 2026-12-22, revisada y ajustada por el autor ese día. Por ahora el dibujo se anima con CSS; GSAP se agrega cuando un dibujo lo necesite.
+- [ ] **Ruta 1, Empezar bien:** el autor pidió empezar por ella (2026-12-22). Escrita entera ese día: 25 lecciones y 3 retos. **Falta la revisión del autor.**
 - [ ] Primera entrega: secciones **4, 18, 25 y 34** (30 lecciones y 4 retos), con sus problemas y páginas.
 - [ ] Publicar y seguir con las rutas en orden, de la 1 a la 12. Lo que falte aparece como «próximamente».
 
@@ -126,4 +130,4 @@ Cada lección con algoritmo lleva uno o dos, además de las preguntas. El **Reto
 
 - [ ] Pyodide en la página: peso, tiempo de carga y límites.
 - [ ] Nombre libre en Cloudflare Pages.
-- [ ] Datos históricos de la portada (Al-Juarismi; Dijkstra en 1956, los veinte minutos y el café).
+- [x] Datos históricos de Al-Juarismi y de Dijkstra, comprobados al escribir la sección 0.

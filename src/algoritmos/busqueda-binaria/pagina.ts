@@ -6,6 +6,7 @@ const lista = '[3, 8, 12, 17, 21, 26, 34, 41, 47, 55, 62, 70]';
 const js = { llamada: `console.log(busquedaBinaria(${lista}, 47));`, funcion: 'busquedaBinaria' };
 
 export default {
+  ejemplo: 'Con la lista del ejemplo y buscando el 47',
   salida: '8',
   enPagina: {
     python: { llamada: `print(busqueda_binaria(${lista}, 47))`, funcion: 'busqueda_binaria', plantilla: 'def busqueda_binaria(lista, objetivo):\n    # Devuelve la posición de objetivo, o -1 si no está\n    return -1\n' },

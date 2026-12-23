@@ -1,0 +1,9 @@
+---
+import Laminas from './Laminas.astro';
+---
+<Laminas id="pagerank" nombre="PageRank en una web de cuatro páginas" />
+<script>
+  import { pagerank } from '../../graficos/historia';
+  import { laminas } from '../../scripts/laminas';
+  laminas('pagerank', () => pagerank().laminas);
+</script>

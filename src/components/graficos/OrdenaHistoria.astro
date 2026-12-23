@@ -1,0 +1,6 @@
+---
+// Primera parte del reto de la sección 0
+import Ordena from './Ordena.astro';
+import { HITOS } from '../../data/hitos';
+---
+<Ordena titulo="Pon la historia en orden" pide="Pulsa los momentos del más antiguo al más reciente. El año aparece cuando aciertas." primera="¿Cuál fue el primero?" sigue="¿Cuál sigue?" fallo="Hay otro momento más antiguo." fin="¡Historia ordenada!" cosas={HITOS.slice(0, 8).map((h) => ({ titulo: h.titulo, que: h.que, revela: h.anio }))} />

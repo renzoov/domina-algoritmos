@@ -1,0 +1,65 @@
+---
+titulo: "Reto: elige bien la pareja"
+minutos: 12
+resumen: "Elige la estructura y el algoritmo para cada caso, y programa una función donde los dos trabajan juntos."
+preguntas:
+  - pregunta: "¿Qué le falta a «Repite hasta que quede bien» para ser un algoritmo?"
+    opciones:
+      - texto: "Un lenguaje de programación."
+      - texto: "Precisión: nadie sabe cuándo parar."
+        bien: true
+      - texto: "Datos de salida."
+    explica: "«Bien» no se puede comprobar. Cada paso debe entenderse de una sola forma."
+  - pregunta: "Vas a preguntar un millón de veces si un número está en una colección. ¿Dónde la guardas?"
+    opciones:
+      - texto: "En una lista."
+      - texto: "En un conjunto."
+        bien: true
+      - texto: "En una pila."
+    explica: "Cada pregunta al conjunto va casi directa. En la lista habría que recorrerla cada vez."
+  - pregunta: "Una lista tiene 1000 números ordenados. ¿Cuántas miradas necesitas, como mucho, si descartas mitades?"
+    opciones:
+      - texto: "1000"
+      - texto: "500"
+      - texto: "10"
+        bien: true
+    explica: "1000 se divide entre 2 unas diez veces hasta quedar en nada."
+  - pregunta: "Un programa va bien con 100 datos y muy lento con 100 000. ¿Qué miras primero?"
+    opciones:
+      - texto: "El color de la página."
+      - texto: "Si hay un recorrido dentro de otro, aunque esté escondido en una función."
+        bien: true
+      - texto: "Si los nombres son largos."
+    explica: "Es la causa más frecuente: el trabajo crece con el cuadrado de los datos."
+  - pregunta: "¿Cuál es la mejor estructura de datos?"
+    opciones:
+      - texto: "La tabla hash."
+      - texto: "El árbol."
+      - texto: "Depende de lo que hagas más veces con los datos."
+        bien: true
+    explica: "Cada una hace fáciles unas operaciones y difíciles otras."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Este reto junta las siete lecciones: elegir una estructura, programar con ella y responder las preguntas de **Ponte a prueba**.
+
+## Primera parte
+
+<Clasifica titulo="Elige la pareja" pide="¿Qué estructura ayuda más en cada caso?" opciones={["Lista ordenada", "Conjunto", "Pila", "Grafo"]} casos={[{ texto: "Comprobar si cada paréntesis que se abre también se cierra, en el orden correcto.", es: "Pila", porque: "El último que se abrió es el primero que debe cerrarse." }, { texto: "Saber si un código de descuento ya se usó.", es: "Conjunto", porque: "Solo importa si está o no está." }, { texto: "Decidir en qué orden visitar estaciones de metro para llegar antes.", es: "Grafo", porque: "Estaciones unidas por líneas." }, { texto: "Encontrar rápido todos los precios entre 50 y 80, con una lista que casi no cambia.", es: "Lista ordenada", porque: "Buscas dónde empieza el 50 y los demás están justo después." }, { texto: "Quitar los correos repetidos de una lista de envío.", es: "Conjunto", porque: "Guardas los que ya viste y te saltas los que vuelven a aparecer." }]} />
+
+## Segunda parte
+
+Tu función recibe una lista de números y devuelve **el primero que ya había aparecido** al recorrerla. En 4, 7, 2, 7, 4 la respuesta es 7: su repetición llega antes que la del 4.
+
+Puedes comparar cada número con todos los anteriores. Funciona, pero hay algo mejor: ¿qué estructura responde enseguida a «¿ya lo vi?»?
+
+<Construyelo ejercicio="primer-repetido" pide="Escribe la función desde cero." />
+
+## Lo que te llevas
+
+- Un algoritmo son pasos precisos que terminan.
+- Una estructura decide qué resulta fácil.
+- **Se eligen juntos**, pensando en lo que más se repite.
+
+En la siguiente sección aprenderás a sacarle partido a esta web y un método para resolver problemas nuevos.

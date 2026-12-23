@@ -1,0 +1,74 @@
+---
+minutos: 8
+resumen: "Quién fue al-Juarismi, por qué de su nombre viene la palabra algoritmo y cómo resolvía ecuaciones con cuadrados."
+origen:
+  anio: "Siglo IX"
+  quien: Al-Juarismi
+  nota: trabajó en la Casa de la Sabiduría de Bagdad. Escribió sobre los números indios y sobre álgebra.
+  fuente:
+    titulo: MacTutor, Universidad de St Andrews
+    url: https://mathshistory.st-andrews.ac.uk/Biographies/Al-Khwarizmi/
+preguntas:
+  - pregunta: "¿De dónde viene la palabra «algoritmo»?"
+    opciones:
+      - texto: De una palabra griega que significa «número».
+      - texto: Del nombre de al-Juarismi, escrito en latín.
+        bien: true
+      - texto: De la primera computadora.
+    explica: "La traducción latina de su libro lo llamaba Algoritmi."
+  - pregunta: "En x² + 6x = 16, ¿qué número agregas para completar el cuadrado?"
+    opciones:
+      - texto: "6"
+      - texto: "9"
+        bien: true
+      - texto: "36"
+      - texto: "3"
+    explica: "La mitad de 6 es 3, y 3 × 3 = 9. Queda un cuadrado de área 25."
+  - pregunta: "¿Qué hace que su método sea un algoritmo?"
+    opciones:
+      - texto: Que usa letras y fórmulas.
+      - texto: Que resuelve una sola ecuación muy difícil.
+      - texto: Que son pasos fijos que sirven para todas las ecuaciones de ese tipo.
+        bien: true
+    explica: "Cambian los números, pero los pasos son los mismos."
+---
+import Cuadrado from '../../../../components/graficos/Cuadrado.astro';
+
+## El problema
+
+Un cuadrado y diez de sus raíces suman 39. ¿Cuánto mide la raíz?
+
+Hoy lo escribimos **x² + 10x = 39**. Al-Juarismi no tenía esa notación: contaba el problema y la solución **con palabras**, como una receta.
+
+## Míralo paso a paso
+
+Esta es una forma de dibujar sus pasos. Prueba también con otras ecuaciones.
+
+<Cuadrado />
+
+## La receta
+
+Estos son los pasos que él dio para esa ecuación:
+
+1. Toma la mitad de las raíces: la mitad de 10 es **5**.
+2. Multiplícala por sí misma: **25**.
+3. Súmala al número: 39 + 25 = **64**.
+4. Saca la raíz cuadrada: **8**.
+5. Quita la mitad de las raíces: 8 − 5 = **3**.
+
+Lo importante no es el 3. Es que **los mismos cinco pasos sirven para cualquier ecuación de ese tipo**. No hace falta tener una idea nueva cada vez: basta con seguirlos.
+
+## Dos palabras que salieron de sus libros
+
+| Palabra | De dónde viene |
+|---|---|
+| **Algoritmo** | De Algoritmi, su nombre en la traducción latina de su libro sobre los números indios |
+| **Álgebra** | De al-jabr, una palabra del título de su otro libro. Es la operación de completar |
+
+El libro de los números explicaba cómo escribir y calcular con las cifras del 1 al 9 y el cero, donde **el lugar de cada cifra importa**. El texto árabe se perdió, y la versión latina que conocemos cambió mucho respecto al original.
+
+## En resumen
+
+- «Algoritmo» viene del **nombre de una persona**.
+- Un algoritmo es una receta: pasos fijos que resuelven **todos** los problemas de un tipo.
+- Se puede explicar con palabras, con un dibujo o con código. La idea es la misma.

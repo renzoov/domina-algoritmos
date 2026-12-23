@@ -1,0 +1,44 @@
+---
+// Lección 1.5: mide en el navegador del alumno cuánto cuesta buscar en una lista o en un conjunto.
+---
+<figure class="mide" data-mide>
+  <p>Hay dos listas de <b data-n>10 000</b> números. ¿Cuántos de la primera están también en la segunda?</p>
+  <input type="range" min="2000" max="30000" step="2000" value="10000" data-tam aria-label="Cantidad de números" />
+  <div class="fila"><span>Buscar en la <b>lista</b></span><div><i data-barra-a></i></div><b data-a>–</b></div>
+  <div class="fila otra"><span>Buscar en un <b>conjunto</b></span><div><i data-barra-b></i></div><b data-b>–</b></div>
+  <div class="botones"><button type="button" class="principal" data-medir>Medir en mi navegador</button></div>
+  <p role="status" data-dice></p>
+</figure>
+<script>
+  import { comunesConConjunto, comunesConLista } from '../../graficos/empezar';
+  const f = document.querySelector<HTMLElement>('[data-mide]')!, $ = <T extends HTMLElement>(s: string) => f.querySelector<T>(s)!;
+  const tam = $<HTMLInputElement>('[data-tam]'), medir = $<HTMLButtonElement>('[data-medir]');
+  const miles = (x: number) => String(x).replace(/\B(?=(\d{3})+$)/g, '\u00a0');
+  const limpia = () => { $('[data-n]').textContent = miles(Number(tam.value)); for (const k of ['a', 'b']) { $(`[data-${k}]`).textContent = '–'; $(`[data-barra-${k}]`).style.width = '0'; } $('[data-dice]').textContent = 'Los tiempos salen de tu propio equipo, así que cambian un poco en cada intento.'; };
+  tam.oninput = limpia;
+  medir.onclick = () => {
+    medir.disabled = true; medir.textContent = 'Midiendo…';
+    // Deja que se pinte «Midiendo…» antes de ocupar la página
+    setTimeout(() => {
+      const n = Number(tam.value);
+      // Ninguno coincide: es el peor caso para la lista
+      const a = Array.from({ length: n }, (_, i) => i * 2), b = a.map((x) => x + 1);
+      const mide = (g: (a: number[], b: number[]) => number) => { const t = performance.now(); g(a, b); return performance.now() - t; };
+      const conjunto = mide(comunesConConjunto), lista = mide(comunesConLista), tope = Math.max(lista, conjunto, .1);
+      const di = (x: number) => (x < .1 ? 'menos de 0,1 ms' : `${x.toFixed(1).replace('.', ',')} ms`);
+      $('[data-a]').textContent = di(lista); $('[data-b]').textContent = di(conjunto);
+      $('[data-barra-a]').style.width = `${(lista / tope) * 100}%`; $('[data-barra-b]').style.width = `${(conjunto / tope) * 100}%`;
+      $('[data-dice]').textContent = `La lista obliga a comparar ${miles(n * n)} veces. El conjunto hace unas ${miles(n)} búsquedas directas.`;
+      medir.disabled = false; medir.textContent = 'Medir otra vez';
+    }, 40);
+  };
+  limpia();
+</script>
+<style>
+  .mide { margin: 18px 0; padding: 18px; border: 1px solid color-mix(in srgb, var(--lima) 45%, transparent); background: var(--panel); }
+  .mide > p > b { color: #ffd500; } input { display: block; width: 100%; }
+  .fila { display: grid; grid-template-columns: 200px minmax(0, 1fr) 140px; gap: 14px; align-items: center; margin: 9px 0; }
+  .fila i { display: block; width: 0; min-width: 4px; height: 24px; background: var(--fucsia); transition: width .4s; } .otra i { background: var(--lima); }
+  .fila > b { text-align: right; } .botones { margin: 14px 0 10px; }
+  @media (max-width: 600px) { .fila { grid-template-columns: 1fr auto; } .fila > div { grid-column: 1 / -1; grid-row: 2; } }
+</style>

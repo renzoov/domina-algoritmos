@@ -1,0 +1,77 @@
+---
+minutos: 9
+resumen: "Cómo Ada Lovelace publicó en 1843 un programa para la máquina analítica de Babbage, que nunca llegó a construirse."
+origen:
+  anio: "1843"
+  quien: Ada Lovelace
+  nota: publicó, en su Nota G, los pasos con los que la máquina analítica de Charles Babbage calcularía los números de Bernoulli.
+  fuente:
+    titulo: El texto original (Fourmilab)
+    url: https://www.fourmilab.ch/babbage/sketch.html
+preguntas:
+  - pregunta: "¿Dónde se ejecutó el programa de la Nota G en 1843?"
+    opciones:
+      - texto: En la máquina analítica de Babbage.
+      - texto: En ninguna parte, porque la máquina no se construyó.
+        bien: true
+      - texto: En un telar de Jacquard.
+    explica: "Era un programa para una máquina que solo existía en planos."
+  - pregunta: "En la Nota G, ¿qué hacen las columnas V1, V2, V3…?"
+    opciones:
+      - texto: Guardan números, como las variables de un programa.
+        bien: true
+      - texto: Indican el orden de las operaciones.
+      - texto: Son los resultados finales.
+    explica: "Cada columna guarda un número, y una operación puede reemplazarlo por otro."
+  - pregunta: "Según Ada Lovelace, ¿qué podía hacer la máquina?"
+    opciones:
+      - texto: Pensar por su cuenta.
+      - texto: Solo sumar y restar.
+      - texto: Todo lo que sepamos ordenarle.
+        bien: true
+    explica: "Escribió que no pretendía «originar» nada: hace lo que sabemos indicarle."
+---
+import NotaG from '../../../../components/graficos/NotaG.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Charles Babbage diseñó una **máquina analítica**: engranajes, tarjetas perforadas y columnas para guardar números. Podía calcular muchas cosas distintas, si alguien le decía cómo.
+
+En 1843, Ada Lovelace tradujo al inglés un artículo sobre esa máquina y le agregó sus propias notas. En la última, la **Nota G**, mostró algo concreto: qué operaciones, en qué orden y con qué columnas, para calcular los **números de Bernoulli**.
+
+## Míralo paso a paso
+
+Estas son las siete primeras operaciones de su tabla. Cambia `n` y fíjate en que los pasos no cambian.
+
+<NotaG />
+
+## La idea
+
+Mira lo que ya había en esa tabla:
+
+- **Variables:** cada columna guarda un número, que puede cambiar.
+- **Operaciones en orden:** una por línea, y cada una dice de dónde lee y dónde guarda.
+- **Repetición:** más adelante, un grupo de operaciones se repite, y un contador dice cuántas vueltas faltan.
+
+Son piezas de cualquier programa actual.
+
+<Ojo>
+
+**La tabla tenía un error.** La cuarta operación aparece como `V5 ÷ V4`, pero debía ser `V4 ÷ V5`. No sabemos si fue de ella o de la imprenta. Con la división al revés, el resultado final sale mal.
+
+**Lo de «primera programadora» se discute.** Es como más se la conoce. Algunos historiadores recuerdan que Babbage ya había escrito secuencias de operaciones y que la ayudó con las matemáticas. Lo que nadie discute es que su texto es el programa publicado más conocido de esa época.
+
+</Ojo>
+
+## Más allá de los números
+
+Ada vio algo que pocos veían. Si la máquina podía seguir reglas con números, también podía hacerlo con **cualquier cosa que se expresara con reglas**. Puso de ejemplo la música.
+
+También marcó un límite: la máquina no pretende crear nada por sí misma, y puede hacer «todo lo que sepamos ordenarle».
+
+## En resumen
+
+- Un algoritmo se puede escribir **antes** de que exista la máquina que lo ejecuta.
+- La Nota G ya tenía variables, pasos en orden y repeticiones.
+- También tenía un error. Revisar los pasos a mano, como hiciste aquí, sigue siendo la mejor forma de encontrarlos.

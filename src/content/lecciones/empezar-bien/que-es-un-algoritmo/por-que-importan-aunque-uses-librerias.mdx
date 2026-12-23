@@ -1,0 +1,72 @@
+---
+minutos: 8
+resumen: "Las librerías ya traen los algoritmos. Mide en tu navegador qué pasa cuando eliges mal cuál usar."
+preguntas:
+  - pregunta: "Las dos versiones usan funciones que ya trae el lenguaje. ¿Por qué una tarda mucho más?"
+    opciones:
+      - texto: "Porque buscar en una lista la recorre, y eso se repite por cada número."
+        bien: true
+      - texto: "Porque está mal escrita."
+      - texto: "Porque usa más memoria."
+    explica: "La función está bien hecha; lo caro es usarla dentro de un ciclo."
+  - pregunta: "Duplicas los datos. ¿Qué le pasa a la versión con lista?"
+    opciones:
+      - texto: "Tarda el doble."
+      - texto: "Tarda unas cuatro veces más."
+        bien: true
+      - texto: "Tarda lo mismo."
+    explica: "El doble de búsquedas, y cada una el doble de larga."
+  - pregunta: "En un proyecto real, ¿qué haces para ordenar una lista?"
+    opciones:
+      - texto: "Escribir tu propio ordenamiento."
+      - texto: "Usar el de la librería, sabiendo cuánto cuesta."
+        bien: true
+      - texto: "Evitar ordenar."
+    explica: "Está probado y optimizado. Tu trabajo es saber cuándo llamarlo."
+---
+import MideLibreria from '../../../../components/graficos/MideLibreria.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tu lenguaje ya sabe ordenar y buscar. Entonces, ¿para qué aprender cómo funciona por dentro?
+
+Porque **la librería no elige por ti**. Tú decides qué estructura usar y cuántas veces llamarla.
+
+## Mídelo tú
+
+Las dos versiones son correctas, son cortas y usan solo lo que trae el lenguaje.
+
+<MideLibreria />
+
+## Qué está pasando
+
+Las dos recorren la primera lista y preguntan por cada número. Lo que cambia es **el precio de la pregunta**:
+
+| Versión | Cada pregunta | Total |
+|---|---|---|
+| `lista.includes(x)` | Recorre la lista: `O(n)` | `O(n²)` |
+| `conjunto.has(x)` | Va casi directa: `O(1)` en promedio | `O(n)` |
+
+Desde fuera, `includes` parece una sola línea. Por dentro es **un ciclo escondido**, y dentro de otro ciclo se nota mucho.
+
+## Qué te da saberlo
+
+- **Eliges bien** entre una lista, un conjunto y un mapa.
+- **Entiendes la documentación** cuando dice que algo cuesta `O(log n)`.
+- **Encuentras el motivo** cuando un programa va bien con cien datos y se arrastra con cien mil.
+- **Resuelves lo que no viene hecho**, combinando piezas conocidas.
+
+<Ojo>
+
+**No reescribas la librería.** Aquí construimos los algoritmos para entenderlos. En tu trabajo, usa los que ya están probados.
+
+**Con pocos datos da igual.** Para veinte elementos, elige lo que se lea mejor.
+
+</Ojo>
+
+## En resumen
+
+- La librería pone las piezas; **elegirlas es cosa tuya**.
+- Una sola línea puede esconder un recorrido entero.
+- Lo que no se nota con pocos datos puede ser enorme con muchos.

@@ -1,0 +1,88 @@
+---
+minutos: 9
+resumen: "Qué pregunta el problema P contra NP: si comprobar una respuesta es fácil, ¿encontrarla también lo es?"
+origen:
+  anio: "1971"
+  quien: Stephen Cook
+  nota: planteó la pregunta de forma precisa. Leonid Levin llegó a lo mismo por su cuenta. Sigue sin respuesta.
+  fuente:
+    titulo: Instituto Clay de Matemáticas
+    url: https://www.claymath.org/millennium/p-vs-np/
+preguntas:
+  - pregunta: "¿Qué tienen en común los problemas de NP?"
+    opciones:
+      - texto: Que no se pueden resolver.
+      - texto: Que una respuesta se puede comprobar rápido.
+        bien: true
+      - texto: Que solo aparecen con números enormes.
+    explica: "Encontrarla puede ser difícil, pero revisar una respuesta dada es rápido."
+  - pregunta: "¿Qué significaría que P fuera igual a NP?"
+    opciones:
+      - texto: Que todo lo que se comprueba rápido también se puede resolver rápido.
+        bien: true
+      - texto: Que ningún problema se puede resolver rápido.
+      - texto: Que todos los algoritmos tardan lo mismo.
+    explica: "Casi nadie cree que sea así, pero nadie lo ha demostrado."
+  - pregunta: "Con 10 números hay 1024 combinaciones. ¿Cuántas hay con 11?"
+    opciones:
+      - texto: "1034"
+      - texto: "1124"
+      - texto: "2048"
+        bien: true
+    explica: "Cada número nuevo puede estar o no estar: duplica las combinaciones."
+  - pregunta: "Un problema de tu trabajo resulta ser NP-completo. ¿Qué haces?"
+    opciones:
+      - texto: Buscar una solución aproximada o aprovechar que tus datos son pequeños.
+        bien: true
+      - texto: Abandonarlo, porque no tiene solución.
+      - texto: Comprar una computadora el doble de rápida.
+    explica: "El doble de velocidad solo te permite agregar un elemento más en el mismo tiempo."
+---
+import SumaExacta from '../../../../components/graficos/SumaExacta.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Hay problemas en los que **comprobar** una respuesta es fácil, pero **encontrarla** parece obligarte a probarlo casi todo. Un sudoku es así: revisar uno resuelto toma un momento, y resolverlo puede tomar mucho más.
+
+¿Es que esos problemas son difíciles de verdad, o es que todavía no encontramos el truco? **Nadie lo sabe.**
+
+## Inténtalo tú
+
+<SumaExacta />
+
+## La idea
+
+- **P** reúne los problemas que se pueden **resolver** rápido: ordenar una lista, buscar el camino más corto.
+- **NP** reúne los problemas en los que podemos **comprobar** rápido una respuesta.
+
+Todo lo que está en P también está en NP: si puedes resolverlo, puedes comprobarlo. La pregunta es si son **el mismo grupo**.
+
+«Rápido» tiene aquí un sentido preciso: que el tiempo crezca como una potencia del tamaño, por ejemplo `n²` o `n³`, y no como `2ⁿ`. Mueve el control del ejercicio y mira qué hace `2ⁿ`.
+
+## Los más difíciles de NP
+
+En 1971, Stephen Cook demostró algo sorprendente: hay un problema de NP al que **se pueden reducir todos los demás**. Un año después, Richard Karp mostró que otros 21 problemas conocidos son igual de difíciles.
+
+Se llaman **NP-completos**, y el de la suma exacta es uno de ellos. Si alguien encontrara una solución rápida para uno solo, tendría una para todos.
+
+<Ojo>
+
+**NP no significa «no polinomial».** Significa que una respuesta se comprueba en tiempo polinomial.
+
+**No quiere decir que no tengan solución.** La tienen: la máquina encontró la suma. Lo que falta es un método que siga siendo rápido con muchos datos.
+
+</Ojo>
+
+## Un millón de dólares
+
+El Instituto Clay ofrece un millón de dólares por la respuesta, sea cual sea. La mayoría de los expertos cree que P y NP **no** son iguales, pero nadie ha podido demostrarlo.
+
+A ti te sirve desde ya. Si reconoces que tu problema es NP-completo, dejas de buscar una solución perfecta y rápida, y eliges otra estrategia: aproximar, limitar los datos o aprovechar algo especial de tu caso. Lo verás en la sección 70, Problemas difíciles.
+
+## En resumen
+
+- **P**: se resuelve rápido. **NP**: se comprueba rápido.
+- Nadie sabe si son lo mismo.
+- Los NP-completos están conectados: resolver bien uno sería resolverlos todos.
+- Agregar un solo elemento puede **duplicar** el trabajo.

@@ -1,0 +1,32 @@
+---
+// Lección 2.8: calendario de repasos a partir de un día.
+import { INTERVALOS } from '../../graficos/empezar';
+---
+<figure class="repaso" data-repaso>
+  <label>Aprendiste algo el día<input type="date" data-dia /></label>
+  <ol>{INTERVALOS.map((d) => <li><b>{d === 1 ? '1 día' : `${d} días`}</b><span data-fecha></span></li>)}</ol>
+  <figcaption>Es un plan de ejemplo. Si fallas un repaso, vuelve a empezar desde 1 día con ese tema.</figcaption>
+</figure>
+<script>
+  import { repasos } from '../../graficos/empezar';
+  const f = document.querySelector<HTMLElement>('[data-repaso]')!, dia = f.querySelector<HTMLInputElement>('[data-dia]')!, fechas = [...f.querySelectorAll('[data-fecha]')];
+  const h = new Date(), dos = (n: number) => String(n).padStart(2, '0');
+  dia.value = `${h.getFullYear()}-${dos(h.getMonth() + 1)}-${dos(h.getDate())}`;
+  dia.oninput = () => {
+    if (!dia.value) return;
+    const [a, m, d] = dia.value.split('-').map(Number);
+    repasos(new Date(a, m - 1, d)).forEach((x, i) => { fechas[i].textContent = x.toLocaleDateString('es', { weekday: 'short', day: 'numeric', month: 'long' }); });
+  };
+  dia.dispatchEvent(new Event('input'));
+</script>
+<style>
+  .repaso { margin: 18px 0; padding: 18px; border: 1px solid color-mix(in srgb, var(--lima) 45%, transparent); background: var(--panel); }
+  label { display: grid; gap: 4px; width: fit-content; }
+  /* Cada repaso queda un poco más lejos que el anterior */
+  ol { display: grid; grid-template-columns: 1fr 1.1fr 1.2fr 1.35fr 1.5fr; margin: 24px 0 14px; padding: 0; list-style: none; }
+  li { position: relative; padding: 24px 10px 0 0; line-height: 1.35; }
+  li::before { content: ''; position: absolute; left: 0; right: 0; top: 6px; border-top: 4px dotted #55506a; } li:last-child::before { display: none; }
+  li::after { content: ''; position: absolute; left: 0; top: 0; width: 16px; height: 16px; border-radius: 50%; background: var(--lima); }
+  li b { display: block; white-space: nowrap; font: 900 1.35rem/1.2 var(--titulo); color: var(--lima); } figcaption, li span { color: var(--texto2); }
+  @media (max-width: 700px) { ol { grid-template-columns: 1fr; gap: 14px; } li { padding: 0 0 0 30px; } li::before { display: none; } }
+</style>

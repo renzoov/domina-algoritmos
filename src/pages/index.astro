@@ -2,7 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import Visualizador from '../components/visualizador/Visualizador.astro';
 import { RUTAS, TOTALES, direccion, escritas } from '../data/temario';
-const listas = await escritas();
+const listas = (await escritas()).filter((e) => !e.reto);
 const primera = listas[0];
 ---
 <Layout ruta={RUTAS[3]}>

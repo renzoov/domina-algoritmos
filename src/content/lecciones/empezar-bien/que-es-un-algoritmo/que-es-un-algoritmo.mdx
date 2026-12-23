@@ -1,0 +1,72 @@
+---
+minutos: 8
+resumen: "Qué es un algoritmo, qué condiciones cumple y cómo se ve uno sencillo por dentro, con código en 9 lenguajes."
+preguntas:
+  - pregunta: "¿Cuál de estos es un algoritmo?"
+    opciones:
+      - texto: "«Busca un buen precio.»"
+      - texto: "«Mira cada precio y quédate con el menor hasta acabar la lista.»"
+        bien: true
+      - texto: "«Compra lo que te parezca mejor.»"
+    explica: "Dice exactamente qué hacer en cada momento y cuándo parar."
+  - pregunta: "¿Qué diferencia hay entre un algoritmo y un programa?"
+    opciones:
+      - texto: "Ninguna."
+      - texto: "El algoritmo es la idea; el programa es esa idea escrita en un lenguaje."
+        bien: true
+      - texto: "El algoritmo es más corto."
+    explica: "La misma idea se puede escribir en Python, en Java o en un papel."
+  - pregunta: "Buscas el mayor de una lista de 100 números. ¿Cuántos números hay que mirar?"
+    opciones:
+      - texto: "Los 50 primeros."
+      - texto: "Los 100."
+        bien: true
+      - texto: "Depende de la suerte."
+    explica: "Si te saltas uno, ese podría ser el mayor."
+---
+import Mayor from '../../../../components/graficos/Mayor.astro';
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+## El problema
+
+Tienes una lista de números y quieres saber cuál es el **mayor**. Con seis números lo ves de un vistazo. ¿Y con un millón? Necesitas una forma de hacerlo que funcione siempre, sin depender de tu vista.
+
+## Míralo paso a paso
+
+<Mayor />
+
+## La idea
+
+Guarda un candidato y compáralo con cada número. Si aparece uno más grande, ese es el nuevo candidato. Al terminar la lista, el candidato es la respuesta.
+
+Eso es un **algoritmo**: una serie de pasos claros que toma unos datos, termina y entrega un resultado. Cumple cinco condiciones:
+
+| Condición | En este ejemplo |
+|---|---|
+| Recibe datos de **entrada** | La lista de números |
+| Entrega una **salida** | El mayor |
+| Cada paso es **preciso** | «Si es mayor, cámbialo» solo se entiende de una forma |
+| Cada paso **se puede hacer** | Comparar dos números |
+| **Termina** | Cuando se acaba la lista |
+
+## ¿Es un algoritmo?
+
+<Clasifica titulo="Cinco casos" pide="Decide si cada caso cumple las condiciones." opciones={["Sí", "No"]} casos={[{ texto: "Para saber si un número es par: divídelo entre 2 y mira si el resto es 0.", es: "Sí", porque: "Es preciso, termina y da una respuesta." }, { texto: "Añade sal al gusto hasta que quede rico.", es: "No", porque: "«Al gusto» no es preciso: cada persona haría algo distinto." }, { texto: "Empieza en 1 y suma 1 para siempre.", es: "No", porque: "Es preciso, pero nunca termina." }, { texto: "Compara cada nombre de la lista con «Ana». Si coincide, di «sí» y para. Si se acaba la lista, di «no».", es: "Sí", porque: "Siempre termina, y responde en los dos casos." }, { texto: "Ordena las cartas de la mejor manera.", es: "No", porque: "Dice qué quieres, pero no cómo hacerlo." }]} />
+
+## El código
+
+Un algoritmo es la idea; un **programa** es esa idea escrita en un lenguaje. Aquí tienes la misma idea en nueve.
+
+<ElCodigo algoritmo="mayor" />
+
+## Inténtalo
+
+<Construyelo algoritmo="mayor" />
+
+## En resumen
+
+- Un algoritmo son pasos **precisos** que **terminan** y dan un resultado.
+- Los datos cambian; los pasos, no.
+- El mismo algoritmo se puede escribir en cualquier lenguaje.

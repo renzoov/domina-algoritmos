@@ -1,0 +1,13 @@
+---
+import Laminas from './Laminas.astro';
+const casos = [[10, 39], [6, 16], [8, 33], [4, 21]];
+---
+<Laminas id="cuadrado" nombre="Completar el cuadrado">
+  <label>Ecuación<select data-caso>{casos.map(([b, c]) => <option value={`${b} ${c}`}>x² + {b}x = {c}</option>)}</select></label>
+</Laminas>
+<script>
+  import { completarCuadrado } from '../../graficos/historia';
+  import { laminas } from '../../scripts/laminas';
+  const caso = document.querySelector<HTMLSelectElement>('[data-laminas="cuadrado"] [data-caso]')!;
+  caso.onchange = laminas('cuadrado', () => { const [b, c] = caso.value.split(' ').map(Number); return completarCuadrado(b, c); });
+</script>

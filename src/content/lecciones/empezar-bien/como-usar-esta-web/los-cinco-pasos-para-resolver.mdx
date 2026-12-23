@@ -1,0 +1,72 @@
+---
+minutos: 10
+resumen: "Un método para problemas nuevos: entender, hacer ejemplos, empezar por la fuerza bruta, mejorar y probar."
+preguntas:
+  - pregunta: "¿Para qué sirve escribir primero la solución lenta?"
+    opciones:
+      - texto: "Para entregarla siempre."
+      - texto: "Para tener algo correcto que mejorar y con qué comparar."
+        bien: true
+      - texto: "Para ocupar tiempo."
+    explica: "Además, al ver qué trabajo repite, aparece la mejora."
+  - pregunta: "En el ejemplo, ¿qué trabajo repetía la fuerza bruta?"
+    opciones:
+      - texto: "Ordenar la lista."
+      - texto: "Volver a recorrer los números para buscar el que falta."
+        bien: true
+      - texto: "Sumar la lista entera."
+    explica: "Guardar los números ya vistos evita ese recorrido."
+  - pregunta: "Con la lista 5, 1 y la meta 10, ¿cuál es la respuesta?"
+    opciones:
+      - texto: "Sí: 5 + 5."
+      - texto: "No: solo hay un 5."
+        bien: true
+      - texto: "No se puede saber."
+    explica: "Hacen falta dos números distintos de la lista. Este caso descubre el error más común."
+---
+import CincoPasos from '../../../../components/graficos/CincoPasos.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Te dan una lista de números y una meta. ¿Hay **dos números que sumen la meta**?
+
+Más importante que la respuesta es **cómo llegar a ella**. Estos cinco pasos sirven para casi cualquier problema.
+
+## Míralo paso a paso
+
+<CincoPasos />
+
+## La idea
+
+| Paso | Pregúntate |
+|---|---|
+| 1. Entender | ¿Qué entra? ¿Qué sale? ¿Qué no me dijeron? |
+| 2. Ejemplos | ¿Qué sale en un caso normal? ¿Y en uno raro? |
+| 3. Fuerza bruta | ¿Cómo lo haría sin preocuparme por la velocidad? |
+| 4. Mejorar | ¿Qué trabajo estoy repitiendo? |
+| 5. Probar | ¿Da lo que esperaba en todos mis ejemplos? |
+
+## El paso difícil es el 4
+
+Para mejorar una solución, prueba estas preguntas:
+
+- **¿Qué repito?** Guárdalo para no calcularlo otra vez.
+- **¿Ayudaría que estuviera ordenado?** Quizá compense ordenarlo primero.
+- **¿Qué estructura responde rápido a mi pregunta?** Aquí la pregunta era «¿ya vi el que falta?», y la responde un conjunto.
+
+En el ejemplo, la fuerza bruta cuesta `O(n²)` y la mejora, `O(n)`. A cambio usa memoria para recordar los números vistos.
+
+<Ojo>
+
+**No te saltes el paso 2.** Casi todos los errores aparecen en los ejemplos que nadie escribió.
+
+**No es una línea recta.** Si una prueba falla, vuelve atrás. Es parte del método.
+
+</Ojo>
+
+## En resumen
+
+- Entiende y haz ejemplos **antes** de escribir código.
+- Empieza por algo que funcione, aunque sea lento.
+- Mejora preguntándote **qué trabajo se repite**.

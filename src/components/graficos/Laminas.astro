@@ -1,0 +1,68 @@
+---
+// Marco de los gráficos que avanzan paso a paso. El dibujo lo pone el script de cada gráfico con laminas(id, …).
+import Flecha from '../Flecha.astro';
+interface Props { id: string; nombre: string }
+const { id, nombre } = Astro.props;
+---
+<figure class="lam" data-laminas={id} aria-label={nombre}>
+  {Astro.slots.has('default') && <div class="datos"><slot /></div>}
+  <div class="dibujo" data-dibujo aria-hidden="true"></div>
+  <p class="frase" data-frase role="status"></p>
+  <div class="mandos">
+    <button type="button" data-ant><Flecha hacia="izquierda" />Anterior</button>
+    <button type="button" class="principal" data-auto>Reproducir</button>
+    <button type="button" data-sig>Siguiente<Flecha hacia="derecha" /></button>
+    <span data-cuenta></span>
+  </div>
+</figure>
+<style is:global>
+  .lam { margin: 18px 0; border: 1px solid color-mix(in srgb, var(--lima) 45%, transparent); background: var(--panel); }
+  .lam .datos { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; padding: 14px 18px; border-bottom: 1px solid var(--borde); }
+  .lam .datos label { display: grid; gap: 4px; font-size: .95rem; }
+  .lam .datos input { width: 7.5em; font-family: var(--mono); }
+  .lam .dibujo { display: grid; align-items: center; min-height: 190px; padding: 22px 18px 8px; overflow-x: auto; }
+  .lam svg:not(.flecha-puntos) { display: block; margin: 0 auto; width: 100%; max-height: 340px; }
+  .lam .mapa { max-width: 620px; }
+  .lam svg:not(.flecha-puntos) { fill: #fff; }
+  .lam svg text { font-family: var(--mono); font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+  .lam .frase { min-height: 4.8em; padding: 8px 18px; font-weight: 700; }
+  .lam .mandos { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; padding: 0 18px 16px; }
+  .lam .mandos button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; }
+  .lam .mandos .flecha-puntos { color: var(--lima); }
+  .lam .principal { min-width: 8.2em; }
+  .lam .operacion { margin-bottom: 14px; font: 900 1.45rem/1.2 var(--titulo); color: var(--violeta-texto); }
+  .lam .celdas { display: flex; gap: 4px; padding-top: 7px; }
+  .lam .celdas span, .lam .columnas > span { display: grid; place-items: center; min-width: 40px; min-height: 48px; padding: 4px; border: 1px solid var(--violeta); background: color-mix(in srgb, var(--violeta) 14%, var(--fondo)); font: 700 1.05rem var(--mono); }
+  .lam .celdas span { flex: 0 1 62px; }
+  .lam [data-e='actual'] { border-color: var(--lima) !important; background: var(--lima) !important; color: var(--sobre-lima); }
+  .lam .celdas [data-e='actual'] { transform: translateY(-6px); }
+  .lam [data-e='encontrado'] { border-color: var(--e-encontrado) !important; background: var(--e-encontrado) !important; color: #00210f; }
+  .lam .celdas [data-e='descartado'] { border: 1px dashed #8a83a0; background: none; color: #b8b0c8; text-decoration: line-through; }
+  .lam .celdas [data-e='vacia'] { border: 1px dashed #8a83a0; background: none; color: #b8b0c8; }
+  .lam .cinta { justify-content: center; }
+  .lam .mezcla { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 16px; align-items: center; }
+  .lam .columnas { display: grid; grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); gap: 6px; }
+  .lam .columnas small { font: 600 .84rem var(--cuerpo); }
+  .lam .celdas.finas { gap: 3px; } .lam .celdas.finas span { min-width: 0; min-height: 44px; padding: 2px; font-size: .95rem; }
+  .lam .dos { display: grid; gap: 4px; } .lam .dos .celdas { margin-bottom: 12px; }
+  .lam .pila { display: grid; gap: 4px; width: 130px; margin: 0 auto; padding: 0 8px 8px; border: 2px solid #6d6480; border-top: 0; }
+  .lam .pila span { display: grid; place-items: center; min-height: 34px; border: 1px solid var(--violeta); background: color-mix(in srgb, var(--violeta) 14%, var(--fondo)); font: 700 1.05rem var(--mono); }
+  .lam .columnas [data-e='vacia'] { border-style: dashed; color: #b8b0c8; }
+  .lam .pseudo { margin: 0; padding: 0; list-style: none; font: 1rem/1.75 var(--mono); white-space: pre; overflow-x: auto; } .lam .pseudo li { padding: 0 12px; }
+  .lam .pseudo .viva { background: color-mix(in srgb, var(--lima) 24%, transparent); box-shadow: inset 4px 0 var(--lima); }
+  .lam .traza { display: grid; gap: 14px; }
+  .lam table { border-collapse: collapse; width: 100%; } .lam :is(th, td) { padding: 7px 12px; border: 1px solid var(--borde); text-align: left; } .lam th { color: var(--celeste); }
+  .lam .vistos { margin-top: 12px; } .lam .vistos b { color: #ffd500; font-family: var(--mono); }
+  .lam .minutos { display: flex; gap: 10px; }
+  .lam .minutos span { display: flex; flex-wrap: wrap; gap: 4px; align-content: start; }
+  .lam .minutos i { width: 14px; height: 14px; border-radius: 50%; background: #5b5468; }
+  .lam .minutos [data-e='hecho'] { background: var(--violeta); }
+  @media (max-width: 600px) {
+    .lam .mandos button { flex: 1 1 28%; padding-inline: 6px; } .lam .mandos .flecha-puntos { display: none; }
+    .lam .dibujo { padding: 16px 12px 6px; min-height: 150px; }
+    .lam .celdas span { min-width: 0; font-size: .92rem; min-height: 42px; }
+    .lam .celdas.finas { display: grid; grid-template-columns: repeat(8, 1fr); } .lam .celdas.finas span { min-height: 36px; font-size: .9rem; }
+    .lam .pseudo { font-size: .84rem; } .lam :is(th, td) { padding: 6px 8px; font-size: .94rem; }
+    .lam .mezcla { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  }
+</style>

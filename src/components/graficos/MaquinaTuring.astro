@@ -1,0 +1,12 @@
+---
+import Laminas from './Laminas.astro';
+---
+<Laminas id="turing" nombre="Máquina de Turing que suma uno">
+  <label>Número binario<input type="text" inputmode="numeric" maxlength="8" value="1011" data-cinta /></label>
+</Laminas>
+<script>
+  import { sumaUno } from '../../graficos/historia';
+  import { laminas } from '../../scripts/laminas';
+  const cinta = document.querySelector<HTMLInputElement>('[data-laminas="turing"] [data-cinta]')!;
+  cinta.oninput = laminas('turing', () => (/^[01]{1,8}$/.test(cinta.value) ? sumaUno(cinta.value) : 'Escribe de 1 a 8 cifras, solo con 0 y 1.'));
+</script>

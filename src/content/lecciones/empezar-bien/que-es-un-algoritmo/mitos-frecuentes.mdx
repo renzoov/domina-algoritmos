@@ -1,0 +1,54 @@
+---
+minutos: 6
+resumen: "Siete ideas sobre los algoritmos que se repiten mucho. Decide cuáles son verdad y cuáles son mitos."
+preguntas:
+  - pregunta: "¿Cuánta matemática necesitas para empezar?"
+    opciones:
+      - texto: "Cálculo y álgebra avanzada."
+      - texto: "Sumar, multiplicar, dividir y entender potencias."
+        bien: true
+      - texto: "Ninguna, nunca."
+    explica: "Con lo básico llegas lejos. Lo demás se explica cuando hace falta."
+  - pregunta: "¿El algoritmo con menor costo en papel gana siempre?"
+    opciones:
+      - texto: "Sí, siempre."
+      - texto: "No: con pocos datos, uno más simple puede ser más rápido."
+        bien: true
+      - texto: "No: el costo no sirve para nada."
+    explica: "El costo dice cómo crece el tiempo cuando los datos aumentan."
+  - pregunta: "Una IA te escribe un algoritmo. ¿Qué sigue siendo tu trabajo?"
+    opciones:
+      - texto: "Nada."
+      - texto: "Comprobar que es correcto y que sirve para tu caso."
+        bien: true
+      - texto: "Reescribirlo en otro lenguaje."
+    explica: "Alguien tiene que saber si la respuesta es buena, y para eso hay que entenderla."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Mucha gente abandona antes de empezar por **ideas que no son ciertas**. Vamos a revisarlas una por una.
+
+## ¿Verdad o mito?
+
+<Clasifica titulo="Siete afirmaciones" pide="Decide antes de leer la explicación." opciones={["Verdad", "Mito"]} casos={[{ texto: "Hay que ser muy bueno en matemáticas para aprender algoritmos.", es: "Mito", porque: "Para empezar basta con la aritmética y la lógica. La siguiente ruta explica las matemáticas que hacen falta." }, { texto: "Un algoritmo simple puede ganar a uno sofisticado si hay pocos datos.", es: "Verdad", porque: "Por eso muchos ordenamientos de librería usan inserción, que es muy simple, en los tramos pequeños." }, { texto: "Solo sirven para pasar entrevistas.", es: "Mito", porque: "Deciden si un programa responde al instante o se queda pensando." }, { texto: "El código más corto es el más rápido.", es: "Mito", porque: "Una sola línea puede esconder un recorrido entero." }, { texto: "Un mismo problema puede tener varios algoritmos correctos.", es: "Verdad", porque: "Se diferencian en el tiempo, la memoria y lo fáciles que son de escribir." }, { texto: "Como la IA escribe código, ya no hace falta entenderlo.", es: "Mito", porque: "Puede equivocarse o elegir algo que no sirve para tus datos. Tienes que poder comprobarlo." }, { texto: "Hay que memorizar todos los algoritmos.", es: "Mito", porque: "Se consultan. Lo que conviene recordar es la idea y cuándo usarla." }]} />
+
+## Lo que sí es cierto
+
+- **Cuesta al principio.** Es normal no ver la solución de los primeros problemas.
+- **Se entrena.** Cuantos más problemas entiendes, más fácil es reconocer el siguiente.
+- **Hay que escribir código.** Leer una solución y saber hacerla son cosas distintas.
+
+<Ojo>
+
+**Compararte con otros engaña.** Quien resuelve algo en dos minutos quizá ya lo había visto. Compárate contigo hace un mes.
+
+</Ojo>
+
+## En resumen
+
+- No hace falta ser un genio ni saber matemáticas avanzadas para empezar.
+- «El mejor algoritmo» **depende** de los datos y del uso.
+- Entender vale más que memorizar.

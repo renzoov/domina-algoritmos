@@ -25,6 +25,24 @@
     "busqueda-binaria/libreria/go": "4f80eb283c2abe86ee490ddf38eac37464f8c0bf253b72e903e636ae2f18e5f1",
     "busqueda-binaria/libreria/java": "5b1763a05538ba0849a791bf6b94f889f02fd551dc99b4636e61d3237ea66cec",
     "busqueda-binaria/libreria/python": "ca5490b21b8aa7104ed41fa182317d4900b93bae08f310c8da374bf648466d23",
-    "busqueda-binaria/libreria/rust": "9d9e313a3b7dc08d01b73281b5d1b110bec8ddf8c463fa2113335d0ab627b114"
+    "busqueda-binaria/libreria/rust": "9d9e313a3b7dc08d01b73281b5d1b110bec8ddf8c463fa2113335d0ab627b114",
+    "mayor/codigo/cpp": "0b20392f8c7105a7dc22492b50df7a6b2bcff00d4fd71238a84e32c31f54c87b",
+    "mayor/codigo/csharp": "4e1697cf5e3a16d403546e3f315e676eb76d31254cbab2d889a86289f7ae9b3c",
+    "mayor/codigo/go": "d75b66c61dca6775d26086ecc5bf6714bc66c060fa6ada69c90aaa591899baa6",
+    "mayor/codigo/java": "7a3f63ed391c6c969a4736b4b73c89351fd61cd3697c9f586a86dc3c81340430",
+    "mayor/codigo/javascript": "b6df71dcb4d391e09c1e26497fa1e3f56aff2989048b9a3d5c69399a4d61d611",
+    "mayor/codigo/php": "1ed1e0dfee5ed9b1f1503daa10b105a6bb459860aef6482b6f6f2b4d719af9d9",
+    "mayor/codigo/python": "a592a04fac6f4c80fcba1716f76ac3ca198c18c3281506f72fc41a92c68b8850",
+    "mayor/codigo/rust": "405b4b67cd6c3d9cd49943bf3dd84cd3949d2d0ee2795086e033e61a1087832d",
+    "mayor/codigo/typescript": "660c93af2b68a7ed1fb448167bfb45de612d047be3da73e0d486f4402d28ce2b",
+    "mcd/codigo/cpp": "71d08580fb5c81eb093fa3550371735b1c6e0b5df1d63ca5796296eea60806d0",
+    "mcd/codigo/csharp": "4b05357d6e812dda2a183f6629d1fd7c67b23ede0c54a4df628e70051f78d0a2",
+    "mcd/codigo/go": "a91f61cd4fcc76a997b19fb190435380a79d23661dab760cd617f169853baf91",
+    "mcd/codigo/java": "c792530dfb0155d0c68977433339b65d7a558b72922d1918c6491c0f164af9fc",
+    "mcd/codigo/javascript": "81e1b9f0d9408ddaf2075389c028fc3f6b25ba0effd49240a3ea5a6e8c7f4bdf",
+    "mcd/codigo/php": "40258be36c35e406ba0aab9a4f6dc1de0304c0fb5b8c94a49e8afdaa6b1ee440",
+    "mcd/codigo/python": "f01d58635769c514cf6dd474eefeb8bae690d62c916e4ee033b8ebea2bf8a01a",
+    "mcd/codigo/rust": "0c82927436167e0331e0389be8d44bb1c778f54e0fe0eed6326da3c1bc26b79e",
+    "mcd/codigo/typescript": "f977f65a95fc0da2280dd6f9293df646905413086e231491f8753ce817df5a87"
   }
 }

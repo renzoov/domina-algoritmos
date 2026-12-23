@@ -1,0 +1,82 @@
+---
+minutos: 9
+resumen: "Cómo Edsger Dijkstra pensó en 1956 el algoritmo del camino más corto, con un mapa para seguirlo paso a paso."
+origen:
+  anio: "1956"
+  quien: Edsger Dijkstra
+  nota: lo pensó en la terraza de un café de Ámsterdam y lo usó para presentar una computadora, la ARMAC. Lo publicó en 1959.
+  fuente:
+    titulo: CWI, Centro de Matemáticas e Informática de Ámsterdam
+    url: https://www.cwi.nl/about/history/e-w-dijkstra-brilliant-colourful-and-opinionated
+preguntas:
+  - pregunta: "¿Qué lugar visita el algoritmo en cada paso?"
+    opciones:
+      - texto: El que está más cerca del destino.
+      - texto: El más cercano al origen que todavía no visitó.
+        bien: true
+      - texto: Cualquiera que tenga una calle hacia él.
+    explica: "Siempre toma el que tiene la menor distancia conocida desde el origen."
+  - pregunta: "¿Por qué la distancia de un lugar visitado ya no puede mejorar?"
+    opciones:
+      - texto: Porque cualquier otro camino pasaría por lugares que están igual de lejos o más.
+        bien: true
+      - texto: Porque el algoritmo borra las calles que usó.
+      - texto: Porque cada lugar tiene una sola calle.
+    explica: "Y desde esos lugares solo se puede sumar distancia, nunca restar."
+  - pregunta: "En el mapa, B baja de 4 a 3. ¿Qué pasó?"
+    opciones:
+      - texto: Se corrigió un error del mapa.
+      - texto: Se encontró un camino más corto, pasando por C.
+        bien: true
+      - texto: Se eliminó la calle entre A y B.
+    explica: "Ir directo cuesta 4, pero A → C → B cuesta 2 + 1 = 3."
+  - pregunta: "¿Cuál es el requisito para que funcione?"
+    opciones:
+      - texto: Que el mapa no tenga ciclos.
+      - texto: Que todas las calles midan lo mismo.
+      - texto: Que ninguna distancia sea negativa.
+        bien: true
+    explica: "Con una distancia negativa, un camino más largo podría terminar costando menos."
+---
+import Mapa from '../../../../components/graficos/Mapa.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+En 1956, el Centro Matemático de Ámsterdam iba a presentar su nueva computadora, la **ARMAC**. Edsger Dijkstra necesitaba una demostración que entendiera cualquiera, también quien no supiera nada de matemáticas.
+
+Eligió una pregunta de todos los días: **¿cuál es el camino más corto entre dos ciudades?** Preparó un mapa simplificado de los Países Bajos con 64 ciudades. Eran 64 porque así cada una cabía en 6 bits.
+
+## Míralo paso a paso
+
+<Mapa />
+
+## La idea
+
+El algoritmo guarda, para cada lugar, la mejor distancia que conoce desde el origen. Y repite:
+
+1. Visita **el lugar más cercano** que todavía no visitó.
+2. Mira a sus vecinos. Si pasando por ahí llegan más rápido, **corrige** su distancia.
+
+Es como una mancha de agua que se extiende: llega primero a lo cercano y después a lo lejano. Cuando toca el destino, no hay un camino más corto.
+
+<Ojo>
+
+**No sirve con distancias negativas.** En un mapa no existen, pero sí en otros problemas: por ejemplo, si cada paso puede costar o devolver dinero.
+
+**Menos calles no significa más corto.** En el mapa hay una calle directa de A a B, y mide 4. Dando la vuelta por C son dos calles, pero miden 3.
+
+</Ojo>
+
+## Veinte minutos y un café
+
+Dijkstra contaba que lo pensó en unos veinte minutos, sin papel ni lápiz, mientras tomaba un café con su prometida, Ria Debets. Creía que por eso salió tan simple: **sin papel, evitas toda la complejidad que se puede evitar**.
+
+Lo publicó tres años después, en un artículo de tres páginas. Hoy se usa en redes de computadoras y es la base de muchos buscadores de rutas. Lo programarás en la sección 37, Caminos más cortos.
+
+## En resumen
+
+- Visita siempre **el lugar más cercano** que falta.
+- Al visitarlo, corrige las distancias de sus vecinos.
+- Necesita distancias que no sean negativas.
+- Elegir un problema que todos entienden ayuda a encontrar una solución simple.

@@ -1,0 +1,67 @@
+---
+minutos: 7
+resumen: "La misma búsqueda en una lista desordenada y en una ordenada: por qué los datos y el algoritmo se eligen juntos."
+preguntas:
+  - pregunta: "¿Por qué la búsqueda rápida no sirve en la lista desordenada?"
+    opciones:
+      - texto: "Porque tiene menos números."
+      - texto: "Porque un número no dice nada sobre los que tiene a los lados."
+        bien: true
+      - texto: "Porque los números son más grandes."
+    explica: "Descartar la mitad solo es seguro si hay un orden."
+  - pregunta: "Buscarás una sola vez en una lista desordenada. ¿Qué conviene?"
+    opciones:
+      - texto: "Ordenarla y después buscar."
+      - texto: "Recorrerla."
+        bien: true
+      - texto: "Copiarla a un árbol."
+    explica: "Ordenar cuesta más que un recorrido. Solo compensa si vas a buscar muchas veces."
+  - pregunta: "¿Qué ganas al elegir bien la estructura?"
+    opciones:
+      - texto: "Que se pueda usar un algoritmo mejor."
+        bien: true
+      - texto: "Que el código sea más largo."
+      - texto: "Que los datos ocupen siempre menos."
+    explica: "La estructura abre o cierra la puerta a los algoritmos rápidos."
+---
+import DosBusquedas from '../../../../components/graficos/DosBusquedas.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Buscas un número entre quince. Los datos son los mismos en las dos listas, pero **una está ordenada**. ¿Cuánto cambia eso?
+
+## Míralo paso a paso
+
+<DosBusquedas />
+
+## La idea
+
+En la lista desordenada solo queda mirar de uno en uno. En la ordenada, el número del medio te dice en qué lado seguir, y **descartas la mitad** con cada mirada.
+
+El algoritmo rápido no funciona con cualquier lista: **necesita que los datos estén organizados** de cierta manera. Por eso se estudian juntos:
+
+- La **estructura** decide qué se puede hacer rápido.
+- El **algoritmo** aprovecha esa organización.
+
+## La diferencia crece
+
+| Números en la lista | De uno en uno, como mucho | Por mitades, como mucho |
+|---|---|---|
+| 15 | 15 | 4 |
+| 1000 | 1000 | 10 |
+| 1 000 000 | 1 000 000 | 20 |
+
+Prueba en el dibujo a buscar el 58: es el primero de la lista desordenada, y ahí gana ella. Por eso comparamos el **peor caso**, no un golpe de suerte.
+
+<Ojo>
+
+**Ordenar también cuesta.** Si vas a buscar una sola vez, recorrer la lista es más barato. Si vas a buscar mil veces, ordénala primero.
+
+</Ojo>
+
+## En resumen
+
+- Los mismos datos, mejor organizados, permiten un algoritmo mucho más rápido.
+- Organizar tiene un precio: compensa si lo aprovechas muchas veces.
+- La [búsqueda binaria](/buscar-y-ordenar/busqueda/busqueda-binaria) tiene su propia lección en la ruta 4.

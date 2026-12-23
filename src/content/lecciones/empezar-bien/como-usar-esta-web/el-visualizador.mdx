@@ -1,0 +1,67 @@
+---
+minutos: 6
+resumen: "Aprende a manejar el visualizador: avanzar, retroceder, cambiar la velocidad, usar tus datos y compartir un paso."
+preguntas:
+  - pregunta: "Te perdiste en un paso. ¿Qué haces?"
+    opciones:
+      - texto: "Empezar desde el principio."
+      - texto: "Retroceder uno o dos pasos y leer la frase otra vez."
+        bien: true
+      - texto: "Subir la velocidad."
+    explica: "Puedes ir hacia atrás todas las veces que quieras."
+  - pregunta: "¿Qué indica la línea resaltada del código?"
+    opciones:
+      - texto: "Un error."
+      - texto: "La línea que corresponde a lo que ves en el dibujo."
+        bien: true
+      - texto: "La línea más importante."
+    explica: "El dibujo y el código avanzan juntos."
+  - pregunta: "¿Cuál es la mejor forma de usarlo para aprender?"
+    opciones:
+      - texto: "Reproducirlo rápido una vez."
+      - texto: "Antes de cada paso, decir qué crees que va a pasar."
+        bien: true
+      - texto: "Mirar solo el resultado final."
+    explica: "Si aciertas, lo entendiste. Si fallas, encontraste justo lo que te falta."
+---
+import Visualizador from '../../../../components/visualizador/Visualizador.astro';
+import Misiones from '../../../../components/graficos/Misiones.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un algoritmo ocurre muy rápido y dentro de la computadora. El **visualizador** lo pone en cámara lenta para que veas qué cambia en cada paso.
+
+Este muestra la búsqueda binaria. No hace falta que la entiendas todavía: es para probar los controles.
+
+## Pruébalo
+
+<Visualizador algoritmo="busqueda-binaria" />
+
+<Misiones />
+
+## Qué es cada cosa
+
+| Parte | Para qué sirve |
+|---|---|
+| El dibujo | Los datos. El color dice qué se está mirando y qué se descartó |
+| La frase | Explica con palabras lo que acaba de pasar |
+| El código | Resalta la línea de ese paso, en tu lenguaje |
+| Las variables | Cuánto vale cada una ahora |
+| Los contadores | Cuánto trabajo lleva hecho |
+
+**Copiar enlace a este paso** guarda tus datos y el paso en una dirección. Sirve para enviárselo a alguien y decirle: «aquí me perdí».
+
+<Ojo>
+
+**No lo mires como un video.** Para antes de cada paso y di qué va a pasar. Ese segundo de duda es donde se aprende.
+
+**Las flechas del teclado** funcionan cuando el visualizador está a la vista y no estás escribiendo en una casilla.
+
+</Ojo>
+
+## En resumen
+
+- Puedes avanzar, **retroceder** y saltar a cualquier paso.
+- Dibujo, frase y código cuentan lo mismo a la vez.
+- Prueba con tus propios datos, sobre todo los raros.

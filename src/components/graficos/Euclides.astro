@@ -1,0 +1,23 @@
+---
+import Laminas from './Laminas.astro';
+---
+<Laminas id="euclides" nombre="El algoritmo de Euclides con cuadrados">
+  <label>Largo<input type="number" min="2" max="200" value="48" data-a /></label>
+  <label>Ancho<input type="number" min="2" max="200" value="18" data-b /></label>
+  <button type="button" data-par="89 55">89 y 55</button>
+  <button type="button" data-par="60 15">60 y 15</button>
+  <button type="button" data-par="17 12">17 y 12</button>
+</Laminas>
+<script>
+  import { euclides } from '../../graficos/historia';
+  import { laminas } from '../../scripts/laminas';
+  const caja = document.querySelector<HTMLElement>('[data-laminas="euclides"]')!;
+  const a = caja.querySelector<HTMLInputElement>('[data-a]')!, b = caja.querySelector<HTMLInputElement>('[data-b]')!;
+  const empieza = laminas('euclides', () => {
+    const [x, y] = [Number(a.value), Number(b.value)];
+    if (![x, y].every((v) => Number.isInteger(v) && v >= 2 && v <= 200)) return 'Escribe dos números enteros entre 2 y 200.';
+    return euclides(x, y);
+  });
+  a.oninput = b.oninput = empieza;
+  caja.querySelectorAll<HTMLButtonElement>('[data-par]').forEach((p) => { p.onclick = () => { [a.value, b.value] = p.dataset.par!.split(' '); empieza(); }; });
+</script>

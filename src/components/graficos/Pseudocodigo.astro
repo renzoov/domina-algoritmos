@@ -1,0 +1,10 @@
+---
+import Laminas from './Laminas.astro';
+---
+<Laminas id="pseudocodigo" nombre="Seguir un pseudocódigo línea por línea"><label>Tu lista<input type="text" value="3, 8, 5, 2" data-lista autocomplete="off" /></label></Laminas>
+<script>
+  import { leerLista, seguirPseudocodigo } from '../../graficos/empezar';
+  import { laminas } from '../../scripts/laminas';
+  const lista = document.querySelector<HTMLInputElement>('[data-laminas="pseudocodigo"] [data-lista]')!;
+  lista.oninput = laminas('pseudocodigo', () => { const l = leerLista(lista.value); return l && l.length <= 6 ? seguirPseudocodigo(l) : 'Escribe hasta 6 números enteros, separados por comas.'; });
+</script>

@@ -1,0 +1,47 @@
+---
+// Ejercicio de poner elementos en orden, pulsándolos del primero al último. «revela» aparece al acertar.
+interface Props { titulo: string; pide: string; primera: string; sigue: string; fallo: string; fin: string; cosas: { titulo: string; que?: string; revela?: string }[] }
+const { titulo, pide, primera, sigue, fallo, fin, cosas } = Astro.props;
+---
+<section class="ordena" data-ordena={JSON.stringify({ primera, sigue, fallo, fin })} aria-labelledby="ordena-titulo">
+  <h3 id="ordena-titulo">{titulo}</h3>
+  <p>{pide}</p>
+  <div class="fichas" data-fichas>{cosas.map((c, i) => <button type="button" data-lugar={i}><b>{c.titulo}</b>{c.que && <span>{c.que}</span>}<i>{c.revela ?? i + 1}</i></button>)}</div>
+  <p class="dice" data-dice role="status"></p>
+  <button type="button" data-otra>Mezclar otra vez</button>
+</section>
+<script>
+  const caja = document.querySelector<HTMLElement>('[data-ordena]')!, lugar = caja.querySelector<HTMLElement>('[data-fichas]')!, dice = caja.querySelector<HTMLElement>('[data-dice]')!;
+  const textos: { primera: string; sigue: string; fallo: string; fin: string } = JSON.parse(caja.dataset.ordena!);
+  const fichas = [...lugar.querySelectorAll<HTMLButtonElement>('button')];
+  let n = 0, errores = 0;
+  const di = (t: string, clase = '') => { dice.textContent = t; dice.className = `dice ${clase}`; };
+  function empieza() {
+    n = errores = 0;
+    const m = [...fichas];
+    for (let i = m.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [m[i], m[j]] = [m[j], m[i]]; }
+    m.forEach((b) => { b.className = ''; b.disabled = false; });
+    lugar.replaceChildren(...m);
+    di(textos.primera);
+  }
+  fichas.forEach((b, i) => { b.onclick = () => {
+    const nombre = b.querySelector('b')!.textContent;
+    if (i !== n) { errores++; di(`«${nombre}» va después. ${textos.fallo}`, 'mal'); return; }
+    b.className = 'hecha'; b.disabled = true; n++;
+    if (n === fichas.length) di(`${textos.fin} ${errores ? `Tuviste ${errores} ${errores === 1 ? 'error' : 'errores'}.` : '¡Sin un solo error!'}`, 'bien');
+    else di(`Bien: ${nombre}. ${textos.sigue}`);
+  }; });
+  caja.querySelector<HTMLButtonElement>('[data-otra]')!.onclick = empieza;
+  empieza();
+</script>
+<style>
+  .ordena { margin: 18px 0; padding: 20px 18px; border: 1px solid var(--violeta); background: var(--panel); }
+  h3 { color: var(--violeta-texto); margin-bottom: 6px; }
+  .fichas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 9px; margin: 14px 0; }
+  .fichas button { display: grid; align-content: start; gap: 2px; min-height: 116px; padding: 12px 14px; text-align: left; font-weight: 400; line-height: 1.4; }
+  .fichas button:disabled { opacity: 1; }
+  .fichas b { font-size: 1.08rem; } .fichas span { font-size: .95rem; color: var(--texto2); }
+  .fichas i { visibility: hidden; font: 900 1.35rem/1.2 var(--titulo); color: var(--lima); }
+  .fichas :global(.hecha) { border-color: var(--lima); background: color-mix(in srgb, var(--lima) 12%, var(--panel)); } .fichas :global(.hecha i) { visibility: visible; }
+  .dice { min-height: 1.8em; margin-bottom: 10px; font-weight: 700; } .dice:global(.bien) { color: var(--bien); } .dice:global(.mal) { color: #ff8585; }
+</style>

@@ -1,7 +1,7 @@
 ---
 // Página de una ruta: sus secciones con todas las lecciones.
 import Layout from '../../layouts/Layout.astro';
-import { RUTAS, cuantas, direccion, direcciones, type Ruta } from '../../data/temario';
+import { RUTAS, RETO, cuantas, direccion, direcciones, type Ruta } from '../../data/temario';
 export const getStaticPaths = () => RUTAS.map((ruta) => ({ params: { ruta: ruta.slug }, props: { ruta } }));
 const { ruta } = Astro.props as { ruta: Ruta };
 const listas = await direcciones();
@@ -17,6 +17,7 @@ const listas = await direcciones();
           <h2><span>{s.n}</span> {s.titulo}</h2>
           <p>{s.grafico}</p>
           <ol>{s.lecciones.map((l) => { const d = direccion(ruta, s, l); return <li>{listas.has(d) ? <a href={d}>{l.titulo}</a> : <span>{l.titulo}</span>}</li>; })}</ol>
+          {listas.has(direccion(ruta, s, RETO)) && <p class="reto"><a href={direccion(ruta, s, RETO)}>Reto de la sección</a></p>}
           {!s.lecciones.some((l) => listas.has(direccion(ruta, s, l))) && <p class="prox">Próximamente</p>}
         </section>
       ))}
@@ -36,5 +37,6 @@ const listas = await direcciones();
   section > p { color: var(--texto2); margin: 8px 0 12px; font-size: .97rem; }
   ol { margin: 0; padding-left: 1.5em; } li { padding: 3px 0; } li::marker { color: var(--c); }
   a { color: var(--c); font-weight: 700; }
+  section > .reto { margin: 14px 0 0; }
   section > .prox { margin: 12px 0 0; font-weight: 700; color: var(--c); }
 </style>

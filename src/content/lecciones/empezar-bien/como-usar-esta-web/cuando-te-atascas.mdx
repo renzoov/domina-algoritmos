@@ -1,0 +1,68 @@
+---
+minutos: 6
+resumen: "Qué hacer cuando no sabes seguir: preguntas para desbloquearte y cómo pedir pistas sin estropear el ejercicio."
+preguntas:
+  - pregunta: "Llevas media hora sin avanzar nada. ¿Qué conviene?"
+    opciones:
+      - texto: "Seguir igual otras tres horas."
+      - texto: "Pedir una sola pista y volver a intentarlo."
+        bien: true
+      - texto: "Copiar la solución y pasar al siguiente."
+    explica: "Una pista te desbloquea y te deja hacer el resto."
+  - pregunta: "Miraste la solución. ¿Cómo la aprovechas?"
+    opciones:
+      - texto: "Con leerla basta."
+      - texto: "La cierras y la escribes sin mirar. Unos días después, la repites."
+        bien: true
+      - texto: "La copias letra por letra."
+    explica: "Si no puedes escribirla sin mirar, todavía no la entendiste."
+  - pregunta: "No sabes resolver el problema con 1000 números. ¿Qué pruebas?"
+    opciones:
+      - texto: "Resolverlo con 3 números a mano."
+        bien: true
+      - texto: "Buscar una computadora más rápida."
+      - texto: "Cambiar de lenguaje."
+    explica: "Con pocos datos se ve qué haces tú, y de ahí sale el algoritmo."
+---
+import Pistas from '../../../../components/graficos/Pistas.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Te vas a atascar. **Le pasa a todo el mundo**, también a quien lleva años programando. Lo que se puede aprender es qué hacer en ese momento.
+
+## Preguntas que desbloquean
+
+1. **¿Puedo decir el problema con mis palabras?** Si no, vuelve al enunciado.
+2. **¿Puedo resolverlo a mano con tres datos?** Hazlo despacio y fíjate en lo que haces.
+3. **¿Y si fuera más fácil?** Quita una condición, resuélvelo y vuelve a ponerla.
+4. **¿Se parece a algo que ya conozco?** Piensa en la forma del problema, no en el tema.
+5. **¿Qué parte sí sé hacer?** Escríbela. A menudo aclara el resto.
+
+## Pide pistas de una en una
+
+Intenta este problema. Pide una pista **solo cuando lleves un rato sin avanzar**.
+
+<Pistas titulo="El número que falta" problema="Una lista tiene todos los números del 1 al 5, desordenados, menos uno: 4, 1, 5, 2. ¿Cuál falta? Busca una forma que sirva también para los números del 1 al 1000." pistas={["Para cada número del 1 al 5 podrías recorrer la lista y ver si está. Funciona, pero ¿cuántas veces la recorres?", "Piensa en algo que cambie cuando quitas un número de un grupo y que se calcule con una sola pasada.", "¿Cuánto suman todos los números del 1 al 5? ¿Y cuánto suman los de tu lista?", "Del 1 al 5 suman 15. Los de la lista suman 12. Falta 15 − 12 = 3. Del 1 al n, la suma es n × (n + 1) ÷ 2."]} />
+
+## Cuándo mirar la solución
+
+No hay un tiempo exacto. Una regla que suele funcionar:
+
+- Si **todavía tienes ideas** que probar, sigue.
+- Si llevas **unos 20 o 30 minutos** sin ninguna, pide una pista.
+- Si las pistas no bastan, mira la solución, **ciérrala** y escríbela tú.
+
+<Ojo>
+
+**Explícaselo a alguien, o a algo.** Contar el problema en voz alta, aunque sea a un muñeco, obliga a ordenar las ideas. Muchas veces la respuesta sale a mitad de la frase.
+
+**Descansar también cuenta.** Un paseo ayuda más que la tercera hora frente a la pantalla.
+
+</Ojo>
+
+## En resumen
+
+- Atascarse es parte del trabajo, no una señal de que no sirves.
+- Hazlo más pequeño y resuélvelo **a mano**.
+- Una pista cada vez; y si miras la solución, después escríbela sin ella.

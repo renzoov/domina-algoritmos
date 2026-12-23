@@ -1,0 +1,12 @@
+---
+import Laminas from './Laminas.astro';
+---
+<Laminas id="dos-busquedas" nombre="La misma búsqueda en una lista desordenada y en una ordenada">
+  <label>Buscar el<select data-meta>{[38, 51, 58, 83, 7, 47].map((x) => <option value={x}>{x}</option>)}<option value="40">40 (no está)</option></select></label>
+</Laminas>
+<script>
+  import { dosBusquedas } from '../../graficos/empezar';
+  import { laminas } from '../../scripts/laminas';
+  const meta = document.querySelector<HTMLSelectElement>('[data-laminas="dos-busquedas"] [data-meta]')!;
+  meta.onchange = laminas('dos-busquedas', () => dosBusquedas(Number(meta.value)));
+</script>

@@ -1,0 +1,77 @@
+---
+minutos: 7
+resumen: "Cambia el código, ejecútalo sin instalar nada y aprende a leer los errores y las pruebas."
+preguntas:
+  - pregunta: "Tu código lleva más de 5 segundos y se detiene. ¿Qué es lo más probable?"
+    opciones:
+      - texto: "Tu internet va lento."
+      - texto: "Hay un ciclo que no termina."
+        bien: true
+      - texto: "La página está rota."
+    explica: "Casi siempre falta cambiar la variable que hace terminar el ciclo."
+  - pregunta: "Una prueba falla: esperaba 0 y tu función devolvió 1. ¿Qué haces?"
+    opciones:
+      - texto: "Borrar todo."
+      - texto: "Seguir tu código a mano con los datos de esa prueba."
+        bien: true
+      - texto: "Cambiar cosas al azar."
+    explica: "La prueba ya te da el caso que falla: es la mejor pista posible."
+  - pregunta: "¿Dónde se ejecuta tu código?"
+    opciones:
+      - texto: "En un servidor nuestro."
+      - texto: "En tu propio navegador."
+        bien: true
+      - texto: "En la computadora del autor."
+    explica: "No se envía a ningún sitio. Puedes equivocarte tranquilamente."
+---
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Leer código no basta: hay que **tocarlo**. Cambiar una línea y ver qué pasa enseña más que leerla diez veces. Aquí puedes hacerlo sin instalar nada.
+
+## Pruébalo
+
+Elige Python, JavaScript o TypeScript y pulsa **Editar y ejecutar**.
+
+<ElCodigo algoritmo="mayor" />
+
+Prueba estos cambios, de uno en uno:
+
+1. Cambia los números de la última línea.
+2. Cambia `>` por `<`. ¿Qué devuelve ahora?
+3. Borra un paréntesis y lee el error.
+
+## Leer un error
+
+Un error no es un regaño: es información. Busca tres cosas:
+
+| Qué buscar | Ejemplo | Qué te dice |
+|---|---|---|
+| El tipo | `NameError` o `ReferenceError` | Usaste un nombre que no existe |
+| El detalle | `candidto` | Cuál es: aquí falta una letra |
+| La línea | `Línea 4` | Dónde mirar primero. Python la indica |
+
+## Ahora con pruebas
+
+En los ejercicios **Constrúyelo tú**, la página llama a tu función con varios datos y compara el resultado.
+
+<Construyelo ejercicio="cuenta-pares" pide="Tu función recibe una lista y devuelve cuántos números son pares. Un número es par si al dividirlo entre 2 el resto es 0." />
+
+<Ojo>
+
+**La primera vez, Python tarda un poco.** Se descarga una sola vez, unos 6 MB. JavaScript y TypeScript arrancan enseguida.
+
+**A los 5 segundos se detiene.** Así un ciclo infinito no bloquea la página.
+
+**Tu código no se guarda.** Si recargas la página, vuelve el original. Copia lo que quieras conservar.
+
+</Ojo>
+
+## En resumen
+
+- Edita, ejecuta y equivócate: **nada se rompe**.
+- Lee el error completo antes de cambiar algo.
+- Una prueba que falla te regala el ejemplo que necesitas.

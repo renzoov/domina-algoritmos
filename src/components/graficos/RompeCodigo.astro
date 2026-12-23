@@ -1,0 +1,39 @@
+---
+// Ejercicio «Rompe el algoritmo»: encontrar la lista que hace fallar un programa con un error.
+import { ROTOS } from '../../graficos/empezar';
+---
+<section class="rompe" data-rompe aria-labelledby="rompe-titulo">
+  <h3 id="rompe-titulo">Rompe estos programas</h3>
+  <p>Los tres funcionan casi siempre. Escribe una lista que los haga fallar; también puedes dejarla vacía.</p>
+  <div class="cuales" role="group" aria-label="Programa">{ROTOS.map((r, i) => <button type="button" data-cual={i} aria-pressed={i === 0 ? 'true' : 'false'}>{r.nombre}</button>)}</div>
+  {ROTOS.map((r, i) => <pre data-programa={i} hidden={i > 0} tabindex="0">{r.lineas.join('\n')}</pre>)}
+  <form data-form><label>Tu lista<input type="text" value="3, 8, 5" data-lista autocomplete="off" /></label><button class="principal">Ejecutar</button><button type="button" data-pista>Dame una pista</button></form>
+  <p class="dice" data-dice role="status"></p>
+</section>
+<script>
+  import { ROTOS, leerLista } from '../../graficos/empezar';
+  const caja = document.querySelector<HTMLElement>('[data-rompe]')!, $ = <T extends HTMLElement>(s: string) => caja.querySelector<T>(s)!;
+  const cuales = [...caja.querySelectorAll<HTMLButtonElement>('[data-cual]')], dice = $('[data-dice]'), rotos = new Set<number>();
+  let n = 0;
+  const di = (t: string, clase = '') => { dice.textContent = t; dice.className = `dice ${clase}`; };
+  cuales.forEach((b, i) => { b.onclick = () => { n = i; cuales.forEach((x, j) => x.setAttribute('aria-pressed', String(j === i))); caja.querySelectorAll<HTMLElement>('[data-programa]').forEach((p, j) => { p.hidden = j !== i; }); di(''); }; });
+  $<HTMLFormElement>('[data-form]').onsubmit = (e) => {
+    e.preventDefault();
+    const l = leerLista($<HTMLInputElement>('[data-lista]').value);
+    if (!l) { di('Escribe hasta 12 números enteros, separados por comas.', 'mal'); return; }
+    const r = ROTOS[n], sale = r.hace(l), bien = r.correcto(l);
+    if (sale === bien) { di(`Con ${l.length ? l.join(', ') : 'la lista vacía'} responde ${sale}, y es correcto. Busca un caso más raro.`); return; }
+    rotos.add(n); cuales[n].classList.add('roto');
+    di(`¡Lo rompiste! Responde ${sale}, pero lo correcto es ${bien}. ${r.explica}${rotos.size === ROTOS.length ? ' Ya rompiste los tres.' : ''}`, 'bien');
+  };
+  $('[data-pista]').onclick = () => di(ROTOS[n].pista);
+</script>
+<style>
+  .rompe { margin: 18px 0; padding: 20px 18px; border: 1px solid var(--violeta); background: var(--panel); }
+  h3 { color: var(--violeta-texto); margin-bottom: 6px; }
+  .cuales, form { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 14px; align-items: end; }
+  .cuales [aria-pressed='true'] { background: #8a2cff; border-color: #8a2cff; } .cuales :global(.roto)::after { content: ' ✓'; color: var(--lima); }
+  pre { margin-top: 12px; padding: 14px 18px; border: 1px solid var(--borde); background: var(--fondo); font-size: .98rem; line-height: 1.7; overflow-x: auto; }
+  label { display: grid; gap: 4px; font-size: .95rem; } input { width: 15em; max-width: 100%; font-family: var(--mono); }
+  .dice { min-height: 5em; margin-top: 14px; font-weight: 700; } .dice:global(.bien) { color: #7dffb8; } .dice:global(.mal) { color: #ff8585; }
+</style>

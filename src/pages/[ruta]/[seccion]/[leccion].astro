@@ -5,32 +5,34 @@ import Layout from '../../../layouts/Layout.astro';
 import Flecha from '../../../components/Flecha.astro';
 import Marcar from '../../../components/leccion/Marcar.astro';
 import PontePrueba from '../../../components/leccion/PontePrueba.astro';
-import { direccion, escritas, type Escrita } from '../../../data/temario';
+import { RETO, direccion, escritas, type Escrita } from '../../../data/temario';
 import { reportarLeccion } from '../../../data/sitio';
 
 export async function getStaticPaths() {
   return (await escritas()).map((e) => ({ params: { ruta: e.ruta.slug, seccion: e.seccion.slug, leccion: e.leccion.slug }, props: e }));
 }
-const { ruta, seccion, leccion, n, entrada } = Astro.props as Escrita;
+const { ruta, seccion, leccion, n, reto, entrada } = Astro.props as Escrita;
 const { Content } = await render(entrada);
 const d = entrada.data;
+// La fecha entre paréntesis ya está en el recuadro del autor
+const tituloCorto = d.origen ? leccion.titulo.replace(/ \([^)]*\)$/, '') : leccion.titulo;
 const aqui = direccion(ruta, seccion, leccion);
 const listas = new Set((await escritas()).map((e) => direccion(e.ruta, e.seccion, e.leccion)));
-const todas = ruta.secciones.flatMap((s) => s.lecciones.map((l) => ({ titulo: l.titulo, url: direccion(ruta, s, l) })));
+const todas = ruta.secciones.flatMap((s) => [...s.lecciones, RETO].map((l) => ({ titulo: l === RETO ? `Reto: ${s.titulo}` : l.titulo, url: direccion(ruta, s, l), reto: l === RETO }))).filter((x) => !x.reto || listas.has(x.url));
 const i = todas.findIndex((x) => x.url === aqui);
 const vecinas = [{ rotulo: 'Anterior', clase: 'ant', x: todas[i - 1] }, { rotulo: 'Siguiente', clase: 'sig', x: todas[i + 1] }];
 ---
 <Layout titulo={leccion.titulo} descripcion={d.resumen} ruta={ruta} seccion={seccion} leccion={leccion}>
   <div class="lec">
     <article>
-      <p class="migas"><a href={`/${ruta.slug}#${seccion.slug}`}>Sección {seccion.n} · {seccion.titulo}</a><span class="pts" aria-hidden="true">{seccion.lecciones.map((_, j) => <i class:list={{ on: j === n - 1 }} />)}</span><span>Lección {n} de {seccion.lecciones.length} · {d.minutos} min</span></p>
-      <h1>{leccion.titulo}</h1>
+      <p class="migas"><a href={`/${ruta.slug}#${seccion.slug}`}>Sección {seccion.n} · {seccion.titulo}</a><span class="pts" aria-hidden="true">{seccion.lecciones.map((_, j) => <i class:list={{ on: j === n - 1 }} />)}</span><span>{reto ? 'Reto de la sección' : `Lección ${n} de ${seccion.lecciones.length}`} · {d.minutos} min</span></p>
+      <h1 class:list={{ largo: tituloCorto.length > 36 }}>{tituloCorto}</h1>
       {d.origen && <aside class="creo" aria-label="Quién lo creó"><b>{d.origen.anio}</b><p><span class="quien">{d.origen.quien}</span>{d.origen.nota[0].toUpperCase() + d.origen.nota.slice(1)} <a href={d.origen.fuente.url} rel="noopener">Fuente: {d.origen.fuente.titulo}</a></p></aside>}
       <div class="cuerpo"><Content /></div>
     </article>
     <aside class="practica"><PontePrueba preguntas={d.preguntas} /></aside>
     <div class="cierre">
-      <Marcar id={aqui} />
+      <Marcar id={aqui} reto={reto} />
       <nav class="vecinas" aria-label="Otras lecciones">
         {vecinas.map(({ rotulo, clase, x }) => {
           if (!x) return;
@@ -85,5 +87,6 @@ const vecinas = [{ rotulo: 'Anterior', clase: 'ant', x: todas[i - 1] }, { rotulo
   .vecina.prox { border-style: dashed; }
   .reporte { color: var(--texto2); }
   @media (max-width: 1320px) { .lec { grid-template-columns: minmax(0, 1fr); } .practica { position: static; max-height: none; grid-column: 1; grid-row: auto; margin-top: 30px; } }
-  @media (max-width: 600px) { .creo { align-items: start; flex-direction: column; gap: 6px; } .vecinas { grid-template-columns: 1fr; } .sig { grid-column: 1; } .vecina { min-height: 88px; padding: 14px 16px; } .vecina :global(.flecha-puntos) { width: 44px; } }
+  @media (max-width: 600px) { .cuerpo :global(table) { display: block; width: fit-content; max-width: 100%; overflow-x: auto; } .cuerpo :global(:is(th, td)) { padding: 8px 10px; } .creo { align-items: start; flex-direction: column; gap: 6px; } .vecinas { grid-template-columns: 1fr; } .sig { grid-column: 1; } .vecina { min-height: 88px; padding: 14px 16px; } .vecina :global(.flecha-puntos) { width: 44px; } }
+  h1.largo { font-size: clamp(1.9rem, 3.2vw, 2.9rem); }
 </style>

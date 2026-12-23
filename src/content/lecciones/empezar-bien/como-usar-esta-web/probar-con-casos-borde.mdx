@@ -1,0 +1,69 @@
+---
+minutos: 8
+resumen: "Encuentra los datos que rompen tres programas que parecen correctos y aprende qué casos probar siempre."
+preguntas:
+  - pregunta: "¿Qué es un caso borde?"
+    opciones:
+      - texto: "Un error del lenguaje."
+      - texto: "Una entrada válida que está en el límite de lo normal."
+        bien: true
+      - texto: "Una prueba muy grande."
+    explica: "Una lista vacía o con todos iguales es válida, y ahí suelen esconderse los errores."
+  - pregunta: "Un programa busca el mayor empezando con «mayor ← 0». ¿Con qué lista falla?"
+    opciones:
+      - texto: "1, 2, 3"
+      - texto: "0, 5"
+      - texto: "−4, −2"
+        bien: true
+    explica: "Ningún número supera a 0, así que devuelve un 0 que no está en la lista."
+  - pregunta: "Todas tus pruebas pasan. ¿Qué puedes asegurar?"
+    opciones:
+      - texto: "Que no hay errores."
+      - texto: "Que funciona en esos casos."
+        bien: true
+      - texto: "Que es rápido."
+    explica: "Las pruebas encuentran errores, pero no demuestran que no quede ninguno. Por eso importa elegirlas bien."
+---
+import RompeCodigo from '../../../../components/graficos/RompeCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tu programa funciona con 3, 8, 5. ¿Funciona **siempre**? Los errores no suelen estar en los casos normales. Se esconden en los límites.
+
+## Rómpelo tú
+
+<RompeCodigo />
+
+## La idea
+
+Un **caso borde** es una entrada válida, pero extrema. Estos son los que conviene probar casi siempre:
+
+| Con listas | Con números | Con textos |
+|---|---|---|
+| Vacía | 0 | Vacío |
+| Un solo elemento | 1 | Una sola letra |
+| Todos iguales | Negativos | Todo igual |
+| Ya ordenada, o al revés | El más grande permitido | Con espacios o tildes |
+| La respuesta al principio o al final | Decimales, si se permiten | Mayúsculas y minúsculas |
+
+## Cómo encontrarlos
+
+- Mira cada **comparación**: ¿qué pasa si son iguales?
+- Mira cada **división**: ¿puede ser entre cero?
+- Mira cada **posición**: ¿existe la primera?, ¿te pasas de la última?
+- Mira cada **valor inicial**: ¿y si nada lo cambia?
+
+<Ojo>
+
+**Pregunta qué debe pasar.** ¿Cuál es el promedio de una lista vacía? No hay una respuesta única: depende de lo que necesite quien usa tu programa.
+
+**Escribe las pruebas antes.** Si las piensas después, tenderás a elegir las que ya funcionan.
+
+</Ojo>
+
+## En resumen
+
+- Los errores se esconden **en los límites**.
+- Vacío, uno, iguales, negativos y extremos: pruébalos siempre.
+- Que las pruebas pasen no demuestra que todo esté bien; elegir casos difíciles ayuda mucho.

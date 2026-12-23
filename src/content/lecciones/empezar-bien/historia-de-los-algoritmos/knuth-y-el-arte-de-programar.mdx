@@ -1,0 +1,78 @@
+---
+minutos: 8
+resumen: "Cómo Donald Knuth convirtió el estudio de los algoritmos en una ciencia que se puede medir, con un experimento para probarlo."
+origen:
+  anio: "1968"
+  quien: Donald Knuth
+  nota: publicó el primer volumen de El arte de programar computadoras, una obra que sigue escribiendo.
+  fuente:
+    titulo: Página del autor, Universidad de Stanford
+    url: https://www-cs-faculty.stanford.edu/~knuth/taocp.html
+preguntas:
+  - pregunta: "¿Qué cambió con el análisis de algoritmos?"
+    opciones:
+      - texto: Que los programas dejaron de tener errores.
+      - texto: Que se pudo calcular cuánto trabajo hace un algoritmo, no solo medirlo con un reloj.
+        bien: true
+      - texto: Que las computadoras se volvieron más rápidas.
+    explica: "El reloj depende de la máquina. Contar pasos, no."
+  - pregunta: "Recorres 10 números en orden al azar buscando el mayor. ¿Cuántas veces cambia «mayor», de promedio?"
+    opciones:
+      - texto: Cerca de 2.
+        bien: true
+      - texto: Cerca de 5.
+      - texto: Cerca de 9.
+    explica: "La fórmula da 1,93. Es mucho menos de lo que casi todos imaginan."
+  - pregunta: "¿Y en el peor caso, con esos mismos 10 números?"
+    opciones:
+      - texto: "2 veces"
+      - texto: "9 veces"
+        bien: true
+      - texto: "10 veces"
+    explica: "Pasa cuando la lista está ordenada de menor a mayor: cada número supera al anterior."
+---
+import Maximo from '../../../../components/graficos/Maximo.astro';
+
+## El problema
+
+En los años sesenta había muchos algoritmos, pero casi nadie sabía decir **cuál era mejor**. Se probaban en una máquina y se miraba el reloj. En otra máquina, el resultado cambiaba.
+
+En 1962, una editorial le pidió a Donald Knuth, que todavía estudiaba, un libro sobre compiladores. Él quiso explicar bien todo lo que hacía falta saber antes. El libro se convirtió en **siete volúmenes planeados**, y el primero salió en 1968.
+
+## Haz la prueba
+
+Este es el tipo de pregunta que Knuth se hacía. Para buscar el mayor de una lista, guardas el primero y lo cambias cada vez que aparece uno más grande. **¿Cuántas veces cambia?**
+
+Piensa un número antes de probar.
+
+<Maximo />
+
+## La idea
+
+El número de la posición 2 cambia el mayor solo si es el más grande de los dos primeros: pasa **1 de cada 2** veces. El de la posición 3, si es el más grande de los tres: **1 de cada 3**. Y así hasta el final.
+
+Entonces, con 10 números, el promedio es:
+
+**1/2 + 1/3 + 1/4 + … + 1/10 ≈ 1,93**
+
+No hizo falta ninguna computadora. Al probar 1000 listas, el experimento se acerca a ese número. Eso es **analizar un algoritmo**: saber cómo se va a comportar antes de ejecutarlo.
+
+| Caso | Cambios con 10 números | Cuándo ocurre |
+|---|---|---|
+| Mejor | 0 | El mayor está al principio |
+| Promedio | 1,93 | La lista está en un orden al azar |
+| Peor | 9 | La lista está ordenada de menor a mayor |
+
+Verás estos tres casos en todas las lecciones de esta web.
+
+## Un dólar hexadecimal
+
+Knuth premia con **2,56 dólares** a la primera persona que encuentra cada error en sus libros. Son 256 centavos: en hexadecimal, 100. Durante años los pagó con cheques, y muchas personas prefirieron enmarcarlos antes que cobrarlos.
+
+En 1974 recibió el Premio Turing, el más importante de la informática.
+
+## En resumen
+
+- El reloj mide una máquina; **contar pasos mide el algoritmo**.
+- Un algoritmo tiene mejor caso, promedio y peor caso, y pueden ser muy distintos.
+- La intuición falla. Por eso conviene contar.

@@ -1,0 +1,69 @@
+---
+minutos: 9
+resumen: "Dónde trabajan los algoritmos cada día: buscadores, mapas, redes y archivos comprimidos, con PageRank paso a paso."
+origen:
+  anio: "1998"
+  quien: Sergey Brin y Larry Page
+  nota: presentaron el buscador Google y PageRank, la idea de medir una página por los enlaces que recibe.
+  fuente:
+    titulo: Google Research
+    url: https://research.google/pubs/the-anatomy-of-a-large-scale-hypertextual-web-search-engine/
+preguntas:
+  - pregunta: "En PageRank, ¿qué hace importante a una página?"
+    opciones:
+      - texto: La cantidad de palabras que tiene.
+      - texto: Los enlaces que recibe y la importancia de quienes la enlazan.
+        bien: true
+      - texto: Los enlaces que pone hacia otras.
+    explica: "Un enlace de una página importante vale más que uno de una desconocida."
+  - pregunta: "En el ejemplo, A solo recibe un enlace. ¿Por qué queda segunda?"
+    opciones:
+      - texto: Porque ese enlace viene de C, la más importante, que no enlaza a nadie más.
+        bien: true
+      - texto: Porque es la primera por orden alfabético.
+      - texto: Porque enlaza a dos páginas.
+    explica: "C le entrega toda su importancia. Si enlazara a dos, le daría la mitad."
+  - pregunta: "¿Qué algoritmo de esta sección usan los routers con OSPF?"
+    opciones:
+      - texto: El de Euclides.
+      - texto: El ordenamiento por mezcla.
+      - texto: El de Dijkstra.
+        bien: true
+    explica: "Cada router calcula con él los caminos más cortos hacia los demás."
+---
+import PageRank from '../../../../components/graficos/PageRank.astro';
+
+## El problema
+
+En los años noventa, la web crecía sin parar. Buscar una palabra devolvía miles de páginas que la contenían. Faltaba decidir **cuáles mostrar primero**.
+
+Sergey Brin y Larry Page, dos estudiantes de Stanford, pensaron que la respuesta ya estaba en la propia web: **cada enlace es una recomendación**.
+
+## Míralo paso a paso
+
+<PageRank />
+
+## La idea
+
+Cada página reparte su importancia entre las que enlaza. Se repite hasta que los números casi no cambian. Una pequeña parte, el 15 %, se reparte por igual entre todas. Así, ninguna queda en cero.
+
+Parece un círculo sin salida: para saber cuánto vale A hace falta C, y para C hace falta A. La solución es **empezar con cualquier valor y corregirlo vuelta tras vuelta**.
+
+Un buscador de hoy usa muchas más señales. Esta fue la idea que marcó la diferencia.
+
+## Los que usas sin verlos
+
+| Cuando… | Trabaja… | Lo verás en |
+|---|---|---|
+| Pides una ruta | Un algoritmo de caminos más cortos, de la familia del de Dijkstra | Sección 37 |
+| Te llega esta página | OSPF, un protocolo con el que los routers calculan caminos: [usa el algoritmo de Dijkstra](https://www.rfc-editor.org/rfc/rfc2328) | Sección 37 |
+| Abres un archivo `.zip` | DEFLATE, que [combina LZ77 y los códigos de Huffman](https://www.rfc-editor.org/rfc/rfc1951) | Sección 55 |
+| Buscas en una lista ordenada | La búsqueda binaria | [Ya puedes verla](/buscar-y-ordenar/busqueda/busqueda-binaria) |
+
+Fíjate en el patrón: ideas de 1956 siguen funcionando dentro de productos actuales. Los lenguajes y las herramientas cambian; **los algoritmos duran**.
+
+## En resumen
+
+- PageRank mide una página por **quién la enlaza**.
+- Muchos algoritmos parten de una respuesta aproximada y la mejoran en cada vuelta.
+- Mapas, redes y archivos comprimidos usan las ideas que vas a aprender aquí.

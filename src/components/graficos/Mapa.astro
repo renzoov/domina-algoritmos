@@ -1,0 +1,9 @@
+---
+import Laminas from './Laminas.astro';
+---
+<Laminas id="mapa" nombre="El algoritmo de Dijkstra en un mapa de seis lugares" />
+<script>
+  import { dijkstra } from '../../graficos/historia';
+  import { laminas } from '../../scripts/laminas';
+  laminas('mapa', () => dijkstra());
+</script>

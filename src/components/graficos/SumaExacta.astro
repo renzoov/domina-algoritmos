@@ -1,0 +1,50 @@
+---
+// Lección de P contra NP: comprobar una respuesta es fácil; encontrarla puede exigir probar todas las combinaciones.
+const NUMEROS = [17, 29, 34, 41, 53, 58, 66, 72, 85, 91], META = 245;
+---
+<figure class="suma" data-suma={JSON.stringify({ NUMEROS, META })}>
+  <p>Elige números que sumen <b>exactamente {META}</b>:</p>
+  <div class="fichas">{NUMEROS.map((x) => <button type="button" aria-pressed="false">{x}</button>)}</div>
+  <p class="dice" data-dice role="status"></p>
+  <div class="botones"><button type="button" class="principal" data-buscar>Que pruebe la máquina</button><button type="button" data-limpiar>Empezar de nuevo</button></div>
+  <label>Con <b data-n>10</b> números hay <b data-combinaciones>1 024</b> combinaciones<input type="range" min="10" max="80" step="5" value="10" data-tam aria-label="Cantidad de números" /></label>
+  <p>Si una máquina prueba mil millones por segundo, revisarlas todas le toma <b data-tiempo></b>.</p>
+</figure>
+<script>
+  import { buscaSuma, duracion } from '../../graficos/historia';
+  const f = document.querySelector<HTMLElement>('[data-suma]')!, $ = <T extends HTMLElement>(s: string) => f.querySelector<T>(s)!;
+  const { NUMEROS, META }: { NUMEROS: number[]; META: number } = JSON.parse(f.dataset.suma!);
+  const fichas = [...f.querySelectorAll<HTMLButtonElement>('.fichas button')], dice = $('[data-dice]');
+  const elegida = (b: HTMLElement) => b.getAttribute('aria-pressed') === 'true';
+  function comprueba(antes = '') {
+    const xs = NUMEROS.filter((_, i) => elegida(fichas[i])), s = xs.reduce((a, x) => a + x, 0);
+    dice.className = `dice ${s === META ? 'bien' : ''}`;
+    dice.textContent = antes + (xs.length ? `${xs.join(' + ')} = ${s}. ${s === META ? '¡Exacto! Comprobarlo fue una sola suma.' : s < META ? `Faltan ${META - s}.` : `Te pasaste por ${s - META}.`}` : 'Todavía no elegiste ninguno.');
+  }
+  fichas.forEach((b) => { b.onclick = () => { b.setAttribute('aria-pressed', String(!elegida(b))); comprueba(); }; });
+  $('[data-limpiar]').onclick = () => { fichas.forEach((b) => b.setAttribute('aria-pressed', 'false')); comprueba(); };
+  $('[data-buscar]').onclick = () => {
+    const { intentos, elegidos } = buscaSuma(NUMEROS, META);
+    fichas.forEach((b, i) => b.setAttribute('aria-pressed', String(elegidos![i])));
+    comprueba(`La máquina la encontró tras probar ${intentos} combinaciones. `);
+  };
+  const tam = $<HTMLInputElement>('[data-tam]'), numero = (x: number) => (x < 1e15 ? String(x).replace(/\B(?=(\d{3})+$)/g, '\u00a0') : 'más de mil billones de');
+  tam.oninput = () => {
+    const n = Number(tam.value);
+    $('[data-n]').textContent = String(n);
+    $('[data-combinaciones]').textContent = numero(2 ** n);
+    $('[data-tiempo]').textContent = duracion(2 ** n / 1e9);
+  };
+  tam.dispatchEvent(new Event('input'));
+  comprueba();
+</script>
+<style>
+  .suma { margin: 18px 0; padding: 18px; border: 1px solid color-mix(in srgb, var(--lima) 45%, transparent); background: var(--panel); }
+  .suma > p > b, label b { color: #ffd500; }
+  .fichas { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .fichas button { min-width: 58px; min-height: 52px; border-color: var(--violeta); font-family: var(--mono); font-size: 1.1rem; }
+  .fichas [aria-pressed='true'] { border-color: var(--lima); background: var(--lima); color: var(--sobre-lima); }
+  .dice { min-height: 3.4em; font-weight: 700; } .dice:global(.bien) { color: var(--bien); }
+  .botones { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 22px; }
+  label { display: block; padding-top: 16px; border-top: 1px solid var(--borde); } input { display: block; width: 100%; }
+</style>

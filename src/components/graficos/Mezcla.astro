@@ -1,0 +1,17 @@
+---
+import Laminas from './Laminas.astro';
+---
+<Laminas id="mezcla" nombre="Mezclar dos listas ordenadas"><button type="button" data-otras>Otras listas</button></Laminas>
+<script>
+  import { mezclar } from '../../graficos/historia';
+  import { laminas } from '../../scripts/laminas';
+  let listas = [[3, 12, 26, 41], [8, 17, 34, 47]];
+  const empieza = laminas('mezcla', () => mezclar(listas[0], listas[1]));
+  document.querySelector<HTMLButtonElement>('[data-laminas="mezcla"] [data-otras]')!.onclick = () => {
+    const s = new Set<number>();
+    while (s.size < 8) s.add(1 + Math.floor(Math.random() * 98));
+    const xs = [...s];
+    listas = [xs.slice(0, 4), xs.slice(4)].map((l) => l.sort((a, b) => a - b));
+    empieza();
+  };
+</script>

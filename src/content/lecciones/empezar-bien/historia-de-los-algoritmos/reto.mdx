@@ -1,0 +1,72 @@
+---
+titulo: "Reto: la historia en tus manos"
+minutos: 12
+resumen: "Ordena ocho momentos de la historia de los algoritmos y programa el más antiguo de todos."
+preguntas:
+  - pregunta: "¿Qué tienen en común el algoritmo de Euclides y el de al-Juarismi?"
+    opciones:
+      - texto: Los dos son pasos fijos que sirven para muchos números distintos.
+        bien: true
+      - texto: Los dos necesitan una computadora.
+      - texto: Los dos sirven para ordenar.
+    explica: "Eso es un algoritmo: los datos cambian, los pasos no."
+  - pregunta: "Un compañero quiere un programa que diga, de cualquier otro, si termina. ¿Qué le respondes?"
+    opciones:
+      - texto: Que necesita una computadora más rápida.
+      - texto: Que no puede existir uno que acierte siempre.
+        bien: true
+      - texto: Que Dijkstra ya lo resolvió.
+    explica: "Es el problema de la parada: ningún algoritmo lo resuelve para todos los programas."
+  - pregunta: "Tienes dos listas ordenadas y quieres una sola, también ordenada. ¿Qué usas?"
+    opciones:
+      - texto: Mezclar, comparando los primeros de cada una.
+        bien: true
+      - texto: Juntarlas y ordenar desde cero.
+      - texto: El algoritmo de Euclides.
+    explica: "Ya están ordenadas: mezclarlas cuesta una sola pasada."
+  - pregunta: "¿Cuál de estos se comprueba rápido, pero nadie sabe resolver rápido con muchos datos?"
+    opciones:
+      - texto: Encontrar el máximo común divisor.
+      - texto: Encontrar el camino más corto en un mapa.
+      - texto: Elegir números que sumen exactamente una meta.
+        bien: true
+    explica: "Es un problema NP-completo. Los otros dos tienen algoritmos rápidos."
+  - pregunta: "¿Por qué Knuth prefería contar pasos en vez de medir con un reloj?"
+    opciones:
+      - texto: Porque los relojes de 1968 eran malos.
+      - texto: Porque el tiempo depende de la máquina y los pasos, del algoritmo.
+        bien: true
+      - texto: Porque contar es más divertido.
+    explica: "Así puedes comparar dos algoritmos sin importar dónde se ejecuten."
+---
+import OrdenaHistoria from '../../../../components/graficos/OrdenaHistoria.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Este reto junta lo que viste en las diez lecciones. Tiene tres partes: ordenar la historia, programar un algoritmo y responder las preguntas de **Ponte a prueba**.
+
+## Primera parte
+
+<OrdenaHistoria />
+
+## Segunda parte
+
+Vas a programar el algoritmo más antiguo de la sección. Tu función recibe dos números y devuelve su **máximo común divisor**.
+
+Si te atascas, vuelve a mirar [los cuadrados de Euclides](/empezar-bien/historia-de-los-algoritmos/euclides-y-el-maximo-comun-divisor): mientras sobre una franja, sigue con ella.
+
+<Construyelo algoritmo="mcd" pide="Escribe la función desde cero." />
+
+## Lo que te llevas
+
+- Un algoritmo son **pasos fijos** para resolver todos los problemas de un tipo.
+- Existían mucho antes que las computadoras, y duran más que ellas.
+- Se pueden **comparar contando pasos**, y hay problemas que ninguno resuelve.
+
+La siguiente sección empieza por la pregunta más simple: qué es, exactamente, un algoritmo.
+
+## Para leer más
+
+- [Los Elementos de Euclides](https://mathcs.clarku.edu/~djoyce/elements/bookVII/bookVII.html), libro VII, en inglés y con dibujos.
+- [Las notas de Ada Lovelace](https://www.fourmilab.ch/babbage/sketch.html), en inglés.
+- [Qué es una máquina de Turing](https://plato.stanford.edu/entries/turing-machine/), en la enciclopedia de filosofía de Stanford, en inglés.
+- [P contra NP](https://www.claymath.org/millennium/p-vs-np/), en el Instituto Clay, en inglés.

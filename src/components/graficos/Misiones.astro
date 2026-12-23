@@ -1,0 +1,48 @@
+---
+// Lección 2.1: misiones que se marcan solas al usar el visualizador de la página.
+const misiones = [
+  ['siguiente', 'Avanza un paso con «Siguiente»'], ['anterior', 'Retrocede con «Anterior»'], ['reproducir', 'Pulsa «Reproducir» y mira cómo avanza solo'],
+  ['velocidad', 'Cambia la velocidad'], ['barra', 'Arrastra la barra hasta el paso que quieras'], ['teclado', 'Muévete con las flechas ← y → del teclado'],
+  ['datos', 'Prueba otros datos: los tuyos, al azar o un caso preparado'], ['lenguaje', 'Mira el mismo paso en otro lenguaje'],
+];
+---
+<section class="misiones" data-misiones aria-labelledby="misiones-titulo">
+  <h3 id="misiones-titulo">Ocho misiones</h3>
+  <p>Haz cada cosa en el visualizador de arriba. Se marcan solas. <span class="movil">En un teléfono sin teclado, la de las flechas no se puede hacer.</span></p>
+  <ol>{misiones.map(([id, t]) => <li data-mision={id}><i aria-hidden="true"></i><span>{t}<span class="solo-lector" data-hecha hidden>: hecha</span></span></li>)}</ol>
+  <p class="dice" data-dice role="status">0 de {misiones.length} hechas</p>
+</section>
+<script>
+  const caja = document.querySelector<HTMLElement>('[data-misiones]')!, v = document.querySelector<HTMLElement>('#visualizador')!;
+  const items = [...caja.querySelectorAll<HTMLElement>('[data-mision]')];
+  const hecha = (id: string) => {
+    const li = items.find((x) => x.dataset.mision === id)!;
+    if (li.classList.contains('hecha')) return;
+    li.classList.add('hecha'); li.querySelector<HTMLElement>('[data-hecha]')!.hidden = false;
+    const n = caja.querySelectorAll('.hecha').length;
+    caja.querySelector('[data-dice]')!.textContent = n === items.length ? '¡Las ocho! Ya manejas el visualizador.' : `${n} de ${items.length} hechas`;
+  };
+  v.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest('button');
+    if (!b) return;
+    if (b.dataset.ir) hecha(b.dataset.ir === '1' ? 'siguiente' : 'anterior');
+    if ('reproducir' in b.dataset) hecha('reproducir');
+    if ('azar' in b.dataset) hecha('datos');
+    if (b.dataset.ponLenguaje) hecha('lenguaje');
+  });
+  v.addEventListener('change', (e) => { const x = e.target as HTMLElement; if ('velocidad' in x.dataset) hecha('velocidad'); if ('casos' in x.dataset) hecha('datos'); });
+  v.addEventListener('input', (e) => { if ('barra' in (e.target as HTMLElement).dataset) hecha('barra'); });
+  v.addEventListener('submit', () => hecha('datos'));
+  // El visualizador cancela la flecha solo cuando la usa. Se espera a que haya respondido él
+  window.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') setTimeout(() => { if (e.defaultPrevented) hecha('teclado'); }); });
+</script>
+<style>
+  .misiones { margin: 18px 0; padding: 20px 18px; border: 1px solid var(--violeta); background: var(--panel); }
+  h3 { color: var(--violeta-texto); margin-bottom: 6px; } .movil { display: none; }
+  ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 8px; margin: 14px 0; padding: 0; list-style: none; }
+  li { display: flex; gap: 12px; align-items: center; padding: 11px 13px; border: 1px solid var(--borde); line-height: 1.4; }
+  li i { flex: none; width: 16px; height: 16px; border-radius: 50%; background: #5b5468; transition: background-color .2s, box-shadow .2s; }
+  .hecha { border-color: var(--lima); background: color-mix(in srgb, var(--lima) 12%, var(--panel)); } .hecha i { background: var(--lima); box-shadow: 0 0 12px var(--lima); }
+  .dice { font: 900 1.35rem/1.2 var(--titulo); color: var(--lima); }
+  @media (hover: none) { .movil { display: inline; } }
+</style>

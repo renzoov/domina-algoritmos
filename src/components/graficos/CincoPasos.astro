@@ -1,0 +1,9 @@
+---
+import Laminas from './Laminas.astro';
+---
+<Laminas id="cinco-pasos" nombre="Un problema resuelto en cinco pasos" />
+<script>
+  import { cincoPasos } from '../../graficos/empezar';
+  import { laminas } from '../../scripts/laminas';
+  laminas('cinco-pasos', cincoPasos);
+</script>

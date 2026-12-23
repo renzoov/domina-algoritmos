@@ -1,0 +1,71 @@
+---
+minutos: 8
+resumen: "Cómo John von Neumann escribió en 1945 un programa de ordenamiento por mezcla, y cómo se mezclan dos listas ordenadas."
+origen:
+  anio: "1945"
+  quien: John von Neumann
+  nota: escribió a mano un programa para mezclar datos ordenados, pensado para la EDVAC, una computadora que aún no existía.
+  fuente:
+    titulo: Donald Knuth, Computing Surveys (1970)
+    url: https://doi.org/10.1145/356580.356581
+preguntas:
+  - pregunta: "Vas a mezclar [2, 9] y [4, 7]. ¿Qué comparas primero?"
+    opciones:
+      - texto: El 2 con el 4.
+        bien: true
+      - texto: El 9 con el 7.
+      - texto: El 2 con el 9.
+    explica: "Se comparan los primeros de cada lista. El menor de todos tiene que ser uno de ellos."
+  - pregunta: "Una de las dos listas se acaba. ¿Qué haces con lo que queda de la otra?"
+    opciones:
+      - texto: Compararlo elemento por elemento.
+      - texto: Pasarlo entero, en el mismo orden.
+        bien: true
+      - texto: Volver a ordenarlo.
+    explica: "Ya estaba ordenado y todo es mayor o igual que lo que salió antes."
+  - pregunta: "¿Cuántas comparaciones hacen falta, como máximo, para mezclar dos listas de 4?"
+    opciones:
+      - texto: "4"
+      - texto: "7"
+        bien: true
+      - texto: "16"
+    explica: "Cada comparación saca un número, y el último sale sin comparar: 8 − 1 = 7."
+---
+import Mezcla from '../../../../components/graficos/Mezcla.astro';
+
+## El problema
+
+En 1945, las computadoras se pensaban para calcular: tablas, trayectorias, ecuaciones. John von Neumann quería saber si el diseño de la EDVAC servía también para otra tarea: **ordenar datos**.
+
+La única forma de averiguarlo era escribir el programa. Lo hizo a mano, en un manuscrito de 23 páginas.
+
+## Míralo paso a paso
+
+La pieza central es **mezclar**: juntar dos listas que ya están ordenadas en una sola.
+
+<Mezcla />
+
+## La idea
+
+El menor de todos los números tiene que estar **al principio de una de las dos listas**. Por eso basta con mirar esos dos. Sacas el menor y repites.
+
+Para ordenar una lista desordenada, se empieza con trozos muy pequeños:
+
+1. Una lista de **un solo número** ya está ordenada.
+2. Mezclas de a dos: quedan listas de 2 números.
+3. Vuelves a mezclar: listas de 4, de 8, de 16…
+4. Cuando queda una sola lista, terminaste.
+
+Como el tamaño se duplica en cada ronda, un millón de números necesita solo **20 rondas**. Por eso cuesta `O(n log n)`, mucho menos que comparar cada número con todos los demás.
+
+## Por qué sigue vivo
+
+En 1970, Donald Knuth publicó un estudio de aquel manuscrito y lo llamó «el primer programa de computadora de Von Neumann».
+
+La idea no envejeció. El ordenamiento que traen Python y Java para los objetos **también mezcla tramos ordenados**. Lo verás a fondo en la sección 20, Ordenamiento por mezcla, y en la 23, Ordenar en el mundo real.
+
+## En resumen
+
+- Mezclar dos listas ordenadas es fácil: siempre sale **el menor de los dos primeros**.
+- Ordenar se convierte en mezclar muchas veces, desde listas de un elemento.
+- Una lista de un millón solo necesita 20 rondas.

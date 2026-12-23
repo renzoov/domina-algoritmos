@@ -1,0 +1,9 @@
+---
+import Laminas from './Laminas.astro';
+---
+<Laminas id="entrevista" nombre="Una entrevista técnica de 45 minutos" />
+<script>
+  import { entrevista } from '../../graficos/historia';
+  import { laminas } from '../../scripts/laminas';
+  laminas('entrevista', entrevista);
+</script>

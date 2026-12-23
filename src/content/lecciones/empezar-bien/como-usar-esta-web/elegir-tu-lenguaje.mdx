@@ -1,0 +1,64 @@
+---
+minutos: 5
+resumen: "Cómo elegir el lenguaje en que verás el código, cómo comparar dos y cuál conviene si estás empezando."
+preguntas:
+  - pregunta: "Cambias el lenguaje en una lección. ¿Qué pasa en las demás?"
+    opciones:
+      - texto: "Nada."
+      - texto: "También muestran el código en ese lenguaje."
+        bien: true
+      - texto: "Se borra tu progreso."
+    explica: "Se elige una vez y toda la web lo respeta."
+  - pregunta: "¿Cambia el algoritmo al cambiar de lenguaje?"
+    opciones:
+      - texto: "No: cambia cómo se escribe."
+        bien: true
+      - texto: "Sí, cada lenguaje tiene los suyos."
+      - texto: "Solo en C++."
+    explica: "La idea es la misma. Por eso puedes compararlos lado a lado."
+  - pregunta: "Ya programas en Java. ¿Qué lenguaje eliges aquí?"
+    opciones:
+      - texto: "Python, porque es el único que sirve."
+      - texto: "Java: así solo aprendes una cosa nueva a la vez."
+        bien: true
+      - texto: "Uno que no conozcas."
+    explica: "El esfuerzo debe ir al algoritmo, no a la sintaxis."
+---
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Aprender un algoritmo y un lenguaje nuevo **a la vez** es difícil. Por eso cada algoritmo de esta web está en nueve lenguajes: eliges el tuyo y te concentras en la idea.
+
+## Pruébalo
+
+Cambia de lenguaje en el menú de arriba o en las pestañas del código. Después usa **Comparar con** para poner dos lado a lado.
+
+<ElCodigo algoritmo="mayor" />
+
+La elección vale para **toda la web** y se guarda en este navegador. No necesitas una cuenta.
+
+## Cuál elegir
+
+| Si… | Elige… |
+|---|---|
+| Ya programas en uno de los nueve | Ese mismo |
+| Empiezas desde cero | Python: se lee casi como una frase |
+| Quieres hacer páginas web | JavaScript o TypeScript |
+| Te preparas para programación competitiva | C++, el más usado en concursos |
+| Quieres ver de cerca la memoria | Rust o C++ |
+
+**Python, JavaScript y TypeScript** además se pueden ejecutar aquí mismo. Los otros seis se muestran completos, y su código está probado con la versión que se indica debajo.
+
+<Ojo>
+
+**No cambies de lenguaje cada semana.** Termina al menos una ruta con el mismo. Los algoritmos te servirán en todos.
+
+</Ojo>
+
+## En resumen
+
+- Elige el lenguaje **que ya conoces**; si no conoces ninguno, Python.
+- Se elige una sola vez y toda la web cambia.
+- Comparar dos ayuda a separar la idea de la sintaxis.

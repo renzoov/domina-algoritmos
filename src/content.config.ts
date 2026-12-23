@@ -3,9 +3,11 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 // Una lección por archivo: src/content/lecciones/<ruta>/<seccion>/<leccion>.mdx. El título sale del temario.
+// El reto de una sección es el archivo reto.mdx de su carpeta, y lleva su propio título.
 const lecciones = defineCollection({
   loader: glob({ pattern: '**/*.mdx', base: './src/content/lecciones' }),
   schema: z.object({
+    titulo: z.string().optional(),
     minutos: z.number(),
     resumen: z.string(),
     /** Franja bajo el título. Solo con datos comprobados y su fuente */

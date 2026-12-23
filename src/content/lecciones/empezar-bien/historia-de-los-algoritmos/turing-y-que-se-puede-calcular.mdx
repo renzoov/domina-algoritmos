@@ -1,0 +1,85 @@
+---
+minutos: 9
+resumen: "Qué es una máquina de Turing, con un simulador, y por qué hay problemas que ningún programa puede resolver."
+origen:
+  anio: "1936"
+  quien: Alan Turing
+  nota: describió una máquina muy simple para responder qué se puede calcular y qué no.
+  fuente:
+    titulo: Stanford Encyclopedia of Philosophy
+    url: https://plato.stanford.edu/entries/turing-machine/
+preguntas:
+  - pregunta: "¿Qué necesita una máquina de Turing para decidir su siguiente paso?"
+    opciones:
+      - texto: Leer toda la cinta.
+      - texto: Su estado y la casilla que está mirando.
+        bien: true
+      - texto: Recordar todos los pasos anteriores.
+    explica: "Con esas dos cosas, una regla le dice qué escribir, hacia dónde moverse y a qué estado pasar."
+  - pregunta: "La cinta tiene 111 y la máquina suma 1. ¿Cómo queda?"
+    opciones:
+      - texto: "112"
+      - texto: "1111"
+      - texto: "1000"
+        bien: true
+    explica: "111 es 7 en binario, y 8 se escribe 1000."
+  - pregunta: "¿Qué dice el problema de la parada?"
+    opciones:
+      - texto: Que todos los programas terminan tarde o temprano.
+      - texto: Que ningún programa puede decir, para cualquier otro, si terminará.
+        bien: true
+      - texto: Que hacen falta computadoras más rápidas para saberlo.
+    explica: "No es un problema de velocidad: ese programa no puede existir."
+---
+import MaquinaTuring from '../../../../components/graficos/MaquinaTuring.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+A principios del siglo XX, los matemáticos se preguntaban si existía un método que decidiera, paso a paso, si cualquier afirmación matemática se podía demostrar.
+
+Para responder que no, había que contestar antes otra pregunta: **¿qué es exactamente un método paso a paso?** Alan Turing, con poco más de veinte años, propuso una máquina imaginaria.
+
+## Míralo paso a paso
+
+Tiene una **cinta** con casillas, un **cabezal** que mira una sola, y un **estado**. Esta suma 1 a un número binario. Prueba con el tuyo.
+
+<MaquinaTuring />
+
+## La idea
+
+La máquina solo sabe hacer tres cosas: leer la casilla, escribir en ella y moverse un lugar. Una tabla de reglas le dice qué hacer:
+
+| Estado | Lee | Escribe | Se mueve | Pasa a |
+|---|---|---|---|---|
+| buscar | 0 o 1 | lo mismo | a la derecha | buscar |
+| buscar | vacío | nada | a la izquierda | sumar |
+| sumar | 1 | 0 | a la izquierda | sumar |
+| sumar | 0 o vacío | 1 | no se mueve | fin |
+
+Parece poco. Sin embargo, hasta hoy nadie ha encontrado un cálculo paso a paso que una máquina así no pueda hacer, si tiene cinta y tiempo suficientes. **Tu computadora es más rápida, pero no puede calcular más cosas.**
+
+## Lo que ningún programa puede hacer
+
+Imagina un programa llamado `termina`. Le das cualquier programa y te dice si acaba o se queda en un ciclo sin fin.
+
+Ahora escribe otro, `rebelde`, que le pregunta a `termina` por sí mismo y **hace lo contrario**:
+
+- Si `termina` dice «acaba», `rebelde` entra en un ciclo sin fin.
+- Si dice «no acaba», `rebelde` acaba.
+
+Diga lo que diga, `termina` se equivoca. Entonces **no puede existir**. Es el **problema de la parada**.
+
+<Ojo>
+
+**Eso no significa que nunca se pueda saber.** De muchos programas concretos sí puedes demostrar que terminan, como el de Euclides. Lo imposible es un programa que acierte con todos.
+
+**El nombre llegó después.** El artículo de 1936 demuestra resultados muy parecidos, pero no usa las palabras «problema de la parada», y la explicación que acabas de leer es posterior.
+
+</Ojo>
+
+## En resumen
+
+- Una máquina de Turing es una definición precisa de **«paso a paso»**.
+- Tu computadora puede calcular lo mismo que ella, solo que mucho más rápido.
+- Hay problemas que **ningún** algoritmo resuelve, sin importar la velocidad.

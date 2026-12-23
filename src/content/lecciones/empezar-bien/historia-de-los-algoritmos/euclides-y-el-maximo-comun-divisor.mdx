@@ -1,0 +1,105 @@
+---
+minutos: 10
+resumen: "El algoritmo de Euclides para hallar el máximo común divisor, explicado con cuadrados y con código en 9 lenguajes."
+origen:
+  anio: "300 a. C."
+  quien: Euclides
+  nota: lo describió en el libro VII de los Elementos. Es uno de los algoritmos más antiguos que todavía se usan.
+  fuente:
+    titulo: Elementos, VII.2 (David Joyce, Clark University)
+    url: https://mathcs.clarku.edu/~djoyce/elements/bookVII/propVII2.html
+preguntas:
+  - pregunta: "¿Cuál es el máximo común divisor de 60 y 24?"
+    opciones:
+      - texto: "6"
+      - texto: "12"
+        bien: true
+      - texto: "24"
+      - texto: "4"
+    explica: "60 = 2 × 24 + 12, y 24 = 2 × 12 sin que sobre nada. El último divisor es 12."
+  - pregunta: "¿Cuándo termina el algoritmo?"
+    opciones:
+      - texto: Cuando el resto es 0.
+        bien: true
+      - texto: Cuando los dos números son impares.
+      - texto: Después de diez divisiones.
+    explica: "Si no sobra nada, el último divisor divide a los dos números."
+  - pregunta: "¿Por qué siempre termina?"
+    opciones:
+      - texto: Porque los números de entrada son pequeños.
+      - texto: Porque el resto es cada vez menor y no puede bajar de 0.
+        bien: true
+      - texto: Porque la computadora lo detiene.
+    explica: "El resto siempre es menor que el divisor. Una cantidad entera que solo baja llega a 0."
+  - pregunta: "Si el máximo común divisor de dos números es 1, ¿qué significa?"
+    opciones:
+      - texto: Que los dos son primos.
+      - texto: Que uno de ellos es 1.
+      - texto: Que el único divisor que comparten es el 1.
+        bien: true
+    explica: "8 y 9 no son primos y, aun así, solo comparten el 1."
+---
+import LineaTiempo from '../../../../components/graficos/LineaTiempo.astro';
+import Euclides from '../../../../components/graficos/Euclides.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## Un viaje de 2300 años
+
+Los algoritmos no nacieron con las computadoras. Esta sección recorre diez momentos de su historia. Pulsa cualquiera para ir a su lección.
+
+<LineaTiempo />
+
+## El problema
+
+Tienes un piso de **48 por 18** y quieres cubrirlo con baldosas cuadradas, todas iguales, sin cortar ninguna. ¿Cuál es la baldosa más grande que sirve?
+
+Su lado tiene que dividir a 48 y también a 18. Buscas el **máximo común divisor** de los dos.
+
+## Míralo paso a paso
+
+<Euclides />
+
+## La idea
+
+Pon el cuadrado más grande que quepa, tantas veces como se pueda. Si sobra una franja, haz lo mismo con ella. Cuando ya no sobra nada, **el último cuadrado cubre todo lo anterior**.
+
+Funciona porque un número que divide a 48 y a 18 también divide a lo que sobra: 48 − 2 × 18 = 12. Por eso puedes cambiar el par (48, 18) por (18, 12) y la respuesta no cambia.
+
+Euclides restaba el menor del mayor una y otra vez. Hoy usamos el resto de la división, que hace todas esas restas de una sola vez.
+
+## El código
+
+<ElCodigo algoritmo="mcd" />
+
+## Cuánto cuesta
+
+Cada dos vueltas, el número mayor queda en menos de la mitad. Por eso los pasos crecen muy despacio: es un costo `O(log n)`, donde `n` es el menor de los dos números. La memoria extra es `O(1)`.
+
+El peor caso aparece con dos números de Fibonacci seguidos. Prueba 89 y 55 en el dibujo: siempre cabe un solo cuadrado hasta llegar al final.
+
+## Ojo con esto
+
+<Ojo>
+
+**No importa el orden.** Si el primero es el menor, la primera vuelta solo los intercambia.
+
+**Con un cero, la respuesta es el otro número.** Todos los números dividen a 0, así que el máximo común divisor de 7 y 0 es 7.
+
+**Quizá no tengas que escribirlo.** Python trae `math.gcd` y C++ trae `std::gcd`.
+
+</Ojo>
+
+## Cuándo usarlo y cuándo no
+
+| Úsalo | Mejor otra cosa |
+|---|---|
+| Para simplificar fracciones: 18/48 es 3/8 | Quieres todos los divisores de un número, no solo el mayor común |
+| Para saber si dos números no comparten divisores | Quieres sus factores primos: el algoritmo no los da |
+
+## En resumen
+
+- Un algoritmo es más antiguo que cualquier computadora: este tiene unos 2300 años.
+- Cambia un problema por otro **más pequeño con la misma respuesta**.
+- Termina porque el resto siempre baja.
+- Cuesta `O(log n)`: pocos pasos, incluso con números enormes.

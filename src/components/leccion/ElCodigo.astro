@@ -23,7 +23,7 @@ const iniciales = Object.fromEntries(Object.entries(pagina.enPagina).map(([l, x]
   {codigos.map((c) => <p class="version" data-l={c.lenguaje}>Verificado con {c.nombre} {c.version}</p>)}
 </div>
 <Editor modo="ejemplo" codigos={iniciales} />
-{fuera.map((c) => <p class="salida" data-l={c.lenguaje}>{c.nombre} no se ejecuta en la página. Con la lista del ejemplo y buscando el 47, este código devuelve <b>{pagina.salida}</b>.</p>)}
+{fuera.map((c) => <p class="salida" data-l={c.lenguaje}>{c.nombre} no se ejecuta en la página. {pagina.ejemplo}, este código devuelve <b>{pagina.salida}</b>.</p>)}
 
 <script>
   const caja = document.querySelector<HTMLElement>('[data-el-codigo]')!;
