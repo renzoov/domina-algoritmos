@@ -1,0 +1,117 @@
+---
+minutos: 9
+resumen: "La versión lenta vigila a la rápida. Si alguna vez no coinciden, hay un fallo, y ya tienes el caso."
+preguntas:
+  - pregunta: "¿Para qué sirve la versión lenta, si ya tienes la rápida?"
+    opciones:
+      - texto: "Para nada"
+      - texto: "Para comprobar que la rápida da lo mismo"
+        bien: true
+      - texto: "Para datos grandes"
+    explica: "Es tan simple que es fácil fiarse de ella."
+  - pregunta: "¿Con qué datos conviene comparar?"
+    opciones:
+      - texto: "Con muy grandes"
+      - texto: "Con muchos casos pequeños"
+        bien: true
+      - texto: "Con uno solo, bien elegido"
+    explica: "Los fallos suelen caber en listas de dos o tres cosas."
+  - pregunta: "Las dos no coinciden. ¿Quién se equivoca?"
+    opciones:
+      - texto: "Siempre la rápida"
+      - texto: "Siempre la lenta"
+      - texto: "Normalmente la rápida, pero hay que mirarlo a mano"
+        bien: true
+    explica: "La lenta también la escribiste tú."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Has escrito una versión rápida. Pasa las cinco pruebas que se te ocurrieron. La subes. Dos semanas después, falla con unos datos que **nunca se te habrían ocurrido**.
+
+Ese es el problema: tus pruebas tienen los mismos puntos ciegos que tu código. ¿Cómo se buscan los casos en los que **no has pensado**?
+
+## Míralo paso a paso
+
+Hay que hallar la mayor suma de dos números de la lista.
+
+<Dibujo id="fue-contraste" />
+
+## La idea
+
+1. Escribe la versión **lenta**, la que prueba todo. Es tan simple que casi no puede fallar.
+2. Escribe la **rápida**.
+3. Genera **muchísimos** casos pequeños y pásalos por las dos.
+4. Si alguna vez no coinciden, **para y enseña el caso**.
+
+No tienes que saber la respuesta correcta de cada caso. La lenta la sabe por ti. A esto se le llama **prueba por contraste**, y es una de las [pruebas basadas en propiedades](/fundamentos-y-analisis/demostrar-que-un-algoritmo-funciona/pruebas-basadas-en-propiedades).
+
+## El código
+
+<ElCodigo algoritmo="fuerza-contraste" />
+
+La versión rápida guarda los dos mayores que ha visto. Parece perfecta:
+
+| Lista | Lenta | Rápida |
+|---|---|---|
+| 4, 1, 7 | 11 | 11 |
+| 3, 3, 1 | 6 | 6 |
+| 0, 5, 2 | 7 | 7 |
+| **−1, −1** | **−2** | **0** |
+
+El fallo está en la primera línea: `primero` y `segundo` empiezan en **0**. Con números negativos, ninguno supera al 0, y devuelve una suma que **no existe** en la lista. Se arregla empezando con el número más pequeño posible.
+
+¿Habrías probado una lista solo con negativos? Quizá. La máquina lo hace **siempre**.
+
+## Por qué casos pequeños
+
+Una lista de mil números que falla no te enseña nada: ¿cuál de los mil es el culpable? En cambio, `−1, −1` casi te **señala** la línea.
+
+Y casi todos los fallos caben en algo pequeño. Listas de 0, 1, 2 o 3 cosas, con pocos valores distintos, para que haya **repetidos**, ceros y negativos.
+
+Dos maneras de generarlos:
+
+- **Todos**: cada lista de hasta 4 números, del −1 al 2. Son 341. No se escapa ninguno.
+- **Al azar**: diez mil listas. Llega a más sitios. Pero **fija la semilla**, el número con que empieza el azar, para poder repetir el fallo mañana.
+
+Una buena costumbre: primero todos los pequeños, y después al azar, con listas un poco más largas.
+
+## Si no coinciden
+
+1. Quédate con el caso **más corto** que falle.
+2. Resuélvelo **a mano**. ¿Quién tiene razón?
+3. Arregla el fallo.
+4. Guarda ese caso como **prueba fija**, para que no vuelva.
+5. Lanza la comparación otra vez. Suele haber otro.
+
+## Más allá de esta lección
+
+Los bancos de pruebas de muchos compiladores y bases de datos trabajan así: dan lo mismo a dos programas distintos y buscan diferencias. Y es el secreto de quien gana concursos de programación: antes de entregar, comparan con la versión lenta.
+
+En esta web también se hace. Casi todos los dibujos que has visto salen de ejecutar el algoritmo, y muchos tienen pruebas que comparan el resultado.
+
+## Inténtalo
+
+<Construyelo ejercicio="el-fallo-mas-corto" pide="Recorre los casos y guarda el más corto donde las respuestas sean distintas. Si dos miden lo mismo, vale el primero." />
+
+## Dudas frecuentes
+
+**¿Y si hay varias respuestas correctas?** No compares las respuestas: compara su **valor**. Dos rutas distintas pueden medir lo mismo, y las dos están bien.
+
+**¿No es el doble de trabajo?** La lenta suele tener diez líneas. Encontrar el fallo sin ella puede costarte una tarde.
+
+<Ojo>
+
+**No copies trozos de la rápida en la lenta.** Si comparten una función equivocada, fallarán **igual**, y la comparación dirá que todo va bien. La lenta tiene que ser lo más distinta y lo más tonta posible.
+
+</Ojo>
+
+## En resumen
+
+- La **lenta** es la que sabe la respuesta.
+- Muchos casos **pequeños**: con repetidos, ceros y negativos.
+- Si no coinciden, ya tienes el caso que **enseña el fallo**.

@@ -1,0 +1,123 @@
+---
+minutos: 10
+resumen: "La subida más larga escondida en una lista. Primero mirando atrás, y luego mucho más rápido."
+preguntas:
+  - pregunta: "¿Qué significa d[i] en este problema?"
+    opciones:
+      - texto: "La más larga hasta la posición i, acabe donde acabe"
+      - texto: "La más larga que acaba justo en i"
+        bien: true
+      - texto: "El número i"
+    explica: "Hay que saber en qué número acaba, para poder seguir."
+  - pregunta: "¿Dónde está la respuesta?"
+    opciones:
+      - texto: "En la última casilla"
+      - texto: "En la mayor de todas"
+        bien: true
+      - texto: "En la primera"
+    explica: "La mejor subida puede acabar en cualquier sitio."
+  - pregunta: "En el método rápido, ¿por qué se guarda el final más pequeño?"
+    opciones:
+      - texto: "Porque deja más sitio para continuar"
+        bien: true
+      - texto: "Porque ocupa menos"
+      - texto: "Porque es el primero"
+    explica: "A una subida que acaba en 2 le vale cualquier número mayor que 2."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+El precio de algo durante ocho días: 3, 1, 4, 1, 5, 9, 2, 6. Hay subidas y bajadas. ¿Cuál es la **subida más larga** que puedes sacar, saltándote los días que quieras pero sin volver atrás?
+
+1, 4, 5, 9 son cuatro. También 1, 4, 5, 6. ¿Hay alguna de cinco?
+
+## Míralo paso a paso
+
+<Dibujo id="cla-subida" />
+
+## La idea
+
+Primer intento: «d[i] es la mejor entre los i primeros». Llega un 6. ¿Se puede añadir? Depende de **en qué número acaba** la mejor. La casilla no lo dice: le falta un dato.
+
+Arreglo: que lo diga la definición.
+
+1. **Significa**: d[i] es la más larga que **acaba justo en** el número i.
+2. **Última decisión**: ¿cuál va antes? Cualquiera anterior y **más pequeño**.
+3. **Fórmula**: 1 + la mayor d[j], con j antes que i y xs[j] < xs[i].
+4. **Caso base**: si no hay ninguno, 1: él solo.
+5. **Orden**: de izquierda a derecha.
+
+Y la respuesta es **la mayor de toda la tabla**, no la última.
+
+| Número | 3 | 1 | 4 | 1 | 5 | 9 | 2 | 6 |
+|---|---|---|---|---|---|---|---|---|
+| d | 1 | 1 | 2 | 1 | 3 | **4** | 2 | **4** |
+
+Son **4**. No hay ninguna de cinco.
+
+## El código
+
+<ElCodigo algoritmo="clasica-subida" />
+
+La primera función mira, para cada número, todos los anteriores: **`O(n²)`**. Con mil números, bien. Con un millón, un billón de pasos.
+
+## Más rápido: guardar los finales
+
+Segunda opción del dibujo. Cambia la pregunta: para cada **largo**, ¿cuál es el número **más pequeño** en el que puede acabar una subida así?
+
+Entre dos subidas de largo 2, una que acaba en 4 y otra en 2, la del 2 es mejor **siempre**: le vale todo lo que le vale a la otra, y más.
+
+Llega un número nuevo:
+
+- Es mayor que todos los finales: **alarga** la mejor. Se añade.
+- Si no: **sustituye** al primer final que sea igual o mayor.
+
+| Llega | Finales |
+|---|---|
+| 3 | 3 |
+| 1 | 1 |
+| 4 | 1 4 |
+| 5 | 1 4 5 |
+| 9 | 1 4 5 9 |
+| 2 | 1 **2** 5 9 |
+| 6 | 1 2 5 **6** |
+
+La lista está siempre **ordenada**, así que el sitio se busca con [búsqueda binaria](/buscar-y-ordenar/busqueda/busqueda-binaria). Total: **`O(n log n)`**. Con un millón, 20 millones de pasos.
+
+## Cuidado con lo que significa esa lista
+
+Al final queda 1, 2, 5, 6. ¿Es una subida de la lista original? **No**: el 2 llegó después del 5. Cada casilla es el final de una subida **distinta**. Solo el **largo** de la lista es la respuesta.
+
+Para reconstruir la subida de verdad hay que apuntar, para cada número, quién iba antes.
+
+## Dónde se esconde
+
+- Meter **cajas** unas dentro de otras: se ordena por ancho y se busca la subida en el alto.
+- Construir **puentes** sobre un río sin que se crucen.
+- El menor número de elementos que hay que **mover** para ordenar una lista: los que no están en la subida.
+
+## Inténtalo
+
+<Construyelo ejercicio="la-subida-mas-larga" pide="Ordena por ancho. Y ojo: si dos tienen el mismo ancho, no caben una en otra. Ponlas de más alta a más baja, y así no formarán subida." />
+
+## Dudas frecuentes
+
+**¿Y si se permiten iguales?** En la versión lenta, cambia < por ≤. En la rápida, sustituye al primero que sea **mayor**, no igual.
+
+**¿No es la lección anterior?** Casi: es lo que comparte la lista con ella misma **ordenada** y sin repetidos. Funciona, pero es más lento.
+
+<Ojo>
+
+**La respuesta no está en la última casilla.** Aquí coincide, porque el 6 también tiene 4. Quita el 6 y la última diría 2, cuando la respuesta sigue siendo 4.
+
+</Ojo>
+
+## En resumen
+
+- La casilla dice en qué número **acaba**.
+- La respuesta, la **mayor** de la tabla.
+- Con los finales más pequeños y búsqueda binaria: **n log n**.

@@ -1,0 +1,120 @@
+---
+minutos: 8
+resumen: "Cortar para vender más caro. Y cuatro problemas distintos que en el fondo son este."
+preguntas:
+  - pregunta: "¿Cuál es la decisión en cada paso?"
+    opciones:
+      - texto: "Cuántos cortes hacer"
+      - texto: "De qué largo es el primer trozo"
+        bien: true
+      - texto: "El precio"
+    explica: "Lo que queda es una varilla más corta, ya resuelta."
+  - pregunta: "¿Se puede vender la varilla sin cortar?"
+    opciones:
+      - texto: "Sí, es una opción más"
+        bien: true
+      - texto: "No"
+      - texto: "Solo si es corta"
+    explica: "El primer trozo puede ser la varilla entera."
+  - pregunta: "¿A qué problema se parece?"
+    opciones:
+      - texto: "A la subida más larga"
+      - texto: "A una mochila en la que se pueden repetir objetos"
+        bien: true
+      - texto: "Al sudoku"
+    explica: "Cada largo de trozo se puede usar las veces que quieras."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Vendes varillas de hierro. Una de **8 metros** entera vale 20. Pero los precios no van en proporción: una de 6 vale 17, y una de 2 vale 5. **Cortada**, son 22.
+
+¿Cómo hay que cortarla para ganar lo máximo?
+
+## Míralo paso a paso
+
+<Dibujo id="cla-varilla" />
+
+## La idea
+
+Entre cada dos metros se puede cortar o no: 7 sitios, 2⁷ = **128** maneras. Con 30 metros, 500 millones.
+
+Las cinco preguntas:
+
+1. **Significa**: mejor[n], lo máximo que se saca de una varilla de n metros.
+2. **Decisión**: ¿cuánto mide el **primer trozo**?
+3. **Fórmula**: prueba cada largo t: su precio + mejor[n − t]. La mayor.
+4. **Caso base**: de 0 metros, 0.
+5. **Orden**: de corta a larga.
+
+| Metros | Entera | Lo mejor | Cómo |
+|---|---|---|---|
+| 1 | 1 | 1 | 1 |
+| 2 | 5 | 5 | 2 |
+| 3 | 8 | 8 | 3 |
+| 4 | 9 | **10** | 2 + 2 |
+| 5 | 10 | **13** | 2 + 3 |
+| 6 | 17 | 17 | 6 |
+| 7 | 17 | **18** | 1 + 6 |
+| 8 | 20 | **22** | 2 + 6 |
+
+## El código
+
+<ElCodigo algoritmo="clasica-varilla" />
+
+`primero` apunta el largo del primer trozo. Con eso, la reconstrucción es fácil: de 8, el primero es **2**. Quedan 6. De 6, el primero es **6**. Quedan 0.
+
+¿Y lo voraz, el trozo que más vale **por metro**? El de 6 sale a 2,83. Después quedan 2: 5 más. Acierta con 8. Pero con 4 metros elige el de 3 (2,67 por metro) y luego 1: total **9**. Lo mejor son 10. Falla.
+
+## Cuánto cuesta
+
+Para cada largo, todos los trozos posibles: **`O(n²)`**.
+
+## Es una mochila disfrazada
+
+La varilla es la mochila: caben 8 metros. Los trozos son los objetos. Y se pueden **repetir**.
+
+Con esta lección tienes el mapa completo:
+
+| Problema | ¿Se repiten? | Se busca |
+|---|---|---|
+| Mochila 0-1 | no | lo máximo |
+| Partición | no | ¿se puede? |
+| Monedas mínimas | **sí** | lo mínimo |
+| Maneras de pagar | **sí** | contar |
+| Varillas | **sí** | lo máximo |
+
+**Cinco** problemas, y una sola idea. Cuando te llegue uno nuevo, busca primero si es uno de estos con otro disfraz.
+
+## Cómo reconocer el disfraz
+
+Hazte dos preguntas:
+
+1. ¿Hay algo que **se gasta**? Kilos, metros, dinero, tiempo. Será la columna.
+2. ¿Hay cosas **para elegir**, que lo gastan? Serán las filas. ¿Se pueden repetir?
+
+## Inténtalo
+
+<Construyelo ejercicio="corta-la-varilla" pide="Ahora cada corte cuesta dinero. Vender la varilla entera no lleva corte. Cualquier otra opción, uno." />
+
+## Dudas frecuentes
+
+**¿Por qué solo se decide el primer trozo?** Porque lo que queda es **el mismo problema**, más corto, y ya está en la tabla. No hace falta pensar en todos los cortes a la vez.
+
+**¿Y si no vendo todo?** Añade un precio 0 para los largos que nadie compra. La tabla decidirá si conviene tirar un trozo.
+
+<Ojo>
+
+**precios[0] es el de 1 metro.** La lista cuenta desde 0 y los metros desde 1. De ahí el `t − 1` que aparece en todo el código. Si se te olvida, todo sale corrido un puesto.
+
+</Ojo>
+
+## En resumen
+
+- ¿Cuánto mide **el primer trozo**? El resto ya está resuelto.
+- Es una **mochila** con objetos que se repiten.
+- Ante un problema nuevo: **qué se gasta** y qué se elige.

@@ -1,0 +1,107 @@
+---
+minutos: 8
+resumen: "Sin recursión: empezar por lo pequeño y llenar una tabla en orden. Y guardar solo lo que hace falta."
+preguntas:
+  - pregunta: "¿Por dónde se empieza?"
+    opciones:
+      - texto: "Por los casos más pequeños"
+        bien: true
+      - texto: "Por el final"
+      - texto: "Por el medio"
+    explica: "Así, al llegar a cada casilla, lo que necesita ya está."
+  - pregunta: "¿Qué ventaja tiene sobre la recursión con memoria?"
+    opciones:
+      - texto: "Es siempre más clara"
+      - texto: "No usa la pila, y a veces permite gastar mucha menos memoria"
+        bien: true
+      - texto: "Hace menos subproblemas"
+    explica: "Con Fibonacci bastan dos casillas."
+  - pregunta: "¿Qué hay que tener claro antes de escribir el ciclo?"
+    opciones:
+      - texto: "El tamaño de la pantalla"
+      - texto: "En qué orden llenar la tabla"
+        bien: true
+      - texto: "El lenguaje"
+    explica: "Cada casilla debe ir después de las que necesita."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Con memoria, fib(100 000) debería ser cosa de un instante. Pero abre cien mil llamadas, una dentro de otra, y el programa **se cae** con un error de pila.
+
+Míralo de otra manera. ¿Para qué bajar desde 100 000 hasta 1, si al final siempre se empieza a calcular **por el 1**?
+
+## Míralo paso a paso
+
+<Dibujo id="din-tabla" />
+
+## La idea
+
+**Tabulación**: llenar una tabla **de abajo arriba**.
+
+1. Pon los **casos base**: 0 y 1.
+2. Avanza en un orden en el que, al llegar a cada casilla, **lo que necesita ya está**.
+3. La respuesta queda en la última.
+
+Un ciclo. Sin recursión, sin pila, sin preguntar si está apuntado: **seguro** que está.
+
+## El código
+
+<ElCodigo algoritmo="dinamica-tabla" />
+
+La segunda versión se fija en algo: cada casilla solo mira **las dos anteriores**. ¿Para qué guardar las demás?
+
+| Paso | a | b |
+|---|---|---|
+| inicio | 0 | 1 |
+| 1 | 1 | 1 |
+| 2 | 1 | 2 |
+| 3 | 2 | 3 |
+| 4 | 3 | 5 |
+
+De n casillas a **dos**. Es la mejora más típica, y tiene una lección propia en la [48.5](/tecnicas-de-diseno/programacion-dinamica-avanzada/ahorrar-memoria).
+
+## ¿Cuál uso?
+
+| | Memoria | Tabla |
+|---|---|---|
+| Se escribe | recursión y dos líneas | un ciclo |
+| Pila | puede desbordarse | **no la usa** |
+| Calcula | **solo lo necesario** | todas las casillas |
+| Orden | sale solo | **lo piensas tú** |
+
+Un buen plan: empieza con la recursión, que es más fácil de pensar. Si necesitas velocidad o memoria, conviértela en tabla. Es el mismo problema, con las mismas cuentas.
+
+## El orden
+
+En Fibonacci es evidente: de izquierda a derecha. En otros problemas no tanto. Pregúntate: «¿**qué casillas** mira esta?». Todas ellas tienen que ir antes.
+
+Si dibujas una flecha de cada casilla a las que la necesitan, sale un **grafo dirigido sin ciclos**, y el orden correcto es un [orden topológico](/grafos/orden-topologico/grafos-dirigidos-sin-ciclos). Por eso los [caminos más largos en un DAG](/grafos/orden-topologico/caminos-mas-largos-en-un-dag) se resolvían así: aquello **ya era** programación dinámica.
+
+¿Y si las flechas forman un círculo? Entonces no hay orden posible, y la dinámica no sirve tal cual.
+
+## Inténtalo
+
+<Construyelo ejercicio="tribonacci" pide="Ahora cada número mira tres atrás. Hazlo sin tabla: solo con tres variables." />
+
+## Dudas frecuentes
+
+**¿Siempre se puede quitar la tabla?** Solo si miras unas pocas casillas cercanas, y si no te hace falta **reconstruir** el camino. Lo verás en la 46.7.
+
+**¿Es más rápida la tabla?** Un poco, porque no hay llamadas a función. El número de pasos es el mismo. Pero si solo hacen falta algunas casillas, la recursión puede ganar.
+
+<Ojo>
+
+**Cuidado con el tamaño: n + 1, no n.** Para llegar a la casilla n contando desde 0, hacen falta **n + 1** casillas. Es el error más repetido en estos ejercicios.
+
+</Ojo>
+
+## En resumen
+
+- **Casos base, un orden y un ciclo.**
+- Cada casilla, después de las que necesita.
+- Si solo miras las últimas, guarda **solo esas**.

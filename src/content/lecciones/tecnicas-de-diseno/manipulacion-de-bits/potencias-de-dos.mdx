@@ -1,0 +1,116 @@
+---
+minutos: 8
+resumen: "Los números con un solo 1: cómo reconocerlos en un paso, y por qué los ordenadores los prefieren."
+preguntas:
+  - pregunta: "¿Qué tienen en común las potencias de dos en binario?"
+    opciones:
+      - texto: "Acaban en 1"
+      - texto: "Tienen un solo 1"
+        bien: true
+      - texto: "Son todo unos"
+    explica: "1, 10, 100, 1000…"
+  - pregunta: "¿Por qué hay que comprobar aparte el 0?"
+    opciones:
+      - texto: "Porque 0 & (−1) también da 0, y no es potencia de dos"
+        bien: true
+      - texto: "Porque da error"
+      - texto: "Porque es negativo"
+    explica: "Pasaría la prueba sin tener ningún 1."
+  - pregunta: "¿Qué es x & 7?"
+    opciones:
+      - texto: "x entre 7"
+      - texto: "El resto de dividir x entre 8"
+        bien: true
+      - texto: "x sin el último bit"
+    explica: "Se queda con los tres últimos bits."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+1, 2, 4, 8, 16, 32, 64… Son las **potencias de dos**. Aparecen por todas partes: 256 colores, memorias de 16 GB, tablas hash de 1024 casillas.
+
+¿Cómo sabes si un número es una de ellas? Podrías dividir entre 2 hasta llegar a 1. Hay una manera de **un solo paso**.
+
+## Míralo paso a paso
+
+<Dibujo id="bit-potencia" />
+
+## La idea
+
+En binario saltan a la vista:
+
+| Número | Bits |
+|---|---|
+| 1 | 1 |
+| 2 | 10 |
+| 4 | 100 |
+| 64 | 1000000 |
+
+Un **único 1**, seguido de ceros. Y ya sabes quitar el último 1: **x & (x − 1)**. Si al quitarlo no queda **nada**, solo había uno.
+
+> x es potencia de dos si x > 0 y x & (x − 1) es 0
+
+## El código
+
+<ElCodigo algoritmo="bits-potencia" />
+
+| x | x − 1 | x & (x − 1) | ¿Potencia? |
+|---|---|---|---|
+| 1000000 | 0111111 | 0 | **sí**, 64 |
+| 101000 | 100111 | 100000 | no, 40 |
+
+La segunda función busca la **siguiente**: empieza en 1 y dobla hasta llegar. Para el 40: 1, 2, 4, 8, 16, 32, **64**. Siete números, y para mil millones, 31.
+
+## Por qué gustan tanto
+
+### El resto, gratis
+
+Dividir entre 8 deja un resto de 0 a 7. En binario, el resto son **los tres últimos bits**. Así que:
+
+> x % 8 = x & 7
+
+Y en general, si m es potencia de dos, **x % m = x & (m − 1)**. Por ejemplo, 45 es 101101. Los tres últimos: 101, o sea **5**. Y 45 = 5 × 8 + 5.
+
+Una división es de las operaciones más lentas del procesador. Un «y», de las más rápidas. Por eso las [tablas hash](/estructuras-lineales/tablas-hash/que-es-una-tabla-hash) de varios lenguajes tienen un número de casillas que es **potencia de dos**: encontrar la casilla cuesta menos.
+
+### Doblar para crecer
+
+Un arreglo que se queda pequeño y **dobla** su tamaño va de potencia en potencia. Lo viste en los [arreglos dinámicos](/estructuras-lineales/arreglos/arreglos-dinamicos).
+
+### Partir siempre por la mitad
+
+Un torneo de 64 jugadores tiene 6 rondas exactas, sin que nadie descanse. Los [árboles de segmentos](/arboles/arboles-para-rangos/arbol-de-segmentos) son más cómodos de escribir con 64 hojas que con 40.
+
+## Par o impar
+
+El caso más sencillo. El último bit vale 1, y todos los demás valen un número **par**. Así que:
+
+> x & 1 es 1 si x es impar
+
+Un detalle a su favor: funciona con **negativos**. En JavaScript, Java, C#, Go, Rust y PHP, −3 % 2 da **−1**, así que comparar con 1 falla.
+
+## Inténtalo
+
+<Construyelo ejercicio="siguiente-potencia" pide="Dobla desde 1 hasta llegar a n. Una prueba pasa de 2³¹: en JavaScript multiplica por 2 en vez de usar <<." />
+
+## Dudas frecuentes
+
+**¿Un kilobyte son 1000 o 1024 bytes?** Las dos cosas se usan. 1024 = 2¹⁰ es el cercano a mil. Hoy lo correcto es llamar **kB** a 1000 y **KiB** a 1024. Por eso un disco de «1 TB» aparece como 931 en Windows, que cuenta de 1024 en 1024.
+
+**¿Y las potencias de cuatro?** Un solo 1, y en un puesto **par**: 0, 2, 4… Se comprueba con una máscara que tenga unos solo en los pares.
+
+<Ojo>
+
+**Cambiar % por & solo vale con potencias de dos.** x & 9 **no** es el resto entre 10. Da un número de aspecto normal, y equivocado.
+
+</Ojo>
+
+## En resumen
+
+- Potencia de dos: **un solo 1**.
+- La prueba: **x > 0** y **x & (x − 1) = 0**.
+- El resto entre 2ᵏ son los **k últimos bits**.

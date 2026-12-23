@@ -1,0 +1,116 @@
+---
+minutos: 10
+resumen: "Encontrar los dos puntos más cercanos sin comparar todas las parejas. Lo difícil es juntar las mitades."
+preguntas:
+  - pregunta: "Ya tienes la mejor pareja de cada mitad. ¿Qué falta?"
+    opciones:
+      - texto: "Nada"
+      - texto: "Las parejas con un punto en cada mitad"
+        bien: true
+      - texto: "Ordenar otra vez por x"
+    explica: "Pueden ser las más cercanas de todas."
+  - pregunta: "¿Qué puntos hay que mirar en la franja?"
+    opciones:
+      - texto: "Los que están a menos distancia de la línea que la mejor pareja de momento"
+        bien: true
+      - texto: "Todos"
+      - texto: "Los de los extremos"
+    explica: "Uno más lejano no puede mejorar cruzando la línea."
+  - pregunta: "¿Por qué se ordena la franja de arriba abajo?"
+    opciones:
+      - texto: "Para dibujarla"
+      - texto: "Para parar en cuanto la diferencia de altura ya sea demasiado grande"
+        bien: true
+      - texto: "Para quitar repetidos"
+    explica: "Así cada punto se compara con muy pocos."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un radar sigue a diez mil barcos. Hay que avisar si dos se acercan demasiado. ¿Cuáles son **los dos más cercanos** ahora mismo?
+
+Todas las parejas: 50 millones. El radar se actualiza cada segundo. Con cien mil barcos, 5000 millones. Hace falta otra idea.
+
+## Míralo paso a paso
+
+<Dibujo id="div-cercanos" />
+
+## La idea
+
+1. **Ordena** los puntos de izquierda a derecha y pártelos por la mitad con una línea.
+2. **Resuelve** cada mitad. Te quedas con la menor distancia de las dos: llámala **d**.
+3. **Junta.** Falta un caso: que la mejor pareja tenga **un punto a cada lado**.
+
+El paso 3 parece arruinarlo todo. ¿Hay que comparar cada punto de la izquierda con cada uno de la derecha? Eso es otra vez n².
+
+## La franja
+
+No. Solo interesan parejas **más cercanas que d**. Si un punto está a más de d de la línea, cualquiera del otro lado está todavía más lejos. Fuera.
+
+Solo quedan los de una **franja** estrecha alrededor de la línea.
+
+¿Y si están casi todos en la franja? Ordénalos de **arriba abajo**. Cada punto se compara con los siguientes, y en cuanto la diferencia de altura llega a d, **para**: los demás están aún más abajo.
+
+¿Cuántos comparará cada uno? Aquí está lo bonito: **7 como mucho**. En cada lado los puntos están separados al menos d entre sí, porque d es lo mejor de cada mitad. En un hueco tan pequeño no caben más.
+
+Así que juntar cuesta poco, haya los puntos que haya.
+
+## El código
+
+<ElCodigo algoritmo="divide-cercanos" />
+
+Con los diez puntos del dibujo:
+
+| Paso | Distancia² |
+|---|---|
+| Mitad izquierda | 50 |
+| Mitad derecha: (22, 10) y (25, 11) | **10** |
+| Franja | no mejora |
+
+Se trabaja con la distancia **al cuadrado**: 3² + 1² = 10. La raíz no hace falta para comparar, y sin ella todo son enteros exactos. La distancia de verdad es √10, unos 3,16.
+
+En el código, la línea pasa por el **primer punto de la derecha**. En el dibujo está entre las dos mitades. Las dos maneras valen.
+
+## Cuánto cuesta
+
+| Parte | Costo |
+|---|---|
+| Dos mitades | a = 2, b = 2 |
+| Filtrar la franja | n |
+| Ordenar la franja | n log n |
+
+Total: **`O(n log² n)`**. Con cien mil puntos, unos 30 millones de pasos, en vez de 5000 millones.
+
+Se puede bajar a **`O(n log n)`** si las mitades vuelven ya ordenadas de arriba abajo y se **mezclan**, como en la ordenación por mezcla. Lo publicaron Michael Shamos y Dan Hoey en 1975.
+
+## Lo que enseña
+
+Este problema es el mejor ejemplo de la sección. Partir fue trivial. Resolver, gratis: recursión. **Todo el ingenio está en juntar**: darse cuenta de que las respuestas de las mitades te dicen **qué se puede descartar**.
+
+Cuando intentes un divide y vencerás, hazte esa pregunta: *¿qué sé ahora, que no sabía antes de resolver las mitades?*
+
+## Inténtalo
+
+<Construyelo ejercicio="los-dos-mas-cercanos" pide="Aquí los puntos llegan sin ordenar: ordénalos por x antes de empezar. Si quieres, escribe primero la versión de todas las parejas, y compara." />
+
+## Dudas frecuentes
+
+**¿Y si hay dos puntos iguales?** La distancia es 0. Nada puede mejorarla, y la franja queda vacía.
+
+**¿Los radares lo hacen así?** Muchos programas reparten el plano en una **cuadrícula** y solo miran las casillas vecinas. Si los puntos están bien repartidos, es más simple y más rápido. Este método, en cambio, no falla aunque estén amontonados.
+
+<Ojo>
+
+**Ordena por x una sola vez, al principio.** Si ordenas la lista entera en cada llamada, sigue funcionando, pero haces trabajo de más en todos los niveles. En cada mitad ya están ordenados.
+
+</Ojo>
+
+## En resumen
+
+- Dos mitades, y falta la pareja que **cruza**.
+- La **franja**, de arriba abajo: cada punto mira a unos pocos.
+- La clave de divide y vencerás es **juntar barato**.

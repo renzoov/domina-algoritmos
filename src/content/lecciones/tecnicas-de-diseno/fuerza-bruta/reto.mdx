@@ -1,0 +1,77 @@
+---
+titulo: "Reto: dos maletas"
+minutos: 20
+resumen: "Reparte los objetos en dos maletas, lo más igualadas posible, probando todos los repartos."
+preguntas:
+  - pregunta: "¿Cuántos subconjuntos tiene una lista de 5 cosas?"
+    opciones:
+      - texto: "10"
+      - texto: "25"
+      - texto: "32"
+        bien: true
+    explica: "2 multiplicado por sí mismo 5 veces."
+  - pregunta: "Un enunciado dice «n es como mucho 20». ¿Qué te sugiere?"
+    opciones:
+      - texto: "Probar todos los órdenes"
+      - texto: "Probar todos los subconjuntos"
+        bien: true
+      - texto: "Usar una tabla hash"
+    explica: "2²⁰ es un millón: se puede. 20!, no."
+  - pregunta: "¿Qué caso prefieres para buscar un fallo?"
+    opciones:
+      - texto: "[2, 2]"
+        bien: true
+      - texto: "Mil números al azar"
+      - texto: "Ninguno"
+    explica: "Cuanto más corto, más claro se ve el culpable."
+  - pregunta: "¿Qué dice la fuerza bruta si no encuentra nada?"
+    opciones:
+      - texto: "Que no hay solución"
+        bien: true
+      - texto: "Que hay que probar más"
+      - texto: "Nada"
+    explica: "Lo ha mirado todo."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Este reto junta la sección: contar las opciones, generarlas y comprobarlas.
+
+## Primera parte
+
+<Clasifica titulo="¿Basta la fuerza bruta?" pide="Cuenta las opciones y compáralas con 100 millones." opciones={["Basta", "No basta"]} casos={[{ texto: "Los dos alumnos con la nota más parecida, en una clase de 30.", es: "Basta", porque: "435 parejas." }, { texto: "Las dos personas más cercanas de una ciudad de un millón.", es: "No basta", porque: "Medio billón de parejas." }, { texto: "Qué 8 canciones, en qué orden, para un concierto. Las 8 ya están elegidas.", es: "Basta", porque: "8! son 40 320 órdenes." }, { texto: "El mejor orden para visitar 25 museos.", es: "No basta", porque: "25! no se acaba nunca." }, { texto: "Qué objetos llevar, de 18 posibles, sin pasar de 20 kilos.", es: "Basta", porque: "2¹⁸ son 262 144 subconjuntos." }, { texto: "Qué acciones comprar, de 60 posibles.", es: "No basta", porque: "2⁶⁰: más de un trillón." }]} />
+
+## Segunda parte
+
+Vas de viaje con dos maletas. Tienes que meter **todos** los objetos, y quieres que pesen lo más parecido posible. ¿Cuál es la menor **diferencia** que puedes conseguir?
+
+**Pista 1.** Cada objeto va a una maleta o a la otra. Son dos opciones por objeto: 2ⁿ repartos.
+
+**Pista 2.** Numera los repartos del 0 al 2ⁿ − 1. Las cifras en base 2 dicen a qué maleta va cada uno.
+
+**Pista 3.** No hace falta llevar dos sumas. Suma el peso si va a la primera y **réstalo** si va a la segunda. Al final, quita el signo.
+
+<Construyelo ejercicio="dos-maletas" pide="Recorre todos los repartos y quédate con la menor diferencia." />
+
+Con 5, 8, 13, 27 y 14 hay 32 repartos. Uno de los que parecen buenos: poner cada objeto, del más pesado al más ligero, en la maleta que pese menos.
+
+| Objeto | Maleta 1 | Maleta 2 |
+|---|---|---|
+| 27 | **27** | 0 |
+| 14 | 27 | **14** |
+| 13 | 27 | **27** |
+| 8 | **35** | 27 |
+| 5 | 35 | **32** |
+
+Diferencia: **3**. Esta vez coincide con el mejor. Pero no siempre: con 3, 3, 2, 2 y 2 ese método deja 7 y 5, y la solución perfecta es 6 y 6. Solo la fuerza bruta puede **asegurarlo**.
+
+La mitad de los repartos sobra: cambiar una maleta por la otra da la misma diferencia. Puedes dejar fijo el primer objeto y tardar **la mitad**.
+
+## Lo que te llevas
+
+- **Contar** las opciones, siempre, antes de escribir.
+- **Generarlas** con ciclos o con un contador.
+- La lenta que funciona vale más que la rápida que falla.
+- Y sirve para **vigilar** a la rápida.
+
+Con 20 objetos va de maravilla, y con 60 no acabaría nunca. ¿Y si, en vez de atacar el problema entero, lo **partes por la mitad**? Es la siguiente sección.

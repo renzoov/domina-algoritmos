@@ -1,0 +1,123 @@
+---
+minutos: 10
+resumen: "Los negativos por dentro, los tamaños y las sorpresas de cada lenguaje al trabajar con bits."
+preguntas:
+  - pregunta: "¿Cómo se guarda −5?"
+    opciones:
+      - texto: "Como el 5, con un signo delante"
+      - texto: "Dando la vuelta a los bits del 5 y sumando 1"
+        bien: true
+      - texto: "Con decimales"
+    explica: "Se llama complemento a dos."
+  - pregunta: "¿Cuántos bits tiene −1 encendidos en 32 bits?"
+    opciones:
+      - texto: "1"
+      - texto: "0"
+      - texto: "32"
+        bien: true
+    explica: "Todos."
+  - pregunta: "¿Qué pasa en JavaScript al usar operadores de bits con un número de más de 32 bits?"
+    opciones:
+      - texto: "Se pierden los bits de más"
+        bien: true
+      - texto: "Da error"
+      - texto: "Nada"
+    explica: "Lo convierte a 32 bits con signo."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Estos trucos se escriben casi igual en todos los lenguajes. Pero el mismo cálculo puede dar **resultados distintos**. Casi siempre es por dos motivos: cómo se guardan los **negativos** y cuántos **bits** tiene un número.
+
+## Míralo paso a paso
+
+<Dibujo id="bit-negativo" />
+
+## Los negativos por dentro
+
+Con 8 bits hay 256 combinaciones. Se reparten así: de 0 a 127 los positivos, y las otras 128 para los negativos, de −128 a −1.
+
+La regla para cambiar de signo: **da la vuelta a todos los bits y suma 1**. Se llama **complemento a dos**.
+
+```
+ 5   00000101
+ ~   11111010
++1   11111011   ← −5
+```
+
+¿Por qué algo tan raro? Porque así **la suma funciona sola**. 5 + (−5) en binario da 1 00000000: el 1 de delante no cabe, y queda **0**. El procesador suma positivos y negativos con el mismo circuito.
+
+Otra manera de leerlo: el primer puesto vale **−128** en vez de 128. Entonces 11111011 es −128 + 123 = **−5**.
+
+De aquí salen dos fórmulas útiles: **~x = −x − 1**, y **x & −x** deja solo el último 1.
+
+## El código
+
+<ElCodigo algoritmo="bits-negativo" />
+
+251 y −5 son **los mismos bits**. Lo que cambia es cómo los lees.
+
+## Mover a la derecha un negativo
+
+¿Qué entra por la izquierda en −8 >> 1? Hay dos respuestas:
+
+- **Copias del signo**: −8 >> 1 = −4. Es lo normal para números con signo.
+- **Ceros**: sale un número positivo enorme. En Java, JavaScript y C# se escribe **>>>**.
+
+En Go y Rust depende del **tipo**: con signo copia, sin signo mete ceros.
+
+## Lenguaje a lenguaje
+
+| Lenguaje | Tamaño | Sin signo |
+|---|---|---|
+| Python | sin límite | no hace falta |
+| JavaScript | 32 bits | `x >>> 0` |
+| Java | 32 o 64 | `>>>` |
+| C# | 32 o 64 | `uint`, `ulong` |
+| Go | 64, casi siempre | `uint` |
+| Rust | el del tipo | `u32`, `u64` |
+| PHP | 64, casi siempre | no hay |
+
+TypeScript se comporta como JavaScript.
+
+**Python.** Los enteros crecen sin límite, así que un negativo tiene «infinitos» unos delante. Para verlo en 8 bits, filtra: `x & 0xFF`.
+
+**JavaScript.** Los números tienen decimales, pero para operar con bits los pasa a **32 bits con signo**. Por eso `2 ** 31 | 0` da −2147483648. Para más, están los **BigInt**: `1n << 40n`.
+
+**Java.** `1 << 40` no da 2⁴⁰, sino **256**. El 1 es de 32 bits, y el movimiento se cuenta dentro de 32: 40 − 32 = 8. Escribe `1L << 40`. En C# pasa lo mismo, y JavaScript hace igual.
+
+**Go.** Tiene **&^**, «y no», para apagar bits. Y no tiene ~: se usa ^ con un solo número, `^x`.
+
+**Rust.** «Dar la vuelta» se escribe **!x**. Si te pasas al mover, el programa se detiene en modo de desarrollo.
+
+**PHP.** Con dos **textos**, los operadores trabajan letra a letra. `"12" & "10"` no es 8. Convierte antes a entero.
+
+## Escribirlos y verlos
+
+Los siete aceptan binario y hexadecimal: `0b1010` y `0xFF`. El **hexadecimal** es cómodo porque cada cifra son **cuatro bits** exactos: 0xFF son ocho unos.
+
+## Inténtalo
+
+<Construyelo ejercicio="entero-con-signo" pide="Si el primer bit está encendido, el número es 2³¹ o más. ¿Qué hay que restarle? Se puede sin ningún operador de bits." />
+
+## Dudas frecuentes
+
+**¿Por qué hay un negativo más que positivos?** Porque el **0** ocupa sitio en la mitad de los positivos. Consecuencia curiosa: con 8 bits, −(−128) es −128. El 128 no existe.
+
+**¿Con signo o sin signo para las máscaras?** Sin signo, si tu lenguaje lo tiene. Evita sorpresas con el último bit.
+
+<Ojo>
+
+**Prueba siempre con el bit más alto.** Los errores de esta lección no se ven con números pequeños. Prueba con 2³¹, con −1 y con 0.
+
+</Ojo>
+
+## En resumen
+
+- Negativo: **dar la vuelta y sumar 1**.
+- El primer bit **resta**.
+- Mira el **tamaño** de tus enteros antes de mover nada.

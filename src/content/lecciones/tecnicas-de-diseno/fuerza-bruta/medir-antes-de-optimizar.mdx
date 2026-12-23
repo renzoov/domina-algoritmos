@@ -1,0 +1,119 @@
+---
+minutos: 8
+resumen: "Calcula cuántas opciones hay antes de escribir algo complicado. Muchas veces sobra la versión lenta."
+preguntas:
+  - pregunta: "¿Qué se hace primero?"
+    opciones:
+      - texto: "Escribir la versión más rápida que conozcas"
+      - texto: "Calcular cuántos pasos hacen falta con tus datos reales"
+        bien: true
+      - texto: "Cambiar de lenguaje"
+    explica: "Si son pocos, ya has terminado."
+  - pregunta: "Con 2ⁿ opciones, ¿qué pasa al añadir una cosa más?"
+    opciones:
+      - texto: "Tarda un poco más"
+      - texto: "Tarda el doble"
+        bien: true
+      - texto: "Nada"
+    explica: "Por eso 30 se puede, y 50 no."
+  - pregunta: "Una computadora mil veces más rápida, ¿cuánto alarga un problema de 2ⁿ?"
+    opciones:
+      - texto: "Mil cosas más"
+      - texto: "El doble"
+      - texto: "Unas 10 cosas más"
+        bien: true
+    explica: "2¹⁰ es 1024."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un programa ordena los turnos de una clínica probando todas las opciones. Alguien dice: «esto es ineficiente, hay que rehacerlo». Tres semanas después hay una versión nueva, con el doble de código y dos fallos. Antes tardaba **4 milésimas**. Ahora, 1.
+
+¿Quién lo ha notado? Nadie.
+
+## Míralo paso a paso
+
+<Dibujo id="fue-tiempo" />
+
+## La idea
+
+Antes de mejorar nada, haz tres cuentas:
+
+1. ¿Cuál es el **n más grande** que voy a tener de verdad?
+2. ¿Cuántas **opciones** salen con ese n?
+3. Divide entre **100 millones**. Son los segundos, más o menos.
+
+Si el resultado es aceptable, **ya has terminado**.
+
+## La tabla que conviene recordar
+
+Hasta dónde se llega en un segundo:
+
+| Se prueban | n máximo |
+|---|---|
+| Parejas, n² | unos 14 000 |
+| Tríos, n³ | unos 840 |
+| Subconjuntos, 2ⁿ | **26** |
+| Órdenes, n! | **11** |
+
+Los dos últimos números son muy útiles. Si un enunciado dice «como mucho 20 elementos», te está **insinuando** probar los subconjuntos. Si dice 10, probar los órdenes. Si dice 100 000, ni siquiera sirven las parejas.
+
+## La pared
+
+Entre una fila y otra del dibujo hay un salto enorme. Mira los subconjuntos:
+
+| n | Tiempo |
+|---|---|
+| 20 | 10 milésimas |
+| 30 | 11 segundos |
+| 40 | 3 horas |
+| 50 | 130 días |
+
+Cada **10** cosas más multiplican por mil. A eso se le llama **explosión combinatoria**.
+
+Y comprar una máquina mejor no ayuda. Con una **mil veces** más rápida, en el mismo tiempo pasas de 30 cosas a… **40**. Contra la pared no sirve la fuerza: hace falta otra idea. De eso trata el resto de la ruta.
+
+## Calcular y medir
+
+La cuenta es una aproximación. Si cada opción cuesta mucho de comprobar, multiplica también por eso. Ante la duda, **mide**, como aprendiste en [medir tiempos](/fundamentos-y-analisis/medir-de-verdad/medir-tiempos-en-cada-lenguaje):
+
+```
+para n en 10, 15, 20
+    medir el tiempo con n cosas
+```
+
+Si al pasar de 10 a 15 se multiplica por 32, vas por 2ⁿ. Ya puedes calcular cuánto tardará con 25, **sin esperarlo**: mil veces lo de 15.
+
+## Mejorar sin cambiar de idea
+
+A veces la fuerza bruta se queda corta por poco. Antes de abandonarla:
+
+- **Para** en cuanto encuentres lo que buscas.
+- **No pruebes lo que ya sabes** que no sirve. Es la *poda*, de la sección 45.
+- **No repitas cuentas.** Apunta lo que ya calculaste. Es la programación dinámica, de la 46.
+- **Ordena primero.** A veces convierte n² en n log n.
+
+## Inténtalo
+
+<Construyelo ejercicio="cabe-en-un-segundo" pide="Calcula el número de opciones según lo que se prueba, y compáralo con 100 millones." />
+
+## Dudas frecuentes
+
+**¿Los 100 millones son iguales en todos los lenguajes?** No. Rust, Go, Java o C# pueden hacer bastantes más; Python, quizá diez veces menos. Sirve para saber si hablas de milésimas o de siglos, no para afinar.
+
+**¿Entonces da igual escribir código lento?** No. Da igual cuando los datos son pequeños **y seguirán siéndolo**. Si no lo sabes, pregunta.
+
+<Ojo>
+
+**No pruebes tu programa solo con datos pequeños.** Con 10 elementos, todo parece rápido. Pruébalo con el tamaño más grande que vaya a tener, y además antes de entregarlo.
+
+</Ojo>
+
+## En resumen
+
+- n máximo → opciones → entre **100 millones**.
+- Subconjuntos, hasta unos **26**. Órdenes, hasta **11**.
+- Contra la explosión no sirve otra máquina: hace falta **otra idea**.

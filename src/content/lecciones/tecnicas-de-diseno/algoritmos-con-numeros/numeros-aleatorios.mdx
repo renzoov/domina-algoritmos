@@ -1,0 +1,124 @@
+---
+minutos: 10
+resumen: "El azar de un ordenador es una cuenta que se repite. Cómo funciona, cómo barajar bien y cuándo no fiarse."
+preguntas:
+  - pregunta: "¿Qué pasa si empiezas dos veces con la misma semilla?"
+    opciones:
+      - texto: "Sale la misma lista de números"
+        bien: true
+      - texto: "Sale otra distinta"
+      - texto: "Da error"
+    explica: "Es una fórmula: a la misma entrada, la misma salida."
+  - pregunta: "Al barajar, ¿entre qué puestos se elige para el último?"
+    opciones:
+      - texto: "Entre los dos primeros"
+      - texto: "Entre todos, incluido él mismo"
+        bien: true
+      - texto: "Siempre el primero"
+    explica: "Tiene que poder quedarse donde está."
+  - pregunta: "¿Qué se usa para crear una contraseña?"
+    opciones:
+      - texto: "El azar normal"
+      - texto: "La hora"
+      - texto: "El azar seguro de tu lenguaje"
+        bien: true
+    explica: "El normal se puede adivinar."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un ordenador hace exactamente lo que se le dice. ¿Cómo va a sacar un número **al azar**?
+
+Casi siempre, no lo hace. Hace **como si**. Usa una cuenta cuyo resultado parece desordenado. Se les llama números **pseudoaleatorios**: «falsamente al azar».
+
+## Míralo paso a paso
+
+<Dibujo id="num-azar" />
+
+## La idea
+
+Empieza con un número, la **semilla**. Aplícale una cuenta con resto. El resultado es el siguiente número, y también la próxima entrada:
+
+> x → (x × 5 + 3) mod 16
+
+Desde el 7: 6, 1, 8, 11, 10, 5… Pasa por los 16 y **vuelve al 7**. A partir de ahí se repite entero.
+
+En la vida real la vuelta es larguísima. El del código usa módulo 2 147 483 647 y tarda más de 2000 millones en repetirse. Los de los lenguajes modernos, muchísimo más.
+
+## Que se repita es bueno
+
+**Misma semilla, mismos números.** Parece un defecto, y es muy útil:
+
+- **Pruebas**: si un caso al azar falla, con la semilla lo repites.
+- **Juegos**: un mundo inmenso cabe en un número. Compartes la semilla, y tu amigo ve el mismo.
+- **Ciencia**: otros pueden rehacer tu experimento.
+
+Si no pones semilla, el lenguaje usa una impredecible.
+
+## Barajar bien
+
+El método se llama **Fisher-Yates**. Del final al principio:
+
+1. Para el último puesto, elige uno al azar entre **todos**. Cámbialos.
+2. Ese ya está. Repite con los que quedan.
+
+Es como sacar papeles de una bolsa. Cada orden sale con la **misma** probabilidad, en **`O(n)`**.
+
+## El código
+
+<ElCodigo algoritmo="numeros-azar" />
+
+Con la semilla 2026 sale 6 4 2 3 1 5. En los siete lenguajes, porque la cuenta es la misma.
+
+## Barajar mal
+
+Parece inofensivo elegir **siempre entre todos** los puestos, en vez de solo entre los que quedan. Con 3 cartas hay 3 × 3 × 3 = **27** resultados posibles. Y órdenes hay **6**. 27 no se reparte entre 6: unos órdenes salen más que otros.
+
+También es mala idea ordenar con una comparación al azar. El resultado está torcido, y algunos algoritmos de ordenar se rompen.
+
+## El azar como herramienta
+
+- **Evitar el peor caso.** El pivote al azar de [quicksort](/buscar-y-ordenar/quicksort/elegir-el-pivote): nadie puede preparar una lista que lo estropee.
+- **Estimar.** Tira un millón de puntos en un cuadrado de lado 2 con un círculo de radio 1 dentro. La parte que cae dentro, por 4, es casi **3,14**. Se llama método de **Montecarlo**.
+- **Elegir de un chorro sin fin.** Quédate el primero. Al llegar el número i, cámbialo por él con probabilidad 1 entre i. Al final, todos tenían la misma opción, y no sabías cuántos eran.
+
+## Azar que protege
+
+Con unos cuantos números de un generador normal, se puede **calcular el siguiente**. Para una contraseña o una clave, es un desastre. Usa el **seguro**, que se alimenta de sucesos impredecibles del sistema:
+
+| Lenguaje | Azar seguro |
+|---|---|
+| Python | `secrets` |
+| JavaScript | `crypto.getRandomValues` |
+| Java | `SecureRandom` |
+| C# | `RandomNumberGenerator` |
+| Go | `crypto/rand` |
+| PHP | `random_int` |
+
+En Rust, el paquete `rand` ofrece los dos tipos.
+
+## Inténtalo
+
+<Construyelo ejercicio="ruleta" pide="Imagina los pesos en fila, uno detrás de otro. Resta cada peso al número hasta que quepa en el siguiente." />
+
+## Dudas frecuentes
+
+**¿Cómo saco un dado?** De 0 a 5, más 1. Tu lenguaje tiene una función para «entero entre a y b». Mira si **incluye** el último: cambia de uno a otro.
+
+**¿Qué tiene de malo `x % 6`?** Un poco. Si la cantidad de valores posibles no es múltiplo de 6, algunos salen un pelín más. Con números grandes no se nota. Las funciones del lenguaje ya lo corrigen.
+
+<Ojo>
+
+**No pongas la semilla dentro del ciclo.** Si la reinicias con la hora en cada vuelta, sacarás el **mismo** número muchas veces seguidas. Una vez, al empezar el programa.
+
+</Ojo>
+
+## En resumen
+
+- El azar normal es una **cuenta** que empieza en una semilla.
+- Baraja con **Fisher-Yates**, o con la función de tu lenguaje.
+- Para secretos, el **azar seguro**.

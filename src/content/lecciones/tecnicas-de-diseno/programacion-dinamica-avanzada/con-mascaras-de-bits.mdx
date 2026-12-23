@@ -1,0 +1,136 @@
+---
+minutos: 11
+resumen: "Cuando el estado es un grupo de cosas: guardar el grupo en un número y llenar la tabla."
+preguntas:
+  - pregunta: "¿Qué es una máscara?"
+    opciones:
+      - texto: "Una contraseña"
+      - texto: "Un número cuyos bits dicen qué cosas están en el grupo"
+        bien: true
+      - texto: "Una tabla"
+    explica: "El bit 2 encendido: la cosa 2 está dentro."
+  - pregunta: "¿Cuántos grupos hay con 10 ciudades?"
+    opciones:
+      - texto: "100"
+      - texto: "1024"
+        bien: true
+      - texto: "3 628 800"
+    explica: "2 elevado a 10. Las rutas son muchas más."
+  - pregunta: "¿Por qué basta recorrer los números de menor a mayor?"
+    opciones:
+      - texto: "Porque quitar una ciudad de un grupo siempre da un número menor"
+        bien: true
+      - texto: "Porque están ordenados por distancia"
+      - texto: "Es solo una costumbre"
+    explica: "Todo lo que hace falta ya se ha calculado."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+El [viajante](/grafos/problemas-clasicos-de-grafos/el-viajante): pasar por todas las ciudades y volver, haciendo los menos kilómetros. Allí conociste la idea de Held y Karp. Ahora ya sabes programación dinámica. Vas a ver **por qué funciona**, y a llenar la tabla.
+
+## Míralo paso a paso
+
+<Dibujo id="ava-viajante" />
+
+## La idea
+
+¿Qué hay que saber del pasado para poder seguir? Dos cosas:
+
+- **Qué ciudades** he visitado, para no repetir.
+- **En cuál estoy**, para saber cuánto cuesta ir a la siguiente.
+
+El **orden** en que las visité no importa. Esa es la clave de todo.
+
+1. **Significa**: d[grupo][a], lo mínimo para visitar ese grupo **acabando en a**.
+2. **Última decisión**: ¿desde qué ciudad b llegué a la a?
+3. **Fórmula**: la menor de d[grupo sin a][b] + km[b][a].
+4. **Caso base**: el grupo que solo tiene la salida, 0.
+
+## Un grupo dentro de un número
+
+¿Cómo se usa un **grupo** como fila de una tabla? Con un bit por ciudad:
+
+| Grupo | En bits | Número |
+|---|---|---|
+| ciudad 1 | 001 | 1 |
+| ciudades 1 y 2 | 011 | 3 |
+| ciudad 3 | 100 | 4 |
+| las tres | 111 | 7 |
+
+(En el dibujo, la ciudad 0 no se apunta, porque está siempre.) A ese número se le llama **máscara**.
+
+Tres operaciones, que verás con calma en la [próxima sección](/tecnicas-de-diseno/manipulacion-de-bits/mascaras-para-conjuntos):
+
+```
+¿está b?      g >> b & 1
+añadir b      g | (1 << b)
+quitar a      g ^ (1 << a)
+```
+
+Y un regalo: al quitar una ciudad, el número **baja**. Así que recorriendo los grupos de 1 en adelante, el orden sale solo.
+
+## El código
+
+<ElCodigo algoritmo="avanzada-viajante" />
+
+En el código la 0 sí ocupa un bit, el primero. Se guarda también **de dónde se vino**, para reconstruir la ruta.
+
+Las últimas casillas, con las tres visitadas:
+
+| Acaba en | Lleva | Volver | Total |
+|---|---|---|---|
+| 1 | 12 | 4 | **16** |
+| 2 | 14 | 9 | 23 |
+| 3 | 9 | 7 | **16** |
+
+Dos empatan, y es la **misma vuelta** en los dos sentidos: 0-3-2-1-0 y 0-1-2-3-0.
+
+## Cuánto se gana
+
+2ⁿ grupos × n finales × n anteriores: **`O(2ⁿ × n²)`**.
+
+| Ciudades | Todas las rutas | Con grupos |
+|---|---|---|
+| 5 | 24 | 800 |
+| 10 | 362 880 | 102 400 |
+| 15 | 87 000 millones | 7 millones |
+| 20 | 121 645 billones | **420 millones** |
+
+Con pocas, no compensa. Con 20, es la diferencia entre **décadas** y segundos. Con 25 falta memoria: la tabla tendría 800 millones de casillas.
+
+## Repartir trabajos
+
+Tres personas y tres trabajos, y cada una cobra distinto por cada uno. ¿Quién hace qué? El grupo son **los trabajos ya dados**. ¿Y la persona? No hace falta guardarla: si hay 2 trabajos dados, le toca a la **tercera**. El número de bits encendidos lo dice.
+
+Un estado con menos datos es una tabla más pequeña. Busca siempre qué se puede **deducir**.
+
+## Cuándo pensar en esto
+
+Si en el enunciado pone **n ≤ 20**, es casi una firma: 2²⁰ es un millón. El problema pide probar grupos.
+
+## Inténtalo
+
+<Construyelo ejercicio="reparte-los-trabajos" pide="d[grupo] es lo mínimo habiendo repartido esos trabajos. La persona que toca es el número de bits encendidos. Prueba a darle cada trabajo libre." />
+
+## Dudas frecuentes
+
+**¿Para repartir trabajos hay algo mejor?** Sí: el [flujo](/grafos/flujo-en-redes/asignacion-de-tareas) con costos, o el método húngaro. Funcionan con cientos de personas. Este es más fácil de escribir.
+
+**¿Por qué no un conjunto de los del lenguaje?** Se puede, como llave de un diccionario. Es mucho más lento y ocupa más. Un número se compara, se copia y se usa de índice en un paso.
+
+<Ojo>
+
+**Pon paréntesis en las operaciones de bits.** El orden en que se hacen cambia de un lenguaje a otro, y no es el que uno espera. En JavaScript, Java, C# y PHP, `g & 1 == 0` compara primero. Escribe `(g & 1) == 0`.
+
+</Ojo>
+
+## En resumen
+
+- ¿Importa el **grupo**, y no el orden? Máscara.
+- Un bit por cosa, y recorrer los números **de menor a mayor**.
+- Hasta unas **20** cosas.

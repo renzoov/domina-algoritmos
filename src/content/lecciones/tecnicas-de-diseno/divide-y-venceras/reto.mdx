@@ -1,0 +1,79 @@
+---
+titulo: "Reto: el mejor tramo"
+minutos: 25
+resumen: "El tramo seguido que más suma. Las mitades no bastan: el mejor puede cruzar el medio."
+preguntas:
+  - pregunta: "T(n) = 2 T(n/2) + n. ¿Cuánto cuesta?"
+    opciones:
+      - texto: "n"
+      - texto: "n log n"
+        bien: true
+      - texto: "n²"
+    explica: "a = 2 y bᵈ = 2: repartido entre los niveles."
+  - pregunta: "¿Cuántas llamadas hace la potencia rápida en cada nivel?"
+    opciones:
+      - texto: "1"
+        bien: true
+      - texto: "2"
+      - texto: "n"
+    explica: "La mitad se calcula una vez y se guarda."
+  - pregunta: "¿Qué cambió Karatsuba?"
+    opciones:
+      - texto: "Usó números más pequeños"
+      - texto: "Tres productos en lugar de cuatro"
+        bien: true
+      - texto: "Quitó las sumas"
+    explica: "Y el ahorro se repite en cada nivel."
+  - pregunta: "¿Qué parte costaba pensar en el par más cercano?"
+    opciones:
+      - texto: "Partir"
+      - texto: "Juntar"
+        bien: true
+      - texto: "El caso base"
+    explica: "Las parejas que cruzan la línea."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Este reto tiene la misma dificultad que los puntos: **lo que cruza el medio**.
+
+## Primera parte
+
+<Clasifica titulo="¿Sirve partir por la mitad?" pide="¿Es el mismo problema? ¿Los trozos son independientes? ¿Juntar es barato?" opciones={["Sirve", "No aporta nada", "Se repite trabajo"]} casos={[{ texto: "Ordenar un millón de fichas.", es: "Sirve", porque: "Mitades independientes, y mezclar es barato." }, { texto: "Encontrar el mayor de una lista, con un solo procesador.", es: "No aporta nada", porque: "Hay que mirarlos todos de todas formas." }, { texto: "Calcular un número de Fibonacci con su definición.", es: "Se repite trabajo", porque: "Pide las mismas cuentas una y otra vez." }, { texto: "Elevar un número a 1000.", es: "Sirve", porque: "Se saca de la mitad con una multiplicación." }, { texto: "Contar de cuántas maneras se sube una escalera de 40 peldaños, de 1 en 1 o de 2 en 2.", es: "Se repite trabajo", porque: "Son números de Fibonacci: los mismos trozos." }, { texto: "Los dos barcos más cercanos.", es: "Sirve", porque: "Con la franja, juntar cuesta poco." }]} />
+
+## Segunda parte
+
+Una lista dice cuánto ganó o perdió una tienda cada día. ¿Qué **tramo de días seguidos** suma más?
+
+Con 3, −5, 4, −1, 2, 1, −6, 3, el mejor es 4, −1, 2, 1: suma **6**.
+
+**Pista 1.** Parte la lista por la mitad. El mejor tramo está entero a la izquierda, entero a la derecha… o **cruza** el medio.
+
+**Pista 2.** El que cruza se compone de dos partes: una que **termina** justo en el medio, y otra que **empieza** ahí. Son independientes. Busca la mejor de cada una y súmalas.
+
+**Pista 3.** Para la primera, camina desde el medio hacia la izquierda sumando, y apunta el máximo. Para la otra, hacia la derecha.
+
+<Construyelo ejercicio="el-mejor-tramo" pide="La respuesta es la mayor de tres: izquierda, derecha y cruzada. Con un solo número, es él mismo, aunque sea negativo." />
+
+Con la lista del ejemplo, partida en 3, −5, 4, −1 y 2, 1, −6, 3:
+
+| | Suma |
+|---|---|
+| Mejor de la izquierda | 4 |
+| Mejor de la derecha | 3 |
+| Cruza: desde el medio hacia atrás, 4 − 1 | 3 |
+| Cruza: hacia delante, 2 + 1 | 3 |
+| Cruza, en total | **6** |
+
+Dos mitades y un recorrido: a = 2, b = 2, d = 1. Es **n log n**, contra el n² de probar todos los tramos.
+
+Existe una solución todavía mejor, de **una sola pasada**, el algoritmo de Kadane. Si se te ocurre, úsala: también pasa las pruebas.
+
+## Lo que te llevas
+
+- **Partir, resolver, juntar**: el ingenio está en juntar.
+- El **teorema maestro**: compara a con bᵈ.
+- Una llamada en vez de dos, o tres en vez de cuatro, lo cambian **todo**.
+- Si los trozos se repiten, hace falta memoria.
+
+Hasta ahora hemos mirado todas las opciones, o las hemos repartido. ¿Y si no hiciera falta mirarlas? Coger siempre **lo mejor que ves**, sin pensar en el futuro. A veces funciona, y a veces es un desastre. Es la siguiente sección.

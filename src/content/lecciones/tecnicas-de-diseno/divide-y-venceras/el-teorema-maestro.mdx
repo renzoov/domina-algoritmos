@@ -1,0 +1,120 @@
+---
+minutos: 10
+resumen: "Calcular cuánto tarda un algoritmo recursivo con tres números y una sola comparación."
+preguntas:
+  - pregunta: "En T(n) = 2 T(n/2) + n, ¿qué es la «n» del final?"
+    opciones:
+      - texto: "Las llamadas"
+      - texto: "Lo que cuesta partir y juntar"
+        bien: true
+      - texto: "El tamaño de cada mitad"
+    explica: "El 2 son las llamadas, y n/2, su tamaño."
+  - pregunta: "Cada nivel cuesta igual que el anterior. ¿Cuánto cuesta todo?"
+    opciones:
+      - texto: "Lo de un nivel por el número de niveles"
+        bien: true
+      - texto: "Lo de un nivel"
+      - texto: "n²"
+    explica: "De ahí sale el log n de la mezcla."
+  - pregunta: "Si cada nivel cuesta más que el anterior, ¿quién manda?"
+    opciones:
+      - texto: "El primero"
+      - texto: "El último, el de las hojas"
+        bien: true
+      - texto: "El del medio"
+    explica: "Es tan grande que los demás casi no cuentan."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un algoritmo se llama a sí mismo tres veces con la mitad de los datos, y además recorre la lista entera. ¿Es más rápido que n²? ¿Más lento que n log n? A simple vista, nadie lo sabe.
+
+Con la mezcla lo calculaste [desplegando los niveles](/buscar-y-ordenar/ordenamiento-por-mezcla/complejidad). Se puede hacer siempre así, pero cansa. Hay un **atajo**.
+
+## Míralo paso a paso
+
+<Dibujo id="div-maestro" />
+
+## La idea
+
+Casi todos estos algoritmos caben en tres números:
+
+- **a**: cuántas llamadas hace.
+- **b**: entre cuánto divide el tamaño.
+- **d**: el exponente de lo que cuesta partir y juntar. Si cuesta n, d es 1. Si cuesta n², es 2. Si es un paso fijo, 0.
+
+Se escribe:
+
+> T(n) = a × T(n ÷ b) + nᵈ
+
+Al bajar un nivel ocurren **dos cosas a la vez**: hay **a** veces más piezas, y cada una cuesta **bᵈ** veces menos. ¿Quién gana?
+
+## Los tres casos
+
+| Compara | El trabajo está… | Costo |
+|---|---|---|
+| a < bᵈ | **arriba** | nᵈ |
+| a = bᵈ | **repartido** | nᵈ × log n |
+| a > bᵈ | **abajo** | n elevado a log_b a |
+
+Ya está. Eso es el **teorema maestro**.
+
+- **Arriba**: cada nivel cuesta menos que el anterior. El primero se lleva casi todo.
+- **Repartido**: todos cuestan lo mismo. Se multiplica por el número de niveles.
+- **Abajo**: cada nivel cuesta más. Manda el último, el de las piezas diminutas.
+
+## Los ejemplos, uno por uno
+
+| Algoritmo | a | b | d | bᵈ | Costo |
+|---|---|---|---|---|---|
+| Búsqueda binaria | 1 | 2 | 0 | 1 | **log n** |
+| Mezcla | 2 | 2 | 1 | 2 | **n log n** |
+| Recorrer un árbol | 2 | 2 | 0 | 1 | **n** |
+| Karatsuba | 3 | 2 | 1 | 2 | **n^1,58** |
+| Dos mitades y n² | 2 | 2 | 2 | 4 | **n²** |
+
+Mira la **mezcla** en el dibujo, con 16 datos: 16, 16, 16, 16, 16. Cinco niveles iguales.
+
+Mira **Karatsuba**: 16, 24, 36, 54, 81. Cada nivel es **vez y media** el anterior. El último ya es más de un tercio del total, y con más datos la diferencia crece.
+
+## ¿Y ese log_b a?
+
+Es el número de **hojas**. Cada nivel multiplica las piezas por a, y hay log_b n niveles. Al final hay n elevado a log_b a piezas.
+
+Para Karatsuba: ¿a cuánto hay que elevar 2 para que dé 3? A **1,58**. Así que cuesta n^1,58: más que n log n, y bastante menos que n².
+
+Con recorrer un árbol: ¿a cuánto hay que elevar 2 para que dé 2? A 1. Cuesta n, como era de esperar.
+
+## Cómo usarlo
+
+1. Cuenta las **llamadas** que hace la función: a.
+2. Mira con qué **tamaño** las hace: b.
+3. Mira cuánto cuesta **todo lo demás** de la función: d.
+4. Compara a con bᵈ.
+
+La pregunta del principio: tres llamadas con la mitad, y recorre la lista. a = 3, b = 2, d = 1. Tres es más que dos: manda abajo, n^1,58. Es **mejor que n²** y peor que n log n.
+
+## Inténtalo
+
+<Construyelo ejercicio="quien-manda" pide="Calcula b elevado a d y compáralo con a. Nada más." />
+
+## Dudas frecuentes
+
+**¿Sirve para cualquier recursión?** No. Los trozos tienen que ser **una fracción** del total. Fibonacci llama con n − 1 y n − 2, que no lo son. Ahí toca dibujar el árbol.
+
+**¿Y si los trozos no son iguales?** El teorema no se aplica tal cual. Hay versiones más generales, y casi nunca las necesitarás.
+
+<Ojo>
+
+**Cuenta las llamadas que se hacen, no las que están escritas.** La búsqueda binaria tiene dos llamadas en el código, una en cada rama del `si`. Pero solo se ejecuta **una**: a es 1.
+
+</Ojo>
+
+## En resumen
+
+- Tres números: **llamadas, división y exponente**.
+- Compara **a** con **bᵈ**: arriba, repartido o abajo.
+- Solo si los trozos son una **fracción** del total.

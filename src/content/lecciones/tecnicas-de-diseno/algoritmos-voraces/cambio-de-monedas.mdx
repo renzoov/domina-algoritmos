@@ -1,0 +1,114 @@
+---
+minutos: 8
+resumen: "La moneda más grande que quepa. Funciona con las monedas de tu bolsillo, y falla con otras."
+preguntas:
+  - pregunta: "¿Qué regla usa el método?"
+    opciones:
+      - texto: "La moneda más grande que quepa"
+        bien: true
+      - texto: "La más pequeña"
+      - texto: "La que más hay en la caja"
+    explica: "Y se repite hasta llegar a cero."
+  - pregunta: "Con monedas de 4, 3 y 1, ¿qué devuelve para 6?"
+    opciones:
+      - texto: "3 y 3"
+      - texto: "4, 1 y 1"
+        bien: true
+      - texto: "No puede"
+    explica: "Tres monedas, cuando bastaban dos."
+  - pregunta: "¿De qué depende que acierte?"
+    opciones:
+      - texto: "Del total"
+      - texto: "De qué monedas existen"
+        bien: true
+      - texto: "De la suerte"
+    explica: "Con las del euro siempre acierta. Con otras, no."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Trabajas en una caja. Hay que devolver 88 céntimos con las **menos monedas** posibles. Lo haces sin pensar: una de 50, una de 20, una de 10… ¿Te has preguntado si eso es siempre lo mejor?
+
+## Míralo paso a paso
+
+<Dibujo id="vor-monedas" />
+
+## La idea
+
+La regla que todos usamos: **la moneda más grande que quepa**, y repetir con lo que falta.
+
+Con 88 y las monedas del euro: 50, 20, 10, 5, 2, 1. Seis monedas, y no se puede con menos.
+
+Ahora imagina un país con monedas de **4, 3 y 1**. Hay que devolver 6. El método coge la de 4, y ya solo caben unos: 4, 1, 1. **Tres** monedas. Pero 3 y 3 son **dos**.
+
+Coger la de 4 parecía buena idea. Y cerró la puerta a la solución perfecta.
+
+## El código
+
+<ElCodigo algoritmo="voraz-monedas" />
+
+| Falta | Coge | Queda |
+|---|---|---|
+| 6 | 4 | 2 |
+| 2 | 1 (el 3 no cabe) | 1 |
+| 1 | 1 | 0 |
+
+## ¿Por qué con el euro sí?
+
+Con 50, 20, 10, 5, 2 y 1, se puede comprobar que una solución perfecta **nunca** lleva:
+
+- dos monedas de 1: se cambian por una de 2.
+- dos de 5: por una de 10.
+- dos de 10: por una de 20.
+- tres de 20: por una de 50 y una de 10.
+- dos de 2 y una de 1: por una de 5.
+
+Con esos límites, las monedas pequeñas juntas **no llegan** a sumar una grande. Así que, si cabe una de 50, tiene que estar. La elección voraz es segura.
+
+Las monedas en las que siempre funciona forman un **sistema canónico**. Los países eligen sus monedas así, entre otras cosas, para que dar el cambio sea fácil.
+
+## Un caso real que falla
+
+Estados Unidos tiene monedas de 25, 10, 5 y 1. Funciona. Pero si se **acaban las de 5**, quedan 25, 10 y 1. Para devolver 30:
+
+- Voraz: 25 + 1 + 1 + 1 + 1 + 1. **Seis.**
+- Mejor: 10 + 10 + 10. **Tres.**
+
+Una máquina de café puede encontrarse con esto cualquier tarde.
+
+## Y si falla, ¿qué?
+
+Se necesita mirar **más de una opción** por paso. Para devolver 6 con 4, 3 y 1: ¿qué es mejor, una de 4 y resolver 2, una de 3 y resolver 3, o una de 1 y resolver 5? Se prueban las tres y se guarda cada respuesta para no repetirla.
+
+Es **programación dinámica**, y este mismo problema vuelve en la [47.2](/tecnicas-de-diseno/programacion-dinamica-clasica/cambio-de-monedas).
+
+| | Voraz | Dinámica |
+|---|---|---|
+| Acierta | según las monedas | **siempre** |
+| Pasos para 88 | 6 | unos 500 |
+
+## Inténtalo
+
+<Construyelo ejercicio="voraz-acierta" pide="Calcula dos números y compáralos: las monedas del método voraz, y el mínimo de verdad. Para el mínimo, resuelve primero 1, luego 2, luego 3… cada total usa los anteriores." />
+
+## Dudas frecuentes
+
+**¿Y si no hay moneda de 1?** Puede que lo voraz se quede atascado aunque haya solución. Con 5 y 3, para 9: coge 5 y luego 3, y falta 1. Pero 3 + 3 + 3 funciona.
+
+**¿Cómo sé si unas monedas son canónicas?** Compara con la solución exacta para muchos totales. Se sabe que, si hay un fallo, aparece antes de la suma de las dos monedas más grandes. Con 4, 3 y 1: antes de 7. Y así es, en el 6.
+
+<Ojo>
+
+**Trabaja en céntimos, con enteros.** Con 0,88 en decimales, las restas dejan restos como 0,00999999, y puede faltarte la última moneda.
+
+</Ojo>
+
+## En resumen
+
+- **La más grande que quepa.**
+- Que acierte depende de **las monedas**, no del total.
+- Si falla: **programación dinámica**.

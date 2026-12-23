@@ -1,0 +1,125 @@
+---
+minutos: 10
+resumen: "Cuántos grupos se pueden formar, con números enormes y millones de preguntas: preparar dos filas y responder en un paso."
+preguntas:
+  - pregunta: "¿Qué cuenta C(5, 2)?"
+    opciones:
+      - texto: "Las maneras de ordenar 5 cosas"
+      - texto: "Los grupos de 2 que se pueden elegir entre 5"
+        bien: true
+      - texto: "5 entre 2"
+    explica: "Son 10, sin importar el orden."
+  - pregunta: "¿Qué se prepara antes de responder?"
+    opciones:
+      - texto: "Los factoriales y sus inversos"
+        bien: true
+      - texto: "Todas las combinaciones"
+      - texto: "Los primos"
+    explica: "Con dos filas se responde cualquier pregunta."
+  - pregunta: "¿Por qué hace falta el inverso?"
+    opciones:
+      - texto: "Para ir más rápido"
+      - texto: "Porque la fórmula divide, y con restos no se divide"
+        bien: true
+      - texto: "Para ordenar"
+    explica: "Se multiplica por el inverso del factorial."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+En la [45](/tecnicas-de-diseno/backtracking/combinaciones) generaste grupos: de 5 personas, elegir 2. Salían 10. ¿Y de 1000 personas, elegir 500? No se pueden generar: el número tiene **300 cifras**. Pero se puede **contar**, y dar el resto entre 1 000 000 007.
+
+¿Y si te hacen un **millón** de preguntas así? Hay que responder cada una al instante.
+
+## Míralo paso a paso
+
+<Dibujo id="num-combinar" />
+
+## La fórmula
+
+Se escribe **C(n, k)**: grupos de k entre n.
+
+Con 5 y 2: la primera persona se elige de 5 maneras y la segunda de 4. Son 20. Pero «ana y leo» y «leo y ana» son el mismo grupo, así que cada uno se ha contado 2 veces: **10**.
+
+Con **factoriales** (5! = 5 × 4 × 3 × 2 × 1):
+
+> C(n, k) = n! ÷ (k! × (n − k)!)
+
+120 ÷ (2 × 6) = 10.
+
+## El problema de dividir
+
+500! no cabe en ninguna parte: se guarda su resto. Y ya sabes que **con restos no se divide**. Se multiplica por el inverso:
+
+> n! × inverso(k!) × inverso((n − k)!)
+
+## Prepararlo todo
+
+Calcular factoriales e inversos en cada pregunta sería lento. Hazlo **una vez**, para todos:
+
+**Factoriales**, hacia delante: cada uno es el anterior por i.
+
+**Inversos**, hacia **atrás**. Calcula solo el último, con una [potencia](/tecnicas-de-diseno/algoritmos-con-numeros/potencia-modular). Los demás salen solos: el inverso de 5! es el de 6! **por 6**. (6! lleva un 6 de más. Al multiplicar por 6, se quita.)
+
+Una sola potencia en vez de un millón.
+
+## El código
+
+<ElCodigo algoritmo="numeros-combinar" />
+
+En el dibujo, con módulo 7:
+
+| | 0 | 2 | 3 | 5 |
+|---|---|---|---|---|
+| factorial | 1 | 2 | 6 | **1** |
+| inverso | 1 | **4** | **6** | 1 |
+
+C(5, 2) → 1 × 4 × 6 = 24, que deja **3**. Y 10 deja 3. ✓
+
+Preparar cuesta **`O(n)`**. Cada pregunta, **`O(1)`**: tres números multiplicados.
+
+## Otra manera: el triángulo
+
+> C(n, k) = C(n − 1, k − 1) + C(n − 1, k)
+
+O la persona n está en el grupo, o no está. Es el **triángulo de Pascal**, una tabla de programación dinámica. Solo suma: **no divide**, así que vale con cualquier módulo. Pero la tabla ocupa n².
+
+| | Factoriales | Triángulo |
+|---|---|---|
+| Preparar | n | n² |
+| Módulo | primo, mayor que n | cualquiera |
+| Hasta | millones | unos 5000 |
+
+## Dónde aparecen
+
+**Caminos en una cuadrícula.** En la [46](/tecnicas-de-diseno/programacion-dinamica/caminos-en-una-cuadricula) llenabas una tabla. Sin muros no hace falta: en 3 filas y 4 columnas, son 5 pasos, y 2 bajan. ¿Cuáles? **C(5, 2) = 10**.
+
+**Repartir.** 7 caramelos iguales entre 3 niños. Pon los 7 en fila con **2 separadores**: 9 puestos, y eliges dónde van los separadores. C(9, 2) = **36**.
+
+**Probabilidades.** De 10 lanzamientos de moneda, ¿cuántas veces salen 5 caras? C(10, 5) = 252 de 1024: una de cada cuatro.
+
+## Inténtalo
+
+<Construyelo ejercicio="caminos-con-modulo" pide="Son filas + columnas − 2 pasos, y filas − 1 bajan. El módulo es pequeño, así que en JavaScript los productos caben sin BigInt." />
+
+## Dudas frecuentes
+
+**¿Y si importa el orden?** Entonces son n! ÷ (n − k)!: no se quitan los repetidos. 5 × 4 = 20.
+
+**¿Y si k es mayor que n?** Cero maneras. Compruébalo, o leerás fuera de la lista.
+
+<Ojo>
+
+**n tiene que ser menor que el módulo.** Si llega a p, el factorial lleva dentro el propio p y deja **0**, que no tiene inverso. Todo lo demás sale 0, sin ningún aviso. Con 1 000 000 007 no suele pasar. Con módulos pequeños, sí.
+
+</Ojo>
+
+## En resumen
+
+- C(n, k): grupos **sin orden**.
+- Dos filas preparadas: **factoriales e inversos**.
+- Un inverso con potencia, los demás **hacia atrás**.

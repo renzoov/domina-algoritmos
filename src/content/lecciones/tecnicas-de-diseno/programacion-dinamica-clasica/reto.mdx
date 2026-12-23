@@ -1,0 +1,77 @@
+---
+titulo: "Reto: el corrector"
+minutos: 25
+resumen: "Un corrector ortográfico de verdad: encuentra la palabra más parecida del diccionario."
+preguntas:
+  - pregunta: "En la mochila 0-1, al meter la caja, ¿qué fila se mira?"
+    opciones:
+      - texto: "La de arriba"
+        bien: true
+      - texto: "La misma"
+      - texto: "La última"
+    explica: "En la misma, la caja podría entrar dos veces."
+  - pregunta: "¿Qué se busca en «maneras de pagar» que no se busca en la escalera?"
+    opciones:
+      - texto: "El mínimo"
+      - texto: "Que el orden no cuente"
+        bien: true
+      - texto: "El máximo"
+    explica: "Por eso las monedas van en el ciclo de fuera."
+  - pregunta: "En la distancia de edición, ¿qué cuesta emparejar dos letras iguales?"
+    opciones:
+      - texto: "Nada"
+        bien: true
+      - texto: "1"
+      - texto: "2"
+    explica: "Se copia la diagonal."
+  - pregunta: "¿Con qué orden se llena una tabla de tramos?"
+    opciones:
+      - texto: "Fila a fila"
+      - texto: "De los tramos cortos a los largos"
+        bien: true
+      - texto: "Al revés"
+    explica: "Los largos se construyen con los cortos."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Has aprendido ocho clásicos. Lo importante no es recordarlos, sino **reconocerlos** disfrazados.
+
+## Primera parte
+
+<Clasifica titulo="¿Qué clásico es?" pide="Busca qué se gasta, qué se compara y qué se quiere saber." opciones={["Mochila", "Dos textos", "Subida", "Tramos"]} casos={[{ texto: "Tienes 3 horas y varias tareas con puntos. ¿Cuáles haces para sumar más?", es: "Mochila", porque: "Se gasta tiempo, y cada tarea entra o no." }, { texto: "Encontrar qué líneas cambiaron entre dos versiones de un programa.", es: "Dos textos", porque: "Lo que comparten, en orden: la subsecuencia común." }, { texto: "Apilar cajas, cada una más pequeña que la de debajo.", es: "Subida", porque: "Se ordenan por un lado y se busca la subida en el otro." }, { texto: "En qué orden unir varios archivos vecinos para trabajar lo menos posible.", es: "Tramos", porque: "La última unión parte la fila en dos tramos." }, { texto: "Pagar una cantidad exacta con el menor número de sellos.", es: "Mochila", porque: "Son las monedas: una mochila con objetos repetidos." }, { texto: "Buscar nombres mal escritos en una lista de clientes.", es: "Dos textos", porque: "Distancia de edición." }]} />
+
+## Segunda parte
+
+Vas a construir el **corrector** de un teléfono. Te dan lo que se escribió y una lista de palabras. Devuelve la que necesita **menos cambios**.
+
+**Pista 1.** Ya tienes la pieza principal: la distancia de edición entre dos palabras. Escríbela como una función aparte y pruébala sola.
+
+**Pista 2.** Recorre el diccionario guardando la mejor hasta ahora.
+
+**Pista 3.** Si empatan, gana **la primera**. Así que cambia solo si la nueva es **menor**, no igual.
+
+<Construyelo ejercicio="corrige-la-palabra" pide="Una función para la distancia, y un ciclo que se queda con la menor." />
+
+Con «kasa» y masa, casa, cosa:
+
+| Palabra | Cambios |
+|---|---|
+| masa | k → m: **1** |
+| casa | k → c: 1 |
+| cosa | k → c, a → o: 2 |
+
+Empatan masa y casa, y sale **masa**, por ir antes. Una persona elegiría casa, claro: la k y la c **suenan igual**. ¿Cómo lo arreglarías? Haciendo que cambiar k por c cueste menos. Los correctores de verdad también miran qué palabras son más **frecuentes** y cuál encaja en la frase.
+
+## Un atajo
+
+Si dos palabras se llevan 4 letras de diferencia, hacen falta **al menos 4** cambios. Si ya tienes una a distancia 1, ni la calcules. Es una **poda**, como las de backtracking. Las técnicas se mezclan.
+
+## Lo que te llevas
+
+- **Mochila**: algo se gasta. ¿Se repiten los objetos?
+- **Dos textos**: tabla de letras, y mirar las dos últimas.
+- **Subida**: la casilla dice dónde acaba.
+- **Tramos**: probar todos los cortes, de cortos a largos.
+
+Hasta aquí, los estados eran números y posiciones. ¿Puede ser un **árbol** entero? ¿Y un **grupo de ciudades**? Sí. En la próxima sección, la programación dinámica más potente. Con ella, por fin, el viajante.

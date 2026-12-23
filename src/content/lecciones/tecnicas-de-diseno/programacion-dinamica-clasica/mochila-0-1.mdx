@@ -1,0 +1,124 @@
+---
+minutos: 10
+resumen: "Cajas cerradas y una mochila con límite. La tabla que hay detrás de media programación dinámica."
+preguntas:
+  - pregunta: "¿Qué significa la casilla de la fila f y la columna c?"
+    opciones:
+      - texto: "Lo mejor usando las f primeras cajas en una mochila de c kilos"
+        bien: true
+      - texto: "Lo que pesa la caja f"
+      - texto: "Cuántas cajas caben"
+    explica: "Con esa frase, la fórmula sale sola."
+  - pregunta: "¿Cuál es la última decisión?"
+    opciones:
+      - texto: "Qué mochila comprar"
+      - texto: "Meter la caja f o no meterla"
+        bien: true
+      - texto: "En qué orden meterlas"
+    explica: "Dos opciones, y se queda la mejor."
+  - pregunta: "Si metes una caja de 3 kilos en una mochila de 7, ¿qué se mira?"
+    opciones:
+      - texto: "La fila de arriba, columna 7"
+      - texto: "La fila de arriba, columna 4"
+        bien: true
+      - texto: "La misma fila, columna 3"
+    explica: "Quedan 4 kilos para las cajas anteriores."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Una mochila aguanta **7 kilos**. Hay cuatro cajas, y no se pueden abrir: o entra entera, o se queda.
+
+| Caja | Kilos | Valor |
+|---|---|---|
+| A | 1 | 1 |
+| B | 3 | 4 |
+| C | 4 | 5 |
+| D | 5 | 7 |
+
+¿Cuáles te llevas? Ya viste que lo voraz [aquí falla](/tecnicas-de-diseno/algoritmos-voraces/mochila-fraccionaria). La D es la que más vale por kilo, y con ella solo llegas a 8.
+
+## Míralo paso a paso
+
+<Dibujo id="cla-mochila" />
+
+## La idea
+
+Las cinco preguntas:
+
+1. **Significa**: t[f][c] es lo mejor con las **f primeras cajas** y una mochila de **c kilos**.
+2. **Última decisión**: ¿meto la caja f?
+3. **Fórmula**:
+   - No: t[f − 1][c]. Lo de arriba.
+   - Sí: su valor + t[f − 1][c − kilos]. Lo de arriba, **más a la izquierda**.
+4. **Casos base**: sin cajas, 0.
+5. **Orden**: fila a fila.
+
+¿Por qué hace falta saber lo mejor para mochilas de **todos** los tamaños? Porque al meter una caja, lo que queda es una mochila **más pequeña**. Y esa pregunta ya tiene que estar respondida.
+
+## El código
+
+<ElCodigo algoritmo="clasica-mochila" />
+
+Las casillas de 7 kilos, columna por columna de cajas:
+
+| Con | Sin ella | Con ella | Mejor |
+|---|---|---|---|
+| A | 0 | 1 + 0 | 1 |
+| A, B | 1 | 4 + 1 | 5 |
+| A, B, C | 5 | 5 + 4 | **9** |
+| las cuatro | 9 | 7 + 1 | **9** |
+
+B y C: 7 kilos justos, valor 9.
+
+Para saber **cuáles** son, se vuelve desde el final. Si el número es igual que el de arriba, esa caja no entró. Si es distinto, entró: apúntala y muévete a la izquierda tantos kilos como pese.
+
+## Cuánto cuesta
+
+n cajas × K kilos: **`O(n × K)`**. Con 100 cajas y 1000 kilos, cien mil pasos. La fuerza bruta miraría 2¹⁰⁰ grupos.
+
+Pero hay truco. Si la mochila aguanta **mil millones** de gramos, la tabla tiene mil millones de columnas por caja. El costo depende del **número escrito**, no de cuántos datos hay. Se llama **pseudopolinómico**. Nadie conoce un método que sea rápido siempre.
+
+## Tres mochilas
+
+| Cada objeto… | Al meterlo se mira |
+|---|---|
+| Una vez como mucho | la fila de **arriba** |
+| Todas las que quieras | la **misma** fila |
+| Se puede partir | nada: es voraz |
+
+Un detalle tan pequeño como mirar arriba o al lado cambia el problema. La segunda es la de las monedas, en la próxima lección.
+
+## Dónde se esconde
+
+- Elegir proyectos con un **presupuesto** limitado.
+- Llenar un disco con los archivos más importantes.
+- Repartir en dos partes iguales: la [47.6](/tecnicas-de-diseno/programacion-dinamica-clasica/particion-de-un-conjunto).
+
+Si oyes «tengo un **límite** y quiero **lo mejor**», piensa en ella.
+
+## Inténtalo
+
+<Construyelo ejercicio="que-llevo-en-la-mochila" pide="Guarda la tabla entera. Después, desde la última caja hacia arriba: si el número cambia respecto a la fila anterior, esa caja está dentro." />
+
+## Dudas frecuentes
+
+**¿Importa el orden de las cajas?** No. La tabla intermedia cambia, y el resultado es el mismo.
+
+**¿Y si los pesos tienen decimales?** Pásalos a enteros: gramos en vez de kilos. Las columnas tienen que ser números enteros.
+
+<Ojo>
+
+**No confundas la columna con el peso usado.** La columna 7 significa «caben hasta 7», no «pesa 7 justos». Por eso la última fila puede tener el mismo valor en varias columnas.
+
+</Ojo>
+
+## En resumen
+
+- **Cajas por kilos**: una tabla.
+- Meterla o no: arriba, o **arriba a la izquierda**.
+- **`O(n × K)`**: cuidado si el límite es enorme.

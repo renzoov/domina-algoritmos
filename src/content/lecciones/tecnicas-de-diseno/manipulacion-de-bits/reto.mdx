@@ -1,0 +1,75 @@
+---
+titulo: "Reto: el que sale una vez"
+minutos: 25
+resumen: "Todos salen tres veces menos uno. El truco del xor no vale: hay que mirar columna a columna."
+preguntas:
+  - pregunta: "¿Cómo se apaga el último 1 de x?"
+    opciones:
+      - texto: "x & (x − 1)"
+        bien: true
+      - texto: "x | 1"
+      - texto: "x >> 1"
+    explica: "Restar 1 le da la vuelta a ese 1 y a lo de su derecha."
+  - pregunta: "¿Qué da x ^ y si son iguales?"
+    opciones:
+      - texto: "1"
+      - texto: "x"
+      - texto: "0"
+        bien: true
+    explica: "Ningún puesto es distinto."
+  - pregunta: "¿Qué número representa el grupo con las cosas 0 y 3?"
+    opciones:
+      - texto: "3"
+      - texto: "9"
+        bien: true
+      - texto: "8"
+    explica: "1 + 8."
+  - pregunta: "¿Qué es 1 << 40 en Java?"
+    opciones:
+      - texto: "2 elevado a 40"
+      - texto: "256"
+        bien: true
+      - texto: "0"
+    explica: "El 1 tiene 32 bits, y el movimiento se cuenta dentro de 32."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Un número, muchas respuestas de sí o no. Vamos a juntarlo todo.
+
+## Primera parte
+
+<Clasifica titulo="¿Qué operación?" pide="Piensa si hay que filtrar, juntar, encontrar diferencias o cambiar de puesto." opciones={["& (y)", "| (o)", "^ (xor)", "<< o >>"]} casos={[{ texto: "Saber si un usuario tiene el permiso de borrar.", es: "& (y)", porque: "Se filtra ese bit y se mira si queda algo." }, { texto: "Dar a un usuario el permiso de borrar, lo tenga ya o no.", es: "| (o)", porque: "Enciende sin estropear si ya estaba." }, { texto: "En cuántos bits se diferencian dos huellas de fotos.", es: "^ (xor)", porque: "Deja un 1 donde son distintas. Después se cuentan." }, { texto: "Multiplicar por 1024.", es: "<< o >>", porque: "Diez puestos a la izquierda." }, { texto: "Los amigos que tienen en común dos personas.", es: "& (y)", porque: "Están en los dos grupos." }, { texto: "Encontrar el único número que no se repite entre parejas.", es: "^ (xor)", porque: "Cada pareja se anula." }]} />
+
+## Segunda parte
+
+En una lista, todos los números salen **tres** veces, menos uno, que sale **una**. Encuéntralo. Con muy poca memoria.
+
+El xor falla: tres iguales dan x ^ x ^ x = x. No se anulan.
+
+**Pista 1.** No mires los números: mira **las columnas**. Con 2, 2, 3, 2:
+
+| Número | Puesto 1 | Puesto 0 |
+|---|---|---|
+| 2 | 1 | 0 |
+| 2 | 1 | 0 |
+| 3 | 1 | 1 |
+| 2 | 1 | 0 |
+| **Unos** | **4** | **1** |
+
+**Pista 2.** Un número que sale tres veces añade **3 o 0** unos a cada columna. Entonces, el resto de dividir entre 3 solo depende del solitario. 4 deja 1, y 1 deja 1.
+
+**Pista 3.** Los restos son los bits de la respuesta: 11, o sea **3**.
+
+<Construyelo ejercicio="el-que-sale-una-vez" pide="Para cada puesto de 0 a 29: cuenta cuántos números lo tienen encendido. Si al dividir entre 3 sobra algo, enciende ese bit en la respuesta." />
+
+Son 30 recorridos de la lista: **`O(n)`**, y un par de números de memoria. Y vale para cualquier cantidad: si los demás salen cinco veces, divide entre 5. El xor es el caso del **2**: ahí el resto entre 2 se calcula solo.
+
+## Lo que te llevas
+
+- **&** filtra, **|** junta, **^** compara, **\<\<** y **>>** mueven.
+- **x & (x − 1)** apaga el último 1.
+- Un número es un **grupo**, y contar da todos los grupos.
+- Cuando un truco no vale, vuelve a **las columnas**.
+
+Queda la última sección de la ruta: los **números**. Primos, divisores, restos y potencias enormes. Con lo que protege tus contraseñas, y con un buen uso del azar.

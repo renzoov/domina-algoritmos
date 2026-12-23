@@ -1,0 +1,117 @@
+---
+minutos: 8
+resumen: "¿De cuántas maneras se sube una escalera? Contar caminos sumando de dónde se viene."
+preguntas:
+  - pregunta: "¿Cómo se llega al escalón 5, con saltos de 1 o 2?"
+    opciones:
+      - texto: "Solo desde el 4"
+      - texto: "Desde el 4 o desde el 3"
+        bien: true
+      - texto: "Desde cualquiera"
+    explica: "El último salto fue de 1 o de 2."
+  - pregunta: "¿Por qué se suman las maneras?"
+    opciones:
+      - texto: "Porque son caminos distintos: acaban de forma diferente"
+        bien: true
+      - texto: "Porque es Fibonacci"
+      - texto: "Porque se eligen los mejores"
+    explica: "Contar suma. Buscar lo mejor compara."
+  - pregunta: "¿De cuántas maneras se llega al suelo?"
+    opciones:
+      - texto: "0"
+      - texto: "1"
+        bien: true
+      - texto: "2"
+    explica: "Una: no hacer nada. Con 0, toda la tabla saldría a cero."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Una escalera de 8 peldaños. Puedes subir de uno en uno o de dos en dos, y mezclarlo como quieras. ¿De **cuántas maneras** distintas puedes llegar arriba?
+
+Intenta escribirlas todas. A la tercera línea querrás otro método.
+
+## Míralo paso a paso
+
+<Dibujo id="din-escalera" />
+
+## La idea
+
+Las cinco preguntas:
+
+1. **Significa**: maneras[i] es de cuántas formas se llega al peldaño i.
+2. **Última decisión**: ¿cómo fue el último salto? De 1, desde i − 1. O de 2, desde i − 2.
+3. **Fórmula**: maneras[i] = maneras[i − 1] + maneras[i − 2].
+4. **Caso base**: maneras[0] = **1**.
+5. **Orden**: de abajo arriba.
+
+¡Es Fibonacci! 1, 1, 2, 3, 5, 8, 13, 21, **34**.
+
+¿Por qué se **suman**? Todas las formas que acaban con un salto de 1 son distintas de las que acaban con uno de 2. No se repite ninguna, y no falta ninguna.
+
+## El código
+
+Para cualquier lista de saltos permitidos:
+
+<ElCodigo algoritmo="dinamica-escalera" />
+
+| Peldaño | Con 1 o 2 | Con 1, 2 o 3 |
+|---|---|---|
+| 0 | 1 | 1 |
+| 1 | 1 | 1 |
+| 2 | 2 | 2 |
+| 3 | 3 | **4** |
+| 4 | 5 | 7 |
+| 5 | 8 | 13 |
+| 8 | **34** | **81** |
+
+Mira el peldaño 3 con saltos de hasta 3: desde el 2 hay 2, desde el 1 hay 1, y desde el suelo 1. Total 4: 1+1+1, 1+2, 2+1 y 3.
+
+El costo: n peldaños por s saltos posibles.
+
+## Contar o elegir
+
+La misma escalera admite otra pregunta. Si pisar cada peldaño tiene un precio, ¿cuál es la subida **más barata**? La estructura es idéntica. Solo cambia una operación:
+
+| Pregunta | Se combinan con |
+|---|---|
+| ¿Cuántas maneras? | **suma** |
+| ¿La más barata? | **mínimo** |
+| ¿La que más vale? | **máximo** |
+| ¿Se puede? | **o** |
+
+Aprende una tabla y tienes cuatro problemas resueltos.
+
+## Dónde se esconde
+
+El mismo problema con otros disfraces:
+
+- Cubrir un pasillo de n metros con baldosas de 1 y 2.
+- Ritmos de n tiempos con notas cortas y largas. En la India lo estudiaron así **siglos antes** que Fibonacci, contando sílabas en los versos.
+- Claves de ceros y unos sin dos unos seguidos: las de la [45.1](/tecnicas-de-diseno/backtracking/la-plantilla). Con 3 cifras había 5, y con 10, 144.
+
+## Inténtalo
+
+<Construyelo ejercicio="escalera-con-peaje" pide="Ahora se elige lo más barato. Casilla i: lo mínimo para estar en el peldaño i sin haber pagado ese todavía. Se empieza gratis en el 0 y en el 1." />
+
+## Dudas frecuentes
+
+**¿1 + 2 y 2 + 1 son distintas?** Aquí sí: el orden de los saltos importa. Si no importara, sería otro problema, el de las monedas de la [sección 47](/tecnicas-de-diseno/programacion-dinamica-clasica/cambio-de-monedas).
+
+**¿Y con un millón de peldaños?** El número no cabe. Suelen pedir el **resto** de dividirlo entre algo, y se aplica en cada suma. Lo verás en la sección 50.
+
+<Ojo>
+
+**maneras[0] es 1, no 0.** Parece raro, pero «no moverse» es una manera de estar en el suelo. Si pones 0, todas las sumas darán 0.
+
+</Ojo>
+
+## En resumen
+
+- ¿Cómo fue **el último salto**?
+- Contar es **sumar**. Elegir es **comparar**.
+- El caso base de contar es **1**.

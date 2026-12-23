@@ -1,0 +1,121 @@
+---
+minutos: 8
+resumen: "La misma recursión con un cuaderno al lado: antes de calcular, mira si ya está apuntado."
+preguntas:
+  - pregunta: "¿Qué se hace antes de calcular?"
+    opciones:
+      - texto: "Mirar si ya está apuntado"
+        bien: true
+      - texto: "Borrar el cuaderno"
+      - texto: "Ordenar"
+    explica: "Si está, se devuelve y no se abre esa rama."
+  - pregunta: "¿Cuántas veces se calcula cada subproblema?"
+    opciones:
+      - texto: "Ninguna"
+      - texto: "Una"
+        bien: true
+      - texto: "Dos"
+    explica: "Las demás veces solo se lee."
+  - pregunta: "¿Cómo se calcula el costo?"
+    opciones:
+      - texto: "2 elevado a n, siempre"
+      - texto: "Subproblemas distintos por el trabajo de cada uno"
+        bien: true
+      - texto: "Las líneas del código"
+    explica: "En Fibonacci: n por un paso."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tienes una función recursiva que funciona. Es corta, es clara… y con n = 50 no acaba. ¿Hay que tirarla y empezar de nuevo? No. Bastan **dos líneas**.
+
+## Míralo paso a paso
+
+<Dibujo id="din-memo" />
+
+## La idea
+
+Un cuaderno al lado de la función. Cada vez que te pregunten algo:
+
+1. ¿Está en el cuaderno? **Léelo** y ya está.
+2. ¿No está? Calcúlalo, **apúntalo** y respóndelo.
+
+Se llama **memoización**, sin erre: de *memo*, nota. La conociste de pasada en [el árbol de llamadas](/fundamentos-y-analisis/recursion/el-arbol-de-llamadas).
+
+## El código
+
+<ElCodigo algoritmo="dinamica-memoria" />
+
+| Pregunta | ¿Apuntado? | Respuesta |
+|---|---|---|
+| fib(2) | no | se calcula: 1 |
+| fib(3) | no | se calcula: 2 |
+| fib(2), otra vez | **sí** | se lee: 1 |
+| fib(4) | no | 2 + 1 = 3 |
+| fib(3), otra vez | **sí** | se lee: 2 |
+
+El árbol se queda en una rama larga con hojitas a un lado. **11** llamadas en vez de 25. Con n = 50, 99 en vez de 40 000 millones.
+
+## Cómo calcular el costo
+
+Con memoria, cada subproblema se calcula **una vez**. Así que:
+
+> costo = subproblemas distintos × trabajo de cada uno
+
+Fibonacci: n subproblemas, y una suma en cada uno. **`O(n)`**. Esta fórmula vale para **toda** la programación dinámica. Apréndetela.
+
+## La receta
+
+Cualquier función recursiva se puede memoizar, si cumple una condición: su respuesta depende **solo de sus parámetros**. Con el mismo dato, siempre lo mismo.
+
+```
+función f(datos)
+    si es un caso base, responder
+    si datos está en el cuaderno
+        devolver lo apuntado
+    r ← calcular con f(más pequeños)
+    apuntar r en el cuaderno
+    devolver r
+```
+
+Si la función mira algo de fuera que cambia, como la hora o una lista que se va modificando, el cuaderno te dará **respuestas viejas**.
+
+## ¿Qué cuaderno uso?
+
+| Parámetros | Cuaderno |
+|---|---|
+| Un entero de 0 a n | arreglo |
+| Dos enteros | tabla de filas y columnas |
+| Un texto, o valores salteados | [diccionario](/estructuras-lineales/tablas-hash/que-es-una-tabla-hash) |
+
+El arreglo es más rápido. El diccionario sirve para todo.
+
+## Algunos lenguajes lo hacen solos
+
+En Python, una línea encima de la función basta: `@cache`, del módulo `functools`. Hace justo esto con un diccionario. En los demás, lo escribes tú, y son dos líneas.
+
+## Inténtalo
+
+<Construyelo ejercicio="la-cadena-mas-larga" pide="Los pasos de un número son 1 más los del siguiente. Apunta cada uno. Los valores suben muy por encima de «hasta»: usa un diccionario." />
+
+## Dudas frecuentes
+
+**¿Cómo marco que algo no está?** Con un valor que no pueda ser respuesta: vacío, nulo o −1. No uses 0 si 0 puede ser una respuesta correcta: lo recalcularías siempre.
+
+**¿Y si la pila se desborda?** Con n = 100 000 hay 100 000 llamadas abiertas a la vez, y muchos lenguajes se rinden. Entonces toca la tabla de la próxima lección.
+
+<Ojo>
+
+**El cuaderno nuevo se crea fuera de la función que se repite.** Si lo creas dentro, cada llamada estrena uno vacío, y no recuerdas nada. El programa funciona y sigue igual de lento.
+
+</Ojo>
+
+## En resumen
+
+- **Mira, calcula, apunta.**
+- Costo: **subproblemas × trabajo** de cada uno.
+- La respuesta solo puede depender de **los parámetros**.

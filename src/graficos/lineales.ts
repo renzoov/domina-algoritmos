@@ -25,6 +25,15 @@ import { expansion } from './expansion.ts';
 import { conectividad } from './conectividad.ts';
 import { flujo } from './flujo.ts';
 import { clasicos } from './clasicos.ts';
+import { fuerza } from './fuerza.ts';
+import { divide } from './divide.ts';
+import { voraces } from './voraces.ts';
+import { prueba } from './prueba.ts';
+import { dinamica } from './dinamica.ts';
+import { tablasPd } from './tablas-pd.ts';
+import { avanzada } from './avanzada.ts';
+import { bits } from './bits.ts';
+import { numeros } from './numeros.ts';
 
 export interface Dibujo { nombre: string; etiqueta?: string; opciones?: string[]; hace: (opcion: string) => Lamina[] }
-export const DIBUJOS: Record<string, Dibujo> = { ...cadenas, ...enlazadas, ...pilas, ...colas, ...tablas, ...busqueda, ...ordenar, ...arboles, ...abb, ...balanceados, ...monticulos, ...tries, ...arbolesb, ...rangos, ...conjuntos, ...mas, ...grafos, ...anchura, ...profundidad, ...topologico, ...caminos, ...expansion, ...conectividad, ...flujo, ...clasicos };
+export const DIBUJOS: Record<string, Dibujo> = { ...cadenas, ...enlazadas, ...pilas, ...colas, ...tablas, ...busqueda, ...ordenar, ...arboles, ...abb, ...balanceados, ...monticulos, ...tries, ...arbolesb, ...rangos, ...conjuntos, ...mas, ...grafos, ...anchura, ...profundidad, ...topologico, ...caminos, ...expansion, ...conectividad, ...flujo, ...clasicos, ...fuerza, ...divide, ...voraces, ...prueba, ...dinamica, ...tablasPd, ...avanzada, ...bits, ...numeros };

@@ -1,0 +1,117 @@
+---
+minutos: 8
+resumen: "Tres preguntas para saber si merece la pena partir. Y qué hacer cuando los trozos se repiten."
+preguntas:
+  - pregunta: "¿Por qué falla con Fibonacci?"
+    opciones:
+      - texto: "Porque no se puede partir"
+      - texto: "Porque los trozos se repiten, y se calcula lo mismo muchas veces"
+        bien: true
+      - texto: "Porque los números son grandes"
+    explica: "Sin recordar nada, son millones de llamadas."
+  - pregunta: "Sumar una lista partiéndola por la mitad, ¿es más rápido?"
+    opciones:
+      - texto: "Sí, el doble"
+      - texto: "No, con un solo procesador hace el mismo trabajo"
+        bien: true
+      - texto: "Sí, si está ordenada"
+    explica: "Hay que mirar todos los números igualmente."
+  - pregunta: "¿Qué hace la programación dinámica con los trozos repetidos?"
+    opciones:
+      - texto: "Los calcula una vez y los apunta"
+        bien: true
+      - texto: "Los ignora"
+      - texto: "Los parte más"
+    explica: "Es la técnica de la sección 46."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Has aprendido un truco nuevo y ahora quieres partirlo todo por la mitad. ¿Sumar una lista? A la mitad. ¿Fibonacci? A trozos. El programa funciona, y es **más lento** que antes. ¿Cómo sabes cuándo toca?
+
+## Míralo paso a paso
+
+<Dibujo id="div-conviene" />
+
+## Tres preguntas
+
+**1. ¿Los trozos son el mismo problema?** Ordenar media lista es ordenar. Pero la **mediana** de una lista no sale de las medianas de sus mitades: con 1, 2, 9 y 3, 4, 5, las medianas son 2 y 4, y la de todos es 3,5. Conociendo solo el 2 y el 4 no se puede saber.
+
+**2. ¿Son independientes?** Si dos trozos necesitan **el mismo cálculo**, lo harás dos veces. Y dentro, cuatro. Y ocho.
+
+**3. ¿Juntar es barato?** Si juntar cuesta tanto como resolver, no ganas nada. Es lo que pasaba con los cuatro productos.
+
+Tres síes: adelante.
+
+## Cuando los trozos se repiten
+
+fib(5) pide fib(4) y fib(3). Pero fib(4) también pide fib(3):
+
+| Llamada | Veces, dentro de fib(5) |
+|---|---|
+| fib(4) | 1 |
+| fib(3) | 2 |
+| fib(2) | 3 |
+| fib(1) | 5 |
+
+Para fib(20), fib(2) se calcula **4181 veces**. Siempre con el mismo resultado: 1.
+
+El problema no es partir. Es **olvidar**. Si se apunta cada respuesta la primera vez, basta con una. Eso es la **programación dinámica**, a la que dedicamos tres secciones de esta ruta.
+
+| | Partir | Dinámica |
+|---|---|---|
+| Trozos | independientes | **se repiten** |
+| Tamaño | fracción | o uno menos |
+| Memoria | no hace falta | una tabla |
+
+## Cuando no se gana nada
+
+Sumar una lista con mitades: a = 2, b = 2, d = 0. Cuesta **n**, igual que un ciclo. Y las llamadas a función añaden trabajo y memoria. Lo mismo con el menor y el mayor de la 43.1.
+
+Hay una excepción: **varios procesadores**. Con ocho, cada uno suma su parte, y tardas casi ocho veces menos. El trabajo total es el mismo, pero lo hacen a la vez.
+
+## Un detalle práctico
+
+Partir hasta llegar a **un** elemento es elegante, y poco eficiente: con trozos de 10 o 20, el método sencillo gana, porque no tiene preparativos. Los programas de verdad paran antes:
+
+```
+si el trozo mide 16 o menos
+    resolver con el método simple
+si no
+    partir
+```
+
+Lo viste en [Timsort](/buscar-y-ordenar/ordenar-en-el-mundo-real/timsort) y en Karatsuba.
+
+## Cómo encontrar un divide y vencerás
+
+Imagina que **alguien te regala** las respuestas de las dos mitades. ¿Podrías dar la respuesta total?
+
+- Si sí, y rápido: ya lo tienes.
+- Si te falta un dato, **pídeselo** también a las mitades. Que devuelvan dos cosas en vez de una.
+- Si no hay manera, prueba otra técnica.
+
+## Inténtalo
+
+<Construyelo ejercicio="veces-que-se-calcula" pide="Cuenta con la propia recursión: las veces que aparece k en fib(n) son las de fib(n − 1) más las de fib(n − 2)." />
+
+## Dudas frecuentes
+
+**¿Quicksort cumple las tres?** Sí: mismo problema, trozos independientes y juntar gratis. Su punto débil es que las partes pueden salir desiguales.
+
+**¿Tiene que ser recursivo?** No. La mezcla de abajo hacia arriba es divide y vencerás con ciclos.
+
+<Ojo>
+
+**No copies los trozos si no hace falta.** Cortar la lista en dos listas nuevas en cada llamada gasta tiempo y memoria. Pasa los índices `desde` y `hasta`, y trabaja sobre la original.
+
+</Ojo>
+
+## En resumen
+
+- ¿**Mismo** problema? ¿Trozos **independientes**? ¿**Juntar** barato?
+- Si se repiten, apúntalos: **programación dinámica**.
+- Con trozos pequeños, el **método simple**.

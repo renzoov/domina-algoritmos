@@ -1,0 +1,117 @@
+---
+minutos: 9
+resumen: "La tabla es el propio árbol: cada nodo pregunta a sus hijos y responde a su padre."
+preguntas:
+  - pregunta: "¿En qué orden se resuelven los nodos?"
+    opciones:
+      - texto: "De la raíz a las hojas"
+      - texto: "De las hojas a la raíz"
+        bien: true
+      - texto: "Por orden alfabético"
+    explica: "Un nodo necesita antes las respuestas de sus hijos."
+  - pregunta: "¿Por qué cada nodo devuelve dos números?"
+    opciones:
+      - texto: "Porque a su jefe le importa si va o no va"
+        bien: true
+      - texto: "Para comprobar"
+      - texto: "Uno por cada hijo"
+    explica: "Con uno solo, el padre no sabría si puede ir."
+  - pregunta: "Si una persona no va, ¿qué hacen los de debajo?"
+    opciones:
+      - texto: "Van todos"
+      - texto: "No va ninguno"
+      - texto: "Lo que más convenga en cada caso"
+        bien: true
+    explica: "Pueden ir, pero no están obligados."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Una empresa organiza una fiesta. Cada persona **anima** más o menos. Pero nadie se relaja si está su **jefe directo**. ¿A quién invitas para que la fiesta sea lo más animada posible?
+
+Es el mismo problema de las [casas vecinas](/tecnicas-de-diseno/programacion-dinamica/los-pasos-para-disenar-una-solucion): dos juntos, no. Pero aquí no hay una fila. Hay un **árbol**.
+
+## Míralo paso a paso
+
+Debajo de cada persona, dos números: lo mejor de su grupo **si va** y **si no va**.
+
+<Dibujo id="ava-fiesta" />
+
+## La idea
+
+En una fila, cada casilla miraba a la anterior. En un árbol, cada nodo mira a **sus hijos**.
+
+1. **Significa**: dos valores por persona, contando a todos los que tiene debajo.
+   - **va**: lo mejor, si ella va.
+   - **noVa**: lo mejor, si no va.
+2. **Fórmula**:
+   - Si **va**: lo suyo, más el «noVa» de cada hijo.
+   - Si **no va**: de cada hijo, **el mayor** de sus dos números.
+3. **Casos base**: sin nadie debajo, su alegría y 0.
+4. **Orden**: primero los hijos, después el padre. Es un recorrido [postorden](/arboles/arboles/postorden).
+
+La respuesta, en la raíz: el mayor de sus dos.
+
+## El código
+
+<ElCodigo algoritmo="avanzada-fiesta" />
+
+| Persona | Va | No va |
+|---|---|---|
+| la de 2 | 2 | 0 |
+| la de 3, abajo | 3 | 0 |
+| la de 9 | 9 + 0 + 0 = 9 | 2 + 3 = 5 |
+| la de 8 | 8 | 0 |
+| la de 4 | 4 + 0 = 4 | 8 |
+| la jefa, 3 | 3 + 5 + 8 = 16 | 9 + 8 = **17** |
+
+La mejor fiesta: 9 y 8, total **17**. Sin la jefa.
+
+No hay ninguna tabla a la vista. La recursión visita cada nodo **una vez**, así que no hace falta apuntar nada: las respuestas viajan hacia arriba. Costo: **`O(n)`**.
+
+## El truco de devolver más de una cosa
+
+Si cada nodo devolviera solo «lo mejor de mi grupo», su jefe tendría un problema: «¿ese máximo te incluye a ti? Porque entonces yo no puedo ir».
+
+Es lo que viste en la 46.4: **a la casilla le falta un dato**. Se arregla devolviendo una respuesta para cada caso que le importe al de arriba.
+
+Pregúntate siempre: *¿qué necesita saber mi padre de mí?*
+
+## Más problemas con la misma forma
+
+| Problema | Cada nodo devuelve |
+|---|---|
+| Altura del árbol | su altura |
+| Camino más largo entre dos nodos | su rama más larga |
+| Fiesta | va / no va |
+| Poner cámaras que vigilen todo | tiene / vigilado / sin vigilar |
+
+Los dos primeros los hiciste en la ruta de árboles. Ya era programación dinámica, sin saberlo.
+
+El segundo tiene una sutileza. Lo que devuelve un nodo es su rama más larga. Pero el camino más largo puede **pasar** por él y unir dos ramas. Eso no se devuelve: se compara con el mejor global. **Lo que se responde al padre y lo que se busca no siempre son lo mismo.**
+
+## Inténtalo
+
+<Construyelo ejercicio="fiesta-sin-jefes" pide="Dan el jefe de cada uno: construye la lista de hijos. Calcula los dos números de cada persona. Y para saber quién va, baja desde la raíz: si alguien va, sus hijos no pueden." />
+
+## Dudas frecuentes
+
+**¿Y si no hay una raíz clara?** En un árbol sin raíz, elige cualquiera. La respuesta es la misma.
+
+**¿Y con un grafo cualquiera?** No funciona: los ciclos hacen que los trozos dependan unos de otros. El problema de la fiesta en un grafo general es de los que no tienen solución rápida conocida.
+
+<Ojo>
+
+**Un árbol puede ser una fila.** Con cien mil personas, cada una jefa de la siguiente, la recursión abre cien mil llamadas y la pila se desborda. Si puede pasar, saca primero un orden con una pila propia, y recórrelo **del revés**.
+
+</Ojo>
+
+## En resumen
+
+- Cada nodo pregunta a sus **hijos** y responde a su **padre**.
+- Devuelve **todo lo que el padre necesite** saber.
+- Una visita por nodo: **`O(n)`**.

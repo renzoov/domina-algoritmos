@@ -1,0 +1,127 @@
+---
+minutos: 11
+resumen: "Códigos cortos para lo frecuente y largos para lo raro. Se construyen juntando siempre los dos más pequeños."
+preguntas:
+  - pregunta: "¿Qué letras reciben los códigos más cortos?"
+    opciones:
+      - texto: "Las primeras del abecedario"
+      - texto: "Las que más se repiten"
+        bien: true
+      - texto: "Las vocales"
+    explica: "Ahorrar un bit en ellas se nota muchas veces."
+  - pregunta: "¿Qué se junta en cada paso?"
+    opciones:
+      - texto: "Los dos grupos que menos veces salen"
+        bien: true
+      - texto: "Los dos más grandes"
+      - texto: "Dos cualesquiera"
+    explica: "Cada unión añade un bit a todas las letras de dentro."
+  - pregunta: "¿Por qué no hacen falta separadores entre códigos?"
+    opciones:
+      - texto: "Todos miden lo mismo"
+      - texto: "Ningún código es el principio de otro"
+        bien: true
+      - texto: "Se guardan aparte"
+    explica: "Al llegar a una hoja del árbol, la letra está completa."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un texto de 100 letras usa solo seis: a, b, c, d, e y f. Con seis letras bastan **3 bits** para cada una. En total, 300 bits.
+
+Pero la «a» sale **45 veces**, y la «f», 5. ¿Por qué gastar lo mismo en las dos? Si la «a» ocupara un solo bit…
+
+En 1951, David Huffman era estudiante. Su profesor dio a elegir entre un examen y un trabajo: encontrar los códigos más cortos posibles. No contó que nadie lo había resuelto. Huffman estaba a punto de rendirse cuando lo vio.
+
+## Míralo paso a paso
+
+<Dibujo id="vor-huffman" />
+
+## La idea
+
+Códigos **cortos** para lo frecuente, y **largos** para lo raro. Pero con una condición. Si a es 0 y b es 01, ¿qué es 001? ¿«a, b»? ¿«a, a» y algo más? Hay que evitar que un código sea **el principio de otro**.
+
+Un [árbol](/arboles/arboles/raiz-hojas-altura-y-profundidad) lo resuelve solo. Las letras son las **hojas**. Izquierda es 0, derecha es 1. El código es el camino. Como de una hoja no se sigue bajando, ningún código empieza por otro.
+
+¿Y qué árbol es el mejor? El que tenga lo raro **muy abajo** y lo frecuente **cerca de la raíz**.
+
+Huffman lo construyó **desde abajo**:
+
+1. Cada letra es un grupo, con sus veces.
+2. Junta **los dos más pequeños**. El grupo nuevo vale la suma.
+3. Repite hasta que quede uno.
+
+## El código
+
+<ElCodigo algoritmo="voraz-huffman" />
+
+| Se juntan | Suma |
+|---|---|
+| f 5 y e 9 | 14 |
+| c 12 y b 13 | 25 |
+| fe 14 y d 16 | 30 |
+| cb 25 y fed 30 | 55 |
+| a 45 y el resto | **100** |
+
+Cada unión añade **un bit por delante** a todas las letras de dentro. La «f» entra en cuatro uniones: su código mide 4. La «a», en una: mide 1.
+
+| Letra | Veces | Código | Bits |
+|---|---|---|---|
+| a | 45 | 0 | 45 |
+| b | 13 | 101 | 39 |
+| c | 12 | 100 | 36 |
+| d | 16 | 111 | 48 |
+| e | 9 | 1101 | 36 |
+| f | 5 | 1100 | 20 |
+
+En total, **224 bits** en vez de 300. Una cuarta parte menos, sin perder nada.
+
+Y una curiosidad: 14 + 25 + 30 + 55 + 100 = 224. La suma de las uniones **es** el total de bits. Es el problema de las cuerdas que resolviste con [montículos](/arboles/monticulos-y-colas-de-prioridad/monticulos-de-cada-lenguaje): lo que unes primero, se paga otra vez en cada unión.
+
+## Leerlo de vuelta
+
+Llega 0101100. Se baja por el árbol bit a bit, y al llegar a una hoja se apunta la letra y se vuelve a la raíz:
+
+- 0 → **a**
+- 101 → **b**
+- 100 → **c**
+
+Sin separadores, y sin dudas. Eso sí: quien lo lee necesita el árbol. Se guarda al principio del archivo.
+
+## Por qué es correcto
+
+Las dos letras más raras tienen que estar **abajo del todo**. Si no, se cambiarían por las que están ahí, y el total bajaría o quedaría igual. Así que juntarlas primero es seguro. Después, ese grupo se comporta como una letra más, y el problema es el mismo con una menos.
+
+## Cuánto cuesta
+
+Con k letras distintas y un montículo, **`O(k log k)`**, más leer el texto una vez para contar. Un alfabeto es pequeño: es rapidísimo.
+
+## Dónde se usa
+
+En los archivos **ZIP**, **PNG** y en las páginas web comprimidas con gzip: primero se buscan trozos repetidos, y después se aplica Huffman. También en las fotos **JPEG** y en el sonido **MP3**.
+
+## Inténtalo
+
+<Construyelo ejercicio="bits-de-huffman" pide="No hace falta construir el árbol: el total de bits es la suma de todas las uniones. Junta los dos menores hasta que quede uno." />
+
+## Dudas frecuentes
+
+**¿El árbol es único?** No. Con empates, o cambiando izquierda por derecha, salen otros códigos. El **total** es siempre el mismo.
+
+**¿Es lo mejor que existe?** Es lo mejor si cada letra tiene un código de bits enteros. Otros métodos más modernos, como los códigos aritméticos, afinan un poco más.
+
+<Ojo>
+
+**Con una sola letra distinta no hay uniones**, y su código sale vacío: cero bits. Hay que tratar ese caso aparte, y darle un bit.
+
+</Ojo>
+
+## En resumen
+
+- Lo **frecuente**, corto. Lo raro, largo.
+- Juntar **los dos más pequeños**, una y otra vez.
+- Ningún código es el principio de otro.

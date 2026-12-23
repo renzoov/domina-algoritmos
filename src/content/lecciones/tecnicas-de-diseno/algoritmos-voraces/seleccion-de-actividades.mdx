@@ -1,0 +1,113 @@
+---
+minutos: 8
+resumen: "Hacer el mayor número de cosas en un día. Tres reglas razonables, y solo una acierta siempre."
+preguntas:
+  - pregunta: "¿Qué charla hay que elegir primero?"
+    opciones:
+      - texto: "La que antes empieza"
+      - texto: "La más corta"
+      - texto: "La que antes acaba"
+        bien: true
+    explica: "Es la que deja más tiempo libre para las demás."
+  - pregunta: "¿Por qué falla elegir la más corta?"
+    opciones:
+      - texto: "Puede chocar con dos que cabían juntas"
+        bien: true
+      - texto: "Porque hay que ordenar"
+      - texto: "Porque dura poco"
+    explica: "Se gana una y se pierden dos."
+  - pregunta: "¿Cuánto cuesta, con n charlas?"
+    opciones:
+      - texto: "n²"
+      - texto: "n log n, por ordenar"
+        bien: true
+      - texto: "2ⁿ"
+    explica: "Después, una sola pasada."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un congreso tiene seis charlas, y algunas coinciden. Tú solo puedes estar en una a la vez, y quieres verlas **enteras**. ¿A cuántas puedes ir, como máximo?
+
+No importa cuáles son más interesantes ni cuánto duran. Solo **cuántas**.
+
+## Míralo paso a paso
+
+Prueba las tres reglas. ¿Cuál acierta?
+
+<Dibujo id="vor-charlas" />
+
+## La idea
+
+- **La que antes empieza**: coge la 0-6, que es larguísima. Se queda en 2.
+- **La más corta**: coge la 7-9. Dura poco, pero está en mal sitio: choca con la 4-8 y con la 8-12. Se queda en 2.
+- **La que antes acaba**: 1-4, 4-8, 8-12. **Tres.**
+
+¿Por qué la última? Al elegir una charla, lo único que importa para el futuro es **a qué hora quedas libre**. La que antes acaba te deja **el máximo de tiempo** por delante. Ninguna otra elección puede dejarte mejor.
+
+## El código
+
+<ElCodigo algoritmo="voraz-actividades" />
+
+Ordenadas por su final:
+
+| Charla | Libre desde | ¿Va? |
+|---|---|---|
+| 1-4 | 0 | sí |
+| 0-6 | 4 | no |
+| 4-8 | 4 | **sí** |
+| 7-9 | 8 | no |
+| 5-11 | 8 | no |
+| 8-12 | 8 | **sí** |
+
+Basta guardar **un número**: desde cuándo estás libre. No hace falta comparar con todas las elegidas.
+
+## Por qué es seguro
+
+Imagina una solución perfecta que **no** empieza por la 1-4. Empieza por otra, llámala X.
+
+La 1-4 acaba **antes o a la vez** que X. Así que puedes quitar X y poner la 1-4: no choca con ninguna de las siguientes, porque ellas empezaban después de X.
+
+Tienes el **mismo número** de charlas, y ahora empieza por la 1-4. O sea: siempre hay una solución perfecta que empieza por la voraz. Después de cogerla, el problema es el mismo, con menos charlas. Y se repite.
+
+Se llama **argumento de intercambio**, y lo verás con calma en la [44.7](/tecnicas-de-diseno/algoritmos-voraces/demostrar-que-lo-voraz-es-correcto).
+
+## Cuánto cuesta
+
+Ordenar: **`O(n log n)`**. Recorrer: n. Con un millón de charlas, unos 20 millones de pasos. La fuerza bruta, con solo 40 charlas, tendría que mirar un billón de grupos.
+
+## Tres problemas parecidos
+
+| Pregunta | Regla |
+|---|---|
+| ¿Cuántas actividades caben? | la que antes **acaba** |
+| ¿Cuántas salas hacen falta para todas? | por su **inicio**, con un [montículo](/arboles/monticulos-y-colas-de-prioridad/cola-de-prioridad) |
+| ¿Cuáles, si unas valen más? | **ninguna**: programación dinámica |
+
+Fíjate en la tercera. Basta con que las charlas tengan una nota para que lo voraz deje de servir. La que antes acaba podría ser la peor.
+
+## Inténtalo
+
+<Construyelo ejercicio="cuantas-peliculas" pide="Solo piden el número. Ordena por el final, y cuenta las que empiezan cuando ya estás libre." />
+
+## Dudas frecuentes
+
+**¿Y si dos acaban a la vez?** Da igual cuál cojas: te dejan libre a la misma hora.
+
+**¿Se podría hacer al revés, por la que más tarde empieza?** Sí. Es lo mismo, mirando el día desde el final hacia atrás. También acierta.
+
+<Ojo>
+
+**Decide qué pasa en el borde.** Si una acaba a las 8 y otra empieza a las 8, ¿se puede ir a las dos? Aquí sí, y por eso el código usa `>=`. Si hace falta tiempo para cambiar de sala, sería `>`. Lee bien el enunciado.
+
+</Ojo>
+
+## En resumen
+
+- La que **antes acaba** deja más tiempo libre.
+- Un solo dato: **desde cuándo** estás libre.
+- Si unas valen más que otras, lo voraz **no sirve**.

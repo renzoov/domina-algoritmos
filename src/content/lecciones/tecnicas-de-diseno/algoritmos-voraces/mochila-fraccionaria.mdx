@@ -1,0 +1,119 @@
+---
+minutos: 8
+resumen: "Llenar una mochila con lo más valioso por kilo. Si se puede partir, lo voraz acierta. Si no, falla."
+preguntas:
+  - pregunta: "¿Por qué se ordena?"
+    opciones:
+      - texto: "Por valor"
+      - texto: "Por peso"
+      - texto: "Por valor de cada kilo"
+        bien: true
+    explica: "Cada kilo de sitio debe valer lo más posible."
+  - pregunta: "¿Cuántos sacos se parten, como mucho?"
+    opciones:
+      - texto: "Uno"
+        bien: true
+      - texto: "Todos"
+      - texto: "La mitad"
+    explica: "Solo el último: los anteriores entran enteros."
+  - pregunta: "¿Qué pasa si los objetos no se pueden partir?"
+    opciones:
+      - texto: "Nada, funciona igual"
+      - texto: "Lo voraz puede fallar, porque queda sitio sin usar"
+        bien: true
+      - texto: "Se ordena por peso"
+    explica: "Es otro problema: la mochila 0-1."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tu mochila aguanta **10 kilos**. En el almacén hay té, café, cacao y arroz a granel. Cada saco vale algo distinto y pesa algo distinto. Puedes llevarte **parte** de un saco. ¿Qué metes, para llevar lo máximo?
+
+## Míralo paso a paso
+
+<Dibujo id="vor-mochila" />
+
+## Tres reglas
+
+**¿El más valioso primero?** El café vale 60. Pero un saco que valiera 61 y pesara 10 kilos llenaría la mochila él solo. Mala regla.
+
+**¿El que menos pesa?** Puede no valer nada.
+
+**El que más vale por kilo.** El sitio es lo que escasea. Cada kilo que ocupas debe rendir lo máximo.
+
+| Saco | Valor | Kilos | Por kilo |
+|---|---|---|---|
+| Té | 40 | 2 | **20** |
+| Café | 60 | 4 | 15 |
+| Cacao | 50 | 5 | 10 |
+| Arroz | 18 | 6 | 3 |
+
+## El código
+
+<ElCodigo algoritmo="voraz-mochila" />
+
+| Saco | Lleva | Vale | Quedan |
+|---|---|---|---|
+| Té | 2 | 40 | 8 |
+| Café | 4 | 60 | 4 |
+| Cacao | **4 de 5** | 40 | 0 |
+| Total | | **140** | |
+
+Todos entran enteros menos el **último**. Solo se parte uno, como mucho.
+
+El costo es el de ordenar: **`O(n log n)`**.
+
+## Por qué es seguro
+
+Supón que alguien lleva una mochila sin todo el té posible. Entonces lleva un kilo de otra cosa, que vale **menos de 20**. Cambia ese kilo por uno de té: gana valor, y pesa lo mismo. Su mochila no era la mejor.
+
+Mientras quede un cambio así, se puede mejorar. Cuando ya no queda ninguno, tienes la mochila voraz.
+
+## Si no se puede partir
+
+Ahora son **cajas cerradas**. O la llevas entera, o no la llevas. El argumento anterior se rompe: ya no puedes cambiar «un kilo por otro».
+
+Mira la segunda opción del dibujo. Té y café: 6 kilos, valor 100. El cacao pesa 5 y no cabe. El arroz tampoco. Quedan 4 kilos **vacíos**.
+
+Pero café y cacao pesan 9, y valen **110**. Mejor sin el té, que era lo que más rendía.
+
+El hueco lo cambia todo. Una caja excelente puede impedir una combinación mejor. Es la **mochila 0-1**: 0 si no la llevas, 1 si la llevas. Necesita programación dinámica, y es la primera lección de la [sección 47](/tecnicas-de-diseno/programacion-dinamica-clasica/mochila-0-1).
+
+| | Se parte | No se parte |
+|---|---|---|
+| Lo voraz | **acierta** | falla a veces |
+| Costo | n log n | n × kilos |
+
+Un detalle pequeño del enunciado, y otro problema.
+
+## Dónde aparece
+
+- **Invertir** un dinero, si se puede poner cualquier cantidad: primero lo que más rinde por euro.
+- Repartir **horas de máquina** entre tareas que se pueden dejar a medias.
+- Dar una **cota** rápida: la mochila partida vale siempre lo mismo o más que la de cajas. Sirve para descartar opciones, y lo usarás en [ramificación y acotación](/tecnicas-de-diseno/backtracking/ramificacion-y-acotacion).
+
+## Inténtalo
+
+<Construyelo ejercicio="carga-mas-valiosa" pide="Ordena por valor dividido entre kilos, de mayor a menor. De cada saco, lleva lo que quepa." />
+
+## Dudas frecuentes
+
+**¿Y si dos valen lo mismo por kilo?** Da igual cuál vaya antes.
+
+**¿Y si un saco no pesa nada?** Valor entre cero: error al dividir. Mételos todos antes de empezar.
+
+<Ojo>
+
+**No compares con división entera.** En muchos lenguajes, 7 / 2 y 6 / 2 son los dos 3, y el orden sale mal. Usa decimales, o compara multiplicando en cruz: `v1 × k2` contra `v2 × k1`.
+
+</Ojo>
+
+## En resumen
+
+- Ordena por **valor por kilo**.
+- Se parte **un** saco, como mucho.
+- Con cajas cerradas, lo voraz **falla**: mochila 0-1.

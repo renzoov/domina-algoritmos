@@ -1,0 +1,122 @@
+---
+minutos: 10
+resumen: "El resultado es el mismo, y el trabajo no. Dónde poner los paréntesis, mirando tramos cada vez más largos."
+preguntas:
+  - pregunta: "¿Cambia el resultado según los paréntesis?"
+    opciones:
+      - texto: "No, solo cambia el número de cuentas"
+        bien: true
+      - texto: "Sí"
+      - texto: "Solo con matrices cuadradas"
+    explica: "Y la diferencia de trabajo puede ser enorme."
+  - pregunta: "¿Cuál es la última decisión?"
+    opciones:
+      - texto: "Qué matriz va primero"
+      - texto: "Por dónde se parte el tramo: la última multiplicación"
+        bien: true
+      - texto: "Cuántas matrices hay"
+    explica: "Queda un bloque a cada lado, y cada uno ya está resuelto."
+  - pregunta: "¿En qué orden se llena la tabla?"
+    opciones:
+      - texto: "Fila a fila"
+      - texto: "De los tramos cortos a los largos"
+        bien: true
+      - texto: "Da igual"
+    explica: "Un tramo largo necesita los cortos que tiene dentro."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Una **matriz** es una tabla de números. Se multiplican para girar imágenes, para entrenar redes neuronales, para casi todo en gráficos. Multiplicar una de 10 × 20 por una de 20 × 5 cuesta 10 × 20 × 5 = **1000** multiplicaciones, y da una de 10 × 5.
+
+Tienes cuatro seguidas: A, B, C, D. Puedes agruparlas como quieras, y el resultado **no cambia**. ¿El trabajo? Con unos paréntesis son 4300. Con otros, **2200**.
+
+## Míralo paso a paso
+
+<Dibujo id="cla-matrices" />
+
+## La idea
+
+Nuevo tipo de estado: un **tramo**, de la matriz i a la j.
+
+1. **Significa**: d[i][j], lo mínimo para multiplicar de la i a la j.
+2. **Última decisión**: ¿cuál es la **última** multiplicación? Parte el tramo en dos: de i a k, y de k + 1 a j.
+3. **Fórmula**: prueba cada k. Lo de la izquierda, más lo de la derecha, más juntar los dos bloques.
+4. **Caso base**: una sola matriz, 0.
+5. **Orden**: primero todos los tramos de **2**, luego los de 3, luego el de 4.
+
+¿Cuánto cuesta juntar? El bloque izquierdo mide lados[i] × lados[k + 1]. El derecho, lados[k + 1] × lados[j + 1]. Los tres números multiplicados.
+
+## El código
+
+<ElCodigo algoritmo="clasica-matrices" />
+
+Las cuatro son 10×20, 20×5, 5×30 y 30×6:
+
+| Tramo | Opciones | Mejor |
+|---|---|---|
+| AB | | 1000 |
+| BC | | 3000 |
+| CD | | 900 |
+| ABC | A·BC 9000, AB·C 2500 | 2500 |
+| BCD | B·CD 1500, BC·D 6600 | 1500 |
+
+Y el total:
+
+| Último corte | Cuentas | Total |
+|---|---|---|
+| A · BCD | 1500 + 1200 | 2700 |
+| **AB · CD** | 1000 + 900 + 300 | **2200** |
+| ABC · D | 2500 + 1800 | 4300 |
+
+Multiplicar de izquierda a derecha, lo natural, cuesta **4300**. Casi el doble.
+
+La tabla se llena **en diagonal**. El triángulo de abajo no se usa: un tramo no puede ir hacia atrás.
+
+## Cuánto cuesta
+
+n² tramos, y hasta n cortes en cada uno: **`O(n³)`**. Con 100 matrices, menos de un millón de pasos. Decidir cuesta muchísimo menos que multiplicar mal.
+
+¿Y probar todos los paréntesis? Con 4 matrices hay 5 maneras. Con 20, **1767 millones**.
+
+## Un patrón nuevo
+
+Hasta ahora las tablas crecían añadiendo **un elemento al final**. Aquí el problema se parte **por el medio**, y hay que probar todos los sitios.
+
+| Forma | Cada casilla mira | Costo |
+|---|---|---|
+| Lista | unas pocas atrás | n |
+| Dos textos | tres vecinas | n × m |
+| Tramos | **todos sus cortes** | n³ |
+
+Se llama programación dinámica **en intervalos**. Es la primera lección de la próxima sección.
+
+## Dónde aparece
+
+Las bibliotecas de cálculo científico lo hacen antes de multiplicar varias matrices seguidas. Y las bases de datos resuelven algo parecido: si hay que unir cuatro tablas, ¿**cuáles primero**? El orden puede cambiar una consulta de horas a segundos.
+
+## Inténtalo
+
+<Construyelo ejercicio="multiplicar-en-orden" pide="Tres ciclos: el largo del tramo, dónde empieza y dónde se corta. Con una sola matriz, la respuesta es 0." />
+
+## Dudas frecuentes
+
+**¿Se pueden cambiar de sitio?** No. A × B no es lo mismo que B × A. Solo se eligen los paréntesis.
+
+**¿Cómo saco los paréntesis?** Apunta en otra tabla el corte k que ganó en cada tramo. Después, de lo grande a lo pequeño: corta donde diga, y repite en cada lado.
+
+<Ojo>
+
+**El orden de los ciclos es lo que más falla.** Si recorres por filas, de arriba abajo, al llegar al tramo de A a D aún no existe el de B a D. El ciclo de fuera tiene que ser el **largo** del tramo.
+
+</Ojo>
+
+## En resumen
+
+- El estado es un **tramo**: de i a j.
+- Prueba todos los **cortes**, y quédate con el mejor.
+- De tramos **cortos a largos**.

@@ -1,0 +1,116 @@
+---
+minutos: 9
+resumen: "Las menos monedas posibles, y de cuántas maneras se puede pagar. Dos preguntas parecidas y dos ciclos al revés."
+preguntas:
+  - pregunta: "¿Por qué esta solución acierta y la voraz no?"
+    opciones:
+      - texto: "Compara todas las monedas posibles en cada total"
+        bien: true
+      - texto: "Porque ordena las monedas"
+      - texto: "Porque usa más memoria"
+    explica: "Y cada total más pequeño ya está resuelto."
+  - pregunta: "Al contar maneras, ¿por qué va fuera el ciclo de las monedas?"
+    opciones:
+      - texto: "Es más rápido"
+      - texto: "Para no contar 1+3 y 3+1 como distintas"
+        bien: true
+      - texto: "Da igual el orden"
+    explica: "Cada moneda se añade en su turno, y no se vuelve a ella."
+  - pregunta: "¿Cuánto vale la casilla 0 al contar maneras?"
+    opciones:
+      - texto: "0"
+      - texto: "1"
+        bien: true
+      - texto: "Infinito"
+    explica: "Pagar cero se puede de una manera: no dar nada."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Monedas de 1, 3 y 4. Hay que dar **6**. En la [44.3](/tecnicas-de-diseno/algoritmos-voraces/cambio-de-monedas) lo voraz daba 4, 1, 1, cuando bastaban 3 y 3. Prometimos arreglarlo. Aquí está.
+
+## Míralo paso a paso
+
+<Dibujo id="cla-monedas" />
+
+## Las menos monedas
+
+1. **Significa**: d[i] es el menor número de monedas para pagar **i**.
+2. **Última decisión**: ¿cuál fue la última moneda? Una de las que hay.
+3. **Fórmula**: 1 + la menor de d[i − m], probando **cada** moneda m.
+4. **Caso base**: d[0] = 0.
+5. **Orden**: de menor a mayor.
+
+| Total | Con 1 | Con 3 | Con 4 | Mejor |
+|---|---|---|---|---|
+| 1 | 1 | | | 1 |
+| 2 | 2 | | | 2 |
+| 3 | 3 | **1** | | 1 |
+| 4 | 2 | 2 | **1** | 1 |
+| 5 | **2** | 3 | 2 | 2 |
+| 6 | 3 | **2** | 3 | 2 |
+
+En el 6 está todo. La de 4 parecía la mejor, y lleva a 3 monedas. La de 3 lleva a **2**.
+
+## El código
+
+<ElCodigo algoritmo="clasica-monedas" />
+
+Si no hay moneda de 1, algunos totales son **imposibles**. Se marcan con un valor enorme. Al sumarle 1 sigue siendo enorme, y nunca gana.
+
+## ¿De cuántas maneras?
+
+Ahora otra pregunta: ¿cuántas formas hay de pagar 6? Son **4**: 1+1+1+1+1+1, 1+1+1+3, 3+3 y 1+1+4.
+
+Contar es sumar, así que tomas la escalera de la [46.5](/tecnicas-de-diseno/programacion-dinamica/fibonacci-y-escaleras) y… sale **9**. ¿Por qué? Porque en la escalera, subir 1 y luego 3 **no es lo mismo** que 3 y luego 1. Con las monedas, sí: das las mismas.
+
+El arreglo es darle la vuelta a los ciclos:
+
+```
+escalera: para cada total
+              para cada salto
+monedas:  para cada moneda
+              para cada total
+```
+
+Con las monedas fuera, primero se usan **todas las de 1**, después las de 3 y después las de 4. Nunca se vuelve a una anterior. Cada pago solo se puede formar en **un orden**.
+
+| Monedas permitidas | Maneras de pagar 6 |
+|---|---|
+| 1 | 1 |
+| 1 y 3 | 3 |
+| 1, 3 y 4 | **4** |
+
+Es la misma idea que las [combinaciones](/tecnicas-de-diseno/backtracking/combinaciones): siempre de menor a mayor.
+
+## Cuánto cuesta
+
+Total × monedas: **`O(T × m)`**. Para 88 céntimos con 6 monedas, unos 500 pasos. Como en la mochila, depende de lo grande que sea el número.
+
+En realidad **es** una mochila, en la que cada moneda se puede meter las veces que quieras.
+
+## Inténtalo
+
+<Construyelo ejercicio="monedas-minimas" pide="Además del número, apunta cuál fue la última moneda de cada total. Al final, ve restando: total, total menos la última… hasta llegar a 0." />
+
+## Dudas frecuentes
+
+**¿Y si tengo pocas monedas de cada una?** Entonces cada moneda suelta es una caja de la mochila 0-1. Con muchas iguales hay trucos, pero la idea es esa.
+
+**¿Lo usan los cajeros?** Los billetes son un sistema en el que lo voraz acierta. Pero si a un cajero le quedan pocos billetes de un tipo, lo voraz puede fallar.
+
+<Ojo>
+
+**Sumar 1 a infinito.** Si usas el mayor entero del lenguaje como «imposible», al sumarle 1 se da la vuelta y se vuelve **negativo**: el menor de todos. Usa total + 1, que ya es más que cualquier respuesta.
+
+</Ojo>
+
+## En resumen
+
+- Prueba **todas** como última moneda.
+- Mínimo: 1 + el menor. Maneras: **suma**.
+- Si el orden no importa, las **monedas por fuera**.

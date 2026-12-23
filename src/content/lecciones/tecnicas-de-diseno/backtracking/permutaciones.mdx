@@ -1,0 +1,116 @@
+---
+minutos: 9
+resumen: "Todos los órdenes posibles. En cada sitio se prueban las que aún no se han usado."
+preguntas:
+  - pregunta: "¿Cuántos órdenes tienen 4 cosas?"
+    opciones:
+      - texto: "16"
+      - texto: "24"
+        bien: true
+      - texto: "8"
+    explica: "4 × 3 × 2 × 1."
+  - pregunta: "¿Para qué sirve la lista «usada»?"
+    opciones:
+      - texto: "Para ordenar"
+      - texto: "Para no poner la misma dos veces en un orden"
+        bien: true
+      - texto: "Para contar"
+    explica: "Y hay que desmarcarla al volver."
+  - pregunta: "¿Cómo se evitan los órdenes repetidos cuando hay letras iguales?"
+    opciones:
+      - texto: "En cada sitio, no se prueba dos veces la misma letra"
+        bien: true
+      - texto: "Borrando letras"
+      - texto: "No se puede evitar"
+    explica: "Si están ordenadas, las iguales quedan juntas y es fácil verlo."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tres amigos en una foto. ¿De cuántas maneras se colocan? Y si fuesen diez paquetes, ¿en qué orden repartirlos? Aquí **se usan todos**. Lo que cambia es **el orden**.
+
+Cada orden se llama **permutación**.
+
+## Míralo paso a paso
+
+<Dibujo id="pru-ordenes" />
+
+## La idea
+
+Con la plantilla:
+
+- **Qué se decide**: quién va en el **siguiente sitio**.
+- **Opciones**: los que **aún no se han usado**.
+- **Completa**: cuando todos los sitios están llenos.
+
+En el primer sitio hay 3 opciones. En el segundo, 2. En el último, 1. Total: 3 × 2 × 1 = **6**. Se escribe 3! y se lee «3 factorial».
+
+El árbol se **estrecha** al bajar. El de los subconjuntos siempre abría dos ramas.
+
+## El código
+
+<ElCodigo algoritmo="prueba-permutaciones" />
+
+Aquí hay **dos cosas** que deshacer: quitarla del orden y desmarcarla como usada.
+
+| Paso | Orden | Usadas |
+|---|---|---|
+| elegir A | A | A |
+| elegir B | AB | A, B |
+| elegir C | **ABC** | todas |
+| deshacer C y B | A | A |
+| elegir C | AC | A, C |
+| elegir B | **ACB** | todas |
+
+Si olvidas desmarcar, salen muy pocos órdenes: solo ABC. Si ves que tu programa devuelve **uno**, busca ahí.
+
+## Letras repetidas
+
+Con ALA salen 6 órdenes, pero solo **3 distintos**: AAL, ALA y LAA. Las dos aes son iguales y se intercambian sin que se note.
+
+Se podrían generar todos y quitar repetidos. Con AAAAAAAAAB serían 3 628 800 para quedarte con 10. Mejor **no crearlos**:
+
+1. **Ordena** las letras: las iguales quedan juntas.
+2. Si una letra es igual a la anterior y **la anterior no está usada**, sáltatela.
+
+¿Por qué esa condición tan rara? Obliga a usar las iguales **siempre en el mismo orden**: primero la primera A, luego la segunda. Así, de todos los órdenes que se ven iguales, solo se crea uno.
+
+## Cuánto crece
+
+| Cosas | Órdenes |
+|---|---|
+| 3 | 6 |
+| 5 | 120 |
+| 8 | 40 320 |
+| 10 | 3 628 800 |
+| 13 | **6227 millones** |
+
+Crece mucho más deprisa que 2ⁿ. El límite práctico está en **10 u 11**.
+
+Es el [viajante](/grafos/problemas-clasicos-de-grafos/el-viajante) por fuerza bruta: cada ruta es una permutación de las ciudades.
+
+## Inténtalo
+
+<Construyelo ejercicio="anagramas-distintos" pide="Ordena las letras primero: así los anagramas salen ya en orden alfabético y las iguales quedan juntas." />
+
+## Dudas frecuentes
+
+**¿Se puede sin la lista de usadas?** Sí: intercambiando posiciones dentro del mismo arreglo. Ahorra memoria, pero los órdenes no salen en orden alfabético.
+
+**¿Mi lenguaje no lo trae hecho?** Python, sí: `itertools.permutations`. Los demás, no en su biblioteca básica. Úsalo cuando no necesites cortar ramas. Si quieres abandonar un orden a medias, necesitas el tuyo.
+
+<Ojo>
+
+**Marca posiciones, no letras.** Si apuntas que «la A está usada», con ALA nunca podrás poner la segunda. Marca «la letra de la posición 0».
+
+</Ojo>
+
+## En resumen
+
+- En cada sitio, las que **no están usadas**.
+- **n!** órdenes: hasta 10 u 11 cosas.
+- Se deshacen **las dos** cosas: el orden y la marca.

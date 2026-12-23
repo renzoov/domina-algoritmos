@@ -1,0 +1,128 @@
+---
+minutos: 8
+resumen: "Para cada cosa, dos caminos: la llevo o no la llevo. Todas las bolsas posibles, y sus sumas."
+preguntas:
+  - pregunta: "¿Cuántas opciones hay para cada cosa?"
+    opciones:
+      - texto: "Tantas como cosas"
+      - texto: "Dos: llevarla o no"
+        bien: true
+      - texto: "Tres"
+    explica: "Por eso se duplica con cada cosa nueva."
+  - pregunta: "¿Cuántos grupos salen de 10 cosas?"
+    opciones:
+      - texto: "20"
+      - texto: "100"
+      - texto: "1024"
+        bien: true
+    explica: "2 multiplicado diez veces, contando el vacío."
+  - pregunta: "¿Dónde están las soluciones, en este árbol?"
+    opciones:
+      - texto: "En el último nivel, con todo decidido"
+        bien: true
+      - texto: "En la raíz"
+      - texto: "En todos los nodos amarillos"
+    explica: "Cada hoja es una bolsa distinta."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tienes pan, uva y sal. ¿Qué bolsas distintas puedes preparar? Con las tres cosas, con dos, con una… y también la vacía.
+
+Parece un juego. Pero es la misma pregunta que «¿qué pedidos caben en el camión?» o «¿qué facturas suman justo este pago?».
+
+## Míralo paso a paso
+
+<Dibujo id="pru-grupos" />
+
+## La idea
+
+Un **subconjunto** es un grupo sacado de otro, sin importar el orden. La decisión es muy simple. Para cada cosa: **¿la llevo o no?**
+
+Dos opciones por cosa. Con 3, son 2 × 2 × 2 = **8** bolsas. En la [sección anterior](/tecnicas-de-diseno/fuerza-bruta/generar-todas-las-opciones) las sacabas con un contador. Ahora, con la plantilla:
+
+- **Qué se decide**: la cosa número k.
+- **Opciones**: sí o no.
+- **Completa**: cuando k llega al final.
+
+## El código
+
+<ElCodigo algoritmo="prueba-subconjuntos" />
+
+Son dos llamadas, sin ciclo. Entre ellas, **se saca** la cosa de la bolsa:
+
+| Momento | Bolsa |
+|---|---|
+| antes | pan |
+| elegir uva | pan, uva |
+| volver y deshacer | pan |
+| seguir sin uva | pan |
+
+## La otra manera de verlo
+
+También se puede pensar así: «¿cuál es la **siguiente** cosa que meto?». Entonces **cada nodo** es ya una bolsa válida, no solo el último nivel:
+
+```
+probar(desde)
+    apuntar la bolsa
+    para i desde «desde» hasta el final
+        meter i
+        probar(i + 1)
+        sacar i
+```
+
+Salen las mismas 8, en otro orden. Ese `i + 1` es importante: impide volver atrás y repetir «uva, pan» después de «pan, uva». La usarás en las [combinaciones](/tecnicas-de-diseno/backtracking/combinaciones).
+
+| | Sí o no | La siguiente |
+|---|---|---|
+| Opciones por nodo | 2 | las que quedan |
+| Soluciones | en las hojas | en **todos** los nodos |
+
+## Con condiciones
+
+Casi nunca quieres **todas** las bolsas. Quieres las que cumplen algo, como que sumen 9. Lleva la suma como un dato más de la función, en vez de sumar la bolsa al final:
+
+```
+decidir(k + 1, suma + numero[k])
+decidir(k + 1, suma)
+```
+
+Mira qué bien: la suma viaja en la llamada. Al volver, la función de arriba conserva **la suya**. No hay nada que deshacer.
+
+## Cuánto cuesta
+
+2ⁿ bolsas, y copiar cada una cuesta hasta n: **`O(n × 2ⁿ)`**. No se puede bajar si las quieres todas, porque escribirlas ya cuesta eso.
+
+| Cosas | Bolsas |
+|---|---|
+| 10 | 1024 |
+| 20 | 1 048 576 |
+| 30 | 1 073 741 824 |
+
+Con 20, un instante. Con 30, unos segundos, si solo las cuentas.
+
+## Inténtalo
+
+<Construyelo ejercicio="grupos-de-la-suma" pide="Lleva la suma en la llamada. Cuando no queden números, mira si es la meta. No pares antes: con negativos, la suma puede volver." />
+
+## Dudas frecuentes
+
+**¿Y si hay cosas repetidas?** Con 1, 1, 2 sale dos veces el grupo «1, 2». Para evitarlo: ordena, y si no llevas un número, sáltate todos sus iguales.
+
+**¿La bolsa vacía cuenta?** En matemáticas, sí. En tu problema, léelo en el enunciado.
+
+<Ojo>
+
+**No guardes todas las bolsas si solo quieres la mejor.** Con 25 cosas son 33 millones de listas, y te quedas sin memoria. Guarda una: la mejor hasta ahora.
+
+</Ojo>
+
+## En resumen
+
+- Para cada cosa: **sí o no**.
+- **2ⁿ** grupos, contando el vacío.
+- Lo que viaja en la llamada **no se deshace**.

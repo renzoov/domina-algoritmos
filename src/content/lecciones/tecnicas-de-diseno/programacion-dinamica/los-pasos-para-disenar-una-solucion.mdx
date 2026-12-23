@@ -1,0 +1,125 @@
+---
+minutos: 10
+resumen: "Cinco preguntas para llegar a la solución sin inspiración divina. Con un ejemplo de principio a fin."
+preguntas:
+  - pregunta: "¿Qué es lo primero que se decide?"
+    opciones:
+      - texto: "El lenguaje"
+      - texto: "Qué significa exactamente cada casilla"
+        bien: true
+      - texto: "El tamaño de la tabla"
+    explica: "Escríbelo en una frase. Si no sale, no sigas."
+  - pregunta: "¿Cómo se encuentra la fórmula?"
+    opciones:
+      - texto: "Mirando la última decisión"
+        bien: true
+      - texto: "Probando números"
+      - texto: "Copiando otra"
+    explica: "¿Entra la última casa o no? Dos casos, y el mejor."
+  - pregunta: "¿Qué son los casos base?"
+    opciones:
+      - texto: "Los más difíciles"
+      - texto: "Los que se responden sin mirar otras casillas"
+        bien: true
+      - texto: "Los que sobran"
+    explica: "Sin ellos la tabla no puede empezar."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Miras la solución de un problema de dinámica y piensas: «es fácil». Cierras la solución, abres otro… y la hoja en blanco. ¿**Cómo se le ocurre** a la gente?
+
+No se les ocurre. Hacen siempre **las mismas preguntas**.
+
+## Míralo paso a paso
+
+Casas en fila con monedas dentro. No se pueden elegir **dos vecinas**. ¿Cuánto se puede reunir como máximo?
+
+<Dibujo id="din-casas" />
+
+## Las cinco preguntas
+
+**1. ¿Qué significa cada casilla?** Escríbelo con todas las palabras:
+
+> mejor[i] = lo máximo que se reúne usando solo las casas de la 0 a la i
+
+Es el paso más importante. Si dudas aquí, todo lo demás saldrá mal. A lo que cambia de una casilla a otra, la i, se le llama **estado**.
+
+**2. ¿Cuál es la última decisión?** Imagina que todo está resuelto menos la última casa, la i. Solo hay dos posibilidades:
+
+- **No la elijo**: me quedo con mejor[i − 1].
+- **La elijo**: sus monedas, y de las anteriores solo valen hasta la i − 2.
+
+**3. ¿Qué fórmula sale?** La mejor de las dos:
+
+> mejor[i] = el mayor de mejor[i − 1] y monedas[i] + mejor[i − 2]
+
+**4. ¿Cuáles son los casos base?** Antes de la primera casa no hay nada: 0.
+
+**5. ¿En qué orden?** Cada una mira las dos de su izquierda. De izquierda a derecha.
+
+Y al final, **¿dónde está la respuesta?** Aquí, en la última casilla. No siempre es así.
+
+## El código
+
+Escrito ya no es más que copiar las respuestas:
+
+<ElCodigo algoritmo="dinamica-casas" />
+
+| Casa | Monedas | Sin ella | Con ella | Mejor |
+|---|---|---|---|---|
+| 0 | 6 | 0 | 6 | 6 |
+| 1 | 7 | 6 | 7 | 7 |
+| 2 | 1 | 7 | 6 + 1 | 7 |
+| 3 | 3 | 7 | 7 + 3 | 10 |
+| 4 | 8 | 10 | 7 + 8 | **15** |
+| 5 | 2 | 15 | 10 + 2 | 15 |
+| 6 | 4 | 15 | 15 + 4 | **19** |
+
+**19**: las casas 1, 4 y 6. Por fuerza bruta serían 2⁷ grupos. Con 100 casas, un número de 31 cifras. Aquí, 100 pasos.
+
+¿Y lo voraz, la más llena primero? Con 5, 6, 5 cogería el 6 y se quedaría sin los dos 5. **Falla.**
+
+## Cuando la fórmula no sale
+
+Casi siempre es porque a la casilla **le falta información**. Por ejemplo: «no se pueden elegir **tres** seguidas». Con mejor[i] no sabes si las dos anteriores se eligieron.
+
+Solución: **añade un dato al estado**. mejor[i][k], donde k es cuántas seguidas llevas elegidas. La tabla tiene ahora dos dimensiones, y la fórmula vuelve a ser fácil.
+
+La regla: el estado debe guardar **todo lo que haga falta saber del pasado, y nada más**.
+
+## Frases que ayudan
+
+| Tipo de problema | mejor[i] suele ser |
+|---|---|
+| Una lista | la respuesta para los i primeros |
+| Una lista, variante | la respuesta que **acaba** en i |
+| Dos textos | los i primeros de uno y los j del otro |
+| Un presupuesto | lo mejor gastando como mucho p |
+| Una cuadrícula | la respuesta para llegar a (f, c) |
+
+## Inténtalo
+
+<Construyelo ejercicio="casas-en-circulo" pide="La primera y la última no pueden ir juntas. Así que o falta la primera, o falta la última. Resuelve las dos filas y quédate con la mejor." />
+
+## Dudas frecuentes
+
+**¿Y si no veo la última decisión?** Escribe primero la recursión de fuerza bruta: «pruebo esto, pruebo lo otro». Sus parámetros **son** el estado. Después, el cuaderno.
+
+**¿Cómo sé cuánto tardará?** Casillas por lo que cuesta cada una. Hazlo **antes** de programar.
+
+<Ojo>
+
+**Prueba la fórmula a mano con tres o cuatro elementos** antes de escribir código. Un error en la fórmula no da ningún aviso: la tabla se llena de números que parecen correctos.
+
+</Ojo>
+
+## En resumen
+
+- **Qué significa, última decisión, fórmula, casos base, orden.**
+- Si no sale, a la casilla le **falta un dato**.
+- Costo: casillas × trabajo de cada una.

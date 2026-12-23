@@ -1,0 +1,86 @@
+---
+titulo: "Reto: la clave secreta"
+minutos: 30
+resumen: "Todo junto: primos, inversos y potencias para abrir un mensaje cifrado."
+preguntas:
+  - pregunta: "¿Hasta dónde se buscan los divisores de n?"
+    opciones:
+      - texto: "Hasta n"
+      - texto: "Hasta su raíz"
+        bien: true
+      - texto: "Hasta la mitad"
+    explica: "Los grandes son pareja de uno pequeño."
+  - pregunta: "¿Cómo se divide entre 3 módulo 11?"
+    opciones:
+      - texto: "Dividiendo y redondeando"
+      - texto: "Multiplicando por 4, su inverso"
+        bien: true
+      - texto: "No se puede"
+    explica: "3 × 4 = 12, que deja 1."
+  - pregunta: "¿Cuántas vueltas cuesta elevar a mil millones?"
+    opciones:
+      - texto: "30"
+        bien: true
+      - texto: "Mil millones"
+      - texto: "31 623"
+    explica: "Una por bit."
+  - pregunta: "¿Qué es más difícil con números enormes?"
+    opciones:
+      - texto: "Multiplicar dos primos"
+      - texto: "Calcular su mcd"
+      - texto: "Encontrar los dos primos a partir del producto"
+        bien: true
+    explica: "En eso se apoya el cifrado RSA."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+La última sección de la ruta termina con un secreto de verdad.
+
+## Primera parte
+
+<Clasifica titulo="¿Qué herramienta?" pide="Fíjate en qué se pregunta y en el tamaño de los números." opciones={["mcd", "Criba", "Potencia modular", "Inverso"]} casos={[{ texto: "Los primos hasta diez millones.", es: "Criba", porque: "Todos de una vez, tachando múltiplos." }, { texto: "La proporción más sencilla de una foto de 4032 por 3024.", es: "mcd", porque: "Se dividen los dos entre 1008: es 4 a 3." }, { texto: "Las dos últimas cifras de 3 elevado a mil millones.", es: "Potencia modular", porque: "Módulo 100, en 30 vueltas." }, { texto: "Dividir un resultado del que solo tienes el resto entre 1 000 000 007.", es: "Inverso", porque: "Un resto no se divide: se multiplica por el inverso." }, { texto: "Dos luces parpadean cada 12 y cada 18 segundos. ¿Cuándo coinciden?", es: "mcd", porque: "El mcm sale del mcd: 12 ÷ 6 × 18 = 36." }, { texto: "Para cada número hasta un millón, su primo más pequeño.", es: "Criba", porque: "En vez de tachar, se apunta quién tacha." }]} />
+
+## Segunda parte
+
+Quieres que **cualquiera** pueda enviarte mensajes secretos y que **solo tú** puedas leerlos. Parece imposible: si todos saben cifrar, ¿no sabrán descifrar?
+
+En 1977, Rivest, Shamir y Adleman encontraron la manera: **RSA**. Con lo de esta sección, cabe en una tabla:
+
+| Paso | Ejemplo |
+|---|---|
+| Elige dos primos, en secreto | p = 61, q = 53 |
+| Publica su producto | n = 3233 |
+| Publica un exponente | e = 17 |
+| Guarda la clave: el inverso de e módulo (p − 1)(q − 1) | d = **2753** |
+
+- **Cifrar**, cualquiera: mᵉ mod n. El 65 se convierte en **2790**.
+- **Descifrar**, solo tú: 2790 elevado a d, mod n. Vuelve el **65**.
+
+Para calcular d hay que conocer p y q. Y para sacarlos de n hay que **factorizar**. Con 3233 es un juego. Con 600 cifras, nadie sabe.
+
+**Pista 1.** Calcula (p − 1) × (q − 1) y el inverso de e, con Euclides. Ese módulo **no es primo**: el truco de la potencia no vale.
+
+**Pista 2.** El inverso puede salir negativo. Suma una vuelta.
+
+**Pista 3.** Lo demás es una potencia modular.
+
+<Construyelo ejercicio="clave-secreta" pide="Primero d, el inverso. Después, el cifrado elevado a d. Los productos de las pruebas caben en un número normal." />
+
+<Ojo>
+
+**Esto es para aprender.** El RSA de verdad usa primos enormes y añade relleno al azar a cada mensaje. Sin eso, se puede romper. En un programa real, usa siempre una librería de cifrado conocida. **Nunca la tuya.**
+
+</Ojo>
+
+## Lo que te llevas
+
+- Busca hasta la **raíz**. Tacha en vez de preguntar.
+- El **resto** se toma en cada paso, y dividir es multiplicar por el **inverso**.
+- Una potencia enorme son unas pocas **vueltas**: con números y con matrices.
+- El azar de un ordenador **se repite**, y eso es útil.
+
+Y con esto termina la ruta 7. Tienes nueve maneras de atacar un problema: probarlo todo, partirlo, elegir lo mejor de cada momento, volver atrás, recordar, y aprovechar los bits y los números.
+
+En la **ruta 8** el protagonista es el texto. Buscar una palabra en un libro, encontrar lo que se repite, comparar dos versiones. Empiezan las **cadenas**.

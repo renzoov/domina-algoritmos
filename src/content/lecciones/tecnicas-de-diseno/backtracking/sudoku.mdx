@@ -1,0 +1,112 @@
+---
+minutos: 9
+resumen: "Un programa de veinte líneas que resuelve cualquier sudoku. Probar un número, seguir y borrar."
+preguntas:
+  - pregunta: "¿Qué se comprueba antes de poner un número?"
+    opciones:
+      - texto: "Solo la fila"
+      - texto: "La fila, la columna y el cuadro"
+        bien: true
+      - texto: "Que sea par"
+    explica: "Las tres reglas del sudoku."
+  - pregunta: "¿Qué significa que en una casilla no quepa nada?"
+    opciones:
+      - texto: "Que algún número puesto antes está mal"
+        bien: true
+      - texto: "Que el sudoku no tiene solución"
+      - texto: "Que hay que dejarla vacía"
+    explica: "Se vuelve atrás y se cambia el anterior."
+  - pregunta: "¿Qué casilla conviene elegir primero?"
+    opciones:
+      - texto: "La del centro"
+      - texto: "La que tiene menos números posibles"
+        bien: true
+      - texto: "La que más tiene"
+    explica: "Se falla menos y se descubre antes el error."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+El periódico del domingo trae un sudoku «diabólico». Llevas una hora. ¿Y si escribes un programa que lo resuelva? Suena a inteligencia artificial. Son **veinte líneas**, y ya sabes escribirlas.
+
+## Míralo paso a paso
+
+Uno pequeño, de 4 × 4. En cada fila, columna y cuadro de 2 × 2, los números del 1 al 4:
+
+<Dibujo id="pru-sudoku" />
+
+## La idea
+
+- **Qué se decide**: el número de la siguiente casilla vacía.
+- **Opciones**: los que **no están** en su fila, ni en su columna, ni en su cuadro.
+- **Completa**: cuando no quedan vacías.
+
+Y si en una casilla no cabe ninguno, no es que el sudoku esté mal. Es que **tú te equivocaste antes**. Borra y prueba el siguiente número en la casilla anterior.
+
+Es lo que harías con lápiz y goma. La máquina, además, no se cansa de borrar.
+
+## El código
+
+<ElCodigo algoritmo="prueba-sudoku" />
+
+Las casillas se numeran seguidas: 0, 1, 2… La fila es la **división** entre n, y la columna, el **resto**.
+
+La cuenta del **cuadro** es la más rara. En un sudoku de 9 × 9, ¿dónde empieza el cuadro de la fila 7? Quita el resto de dividir entre 3: 7 − 1 = **6**. A partir de ahí se recorren sus 9 casillas:
+
+| i | fila + i ÷ 3 | columna + resto |
+|---|---|---|
+| 0 | +0 | +0 |
+| 1 | +0 | +1 |
+| 3 | +1 | +0 |
+| 8 | +2 | +2 |
+
+En el ejemplo de 4 × 4:
+
+| Casilla | Caben | Pone |
+|---|---|---|
+| fila 0, col 1 | 2 y 3 | 2 |
+| fila 0, col 2 | 4 | 4 |
+| fila 0, col 3 | **nada** | atrás |
+| fila 0, col 1 | | **3** |
+
+## Cuánto puede tardar
+
+Un sudoku tiene unas 50 casillas vacías. Sin podar, 9⁵⁰: un número de 48 cifras. Con la comprobación, la mayoría sale en **milésimas**, con unos miles de intentos.
+
+Pero hay sudokus construidos a mala idea contra este programa: casi vacíos por arriba, y con la solución empezando por 9. Pueden necesitar **decenas de millones** de intentos.
+
+## La mejora: la casilla más difícil primero
+
+El programa va de izquierda a derecha, sin mirar. Una persona no hace eso: busca la casilla donde **solo cabe uno**. Haz lo mismo. En cada paso, elige la vacía con **menos opciones**:
+
+- Si alguna tiene **cero**, ya sabes que hay un error. Te enteras **ahora**, y no treinta casillas después.
+- Si alguna tiene **una**, no hay duda posible.
+- Si la mejor tiene dos, como mucho fallas una vez.
+
+El árbol se queda casi sin ramas. Los sudokus diabólicos pasan de millones de intentos a unos cientos. Sirve para muchos problemas: **decide primero lo que tenga menos salidas**.
+
+## Inténtalo
+
+<Construyelo ejercicio="rellena-el-sudoku" pide="Escribe primero una función que diga si un número cabe, y pruébala aparte. Después, la plantilla. Devuelve el tablero lleno." />
+
+## Dudas frecuentes
+
+**¿Cómo sé que hay una sola solución?** No pares en la primera: sigue hasta encontrar otra. Si no aparece, es única. Así se comprueban los que se publican.
+
+**¿Y los de 16 × 16?** El mismo código. Pero la diferencia entre elegir bien y mal la casilla ya es enorme.
+
+<Ojo>
+
+**Comprueba el número antes de escribirlo.** Si lo pones y luego preguntas si está repetido, se encontrará **a sí mismo**, y dirá siempre que no vale.
+
+</Ojo>
+
+## En resumen
+
+- Probar, seguir y **borrar**.
+- Fila, columna y **cuadro**.
+- La casilla con **menos opciones** primero.

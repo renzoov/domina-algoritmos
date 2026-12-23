@@ -1,0 +1,121 @@
+---
+minutos: 10
+resumen: "Contar números hasta mil millones sin mirarlos: decidir cifra a cifra si ya vas por debajo del límite."
+preguntas:
+  - pregunta: "¿Qué significa ir «pegado al límite»?"
+    opciones:
+      - texto: "Que las cifras puestas son iguales a las del límite"
+        bien: true
+      - texto: "Que el número es grande"
+      - texto: "Que faltan pocas cifras"
+    explica: "La siguiente cifra no puede pasar de la del límite."
+  - pregunta: "Si ya vas por debajo, ¿qué cifras puedes poner?"
+    opciones:
+      - texto: "Solo el 0"
+      - texto: "Cualquiera de las permitidas"
+        bien: true
+      - texto: "Las menores que la del límite"
+    explica: "Pongas lo que pongas, el número será menor."
+  - pregunta: "¿Cuántos pasos cuesta contar hasta mil millones?"
+    opciones:
+      - texto: "Mil millones"
+      - texto: "Un millón"
+      - texto: "Unos 10"
+        bien: true
+    explica: "Uno por cifra."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+En un hotel no hay habitaciones con el número **4**: en algunos países trae mala suerte. ¿Cuántas quedan de la 0 a la **2745**? Un ciclo que las mire todas lo resuelve.
+
+¿Y de 0 a **un trillón**? Ese ciclo tardaría tres siglos. Pero la respuesta sale en 19 pasos.
+
+## Míralo paso a paso
+
+<Dibujo id="ava-cifras" />
+
+## La idea
+
+No mires los números. **Constrúyelos**, cifra a cifra, de izquierda a derecha.
+
+¿Qué hay que saber de lo ya escrito? Solo una cosa: si va **por debajo** del límite, o si es **igual** hasta aquí.
+
+- **Por debajo**: si el límite es 2745 y has puesto 1, da igual lo que siga. 1999 es menor. Puedes poner **cualquier** cifra.
+- **Pegado**: si has puesto 27, la siguiente no puede pasar de 4.
+
+Con dos valores basta para todos los números del mundo: cuántos van **libres**, y si queda **el pegado**. El pegado siempre es uno: el propio límite.
+
+## La fórmula
+
+Para cada cifra x del límite:
+
+- Cada libre se convierte en **9**: todas las cifras menos el 4.
+- El pegado crea libres nuevos: las cifras **menores que x**, sin contar el 4.
+- El pegado sigue pegado si x no es 4.
+
+## El código
+
+<ElCodigo algoritmo="avanzada-cifras" />
+
+Con 2745:
+
+| Cifra | Antes × 9 | Nuevos | Libres | ¿Sigue? |
+|---|---|---|---|---|
+| 2 | 0 | 0 y 1: **2** | 2 | sí |
+| 7 | 2 × 9 | 6 | 24 | sí |
+| 4 | 24 × 9 | 4 | 220 | **no** |
+| 5 | 220 × 9 | | **1980** | no |
+
+Con la cifra 7, las menores son 0, 1, 2, 3, 5 y 6: seis, porque falta el 4.
+
+Al llegar al 4, seguir pegado obligaría a escribir un 4. Prohibido. El límite mismo no cuenta. Quedan **1980** habitaciones.
+
+## Condiciones más difíciles
+
+Sin el 4, los libres son todos iguales y basta un número. Si la condición es «las cifras suman 20», ya no: hay libres que suman 3 y otros que suman 7. Se añade **la suma** al estado:
+
+> libres[s] = cuántos van por debajo del límite, con cifras que suman s
+
+| Condición | Se añade al estado |
+|---|---|
+| Sin una cifra | nada |
+| Suman s | la suma |
+| Divisible entre k | el **resto** al dividir |
+| Sin dos iguales seguidas | la última cifra |
+
+La forma nunca cambia: cifra a cifra, libres y pegado.
+
+## Entre dos números
+
+¿Cuántos hay de 1000 a 2745? Resta: los de 0 a 2745, menos los de 0 a **999**. Es el truco de las [sumas acumuladas](/arboles/arboles-para-rangos/sumas-de-prefijos), y con él solo tienes que resolver «de 0 a n».
+
+## Cuánto cuesta
+
+Cifras × valores del estado × 10. Para un trillón con suma: 19 × 171 × 10, unos **32 000** pasos.
+
+## Inténtalo
+
+<Construyelo ejercicio="cifras-que-suman" pide="Lleva una lista: libres[s], cuántos suman s. Aparte, la suma de las cifras del límite, que es el pegado. En cada paso, los libres prueban las 10 cifras y el pegado, solo las menores." />
+
+## Dudas frecuentes
+
+**¿Los ceros de delante no molestan?** Aquí no: 0025 es el 25, y no añade ningún 4. Pero si la condición fuera «sin ceros», habría que saber si el número **ya ha empezado**. Un dato más en el estado.
+
+**¿Se puede escribir con recursión?** Sí, y es muy común: función(posición, estado, pegado) con memoria. Se guarda solo cuando no va pegado.
+
+<Ojo>
+
+**¿El límite cuenta o no?** El «+ 1» del final es el propio n. Si te piden los **menores** que n, quítalo. Compruébalo siempre con un ciclo tonto hasta 1000: es la mejor prueba que hay.
+
+</Ojo>
+
+## En resumen
+
+- Construye los números **cifra a cifra**.
+- **Libres** o **pegado**: no hace falta más.
+- De a a b: **resta** dos cuentas.

@@ -12,14 +12,14 @@ export type B = number | string | null | [number | string, B, B];
 /** Árbol binario escrito como [valor, izquierda, derecha] */
 export const bin = (b: B): T | null => (b === null ? null : Array.isArray(b) ? { v: b[0], h: [bin(b[1]), bin(b[2])] } : { v: b, h: [null, null] });
 const clave = (t: T) => t.id ?? t.v;
-export interface Opciones { e?: (v: string | number) => Estado; marca?: (v: string | number) => string; arista?: (hijo: string | number) => string; alto?: number; paso?: number; ancho?: number; /** La marca va a la derecha del nodo, para que no la pise la rama */ lado?: boolean }
+export interface Opciones { e?: (v: string | number) => Estado; marca?: (v: string | number) => string; arista?: (hijo: string | number) => string; alto?: number; paso?: number; ancho?: number; /** La marca va a la derecha del nodo, para que no la pise la rama */ lado?: boolean; /** Muchos nodos juntos: círculos pequeños */ denso?: boolean }
 /** Dibuja un árbol: los binarios colocan cada nodo por su lugar en el recorrido inorden; los demás, encima del centro de sus hijos */
 export function arbol(raiz: T | null, o: Opciones = {}): string {
   const p = new Map<T, { x: number; y: number }>(), ds: [T, T][] = []; let hueco = 0, hondo = 0;
   const pon = (t: T, d: number): number => {
     hondo = Math.max(hondo, d); let x: number; const hs = (t.h ?? []).filter((h) => h !== null);
     for (const h of hs) ds.push([t, h]);
-    if (t.h?.length === 2 && (t.h[0] === null || t.h[1] === null || hs.every((h) => h.h?.length === 2))) { if (t.h[0]) pon(t.h[0], d + 1); x = hueco++; if (t.h[1]) pon(t.h[1], d + 1); }
+    if (!o.denso && t.h?.length === 2 && (t.h[0] === null || t.h[1] === null || hs.every((h) => h.h?.length === 2))) { if (t.h[0]) pon(t.h[0], d + 1); x = hueco++; if (t.h[1]) pon(t.h[1], d + 1); }
     else if (hs.length) { const xs = hs.map((h) => pon(h, d + 1)); x = (xs[0] + xs.at(-1)!) / 2; } else x = hueco++;
     p.set(t, { x, y: d }); return x;
   };
@@ -28,9 +28,9 @@ export function arbol(raiz: T | null, o: Opciones = {}): string {
   const n = Math.max(1, hueco - 1), largo = Math.max(...[...p.keys()].map((t) => String(t.v).length)), w = largo > 2 ? largo * 8.4 + 14 : 0, sep = Math.min(o.ancho ?? (w ? w + 12 : 58), (430 - Math.max(w, 44)) / n), alto = o.paso ?? 60, X = (t: T) => 215 + (p.get(t)!.x - (hueco - 1) / 2) * sep, Y = (t: T) => 26 + p.get(t)!.y * alto;
   const lineas = ds.map(([a, b]) => { const c = o.arista?.(clave(b)) ?? ''; return `<path d="M${X(a)} ${Y(a)}L${X(b)} ${Y(b)}" stroke="${c || VIOLETA}" stroke-width="${c ? 4 : 2.5}" fill="none"/>`; }).join('');
   const cuerpos = [...p.keys()].map((t) => {
-    const e = o.e?.(clave(t)) ?? '', m = o.marca?.(clave(t)) ?? '', x = X(t), y = Y(t), f = e === 'fuera' ? '#120c1d' : FONDO[e], borde = e === 'fuera' ? '#6b5b8a' : e === 'negro' ? '#fff' : VIOLETA, r = Math.min(19, Math.max(15, sep * 0.62));
+    const e = o.e?.(clave(t)) ?? '', m = o.marca?.(clave(t)) ?? '', x = X(t), y = Y(t), f = e === 'fuera' ? '#120c1d' : FONDO[e], borde = e === 'fuera' ? '#6b5b8a' : e === 'negro' ? '#fff' : VIOLETA, r = o.denso ? 12.5 : Math.min(19, Math.max(15, sep * 0.62));
     const forma = w ? `<rect x="${x - w / 2}" y="${y - 15}" width="${w}" height="30" rx="4" fill="${f}" stroke="${borde}" stroke-width="2.5"/>` : `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${borde}" stroke-width="2.5"/>`;
-    return `${forma}<text x="${x}" y="${y}" font-size="${w ? 13 : 15}" fill="${e === 'fuera' ? '#8f80ad' : claro(e) ? '#fff' : '#0b0712'}">${t.v}</text>${m ? `<text x="${o.lado ? x + r + 8 : x}" y="${o.lado ? y + 9 : y + (w ? 25 : r + 10)}" font-size="${o.lado ? 14 : 12}" fill="${AMARILLO}">${m}</text>` : ''}`;
+    return `${forma}<text x="${x}" y="${y}" font-size="${w || o.denso ? 13 : 15}" fill="${e === 'fuera' ? '#8f80ad' : claro(e) ? '#fff' : '#0b0712'}">${t.v}</text>${m ? `<text x="${o.lado ? x + r + 8 : x}" y="${o.lado ? y + 9 : y + (w ? 25 : r + 10)}" font-size="${o.lado ? 14 : 12}" fill="${AMARILLO}">${m}</text>` : ''}`;
   }).join('');
   return svg(`0 0 430 ${o.alto ?? hondo * alto + 62}`, lineas + cuerpos, 'mapa');
 }

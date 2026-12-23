@@ -1,0 +1,122 @@
+---
+minutos: 10
+resumen: "Colocar reinas que no se ataquen. Decidir por filas y comprobar antes de poner."
+preguntas:
+  - pregunta: "¿Por qué se coloca una reina por fila?"
+    opciones:
+      - texto: "Porque dos en la misma fila se atacan siempre"
+        bien: true
+      - texto: "Porque es más bonito"
+      - texto: "Porque el tablero es cuadrado"
+    explica: "Esa observación ya elimina casi todas las opciones."
+  - pregunta: "¿Cuándo comparten diagonal dos reinas?"
+    opciones:
+      - texto: "Cuando están en la misma columna"
+      - texto: "Cuando la distancia en filas es igual a la distancia en columnas"
+        bien: true
+      - texto: "Cuando suman lo mismo siempre"
+    explica: "Una diagonal baja una fila por cada columna."
+  - pregunta: "¿Qué pasa cuando en una fila no cabe ninguna?"
+    opciones:
+      - texto: "Se acaba, no hay solución"
+      - texto: "Se vuelve a la fila anterior y se mueve esa reina"
+        bien: true
+      - texto: "Se salta la fila"
+    explica: "Alguna decisión anterior no servía."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+En ajedrez, la **reina** ataca en línea recta: en su fila, en su columna y en las dos diagonales. ¿Puedes poner **ocho** en un tablero de 8 × 8 sin que se ataquen?
+
+Es un rompecabezas de 1848. Gauss, uno de los mejores matemáticos de la historia, le dedicó tiempo y no encontró todas las soluciones a la primera.
+
+## Míralo paso a paso
+
+<Dibujo id="pru-reinas" />
+
+## La idea
+
+¿Cuántas opciones hay? Elegir 8 casillas de 64: más de **4400 millones**. Pero observa: dos reinas en la misma fila se atacan. Así que hay **exactamente una por fila**.
+
+Ahora la plantilla:
+
+- **Qué se decide**: en qué columna va la reina de la fila f.
+- **Opciones**: las columnas que **ninguna anterior ataca**.
+- **Completa**: cuando todas las filas tienen reina.
+
+Solo con pensar bien **qué se decide**, hemos pasado de 4400 millones a 8⁸ = 16 millones. Y podando, a **876** intentos para la primera solución.
+
+## Cómo saber si está libre
+
+No hace falta dibujar el tablero. Basta una lista: `columnas[f]` es la columna de la reina de la fila f. Para poner una nueva en la fila f y columna c, mira cada anterior, en la fila g y columna q:
+
+- **Misma columna**: q = c.
+- **Misma diagonal**: se alejan lo mismo en filas que en columnas. |q − c| = f − g.
+
+La fila no se mira: nunca coincide.
+
+## El código
+
+<ElCodigo algoritmo="prueba-reinas" />
+
+Con 4 reinas, probando de izquierda a derecha:
+
+| Reinas en | Qué pasa |
+|---|---|
+| 0, 2 | en la fila 2 no cabe |
+| 0, 3, 1 | en la fila 3 no cabe |
+| 1, 3, 0, **2** | solución |
+
+Poner la primera en la esquina parecía lo natural, y **no hay ninguna** solución que empiece así. El programa tuvo que deshacerlo todo, hasta la primera reina.
+
+Mira cómo `poner` devuelve **verdadero** al terminar. Ese «sí» sube por todas las llamadas, y ninguna deshace nada. La lista se queda con la solución.
+
+## Más rápido: apuntar lo ocupado
+
+Comprobar cuesta f pasos. Se puede hacer en **uno** con tres listas de marcas:
+
+- la **columna** c,
+- la diagonal en la que **f + c** es siempre igual,
+- la diagonal en la que **f − c** es siempre igual.
+
+Compruébalo: (0, 1), (1, 2) y (2, 3) están en diagonal, y f − c siempre es −1. Al poner una reina se marcan las tres. Al quitarla, se desmarcan.
+
+## Cuántas soluciones
+
+| Reinas | Soluciones |
+|---|---|
+| 1 | 1 |
+| 2 y 3 | **0** |
+| 4 | 2 |
+| 8 | 92 |
+| 10 | 724 |
+| 27 | 234 907 967 154 122 528 |
+
+La última fila se calculó en 2016, con un año de trabajo de máquinas especiales. Nadie conoce una fórmula.
+
+## Inténtalo
+
+<Construyelo ejercicio="cuantas-n-reinas" pide="Ahora no pares en la primera: al completar el tablero, cuenta una y sigue. Cada llamada devuelve la suma de las soluciones que encontró." />
+
+## Dudas frecuentes
+
+**¿Sirve para algo?** Colocar cosas que no se molesten: antenas que interfieren, exámenes que coinciden. Y es el ejemplo perfecto para aprender a podar.
+
+**¿Con 1000 reinas?** Así no: tardaría muchísimo. Para encontrar **una**, hay métodos que empiezan con todas puestas y van arreglando choques.
+
+<Ojo>
+
+**Comprueba antes de poner, no al final.** Si colocas las ocho y miras después si se atacan, haces fuerza bruta: 16 millones de tableros. La poda es toda la gracia.
+
+</Ojo>
+
+## En resumen
+
+- **Una por fila**: elegir bien qué se decide ya ahorra millones.
+- Diagonal: igual distancia en filas y en columnas.
+- Devolver **verdadero** para parar en la primera.

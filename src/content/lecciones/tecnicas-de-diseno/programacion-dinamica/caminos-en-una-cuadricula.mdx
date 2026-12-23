@@ -1,0 +1,117 @@
+---
+minutos: 9
+resumen: "Una tabla de dos dimensiones: cada casilla mira a la de arriba y a la de la izquierda."
+preguntas:
+  - pregunta: "¿De dónde se puede llegar a una casilla?"
+    opciones:
+      - texto: "De las cuatro vecinas"
+      - texto: "De la de arriba o de la de la izquierda"
+        bien: true
+      - texto: "De la diagonal"
+    explica: "Porque solo se mueve a la derecha o hacia abajo."
+  - pregunta: "¿Cuánto cuesta llenar la tabla?"
+    opciones:
+      - texto: "Una vez cada casilla: alto por ancho"
+        bien: true
+      - texto: "2 elevado a las casillas"
+      - texto: "El alto"
+    explica: "Cada una mira como mucho dos."
+  - pregunta: "¿Qué pasa si también se pudiera ir hacia arriba?"
+    opciones:
+      - texto: "Nada"
+      - texto: "No habría un orden para llenar la tabla: hace falta Dijkstra"
+        bien: true
+      - texto: "Sería más fácil"
+    explica: "Una casilla podría depender de otra que depende de ella."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un robot sale de la esquina de arriba a la izquierda y va a la de abajo a la derecha. Solo se mueve **a la derecha o hacia abajo**. ¿Cuántos caminos tiene? Y si pisar cada casilla cuesta algo, ¿cuál es el **más barato**?
+
+En un tablero de 20 × 20 hay más de 35 000 millones de caminos. No los mires uno a uno.
+
+## Míralo paso a paso
+
+<Dibujo id="din-cuadricula" />
+
+## La idea
+
+1. **Significa**: d[f][c] es la respuesta para llegar a la fila f, columna c.
+2. **Última decisión**: ¿vine de **arriba** o de la **izquierda**?
+3. **Fórmula**:
+   - Contar: la suma de las dos.
+   - Más barato: la menor de las dos, más el precio de esta.
+4. **Casos base**: la salida. En la primera fila y la primera columna solo hay **una** opción.
+5. **Orden**: fila a fila, de izquierda a derecha.
+
+Aquí el estado son **dos** números. La tabla también tiene dos dimensiones. Es lo único nuevo.
+
+## El código
+
+<ElCodigo algoritmo="dinamica-cuadricula" />
+
+Los precios y la tabla que sale:
+
+```
+precio        d
+1 3 1 5       1  4  5 10
+2 8 1 2       3 11  6  8
+4 1 6 1       7  8 12  9
+```
+
+Mira el 6 de la fila del medio: arriba hay 5, a la izquierda 11. El menor es 5, más su precio, 1: **6**.
+
+El total es **9**. Un método voraz que fuese siempre a la vecina más barata empezaría bajando al 2 en vez de ir al 3, y acabaría pagando 15.
+
+## Cuánto cuesta
+
+Alto × ancho casillas, y un paso en cada una: **`O(alto × ancho)`**. En 1000 × 1000, un millón de pasos. Los caminos serían un número de **600 cifras**.
+
+## Con muros
+
+Para contar caminos con obstáculos, una sola regla más: a un muro se llega de **0** maneras. El cero se propaga solo a las siguientes.
+
+En el dibujo, sin el muro habría 10 caminos. Con él, **4**.
+
+## Por qué solo derecha y abajo
+
+Esa limitación es la que da **el orden**. Nunca se vuelve atrás, así que las casillas de arriba y de la izquierda ya están terminadas.
+
+Si el robot pudiera ir en las cuatro direcciones, la casilla A necesitaría a B, y B a A. No hay orden que valga. Entonces es un grafo con ciclos: usa [Dijkstra](/grafos/caminos-mas-cortos/dijkstra).
+
+| Movimientos | Herramienta |
+|---|---|
+| Derecha y abajo | **dinámica** |
+| Cuatro direcciones, mismo precio | BFS |
+| Cuatro direcciones, precios | Dijkstra |
+
+## Con una sola fila
+
+Cada fila solo mira la anterior. Se puede guardar **una**, y escribir encima: antes de cambiar d[c], ahí está todavía el valor de arriba. Con un mapa de un millón de filas, es la diferencia entre caber en memoria o no.
+
+## Inténtalo
+
+<Construyelo ejercicio="caminos-con-muros" pide="Un muro vale 0. La salida vale 1, si no es un muro. Lo demás, arriba más izquierda." />
+
+## Dudas frecuentes
+
+**¿No hay fórmula para contar sin muros?** Sí, con combinaciones: en 3 × 4 hay que elegir cuáles de los 5 pasos son hacia abajo, y salen 10. En cuanto hay un muro, la fórmula ya no sirve y la tabla sí.
+
+**¿Puedo hacerlo empezando por el final?** Igual de bien. d[f][c] sería «lo mínimo **desde aquí** hasta la meta».
+
+<Ojo>
+
+**Cuidado con los bordes.** Es donde fallan estos programas: leer la fila −1. O los tratas aparte, o consideras que fuera del mapa cuesta infinito. Para contar, fuera vale 0.
+
+</Ojo>
+
+## En resumen
+
+- Dos números en el estado: **una tabla**.
+- ¿Vine de **arriba** o de la **izquierda**?
+- Sin volver atrás hay orden. Con ciclos, Dijkstra.

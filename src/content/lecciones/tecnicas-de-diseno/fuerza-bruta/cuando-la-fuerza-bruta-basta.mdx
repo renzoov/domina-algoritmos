@@ -1,0 +1,116 @@
+---
+minutos: 8
+resumen: "Probar todas las opciones. Es lento, pero nunca se equivoca, y muchas veces es justo lo que necesitas."
+preguntas:
+  - pregunta: "¿Qué garantiza la fuerza bruta?"
+    opciones:
+      - texto: "Que tarda poco"
+      - texto: "Que, si hay solución, la encuentra"
+        bien: true
+      - texto: "Que gasta poca memoria"
+    explica: "Mira todas las opciones: no se le puede escapar ninguna."
+  - pregunta: "Con 6 números, ¿cuántas parejas distintas hay?"
+    opciones:
+      - texto: "36"
+      - texto: "30"
+      - texto: "15"
+        bien: true
+    explica: "6 × 5 ÷ 2: cada pareja se cuenta una sola vez."
+  - pregunta: "¿Cuándo basta?"
+    opciones:
+      - texto: "Cuando las opciones son pocas para el tiempo que tienes"
+        bien: true
+      - texto: "Nunca, es de principiantes"
+      - texto: "Solo con números"
+    explica: "Con datos pequeños, buscar algo mejor es perder el tiempo."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Has olvidado la clave de un candado de tres cifras. No tienes pistas. ¿Qué haces? Probar: 000, 001, 002… Son mil claves. A una por segundo, menos de **17 minutos**.
+
+No es elegante. Pero lo vas a abrir **seguro**. ¿Cuándo es buena idea resolver así un programa?
+
+## Míralo paso a paso
+
+<Dibujo id="fue-parejas" />
+
+## La idea
+
+La **fuerza bruta** consiste en dos pasos:
+
+1. **Generar** todas las opciones posibles.
+2. **Comprobar** cada una, y quedarse con la que sirva, o con la mejor.
+
+No hay ningún truco. Por eso tiene dos virtudes enormes:
+
+- **No se equivoca.** Si existe una solución, está entre las opciones. Y si las prueba todas sin éxito, puedes decir con seguridad que **no existe**.
+- **Es fácil de escribir**, y fácil de leer.
+
+Su defecto es uno: el número de opciones puede ser gigantesco.
+
+## El código
+
+Dos números de la lista que sumen 12:
+
+<ElCodigo algoritmo="fuerza-parejas" />
+
+| i | Prueba | Sumas |
+|---|---|---|
+| 2 | 9, 5, 1, 7, 4 | 11, 7, 3, 9, 6 |
+| 9 | 5, 1, 7, 4 | 14, 10, 16, 13 |
+| 5 | 1, 7 | 6, **12** |
+
+La encuentra en el intento **11**. En el peor caso serían 15.
+
+Fíjate en que `j` empieza en `i + 1`, y no en 0. Si empezara en 0, probaría 2 + 9 y después 9 + 2, que es lo mismo. Y también 5 + 5, usando **el mismo** 5 dos veces, que está mal.
+
+## ¿Cuántas opciones hay?
+
+Es la única pregunta que importa. La aprendiste a contestar al [contar](/fundamentos-y-analisis/las-matematicas-que-necesitas/contar):
+
+| Se elige… | Opciones |
+|---|---|
+| una cosa de n | n |
+| una pareja | n × (n − 1) ÷ 2 |
+| un subconjunto | 2ⁿ |
+| un orden | n! |
+
+Una computadora hace unos **100 millones** de pasos sencillos por segundo. Es una cifra redonda, para calcular de cabeza. Compara tus opciones con ella.
+
+- 1000 números, por parejas: medio millón. **De sobra.**
+- 20 objetos, por subconjuntos: un millón. **De sobra.**
+- 20 ciudades, en todos los órdenes: 771 años. **Ni hablar.**
+
+## Cuándo basta
+
+- Los datos son **pequeños**, y siempre lo serán. Los 7 días de la semana no van a ser 7 millones.
+- Se ejecuta **una sola vez**. Si el programa tarda un minuto y escribir el rápido te lleva una tarde, no compensa.
+- Es el **primer paso**. Primero algo que funcione. Después, si hace falta, algo rápido.
+- Necesitas **estar seguro**. Lo verás en la 42.4: sirve para vigilar a las versiones rápidas.
+
+## Inténtalo
+
+<Construyelo ejercicio="cuantos-trios" pide="Tres ciclos, uno dentro de otro. Cada uno empieza justo después del anterior." />
+
+## Dudas frecuentes
+
+**¿Queda mal en una entrevista?** Al contrario. Decir «lo primero sería probar todas las parejas, y cuesta O(n²)» demuestra que has entendido el problema. Lo malo es quedarse ahí.
+
+**¿Se puede parar antes?** Si buscas **una** solución, sí, al encontrarla. Si buscas **la mejor**, hay que mirarlas todas.
+
+<Ojo>
+
+**Que sea lenta no la hace correcta por sí sola.** También hay que generar **todas** las opciones y no repetir. Los fallos típicos son empezar en el sitio equivocado o dejar fuera la última.
+
+</Ojo>
+
+## En resumen
+
+- **Generar** todo y **comprobar** todo.
+- Lenta, pero **segura**: si no la encuentra, no existe.
+- Cuenta las opciones, y compáralas con **100 millones** por segundo.

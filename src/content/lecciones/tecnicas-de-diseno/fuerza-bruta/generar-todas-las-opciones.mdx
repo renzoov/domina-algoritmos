@@ -1,0 +1,116 @@
+---
+minutos: 9
+resumen: "Ciclos anidados, un contador que da la vuelta como el de los kilómetros, y cómo no dejarse ninguna."
+preguntas:
+  - pregunta: "¿Cuántas claves de 4 cifras hay, con 10 cifras posibles?"
+    opciones:
+      - texto: "40"
+      - texto: "10 000"
+        bien: true
+      - texto: "5040"
+    explica: "10 en cada sitio: 10 × 10 × 10 × 10."
+  - pregunta: "¿Por qué no bastan los ciclos anidados?"
+    opciones:
+      - texto: "Hace falta un ciclo por posición, y el número de posiciones puede cambiar"
+        bien: true
+      - texto: "Son más lentos"
+      - texto: "No se pueden anidar"
+    explica: "Con el contador, el largo es un dato más."
+  - pregunta: "¿Cómo se representa un subconjunto de 3 cosas con cifras?"
+    opciones:
+      - texto: "Una cifra por cosa: 1 si está, 0 si no"
+        bien: true
+      - texto: "Con su suma"
+      - texto: "No se puede"
+    explica: "101 es «la primera y la tercera»."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Todas las claves de tres cifras se generan con tres ciclos, uno dentro de otro. ¿Y las de cuatro? Cuatro ciclos. ¿Y si el largo lo decide **quien usa el programa**? No puedes escribir un número de ciclos que aún no conoces.
+
+## Míralo paso a paso
+
+<Dibujo id="fue-todas" />
+
+## La idea
+
+Mira el cuentakilómetros de un coche. La última rueda gira: 0, 1, 2… 9. Al pasarse, vuelve a 0 y empuja a la de su izquierda. Así pasa por **todas** las combinaciones, sin repetir ninguna, y con un **solo movimiento**: sumar uno.
+
+Haz lo mismo con tus opciones. Si hay 3 letras y 2 posiciones, son 3 × 3 = **9** palabras. Numéralas del 0 al 8. Cada número **es** una palabra; solo hay que traducirlo.
+
+Para traducir, se sacan sus cifras en **base 3**, una por letra:
+
+1. El resto de dividir entre 3 es la **última** letra.
+2. Divide entre 3, sin decimales, y repite para la anterior.
+
+Es lo mismo que hiciste para [escribir un número en binario](/fundamentos-y-analisis/como-se-guardan-los-datos/bits-y-bytes), con otra base.
+
+## El código
+
+<ElCodigo algoritmo="fuerza-claves" />
+
+La palabra número **5**, con a = 0, b = 1 y c = 2:
+
+| Resto | 5 | Letra |
+|---|---|---|
+| 5 % 3 = 2 | 5 ÷ 3 = 1 | **c** |
+| 1 % 3 = 1 | 1 ÷ 3 = 0 | **b** |
+
+Las letras salen de derecha a izquierda, así que cada una se pone **delante**: «bc». Cuenta en el resultado, empezando por cero: aa, ab, ac, ba, bb, **bc**. Es la quinta.
+
+## Subconjuntos, con lo mismo
+
+¿Qué llevas a la compra: pan, sal, té? Cada cosa **está** o **no está**. Son dos opciones por cosa: base **2**.
+
+| Número | Cifras | Compra |
+|---|---|---|
+| 0 | 000 | nada |
+| 1 | 001 | té |
+| 5 | 101 | pan y té |
+| 7 | 111 | todo |
+
+Tres cosas, 2 × 2 × 2 = 8 compras. Este truco se vuelve rapidísimo cuando se hace directamente con los bits del número, en la [sección 49](/tecnicas-de-diseno/manipulacion-de-bits/mascaras-para-conjuntos).
+
+## Qué método usar
+
+| Opciones | Cómo |
+|---|---|
+| Parejas o tríos | 2 o 3 ciclos |
+| Palabras, claves | contador |
+| Subconjuntos | contador en base 2 |
+| Órdenes, tableros | recursión |
+
+Los **órdenes** no salen bien con el contador: 1-1-2 es un número válido, pero no un orden, porque repite. Para eso, y para cuando muchas opciones se pueden descartar a medias, está el [backtracking](/tecnicas-de-diseno/backtracking/la-plantilla), en la sección 45.
+
+## No las guardes si no hace falta
+
+Diez millones de claves en una lista ocupan cientos de megas. Si solo quieres **comprobarlas**, genera una, compruébala y olvídala. La memoria pasa a ser casi nada.
+
+Muchos lenguajes ya traen generadores: en Python, `itertools` tiene `product`, `combinations` y `permutations`.
+
+## Inténtalo
+
+<Construyelo ejercicio="todas-las-claves" pide="Dos caminos: el contador, o ir alargando. Empieza con la palabra vacía y, en cada vuelta, añade cada letra a cada palabra que ya tengas." />
+
+## Dudas frecuentes
+
+**¿Cómo sé que no me dejo ninguna?** Cuenta. Calcula cuántas tienen que salir, y compara. Con casos pequeños, míralas.
+
+**¿Importa el orden en que salen?** Para probarlas todas, no. Pero si salen ordenadas, los fallos se ven mucho antes.
+
+<Ojo>
+
+**El contador se queda sin sitio.** Con 10 letras y largo 10 hay 10 000 millones de palabras, y ese número ya no cabe en un entero de 32 bits. De todas formas, si te pasa, el problema es otro: son **demasiadas** opciones.
+
+</Ojo>
+
+## En resumen
+
+- Cada opción es un **número**; sus cifras dicen qué lleva.
+- **Resto** para la última cifra, **división** para seguir.
+- Subconjuntos: base **2**. Órdenes: mejor con recursión.

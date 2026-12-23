@@ -1,0 +1,124 @@
+---
+minutos: 9
+resumen: "Todos los primos hasta n de una vez: en lugar de probar cada número, tachar los múltiplos."
+preguntas:
+  - pregunta: "¿Qué se tacha con el 3?"
+    opciones:
+      - texto: "Los impares"
+      - texto: "Los múltiplos de 3, desde el 9"
+        bien: true
+      - texto: "El 3"
+    explica: "El 6 ya lo tachó el 2."
+  - pregunta: "¿Por qué el primer número sin tachar siempre es primo?"
+    opciones:
+      - texto: "Porque ningún número menor lo divide"
+        bien: true
+      - texto: "Por casualidad"
+      - texto: "Porque es impar"
+    explica: "Si tuviera un divisor, ya estaría tachado."
+  - pregunta: "¿Cuándo se puede dejar de tachar?"
+    opciones:
+      - texto: "Al llegar a n"
+      - texto: "Al pasar de la raíz de n"
+        bien: true
+      - texto: "Al llegar a la mitad"
+    explica: "Todo lo que falte tiene un factor pequeño, y ya está tachado."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Quieres **todos** los primos hasta un millón. Podrías preguntar uno por uno con la lección anterior: unos 35 millones de divisiones.
+
+Eratóstenes, un sabio griego del siglo III antes de Cristo, le dio la vuelta. No preguntes a cada número quién lo divide. Que cada primo **tache a sus múltiplos**.
+
+## Míralo paso a paso
+
+<Dibujo id="num-criba" />
+
+## La idea
+
+1. Escribe los números de 2 a n.
+2. El primero **sin tachar** es primo.
+3. Tacha todos sus **múltiplos**.
+4. Repite con el siguiente sin tachar.
+
+¿Por qué es primo el que sigue en pie? Porque si tuviera un divisor más pequeño, ese lo habría tachado.
+
+Se llama **criba**, como el colador: cae lo que no sirve y quedan los primos.
+
+## Dos ahorros
+
+**Empieza en p × p.** Con el 5: el 10, el 15 y el 20 ya están tachados, por el 2 y el 3. El primero nuevo es **25**. En general, p × 2, p × 3… ya los tachó alguien más pequeño.
+
+**Para en la raíz.** Consecuencia de lo anterior: si p × p pasa de n, no hay nada que tachar. Hasta 50, basta con **2, 3, 5 y 7**.
+
+## El código
+
+<ElCodigo algoritmo="numeros-criba" />
+
+| Primo | Empieza en | Tacha nuevos |
+|---|---|---|
+| 2 | 4 | 24 |
+| 3 | 9 | 7 |
+| 5 | 25 | 2 |
+| 7 | 49 | 1 |
+
+De 49 números, del 2 al 50, caen 34. Quedan **15 primos**.
+
+## Cuánto cuesta
+
+El 2 tacha n/2, el 3 un n/3, el 5 un n/5… Sumado todo da **`O(n log log n)`**. Ese «log log» casi no crece: para mil millones vale unos **3**. En la práctica, es como recorrer la lista tres veces.
+
+| Hasta un millón | Pasos |
+|---|---|
+| Uno por uno | 35 millones |
+| Criba | unos 2 millones |
+
+No hay **ninguna división**. Solo sumas, que son mucho más rápidas.
+
+## La memoria
+
+Es su punto débil: una casilla por número. Mil millones de casillas son 1 GB. Tres maneras de bajarlo:
+
+- **Solo impares**: la mitad.
+- **Un bit** por número: entre 8. Lo viste en la [49.2](/tecnicas-de-diseno/manipulacion-de-bits/encender-apagar-y-consultar-un-bit).
+- **Por tramos**: saca los primos hasta la raíz, y con ellos criba de 100 000 en 100 000. Solo se guarda un tramo. Sirve también para buscar primos entre 10¹² y 10¹² + 1000 sin pasar por los anteriores.
+
+## Apuntar más que un sí o no
+
+En vez de tachar, **apunta quién** lo tachó: el primo más pequeño que lo divide. Con esa tabla, partir cualquier número en factores es instantáneo:
+
+```
+84 → lo tachó el 2 → 42
+42 → el 2 → 21
+21 → el 3 → 7
+7  → es primo
+```
+
+La misma forma sirve para contar los divisores de **todos** los números hasta n: cada d suma 1 a sus múltiplos.
+
+## Inténtalo
+
+<Construyelo ejercicio="cuantos-primos-hay" pide="Haz la criba hasta el final del tramo y cuenta los que caen dentro." />
+
+## Dudas frecuentes
+
+**¿Criba o probar uno a uno?** ¿Muchos números pequeños? Criba. ¿Uno solo y grande? Prueba hasta la raíz.
+
+**¿Hay algo más rápido?** Existen cribas de coste `O(n)` exacto. En la práctica ganan poco o nada: la sencilla usa mejor la memoria.
+
+<Ojo>
+
+**p × p se desborda.** Con n = un millón y enteros de 32 bits, 999 983 × 999 983 no cabe, y sale un número cualquiera. O usa enteros de 64 bits, o para el ciclo en la raíz.
+
+</Ojo>
+
+## En resumen
+
+- El primero sin tachar **es primo**. Tacha sus múltiplos.
+- Desde **p × p**, y hasta la **raíz**.
+- Rapidísima, a cambio de **memoria**.

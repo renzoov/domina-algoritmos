@@ -1,0 +1,124 @@
+---
+minutos: 8
+resumen: "Elegir unos pocos sin que importe el orden. El truco: elegirlos siempre de menor a mayor."
+preguntas:
+  - pregunta: "¿En qué se diferencia de una permutación?"
+    opciones:
+      - texto: "El orden no importa, y no se usan todos"
+        bien: true
+      - texto: "Se usan todos"
+      - texto: "Hay más"
+    explica: "Ana y Luis es el mismo equipo que Luis y Ana."
+  - pregunta: "¿Cómo se evita repetir equipos?"
+    opciones:
+      - texto: "Comparándolos todos"
+      - texto: "Eligiendo siempre a alguien posterior al último elegido"
+        bien: true
+      - texto: "Con una lista de usados"
+    explica: "Cada equipo solo se puede formar de una manera."
+  - pregunta: "¿Cuántas parejas salen de 5 personas?"
+    opciones:
+      - texto: "20"
+      - texto: "10"
+        bien: true
+      - texto: "25"
+    explica: "5 × 4 ÷ 2."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Cuatro personas, y necesitas un equipo de **dos**. ¿Cuántos equipos distintos hay? Si lo haces con dos ciclos sin cuidado, te salen «Ana y Luis» y también «Luis y Ana». Son el **mismo** equipo.
+
+## Míralo paso a paso
+
+<Dibujo id="pru-parejas" />
+
+## La idea
+
+Una **combinación** es un grupo de tamaño fijo en el que **no importa el orden**.
+
+¿Cómo evitar los repetidos? Poniendo una norma: dentro del equipo, **siempre de menor a mayor**. El equipo de 1 y 3 solo se puede escribir de una forma, 13. El 31 no llega a existir.
+
+- **Qué se decide**: el siguiente miembro.
+- **Opciones**: solo los **posteriores** al último.
+- **Completa**: cuando hay k.
+
+## El código
+
+<ElCodigo algoritmo="prueba-combinaciones" />
+
+La llamada con `x + 1` es la que impone la norma. No hace falta lista de usados.
+
+| Primero | Segundos posibles |
+|---|---|
+| 1 | 2, 3, 4 |
+| 2 | 3, 4 |
+| 3 | 4 |
+| 4 | **nadie** |
+
+En total, 3 + 2 + 1 = **6**.
+
+## Una poda muy barata
+
+En el dibujo, el 4 como primero es un camino perdido: detrás no queda nadie. El código **ni lo intenta**. Si faltan 2 por elegir, el primero no puede pasar del 3:
+
+> x ≤ n − faltan + 1
+
+Con 4 personas ahorra un nodo. Al elegir 18 de 20, casi todo el árbol son caminos sin salida, y esa línea los quita **todos**.
+
+## Cuántas hay
+
+Hay una fórmula. Para elegir 2 de 4: hay 4 × 3 = 12 maneras **con orden**. Cada pareja sale 2 veces. 12 ÷ 2 = **6**.
+
+Para elegir 3, cada trío se repite 3! = 6 veces, así que se divide entre 6.
+
+| De | Elegir | Grupos |
+|---|---|---|
+| 5 | 2 | 10 |
+| 10 | 3 | 120 |
+| 49 | 6 | **13 983 816** |
+| 52 | 5 | 2 598 960 |
+
+La tercera es una lotería. La cuarta, las manos de póquer. A mitad de camino es donde más hay: elegir 10 de 20 da 184 756, y elegir 18 de 20, solo 190.
+
+## ¿Cuál de las tres es?
+
+| | ¿Orden? | ¿Cuántos? |
+|---|---|---|
+| Subconjunto | no | los que sean |
+| Permutación | **sí** | todos |
+| Combinación | no | **k** |
+
+Una bolsa de la compra, una ruta de reparto y un equipo de cinco: uno de cada.
+
+Antes de escribir nada, hazte esas dos preguntas.
+
+## Repetir elementos
+
+¿Y si se puede coger lo mismo varias veces, como dos bolas del mismo sabor en un helado? Un solo cambio: llama con `x` en lugar de `x + 1`. Los siguientes pueden ser **iguales o mayores**.
+
+## Inténtalo
+
+<Construyelo ejercicio="equipos-posibles" pide="Usa posiciones: desde la siguiente a la última elegida. Guarda una copia del equipo al completarlo." />
+
+## Dudas frecuentes
+
+**¿No puedo usar k ciclos anidados?** Para k = 2 o 3, sí, y es más claro. Pero si k llega como dato, no sabes cuántos escribir. La recursión es «tantos ciclos como hagan falta».
+
+**¿Y si solo quiero saber cuántas?** Usa la fórmula, no las generes. En la [50.9](/tecnicas-de-diseno/algoritmos-con-numeros/combinatoria-con-modulo) verás cómo hacerlo con números enormes.
+
+<Ojo>
+
+**Es `x + 1`, no `desde + 1`.** Es un error muy fácil de cometer. Con `desde + 1` salen parejas como 22 o 32, repetidas y desordenadas.
+
+</Ojo>
+
+## En resumen
+
+- Siempre de **menor a mayor**: sin repetidos.
+- Llama con **x + 1**, y deja sitio para los que faltan.
+- ¿Importa el orden? ¿Cuántos? Eso decide la técnica.

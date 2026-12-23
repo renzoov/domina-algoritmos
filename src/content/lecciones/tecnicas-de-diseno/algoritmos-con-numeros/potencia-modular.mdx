@@ -1,0 +1,118 @@
+---
+minutos: 10
+resumen: "Un número elevado a un millón, sin que las cuentas pasen de unas pocas cifras."
+preguntas:
+  - pregunta: "¿Cuándo se puede tomar el resto?"
+    opciones:
+      - texto: "Solo al final"
+      - texto: "En cada multiplicación"
+        bien: true
+      - texto: "Nunca"
+    explica: "El resultado es el mismo, y los números no crecen."
+  - pregunta: "¿Cuántas vueltas da el ciclo para elevar a un millón?"
+    opciones:
+      - texto: "Un millón"
+      - texto: "1000"
+      - texto: "20"
+        bien: true
+    explica: "Tantas como bits tiene un millón."
+  - pregunta: "¿Por qué en JavaScript se usan BigInt?"
+    opciones:
+      - texto: "Porque el producto de dos números de 10 cifras no cabe exacto"
+        bien: true
+      - texto: "Porque son más rápidos"
+      - texto: "Por costumbre"
+    explica: "Los números normales son exactos hasta unos 9000 billones."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+¿Cuáles son las tres últimas cifras de 7 elevado a **un millón**? El número entero tiene 845 099 cifras. Pero solo quieres tres.
+
+Quedarse con las tres últimas cifras es tomar el **resto entre 1000**. A «el resto entre m» se le llama **módulo m**, y se escribe **mod m**.
+
+## Míralo paso a paso
+
+<Dibujo id="num-potencia" />
+
+## La idea
+
+Dos ideas que ya tienes, juntas.
+
+**Una: se puede tomar el resto en cada paso.** ¿En qué acaba 47 × 38? Solo importan el 7 y el 8: 56, acaba en 6. Lo de delante no influye en la última cifra. Con cualquier módulo pasa lo mismo:
+
+> (a × b) mod m = ((a mod m) × (b mod m)) mod m
+
+Así ningún número pasa de m, y las cuentas no crecen.
+
+**Dos: la [potencia rápida](/tecnicas-de-diseno/divide-y-venceras/potencia-rapida).** En la 43 la hiciste partiendo el exponente por la mitad. Ahora, con lo que sabes de [bits](/tecnicas-de-diseno/manipulacion-de-bits/operadores-de-bits), se ve más clara. 13 es 1101, o sea 8 + 4 + 1:
+
+> 7¹³ = 7⁸ × 7⁴ × 7¹
+
+Y 7, 7², 7⁴, 7⁸ salen elevando al cuadrado una y otra vez. **Un bit encendido: esa potencia se usa.**
+
+## El código
+
+<ElCodigo algoritmo="numeros-potencia" />
+
+7¹³ módulo 11:
+
+| Potencia | Vale | ¿Bit? | Resultado |
+|---|---|---|---|
+| 7¹ | 7 | sí | 7 |
+| 7² | 49 → 5 | no | 7 |
+| 7⁴ | 25 → 3 | sí | 21 → 10 |
+| 7⁸ | 9 | sí | 90 → **2** |
+
+El número entero es 96 889 010 407. Entre 11, sobran 2. Correcto, y sin pasar de 90 en ningún momento.
+
+## Cuánto cuesta
+
+**`O(log n)`**: una vuelta por bit. Elevar a un millón, **20** vueltas. Elevar a un número de 600 cifras, unas 2000. Es lo que hace posible el cifrado: tu navegador hace estas cuentas cuando entra en muchas webs.
+
+## Cuidado con el tamaño
+
+Antes de tomar el resto, el producto puede llegar a m × m. Con m = 1 000 000 007 es un número de **19 cifras**:
+
+| Tipo | ¿Cabe? |
+|---|---|
+| Entero de 32 bits | no |
+| Número de JavaScript | **no, y no avisa** |
+| Entero de 64 bits | sí |
+| Python, BigInt | siempre |
+
+En JavaScript pierde las últimas cifras y sigue tan tranquilo, con un resultado falso. De ahí los `BigInt`.
+
+## ¿Por qué siempre 1 000 000 007?
+
+Verás «da el resultado módulo 10⁹ + 7» en mil ejercicios. El motivo es práctico: la respuesta sería un número gigantesco, y así cabe en un entero. Ese número en concreto:
+
+- Es **primo**, y eso permite dividir, como verás en la 50.8.
+- Dos restos **sumados** caben en 32 bits, y **multiplicados**, en 64.
+- Es fácil de recordar.
+
+## Inténtalo
+
+<Construyelo ejercicio="ultimas-cifras" pide="El módulo es 1 seguido de tantos ceros como cifras. Como no pasa de un millón, en JavaScript los productos caben sin BigInt." />
+
+## Dudas frecuentes
+
+**¿Mi lenguaje lo trae?** Python sí: `pow(base, n, m)`. En C#, `BigInteger.ModPow`. En Java, `modPow`, de BigInteger. En Go, `Exp`, de math/big.
+
+**¿El exponente también se puede reducir módulo m?** **No**. 2¹² módulo 11 no es 2¹. Hay una regla para el exponente, y usa m − 1 cuando m es primo. Está en la 50.8.
+
+<Ojo>
+
+**Toma el resto también al principio.** Si la base ya es enorme, el primer cuadrado se desborda antes de llegar a ningún resto. Es la línea `base %= m`, y es fácil olvidarla.
+
+</Ojo>
+
+## En resumen
+
+- Toma el resto **en cada multiplicación**.
+- Al cuadrado cada vez, y usa los **bits encendidos**.
+- **`O(log n)`**, y ojo con que el **producto** quepa.

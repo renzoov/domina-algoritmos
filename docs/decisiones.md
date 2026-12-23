@@ -128,7 +128,8 @@ Cada lección con algoritmo lleva uno o dos, además de las preguntas. El **Reto
 - [ ] **Ruta 3, Estructuras lineales:** escrita entera, secciones 11 a 17 (54 lecciones y 7 retos), el 2026-12-23. **Falta la revisión del autor.**
 - [ ] **Ruta 4, Buscar y ordenar:** escrita entera, secciones 18 a 23 (41 lecciones y 6 retos), el 2026-12-23. A la 18.2, ya aprobada, se le añadieron ejemplos resueltos y «Dudas frecuentes». **Falta la revisión del autor.**
 - [ ] **Ruta 5, Árboles:** escrita entera, secciones 24 a 32 (70 lecciones y 9 retos), el 2026-12-23. No cambia ninguna lección de las rutas 1 a 4. **Falta la revisión del autor.**
-- [ ] **Ruta 6, Grafos:** escrita entera, secciones 33 a 41 (59 lecciones y 9 retos), el 2026-12-23. No cambia ninguna lección de las rutas 1 a 5. **Falta la revisión del autor.** Sigue la ruta 7, Técnicas de diseño (sección 42).
+- [ ] **Ruta 6, Grafos:** escrita entera, secciones 33 a 41 (59 lecciones y 9 retos), el 2026-12-23. No cambia ninguna lección de las rutas 1 a 5. **Falta la revisión del autor.**
+- [ ] **Ruta 7, Técnicas de diseño:** escrita entera, secciones 42 a 50 (63 lecciones y 9 retos), el 2026-12-23. Cambia una lección anterior: la 41.5, «El viajante», decía que la programación dinámica estaba en la ruta 8, y está en la 7. **Falta la revisión del autor.** Sigue la ruta 8, Cadenas (sección 51).
 - [ ] Primera entrega: secciones **4, 18, 25 y 34** (30 lecciones y 4 retos), con sus problemas y páginas.
 - [ ] Publicar y seguir con las rutas en orden, de la 1 a la 12. Lo que falte aparece como «próximamente».
 

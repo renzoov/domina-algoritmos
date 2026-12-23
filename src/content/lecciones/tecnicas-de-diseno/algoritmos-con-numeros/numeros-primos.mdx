@@ -1,0 +1,109 @@
+---
+minutos: 9
+resumen: "Los números que no se pueden partir. Cómo saber si uno lo es sin probar todos los divisores."
+preguntas:
+  - pregunta: "¿El 1 es primo?"
+    opciones:
+      - texto: "Sí"
+      - texto: "No"
+        bien: true
+      - texto: "Depende"
+    explica: "Un primo tiene exactamente dos divisores. El 1 tiene uno."
+  - pregunta: "Para saber si 97 es primo, ¿hasta dónde se prueba?"
+    opciones:
+      - texto: "Hasta 9"
+        bien: true
+      - texto: "Hasta 48"
+      - texto: "Hasta 96"
+    explica: "10 × 10 ya pasa de 97."
+  - pregunta: "¿Cuántos primos pares hay?"
+    opciones:
+      - texto: "Ninguno"
+      - texto: "Uno"
+        bien: true
+      - texto: "Infinitos"
+    explica: "Solo el 2. Los demás se dividen entre 2."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Con 12 sillas puedes hacer filas de 2, 3, 4 o 6. Con **13**, solo una fila de 13, o 13 filas de una. No hay manera de repartirlas.
+
+Un número mayor que 1 que solo se divide entre **1 y él mismo** es **primo**: 2, 3, 5, 7, 11, 13… ¿Cómo se sabe si 1 000 000 007 lo es?
+
+## Míralo paso a paso
+
+<Dibujo id="num-primo" />
+
+## La idea
+
+Un primo no tiene divisores en medio. Ya sabes buscar divisores: **hasta la raíz**. Si hasta ahí no hay ninguno, tampoco los hay después, porque cada grande tendría su pareja pequeña.
+
+Y un ahorro más. Si no se divide entre **2**, tampoco entre 4, ni 6, ni 8. Se prueba el 2 y, a partir de ahí, solo los **impares**. La mitad de trabajo.
+
+## El código
+
+<ElCodigo algoritmo="numeros-primo" />
+
+| Número | Se prueba | Resultado |
+|---|---|---|
+| 97 | 2, 3, 5, 7, 9 | **primo** |
+| 91 | 2, 3, 5, 7 | 7 × 13 |
+| 1 | nada | no |
+
+El **91** engaña a mucha gente: tiene pinta de primo, y es 7 × 13.
+
+¿Y para qué se prueba el 9, si ya se probó el 3? Sobra. Lo justo sería probar solo **primos**. Pero para eso hay que tenerlos, y es lo que hace la [próxima lección](/tecnicas-de-diseno/algoritmos-con-numeros/la-criba-de-eratostenes).
+
+El costo es **`O(√n)`**. Para 1 000 000 007, unas 15 800 pruebas. Es primo, por cierto. Lo verás mucho.
+
+## Por qué el 1 no es primo
+
+Es un acuerdo, y tiene un buen motivo. Todo número mayor que 1 se escribe como producto de primos **de una sola manera**: 12 = 2 × 2 × 3. Si el 1 fuera primo, también valdría 1 × 2 × 2 × 3, y 1 × 1 × 2 × 2 × 3… Se perdería lo mejor que tienen.
+
+## No se acaban nunca
+
+Euclides lo demostró con una idea preciosa. Imagina que solo existieran 2, 3 y 5. Multiplícalos y suma 1: **31**. Entre 2 sobra 1. Entre 3 sobra 1. Entre 5 sobra 1. Luego 31 tiene algún divisor primo que **no estaba en la lista**. Da igual cuántos pongas: siempre falta uno.
+
+Eso sí, cada vez hay menos:
+
+| Hasta | Primos | Uno de cada |
+|---|---|---|
+| 100 | 25 | 4 |
+| 1000 | 168 | 6 |
+| un millón | 78 498 | 13 |
+| mil millones | 50 847 534 | 20 |
+
+Es una buena noticia: para encontrar un primo grande, prueba números al azar. No tardarás en dar con uno.
+
+## Con números gigantes
+
+El cifrado de internet usa primos de unas **300 cifras**. Ni la raíz sirve: tiene 150 cifras.
+
+Para eso hay pruebas que no buscan divisores. La más usada es la de **Miller y Rabin**. Elige un número al azar y hace una potencia con restos. Si algo no cuadra, **seguro que no es primo**. Si cuadra, probablemente lo es. Repetida 40 veces, la probabilidad de error es ridícula.
+
+## Inténtalo
+
+<Construyelo ejercicio="siguiente-primo" pide="Escribe la función que dice si un número es primo. Después, sube de uno en uno hasta encontrarlo." />
+
+## Dudas frecuentes
+
+**¿Hay una fórmula para sacar primos?** Ninguna que sea práctica. Se buscan y se comprueban. En 2024 se encontró uno de **41 millones** de cifras.
+
+**¿Para qué sirven?** Para el [cifrado](/tecnicas-de-diseno/algoritmos-con-numeros/reto), para las [tablas hash](/estructuras-lineales/tablas-hash/que-es-una-tabla-hash) y para que los restos se porten bien, como verás en la 50.8.
+
+<Ojo>
+
+**Prueba 0, 1, 2, 3, 4 y 9.** Casi todos los errores están ahí. El 9 falla si escribes `d * d < n` en vez de `<=`: 3 × 3 es justo 9, y se escapa.
+
+</Ojo>
+
+## En resumen
+
+- Primo: **exactamente dos** divisores.
+- Prueba el 2 y los **impares hasta la raíz**.
+- Para gigantes, pruebas con **azar**.

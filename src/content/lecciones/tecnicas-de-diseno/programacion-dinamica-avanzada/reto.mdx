@@ -1,0 +1,75 @@
+---
+titulo: "Reto: el mensajero"
+minutos: 30
+resumen: "Un mensajero tiene que pasar por todos los sitios, empezando donde quiera y sin volver."
+preguntas:
+  - pregunta: "¿Cuál es el estado cuando importa qué cosas se han usado, y no en qué orden?"
+    opciones:
+      - texto: "Un tramo"
+      - texto: "Un grupo, guardado en bits"
+        bien: true
+      - texto: "Una cifra"
+    explica: "Con 20 cosas, un millón de grupos."
+  - pregunta: "En un árbol, ¿qué tiene que devolver cada nodo?"
+    opciones:
+      - texto: "Siempre un solo número"
+      - texto: "Todo lo que su padre necesite saber"
+        bien: true
+      - texto: "Su nombre"
+    explica: "Muchas veces, un valor por cada situación."
+  - pregunta: "¿Para qué sirve saber si un número va «pegado»?"
+    opciones:
+      - texto: "Para no pasarse del límite"
+        bien: true
+      - texto: "Para ordenarlo"
+      - texto: "Para sumar sus cifras"
+    explica: "Si ya va por debajo, vale cualquier cifra."
+  - pregunta: "¿Qué se pierde al quedarse con una sola fila?"
+    opciones:
+      - texto: "La posibilidad de reconstruir el camino"
+        bien: true
+      - texto: "La respuesta"
+      - texto: "La velocidad"
+    explica: "Las pistas estaban en las otras filas."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+La sección más dura de la ruta. Si has llegado hasta aquí, lo que viene es más fácil.
+
+## Primera parte
+
+<Clasifica titulo="¿Cuál es el estado?" pide="Pregúntate qué hay que saber del pasado para poder seguir. Nada más." opciones={["Tramo", "Nodo de un árbol", "Grupo en bits", "Cifras"]} casos={[{ texto: "Asignar 15 médicos a 15 turnos, con preferencias distintas.", es: "Grupo en bits", porque: "Qué turnos están ya dados. Con 15, son 32 768 grupos." }, { texto: "Cuántos números hasta un billón son divisibles entre 7 y no llevan ningún 3.", es: "Cifras", porque: "Cifra a cifra, con el resto de dividir entre 7." }, { texto: "El menor número de letras que hay que añadir a una palabra para que sea palíndromo.", es: "Tramo", porque: "Se compara por los dos extremos." }, { texto: "Elegir carpetas para borrar, sin borrar nunca una y la que la contiene.", es: "Nodo de un árbol", porque: "Las carpetas forman un árbol: la fiesta sin jefes." }, { texto: "El orden más barato para cortar un tronco por marcas ya fijadas.", es: "Tramo", porque: "El primer corte parte el tronco en dos tramos." }, { texto: "La lista de la compra más corta que cubre 12 vitaminas.", es: "Grupo en bits", porque: "Qué vitaminas ya tienes cubiertas." }]} />
+
+## Segunda parte
+
+Un mensajero en bici tiene que pasar por varios sitios. Puede **empezar donde quiera** y **no vuelve**. ¿Cuántos kilómetros hace, como mínimo?
+
+Es el viajante con dos cambios. No escribas nada nuevo: piensa **qué líneas cambian**.
+
+**Pista 1.** Empezar donde quiera cambia los **casos base**. Antes solo había uno. Ahora hay uno por sitio: el grupo que solo lo tiene a él, con 0 kilómetros.
+
+**Pista 2.** No volver cambia **la respuesta**: es la menor de la última fila, sin sumar nada.
+
+**Pista 3.** Lo demás, igual. Para cada grupo, cada último sitio, y cada sitio que falta.
+
+<Construyelo ejercicio="mensajero" pide="El bit de cada sitio, incluido el 0. Recorre los grupos de menor a mayor y prueba a añadir cada sitio que falte." />
+
+Con las cuatro ciudades de la lección:
+
+| Ruta | Kilómetros |
+|---|---|
+| 0-1-2-3 | 4 + 3 + 2 = **9** |
+| 1-2-3-0 | 3 + 2 + 7 = 12 |
+| la vuelta completa | 16 |
+
+Fíjate: la vuelta completa mide 16. Si le quitas el tramo **más largo**, 7, quedan 9. Aquí coincide con la mejor ruta abierta. ¿Siempre? **No.** Puede haber una ruta abierta mejor que no salga de la mejor vuelta. Es un buen ejercicio buscar un caso.
+
+## Lo que te llevas
+
+- El estado es **lo que hay que saber del pasado**, y nada más.
+- Puede ser un tramo, un nodo, un grupo o las cifras de un número.
+- Si algo se puede **deducir**, no lo guardes.
+- Primero correcta. Después, menos memoria y menos pasos.
+
+Has usado los bits para guardar grupos, casi sin explicación. En la próxima sección los miramos **de cerca**: encender, apagar, contar, y unos trucos que parecen magia y son aritmética.

@@ -1,0 +1,124 @@
+---
+minutos: 8
+resumen: "Elegir siempre lo que ahora parece mejor y no volver atrás. Rápido, simple, y a veces equivocado."
+preguntas:
+  - pregunta: "¿Qué hace un algoritmo voraz?"
+    opciones:
+      - texto: "Elige lo mejor de cada momento y no se arrepiente"
+        bien: true
+      - texto: "Prueba todas las opciones"
+      - texto: "Parte el problema por la mitad"
+    explica: "Decide con lo que ve, y sigue adelante."
+  - pregunta: "¿Por qué falla en el montón de monedas?"
+    opciones:
+      - texto: "Porque suma mal"
+      - texto: "Porque la mejor elección de ahora puede cerrar el paso a algo mucho mejor"
+        bien: true
+      - texto: "Porque el montón es pequeño"
+    explica: "El 20 estaba debajo del 4, que parecía peor."
+  - pregunta: "¿Cuál es su gran ventaja?"
+    opciones:
+      - texto: "Siempre acierta"
+      - texto: "Es muy rápido y muy simple"
+        bien: true
+      - texto: "No necesita datos"
+    explica: "Una decisión por paso, sin deshacer nada."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Estás en la fila del bufé con un solo plato. En cada bandeja coges **lo que más te gusta de lo que ves**. Rápido y sin pensar. Al llegar al final está tu postre favorito… y el plato lleno.
+
+Con otra comida, el mismo método te habría salido perfecto. ¿Cuándo puedes fiarte de él?
+
+## Míralo paso a paso
+
+<Dibujo id="vor-bajar" />
+
+## La idea
+
+Un algoritmo **voraz** construye la solución a trozos. En cada paso:
+
+1. Mira las opciones que tiene **ahora**.
+2. Elige la que **parece mejor**, según una regla fija.
+3. **No vuelve atrás.** Nunca.
+
+En inglés se llama *greedy*, codicioso. No planifica. No imagina qué pasará después.
+
+## El código
+
+El montón de monedas, de las dos maneras:
+
+<ElCodigo algoritmo="voraz-camino" />
+
+| Paso | Voraz | Mejor |
+|---|---|---|
+| Arriba | 5 | 5 |
+| Medio | **9** (mayor que 4) | 4 |
+| Abajo | 2 (entre 1 y 2) | **20** |
+| Total | 16 | **29** |
+
+La voraz mira **un número por nivel** y acaba. La otra recorre el montón entero: con 30 niveles, más de mil millones de casillas. La voraz tarda 30 pasos. Lo malo es que aquí **se equivoca**.
+
+Y no es que elija mal el 9. Con lo que veía, el 9 era lo mejor. El problema es que **este montón no se deja resolver mirando solo un paso**.
+
+## Ya conoces varios que funcionan
+
+| Algoritmo | Qué elige siempre |
+|---|---|
+| [Dijkstra](/grafos/caminos-mas-cortos/dijkstra) | el lugar más cercano sin cerrar |
+| [Kruskal](/grafos/arboles-de-expansion-minima/kruskal) | la conexión más barata sin ciclo |
+| [Prim](/grafos/arboles-de-expansion-minima/prim) | la conexión más barata que sale |
+
+Los tres son voraces y los tres **siempre aciertan**. No por suerte: está demostrado.
+
+Y conoces uno que falla: el [coloreo voraz](/grafos/problemas-clasicos-de-grafos/coloreo), que a veces gasta colores de más.
+
+## Cuándo se puede
+
+Tienen que cumplirse dos cosas:
+
+- **La elección voraz es segura**: existe una solución perfecta que empieza justo por ella. Cogerla no te cierra ninguna puerta buena.
+- **Lo que queda es el mismo problema**, más pequeño.
+
+En el montón falla la primera: ninguna solución perfecta empieza por el 9.
+
+¿Cómo se sabe si es segura? Es lo que vas a practicar en esta sección. Y al final, cómo **demostrarlo**.
+
+## La regla lo es todo
+
+Para el mismo problema puede haber muchas reglas razonables: el más grande, el más corto, el que antes acaba. **Unas aciertan y otras no**, y a simple vista no se distinguen. Casi todo el trabajo de un algoritmo voraz es encontrar por **qué ordenar**.
+
+Por eso tantos tienen la misma forma:
+
+```
+ordenar por la regla
+para cada elemento
+    si cabe, cogerlo
+```
+
+## Inténtalo
+
+<Construyelo ejercicio="galletas-para-todos" pide="Ordena los niños por hambre y las galletas por tamaño. Dale cada galleta al niño con menos hambre que falte, si le basta." />
+
+## Dudas frecuentes
+
+**¿Sirve de algo si no siempre acierta?** Mucho. Si el problema es imposible de resolver exacto, como el viajante, una respuesta voraz buena en un milisegundo vale oro. Pero hay que **decir** que es aproximada.
+
+**¿En qué se diferencia de la fuerza bruta?** La fuerza bruta mira todas las opciones. La voraz, solo una.
+
+<Ojo>
+
+**Que funcione con tus tres ejemplos no demuestra nada.** Los voraces equivocados aciertan casi siempre, y eso los hace peligrosos. Compara con la fuerza bruta en miles de casos pequeños, como en la [lección de comprobar con fuerza bruta](/tecnicas-de-diseno/fuerza-bruta/fuerza-bruta-como-prueba-de-otra).
+
+</Ojo>
+
+## En resumen
+
+- Lo mejor de **ahora**, sin volver atrás.
+- Rapidísimo. Solo es correcto si la elección es **segura**.
+- Lo difícil es encontrar **la regla**.

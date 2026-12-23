@@ -1,0 +1,114 @@
+---
+minutos: 10
+resumen: "Cuando el problema se come por los dos extremos o se parte por el medio, el estado es un tramo."
+preguntas:
+  - pregunta: "¿Qué significa d[i][j]?"
+    opciones:
+      - texto: "La respuesta para el trozo que va de i a j"
+        bien: true
+      - texto: "La letra i y la letra j"
+      - texto: "El número de cambios"
+    explica: "Dos números: dónde empieza el tramo y dónde acaba."
+  - pregunta: "Si los dos extremos son iguales, ¿qué se mira?"
+    opciones:
+      - texto: "El tramo sin el primero"
+      - texto: "El tramo de dentro, sin los dos"
+        bien: true
+      - texto: "El tramo entero"
+    explica: "Los extremos sirven, y suman 2."
+  - pregunta: "¿Por qué se llena de abajo arriba?"
+    opciones:
+      - texto: "Para que los tramos de dentro ya estén resueltos"
+        bien: true
+      - texto: "Porque es más rápido"
+      - texto: "Por costumbre"
+    explica: "Cada tramo solo mira tramos más cortos que él."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un **palíndromo** se lee igual del derecho y del revés: «oso», «reconocer». Dentro de CARACOL hay uno escondido. Si puedes borrar las letras que quieras, ¿cuál es el **más largo** que queda?
+
+Añadir letras «al final», como en la sección anterior, no ayuda: un palíndromo crece **por los dos lados** a la vez.
+
+## Míralo paso a paso
+
+<Dibujo id="ava-tramos" />
+
+## La idea
+
+Si el problema se mira por los extremos, el estado son **los extremos**.
+
+1. **Significa**: d[i][j], el palíndromo más largo dentro del tramo de i a j.
+2. **Última decisión**: ¿sirven las dos letras de los extremos?
+3. **Fórmula**:
+   - **Iguales**: las dos entran. Lo de dentro **+ 2**.
+   - **Distintas**: sobra una. La mayor entre quitar la primera y quitar la última.
+4. **Casos base**: una letra sola, 1. Un tramo vacío, 0.
+5. **Orden**: los cortos antes que los largos.
+
+## El código
+
+<ElCodigo algoritmo="avanzada-palindromo" />
+
+En vez de recorrer por largos, el código va con i **de abajo arriba**. También vale: al llegar a la fila i, la fila i + 1 ya está completa, y lo de la izquierda en la misma fila también.
+
+| Tramo | Extremos | Vale |
+|---|---|---|
+| ARA | iguales | 1 + 2 = 3 |
+| CARAC | iguales | 3 + 2 = **5** |
+| CARACO | distintos | 5 |
+| CARACOL | distintos | **5** |
+
+CARAC. Sobran la O y la L.
+
+El costo: n² tramos, un paso en cada uno. **`O(n²)`**.
+
+## Dos familias
+
+Los problemas de tramos vienen en dos sabores:
+
+| Familia | Cada tramo mira | Costo |
+|---|---|---|
+| Por los **extremos** | 2 o 3 tramos | n² |
+| Por un **corte** | todos los cortes | n³ |
+
+Los palíndromos son de la primera. Las [matrices en cadena](/tecnicas-de-diseno/programacion-dinamica-clasica/multiplicar-matrices-en-cadena), de la segunda.
+
+## Pensar al revés
+
+Hay un problema famoso por lo mucho que engaña. Una fila de globos con números: 3, 1, 5, 8. Al reventar uno ganas su número **por los de sus dos vecinos**. ¿En qué orden conviene?
+
+Si piensas en **el primero** que revientas, sus vecinos se juntan, y los dos lados **se mezclan**. No quedan dos problemas separados.
+
+Piensa en **el último**. Cuando llega su turno, a su alrededor ya no queda nadie más que los bordes del tramo. Los de su izquierda y los de su derecha se reventaron **antes**, sin tocarse entre ellos. ¡Dos problemas independientes!
+
+> d[i][j] = lo mejor, probando cada k como **último** globo entre i y j
+
+El truco vale para muchos: si el primer paso lo enreda todo, prueba con el último.
+
+## Inténtalo
+
+<Construyelo ejercicio="globos-a-reventar" pide="Añade un 1 en cada punta. d[i][j] son los puntos de reventar todo lo que hay entre i y j, sin tocar i ni j. El último, k, gana x[i] × x[k] × x[j]." />
+
+## Dudas frecuentes
+
+**¿Y si no se pueden borrar letras?** Es el palíndromo **seguido** más largo. Más fácil: parte del centro de cada letra y crece hacia los lados. Lo verás en la ruta de cadenas.
+
+**¿Esto no es comparar la palabra con ella misma al revés?** Sí: su subsecuencia común mide lo mismo. Dos caminos al mismo sitio.
+
+<Ojo>
+
+**Los tramos de dos letras.** Si las dos son iguales, «lo de dentro» va de i + 1 a j − 1: un tramo que **acaba antes de empezar**. Tiene que valer 0. Asegúrate de que esa casilla existe y está a cero.
+
+</Ojo>
+
+## En resumen
+
+- El estado es un **tramo**: de i a j.
+- Por los extremos, n². Por cortes, n³.
+- Si el primer paso enreda, piensa en **el último**.

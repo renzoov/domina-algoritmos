@@ -1,0 +1,122 @@
+---
+minutos: 10
+resumen: "Cuando la tabla es correcta pero lenta: no mirar todas las opciones, solo las que pueden ganar."
+preguntas:
+  - pregunta: "¿Qué hace lenta a una programación dinámica?"
+    opciones:
+      - texto: "La memoria"
+      - texto: "Las casillas, o las opciones que mira cada una"
+        bien: true
+      - texto: "El lenguaje"
+    explica: "Costo: casillas por trabajo. Se puede recortar cualquiera."
+  - pregunta: "¿Por qué se saca de la cola a uno que vale menos y está antes?"
+    opciones:
+      - texto: "Porque el nuevo es mejor y durará más tiempo"
+        bien: true
+      - texto: "Porque la cola está llena"
+      - texto: "Para ordenar"
+    explica: "Nunca volverá a ser el mejor de la ventana."
+  - pregunta: "¿Cuándo hay que optimizar?"
+    opciones:
+      - texto: "Siempre"
+      - texto: "Cuando la versión simple funciona y no llega a tiempo"
+        bien: true
+      - texto: "Antes de empezar"
+    explica: "Primero correcta. Después, rápida."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un juego: avanzas por casillas con premios, algunos negativos. Cada salto es de **1 a k** casillas. ¿Cuánto puedes reunir al llegar al final?
+
+La fórmula es fácil: d[i] = premio + la mayor de las **k anteriores**. Con un millón de casillas y k = 50 000, son 50 000 millones de pasos. La idea es buena, y no llega.
+
+## Míralo paso a paso
+
+<Dibujo id="ava-cola" />
+
+## La idea
+
+Al pasar de una casilla a la siguiente, la ventana de k anteriores **casi no cambia**: entra una, sale otra. ¿Por qué volver a mirarlas todas?
+
+Se guarda una **cola** con las que todavía pueden ganar:
+
+1. Si la primera ya quedó a más de k, **fuera**.
+2. La primera es **la mejor**. Úsala.
+3. Llega la nueva. Quita del final todas las que valgan **igual o menos**. Son más viejas y peores: nunca volverán a ganar.
+4. Mete la nueva.
+
+La cola queda ordenada de mayor a menor, sin ordenar nada.
+
+## El código
+
+<ElCodigo algoritmo="avanzada-saltos" />
+
+| Casilla | Premio | Mejor atrás | d | Cola después |
+|---|---|---|---|---|
+| 0 | 2 | | 2 | 0 |
+| 1 | −1 | 2 | 1 | 0, 1 |
+| 2 | −4 | 2 | −2 | 0, 1, 2 |
+| 3 | 3 | 2 | **5** | 3 |
+| 4 | −2 | 5 | 3 | 3, 4 |
+| 5 | −5 | 5 | 0 | 3, 4, 5 |
+| 6 | 4 | 5 | **9** | 6 |
+
+El 5 de la casilla 3 vacía la cola: ninguna de las anteriores tiene ya nada que hacer.
+
+Cada casilla entra **una vez** y sale **una vez**. Total: **`O(n)`**, sea cual sea k. De 50 000 millones a unos dos millones. Se apoya en la [cola doble](/estructuras-lineales/colas/cola-doble).
+
+## El catálogo
+
+Hay unas cuantas optimizaciones con nombre. No hace falta saberlas escribir. Sí **que existen**, y qué las delata.
+
+| Cada casilla mira… | Técnica | De → a |
+|---|---|---|
+| la suma de un tramo | sumas acumuladas | n² → n |
+| la mejor de una ventana | cola monótona | n × k → n |
+| la mejor con valor menor | [árbol](/arboles/arboles-para-rangos/arbol-de-segmentos) | n² → n log n |
+| si se puede o no | bits | ÷ 64 |
+| todos los cortes | Knuth | n³ → n² |
+| una resta de productos | rectas | n² → n log n |
+
+Las dos últimas, en dos frases:
+
+- **Knuth**: en algunos problemas de cortes, el mejor corte de un tramo cae **entre** los mejores cortes de los dos tramos un poco más cortos. Solo se prueban esos.
+- **Rectas** (en inglés, *convex hull trick*): cada opción es una línea recta, y se pregunta cuál está más abajo en un punto. Casi todas quedan tapadas por otras y se tiran.
+
+## Antes de optimizar
+
+Por este orden:
+
+1. ¿Sobra algún dato en el **estado**? Quitar uno puede dividir la tabla entre mil.
+2. ¿Hay casillas **imposibles** que no hace falta mirar?
+3. ¿Las opciones de una casilla se parecen a las de **la anterior**?
+4. Solo entonces, el catálogo.
+
+La primera suele valer más que todas las demás.
+
+## Inténtalo
+
+<Construyelo ejercicio="saltos-con-premio" pide="Hazlo primero mirando las k anteriores. Cuando funcione, cámbialo por la cola y comprueba que da lo mismo." />
+
+## Dudas frecuentes
+
+**¿Preguntan esto en entrevistas?** Las sumas acumuladas y la ventana, sí. Knuth y las rectas son de concursos de programación.
+
+**¿Cómo sé si Knuth se puede aplicar?** Hay una condición matemática sobre los costos. En la práctica, mucha gente comprueba con la versión lenta que el resultado no cambia. Es un buen indicio, no una demostración.
+
+<Ojo>
+
+**Una optimización mal puesta falla en silencio.** Deja la versión lenta en las pruebas y compara miles de casos pequeños al azar, como en la [42](/tecnicas-de-diseno/fuerza-bruta/fuerza-bruta-como-prueba-de-otra). Es el mejor uso que tiene la fuerza bruta.
+
+</Ojo>
+
+## En resumen
+
+- Costo: **casillas × opciones**. Recorta cualquiera.
+- No mires las que **ya no pueden ganar**.
+- Primero correcta, y la lenta se queda de **testigo**.

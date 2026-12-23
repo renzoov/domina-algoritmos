@@ -1,0 +1,120 @@
+---
+minutos: 11
+resumen: "Contar en un reloj: sumar, restar y multiplicar con restos, y cómo dividir donde no hay decimales."
+preguntas:
+  - pregunta: "¿Cuánto es 3 − 8 en un reloj de 12?"
+    opciones:
+      - texto: "−5"
+      - texto: "7"
+        bien: true
+      - texto: "5"
+    explica: "Se suma una vuelta: −5 + 12."
+  - pregunta: "¿Qué es el inverso de 3 módulo 11?"
+    opciones:
+      - texto: "1/3"
+      - texto: "−3"
+      - texto: "El número que multiplicado por 3 deja 1"
+        bien: true
+    explica: "Es 4: 3 × 4 = 12, que deja 1."
+  - pregunta: "¿Cuándo existe el inverso de a módulo m?"
+    opciones:
+      - texto: "Cuando el mcd de a y m es 1"
+        bien: true
+      - texto: "Siempre"
+      - texto: "Cuando a es par"
+    explica: "Por eso gustan los módulos primos."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Son las 9 y pasan 5 horas. ¿Las 14? En un reloj de agujas, las **2**. Al llegar a 12 vuelve a empezar.
+
+Los ordenadores hacen lo mismo todo el tiempo: al calcular con números enormes, al cifrar, al repartir en tablas. Sumar así es fácil. ¿Y **restar**? ¿Y **dividir**?
+
+## Míralo paso a paso
+
+<Dibujo id="num-reloj" />
+
+## Las reglas
+
+En un reloj de m horas, dos números son **el mismo** si dejan el mismo resto entre m. 14 y 2 son la misma hora.
+
+**Sumar y multiplicar**: haz la cuenta y toma el resto. Puedes hacerlo en cada paso.
+
+**Restar**: igual, pero puede salir **negativo**. Aquí los lenguajes no se ponen de acuerdo:
+
+| −5 % 12 | Da |
+|---|---|
+| Python | **7** |
+| JavaScript, Java, C#, Go, Rust, PHP | **−5** |
+
+El remedio vale para todos: `((a - b) % m + m) % m`. Suma una vuelta, y si sobraba, el resto la quita.
+
+## Dividir
+
+En un reloj de 11, ¿cuánto es 6 entre 3? 2. ¿Y 7 entre 3? No hay 2,33 horas.
+
+Dividir entre 3 es **deshacer** la multiplicación por 3. Busca un número que la deshaga: uno que, multiplicado por 3, dé **1**. Es el **inverso**.
+
+Probando: 3, 6, 9, **12 → 1**. El inverso de 3 es **4**. Así que dividir entre 3 es multiplicar por 4:
+
+> 7 ÷ 3 → 7 × 4 = 28 → **6**
+
+Compruébalo: 6 × 3 = 18, que deja 7. ✓
+
+## ¿Siempre existe?
+
+No. En un reloj de **12**, el 3 va 3, 6, 9, 0, 3, 6… Nunca pasa por el 1. El 3 y el 12 comparten un divisor.
+
+> a tiene inverso módulo m si mcd(a, m) = 1
+
+Si m es **primo**, no comparte nada con ninguno: **todos** tienen inverso, menos el 0. Por eso se eligen módulos primos.
+
+## Dos maneras de encontrarlo
+
+**Con Euclides.** Sirve para cualquier m. Mientras calcula el mcd, apunta **cuántas veces a** hay en cada resto. Cuando el resto es 1, ese número es el inverso. Con 3 y 11:
+
+| Resto | Cómo sale | Treses |
+|---|---|---|
+| 11 | | 0 |
+| 3 | | 1 |
+| 2 | 11 − 3 × 3 | −3 |
+| **1** | 3 − 1 × 2 | 1 + 3 = **4** |
+
+**Con una potencia**, si m es primo. Un teorema de Fermat dice que a elevado a m − 1 siempre deja **1**. Entonces a elevado a **m − 2** es justo el inverso, porque le falta una a para llegar a 1. Con 3 y 11: 3⁹ = 19 683, que deja **4**.
+
+## El código
+
+<ElCodigo algoritmo="numeros-modular" />
+
+Las dos cuestan **`O(log m)`**. La de la potencia es más fácil de recordar, y solo vale con primos.
+
+## Fechas y turnos
+
+Cualquier cosa que da vueltas es un reloj: los días de la semana, módulo 7. Una cola circular, módulo su tamaño. Las letras del alfabeto en un cifrado, módulo 26. Si hoy es miércoles, ¿qué día será dentro de 100 días? 100 deja 2: viernes.
+
+## Inténtalo
+
+<Construyelo ejercicio="que-dia-sera" pide="Suma, toma el resto y cuidado con los negativos: una prueba va un millón de días hacia atrás." />
+
+## Dudas frecuentes
+
+**¿Puedo comparar dos restos para saber cuál era mayor?** No. 2 puede venir de 2 o de un millón y dos. Al tomar el resto se pierde el tamaño. No sirve para buscar máximos.
+
+**¿Y el exponente?** Con m primo, como a elevado a m − 1 deja 1, el exponente da vueltas cada **m − 1**. Se reduce con m − 1, y no con m. Vale si a no es múltiplo de m.
+
+<Ojo>
+
+**No dividas después de tomar un resto.** (20 mod 11) ÷ 5 es 9 ÷ 5: no es 4. Un resto no se divide: se multiplica por el **inverso**. El inverso de 5 es 9, y 9 × 9 = 81, que deja **4**. ✓
+
+</Ojo>
+
+## En resumen
+
+- Sumar, restar y multiplicar: el resto **en cada paso**.
+- Si puede salir negativo, **suma m**.
+- Dividir es multiplicar por el **inverso**.

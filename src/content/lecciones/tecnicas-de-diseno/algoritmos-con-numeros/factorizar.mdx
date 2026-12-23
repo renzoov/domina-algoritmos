@@ -1,0 +1,117 @@
+---
+minutos: 9
+resumen: "Partir un número en primos: por qué es fácil con los pequeños y sostiene el cifrado con los grandes."
+preguntas:
+  - pregunta: "¿Cuáles son los factores primos de 12?"
+    opciones:
+      - texto: "3 y 4"
+      - texto: "2, 2 y 3"
+        bien: true
+      - texto: "1, 2, 3, 4, 6 y 12"
+    explica: "Todos primos, y multiplicados dan 12."
+  - pregunta: "¿Por qué el código no comprueba que p sea primo?"
+    opciones:
+      - texto: "Porque si divide, tiene que serlo: los más pequeños ya se quitaron"
+        bien: true
+      - texto: "Porque da igual"
+      - texto: "Es un error"
+    explica: "Un 4 nunca divide: los doses ya salieron."
+  - pregunta: "Si al final queda un 7, ¿qué es?"
+    opciones:
+      - texto: "Un error"
+      - texto: "El último factor primo"
+        bien: true
+      - texto: "El resto"
+    explica: "No tiene divisores más pequeños que él."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Los primos son las **piezas** de los demás números. 360 = 2 × 2 × 2 × 3 × 3 × 5. No hay otra manera de escribirlo con primos, salvo cambiar el orden.
+
+Encontrar esas piezas se llama **factorizar**. Con ellas, muchas preguntas sobre un número se responden solas.
+
+## Míralo paso a paso
+
+<Dibujo id="num-factores" />
+
+## La idea
+
+Prueba con el 2. ¿Divide? Apúntalo, divide y **prueba otra vez** con el 2. Cuando ya no, pasa al 3. Y así.
+
+Dos detalles la hacen buena:
+
+**No hace falta una lista de primos.** Cuando llega el turno del 4, los doses ya se han quitado: es imposible que divida. Solo pueden dividir los primos.
+
+**El número va bajando, y su raíz también.** El límite se mueve a tu favor. Con 360 no se llega a probar ni el 4.
+
+Al final, si queda algo mayor que 1, **es primo**: ya no puede tener divisores pequeños.
+
+## El código
+
+<ElCodigo algoritmo="numeros-factores" />
+
+| p | Queda | ¿p × p ≤ queda? | Se apunta |
+|---|---|---|---|
+| 2 | 360 | sí | 2, 2 y 2 |
+| 3 | 45 | sí | 3 y 3 |
+| 4 | 5 | **no**: fin | |
+| | 5 | | **5** |
+
+## Cuánto cuesta
+
+En el peor caso, **`O(√n)`**: cuando el número es primo, o el producto de dos primos parecidos. Con 97 se prueban todos hasta 9 y no sale nada.
+
+Pero si tiene factores pequeños, vuela. Un billón, 10¹², es 2¹² × 5¹²: en cuanto se quitan los doses y los cincos, se acabó.
+
+## Lo que se puede hacer con los factores
+
+**Contar los divisores.** 360 = 2³ × 3² × 5¹. Para formar un divisor eliges cuántos doses (0 a 3), cuántos treses (0 a 2) y cuántos cincos (0 o 1):
+
+> (3 + 1) × (2 + 1) × (1 + 1) = **24** divisores
+
+Suma 1 a cada exponente y multiplica.
+
+**El mcd y el mcm.** 48 = 2⁴ × 3 y 18 = 2 × 3². El mcd coge de cada primo **los menos**: 2 × 3 = 6. El mcm, **los más**: 2⁴ × 3² = 144. Muy visual, y mucho más lento que Euclides.
+
+**Saber si es un cuadrado.** Lo es si todos los exponentes son pares.
+
+## Fácil hacia un lado, imposible hacia el otro
+
+Multiplicar dos primos de 300 cifras: menos de un milisegundo. Dado el resultado, ¿encontrar los dos? **Nadie sabe** hacerlo en un tiempo razonable con ordenadores normales.
+
+A una cuenta así, fácil de hacer y difícil de deshacer, se la llama **de un solo sentido**. En eso se apoya **RSA**, uno de los sistemas de cifrado más usados. Lo construirás en pequeño en el reto.
+
+| Número | Pruebas |
+|---|---|
+| 12 cifras | un millón: 0,01 s |
+| 18 cifras | mil millones: 10 s |
+| 30 cifras | 10¹⁵: **4 meses** |
+
+Hay métodos mejores que este, y los récords rondan las 250 cifras, con miles de máquinas. Los ordenadores cuánticos, si llegan a ser lo bastante grandes, podrían con ello. Por eso ya se están cambiando los cifrados.
+
+## Inténtalo
+
+<Construyelo ejercicio="cuantos-divisores" pide="Para cada primo, cuenta cuántas veces divide y multiplica el resultado por esa cuenta más 1. Si al final queda algo mayor que 1, es un primo con exponente 1." />
+
+## Dudas frecuentes
+
+**¿Y si tengo que factorizar muchos?** Usa la criba que apunta quién tacha, de la lección anterior. Cada número sale en unos pocos pasos.
+
+**¿Se puede saltar los pares?** Sí: trata el 2 aparte y luego solo impares. La mitad de pruebas.
+
+<Ojo>
+
+**No olvides lo que queda.** Sin la última comprobación, 84 daría 2, 2 y 3, y faltaría el **7**. Es el error más común. Comprueba multiplicando: tiene que salir el número.
+
+</Ojo>
+
+## En resumen
+
+- Divide entre el más pequeño **mientras se pueda**.
+- Si sobra algo mayor que 1, **es primo**.
+- Con los exponentes se cuentan los **divisores**.

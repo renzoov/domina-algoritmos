@@ -1,0 +1,128 @@
+---
+minutos: 10
+resumen: "Cuántos cambios separan dos palabras. Así te sugiere el teléfono la que querías escribir."
+preguntas:
+  - pregunta: "¿Cuáles son los tres cambios posibles?"
+    opciones:
+      - texto: "Añadir, borrar y cambiar una letra"
+        bien: true
+      - texto: "Ordenar, borrar y copiar"
+      - texto: "Mover, girar y añadir"
+    explica: "Cada uno cuesta 1."
+  - pregunta: "¿Qué casilla se mira para «cambiar una letra por otra»?"
+    opciones:
+      - texto: "La de arriba"
+      - texto: "La de la izquierda"
+      - texto: "La diagonal"
+        bien: true
+    explica: "Las dos letras quedan resueltas a la vez."
+  - pregunta: "¿Cuánto cuesta ir de una palabra vacía a MAR?"
+    opciones:
+      - texto: "0"
+      - texto: "3"
+        bien: true
+      - texto: "1"
+    explica: "Hay que añadir las tres."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Escribes «recurcion» y el teléfono sugiere «recursión». ¿Cómo sabe que querías esa, entre cien mil palabras? Porque es la que **menos cambios** necesita.
+
+Hay que medir cuánto se parecen dos palabras. Con un número.
+
+## Míralo paso a paso
+
+<Dibujo id="cla-edita" />
+
+## La idea
+
+La **distancia de edición** es el menor número de cambios para convertir una palabra en otra. Hay tres:
+
+- **Añadir** una letra.
+- **Borrar** una.
+- **Cambiar** una por otra.
+
+De CASA a CALLE: cambia S por L, cambia A por L, añade E. **Tres.**
+
+Las cinco preguntas:
+
+1. **Significa**: t[f][c], cambios para convertir las f primeras letras de una en las c primeras de la otra.
+2. **Última decisión**: ¿qué se hizo al final?
+3. **Fórmula**: si las letras son iguales, la diagonal, gratis. Si no, **1 + la menor** de tres:
+
+| Cambio | Se mira |
+|---|---|
+| Cambiar | la **diagonal** |
+| Borrar | **arriba** |
+| Añadir | la **izquierda** |
+
+4. **Casos base**: los bordes. De nada a CALL son 4 letras que añadir.
+5. **Orden**: fila a fila.
+
+## Por qué cada vecina es eso
+
+Piensa en lo que **queda por resolver** después del cambio:
+
+- **Borré** la última letra de la primera palabra. Queda una menos en ella: la fila de **arriba**.
+- **Añadí** la letra que faltaba. La segunda ya tiene cubierta su última: columna de la **izquierda**.
+- **Cambié** una por otra: las dos cubiertas. **Diagonal**.
+
+Si entiendes esto, no tendrás que memorizar la fórmula.
+
+## El código
+
+<ElCodigo algoritmo="clasica-edita" />
+
+```
+    ·  C  A  L  L  E
+ ·  0  1  2  3  4  5
+ C  1  0  1  2  3  4
+ A  2  1  0  1  2  3
+ S  3  2  1  1  2  3
+ A  4  3  2  2  2  3
+```
+
+La C y la A coinciden: la diagonal baja a **0** gratis. Después empiezan los cambios.
+
+Se conoce también como distancia de **Levenshtein**, por el matemático que la definió en 1965.
+
+## Del número a la sugerencia
+
+Un corrector compara lo que escribiste con las palabras del diccionario y ofrece la más cercana. Con cien mil palabras de 8 letras: 6 millones de pasos. Un instante.
+
+Para ir aún más rápido, se guardan en un [trie](/arboles/tries/que-es-un-trie): las palabras que empiezan igual comparten las primeras filas de la tabla, y no se recalculan.
+
+Y no todos los cambios deberían costar lo mismo. En un teclado, la S está al lado de la A: confundirlas es fácil. Poner un precio menor a esos fallos da sugerencias mejores. La tabla es la misma.
+
+## Otros usos
+
+- Encontrar **nombres casi iguales** en una base de datos: «Gonzalez» y «Gonzales».
+- Comparar **ADN**, contando mutaciones.
+- Medir lo que se equivoca un programa que transcribe la voz.
+
+## Inténtalo
+
+<Construyelo ejercicio="cuantos-cambios" pide="Escribe la tabla con una fila y una columna de más. Rellena los bordes antes de empezar." />
+
+## Dudas frecuentes
+
+**¿Es lo mismo de A a B que de B a A?** Sí. Lo que en un sentido es borrar, en el otro es añadir.
+
+**¿Qué relación tiene con la lección anterior?** Son hermanas. Allí se buscaba lo que comparten, y aquí, lo que las separa. La tabla y el orden son iguales.
+
+<Ojo>
+
+**Intercambiar dos letras cuenta como dos.** «Sol» y «slo» están a distancia 2, aunque sea un fallo de dedos muy común. Hay una variante, la de Damerau, que lo cuenta como uno: añade una cuarta opción, mirando dos filas atrás.
+
+</Ojo>
+
+## En resumen
+
+- **Añadir, borrar, cambiar**: 1 cada uno.
+- Izquierda, arriba y **diagonal**.
+- Letras iguales: la diagonal, **gratis**.

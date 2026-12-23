@@ -1,0 +1,112 @@
+---
+minutos: 8
+resumen: "Partir el problema en trozos iguales más pequeños, resolver cada uno y juntar las respuestas."
+preguntas:
+  - pregunta: "¿Cuáles son los tres pasos?"
+    opciones:
+      - texto: "Partir, resolver cada trozo y juntar"
+        bien: true
+      - texto: "Ordenar, buscar y contar"
+      - texto: "Leer, calcular y escribir"
+    explica: "Juntar es donde suele estar la dificultad."
+  - pregunta: "¿Cuándo se deja de partir?"
+    opciones:
+      - texto: "Cuando se acaba la memoria"
+      - texto: "Cuando el trozo es tan pequeño que la respuesta es inmediata"
+        bien: true
+      - texto: "A los diez niveles"
+    explica: "Es el caso base de la recursión."
+  - pregunta: "Una lista de 1000 se parte por la mitad una y otra vez. ¿Cuántos niveles, más o menos?"
+    opciones:
+      - texto: "1000"
+      - texto: "500"
+      - texto: "10"
+        bien: true
+    explica: "Mil entre dos, diez veces, da uno."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tienes que contar los votos de una ciudad: un millón de papeletas. Tú solo tardarías meses. ¿Qué haces? Las repartes en cien mesas. Cada mesa reparte las suyas en diez montones. Cada persona cuenta un montón, y luego **se suman** los resultados hacia arriba.
+
+Nadie ha hecho nada difícil. El problema grande ha desaparecido.
+
+## Míralo paso a paso
+
+<Dibujo id="div-partir" />
+
+## La idea
+
+**Divide y vencerás** tiene tres pasos:
+
+1. **Partir** el problema en trozos que sean **el mismo problema**, más pequeño.
+2. **Resolver** cada trozo. ¿Cómo? Partiéndolo también. Si ya es diminuto, la respuesta es inmediata.
+3. **Juntar** las respuestas de los trozos en la del problema entero.
+
+Fíjate en que el paso 2 es la propia función, llamándose a sí misma. Por eso casi siempre se escribe con [recursión](/fundamentos-y-analisis/recursion/caso-base-y-caso-recursivo).
+
+Tú solo tienes que pensar en dos cosas: **qué hago con un trozo diminuto** y **cómo junto dos respuestas**.
+
+## El código
+
+El menor y el mayor de una lista, a la vez:
+
+<ElCodigo algoritmo="divide-extremos" />
+
+| Trozo | Respuesta |
+|---|---|
+| 7 2 | 2 y 7 |
+| 9 4 | 4 y 9 |
+| 7 2 9 4 | 2 y **9** |
+| 1 8 | 1 y 8 |
+| 6 3 | 3 y 6 |
+| 1 8 6 3 | **1** y 8 |
+| todo | **1 y 9** |
+
+Juntar es fácil: el menor de los dos menores, y el mayor de los dos mayores. Con 8 números hay **7** uniones, siempre: cada una deja un trozo menos.
+
+Este ejemplo es para ver la forma. No es más rápido que un ciclo: los dos miran todos los números. Entonces, ¿para qué partir?
+
+## Dónde está la ganancia
+
+Ya conoces tres algoritmos así:
+
+| Algoritmo | Parte | Junta |
+|---|---|---|
+| [Mezcla](/buscar-y-ordenar/ordenamiento-por-mezcla/dividir-y-mezclar) | por la mitad, gratis | mezclando |
+| [Quicksort](/buscar-y-ordenar/quicksort/la-idea) | con el pivote | gratis |
+| [Búsqueda binaria](/buscar-y-ordenar/busqueda/busqueda-binaria) | y tira una mitad | gratis |
+
+La ganancia sale cuando el trabajo del problema crece **más rápido que su tamaño**. Comparar todas las parejas de 1000 cosas son 499 500 cuentas. Con dos grupos de 500, son 124 750 cada uno: 249 500 en total. **La mitad.** Y si se parte otra vez, la mitad de la mitad.
+
+Lo que decide es cuánto cuesta **juntar**. Si juntar costara otra vez 250 000, no habrías ganado nada.
+
+## Muchas manos
+
+Hay otra ventaja: los trozos son **independientes**. Ocho procesadores pueden trabajar a la vez, cada uno con el suyo. Los sistemas que procesan datos de millones de personas funcionan así: reparten entre miles de máquinas, y después juntan.
+
+## Inténtalo
+
+<Construyelo ejercicio="torneo" pide="Un torneo es divide y vencerás visto desde abajo. Cuenta cuántas veces se parte por la mitad, redondeando hacia arriba." />
+
+## Dudas frecuentes
+
+**¿Hay que partir siempre en dos?** No. Puede ser en tres, o en cien. Dos mitades iguales es lo más cómodo, y suele ser lo mejor.
+
+**¿Y si los trozos salen desiguales?** Funciona, pero puede ser lento. Es lo que le pasa a quicksort con un mal pivote.
+
+<Ojo>
+
+**Cada trozo tiene que ser más pequeño que el original.** Si con dos elementos la «mitad» puede volver a ser de dos, la recursión no acaba nunca. Prueba siempre a mano con listas de 1 y de 2.
+
+</Ojo>
+
+## En resumen
+
+- **Partir, resolver, juntar.**
+- Solo piensas en el caso diminuto y en cómo unir dos respuestas.
+- Se gana si **juntar es barato**.

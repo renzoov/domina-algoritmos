@@ -1,0 +1,129 @@
+---
+minutos: 9
+resumen: "Elegir, seguir y deshacer: tres líneas con las que se resuelven sudokus, laberintos y rompecabezas."
+preguntas:
+  - pregunta: "¿Cuáles son los tres pasos?"
+    opciones:
+      - texto: "Elegir, seguir y deshacer"
+        bien: true
+      - texto: "Ordenar, elegir y sumar"
+      - texto: "Partir, resolver y juntar"
+    explica: "Deshacer es lo que permite probar la siguiente opción."
+  - pregunta: "¿Qué pasa si se te olvida deshacer?"
+    opciones:
+      - texto: "Va más lento"
+      - texto: "La siguiente opción empieza con restos de la anterior"
+        bien: true
+      - texto: "Nada"
+    explica: "Es el fallo más común con esta técnica."
+  - pregunta: "¿En qué mejora a la fuerza bruta?"
+    opciones:
+      - texto: "Abandona un camino en cuanto ve que no puede servir"
+        bien: true
+      - texto: "Usa más memoria"
+      - texto: "No prueba opciones"
+    explica: "Y con él, todos los que empezaban igual."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Estás en un laberinto. En cada cruce eliges un pasillo y sigues. Si llegas a una pared, no te rindes ni vuelves a la entrada: retrocedes **hasta el último cruce** y pruebas otro pasillo.
+
+Nadie te lo ha enseñado, y ya sabes una de las técnicas más potentes que hay.
+
+## Míralo paso a paso
+
+Claves de tres cifras, con ceros y unos, **sin dos unos seguidos**:
+
+<Dibujo id="pru-claves" />
+
+## La idea
+
+Se llama **backtracking**, o vuelta atrás. La solución se construye **decisión a decisión**, y cada decisión es una rama de un árbol:
+
+```
+probar()
+    si está completa
+        apuntarla y volver
+    para cada opción
+        si no está permitida, saltarla
+        elegir
+        probar()
+        deshacer
+```
+
+Es un [recorrido en profundidad](/grafos/busqueda-en-profundidad/la-idea) por un árbol que **no existe** en memoria: lo vas creando al caminar.
+
+Fíjate en la diferencia con lo voraz. Lo voraz elige y nunca se arrepiente. Aquí se elige **sabiendo** que quizá haya que deshacer.
+
+## El código
+
+<ElCodigo algoritmo="prueba-claves" />
+
+La clave es **una sola lista** que crece y encoge:
+
+| Paso | Clave | Qué pasa |
+|---|---|---|
+| elegir 0, 0, 0 | 000 | se apunta |
+| deshacer, elegir 1 | 001 | se apunta |
+| deshacer dos, elegir 1 | 01 | sigue |
+| elegir 0 | 010 | se apunta |
+| deshacer, probar 1 | 01 | **no se permite** |
+
+Al terminar cada llamada, la clave está **exactamente como al empezar**. Esa es la regla de oro: lo que haces antes de llamar, lo deshaces después.
+
+## Lo que se ahorra
+
+La [fuerza bruta](/tecnicas-de-diseno/fuerza-bruta/generar-todas-las-opciones) crearía las 8 claves y tiraría 3. Aquí el camino 11 se abandona **antes** de completarlo. Con tres cifras apenas se nota. Con 30:
+
+| Cifras | Todas | Válidas |
+|---|---|---|
+| 3 | 8 | 5 |
+| 10 | 1024 | 144 |
+| 30 | 1 073 741 824 | **2 178 309** |
+
+Y cuanto antes se detecta el fallo, más grande es la rama que se corta.
+
+## Tres maneras de usarla
+
+| Quieres… | Al completar |
+|---|---|
+| **Todas** las soluciones | apuntar una copia y seguir |
+| **Una** cualquiera | devolver «sí» y parar |
+| **Contarlas** | sumar uno |
+
+Para parar al encontrar una, la función devuelve verdadero o falso, y quien la llama comprueba: `si probar() es verdad, devolver verdad`. Lo verás en las reinas.
+
+## Tres preguntas antes de escribir
+
+1. ¿Qué se **decide** en cada paso?
+2. ¿Qué **opciones** hay, y cuáles están prohibidas?
+3. ¿Cuándo está **completa**?
+
+Con las tres respuestas, el código sale casi solo.
+
+## Inténtalo
+
+<Construyelo ejercicio="parentesis-bien-puestos" pide="En cada sitio hay dos opciones. Se puede abrir si quedan parejas por abrir. Se puede cerrar si hay alguna abierta." />
+
+## Dudas frecuentes
+
+**¿Cuánto tarda?** Sigue siendo exponencial en el peor caso. Es fuerza bruta con vista: en la práctica, puede ser la diferencia entre un siglo y un segundo.
+
+**¿Hace falta deshacer si paso una copia?** No: cada llamada tiene la suya, y no estropea nada. Es más simple y más lento, porque copia en cada paso. En PHP, los arreglos ya se pasan como copia.
+
+<Ojo>
+
+**Apunta una copia, no la lista.** Si guardas la propia lista en los resultados, seguirá cambiando, y al final tendrás muchas referencias a la **misma lista vacía**. Aquí no pasa porque convertimos la clave en texto.
+
+</Ojo>
+
+## En resumen
+
+- **Elegir, seguir, deshacer.**
+- Al volver, todo queda **como estaba**.
+- Abandona un camino en cuanto deja de servir.

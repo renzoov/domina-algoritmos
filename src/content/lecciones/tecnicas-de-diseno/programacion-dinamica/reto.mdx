@@ -1,0 +1,76 @@
+---
+titulo: "Reto: mensajes cifrados"
+minutos: 25
+resumen: "Un mensaje escrito solo con cifras. ¿De cuántas maneras se puede leer?"
+preguntas:
+  - pregunta: "¿Cuánto cuesta un algoritmo de programación dinámica?"
+    opciones:
+      - texto: "Casillas por el trabajo de cada una"
+        bien: true
+      - texto: "Siempre n"
+      - texto: "2 elevado a n"
+    explica: "Cada subproblema se calcula una vez."
+  - pregunta: "¿Cuál es la primera pregunta al diseñar?"
+    opciones:
+      - texto: "El orden del ciclo"
+      - texto: "Qué significa cada casilla"
+        bien: true
+      - texto: "Cuánta memoria hay"
+    explica: "De ella salen todas las demás."
+  - pregunta: "Quieres contar maneras. ¿Cuánto vale el caso base?"
+    opciones:
+      - texto: "0"
+      - texto: "1"
+        bien: true
+      - texto: "Depende del día"
+    explica: "No hacer nada es una manera."
+  - pregunta: "¿Desde dónde se reconstruye una solución?"
+    opciones:
+      - texto: "Desde el principio"
+      - texto: "Desde el final"
+        bien: true
+      - texto: "Desde la casilla mayor"
+    explica: "Ahí empieza lo único seguro."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Ya tienes cuatro técnicas. Antes de resolver, hay que **elegir** bien.
+
+## Primera parte
+
+<Clasifica titulo="¿Qué técnica pide?" pide="¿Basta lo mejor de ahora? ¿Se parte en trozos distintos? ¿Se repiten los trozos? ¿Piden todas las soluciones, una a una?" opciones={["Voraz", "Divide y vencerás", "Backtracking", "Dinámica"]} casos={[{ texto: "Escribir todos los menús posibles de tres platos sin repetir ingrediente.", es: "Backtracking", porque: "Piden la lista entera, y hay reglas que cortan ramas." }, { texto: "Contar cuántas maneras hay de cubrir un pasillo con baldosas de 1 y 2.", es: "Dinámica", porque: "Solo piden cuántas, y los trozos se repiten." }, { texto: "Ver el mayor número posible de películas en un día.", es: "Voraz", porque: "La que antes acaba, y sin mirar atrás." }, { texto: "Ordenar diez millones de fichas.", es: "Divide y vencerás", porque: "Dos mitades que no comparten nada." }, { texto: "Dar 6 con el menor número de monedas de 4, 3 y 1.", es: "Dinámica", porque: "Lo voraz da 4, 1, 1. Hay que comparar opciones." }, { texto: "Resolver un sudoku.", es: "Backtracking", porque: "Probar, seguir y borrar." }]} />
+
+## Segunda parte
+
+Un código muy simple: A es 1, B es 2… Z es 26. «ABC» se escribe 123, todo junto. El problema es al leerlo: 123 puede ser **ABC** (1, 2, 3), **LC** (12, 3) o **AW** (1, 23). **Tres** maneras.
+
+Te dan las cifras. ¿Cuántas maneras hay de leerlas?
+
+**Pista 1.** ¿Qué significa la casilla i? De cuántas maneras se leen **las i primeras cifras**.
+
+**Pista 2.** La última decisión: ¿qué fue la última letra? De **una** cifra o de **dos**. ¿Te suena? Es la escalera.
+
+**Pista 3.** Pero no todos los saltos valen. Una cifra vale si **no es 0**. Dos cifras valen si forman un número **de 10 a 26**.
+
+<Construyelo ejercicio="mensajes-cifrados" pide="Con cero cifras hay 1 manera. Para cada cifra, suma las de una atrás si vale sola, y las de dos atrás si vale en pareja." />
+
+Con 226:
+
+| Cifras | De una | De dos | Maneras |
+|---|---|---|---|
+| (nada) | | | 1 |
+| 2 | 1 | | 1 |
+| 22 | 1 | 1 | 2 |
+| 226 | 2 | 1 | **3** |
+
+El **cero** es la trampa: 06 no es 6. Un 0 solo puede ir detrás de un 1 o de un 2. Si aparece en otro sitio, no hay ninguna manera, y el 0 se propaga hasta el final.
+
+## Lo que te llevas
+
+- **No calcules dos veces lo mismo.**
+- Con cuaderno, de arriba abajo. Con tabla, de abajo arriba.
+- **Qué significa, última decisión, fórmula, casos base, orden.**
+- Contar suma. Elegir compara. Para el camino, se vuelve atrás.
+
+Con esto ya puedes diseñar. Pero hay unos cuantos problemas tan famosos que aparecen una y otra vez, con mil disfraces: la mochila, el parecido entre dos textos, las monedas. En la siguiente sección los tendrás todos.

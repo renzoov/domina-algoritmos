@@ -1,0 +1,113 @@
+---
+minutos: 8
+resumen: "Fibonacci tarda siglos porque olvida. La señal que indica que toca programación dinámica."
+preguntas:
+  - pregunta: "¿Por qué es tan lento fib sin memoria?"
+    opciones:
+      - texto: "Porque los números son grandes"
+      - texto: "Porque calcula lo mismo muchísimas veces"
+        bien: true
+      - texto: "Porque usa recursión"
+    explica: "La recursión no es el problema. Olvidar, sí."
+  - pregunta: "Para calcular fib(50), ¿cuántas preguntas distintas hay?"
+    opciones:
+      - texto: "51"
+        bien: true
+      - texto: "2500"
+      - texto: "Miles de millones"
+    explica: "De fib(0) a fib(50). Las llamadas sí son miles de millones."
+  - pregunta: "¿Qué dos cosas tiene que cumplir un problema?"
+    opciones:
+      - texto: "Ser corto y tener números"
+      - texto: "Que los trozos se repitan, y que la respuesta salga de las respuestas de los trozos"
+        bien: true
+      - texto: "Que esté ordenado"
+    explica: "Con las dos, vale la pena recordar."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Te preguntan cuánto es 1 + 1 + 1 + 1 + 1. Cuentas y dices: 5. Añaden otro «+ 1». ¿Vuelves a empezar? Claro que no. Dices 6, porque **recuerdas** el 5.
+
+La **programación dinámica** es eso. El nombre asusta, y la idea cabe en una frase: **no calcules dos veces lo mismo**.
+
+## Míralo paso a paso
+
+<Dibujo id="din-repite" />
+
+## La idea
+
+fib(6) = fib(5) + fib(4). Y fib(5) pide **otra vez** fib(4). Cada repetición arrastra todo su árbol.
+
+Un trozo del problema se llama **subproblema**. Aquí hay 25 llamadas, y solo **7** subproblemas distintos. Todo lo demás es trabajo tirado.
+
+## El código
+
+Este programa no busca fib: cuenta **cuántas veces** se pide cada uno.
+
+<ElCodigo algoritmo="dinamica-veces" />
+
+| Subproblema | Veces en fib(6) |
+|---|---|
+| fib(5) | 1 |
+| fib(4) | 2 |
+| fib(3) | 3 |
+| fib(2) | 5 |
+| fib(1) | **8** |
+
+¿Reconoces 1, 2, 3, 5, 8? Son los propios números de Fibonacci. El desperdicio crece como ellos:
+
+| n | Llamadas | Distintas |
+|---|---|---|
+| 6 | 25 | 7 |
+| 20 | 21 891 | 21 |
+| 50 | **40 730 millones** | 51 |
+
+A cien millones de pasos por segundo, fib(50) tarda casi siete minutos. Con memoria, 51 cuentas: ni lo notas.
+
+## Las dos señales
+
+**1. Subproblemas que se repiten.** Por caminos distintos llegas a la misma pregunta. En la [ordenación por mezcla](/buscar-y-ordenar/ordenamiento-por-mezcla/dividir-y-mezclar) no pasa: cada trozo es diferente, y recordar no serviría de nada.
+
+**2. La respuesta sale de las respuestas pequeñas.** Si conoces fib(5) y fib(4), tienes fib(6). Si el camino más corto a tu casa pasa por la plaza, el trozo hasta la plaza también es **el más corto** hasta la plaza. Se llama **subestructura óptima**.
+
+Con las dos, hay premio.
+
+## Cuando falla la segunda
+
+El camino **más largo** entre dos ciudades sin repetir ninguna. Pasa por la plaza, sí. Pero el trozo hasta la plaza no tiene por qué ser el más largo posible: si lo alargas, quizá pisa ciudades que necesitabas después. Los trozos **se estorban**, y la suma de los mejores no vale.
+
+## ¿De dónde viene ese nombre?
+
+De Richard Bellman, el del [algoritmo de caminos](/grafos/caminos-mas-cortos/bellman-ford-y-ciclos-negativos), en los años 50. Contó que eligió «dinámica» porque sonaba bien y nadie podía ponerle pegas al pedir dinero para investigar. «Programación» quería decir **planificación**. No busques más significado.
+
+## Dos maneras de recordar
+
+- De arriba abajo: la recursión de siempre, con un **cuaderno**. Próxima lección.
+- De abajo arriba: llenar una **tabla** desde lo más pequeño. La siguiente.
+
+## Inténtalo
+
+<Construyelo ejercicio="cuantas-llamadas" pide="Escribe la recursión tal cual, sumando uno en cada llamada, y guarda los n distintos en un conjunto. Mira la diferencia con 20." />
+
+## Dudas frecuentes
+
+**¿En qué se diferencia de divide y vencerás?** Las dos parten el problema. Si los trozos se repiten, conviene recordar.
+
+**¿Y del backtracking?** El backtracking recorre **todos los caminos**. La dinámica se da cuenta de que muchos llevan al mismo sitio, y resuelve cada sitio una vez.
+
+<Ojo>
+
+**No todo lo recursivo necesita memoria.** El factorial pide n − 1 una sola vez. Un cuaderno solo añadiría trabajo. Dibuja el árbol con un caso pequeño y busca números repetidos.
+
+</Ojo>
+
+## En resumen
+
+- **No calcules dos veces lo mismo.**
+- Dos señales: trozos **repetidos** y respuesta hecha de **respuestas**.
+- Muchas llamadas, pocas preguntas distintas.

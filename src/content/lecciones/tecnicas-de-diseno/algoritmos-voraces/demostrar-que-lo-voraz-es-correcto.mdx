@@ -1,0 +1,118 @@
+---
+minutos: 10
+resumen: "Un contraejemplo hunde una regla. Un argumento de intercambio la salva. Cómo hacer los dos."
+preguntas:
+  - pregunta: "¿Cuántos ejemplos hacen falta para demostrar que una regla falla?"
+    opciones:
+      - texto: "Uno"
+        bien: true
+      - texto: "Cien"
+      - texto: "Todos"
+    explica: "Un solo contraejemplo basta."
+  - pregunta: "¿Qué hace el argumento de intercambio?"
+    opciones:
+      - texto: "Prueba todos los casos"
+      - texto: "Transforma cualquier solución en la voraz, sin empeorarla nunca"
+        bien: true
+      - texto: "Cambia la regla"
+    explica: "Si nunca empeora, la voraz es tan buena como la mejor."
+  - pregunta: "En la cola de la caja, ¿quién debe ir primero?"
+    opciones:
+      - texto: "Quien llegó antes"
+      - texto: "Quien tarda menos"
+        bien: true
+      - texto: "Quien tarda más"
+    explica: "Lo que tarda el primero lo esperan todos los demás."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tu regla parece lógica. Pasa tus diez pruebas. Un compañero pregunta: «¿y seguro que **siempre** funciona?». «Creo que sí» no es una respuesta. ¿Cómo se está seguro?
+
+## Míralo paso a paso
+
+Cuatro personas en una caja. ¿En qué orden se atienden, para que la **espera total** sea la menor?
+
+<Dibujo id="vor-cambia" />
+
+## Primero, intenta romperla
+
+Antes de demostrar nada, busca un **contraejemplo**: un caso donde la regla falle. Con uno basta para descartarla. Ideas para encontrarlo:
+
+- **Casos pequeños**: dos o tres elementos.
+- **Uno muy tentador** que estropee lo demás. Así cayó la moneda de 4.
+- **Empates**.
+- **Uno enorme** al lado de muchos diminutos.
+
+Y si no se te ocurre, que lo busque la máquina: fuerza bruta contra tu regla, en miles de casos al azar.
+
+## Después, el intercambio
+
+Si resiste, toca demostrarla. El **argumento de intercambio** tiene tres pasos:
+
+1. Toma **cualquier** solución que no siga la regla.
+2. Busca un sitio donde **se la salte**.
+3. Cámbialo por lo que haría la voraz, y muestra que **no empeora**.
+
+Si siempre se puede, repites hasta llegar a la voraz. Nunca ha empeorado: así que la voraz es **tan buena como cualquiera**.
+
+## La cola, demostrada
+
+La regla: **el más corto primero**.
+
+Toma una cola que no la siga. En algún sitio hay uno largo **justo delante** de uno más corto. Por ejemplo, 6 y luego 1. Cámbialos:
+
+- El de 1 espera **6 menos**.
+- El de 6 espera **1 más**.
+- **Los demás, igual**: entre los dos siguen ocupando 7 minutos.
+
+En total, 5 minutos menos. Siempre mejora, porque el largo es mayor que el corto. Y se repite hasta que no quede ninguno mal puesto: la cola está ordenada.
+
+| Orden | Espera de cada uno | Total |
+|---|---|---|
+| 6, 1, 4, 2 | 0, 6, 7, 11 | 24 |
+| 1, 2, 4, 6 | 0, 1, 3, 7 | **11** |
+
+## El código
+
+<ElCodigo algoritmo="voraz-espera" />
+
+Nota que hemos demostrado algo para **cualquier** cola, de cualquier tamaño, sin probar ninguna. Eso es lo que no dan los ejemplos.
+
+## Otra manera: ir siempre por delante
+
+Para las charlas también se puede razonar así: «después de elegir k charlas, la voraz queda libre **antes o a la vez** que cualquier otra solución». Es cierto con la primera. Y si es cierto con k, también lo es con la siguiente: todo lo que la otra puede coger, la voraz también puede.
+
+Si nunca va por detrás, no puede acabar con menos.
+
+## Donde falla la demostración
+
+Intenta el intercambio con la mochila de cajas cerradas: «quito la peor y pongo la que más rinde por kilo». ¿Y si **no cabe**? El intercambio no siempre se puede hacer. La demostración se atasca justo ahí… y ese atasco te dice **dónde** buscar el contraejemplo.
+
+Una demostración que no sale es información.
+
+## Inténtalo
+
+<Construyelo ejercicio="retraso-minimo" pide="¿Por qué ordenar: por duración, por el tiempo que sobra o por fecha límite? Intenta romper cada regla con dos tareas antes de escribir nada." />
+
+## Dudas frecuentes
+
+**¿Hay que demostrarlo siempre?** En el trabajo, al menos **contrástalo** con fuerza bruta y explica por qué crees que es seguro. En una entrevista, el argumento del intercambio en dos frases vale mucho.
+
+**¿Las colas de verdad atienden al más corto?** Los sistemas operativos lo tienen en cuenta. Pero, tal cual, una tarea larga podría esperar **para siempre** si no paran de llegar cortas. Por eso se mezcla con el tiempo que lleva esperando.
+
+<Ojo>
+
+**«Siempre me ha funcionado» no es una demostración.** Las monedas de 4, 3 y 1 aciertan con 1, 2, 3, 4 y 5. Fallan en el 6. Quien probó cinco casos se fue tranquilo.
+
+</Ojo>
+
+## En resumen
+
+- **Un** contraejemplo la hunde. Búscalo primero.
+- **Intercambio**: cambiar hacia la voraz nunca empeora.
+- Si la demostración se atasca, ahí está el **fallo**.

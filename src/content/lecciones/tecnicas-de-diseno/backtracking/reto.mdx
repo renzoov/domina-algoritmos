@@ -1,0 +1,75 @@
+---
+titulo: "Reto: la palabra en la sopa"
+minutos: 25
+resumen: "Encontrar una palabra en una sopa de letras que gira en cada casilla."
+preguntas:
+  - pregunta: "¿Qué se hace justo después de la llamada recursiva?"
+    opciones:
+      - texto: "Deshacer la elección"
+        bien: true
+      - texto: "Elegir otra vez"
+      - texto: "Ordenar"
+    explica: "Todo queda como estaba antes."
+  - pregunta: "Quieres todos los equipos de 3 entre 10. ¿Qué son?"
+    opciones:
+      - texto: "Permutaciones"
+      - texto: "Combinaciones"
+        bien: true
+      - texto: "Subconjuntos de cualquier tamaño"
+    explica: "Tamaño fijo, y el orden no importa."
+  - pregunta: "¿Cuándo es segura una poda?"
+    opciones:
+      - texto: "Cuando va más rápido"
+      - texto: "Cuando se sabe que en la rama no hay nada bueno"
+        bien: true
+      - texto: "Siempre"
+    explica: "Si no lo puedes explicar, no cortes."
+  - pregunta: "¿Para qué sirve el techo?"
+    opciones:
+      - texto: "Para descartar ramas que no pueden mejorar lo que ya tienes"
+        bien: true
+      - texto: "Para saber cuántos nodos hay"
+      - texto: "Para ordenar las cajas"
+    explica: "Compara lo mejor imaginable con lo mejor encontrado."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Elegir, seguir, deshacer. Esta vez, caminando por un tablero.
+
+## Primera parte
+
+<Clasifica titulo="¿Qué estás generando?" pide="Dos preguntas: ¿importa el orden? ¿Se usan todos, unos cuantos fijos, o los que sean?" opciones={["Subconjuntos", "Permutaciones", "Combinaciones"]} casos={[{ texto: "Los ingredientes que le pones a una pizza, de una lista de ocho.", es: "Subconjuntos", porque: "Cada uno, sí o no. Puedes poner cuantos quieras." }, { texto: "El orden en que un cartero visita nueve casas.", es: "Permutaciones", porque: "Todas las casas, y el orden cambia la ruta." }, { texto: "Los cinco titulares entre doce jugadores.", es: "Combinaciones", porque: "Cinco fijos, y da igual en qué orden los nombres." }, { texto: "Las facturas que suman justo un pago.", es: "Subconjuntos", porque: "Pueden ser dos, tres o las que hagan falta." }, { texto: "Las maneras de sentar a seis personas en una fila.", es: "Permutaciones", porque: "Todas sentadas, y cambia quién va al lado." }, { texto: "Los partidos de una liga: todas las parejas de equipos.", es: "Combinaciones", porque: "Grupos de dos, sin orden." }]} />
+
+## Segunda parte
+
+Una sopa de letras especial: la palabra puede **girar** en cada casilla. Vas de una letra a otra vecina (arriba, abajo, izquierda o derecha), sin pisar dos veces la misma casilla.
+
+```
+A B C E
+S F C S
+A D E E
+```
+
+**ABCCED** está: A, B, C, baja a C, baja a E, y a la izquierda, D. **ABCB** no: habría que volver a pisar la B.
+
+**Pista 1.** ¿Qué se decide? A qué vecina ir. ¿Cuándo está completa? Cuando has encontrado todas las letras.
+
+**Pista 2.** Una función con la casilla y el número de letra que toca. Si estás fuera del tablero, o la letra no es la que toca, **no** sirve.
+
+**Pista 3.** Antes de mirar las vecinas, **marca** la casilla: cambia su letra por `#`. Así nadie la pisará. Al volver, **devuélvele la letra**.
+
+<Construyelo ejercicio="palabra-en-la-sopa" pide="Hay que probar empezando en cada casilla. En cuanto un camino funcione, devuelve verdadero." />
+
+¿Por qué hay que devolver la letra? Porque esa casilla no servía **en este camino**, pero puede servir en otro. En una búsqueda en profundidad normal, lo visitado se queda visitado. Aquí, **se deshace**. Esa es la diferencia.
+
+Cada paso tiene como mucho 3 salidas, porque no vuelves por donde viniste. Con una palabra de k letras, el tope es de casillas × 3ᵏ. En la práctica muchísimo menos: casi todos los caminos mueren en la segunda letra.
+
+## Lo que te llevas
+
+- **Elegir, seguir, deshacer**, y al volver todo como estaba.
+- Decide bien **qué se decide**: una reina por fila ya ahorra millones.
+- **Poda** en cuanto puedas, y solo si es segura.
+- Para lo mejor, un **techo**.
+
+El backtracking olvida todo al volver atrás. ¿Y si por otro camino llega **a la misma situación**? La resuelve entera otra vez. En la siguiente sección aprenderás a **recordar**. Se llama programación dinámica, y es más fácil de lo que dicen.

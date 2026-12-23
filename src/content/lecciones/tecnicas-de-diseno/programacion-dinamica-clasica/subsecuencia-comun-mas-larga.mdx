@@ -1,0 +1,119 @@
+---
+minutos: 10
+resumen: "Qué tienen en común dos textos, en orden. Es lo que usa el programa que enseña los cambios de un archivo."
+preguntas:
+  - pregunta: "¿Las letras comunes tienen que estar seguidas?"
+    opciones:
+      - texto: "Sí"
+      - texto: "No, solo en el mismo orden"
+        bien: true
+      - texto: "Solo la primera"
+    explica: "GATO está en GASTO, saltándose la S."
+  - pregunta: "Si las dos últimas letras son iguales, ¿qué se hace?"
+    opciones:
+      - texto: "Se aprovechan: la diagonal más 1"
+        bien: true
+      - texto: "Se borran"
+      - texto: "Se toma la mayor de las vecinas"
+    explica: "Emparejarlas nunca perjudica."
+  - pregunta: "¿Y si son distintas?"
+    opciones:
+      - texto: "Se suma 1"
+      - texto: "Vale 0"
+      - texto: "La mayor de quitar una u otra"
+        bien: true
+    explica: "Al menos una de las dos no sirve."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tienes dos versiones de un documento. ¿**Qué ha cambiado**? Un programa que lo muestre bien tiene que encontrar primero lo que **no** ha cambiado: el trozo más grande que comparten, en el mismo orden.
+
+Con palabras cortas: ¿qué comparten GASTO y GATOS?
+
+## Míralo paso a paso
+
+<Dibujo id="cla-comun" />
+
+## La idea
+
+Una **subsecuencia** son letras tomadas de izquierda a derecha, **saltándose** las que quieras. GTO es subsecuencia de GASTO. TAG no: va al revés.
+
+Buscamos la más larga que esté en las dos: **GATO**, 4 letras.
+
+1. **Significa**: t[f][c] es lo mejor entre las **f primeras** letras de una y las **c primeras** de la otra.
+2. **Última decisión**: mira las dos últimas letras.
+3. **Fórmula**:
+   - **Iguales**: se emparejan. Diagonal + 1.
+   - **Distintas**: una de las dos sobra. La mayor entre quitar la de una y quitar la de la otra.
+4. **Casos base**: con una palabra vacía, 0.
+5. **Orden**: fila a fila.
+
+## El código
+
+<ElCodigo algoritmo="clasica-comun" />
+
+La tabla terminada:
+
+```
+    ·  G  A  T  O  S
+ ·  0  0  0  0  0  0
+ G  0  1  1  1  1  1
+ A  0  1  2  2  2  2
+ S  0  1  2  2  2  3
+ T  0  1  2  3  3  3
+ O  0  1  2  3  4  4
+```
+
+Mira la fila de la **S**: con la S final de GATOS hay 3, G-A-S. Pero al llegar a la T, en la fila siguiente, aparece otro 3: G-A-T. Y ese lleva hasta **GATO**. La tabla no se compromete con ninguno: guarda los dos.
+
+## Por qué es correcto
+
+Si las dos últimas letras son iguales, ¿emparejarlas puede ser un error? No. Cualquier solución que no las empareje se puede cambiar por otra que sí, y es igual de larga o más. Es el **argumento de intercambio**.
+
+Si son distintas, no pueden ir juntas. Alguna de las dos queda fuera, y se prueban las dos posibilidades.
+
+## Reconstruir las letras
+
+Desde la esquina final hacia atrás:
+
+- Letras iguales: apúntala y ve en **diagonal**.
+- Distintas: ve a la mayor, arriba o izquierda.
+
+Lo apuntado, del revés, es la subsecuencia.
+
+## Comparar archivos
+
+Cambia letras por **líneas**. Las líneas comunes son las que no han cambiado. Las que solo están en la versión vieja se pintan en rojo, y las que solo están en la nueva, en verde. Es lo que ves en Git cuando comparas dos versiones.
+
+También compara **ADN**: dos especies emparentadas comparten largas subsecuencias de A, C, G y T.
+
+## Cuánto cuesta
+
+**`O(n × m)`**, con n y m letras. Dos textos de 1000, un millón de pasos. Dos de un millón, un billón: demasiado. Git usa un método que es rápido cuando los archivos **se parecen**, que es lo normal.
+
+## Inténtalo
+
+<Construyelo ejercicio="letras-en-comun" pide="Ahora devuelve las letras, no el número. Llena la tabla y vuelve desde el final. O, más fácil aunque gasta más, guarda en cada casilla el propio texto." />
+
+## Dudas frecuentes
+
+**¿Y si tienen que estar seguidas?** Es otro problema, la **subcadena** común. Cambia una línea: si son distintas, la casilla vale 0. Y la respuesta es la mayor de toda la tabla.
+
+**¿Por qué una fila y una columna de más?** Para la palabra vacía. Sin ellas, habría que tratar los bordes con casos especiales.
+
+<Ojo>
+
+**La casilla f se refiere a la letra f − 1.** La tabla cuenta letras, desde 0 letras. El texto cuenta posiciones, desde la 0. Es el fallo clásico en este ejercicio.
+
+</Ojo>
+
+## En resumen
+
+- **Iguales**: diagonal más 1. **Distintas**: la mejor vecina.
+- Mismo orden, no hace falta que estén seguidas.
+- Es la base de comparar **versiones** de un archivo.

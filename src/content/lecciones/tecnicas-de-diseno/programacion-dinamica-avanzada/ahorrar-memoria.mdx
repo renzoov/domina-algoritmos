@@ -1,0 +1,122 @@
+---
+minutos: 9
+resumen: "De una tabla enorme a una sola fila. Cuándo se puede, en qué sentido recorrerla y qué se pierde."
+preguntas:
+  - pregunta: "¿Cuándo se puede quedar uno con dos filas?"
+    opciones:
+      - texto: "Cuando cada casilla solo mira la fila de arriba y la suya"
+        bien: true
+      - texto: "Siempre"
+      - texto: "Cuando la tabla es cuadrada"
+    explica: "Las más antiguas ya no las usará nadie."
+  - pregunta: "En una sola fila, ¿cuándo se va de derecha a izquierda?"
+    opciones:
+      - texto: "Siempre"
+      - texto: "Cuando se necesita el valor viejo de la izquierda"
+        bien: true
+      - texto: "Cuando hay letras"
+    explica: "Así no se ha escrito encima todavía."
+  - pregunta: "¿Qué se pierde al ahorrar?"
+    opciones:
+      - texto: "Exactitud"
+      - texto: "Poder reconstruir la solución"
+        bien: true
+      - texto: "Velocidad"
+    explica: "Queda el valor, y no el camino."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Quieres comparar dos textos de **cien mil** letras. La tabla tiene diez mil millones de casillas: unos 40 GB. Tu ordenador tiene 16. El programa ni empieza.
+
+Los pasos son asumibles, unos minutos. Es la **memoria** la que falla.
+
+## Míralo paso a paso
+
+<Dibujo id="ava-fila" />
+
+## La idea
+
+Mira **a quién mira** cada casilla. En la distancia de edición: arriba, izquierda y diagonal. Todas en la fila actual o en la **anterior**. ¿La de hace tres filas? No la mira nadie. Bórrala.
+
+De n × m casillas a **2 × m**. Los 40 GB pasan a menos de **1 MB**. Los mismos pasos, y el mismo resultado.
+
+## El código
+
+<ElCodigo algoritmo="avanzada-memoria" />
+
+`comun` guarda dos filas: `arriba` y la que se está escribiendo. Al acabar, la nueva pasa a ser la de arriba.
+
+`mochila` va más lejos: **una sola**, y se escribe encima.
+
+## En una fila, el sentido importa
+
+Cuando llegas a la columna c, en la fila hay de todo: valores **nuevos** a un lado y **viejos** al otro. La mochila necesita d[c − kilos] de la fila **de arriba**, o sea, el viejo.
+
+- **De derecha a izquierda**: lo de la izquierda aún no se ha tocado. Es viejo. ✓
+- **De izquierda a derecha**: ya se ha cambiado. Es nuevo, y puede llevar dentro **la misma caja**.
+
+Con cajas de 2 kg (3) y 3 kg (4), y 6 kilos:
+
+| Sentido | Resultado |
+|---|---|
+| Derecha a izquierda | **7** ✓ |
+| Izquierda a derecha | 9: tres cajas iguales |
+
+Y no es que un sentido esté mal: es **otro problema**. Si los objetos se pueden repetir, como las monedas, el segundo es justo el bueno.
+
+| Necesitas… | Recorre |
+|---|---|
+| el valor **viejo** de la izquierda | ← |
+| el valor **nuevo** de la izquierda | → |
+
+## ¿Y la diagonal?
+
+En una sola fila, la distancia de edición necesita la **izquierda nueva**, la de **arriba vieja** y la **diagonal vieja**. La diagonal se pisa justo antes de necesitarla. Solución: guardarla en una variable.
+
+```
+diagonal ← d[0]
+para cada c
+    viejo ← d[c]
+    d[c] ← fórmula con diagonal,
+           d[c] y d[c − 1]
+    diagonal ← viejo
+```
+
+## Lo que se pierde
+
+Sin la tabla **no puedes reconstruir**. Sabes que son 3 cambios, no cuáles.
+
+Hay un algoritmo precioso que consigue las dos cosas: el de **Hirschberg**, de 1975. Llena la tabla desde los dos extremos hasta el medio, averigua por dónde pasa el camino, y repite en cada mitad. Poca memoria **y** el camino, con el doble de pasos. Es divide y vencerás dentro de programación dinámica.
+
+## Otras maneras de ahorrar
+
+- **Pon el texto corto en las columnas.** La fila mide lo que él.
+- **Usa el tipo más pequeño que valga.** Si solo guardas sí o no, un **bit**: 64 casillas en un entero.
+- **Memoria en vez de tabla**, si solo se visitan unas pocas casillas: un diccionario guarda solo esas.
+
+## Inténtalo
+
+<Construyelo ejercicio="cuadrado-de-unos" pide="d[c] es el lado del mayor cuadrado que acaba en esa casilla: 1 más la menor de arriba, izquierda y diagonal. Intenta hacerlo con dos filas." />
+
+## Dudas frecuentes
+
+**¿Va más rápido?** Suele ir algo más rápido: una fila cabe en la [memoria caché](/buscar-y-ordenar/quicksort/por-que-es-tan-rapido), y una tabla enorme no.
+
+**¿Lo hago desde el principio?** No. Primero la tabla entera, que se depura mucho mejor. Cuando funcione, recorta, y comprueba que da lo mismo.
+
+<Ojo>
+
+**No guardes la misma fila dos veces.** Si haces `arriba = fila` y luego sigues escribiendo en `fila`, en muchos lenguajes son **la misma lista**, y se pisan. Crea una nueva en cada vuelta, o intercambia las dos.
+
+</Ojo>
+
+## En resumen
+
+- Guarda solo las filas que **alguien va a mirar**.
+- En una fila: **←** para no repetir, **→** para repetir.
+- Se gana memoria y se pierde el **camino**.

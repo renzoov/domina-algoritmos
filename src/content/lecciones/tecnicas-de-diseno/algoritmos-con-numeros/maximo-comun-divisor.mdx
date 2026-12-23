@@ -1,0 +1,114 @@
+---
+minutos: 9
+resumen: "El algoritmo de Euclides: cambiar el problema por otro más pequeño con la misma respuesta."
+preguntas:
+  - pregunta: "¿Cuál es el mcd de 12 y 18?"
+    opciones:
+      - texto: "3"
+      - texto: "6"
+        bien: true
+      - texto: "36"
+    explica: "Es el mayor que divide a los dos."
+  - pregunta: "¿Por qué se puede cambiar 48 por el resto de 48 entre 18?"
+    opciones:
+      - texto: "Porque los divisores comunes siguen siendo los mismos"
+        bien: true
+      - texto: "Porque es más pequeño"
+      - texto: "No se puede"
+    explica: "Lo que divide a 48 y a 18 también divide a lo que sobra."
+  - pregunta: "¿Qué significa que el mcd sea 1?"
+    opciones:
+      - texto: "Que los dos son primos"
+      - texto: "Que no comparten ningún divisor, salvo el 1"
+        bien: true
+      - texto: "Que son iguales"
+    explica: "8 y 9 no son primos, y su mcd es 1."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un suelo mide 48 por 18. Quieres cubrirlo con baldosas **cuadradas**, todas iguales y sin cortar ninguna. ¿Cuál es la más grande que vale?
+
+Su lado tiene que dividir a 48 y a 18. Es el **máximo común divisor**, o **mcd**.
+
+Este algoritmo ya lo conoces: es el de [Euclides](/empezar-bien/historia-de-los-algoritmos/euclides-y-el-maximo-comun-divisor), del principio del curso. Ahora vas a ver **por qué funciona**.
+
+## Míralo paso a paso
+
+<Dibujo id="num-mcd" />
+
+## La idea
+
+Pon baldosas de 18. Caben 2 y sobra una tira de **12 por 18**. Una baldosa que cubra la tira y también los cuadrados de 18 cubre el suelo entero. Así que el problema pasa de 48 × 18 a **18 × 12**. Más pequeño, y con la misma respuesta.
+
+En números:
+
+> mcd(a, b) = mcd(b, resto de a entre b)
+
+¿Por qué? Si algo divide a 48 y a 18, también divide a 48 − 18 − 18 = **12**. Y al revés: lo que divide a 18 y a 12, divide a 48. Los divisores comunes son **los mismos**.
+
+Se repite hasta que el resto es 0. El último divisor es la respuesta.
+
+## El código
+
+<ElCodigo algoritmo="numeros-mcd" />
+
+| a | b | Resto |
+|---|---|---|
+| 48 | 18 | 12 |
+| 18 | 12 | 6 |
+| 12 | 6 | 0 |
+| **6** | 0 | fin |
+
+¿Y si a es menor que b? Con 18 y 48, el resto de 18 entre 48 es 18: la primera vuelta **los cambia** de sitio, sola.
+
+## Cuánto cuesta
+
+Cada **dos** vueltas, el número se queda en menos de la mitad. Así que son **`O(log n)`** vueltas. Con dos números de mil millones, unas 40 en el peor caso.
+
+¿Y cuál es el peor? Dos números de **Fibonacci** seguidos. Prueba 21 por 13 en el dibujo: siempre cabe un solo cuadrado, y se avanza lo mínimo.
+
+## El mínimo común múltiplo
+
+Un bus pasa cada 48 minutos y otro cada 18. Acaban de coincidir. ¿Cuándo vuelven a coincidir? En el primer múltiplo de **los dos**: el **mcm**.
+
+> mcm(a, b) = a ÷ mcd(a, b) × b
+
+48 ÷ 6 × 18 = **144** minutos. Si multiplicaras sin dividir, 864, contarías dos veces lo que comparten.
+
+## Dónde aparece
+
+- **Simplificar fracciones**: 48/18, entre 6, es 8/3.
+- **Proporciones** de pantalla: 1920 por 1080, entre 120, es **16:9**.
+- **Turnos** que se repiten: el mcm dice cuándo coinciden.
+- **Cifrado**: para elegir claves hace falta que el mcd sea **1**. A dos números así se les llama **primos entre sí**.
+
+## Más de dos números
+
+De dos en dos: mcd(a, b, c) = mcd(mcd(a, b), c). El orden no importa. Lo mismo con el mcm.
+
+## Inténtalo
+
+<Construyelo ejercicio="simplifica-la-fraccion" pide="Divide los dos entre su mcd. Si el de abajo es negativo, cambia el signo a los dos." />
+
+## Dudas frecuentes
+
+**¿Y si uno es 0?** mcd(9, 0) = 9: todo divide a 0. El código lo da bien sin hacer nada especial. Y mcd(0, 0) da 0.
+
+**¿Por qué se llama de Euclides?** Está en sus *Elementos*, de hacia el 300 antes de Cristo. Es de los algoritmos más antiguos que se siguen usando tal cual.
+
+<Ojo>
+
+**Con negativos, el signo depende del lenguaje.** En muchos, mcd(−4, 6) puede salir **−2**. Quita el signo a los dos antes de empezar, o al resultado.
+
+</Ojo>
+
+## En resumen
+
+- **mcd(a, b) = mcd(b, a % b)**, hasta que el resto sea 0.
+- **`O(log n)`**: rapidísimo.
+- mcm: **divide primero**, multiplica después.

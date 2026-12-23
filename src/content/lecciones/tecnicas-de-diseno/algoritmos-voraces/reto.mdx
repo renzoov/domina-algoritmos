@@ -1,0 +1,73 @@
+---
+titulo: "Reto: paradas a repostar"
+minutos: 25
+resumen: "Cruzar un país parando a repostar lo menos posible. Encuentra la regla y convéncete de que es segura."
+preguntas:
+  - pregunta: "Quieres hacer el máximo de actividades. ¿Cuál va primero?"
+    opciones:
+      - texto: "La más corta"
+      - texto: "La que antes acaba"
+        bien: true
+      - texto: "La que antes empieza"
+    explica: "Deja más tiempo libre por delante."
+  - pregunta: "¿Con qué mochila acierta lo voraz?"
+    opciones:
+      - texto: "Con la que permite partir los sacos"
+        bien: true
+      - texto: "Con la de cajas cerradas"
+      - texto: "Con las dos"
+    explica: "Con cajas puede quedar un hueco mal aprovechado."
+  - pregunta: "En Huffman, ¿qué se junta en cada paso?"
+    opciones:
+      - texto: "Los dos más frecuentes"
+      - texto: "Los dos menos frecuentes"
+        bien: true
+      - texto: "Los dos primeros"
+    explica: "Quedan abajo del todo, con los códigos más largos."
+  - pregunta: "Encuentras un caso en el que tu regla falla. ¿Qué significa?"
+    opciones:
+      - texto: "Hay que probar más"
+      - texto: "La regla no es correcta"
+        bien: true
+      - texto: "El caso está mal"
+    explica: "Uno basta."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Ya tienes las reglas de los demás. Ahora te toca **encontrar la tuya**.
+
+## Primera parte
+
+<Clasifica titulo="¿Te fías de lo voraz?" pide="Piensa si la regla acierta siempre, o si alguien podría encontrar un caso en el que falle." opciones={["Acierta siempre", "Puede fallar"]} casos={[{ texto: "Para ir a más charlas: la que antes acaba.", es: "Acierta siempre", porque: "Deja el máximo de tiempo libre." }, { texto: "Para dar el cambio con monedas de 1, 7 y 10: la más grande que quepa.", es: "Puede fallar", porque: "Para 14: 10 y cuatro de 1. Bastaban dos de 7." }, { texto: "Para llenar un depósito mezclando líquidos: el más caro por litro.", es: "Acierta siempre", porque: "Los líquidos se pueden partir: mochila fraccionaria." }, { texto: "Para llenar una maleta con objetos: el que más vale por kilo.", es: "Puede fallar", porque: "No se pueden partir, y puede quedar un hueco." }, { texto: "Para visitar todas las ciudades: siempre la más cercana.", es: "Puede fallar", porque: "Al final puede quedar una lejísimos." }, { texto: "Para unir todos los pueblos con el menor cable: la conexión más barata sin ciclo.", es: "Acierta siempre", porque: "Es Kruskal." }]} />
+
+## Segunda parte
+
+Un camión sale con el depósito lleno, que da para **400 km**. El destino está en el km 950. Hay gasolineras en los km 200, 375, 550 y 750. En cada parada se llena del todo. ¿Cuántas paradas hacen falta, **como mínimo**?
+
+**Pista 1.** Estás en marcha y ves una gasolinera. ¿Paras? La pregunta correcta es otra: **¿llego a la siguiente** sin parar?
+
+**Pista 2.** La regla: conduce todo lo que puedas, y para en la **última** a la que llegues.
+
+**Pista 3.** Convéncete con el intercambio. Si otro conductor para antes que tú, cambia su parada por la tuya. Está más adelante, así que después llega **igual de lejos o más**. No ha empeorado.
+
+<Construyelo ejercicio="paradas-a-repostar" pide="Trata el destino como una gasolinera más, la última. Si entre dos seguidas hay más distancia de la que cabe en el depósito, no se llega." />
+
+| Tramo | ¿Cabe en 400? | Decisión |
+|---|---|---|
+| 0 → 375 | sí | seguir |
+| 0 → 550 | no | **parar en 375** |
+| 375 → 750 | 375, sí | seguir |
+| 375 → 950 | no | **parar en 750** |
+| 750 → 950 | sí | llegar |
+
+**Dos** paradas. Una sola pasada: n pasos.
+
+## Lo que te llevas
+
+- Lo voraz elige lo mejor **de ahora** y no vuelve atrás.
+- Casi todo el trabajo es encontrar **por qué ordenar**.
+- Un **contraejemplo** la hunde, y un **intercambio** la demuestra.
+- Un detalle del enunciado, como poder partir, lo cambia todo.
+
+Lo voraz nunca se arrepiente. La siguiente técnica hace justo lo contrario: elige, sigue, y si se equivoca, **deshace** y prueba otra cosa. Con ella resolverás un sudoku.

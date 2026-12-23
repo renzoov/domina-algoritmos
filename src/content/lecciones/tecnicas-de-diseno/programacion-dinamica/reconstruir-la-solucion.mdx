@@ -1,0 +1,118 @@
+---
+minutos: 9
+resumen: "La tabla dice cuánto cuesta. Para saber por dónde, se vuelve desde el final siguiendo las pistas."
+preguntas:
+  - pregunta: "¿Por dónde se empieza a reconstruir?"
+    opciones:
+      - texto: "Por la salida"
+      - texto: "Por la casilla de la respuesta, hacia atrás"
+        bien: true
+      - texto: "Por la más barata"
+    explica: "Es la única de la que se sabe seguro que está en el camino."
+  - pregunta: "¿Cómo se sabe de qué casilla se vino?"
+    opciones:
+      - texto: "De la que da el valor de esta"
+        bien: true
+      - texto: "De la más cercana"
+      - texto: "Al azar"
+    explica: "Se repite la pregunta que se hizo al llenarla."
+  - pregunta: "¿Qué se pierde si solo se guarda la última fila?"
+    opciones:
+      - texto: "El valor final"
+      - texto: "La posibilidad de reconstruir el camino"
+        bien: true
+      - texto: "Nada"
+    explica: "Las pistas estaban en las filas borradas."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+El programa responde: «el camino más barato cuesta **9**». Muy bien. ¿Y **por dónde** voy? A un conductor no le sirve el número. Quiere el camino.
+
+La tabla lo sabe. Hay que preguntárselo.
+
+## Míralo paso a paso
+
+<Dibujo id="din-vuelta" />
+
+## La idea
+
+Al llenar la tabla, en cada casilla **elegiste**: arriba o izquierda. Esa elección está escondida en los números. Se recupera **desde el final**:
+
+1. Ponte en la casilla de la respuesta.
+2. Pregunta: ¿**de dónde** salió este valor? De la menor de las dos.
+3. Apunta el paso y muévete allí.
+4. Repite hasta llegar a la salida.
+5. Dale la vuelta a lo apuntado.
+
+¿Por qué no se puede ir hacia delante? En la salida no sabes si conviene ir a la derecha o abajo. Las dos casillas son el final de un buen camino, pero quizá no del **tuyo**. Desde el final no hay duda.
+
+## El código
+
+<ElCodigo algoritmo="dinamica-camino" />
+
+| Estoy en | Arriba | Izquierda | Vine de |
+|---|---|---|---|
+| 9 | **8** | 12 | arriba |
+| 8 | 10 | **6** | izquierda |
+| 6 | **5** | 11 | arriba |
+| 5 | | **4** | izquierda |
+| 4 | | **1** | izquierda |
+
+Al derecho: **D D A D A**. Comprueba: 1 + 3 + 1 + 1 + 2 + 1 = 9.
+
+El recorrido tiene como mucho alto + ancho pasos. Llenar la tabla cuesta mucho más: reconstruir sale **casi gratis**.
+
+## Dos maneras
+
+**Deducirlo**, como aquí: miras los valores y razonas. No gasta memoria extra.
+
+**Apuntarlo**: una segunda tabla donde guardas la elección en el momento de hacerla. Es lo que hacías con el `padre` en [BFS y Dijkstra](/grafos/caminos-mas-cortos/dijkstra). Gasta el doble, y es más fácil de escribir cuando la fórmula tiene muchos casos.
+
+## En las casas
+
+La tabla era 6, 7, 7, 10, 15, 15, 19. Desde el final:
+
+- 19 no es igual que el anterior, 15: la casa 6 **se eligió**. Salta dos.
+- 15, en la casa 4. El anterior es 10: se eligió. Salta dos.
+- 7, en la casa 2. El anterior también es 7: **no** se eligió. Retrocede una.
+- 7, en la casa 1. El anterior es 6: se eligió.
+
+Casas **1, 4 y 6**: 7 + 8 + 4 = 19. ✓
+
+La pregunta siempre es la misma: **¿qué opción explica este número?**
+
+## Memoria o camino
+
+En la lección anterior viste cómo guardar solo una fila. Si lo haces, pierdes las pistas: tendrás el 9, y no el recorrido.
+
+| Necesitas | Guarda |
+|---|---|
+| Solo el valor | la última fila |
+| También el camino | la tabla **entera** |
+
+## Inténtalo
+
+<Construyelo ejercicio="que-casas" pide="Primero la tabla. Después, desde el final: si el valor es igual que el anterior, esa casa no se eligió." />
+
+## Dudas frecuentes
+
+**¿Y si las dos opciones empatan?** Hay varias soluciones igual de buenas. Coge cualquiera, y decide siempre igual para que el resultado no cambie de una vez a otra.
+
+**¿Se pueden sacar todas?** Sí: en cada empate, sigue por los dos lados. Es backtracking sobre la tabla. Puede haber muchísimas.
+
+<Ojo>
+
+**Los números tienen que ser exactos.** Con decimales, comparar «¿es igual a este más aquel?» puede fallar por un redondeo mínimo. Compara cuál de las dos es menor, o guarda la elección aparte.
+
+</Ojo>
+
+## En resumen
+
+- **Del final al principio**, y luego se le da la vuelta.
+- ¿Qué opción **explica** este número?
+- Para reconstruir hace falta la **tabla entera**.

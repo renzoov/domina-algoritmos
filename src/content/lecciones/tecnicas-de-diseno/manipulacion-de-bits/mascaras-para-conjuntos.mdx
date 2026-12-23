@@ -1,0 +1,127 @@
+---
+minutos: 10
+resumen: "Un grupo en un número: contar de 0 a 2ⁿ − 1 da todos los grupos, y mezclarlos cuesta un paso."
+preguntas:
+  - pregunta: "Con 3 cosas, ¿qué grupo es el 5?"
+    opciones:
+      - texto: "La quinta cosa"
+      - texto: "La primera y la tercera"
+        bien: true
+      - texto: "Las cinco primeras"
+    explica: "5 es 101: los puestos 0 y 2."
+  - pregunta: "¿Qué operador da los que están en los dos grupos?"
+    opciones:
+      - texto: "&"
+        bien: true
+      - texto: "|"
+      - texto: "^"
+    explica: "Encendido en ambos."
+  - pregunta: "¿Cómo se recorren todos los grupos de n cosas?"
+    opciones:
+      - texto: "Con recursión siempre"
+      - texto: "Contando de 0 a 2ⁿ − 1"
+        bien: true
+      - texto: "Con n ciclos"
+    explica: "Cada número es un grupo distinto, y no falta ninguno."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Pan, uva y sal. ¿Qué grupos puedes hacer? En la [42](/tecnicas-de-diseno/fuerza-bruta/generar-todas-las-opciones) los generaste añadiendo de uno en uno, y en la 45 con recursión. Se prometió una tercera manera, y es la más corta: **contar**.
+
+## Míralo paso a paso
+
+<Dibujo id="bit-grupos" />
+
+## La idea
+
+Dale a cada cosa un puesto: pan el 0, uva el 1, sal el 2. Un grupo es decir **sí o no** a cada una. Y sí o no es un bit.
+
+Escribe los números de 0 a 7 en binario y léelos como grupos:
+
+| Número | Bits | Grupo |
+|---|---|---|
+| 0 | 000 | nada |
+| 3 | 011 | pan y uva |
+| 5 | 101 | pan y sal |
+| 7 | 111 | todo |
+
+Cada número tiene unos bits distintos, así que **no hay repetidos**. Y todas las combinaciones de tres bits están entre 0 y 7, así que **no falta ninguno**. No hay que generar nada: basta un ciclo.
+
+## El código
+
+<ElCodigo algoritmo="bits-grupos" />
+
+El ciclo de fuera cuenta grupos: de 0 a 2ⁿ − 1. El de dentro mira qué bits están encendidos. Costo: **`O(2ⁿ × n)`**.
+
+## El álgebra de los grupos
+
+Con dos grupos guardados así, las operaciones de siempre cuestan **un paso**, sin ningún ciclo:
+
+| Pregunta | Se escribe |
+|---|---|
+| En los dos | `a & b` |
+| En alguno | `a \| b` |
+| En a y no en b | `a & ~b` |
+| En uno solo | `a ^ b` |
+| ¿Está todo a en b? | `(a & b) == a` |
+| ¿No comparten nada? | `(a & b) == 0` |
+| Cuántos hay | contar bits |
+| Todos | `(1 << n) - 1` |
+
+Un ejemplo. Fútbol: ana, eva y mar. Tenis: eva y leo. Con ana en el puesto 0, eva en el 1, leo en el 2 y mar en el 3:
+
+```
+fútbol  1011
+tenis   0110
+&       0010   eva
+|       1111   todos
+^       1101   ana, leo y mar
+```
+
+## Dónde se nota
+
+**Letras de una palabra.** Hay 26 letras, de la a a la z: caben en un entero. «sol» enciende la s, la o y la l. ¿Comparten letras dos palabras? Un **&**. Sin mirar letra por letra.
+
+**Sudoku.** Nueve bits por fila: qué números ya están. Los que se pueden poner en una casilla son los que **no** están en su fila, ni en su columna, ni en su caja: `~(fila | columna | caja) & 511`. El 511 son nueve unos. El mismo sudoku de la [45](/tecnicas-de-diseno/backtracking/sudoku), sin ningún conjunto.
+
+**Tablas.** El grupo es un número, así que sirve de **índice**. Es lo que hizo posible el [viajante](/tecnicas-de-diseno/programacion-dinamica-avanzada/con-mascaras-de-bits).
+
+## Los grupos de dentro de un grupo
+
+A veces hay que recorrer solo los grupos **contenidos** en otro. Hay un ciclo precioso para eso:
+
+```
+s = g
+mientras s > 0
+    usar s
+    s = (s - 1) & g
+```
+
+Restar 1 baja al número anterior, y el «y» borra lo que no pertenece a g. Con g = 101: sale 101, 100, 001. Falta el vacío, que se trata aparte.
+
+## Inténtalo
+
+<Construyelo ejercicio="sin-letras-en-comun" pide="Convierte cada palabra en una máscara de 26 bits, una sola vez. Después compara parejas: si el & da 0, no comparten ninguna." />
+
+## Dudas frecuentes
+
+**¿Hasta cuántas cosas?** Para **recorrer** todos los grupos, unas 20 o 25. Para **guardar** un solo grupo, 64 en un entero. Y más, con una lista de enteros.
+
+**¿En qué orden salen los grupos?** En el de los números: 1, 2, 12, 3… No por tamaño. Si los quieres por tamaño, ordénalos por su número de unos.
+
+<Ojo>
+
+**Las máscaras no guardan orden ni repetidos.** «pan y uva» y «uva y pan» son el mismo número. Y no puedes decir «dos panes». Si importa el orden o la cantidad, hace falta otra cosa.
+
+</Ojo>
+
+## En resumen
+
+- Un bit por cosa. Un número, **un grupo**.
+- Contar de **0 a 2ⁿ − 1** los da todos.
+- Mezclar dos grupos cuesta **un paso**.

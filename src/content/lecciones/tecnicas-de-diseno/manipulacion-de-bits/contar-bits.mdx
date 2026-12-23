@@ -1,0 +1,131 @@
+---
+minutos: 9
+resumen: "Cuántos unos tiene un número: mirando todos los puestos, saltando de uno en uno o con lo ya calculado."
+preguntas:
+  - pregunta: "¿Qué hace x & (x − 1)?"
+    opciones:
+      - texto: "Enciende el primer 1"
+      - texto: "Apaga el último 1"
+        bien: true
+      - texto: "Resta 1"
+    explica: "Restar 1 cambia ese 1 y los ceros que tiene detrás."
+  - pregunta: "¿Cuántas vueltas da el ciclo con 64?"
+    opciones:
+      - texto: "1"
+        bien: true
+      - texto: "6"
+      - texto: "64"
+    explica: "Solo tiene un 1."
+  - pregunta: "Si 6 tiene dos unos, ¿cuántos tiene 13?"
+    opciones:
+      - texto: "2"
+      - texto: "3"
+        bien: true
+      - texto: "4"
+    explica: "13 es 6 movido un puesto, más un 1 al final."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un bit por persona: ha venido o no ha venido. ¿**Cuántas** han venido? Hay que contar los unos.
+
+En inglés se llama *popcount*. Aparece al contar los elementos de un grupo, al comparar huellas de imágenes y al saber en cuántos bits se diferencian dos números.
+
+## Míralo paso a paso
+
+<Dibujo id="bit-contar" />
+
+## La idea
+
+**Primera manera**: mira los puestos de uno en uno. Es lo que hiciste en el reto de [cómo se guardan los datos](/fundamentos-y-analisis/como-se-guardan-los-datos/reto). Con un número de 64 bits, hasta 64 vueltas, aunque casi todo sean ceros.
+
+**Segunda manera**: salta de un 1 al siguiente. Para eso hay un truco famoso:
+
+> x & (x − 1) apaga el último 1
+
+¿Por qué? Mira qué pasa al **restar 1**:
+
+```
+44      1 0 1 1 0 0
+43      1 0 1 0 1 1
+```
+
+El último 1 se convierte en 0, y los ceros de su derecha en unos. Es el «pido prestado» de las restas. A la izquierda **no cambia nada**.
+
+Al hacer «y» de los dos, la parte de la izquierda se queda igual. La de la derecha es contraria en cada puesto: todo a cero. El resultado es el mismo número **sin su último 1**.
+
+Repite hasta llegar a 0 y cuenta las vueltas.
+
+## El código
+
+<ElCodigo algoritmo="bits-contar" />
+
+| Vuelta | x | x − 1 | x & (x − 1) |
+|---|---|---|---|
+| 1 | 101100 | 101011 | 101000 |
+| 2 | 101000 | 100111 | 100000 |
+| 3 | 100000 | 011111 | **0** |
+
+Tres vueltas: 44 tiene **tres** unos. El costo es el número de unos, no el de puestos.
+
+## Tercera manera: que lo haga otro
+
+Contar unos es tan útil que muchos procesadores tienen una **instrucción** para eso. Y casi todos los lenguajes la ofrecen:
+
+| Lenguaje | Se escribe |
+|---|---|
+| Python | `x.bit_count()` |
+| Java | `Integer.bitCount(x)` |
+| C# | `int.PopCount(x)` |
+| Go | `bits.OnesCount(x)` |
+| Rust | `x.count_ones()` |
+
+JavaScript no trae nada para esto, y PHP solo con una extensión. En la práctica, usa la de tu lenguaje.
+
+## Todos los números hasta n
+
+¿Y si quieres los unos de **cada** número de 0 a un millón? No los cuentes. Usa los que ya sabes.
+
+Quitarle el último puesto a un número es dividirlo entre 2. Así que:
+
+> unos[i] = unos[i ÷ 2] + el último bit de i
+
+| i | Bits | i ÷ 2 | Último | Unos |
+|---|---|---|---|---|
+| 5 | 101 | 2 → 1 | 1 | 2 |
+| 6 | 110 | 3 → 2 | 0 | 2 |
+| 13 | 1101 | 6 → 2 | 1 | **3** |
+
+Es [programación dinámica](/tecnicas-de-diseno/programacion-dinamica/tabulacion): cada casilla mira otra anterior. Un paso por número.
+
+## ¿En cuánto se parecen dos números?
+
+**a ^ b** tiene un 1 donde son distintos. Cuenta esos unos y tienes la **distancia de Hamming**: cuántos bits hay que cambiar para ir de uno a otro.
+
+Así funcionan muchos buscadores de fotos repetidas: cada foto se resume en 64 bits, y si dos resúmenes se diferencian en 3 o 4, probablemente sea la misma foto.
+
+## Inténtalo
+
+<Construyelo ejercicio="unos-hasta-n" pide="Una lista d, con d[0] = 0. Para cada i, la mitad ya está calculada." />
+
+## Dudas frecuentes
+
+**¿Cómo saco el último 1, en vez de borrarlo?** Con **x & −x**. Con 44 da 4, el valor de ese puesto. Lo usaba el [árbol de Fenwick](/arboles/arboles-para-rangos/arbol-de-fenwick) para saber cuánto cubre cada casilla.
+
+**¿Cuántos bits ocupa un número?** Es otra pregunta: la posición de su **primer** 1, más uno. 44 ocupa 6 bits.
+
+<Ojo>
+
+**Cuidado con los negativos.** En casi todos los lenguajes, −1 tiene **todos** los bits encendidos: 32 o 64 unos. En Python los enteros no tienen un tamaño fijo, y este ciclo con un negativo **no acaba nunca**.
+
+</Ojo>
+
+## En resumen
+
+- **x & (x − 1)** apaga el último 1.
+- Cuenta las vueltas: tantas como **unos**.
+- Para todos hasta n: **la mitad, más el último bit**.

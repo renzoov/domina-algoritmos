@@ -1,0 +1,129 @@
+---
+minutos: 10
+resumen: "Y, o, o exclusivo y mover: trabajar con todos los bits de un número a la vez."
+preguntas:
+  - pregunta: "¿Cuánto es 12 & 10?"
+    opciones:
+      - texto: "22"
+      - texto: "8"
+        bien: true
+      - texto: "14"
+    explica: "1100 y 1010 solo coinciden en el puesto 3, que vale 8."
+  - pregunta: "¿Qué hace x << 1?"
+    opciones:
+      - texto: "Multiplica por 2"
+        bien: true
+      - texto: "Suma 1"
+      - texto: "Divide entre 2"
+    explica: "Todos los bits pasan a un puesto que vale el doble."
+  - pregunta: "¿Cuándo da 1 el operador ^?"
+    opciones:
+      - texto: "Cuando los dos son 1"
+      - texto: "Cuando los dos son 0"
+      - texto: "Cuando son distintos"
+        bien: true
+    explica: "Uno sí y el otro no."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un ordenador guarda todo con **bits**: unos y ceros. Y el procesador sabe trabajar con 64 de ellos **de golpe**, en una sola instrucción.
+
+Cuando sumas o multiplicas, ya lo aprovechas. Pero hay otras operaciones que miran cada bit **por separado**, sin mezclarlos. Con ellas, un número se convierte en 64 casillas de sí o no.
+
+## Antes: leer un número en binario
+
+Cada puesto vale el doble que el de su derecha. Se numeran **desde la derecha**, empezando en **0**:
+
+| Puesto | 3 | 2 | 1 | 0 |
+|---|---|---|---|---|
+| Vale | 8 | 4 | 2 | 1 |
+| 12 | 1 | 1 | 0 | 0 |
+| 10 | 1 | 0 | 1 | 0 |
+
+12 = 8 + 4. Y 10 = 8 + 2. Si no lo tienes fresco, repasa [bits y bytes](/fundamentos-y-analisis/como-se-guardan-los-datos/bits-y-bytes).
+
+## Míralo paso a paso
+
+<Dibujo id="bit-operadores" />
+
+## La idea
+
+Los tres primeros comparan dos números **columna a columna**. No hay «me llevo una»: cada columna va a lo suyo.
+
+| a | b | & | \| | ^ |
+|---|---|---|---|---|
+| 0 | 0 | 0 | 0 | 0 |
+| 0 | 1 | 0 | 1 | 1 |
+| 1 | 0 | 0 | 1 | 1 |
+| 1 | 1 | **1** | **1** | **0** |
+
+- **&**, «y»: 1 si **los dos** son 1. Sirve para **filtrar**.
+- **|**, «o»: 1 si **alguno** es 1. Sirve para **juntar**.
+- **^**, «o exclusivo» (en inglés, *xor*): 1 si son **distintos**. Sirve para **cambiar** y comparar.
+
+Hay uno más, que usa un solo número: **~**, «no». Le da la vuelta a cada bit.
+
+## Mover los bits
+
+- **x \<\< k**: todos k puestos a la izquierda. Entran ceros. Es **multiplicar por 2ᵏ**.
+- **x >> k**: todos k puestos a la derecha. Los que salen se pierden. Es **dividir entre 2ᵏ**, sin decimales.
+
+Es lo mismo que pasa con los números de siempre: añadir un 0 al final multiplica por 10. Aquí la base es 2.
+
+El más útil de todos: **1 \<\< k**, un solo 1 en el puesto k. Vale 2ᵏ.
+
+## El código
+
+<ElCodigo algoritmo="bits-operadores" />
+
+| Operación | Bits | Resultado |
+|---|---|---|
+| 12 & 10 | 1000 | 8 |
+| 12 \| 10 | 1110 | 14 |
+| 12 ^ 10 | 0110 | 6 |
+| 12 \<\< 1 | 11000 | 24 |
+| 12 >> 1 | 0110 | 6 |
+
+Una comprobación bonita: (a & b) + (a | b) siempre es a + b. Aquí, 8 + 14 = 22 = 12 + 10.
+
+## ¿Para qué sirve?
+
+- **Permisos** de un archivo: leer, escribir y ejecutar, en tres bits.
+- **Colores**: rojo, verde y azul, un byte cada uno, dentro de un entero.
+- **Direcciones** de red: cuatro bytes en un número.
+- **Tablas de sí o no**: 64 casillas en cada paso.
+
+La última cumple una promesa. En la [partición de un conjunto](/tecnicas-de-diseno/programacion-dinamica-clasica/particion-de-un-conjunto) tenías una fila: «¿se puede sumar s?». Guarda esa fila **en un número**, con el bit s encendido si se puede. Al llegar un 4:
+
+```
+sumas = sumas | (sumas << 4)
+```
+
+Mover 4 puestos es sumarle 4 a **todas** las sumas a la vez. El «o» las junta con las que ya había. Un ciclo entero, en una línea.
+
+## Inténtalo
+
+<Construyelo ejercicio="ip-a-numero" pide="Cada byte ocupa 8 bits: mover 8 puestos es multiplicar por 256. En JavaScript hazlo multiplicando, porque los operadores de bits se quedan en 32 bits con signo." />
+
+## Dudas frecuentes
+
+**¿Es lo mismo & que &&?** No. **&&** trabaja con verdadero y falso, y no mira el segundo si el primero ya decide. **&** trabaja con los bits de dos números.
+
+**¿Debo escribir x \<\< 1 en vez de x * 2?** No. El compilador ya elige lo más rápido. Escribe lo que quieras **decir**: si es una multiplicación, multiplica.
+
+<Ojo>
+
+**^ no es «elevado a».** 2 ^ 3 es 1, no 8. Es un error de los más comunes, y no da ningún aviso. Para potencias, usa `**` o la función de tu lenguaje.
+
+</Ojo>
+
+## En resumen
+
+- **&** filtra, **|** junta, **^** detecta diferencias.
+- **\<\<** multiplica por 2, **>>** divide.
+- Cada columna es **independiente**: 64 preguntas de una vez.

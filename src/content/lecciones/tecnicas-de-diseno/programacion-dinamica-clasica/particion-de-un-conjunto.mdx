@@ -1,0 +1,120 @@
+---
+minutos: 9
+resumen: "Repartir en dos partes iguales. No se miran grupos: se miran sumas que se pueden formar."
+preguntas:
+  - pregunta: "¿Qué guarda la tabla?"
+    opciones:
+      - texto: "Los grupos posibles"
+      - texto: "Qué sumas se pueden formar"
+        bien: true
+      - texto: "Los números ordenados"
+    explica: "Muchos grupos distintos dan la misma suma. Ahí está el ahorro."
+  - pregunta: "¿Por qué se recorre de derecha a izquierda?"
+    opciones:
+      - texto: "Para no usar el mismo número dos veces"
+        bien: true
+      - texto: "Porque es más rápido"
+      - texto: "Porque los números están al revés"
+    explica: "Las casillas de la izquierda aún no conocen el número nuevo."
+  - pregunta: "Si el total es impar, ¿qué pasa?"
+    opciones:
+      - texto: "Hay que redondear"
+      - texto: "Es imposible, sin hacer más cuentas"
+        bien: true
+      - texto: "Se quita un número"
+    explica: "Dos mitades iguales suman siempre un número par."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+¿Recuerdas las [dos maletas](/tecnicas-de-diseno/fuerza-bruta/reto) de la 42? Probabas todos los repartos. Con 7, 5, 4 y 2 hay 16. Con 40 objetos, un billón.
+
+Pero piensa: si los 40 objetos suman 800, **las sumas posibles** van de 0 a 800. Solo 801. Un billón de grupos dan muy pocas sumas distintas. ¡Se repiten!
+
+## Míralo paso a paso
+
+<Dibujo id="cla-parte" />
+
+## La idea
+
+Repartir en dos partes iguales es lo mismo que encontrar un grupo que sume **la mitad**. El resto suma la otra mitad, sin mirar.
+
+1. **Significa**: sePuede[s] dice si algún grupo suma **s**.
+2. **Última decisión**: ¿uso el número x?
+3. **Fórmula**: se puede formar s si ya se podía, **o** si se podía s − x.
+4. **Caso base**: la suma 0 se puede: con nada.
+5. **Orden**: número a número.
+
+| Con | Sumas posibles, hasta 9 |
+|---|---|
+| nada | 0 |
+| 7 | 0, 7 |
+| 5 | 0, 5, 7 |
+| 4 | 0, 4, 5, 7, **9** |
+| 2 | 0, 2, 4, 5, 6, 7, 9 |
+
+El 9 sale de 5 + 4. Y lo que queda, 7 + 2, también suma 9. ✓
+
+Con 7, 5 y 4 la mitad es 8. Se pueden 0, 4, 5 y 7. El 8 **no**.
+
+## El código
+
+<ElCodigo algoritmo="clasica-particion" />
+
+## ¿Por qué de derecha a izquierda?
+
+Es el detalle más importante. Hay **una sola fila**, y se escribe encima.
+
+Llega el 4, y se puede formar 0. De **izquierda a derecha**: el 4 pasa a ser posible. Sigues, llegas al 8, y miras el 4: posible. Marcas el 8. ¡Has usado el 4 **dos veces**!
+
+De **derecha a izquierda**: al llegar al 8, el 4 todavía no se ha tocado. Dice la verdad de antes. Correcto.
+
+```
+izquierda a derecha → se repite
+derecha a izquierda → una sola vez
+```
+
+Vale para cualquier mochila en una fila. Las monedas se recorrían hacia la derecha precisamente porque **sí** se podían repetir.
+
+## La menor diferencia
+
+¿Y si no hay reparto exacto? Llena la tabla hasta la mitad y busca la suma posible **más alta**. Esa es la mejor maleta. La diferencia es el total menos dos veces ella.
+
+Con 7, 5 y 4: la más alta es 7. Total 16, menos 14: diferencia **2**.
+
+## Cuánto cuesta
+
+n números × la mitad del total: **`O(n × S)`**.
+
+| Objetos | Fuerza bruta | Esto (suman 800) |
+|---|---|---|
+| 20 | un millón | 8000 |
+| 40 | un billón | **16 000** |
+
+Como en la mochila: si los números son enormes, la tabla también. Con pocos números muy grandes, la fuerza bruta puede ganar.
+
+## Inténtalo
+
+<Construyelo ejercicio="reparto-justo" pide="Marca las sumas posibles y busca la más alta que no pase de la mitad. Un caso tiene 40 objetos: la fuerza bruta no acabaría." />
+
+## Dudas frecuentes
+
+**¿Y en tres partes iguales?** Dos sumas en el estado: la de la primera y la de la segunda. Es bastante más caro. Y con un número de partes cualquiera, no se conoce nada rápido para todos los casos.
+
+**¿Puedo usar un conjunto en vez de la tabla?** Sí: el conjunto de sumas alcanzadas. Es más cómodo y algo más lento. Si las sumas están muy separadas, incluso ahorra.
+
+<Ojo>
+
+**Un sí o un no también se guarda.** La programación dinámica no es solo para números. Y como cada casilla es un bit, se pueden mover todas a la vez con un truco de la [sección 49](/tecnicas-de-diseno/manipulacion-de-bits/operadores-de-bits).
+
+</Ojo>
+
+## En resumen
+
+- No mires grupos: mira **sumas**.
+- Una fila, **de derecha a izquierda**, para no repetir.
+- La mitad más alta posible da la **menor diferencia**.

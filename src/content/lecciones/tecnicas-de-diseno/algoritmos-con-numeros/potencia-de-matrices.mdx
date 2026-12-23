@@ -1,0 +1,136 @@
+---
+minutos: 11
+resumen: "Fibonacci de mil millones en treinta vueltas: convertir un paso en una matriz y elevarla."
+preguntas:
+  - pregunta: "¿Qué hace la matriz de Fibonacci?"
+    opciones:
+      - texto: "Guarda todos los números"
+      - texto: "Avanza un paso"
+        bien: true
+      - texto: "Los ordena"
+    explica: "De la pareja actual saca la siguiente."
+  - pregunta: "¿Por qué se puede elevar rápido?"
+    opciones:
+      - texto: "Porque da igual cómo se agrupen los productos"
+        bien: true
+      - texto: "Porque es pequeña"
+      - texto: "Porque tiene ceros"
+    explica: "M⁸ es M⁴ por M⁴, igual que con números."
+  - pregunta: "¿Cuántas vueltas para fib de mil millones?"
+    opciones:
+      - texto: "Mil millones"
+      - texto: "1000"
+      - texto: "30"
+        bien: true
+    explica: "Una por bit."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Con una [tabla](/tecnicas-de-diseno/programacion-dinamica/fibonacci-y-escaleras), fib(n) cuesta n sumas. Para n = mil millones, unos diez segundos. ¿Y para un trillón? **Tres siglos**.
+
+En la 43 se prometió una manera de hacerlo al instante. Es esta.
+
+## Míralo paso a paso
+
+<Dibujo id="num-matrices" />
+
+## La idea
+
+Para avanzar en Fibonacci solo hace falta la **pareja** de los dos últimos:
+
+```
+nuevo    = último + anterior
+anterior = último
+```
+
+Fíjate en los coeficientes, los números que multiplican. El nuevo es **1** × último + **1** × anterior. El anterior pasa a ser **1** × último + **0** × anterior. Ponlos en un cuadro:
+
+```
+1  1
+1  0
+```
+
+Eso es una **matriz**, y multiplicar por ella es **dar un paso**. Multiplicar dos veces, dos pasos. n veces, n pasos:
+
+> n pasos = la matriz elevada a n
+
+¡Y elevar a n ya sabes hacerlo en **log n**! Es la misma potencia rápida, cambiando «multiplicar números» por «multiplicar matrices».
+
+## Multiplicar dos matrices de 2 × 2
+
+Lo viste en las [matrices en cadena](/tecnicas-de-diseno/programacion-dinamica-clasica/multiplicar-matrices-en-cadena). Cada casilla es una **fila** de la primera por una **columna** de la segunda:
+
+```
+1 1     1 1     1×1+1×1  1×1+1×0     2 1
+1 0  ×  1 0  =  1×1+0×1  1×1+0×0  =  1 1
+```
+
+Ocho productos. Y lo importante: **da igual cómo las agrupes**. Por eso M⁴ se puede hacer como M² × M².
+
+## El código
+
+<ElCodigo algoritmo="numeros-matrices" />
+
+La matriz con unos en la diagonal es **la que no cambia nada**. Hace el papel del 1 cuando empiezas una potencia.
+
+Para fib(10): 10 es 1010, o sea 8 + 2.
+
+| Potencia | Arriba a la derecha | ¿Se usa? |
+|---|---|---|
+| M¹ | fib(1) = 1 | no |
+| M² | fib(2) = 1 | sí |
+| M⁴ | fib(4) = 3 | no |
+| M⁸ | fib(8) = 21 | sí |
+| M² × M⁸ | fib(10) = **55** | |
+
+Con mil millones, **30** vueltas. Se pide el resto entre 1 000 000 007, porque el número entero tendría 209 millones de cifras.
+
+## La receta general
+
+Sirve para cualquier regla donde lo siguiente sea una **suma de los anteriores**, cada uno por un número fijo.
+
+1. Mira cuántos anteriores hacen falta: **k**.
+2. Haz una matriz de k × k. La **primera fila** son los coeficientes de la regla.
+3. Debajo, unos en diagonal: cada valor **baja un puesto**.
+4. Elévala.
+
+Para una escalera de 1, 2 o 3 peldaños, f(n) = f(n−1) + f(n−2) + f(n−3):
+
+```
+1 1 1
+1 0 0
+0 1 0
+```
+
+El costo es **`O(k³ log n)`**: k³ por cada producto.
+
+## Un regalo: contar caminos
+
+En un [grafo](/grafos/busqueda-en-profundidad/la-idea) guardado como matriz, con 1 donde hay flecha, la matriz elevada a n dice **cuántos caminos de n pasos** hay entre cada pareja. La cuenta es la misma: para llegar de a a b en dos pasos, se suma por cada sitio intermedio.
+
+## Inténtalo
+
+<Construyelo ejercicio="escalera-de-tres" pide="Usa la matriz de 3 × 3 de la lección. Con 0 peldaños hay 1 manera, así que la respuesta es la casilla de arriba a la izquierda de la matriz elevada a n." />
+
+## Dudas frecuentes
+
+**¿No había una fórmula con raíces para Fibonacci?** Sí, la de Binet, con √5. Usa decimales, y a partir de fib(70), más o menos, el redondeo falla. Esta es **exacta**.
+
+**¿Cuándo no compensa?** Con n pequeño, la tabla es más sencilla e igual de rápida. Y con k grande, k³ pesa: con k = 1000 ya son mil millones por producto.
+
+<Ojo>
+
+**En las matrices, el orden importa.** A × B casi nunca es igual a B × A. Aquí no se nota, porque todas son potencias de la **misma**. Con matrices distintas, sí.
+
+</Ojo>
+
+## En resumen
+
+- Un paso fijo es **una matriz**.
+- n pasos: la matriz **elevada a n**.
+- **`O(k³ log n)`**: ideal con n enorme y k pequeño.

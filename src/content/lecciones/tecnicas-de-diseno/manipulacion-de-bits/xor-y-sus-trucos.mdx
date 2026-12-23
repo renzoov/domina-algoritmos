@@ -1,0 +1,125 @@
+---
+minutos: 10
+resumen: "El operador que se deshace a sí mismo: encontrar al que no tiene pareja sin guardar nada."
+preguntas:
+  - pregunta: "¿Cuánto es x ^ x?"
+    opciones:
+      - texto: "0"
+        bien: true
+      - texto: "x"
+      - texto: "2x"
+    explica: "Ningún bit es distinto."
+  - pregunta: "¿Por qué no importa el orden de los números?"
+    opciones:
+      - texto: "Porque están ordenados"
+      - texto: "Porque xor da lo mismo en cualquier orden"
+        bien: true
+      - texto: "Sí importa"
+    explica: "Se pueden juntar los iguales, estén donde estén."
+  - pregunta: "¿Cuánta memoria extra hace falta?"
+    opciones:
+      - texto: "Una lista"
+      - texto: "Una tabla hash"
+      - texto: "Un número"
+        bien: true
+    explica: "Solo lo que se lleva acumulado."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+En un cajón hay calcetines numerados. Todos tienen pareja, menos **uno**. ¿Cuál?
+
+Con una [tabla hash](/estructuras-lineales/tablas-hash/que-es-una-tabla-hash) es fácil: apunta cada número y táchalo cuando salga el segundo. Pero con mil millones de números, la tabla no cabe. ¿Se puede con **un solo número** de memoria?
+
+## Míralo paso a paso
+
+<Dibujo id="bit-xor" />
+
+## La idea
+
+El operador **^** tiene tres propiedades que juntas son mágicas:
+
+- **x ^ x = 0**: un número consigo mismo se anula.
+- **x ^ 0 = x**: el cero no hace nada.
+- **El orden no importa**: a ^ b ^ a es lo mismo que a ^ a ^ b.
+
+Haz xor de **todos**. Como el orden da igual, imagina los iguales juntos: cada pareja da 0. Solo queda el que está solo.
+
+```
+4 ^ 7 ^ 9 ^ 7 ^ 4
+= (4 ^ 4) ^ (7 ^ 7) ^ 9
+= 0 ^ 0 ^ 9
+= 9
+```
+
+## El código
+
+<ElCodigo algoritmo="bits-xor" />
+
+| Llega | Bits | Lleva | Vale |
+|---|---|---|---|
+| 4 | 0100 | 0100 | 4 |
+| 7 | 0111 | 0011 | 3 |
+| 9 | 1001 | 1010 | 10 |
+| 7 | 0111 | 1101 | 13 |
+| 4 | 0100 | 1001 | **9** |
+
+Los valores de en medio no significan nada. No los busques en la lista. Solo importa el final.
+
+Costo: **`O(n)`** pasos y **un** número de memoria.
+
+## Dos sin pareja
+
+Ahora hay **dos** solitarios. El xor de todo da **a ^ b**, mezclados. ¿Cómo separarlos?
+
+a y b son distintos, así que en algún puesto uno tiene 1 y el otro 0. Ahí a ^ b tiene un **1**. Elige uno cualquiera, por ejemplo el último: **x & −x**.
+
+Ahora reparte **todos** los números en dos montones: los que tienen ese bit encendido y los que no.
+
+- a cae en un montón y b en el otro.
+- Cada pareja cae **entera** en el mismo, porque son iguales.
+
+Dos montones con un solitario cada uno. Ya sabes resolver eso, y no hace falta guardar los montones: basta un xor para cada uno.
+
+Con 1, 2, 1, 3, 2, 5: el xor es 3 ^ 5 = 6, o sea 110. Se mira el puesto 1.
+
+| Puesto 1 | Números | Xor |
+|---|---|---|
+| encendido | 2, 3, 2 | **3** |
+| apagado | 1, 1, 5 | **5** |
+
+## Otros trucos
+
+**El número que falta.** Tienes del 0 al n, menos uno. Haz xor de la lista y de todos los números de 0 a n: los que están se anulan.
+
+**Cifrar.** Mensaje ^ clave da algo ilegible. Hazlo otra vez con la misma clave y vuelve el mensaje. Muchos cifrados modernos acaban así. La dificultad está en fabricar una buena clave, que no se debe usar **nunca dos veces**.
+
+**Discos seguros.** En algunos sistemas de discos, uno guarda el xor de los demás. Si se rompe cualquiera, el xor de los que quedan **lo reconstruye**.
+
+**Cambiar dos variables sin una tercera.** a ^= b, b ^= a, a ^= b. Es una curiosidad de examen. En tu código, usa el cambio normal: se entiende y no es más lento.
+
+## Inténtalo
+
+<Construyelo ejercicio="los-dos-solitarios" pide="Primero, el xor de todos. Después, un bit que tenga encendido. Y un segundo recorrido con xor solo de los que tienen ese bit: sale uno. El otro es ese ^ el total." />
+
+## Dudas frecuentes
+
+**¿No valdría con sumar y restar?** Para el número que falta, sí: la suma esperada menos la real. Pero una suma puede **desbordarse**. El xor nunca crece: cada bit se queda en su sitio.
+
+**¿Y si los demás salen tres veces?** El xor no sirve: tres iguales dan x, no 0. Es el reto de esta sección.
+
+<Ojo>
+
+**Comprueba que el enunciado lo cumple.** El truco vale si los demás salen un número **par** de veces. Si uno sale tres, el resultado es una mezcla sin sentido, y nada te avisa.
+
+</Ojo>
+
+## En resumen
+
+- **x ^ x = 0**, y el orden no importa.
+- El xor de todos deja **al que no tiene pareja**.
+- Con dos, un bit que los distinga los **separa**.

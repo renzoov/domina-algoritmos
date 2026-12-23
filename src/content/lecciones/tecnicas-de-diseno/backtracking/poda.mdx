@@ -1,0 +1,115 @@
+---
+minutos: 9
+resumen: "Cortar una rama entera sin visitarla. Las cuatro podas que más se usan, y cuándo son seguras."
+preguntas:
+  - pregunta: "¿Qué es podar?"
+    opciones:
+      - texto: "Borrar soluciones"
+      - texto: "No entrar en una rama que seguro no sirve"
+        bien: true
+      - texto: "Ordenar el árbol"
+    explica: "Con ella desaparecen todos los nodos que colgaban."
+  - pregunta: "¿Cuándo se puede cortar si la suma ya se pasa de la meta?"
+    opciones:
+      - texto: "Solo si no quedan números negativos"
+        bien: true
+      - texto: "Siempre"
+      - texto: "Nunca"
+    explica: "Con negativos, la suma podría volver a bajar."
+  - pregunta: "¿Qué rama interesa más cortar?"
+    opciones:
+      - texto: "Una de abajo"
+      - texto: "Una cerca de la raíz"
+        bien: true
+      - texto: "Da igual"
+    explica: "Cuanto más arriba, más nodos se lleva."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Buscas números que sumen 9 entre 7, 5, 4 y 2. Has cogido el 7 y el 5: **12**. ¿Tiene sentido preguntarse por el 4? ¿Y por el 2? Ya te has pasado. Nada de lo que venga después lo arregla.
+
+Un programa sin **poda** se lo pregunta igualmente. Todas las veces.
+
+## Míralo paso a paso
+
+<Dibujo id="pru-poda" />
+
+## La idea
+
+**Podar** es demostrar, sin entrar, que en una rama no hay nada bueno. Si cortas un nodo que tenía 20 decisiones por debajo, te ahorras **un millón** de nodos con una comparación.
+
+En el ejemplo hay tres cortes:
+
+- **Se pasó**: la suma ya supera la meta.
+- **No llega**: ni cogiendo todo lo que queda se alcanza.
+- **Ya está**: la meta se alcanzó. Con números positivos, cualquier otro la estropearía.
+
+## El código
+
+<ElCodigo algoritmo="prueba-poda" />
+
+`resto` es lo que suman los números sin decidir. Viaja en la llamada, restando uno cada vez: así saberlo no cuesta nada.
+
+| Rama | Suma | Resto | Decisión |
+|---|---|---|---|
+| 7 y 5 | 12 | 6 | se pasó |
+| 7, sin 5 | 7 | 6 | seguir |
+| ni 7 ni 5 | 0 | 6 | **no llega** |
+
+**13** nodos en vez de 31. Con más números, el ahorro se dispara.
+
+## Las cuatro podas habituales
+
+| Poda | Pregunta |
+|---|---|
+| Regla rota | ¿Ya incumple algo? |
+| No alcanza | ¿Puede llegar todavía? |
+| Repetida | ¿Es igual que otra que ya miré? |
+| No mejora | ¿Puede superar lo mejor que tengo? |
+
+La primera la usaste en las reinas. La tercera, en los anagramas. La cuarta es la [próxima lección](/tecnicas-de-diseno/backtracking/ramificacion-y-acotacion).
+
+## Ayuda ordenar antes
+
+**Primero los grandes.** Si empiezas por 7, te pasas enseguida y cortas **arriba**, donde más duele. Si empiezas por 2, bajas muchos niveles antes de enterarte. Las mismas podas, y muchos menos nodos.
+
+## Repetidas: la simetría
+
+Reparte tareas entre tres personas. Darle la primera a Ana, a Luis o a Eva es **lo mismo** si las tres están vacías: solo cambian los nombres. Prueba una y sáltate las otras dos.
+
+La regla general: si dos opciones te dejan en una **situación idéntica**, basta mirar una. Con 3 personas, puede dividir el trabajo entre 6. Con 10, entre millones.
+
+## Una poda tiene que ser segura
+
+Una poda que corta de más **pierde soluciones**, y nadie te avisa. El programa va rapidísimo y responde mal.
+
+«Se pasó» solo vale si todos los números son **positivos**. Con un −3 más adelante, 12 podría volver a 9. Antes de cortar, di la frase completa: «aquí no puede haber nada bueno **porque**…». Si no la sabes terminar, no cortes.
+
+Y compruébalo: el programa **con** poda y **sin** ella deben dar lo mismo en miles de casos pequeños.
+
+## Inténtalo
+
+<Construyelo ejercicio="mejor-reparto" pide="Da cada tarea a una persona y sigue. Corta si alguna ya iguala el mejor resultado. Ordena de mayor a menor, y si dos personas llevan las mismas horas, prueba solo con una." />
+
+## Dudas frecuentes
+
+**¿Cuánta poda pongo?** La que cueste menos de lo que ahorra. Una comprobación de n pasos en cada nodo puede salir más cara que visitar la rama.
+
+**¿Deja de ser exponencial?** En el peor caso, no. Pero 1,2 elevado a 50 son unos 9000, y 2 elevado a 50, mil billones.
+
+<Ojo>
+
+**Mide cuántos nodos visitas.** Un contador al principio de la función te dice en un segundo si la poda sirve. Si el número apenas baja, está en mal sitio.
+
+</Ojo>
+
+## En resumen
+
+- Cortar **sin entrar**, y cuanto más arriba, mejor.
+- **Se pasó, no llega, repetida, no mejora.**
+- Solo si puedes decir **por qué** es segura.

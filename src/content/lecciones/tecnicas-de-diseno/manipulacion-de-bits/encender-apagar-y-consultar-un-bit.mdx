@@ -1,0 +1,135 @@
+---
+minutos: 9
+resumen: "Un número como un panel de luces: mirar una, encenderla, apagarla o cambiarla sin tocar las demás."
+preguntas:
+  - pregunta: "¿Cómo se consigue un número con solo el bit 5 encendido?"
+    opciones:
+      - texto: "5 << 1"
+      - texto: "1 << 5"
+        bien: true
+      - texto: "1 & 5"
+    explica: "Un 1, movido cinco puestos."
+  - pregunta: "¿Con qué operador se enciende un bit?"
+    opciones:
+      - texto: "Con |"
+        bien: true
+      - texto: "Con &"
+      - texto: "Con >>"
+    explica: "Lo que ya estaba se queda, y ese se enciende."
+  - pregunta: "¿Qué pasa si enciendes con ^ un bit ya encendido?"
+    opciones:
+      - texto: "Nada"
+      - texto: "Se apaga"
+        bien: true
+      - texto: "Da error"
+    explica: "^ cambia: si estaba, lo quita."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Una casa tiene ocho luces. Podrías guardar ocho variables, o una lista de ocho. O **un solo número**, con un bit por luz.
+
+Un número se copia, se compara y se guarda de una vez. Pero hay que saber tocar **una** luz sin cambiar las otras siete.
+
+## Míralo paso a paso
+
+<Dibujo id="bit-uno" />
+
+## La idea
+
+Siempre lo mismo, en dos pasos:
+
+1. Prepara un número con un solo 1, en el puesto que quieres: **1 \<\< p**. A este número se le llama **máscara**.
+2. Combínalo con el operador adecuado.
+
+| Quiero | Escribo |
+|---|---|
+| Consultar | `(x >> p) & 1` |
+| Encender | `x \| (1 << p)` |
+| Apagar | `x & ~(1 << p)` |
+| Cambiar | `x ^ (1 << p)` |
+
+No hace falta memorizarlas. Salen de la tabla de la lección anterior:
+
+- «o» con **0** deja lo que había. «o» con **1** lo pone a 1.
+- «y» con **1** deja lo que había. «y» con **0** lo pone a 0.
+- «xor» con **0** deja lo que había. «xor» con **1** le da la vuelta.
+
+Para **apagar** se necesita un 0 en ese puesto y unos en los demás. Por eso el **~**: le da la vuelta a la máscara.
+
+## El código
+
+<ElCodigo algoritmo="bits-uno" />
+
+El 42 es 101010: encendidas la 5, la 3 y la 1.
+
+| Acción | Puesto 3 | Puesto 2 |
+|---|---|---|
+| Consultar | 1 | 0 |
+| Encender | 42, ya estaba | **46** |
+| Apagar | **34** | 42, ya estaba |
+| Cambiar | 34 | 46 |
+
+El puesto 3 vale 8: apagarlo es 42 − 8 = 34. El 2 vale 4: encenderlo es 42 + 4 = 46.
+
+¿Y por qué no sumar y restar? Porque si la luz **ya estaba** encendida, sumar 4 otra vez estropearía otras. Con «o» no pasa: encender dos veces es lo mismo que una.
+
+## Varias a la vez
+
+La máscara puede llevar **más de un 1**. Los permisos de un archivo en Linux son justo eso:
+
+| Permiso | Bit | Vale |
+|---|---|---|
+| leer | 2 | 4 |
+| escribir | 1 | 2 |
+| ejecutar | 0 | 1 |
+
+`chmod 6` da leer y escribir: 4 | 2 = 6. Seguro que has visto **755**: 7 para el dueño, todo; 5 para los demás, leer y ejecutar.
+
+En el código se les pone nombre:
+
+```
+LEER = 4, ESCRIBIR = 2, EJECUTAR = 1
+
+permisos = LEER | ESCRIBIR
+¿puede escribir?
+    (permisos & ESCRIBIR) != 0
+```
+
+Así nadie tiene que saber qué significa un 6.
+
+## Sacar un trozo
+
+A veces un dato ocupa varios bits. Un color como `#FF8000` son tres bytes juntos. Para sacar el del medio, el verde: **mueve** hasta que quede a la derecha, y **filtra** 8 bits.
+
+```
+verde = (color >> 8) & 255
+```
+
+255 son ocho unos: 11111111. Todo lo demás se va a cero.
+
+## Inténtalo
+
+<Construyelo ejercicio="interruptores" pide="Cada pulsación cambia un bit. Al final recorre los puestos, de 0 a 29, y apunta los que estén encendidos." />
+
+## Dudas frecuentes
+
+**¿Merece la pena frente a una lista de sí o no?** Para ocho luces, casi nunca: la lista se lee mejor. Merece la pena cuando hay **millones**, cuando el dato se manda por la red, o cuando quieres usar el grupo como **índice**.
+
+**¿Qué pasa si p es muy grande?** Depende del lenguaje. En Java, C# y JavaScript, `1 << 32` da **1**: el movimiento se cuenta dentro de 32. Lo verás en la 49.7.
+
+<Ojo>
+
+**Usa paréntesis.** En JavaScript, Java, C# y PHP, `x & 4 == 0` compara primero 4 con 0. Unos dan error y otros hacen algo que no querías. Escribe siempre `(x & 4) == 0`.
+
+</Ojo>
+
+## En resumen
+
+- La máscara: **1 \<\< p**.
+- **|** enciende, **& ~** apaga, **^** cambia, **>> y & 1** consulta.
+- Los demás bits **no se tocan**.

@@ -1,0 +1,117 @@
+---
+minutos: 10
+resumen: "Buscar lo mejor calculando un techo para cada rama. Si el techo no supera lo que ya tienes, fuera."
+preguntas:
+  - pregunta: "¿Qué es el techo de una rama?"
+    opciones:
+      - texto: "Lo que vale ahora"
+      - texto: "Un valor que ninguna solución de esa rama puede superar"
+        bien: true
+      - texto: "El número de nodos"
+    explica: "Es un cálculo optimista, y rápido."
+  - pregunta: "¿Cuándo se corta?"
+    opciones:
+      - texto: "Si el techo no supera la mejor solución encontrada"
+        bien: true
+      - texto: "Si el techo es muy alto"
+      - texto: "Si la rama es larga"
+    explica: "Ni con toda la suerte del mundo mejoraría."
+  - pregunta: "¿Qué pasa si el techo se queda corto?"
+    opciones:
+      - texto: "Va más lento"
+      - texto: "Se pueden perder soluciones buenas"
+        bien: true
+      - texto: "Nada"
+    explica: "Debe ser optimista siempre: igual o por encima de la verdad."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Mochila de 10 kilos y **cajas cerradas**: A vale 40 y pesa 2; B, 60 y 4; C, 50 y 5; D, 18 y 6. Lo voraz da 100, y viste que [no es lo mejor](/tecnicas-de-diseno/algoritmos-voraces/mochila-fraccionaria).
+
+Se pueden probar todos los grupos. Pero aquí no hay reglas rotas que podar: casi cualquier grupo es válido. Solo que unos valen **más**. ¿Cómo se poda cuando buscas **lo mejor**?
+
+## Míralo paso a paso
+
+<Dibujo id="pru-techo" />
+
+## La idea
+
+Vas por un pasillo de tiendas buscando una oferta. Ya tienes una de 110. En la puerta de la siguiente pone: «nada por encima de 78». ¿Entras? No.
+
+Se llama **ramificación y acotación**. Hacen falta dos números:
+
+- **La mejor** solución encontrada hasta ahora.
+- **El techo** de cada rama: un valor que **seguro** no se puede superar ahí dentro.
+
+Si el techo no pasa de la mejor, la rama se corta.
+
+## De dónde sale el techo
+
+Aquí está el arte. Se **relaja** el problema: se quita una regla para que sea fácil. ¿Qué regla molesta? Que las cajas no se pueden partir. Quítala, y tienes la **mochila fraccionaria**, que lo voraz resuelve en un momento.
+
+Partir cajas solo puede **ayudar**. Así que ese valor es igual o mayor que el de verdad. Un techo perfecto.
+
+## El código
+
+<ElCodigo algoritmo="prueba-techo" />
+
+| Rama | Valor | Techo | Mejor | |
+|---|---|---|---|---|
+| nada | 0 | 140 | 0 | seguir |
+| A y B | 100 | 140 | 100 | seguir |
+| A, sin B | 40 | 99 | 100 | **corte** |
+| B y C, sin A | 110 | 113 | 110 | seguir |
+| sin A ni B | 0 | 65 | 110 | **corte** |
+
+«A, sin B» se corta a la mitad: 40 + 50 + medio saco de D son 99. No hace falta mirar qué hay dentro.
+
+En total, **12** nodos en vez de 31. Con 40 cajas, un billón de grupos suele quedarse en miles de nodos.
+
+## Dos consejos
+
+**Encuentra algo bueno pronto.** Cuanto mejor sea lo que ya tienes, más ramas caen. Por eso se prueba primero **con** la caja que más rinde. También puedes empezar con la solución voraz ya calculada: 100 antes de abrir el primer nodo.
+
+**Afina el techo, sin pasarte.** Un techo ajustado corta mucho, pero cuesta calcularlo. Uno exagerado no corta nada.
+
+| Techo | ¿Corta? |
+|---|---|
+| Sumar todo lo que queda | poco |
+| Mochila fraccionaria | **mucho** |
+| Resolver la rama entera | todo, y no ahorras nada |
+
+## Si buscas lo mínimo
+
+Todo al revés. En vez de techo, **suelo**: lo menos que puede costar terminar. Si ni así baja del mejor precio, se corta.
+
+En el [viajante](/grafos/problemas-clasicos-de-grafos/el-viajante), un suelo sencillo: lo que llevas, más el camino más barato que sale de cada ciudad sin visitar. Con ideas así, y mucho más finas, se han resuelto rutas de **85 900** puntos con la solución exacta demostrada.
+
+## ¿Por qué rama se sigue?
+
+Aquí bajamos en profundidad: poca memoria. Otra opción es guardar todas las ramas abiertas en una [cola de prioridad](/arboles/monticulos-y-colas-de-prioridad/cola-de-prioridad) y seguir por la de **mejor techo**. Visita menos nodos, pero la cola puede hacerse enorme.
+
+## Inténtalo
+
+<Construyelo ejercicio="techo-de-la-rama" pide="Es la mochila voraz, empezando en la caja k y con lo que ya llevas. Las cajas enteras que quepan, y un trozo de la siguiente." />
+
+## Dudas frecuentes
+
+**¿Y si paro a mitad?** Tienes una respuesta buena, y además sabes **cuánto** puede faltar: la diferencia con el techo más alto que quede abierto. Los programas profesionales lo muestran así: «a menos del 2 % de lo mejor».
+
+**¿Dónde se usa?** En planificar vuelos, turnos de trabajo, cortes de tela y rutas de camiones.
+
+<Ojo>
+
+**El techo tiene que ser optimista de verdad.** Si alguna vez se queda por debajo del valor real, cortarás la mejor solución. Cuidado al redondear hacia abajo con decimales.
+
+</Ojo>
+
+## En resumen
+
+- **La mejor** hasta ahora, y un **techo** por rama.
+- El techo sale de **quitar una regla**.
+- Encuentra algo bueno pronto: cortarás más.

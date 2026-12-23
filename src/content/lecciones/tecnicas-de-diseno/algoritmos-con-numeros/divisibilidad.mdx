@@ -1,0 +1,117 @@
+---
+minutos: 9
+resumen: "Qué significa dividir a otro, qué es el resto, y cómo encontrar todos los divisores sin probar todos los números."
+preguntas:
+  - pregunta: "¿Qué significa que d divide a n?"
+    opciones:
+      - texto: "Que d es menor que n"
+      - texto: "Que n entre d da resto 0"
+        bien: true
+      - texto: "Que n es par"
+    explica: "Cabe un número exacto de veces."
+  - pregunta: "¿Hasta dónde hay que buscar los divisores de 100?"
+    opciones:
+      - texto: "Hasta 100"
+      - texto: "Hasta 50"
+      - texto: "Hasta 10"
+        bien: true
+    explica: "Cada divisor mayor que 10 tiene una pareja menor que 10."
+  - pregunta: "¿Por qué los cuadrados son un caso especial?"
+    opciones:
+      - texto: "Porque su raíz es su propia pareja"
+        bien: true
+      - texto: "Porque son pares"
+      - texto: "Porque no tienen divisores"
+    explica: "6 × 6 = 36: el 6 se apuntaría dos veces."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tienes 36 sillas y quieres ponerlas en filas iguales. ¿Qué filas puedes hacer? De 4 sí: salen 9. De 5 no: sobra una. Cada respuesta es un **divisor** de 36.
+
+Podrías probar del 1 al 36. ¿Y con mil millones de sillas? Son mil millones de pruebas. Hay una manera de hacerlo con 31 623.
+
+## Dos palabras
+
+- **d divide a n** si n entre d da **resto 0**. Entonces d es un **divisor** de n, y n es un **múltiplo** de d.
+- El **resto** es lo que sobra. 37 = 4 × 9 + **1**. En casi todos los lenguajes se escribe `37 % 4`.
+
+El resto siempre es menor que el divisor. Entre 4 solo puede sobrar 0, 1, 2 o 3.
+
+## Míralo paso a paso
+
+<Dibujo id="num-divisores" />
+
+## La idea
+
+Los divisores van **de dos en dos**. Si 3 divide a 36, el resultado, 12, también: 3 × 12 = 36.
+
+En cada pareja, uno es pequeño y el otro grande. ¿Pueden ser grandes los dos? Si los dos pasaran de 6, su producto pasaría de 6 × 6 = 36. Imposible.
+
+> En cada pareja, al menos uno no pasa de la raíz de n
+
+Así que basta buscar los pequeños, hasta la **raíz cuadrada**. Los grandes salen gratis.
+
+## El código
+
+<ElCodigo algoritmo="numeros-divisores" />
+
+| d | 36 entre d | Pareja |
+|---|---|---|
+| 1 | resto 0 | 36 |
+| 2 | resto 0 | 18 |
+| 3 | resto 0 | 12 |
+| 4 | resto 0 | 9 |
+| 5 | resto 1 | |
+| 6 | resto 0 | él mismo |
+
+**Nueve** divisores con seis pruebas. El 6 se apunta una sola vez.
+
+Un detalle: la condición es `d * d <= n`, y no «d hasta la raíz». Así no hay decimales, y sin decimales no hay errores de redondeo.
+
+## Cuánto cuesta
+
+**`O(√n)`**, la raíz de n:
+
+| n | Todas | Hasta la raíz |
+|---|---|---|
+| 36 | 36 | 6 |
+| 1 000 000 | un millón | 1000 |
+| mil millones | mil millones | **31 623** |
+
+## Reglas para hacerlo de cabeza
+
+- Entre **2**: la última cifra es par.
+- Entre **5**: acaba en 0 o en 5.
+- Entre **3**: la suma de las cifras se divide entre 3. En 741, 7 + 4 + 1 = 12: sí.
+- Entre **9**: lo mismo, con 9.
+
+¿Por qué funciona la del 3? Porque 10, 100 y 1000 dejan **resto 1** al dividirlos entre 3. Así que 741 deja lo mismo que 7 + 4 + 1. No es magia, son restos. Y con restos va casi toda esta sección.
+
+## Inténtalo
+
+<Construyelo ejercicio="suma-de-divisores" pide="Suma los divisores menores que n. Busca hasta la raíz y suma cada uno con su pareja. Cuidado con el propio n, con los cuadrados y con el 1." />
+
+El 28 suma 28. A los números así se les llama **perfectos**, y son rarísimos: 6, 28, 496, 8128…
+
+## Dudas frecuentes
+
+**¿El 0 es divisor de algo?** No se puede dividir entre 0. Pero el 0 **sí** es múltiplo de todos: 0 = 5 × 0.
+
+**¿Cuántos divisores puede tener un número?** Pocos. Con números de hasta mil millones, como mucho **1344**.
+
+<Ojo>
+
+**d × d puede desbordarse.** Con enteros de 32 bits y n cerca de 2000 millones, el producto pasa del máximo y sale negativo: el ciclo no acaba. En Java y C#, calcula el producto con `long`.
+
+</Ojo>
+
+## En resumen
+
+- Divide si el **resto es 0**.
+- Los divisores van en **parejas**: busca hasta la **raíz**.
+- La raíz, si es exacta, se cuenta **una vez**.
