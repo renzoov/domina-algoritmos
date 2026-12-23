@@ -1,0 +1,87 @@
+---
+minutos: 9
+resumen: "Quién libera la memoria que ya no usas, cómo sabe que ya no la usas y qué pasa si se equivoca de quién es."
+preguntas:
+  - pregunta: "¿Cuándo es basura un objeto?"
+    opciones:
+      - texto: "Cuando lleva mucho tiempo sin usarse."
+      - texto: "Cuando ya no se puede llegar a él desde el programa."
+        bien: true
+      - texto: "Cuando está vacío."
+    explica: "Si hay algún camino de flechas hasta él, se conserva."
+  - pregunta: "Dos objetos se apuntan entre sí y nadie más los usa. ¿Qué hace «marcar y barrer»?"
+    opciones:
+      - texto: "Los conserva."
+      - texto: "Los borra: ninguno recibe la marca."
+        bien: true
+      - texto: "Da un error."
+    explica: "Contar referencias, en cambio, no bastaría: cada uno tiene una."
+  - pregunta: "Tu programa guarda en una lista global todo lo que procesa. ¿Lo libera el recolector?"
+    opciones:
+      - texto: "Sí, cuando falte memoria."
+      - texto: "No: todavía se puede llegar a ello."
+        bien: true
+      - texto: "Solo por la noche."
+    explica: "Es una fuga de memoria, aunque haya recolector."
+---
+import Basura from '../../../../components/graficos/Basura.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tu programa crea miles de objetos y los va olvidando. Si nadie libera esa memoria, **se acaba**. Si alguien la libera demasiado pronto, el programa lee datos rotos.
+
+## Míralo paso a paso
+
+<Basura />
+
+## La idea
+
+Un objeto es **basura** cuando ya no se puede llegar a él desde las variables vivas. El método **marcar y barrer** lo descubre así:
+
+1. **Marcar**: empieza en las variables y sigue todas las flechas.
+2. **Barrer**: borra lo que quedó sin marca.
+
+¿Te suena? Es un **recorrido de grafo**, el de la ruta 7.
+
+## La otra forma: contar flechas
+
+Cada objeto lleva un contador con las flechas que le llegan:
+
+| Código | Flechas hacia la lista |
+|---|---|
+| `a ← [1, 2]` | 1 |
+| `b ← a` | 2 |
+| `a ← nada` | 1 |
+| `b ← nada` | 0: se libera al momento |
+
+Es sencillo y no hay que esperar a nadie. Pero falla con los **círculos**. En el dibujo, D apunta a E y E apunta a D: cada uno tiene una flecha, así que su contador nunca llega a 0, aunque el programa ya no pueda usarlos.
+
+Marcar y barrer no tiene ese problema, porque no pregunta «¿te apunta alguien?», sino «**¿se llega a ti desde el programa?**».
+
+## Cómo lo hace cada lenguaje
+
+| Lenguaje | Método |
+|---|---|
+| Java, C#, Go, JavaScript y TypeScript | Un recolector que sigue las flechas |
+| Python y PHP | Cuentan cuántas flechas llegan a cada objeto, y buscan aparte los que se apuntan en círculo |
+| Rust | Cada dato tiene un dueño: se libera cuando el dueño desaparece |
+| C++ | Se libera al salir del bloque, con tipos como `vector` o `unique_ptr`; si usas `new`, te toca a ti |
+
+## Qué cuesta
+
+El recolector trabaja mientras tu programa funciona. A veces lo detiene un instante, y crear muchos objetos pequeños le da más trabajo. Por eso el mismo código puede tardar distinto cada vez, como viste al medir.
+
+<Ojo>
+
+**Hay fugas con recolector.** Una lista global, una caché sin límite o un aviso que nunca se cancela mantienen vivos objetos que ya no quieres.
+
+**La memoria no es lo único que se cierra.** Archivos y conexiones se cierran a propósito; no esperes a que pase el recolector.
+
+</Ojo>
+
+## En resumen
+
+- Basura es lo que ya **no se puede alcanzar**.
+- Marcar y barrer es un recorrido de flechas.
+- Si sigues guardando la referencia, **nadie** puede liberarlo.

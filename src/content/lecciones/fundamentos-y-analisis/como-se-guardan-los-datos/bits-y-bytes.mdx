@@ -1,0 +1,88 @@
+---
+minutos: 9
+resumen: "Cómo se guarda todo con unos y ceros: números, letras y colores, con ocho interruptores para probar."
+preguntas:
+  - pregunta: "¿Cuántos valores distintos caben en un byte?"
+    opciones:
+      - texto: "8"
+      - texto: "128"
+      - texto: "256"
+        bien: true
+    explica: "Son 8 bits: 2⁸ = 256, del 0 al 255."
+  - pregunta: "Los mismos ocho bits pueden ser el 65 o la letra A. ¿Quién lo decide?"
+    opciones:
+      - texto: "Los bits."
+      - texto: "El programa que los lee."
+        bien: true
+      - texto: "La memoria."
+    explica: "La memoria solo guarda bits. El tipo dice cómo interpretarlos."
+  - pregunta: "Añades un bit más. ¿Qué pasa con la cantidad de valores?"
+    opciones:
+      - texto: "Aumenta en uno."
+      - texto: "Se duplica."
+        bien: true
+      - texto: "Aumenta en ocho."
+    explica: "Cada bit nuevo puede ser 0 o 1 para cada combinación anterior."
+---
+import Bits from '../../../../components/graficos/Bits.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+La memoria solo sabe guardar dos cosas: encendido y apagado. ¿Cómo caben ahí un número, una letra o una foto?
+
+## Míralo
+
+<Bits />
+
+## La idea
+
+Un **bit** vale 0 o 1. Ocho juntos forman un **byte**. Cada posición vale el doble que la de su derecha: 1, 2, 4, 8… Para leer el número, suma las que están encendidas.
+
+Con n bits hay **2ⁿ combinaciones**. Es el logaritmo de la sección 3 al revés.
+
+| Se guarda… | Con… |
+|---|---|
+| Un número entero corriente | 4 u 8 bytes |
+| Una letra del inglés, en UTF-8 | 1 byte |
+| La ñ o una vocal con tilde, en UTF-8 | 2 bytes |
+| Muchos emojis, en UTF-8 | 4 bytes o más |
+| El color de un punto de la pantalla | 3 bytes: rojo, verde y azul |
+
+**Los bits no llevan etiqueta.** El 01000001 es 65, la letra A o un gris oscuro según quién lo lea. Por eso existen los tipos.
+
+## ¿Y cómo se guarda «Ana»?
+
+Hay una tabla acordada que da un número a cada letra: la A es 65, la n es 110, la a es 97. Guardar «Ana» es guardar tres números: 65, 110, 97. En binario, 01000001 01101110 01100001.
+
+La computadora no sabe que son letras. Cuando un programa lee esos bytes **como texto**, busca cada número en la tabla y dibuja la letra. Si usa una tabla distinta de la que se usó al guardar, salen símbolos raros: por eso a veces ves «Ã±» donde debía haber una ñ.
+
+La misma tabla explica por qué, al ordenar textos, muchas veces «Zorro» sale **antes** que «ana»: la Z es 90 y la a, 97.
+
+## Pasar a binario
+
+Divide entre 2 una y otra vez y apunta los restos. El **último** resto es la primera cifra:
+
+| Cuenta | Resto |
+|---|---|
+| 10 ÷ 2 = 5 | 0 |
+| 5 ÷ 2 = 2 | 1 |
+| 2 ÷ 2 = 1 | 0 |
+| 1 ÷ 2 = 0 | 1 |
+
+De abajo hacia arriba: **1010**.
+
+<Construyelo ejercicio="a-binario" pide="Repite la cuenta de la tabla hasta llegar a 0. Piensa qué devuelves si te dan el 0." />
+
+<Ojo>
+
+**La longitud de un texto no siempre son sus letras.** Según el lenguaje, puede contar bytes u otras unidades. «ñ» mide 2 en Go y en PHP con `strlen`, y 1 en Python.
+
+</Ojo>
+
+## En resumen
+
+- 8 bits son un **byte**: 256 valores.
+- Cada bit nuevo **duplica** los valores posibles.
+- El **tipo** decide qué significan los bits.

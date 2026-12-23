@@ -1,0 +1,9 @@
+---
+import Laminas from './Laminas.astro';
+---
+<Laminas id="pasar" nombre="Pasar un número y una lista a una función" />
+<script>
+  import { pasar } from '../../graficos/datos';
+  import { laminas } from '../../scripts/laminas';
+  laminas('pasar', () => pasar());
+</script>

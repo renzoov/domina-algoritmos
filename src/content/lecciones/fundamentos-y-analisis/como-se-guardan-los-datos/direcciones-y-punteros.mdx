@@ -1,0 +1,75 @@
+---
+minutos: 7
+resumen: "La memoria como una fila de casillas numeradas, y cómo una variable puede guardar el número de otra casilla."
+preguntas:
+  - pregunta: "¿Qué guarda un puntero?"
+    opciones:
+      - texto: "Una copia del dato."
+      - texto: "La dirección donde está el dato."
+        bien: true
+      - texto: "El tamaño del dato."
+    explica: "Con la dirección puedes ir a buscarlo o cambiarlo."
+  - pregunta: "Un arreglo empieza en la dirección 2000 y cada número ocupa 4 bytes. ¿Dónde está la posición 5?"
+    opciones:
+      - texto: "2005"
+      - texto: "2024"
+      - texto: "2020"
+        bien: true
+    explica: "2000 + 5 × 4 = 2020."
+  - pregunta: "¿Qué es un puntero nulo?"
+    opciones:
+      - texto: "Uno que no señala nada."
+        bien: true
+      - texto: "Uno que señala el número 0 de una lista."
+      - texto: "Uno que ocupa cero bytes."
+    explica: "Intentar leer lo que señala es un error muy común."
+---
+import Punteros from '../../../../components/graficos/Punteros.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+¿Por qué ir a la posición 5 de un arreglo cuesta lo mismo que ir a la 500 000? La respuesta está en cómo se **numeran** las casillas de la memoria.
+
+## Míralo paso a paso
+
+<Punteros />
+
+## La idea
+
+La memoria es una fila larguísima de bytes, cada uno con su número: la **dirección**. Un **puntero** es una variable que guarda una dirección. No tiene el dato; sabe **dónde está**.
+
+Seguir un puntero es como ir a la casa que indica un papel. El papel es pequeño, aunque la casa sea enorme.
+
+## Por qué un arreglo es O(1)
+
+Sus elementos están juntos y ocupan lo mismo. Para llegar a la posición i basta una cuenta:
+
+`dirección = inicio + i × tamaño`
+
+Una multiplicación y una suma, sin recorrer nada. También explica por qué se empieza en **0**: el primero está a cero pasos del inicio.
+
+## Quién los usa
+
+| Lenguaje | Punteros |
+|---|---|
+| C++ y Go | Los ves y los usas |
+| Rust | Usa referencias comprobadas; los punteros sueltos piden `unsafe` |
+| C# | Existen, pero casi nunca se usan directamente |
+| Python, Java, JavaScript, TypeScript y PHP | Escondidos: trabajas con referencias |
+
+Aunque no los veas, están: un nodo de una lista enlazada guarda la dirección del siguiente.
+
+<Ojo>
+
+**El puntero nulo.** Señala a «nada». Compruébalo antes de seguirlo, o el programa fallará.
+
+**Las direcciones cambian.** En cada ejecución pueden ser otras. Las del dibujo son un ejemplo.
+
+</Ojo>
+
+## En resumen
+
+- La memoria son casillas **numeradas**.
+- Un puntero guarda **dónde está** un dato.
+- El arreglo llega a cualquier posición con **una cuenta**.

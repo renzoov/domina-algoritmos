@@ -1,0 +1,9 @@
+---
+import Laminas from './Laminas.astro';
+---
+<Laminas id="antes" nombre="Escribir antes y después de la llamada" />
+<script>
+  import { antesYDespues } from '../../graficos/recursion';
+  import { laminas } from '../../scripts/laminas';
+  laminas('antes', () => antesYDespues(3));
+</script>

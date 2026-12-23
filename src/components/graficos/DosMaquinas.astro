@@ -1,0 +1,31 @@
+---
+// Lección 4.1: una computadora rápida con un algoritmo malo contra una lenta con uno bueno.
+---
+<figure class="maquinas" data-maquinas>
+  <label>Datos: <b data-n></b><input type="range" min="2" max="8" step="1" value="3" data-tam aria-label="Cantidad de datos" /></label>
+  <div class="pistas-dos">
+    <div data-m="rapida"><p><b>Computadora rápida</b><span>1000 millones de pasos por segundo</span><span>Algoritmo de n² pasos</span></p><strong data-t></strong><em></em></div>
+    <div data-m="lenta"><p><b>Computadora lenta</b><span>1 millón de pasos por segundo</span><span>Algoritmo de n log n pasos</span></p><strong data-t></strong><em></em></div>
+  </div>
+  <p role="status" data-dice></p>
+</figure>
+<script>
+  import { dosMaquinas, tiempo } from '../../graficos/costos';
+  import { miles } from '../../graficos/mates';
+  const f = document.querySelector<HTMLElement>('[data-maquinas]')!, tam = f.querySelector<HTMLInputElement>('[data-tam]')!;
+  tam.oninput = () => {
+    const n = 10 ** Number(tam.value), t = dosMaquinas(n), gana = t.rapida < t.lenta ? 'rapida' : 'lenta';
+    f.querySelector('[data-n]')!.textContent = miles(n); tam.setAttribute('aria-valuetext', miles(n));
+    f.querySelectorAll<HTMLElement>('[data-m]').forEach((m) => { const k = m.dataset.m as 'rapida' | 'lenta'; m.querySelector('[data-t]')!.textContent = tiempo(t[k]); m.classList.toggle('gana', k === gana); m.querySelector('em')!.textContent = k === gana ? 'Termina antes' : ''; });
+    f.querySelector('[data-dice]')!.textContent = gana === 'rapida' ? 'Con pocos datos gana la máquina rápida. Aumenta los datos.' : 'La lenta ya va por delante: tiene mil veces menos fuerza, pero un algoritmo mejor.';
+  };
+  tam.dispatchEvent(new Event('input'));
+</script>
+<style>
+  .maquinas { margin: 18px 0; padding: 18px; border: 1px solid color-mix(in srgb, var(--lima) 45%, transparent); background: var(--panel); }
+  label b { color: #ffd500; } input { display: block; width: 100%; margin: 6px 0 14px; }
+  .pistas-dos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; } .pistas-dos > div { padding: 14px; border: 1px solid var(--borde); }
+  .pistas-dos span { display: block; color: var(--texto2); line-height: 1.4; } strong { display: block; margin-top: 12px; font: 900 1.5rem/1.2 var(--titulo); } em { display: block; min-height: 1.6em; font-style: normal; font-weight: 700; color: var(--lima); }
+  .gana { border-color: var(--lima) !important; background: color-mix(in srgb, var(--lima) 10%, var(--panel)); } .gana strong { color: var(--lima); }
+  @media (max-width: 600px) { .pistas-dos { grid-template-columns: 1fr; } }
+</style>

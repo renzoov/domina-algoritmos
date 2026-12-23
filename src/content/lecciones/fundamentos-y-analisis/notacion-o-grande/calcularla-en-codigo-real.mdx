@@ -1,0 +1,98 @@
+---
+minutos: 10
+resumen: "Cómo analizar un código de verdad: línea por línea, contando también lo que cuestan las funciones que llama."
+preguntas:
+  - pregunta: "Dentro de un ciclo de n vueltas llamas a una función que recorre toda la lista. ¿Costo?"
+    opciones:
+      - texto: "O(n)"
+      - texto: "O(n²)"
+        bien: true
+      - texto: "O(1)"
+    explica: "n vueltas por n pasos cada una, aunque solo veas un ciclo."
+  - pregunta: "Ordenas una lista y después la recorres. ¿Costo?"
+    opciones:
+      - texto: "O(n log n)"
+        bien: true
+      - texto: "O(n)"
+      - texto: "O(n² log n)"
+    explica: "Van seguidos y se suman: n log n + n. Gana el que más crece."
+  - pregunta: "Sacas siempre el primer elemento de una lista de Python con «pop(0)» hasta vaciarla. ¿Costo?"
+    opciones:
+      - texto: "O(n)"
+      - texto: "O(n²)"
+        bien: true
+      - texto: "O(log n)"
+    explica: "Cada pop(0) mueve a todos los demás un lugar. Para eso está deque."
+---
+import Repetidos from '../../../../components/graficos/Repetidos.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+En los libros los ciclos se ven a simple vista. En un programa real, el trabajo se esconde **dentro de las funciones** que llamas. Vamos a buscarlo.
+
+## Míralo paso a paso
+
+Este algoritmo dice si hay números repetidos comparando todas las parejas.
+
+<Repetidos />
+
+Con n números hay n × (n − 1) ÷ 2 parejas, así que en el peor caso es `O(n²)`.
+
+## Un código real
+
+Este busca el mayor de una lista. Míralo en tu lenguaje.
+
+<ElCodigo algoritmo="mayor" />
+
+| Parte | Costo | Veces |
+|---|---|---|
+| Guardar el primer candidato | `O(1)` | 1 |
+| Tomar cada número | `O(1)` | n |
+| Comparar | `O(1)` | n |
+| Cambiar el candidato | `O(1)` | n como mucho |
+| Devolverlo | `O(1)` | 1 |
+
+Tiempo: `O(n)`. Y no se puede mejorar, porque hay que mirarlos todos.
+
+## Lo que esconden las funciones
+
+Estas parecen gratis y no lo son. Los costos de Python salen de [su documentación](https://docs.python.org/3/builtins/time-complexity.html).
+
+| Operación | Costo |
+|---|---|
+| `x in lista` | `O(n)` |
+| `x in conjunto` | `O(1)` de promedio |
+| `lista.pop()` | `O(1)` |
+| `lista.pop(0)` | `O(n)`: mueve a todos los demás |
+| `sorted(lista)` | `O(n log n)` |
+| `lista[a:b]` | `O(b − a)`: copia ese trozo |
+
+En otros lenguajes pasa algo parecido: buscar en una lista la recorre y copiar un trozo cuesta su tamaño.
+
+## Practica
+
+<Clasifica titulo="Busca el trabajo escondido" pide="La lista tiene n elementos. Es el peor caso." opciones={["O(n)", "O(n log n)", "O(n²)"]} casos={[{ texto: "Cuenta cuántos de «a» están en la lista «b». Las dos tienen n elementos.", es: "O(n²)", porque: "Cada «in» recorre b. Con un conjunto sería O(n) de promedio.", codigo: "para cada x en a\n    si x está en la lista b\n        total ← total + 1" }, { texto: "Encuentra la menor diferencia entre dos números.", es: "O(n log n)", porque: "Ordenar cuesta n log n y recorrer, n. Gana ordenar.", codigo: "ordenar(lista)\npara i de 1 a n − 1\n    comparar vecinos i − 1, i" }, { texto: "Suma y después busca el mayor.", es: "O(n)", porque: "Dos recorridos seguidos: 2n.", codigo: "total ← sumar(lista)\nmaximo ← mayor(lista)" }, { texto: "Quita del principio hasta vaciar.", es: "O(n²)", porque: "Cada vez se mueven todos los que quedan: n + (n − 1) + … + 1.", codigo: "mientras la lista no esté vacía\n    quitar el primero" }]} />
+
+## El método
+
+1. **¿Qué es n?** Dilo con palabras: «los elementos de la lista».
+2. Escribe el costo de **cada línea**, contando lo que hace por dentro.
+3. **Multiplica** por las vueltas del ciclo que la rodea.
+4. **Suma** y quédate con lo que más crece.
+
+<Ojo>
+
+**Un código corto puede ser caro.** La brevedad no dice nada del costo.
+
+**Si no sabes cuánto cuesta una función, búscalo.** La documentación suele decirlo.
+
+</Ojo>
+
+## En resumen
+
+- El trabajo se esconde en las **funciones que llamas**.
+- Costo de la línea por número de vueltas.
+- Define siempre qué es n antes de empezar.

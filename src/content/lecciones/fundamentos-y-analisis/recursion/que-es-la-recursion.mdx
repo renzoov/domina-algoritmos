@@ -1,0 +1,96 @@
+---
+minutos: 12
+resumen: "Una función que se llama a sí misma para resolver un problema más pequeño. Con el factorial en 9 lenguajes."
+preguntas:
+  - pregunta: "¿Qué es una función recursiva?"
+    opciones:
+      - texto: "Una que se repite sola sin parar."
+      - texto: "Una que se llama a sí misma con un problema más pequeño."
+        bien: true
+      - texto: "Una con dos ciclos."
+    explica: "Lo de «más pequeño» es lo que hace que termine."
+  - pregunta: "factorial(5) espera a factorial(4). ¿Cuándo hace su multiplicación?"
+    opciones:
+      - texto: "Antes de llamar."
+      - texto: "Cuando factorial(4) devuelve su resultado."
+        bien: true
+      - texto: "Al mismo tiempo."
+    explica: "Por eso su caja se queda en la pila."
+  - pregunta: "¿Cuánto vale factorial(0) aquí?"
+    opciones:
+      - texto: "0"
+      - texto: "1"
+        bien: true
+      - texto: "No existe."
+    explica: "Con 1, la cuenta de factorial(1) sale bien: 1 × 1."
+---
+import PilaFactorial from '../../../../components/graficos/PilaFactorial.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Estás en una fila muy larga y quieres saber tu puesto. No ves el principio. Preguntas a la persona de delante, que hace **la misma pregunta** a la suya. La primera responde «soy la 1», y la respuesta vuelve sumando uno cada vez.
+
+## Míralo paso a paso
+
+El factorial de 4 es 4 × 3 × 2 × 1.
+
+<PilaFactorial />
+
+## La idea
+
+Una función **recursiva** resuelve un problema usando la respuesta del mismo problema, pero **más pequeño**:
+
+- factorial(4) es 4 × factorial(3).
+- factorial(3) es 3 × factorial(2).
+- …hasta factorial(0), que es 1 y se responde sin preguntar.
+
+Primero se **baja**, apilando cajas. Después se **sube**, devolviendo respuestas.
+
+## El código
+
+<ElCodigo algoritmo="factorial" />
+
+Léelo por partes, con n = 3:
+
+1. **¿Es n igual a 0?** No, es 3. Pasa a la siguiente línea.
+2. Quiere calcular 3 × factorial(2), pero **no sabe** cuánto es factorial(2). Se detiene ahí y lo pide.
+3. factorial(2) es una llamada **nueva**, con su propia n, que vale 2. Hace lo mismo y pide factorial(1), que pide factorial(0).
+4. factorial(0) sí cumple la condición. Devuelve 1, sin preguntar a nadie.
+5. Ahora todo se resuelve hacia atrás: 1 × 1 = 1, después 2 × 1 = 2 y por fin 3 × 2 = **6**.
+
+No hay nada mágico en que una función se llame a sí misma. Para la computadora es como llamar a cualquier otra: una caja nueva, con sus propias variables.
+
+Hace n + 1 llamadas: tiempo `O(n)`. Y todas esperan a la vez: memoria `O(n)`.
+
+## Cómo leerla sin marearte
+
+No sigas todas las llamadas en la cabeza. **Confía**: supón que factorial(n − 1) funciona y comprueba solo dos cosas:
+
+1. ¿El caso más pequeño está bien?
+2. Si lo de abajo es correcto, ¿esta línea también?
+
+En la próxima sección verás que esto es una demostración de verdad.
+
+## Dudas frecuentes
+
+**¿No se confunden las n?** No. Hay cuatro variables llamadas n, cada una en su caja. Cuando factorial(2) termina, la n de factorial(3) sigue valiendo 3.
+
+**¿Por qué no se queda dando vueltas para siempre?** Porque cada llamada recibe un número menor y al llegar a 0 se detiene. Sin esa parada, no terminaría.
+
+**¿Quién hace la multiplicación?** Cada caja hace **una sola**, la suya, y solo cuando recibe la respuesta de abajo.
+
+<Ojo>
+
+**El factorial crece muy rápido.** A partir de 21 no cabe en un entero de 64 bits. En Python sí funciona.
+
+**Aquí un ciclo es mejor.** El factorial sirve para aprender. La recursión brilla con árboles y problemas que se dividen.
+
+</Ojo>
+
+## En resumen
+
+- Una función que se llama con un problema **más pequeño**.
+- Baja apilando y sube **respondiendo**.
+- Confía en la llamada de abajo y revisa **un solo paso**.

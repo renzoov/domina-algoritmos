@@ -1,0 +1,67 @@
+---
+titulo: "Reto: cajas dentro de cajas"
+minutos: 15
+resumen: "Predice qué devuelven cinco funciones recursivas y suma números guardados en listas dentro de listas."
+preguntas:
+  - pregunta: "¿Cuántas cajas hay a la vez, como mucho, en factorial(10)?"
+    opciones:
+      - texto: "1"
+      - texto: "10"
+      - texto: "11"
+        bien: true
+    explica: "De factorial(10) a factorial(0)."
+  - pregunta: "Una función se llama dos veces con n − 1. ¿Cuánto crece?"
+    opciones:
+      - texto: "O(n)"
+      - texto: "O(n²)"
+      - texto: "O(2ⁿ)"
+        bien: true
+    explica: "Cada nivel del árbol duplica al anterior."
+  - pregunta: "¿Y si se llama dos veces con la mitad, y no hace nada más?"
+    opciones:
+      - texto: "O(n)"
+        bien: true
+      - texto: "O(2ⁿ)"
+      - texto: "O(log n)"
+    explica: "El árbol solo tiene log₂ n niveles: 1 + 2 + 4 + … + n."
+  - pregunta: "¿Qué hace la memoización?"
+    opciones:
+      - texto: "Reduce la pila."
+      - texto: "Guarda respuestas para no recalcularlas."
+        bien: true
+      - texto: "Elimina el caso base."
+    explica: "Solo ayuda si las preguntas se repiten."
+  - pregunta: "Recorres una lista enlazada de un millón de nodos en Python. ¿Recursión?"
+    opciones:
+      - texto: "Sí, es más elegante."
+      - texto: "No: un ciclo. La profundidad sería de un millón."
+        bien: true
+      - texto: "Sí, con caso base."
+    explica: "El caso base no ayuda si está a un millón de pasos."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Este reto junta las ocho lecciones: leer recursión, escribirla y responder las preguntas de **Ponte a prueba**.
+
+## Primera parte
+
+<Clasifica titulo="¿Qué devuelve f(4)?" pide="Hazlo con lápiz: baja hasta el caso base y vuelve." opciones={["4", "8", "10", "16"]} casos={[{ texto: "Suma de uno en uno.", es: "4", porque: "1 + 1 + 1 + 1 + 0.", codigo: "f(n)\n    si n = 0, devolver 0\n    devolver 1 + f(n − 1)" }, { texto: "Suma todos los números.", es: "10", porque: "4 + 3 + 2 + 1 + 0.", codigo: "f(n)\n    si n = 0, devolver 0\n    devolver n + f(n − 1)" }, { texto: "Duplica en cada paso.", es: "16", porque: "2 × 2 × 2 × 2 × 1.", codigo: "f(n)\n    si n = 0, devolver 1\n    devolver 2 × f(n − 1)" }, { texto: "Dos en cada paso.", es: "8", porque: "2 + 2 + 2 + 2 + 0.", codigo: "f(n)\n    si n = 0, devolver 0\n    devolver 2 + f(n − 1)" }, { texto: "Dos llamadas.", es: "16", porque: "Cada nivel duplica: 1, 2, 4, 8, 16.", codigo: "f(n)\n    si n = 0, devolver 1\n    devolver f(n − 1) + f(n − 1)" }]} />
+
+## Segunda parte
+
+Una caja contiene números y **otras cajas**, que a su vez pueden tener más cajas. ¿Cuánto suma todo?
+
+Con 1, una caja con 2 y 3, y un 4, la suma es 10. No sabes cuántos niveles hay: es un problema hecho para la recursión.
+
+<Construyelo ejercicio="suma-anidada" pide="Recorre los elementos. Si es un número, súmalo. Si es una lista, ¿quién sabe sumar listas?" />
+
+Cuando lo tengas, prueba a hacerlo con una **pila tuya**, como en la lección 6. Las mismas pruebas te sirven.
+
+## Lo que te llevas
+
+- **Caso base**, caso recursivo y acercarse siempre.
+- La pila guarda lo **pendiente**; el árbol muestra lo que cuesta.
+- Si es profunda, usa un ciclo o una pila propia.
+
+En la próxima sección convertirás el «confía en la llamada de abajo» en una **demostración**.

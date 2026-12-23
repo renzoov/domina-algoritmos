@@ -1,0 +1,83 @@
+---
+minutos: 10
+resumen: "Por qué el cronómetro engaña al comparar algoritmos y por qué contamos pasos en su lugar."
+preguntas:
+  - pregunta: "Tu programa tarda 2 segundos y el de un amigo, 3. ¿Cuál tiene mejor algoritmo?"
+    opciones:
+      - texto: "El tuyo."
+      - texto: "El suyo."
+      - texto: "No se puede saber solo con eso."
+        bien: true
+    explica: "Depende de la computadora, del lenguaje y de los datos que usó cada uno."
+  - pregunta: "¿Qué es un «paso»?"
+    opciones:
+      - texto: "Un segundo."
+      - texto: "Una operación sencilla que tarda más o menos lo mismo siempre."
+        bien: true
+      - texto: "Una línea de código cualquiera."
+    explica: "Sumar o comparar es un paso. Una línea que llama a una función puede esconder miles."
+  - pregunta: "Una computadora es mil veces más rápida que otra. ¿Compensa siempre un mal algoritmo?"
+    opciones:
+      - texto: "Sí."
+      - texto: "No: con suficientes datos, el algoritmo bueno gana."
+        bien: true
+      - texto: "Solo si tiene más memoria."
+    explica: "La ventaja de la máquina es fija. La del algoritmo crece con los datos."
+---
+import DosMaquinas from '../../../../components/graficos/DosMaquinas.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tienes dos programas que hacen lo mismo y quieres saber cuál es mejor. Lo primero que se te ocurre es **medir el tiempo**. Pero ese número cambia con la computadora, con el lenguaje, con los datos y hasta con las pestañas que tengas abiertas.
+
+## Míralo
+
+Una computadora rápida ejecuta un algoritmo malo. Una mil veces más lenta ejecuta uno bueno. Aumenta los datos.
+
+<DosMaquinas />
+
+## La idea
+
+En vez de segundos, cuenta **pasos**: operaciones sencillas, como sumar, comparar o leer una posición de una lista. El número de pasos depende solo del algoritmo y de los datos.
+
+Mira cuántos da este, que suma una lista de `n` números:
+
+| Línea | Veces que se ejecuta |
+|---|---|
+| `total ← 0` | 1 |
+| `para cada x en lista` | n |
+| `total ← total + x` | n |
+| `devolver total` | 1 |
+
+En total, **2n + 2** pasos. Con 10 datos son 22; con un millón, unos dos millones.
+
+¿Por qué hay dos líneas con n? Porque en cada vuelta pasan dos cosas: **tomar** el siguiente número y **sumarlo**. Lo de fuera del ciclo ocurre una sola vez.
+
+Compáralo con un algoritmo que mira todas las parejas: por cada número, recorre la lista entera. Son n vueltas de n pasos, n².
+
+| Datos | 2n + 2 | n² |
+|---|---|---|
+| 10 | 22 | 100 |
+| 20 | 42 | 400 |
+| 1000 | 2002 | 1 000 000 |
+
+¿Hay que contar con tanta exactitud? No. Otra persona podría decir 3n + 2, si cuenta aparte leer y sumar. Da igual: **los dos se duplican** al duplicar los datos. La próxima lección se queda justo con eso.
+
+## Lo que importa es cómo crece
+
+La pregunta útil no es «¿cuántos pasos da?», sino **«¿qué pasa si duplico los datos?»**. Con 2n + 2, el trabajo se duplica. Con n², se multiplica por cuatro.
+
+<Ojo>
+
+**Medir también sirve.** Cuando dos algoritmos crecen igual, el cronómetro decide. La sección 7 enseña a medir bien.
+
+**Una línea no es un paso.** `ordenar(lista)` es una sola línea y puede dar millones de pasos.
+
+</Ojo>
+
+## En resumen
+
+- El tiempo depende de la máquina; los **pasos**, del algoritmo.
+- Pregunta cuánto crece el trabajo cuando crecen los datos.
+- Un buen algoritmo en una máquina lenta acaba ganando.

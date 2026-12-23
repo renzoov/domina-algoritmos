@@ -1,0 +1,34 @@
+---
+// Lección 4.4: cada vuelta de un ciclo es un punto. Se cuentan mirando.
+import { FORMAS } from '../../graficos/costos';
+---
+<figure class="rejilla" data-rejilla>
+  <div class="formas" role="group" aria-label="Forma del ciclo">{Object.entries(FORMAS).map(([id, x], i) => <button type="button" data-forma={id} aria-pressed={i === 0 ? 'true' : 'false'}>{x.nombre}</button>)}</div>
+  <label>n = <b data-n>8</b><input type="range" min="1" max="16" value="8" data-tam aria-label="Valor de n" /></label>
+  <div class="dos"><pre data-codigo></pre><div class="puntos" data-puntos aria-hidden="true"></div></div>
+  <p class="total" data-total></p>
+  <p role="status" data-dice></p>
+</figure>
+<script>
+  import { FORMAS, filas, type Forma } from '../../graficos/costos';
+  const f = document.querySelector<HTMLElement>('[data-rejilla]')!, $ = <T extends HTMLElement>(s: string) => f.querySelector<T>(s)!, tam = $<HTMLInputElement>('[data-tam]'), bs = [...f.querySelectorAll<HTMLButtonElement>('[data-forma]')];
+  let forma: Forma = 'uno';
+  const pinta = () => {
+    const n = Number(tam.value), x = FORMAS[forma], fs = filas(forma, n), t = fs.reduce((a, b) => a + b, 0), cuenta = x.cuenta(n);
+    $('[data-n]').textContent = String(n); $('[data-codigo]').textContent = x.codigo.join('\n');
+    $('[data-puntos]').innerHTML = fs.map((k) => `<p>${'<i></i>'.repeat(k)}</p>`).join('');
+    $('[data-total]').textContent = `${cuenta && cuenta !== String(t) ? `${cuenta} = ` : ''}${t} ${t === 1 ? 'vuelta' : 'vueltas'} · ${x.costo}`;
+    $('[data-dice]').textContent = x.por; bs.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.forma === forma)));
+  };
+  bs.forEach((b) => { b.onclick = () => { forma = b.dataset.forma as Forma; pinta(); }; });
+  tam.oninput = pinta; pinta();
+</script>
+<style>
+  .rejilla { margin: 18px 0; padding: 18px; border: 1px solid color-mix(in srgb, var(--lima) 45%, transparent); background: var(--panel); }
+  .formas { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; } [aria-pressed='true'] { background: #8a2cff; border-color: #8a2cff; }
+  label b { color: #ffd500; } input { display: block; width: 100%; margin: 6px 0 14px; }
+  .dos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; min-height: 262px; align-items: start; } pre { font-size: .98rem; line-height: 1.7; overflow-x: auto; }
+  .puntos :global(p) { display: flex; gap: 4px; margin: 0 0 4px; height: 12px; } .puntos :global(i) { flex: 0 1 12px; height: 12px; border-radius: 50%; background: var(--lima); }
+  .total { margin: 14px 0 6px; font: 900 1.4rem/1.25 var(--titulo); color: var(--lima); } [data-dice] { min-height: 3.2em; }
+  @media (max-width: 600px) { .dos { grid-template-columns: 1fr; align-content: start; } }
+</style>

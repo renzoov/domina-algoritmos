@@ -1,0 +1,11 @@
+---
+import Laminas from './Laminas.astro';
+---
+<Laminas id="invariante" nombre="La frase que siempre es cierta"><label>Tu lista<input type="text" value="4, 7, 2, 9, 5" style="width: 12em" autocomplete="off" /></label></Laminas>
+<script>
+  import { invarianteMayor } from '../../graficos/demostrar';
+  import { leerLista } from '../../graficos/empezar';
+  import { laminas } from '../../scripts/laminas';
+  const campo = document.querySelector<HTMLInputElement>('[data-laminas="invariante"] .datos input')!;
+  campo.oninput = laminas('invariante', () => { const l = leerLista(campo.value); return l && l.length >= 2 && l.length <= 8 ? invarianteMayor(l) : 'Escribe de 2 a 8 números enteros, separados por comas.'; });
+</script>

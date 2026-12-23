@@ -1,0 +1,9 @@
+---
+import Laminas from './Laminas.astro';
+---
+<Laminas id="arreglo" nombre="Un arreglo que duplica su tamaño" />
+<script>
+  import { arregloDinamico } from '../../graficos/memoria';
+  import { laminas } from '../../scripts/laminas';
+  laminas('arreglo', () => arregloDinamico(9));
+</script>

@@ -1,0 +1,89 @@
+---
+minutos: 9
+resumen: "Cada función que llamas ocupa memoria hasta que termina. Cómo crece y se vacía la pila de llamadas."
+preguntas:
+  - pregunta: "Una función a llama a b, y b llama a c. ¿Cuál termina primero?"
+    opciones:
+      - texto: "a"
+      - texto: "b"
+      - texto: "c"
+        bien: true
+    explica: "La última en entrar es la primera en salir."
+  - pregunta: "¿Qué guarda la caja de una llamada?"
+    opciones:
+      - texto: "Sus variables y el punto al que debe volver."
+        bien: true
+      - texto: "Todo el programa."
+      - texto: "Solo el resultado."
+    explica: "Por eso, al terminar, el programa sigue justo donde estaba."
+  - pregunta: "Una función se llama a sí misma n veces antes de empezar a volver. ¿Memoria?"
+    opciones:
+      - texto: "O(1)"
+      - texto: "O(n)"
+        bien: true
+      - texto: "O(n²)"
+    explica: "Hay n cajas a la vez en la pila, aunque no crees ninguna lista."
+---
+import Llamadas from '../../../../components/graficos/Llamadas.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Cuando una función llama a otra, se queda a medias y luego **sigue donde estaba**. ¿Dónde apunta el programa por dónde iba y cuánto valían sus variables?
+
+## Míralo paso a paso
+
+<Llamadas />
+
+Este es el programa del dibujo:
+
+```
+impuesto(precio)
+    devolver precio × 0,2
+
+precioFinal(precio)
+    i ← impuesto(precio)
+    devolver precio + i
+
+principal()
+    total ← precioFinal(100)
+    escribir total
+```
+
+Fíjate en `precioFinal`. Al llegar a su primera línea tiene que parar, porque necesita el valor de `impuesto`. Cuando lo recibe, sigue **en esa misma línea**: guarda el 20 en `i` y pasa a la siguiente. No empieza de nuevo.
+
+## La idea
+
+Cada llamada recibe una caja con sus variables y el punto al que debe volver. Las cajas se apilan: es la **pila de llamadas**. Al terminar una función, su caja se quita.
+
+Es una pila como la de platos: la última en llegar es la primera en irse.
+
+## Cuenta como memoria
+
+Lo que importa es **cuántas cajas hay a la vez**, no cuántas llamadas se hacen en total.
+
+| Código | Cajas a la vez | Memoria |
+|---|---|---|
+| Un ciclo que llama mil veces a una función | 1 | `O(1)` |
+| Una función que se llama a sí misma n veces seguidas | n | `O(n)` |
+| Una búsqueda por mitades hecha con recursión | log₂ n | `O(log n)` |
+
+En el primer caso, cada caja se quita antes de poner la siguiente.
+
+## Cuando un programa falla
+
+El mensaje de error suele mostrar esta pila: qué función falló, quién la llamó y quién llamó a esa. Se llama **traza**. Busca en ella la primera línea que sea tuya.
+
+<Ojo>
+
+**La recursión no es gratis.** Aunque no crees ninguna lista, cada llamada pendiente ocupa sitio.
+
+**La pila tiene un límite.** Si se llena, el programa falla. Lo verás en la sección 9.
+
+</Ojo>
+
+## En resumen
+
+- Cada llamada ocupa una caja **hasta que termina**.
+- Cuenta las cajas que hay **a la vez**.
+- La traza de un error es una foto de la pila.

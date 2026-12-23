@@ -1,0 +1,9 @@
+---
+import Laminas from './Laminas.astro';
+---
+<Laminas id="alias" nombre="Dos variables y una sola lista" />
+<script>
+  import { alias } from '../../graficos/datos';
+  import { laminas } from '../../scripts/laminas';
+  laminas('alias', () => alias());
+</script>

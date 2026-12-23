@@ -1,0 +1,75 @@
+---
+minutos: 9
+resumen: "El mismo algoritmo puede tardar poco o mucho según los datos: qué es el peor caso, el mejor y el promedio."
+preguntas:
+  - pregunta: "Buscas de uno en uno en una lista de n números. ¿Cuál es el peor caso?"
+    opciones:
+      - texto: "Está en el medio."
+      - texto: "Está al final, o no está."
+        bien: true
+      - texto: "Está al principio."
+    explica: "En los dos casos hay que mirar los n."
+  - pregunta: "¿Por qué se suele hablar del peor caso?"
+    opciones:
+      - texto: "Porque es una garantía: nunca será peor que eso."
+        bien: true
+      - texto: "Porque es el que más ocurre."
+      - texto: "Porque es el más fácil de programar."
+    explica: "Si el peor caso es aceptable, los demás también."
+  - pregunta: "Un algoritmo tiene mejor caso O(1) y peor caso O(n). ¿Qué dice eso?"
+    opciones:
+      - texto: "Que casi siempre es O(1)."
+      - texto: "Que depende de los datos, sin decir cuál es más frecuente."
+        bien: true
+      - texto: "Que está mal calculado."
+    explica: "Para saber lo habitual hace falta el caso promedio."
+---
+import PeorMejor from '../../../../components/graficos/PeorMejor.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Buscas un nombre en una lista. A veces es el primero; a veces, el último. El algoritmo es el mismo, pero el trabajo **no**. ¿Qué número das cuando te preguntan cuánto cuesta?
+
+## Míralo
+
+<PeorMejor />
+
+## La idea
+
+| Caso | Qué significa | En esta búsqueda |
+|---|---|---|
+| **Mejor** | Los datos más favorables | 1 mirada: `O(1)` |
+| **Peor** | Los datos más desfavorables | n miradas: `O(n)` |
+| **Promedio** | Lo esperado con datos al azar | (n + 1) ÷ 2, si está: `O(n)` |
+
+¿De dónde sale (n + 1) ÷ 2? Con 5 nombres, el que buscas puede estar en cualquiera de los cinco sitios, y cuesta 1, 2, 3, 4 o 5 miradas. El promedio es (1 + 2 + 3 + 4 + 5) ÷ 5 = **3**, que es (5 + 1) ÷ 2. Esto supone que todos los sitios son igual de probables.
+
+El promedio mira la mitad que el peor, pero **crece igual**. Por eso los dos son `O(n)`.
+
+## Cuál usar
+
+- El **peor caso** es una promesa: nunca será peor. Es el que se usa si no se dice otra cosa.
+- El **promedio** describe el día a día, pero depende de cómo sean los datos.
+- El **mejor caso** casi nunca ayuda a decidir: cualquiera acierta con suerte.
+
+A veces el promedio y el peor son muy distintos. El ordenamiento rápido es `O(n log n)` de promedio y `O(n²)` en su peor caso. Lo verás en la ruta 4.
+
+## Inténtalo
+
+<Construyelo ejercicio="cuenta-miradas" pide="Así compruebas tú los tres casos." />
+
+<Ojo>
+
+**Peor caso no es «muchos datos».** Es la peor **disposición** de los datos para un mismo tamaño.
+
+**El promedio esconde supuestos.** «Al azar» puede no parecerse a tus datos reales, que a menudo ya vienen casi ordenados.
+
+</Ojo>
+
+## En resumen
+
+- El costo depende del tamaño **y** de cómo vienen los datos.
+- Si no se aclara, se habla del **peor caso**.
+- El promedio es útil si conoces tus datos.

@@ -1,0 +1,97 @@
+---
+minutos: 8
+resumen: "Qué puede cambiar una función en los datos que le pasas y qué no."
+preguntas:
+  - pregunta: "Una función recibe un número y le suma 1. ¿Cambia tu variable?"
+    opciones:
+      - texto: "No: trabaja con una copia."
+        bien: true
+      - texto: "Sí, siempre."
+      - texto: "Solo si se llaman igual."
+    explica: "Si quieres el nuevo valor, devuélvelo."
+  - pregunta: "En Java, una función añade un elemento a la lista que recibe. ¿Lo ves fuera?"
+    opciones:
+      - texto: "No."
+      - texto: "Sí: las dos referencias llevan a la misma lista."
+        bien: true
+      - texto: "Solo si la devuelve."
+    explica: "Se copió la flecha, no la lista."
+  - pregunta: "En Java, una función hace lista = otra. ¿Cambia la variable de fuera?"
+    opciones:
+      - texto: "Sí."
+      - texto: "No: solo cambia la flecha de dentro."
+        bien: true
+      - texto: "Da un error."
+    explica: "Reasignar y modificar son cosas distintas."
+---
+import Pasar from '../../../../components/graficos/Pasar.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Llamas a una función con tus datos. Cuando termina, ¿**siguen igual**? A veces sí y a veces no, y parece caprichoso.
+
+## Míralo paso a paso
+
+Así funciona en Python, JavaScript y Java, entre otros.
+
+<Pasar />
+
+## La idea
+
+La función recibe **una copia de lo que hay en la variable**:
+
+- Si hay un **número**, copia el número. Lo de fuera no cambia.
+- Si hay una **referencia**, copia la flecha. Los dos llegan al mismo objeto.
+
+Por eso hay que distinguir dos acciones:
+
+| Dentro de la función | ¿Se nota fuera? |
+|---|---|
+| **Modificar**: añadir a la lista, cambiar una posición | Sí |
+| **Reasignar**: hacer que la variable apunte a otra cosa | No |
+
+En código, las dos acciones se parecen mucho:
+
+```
+modificar(l)
+    añadir 7 a l
+
+reasignar(l)
+    l ← [0]
+
+datos ← [1, 2]
+modificar(datos)    → [1, 2, 7]
+reasignar(datos)    → [1, 2, 7]
+```
+
+`modificar` sigue la flecha y cambia lo que hay al final. `reasignar` borra su flecha y dibuja otra: la variable `datos`, fuera, conserva la suya.
+
+La forma segura de «reasignar hacia fuera» es **devolver** el valor nuevo: `datos ← nuevaLista(datos)`.
+
+## Los que son distintos
+
+- **C++** copia el `vector` entero, salvo que pidas una referencia con `&`.
+- **PHP** se comporta como si copiara los arreglos, salvo que uses `&`. Los objetos se comparten.
+- **Go** copia arreglos y *structs*. Los *slices* y los mapas comparten su contenido.
+- **Rust** te obliga a decirlo: prestar para leer, `&`; prestar para cambiar, `&mut`; o entregar.
+- **C#** copia los `struct` y comparte los objetos de una `class`.
+
+## Funciones que no dan sorpresas
+
+Elige una de las dos y dilo en el nombre o en la documentación:
+
+1. **Modifica** lo que recibe y no devuelve nada, como `lista.sort()` en Python.
+2. **No toca** lo que recibe y devuelve algo nuevo, como `sorted(lista)`.
+
+<Ojo>
+
+**La trampa de Python.** Un valor por defecto como `def f(x, lista=[])` se crea una sola vez y se comparte entre llamadas. Usa `None` y crea la lista dentro.
+
+</Ojo>
+
+## En resumen
+
+- La función recibe una **copia de la variable**: el valor o la flecha.
+- **Modificar** se nota fuera; **reasignar**, no.
+- Deja claro si tu función cambia lo que recibe.

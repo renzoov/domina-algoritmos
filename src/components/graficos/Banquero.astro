@@ -1,0 +1,9 @@
+---
+import Laminas from './Laminas.astro';
+---
+<Laminas id="banquero" nombre="Cada elemento paga tres monedas" />
+<script>
+  import { banquero } from '../../graficos/memoria';
+  import { laminas } from '../../scripts/laminas';
+  laminas('banquero', () => banquero(9));
+</script>

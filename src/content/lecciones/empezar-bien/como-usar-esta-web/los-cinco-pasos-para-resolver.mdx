@@ -1,5 +1,5 @@
 ---
-minutos: 10
+minutos: 12
 resumen: "Un método para problemas nuevos: entender, hacer ejemplos, empezar por la fuerza bruta, mejorar y probar."
 preguntas:
   - pregunta: "¿Para qué sirve escribir primero la solución lenta?"
@@ -47,6 +47,26 @@ Más importante que la respuesta es **cómo llegar a ella**. Estos cinco pasos s
 | 4. Mejorar | ¿Qué trabajo estoy repitiendo? |
 | 5. Probar | ¿Da lo que esperaba en todos mis ejemplos? |
 
+## El ejemplo completo
+
+Es el del dibujo: la lista 2, 11, 7, 4, 9, 3 y la meta, 10.
+
+1. **Entender.** Entran una lista y una meta. Sale «sí» o «no». No se puede usar dos veces el mismo número.
+2. **Ejemplos.** Aquí la respuesta es «sí», por el 7 y el 3. Un caso raro: con la lista 5, 1 y la meta 10 es «no», porque solo hay un 5.
+3. **Fuerza bruta.** Probar todas las parejas: 2 + 11, 2 + 7, 2 + 4… Funciona.
+4. **Mejorar.** Al llegar a un número, solo hay **uno** que le sirve: el que falta para la meta. Basta con recordar los que ya vimos.
+
+| Número | Falta | Ya vistos | ¿Está? |
+|---|---|---|---|
+| 2 | 8 | ninguno | No |
+| 11 | −1 | 2 | No |
+| 7 | 3 | 2, 11 | No |
+| 4 | 6 | 2, 11, 7 | No |
+| 9 | 1 | 2, 11, 7, 4 | No |
+| 3 | 7 | 2, 11, 7, 4, 9 | **Sí** |
+
+5. **Probar.** Con el caso raro, al llegar al 5 falta otro 5 y todavía no hay ninguno visto. Con el 1 falta un 9, y tampoco está: «no». Correcto.
+
 ## El paso difícil es el 4
 
 Para mejorar una solución, prueba estas preguntas:
@@ -55,7 +75,7 @@ Para mejorar una solución, prueba estas preguntas:
 - **¿Ayudaría que estuviera ordenado?** Quizá compense ordenarlo primero.
 - **¿Qué estructura responde rápido a mi pregunta?** Aquí la pregunta era «¿ya vi el que falta?», y la responde un conjunto.
 
-En el ejemplo, la fuerza bruta cuesta `O(n²)` y la mejora, `O(n)`. A cambio usa memoria para recordar los números vistos.
+En el ejemplo, con mil números, la fuerza bruta puede probar casi **medio millón** de parejas. La mejora mira cada número **una vez**. A cambio usa memoria para recordar los ya vistos. En la ruta 2 lo escribirás así: de `O(n²)` a `O(n)`.
 
 <Ojo>
 

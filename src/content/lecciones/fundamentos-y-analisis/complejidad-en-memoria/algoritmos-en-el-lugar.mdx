@@ -1,0 +1,85 @@
+---
+minutos: 9
+resumen: "Cómo transformar una lista sin crear otra, con el ejemplo de darle la vuelta, en 9 lenguajes."
+preguntas:
+  - pregunta: "¿Qué significa que un algoritmo trabaje «en el lugar»?"
+    opciones:
+      - texto: "Que no usa variables."
+      - texto: "Que transforma los datos donde están, con muy poca memoria extra."
+        bien: true
+      - texto: "Que se ejecuta sin internet."
+    explica: "Unas pocas variables están permitidas. Una copia entera, no."
+  - pregunta: "Al invertir una lista de 7 elementos, ¿cuántos intercambios haces?"
+    opciones:
+      - texto: "7"
+      - texto: "3"
+        bien: true
+      - texto: "4"
+    explica: "El del medio se queda donde está."
+  - pregunta: "¿Cuál es el riesgo de modificar la lista recibida?"
+    opciones:
+      - texto: "Que tarde más."
+      - texto: "Que otra parte del programa todavía necesite la original."
+        bien: true
+      - texto: "Que ocupe más memoria."
+    explica: "Si alguien más la usa, conviene copiarla o avisar."
+---
+import Invertir from '../../../../components/graficos/Invertir.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Quieres darle la vuelta a una lista. Lo fácil es crear otra y llenarla al revés, pero eso **duplica la memoria**. ¿Se puede hacer con la misma?
+
+## Míralo paso a paso
+
+<Invertir />
+
+## La idea
+
+Pon un marcador en cada extremo, intercambia lo que señalan y acércalos. Cuando se juntan, terminaste.
+
+Trabajar **en el lugar** es transformar los datos donde están, con `O(1)` de memoria extra o muy poca más. Aquí son dos marcadores.
+
+## El código
+
+<ElCodigo algoritmo="invertir" />
+
+Hace n ÷ 2 intercambios: tiempo `O(n)` y memoria extra `O(1)`.
+
+## Línea por línea
+
+- `izquierda` y `derecha` empiezan en los extremos: la primera posición y la última, que es el tamaño menos 1.
+- El ciclo sigue mientras `izquierda` sea **menor** que `derecha`. Si son iguales, señalan el del medio, que no hay que mover. Si se cruzaron, ya está todo.
+- El intercambio necesita cuidado. Si escribes `lista[izquierda] = lista[derecha]` y después al revés, **pierdes** el primer valor. Por eso algunos lenguajes guardan uno en una variable y otros cambian los dos a la vez.
+- Después, cada marcador avanza un lugar hacia el centro.
+
+Con 4 elementos: se cambian el 0 y el 3, después el 1 y el 2. Los marcadores quedan cruzados y termina. Con la lista vacía, `derecha` empieza en −1 y el ciclo no llega a entrar.
+
+## Inténtalo
+
+<Construyelo algoritmo="invertir" />
+
+## ¿En el lugar o con una copia?
+
+| En el lugar | Con una copia |
+|---|---|
+| Hay muchísimos datos | Caben de sobra |
+| Nadie más usa la lista original | Quieres conservar la original |
+| La memoria es escasa | Prefieres un código más fácil de seguir |
+
+Los lenguajes suelen ofrecer las dos. En Python, `lista.reverse()` cambia la lista y `reversed(lista)` no la toca. En JavaScript, `reverse()` la cambia y `toReversed()` devuelve otra.
+
+<Ojo>
+
+**El error clásico es dar la vuelta completa.** Si el ciclo llega hasta el final en vez de parar en el medio, cada pareja se intercambia dos veces y la lista queda como al principio.
+
+</Ojo>
+
+## En resumen
+
+- En el lugar: misma lista, `O(1)` de memoria extra.
+- **Dos marcadores** que se acercan resuelven muchos problemas así.
+- Modificar la entrada ahorra memoria, pero avisa a quien la usa.

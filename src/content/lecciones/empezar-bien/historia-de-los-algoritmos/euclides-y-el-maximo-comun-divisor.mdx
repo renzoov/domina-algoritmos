@@ -1,5 +1,5 @@
 ---
-minutos: 10
+minutos: 11
 resumen: "El algoritmo de Euclides para hallar el máximo común divisor, explicado con cuadrados y con código en 9 lenguajes."
 origen:
   anio: "300 a. C."
@@ -68,13 +68,27 @@ Funciona porque un número que divide a 48 y a 18 también divide a lo que sobra
 
 Euclides restaba el menor del mayor una y otra vez. Hoy usamos el resto de la división, que hace todas esas restas de una sola vez.
 
+## El mismo ejemplo, con números
+
+Divide el mayor entre el menor y quédate con lo que sobra. Después repite con el menor y ese resto:
+
+| División | Cabe | Sobra |
+|---|---|---|
+| 48 entre 18 | 2 veces | 12 |
+| 18 entre 12 | 1 vez | 6 |
+| 12 entre 6 | 2 veces | 0 |
+
+Cuando no sobra nada, la respuesta es el último número por el que dividiste: **6**. La baldosa mide 6 por 6: caben 8 a lo largo y 3 a lo ancho.
+
 ## El código
 
 <ElCodigo algoritmo="mcd" />
 
 ## Cuánto cuesta
 
-Cada dos vueltas, el número mayor queda en menos de la mitad. Por eso los pasos crecen muy despacio: es un costo `O(log n)`, donde `n` es el menor de los dos números. La memoria extra es `O(1)`.
+Cada dos vueltas, el número mayor queda en menos de la mitad. Por eso los pasos crecen muy despacio: con números de un millón, bastan unas pocas decenas.
+
+En esta web verás ese costo escrito así: `O(log n)`, donde `n` es el menor de los dos números. Por ahora léelo como «**crece muy despacio**». La memoria extra es `O(1)`: «**siempre la misma**, sin importar los datos». La ruta 2 explica esta forma de escribir desde cero.
 
 El peor caso aparece con dos números de Fibonacci seguidos. Prueba 89 y 55 en el dibujo: siempre cabe un solo cuadrado hasta llegar al final.
 

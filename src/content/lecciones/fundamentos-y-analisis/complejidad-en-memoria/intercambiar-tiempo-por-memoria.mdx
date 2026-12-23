@@ -1,0 +1,89 @@
+---
+minutos: 9
+resumen: "Guardar resultados para no repetir trabajo: cuándo compensa gastar memoria para ganar tiempo."
+preguntas:
+  - pregunta: "¿Qué ganas al guardar resultados ya calculados?"
+    opciones:
+      - texto: "Tiempo, a cambio de memoria."
+        bien: true
+      - texto: "Memoria, a cambio de tiempo."
+      - texto: "Las dos cosas siempre."
+    explica: "No repites el cálculo, pero ocupas sitio para recordarlo."
+  - pregunta: "Necesitas la suma de un solo tramo, una vez. ¿Preparas la tabla?"
+    opciones:
+      - texto: "Sí, siempre es mejor."
+      - texto: "No: sumar el tramo cuesta como mucho lo mismo."
+        bien: true
+      - texto: "Solo si está ordenada."
+    explica: "Preparar la tabla ya recorre toda la lista."
+  - pregunta: "La lista cambia a cada momento. ¿Qué pasa con la tabla de sumas?"
+    opciones:
+      - texto: "Nada."
+      - texto: "Queda desactualizada y hay que rehacerla."
+        bien: true
+      - texto: "Se arregla sola."
+    explica: "Lo que guardas tiene que seguir siendo cierto. Para datos que cambian hay otras estructuras."
+---
+import Acumulados from '../../../../components/graficos/Acumulados.astro';
+import Tramos from '../../../../components/graficos/Tramos.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tienes las ventas de cada día del año y te preguntan una y otra vez: ¿cuánto se vendió **entre estas dos fechas**? Sumar los días cada vez repite casi el mismo trabajo.
+
+## Míralo paso a paso
+
+<Acumulados />
+
+## La idea
+
+Prepara una vez una tabla con las **sumas acumuladas**. Después, cada pregunta es una resta: lo acumulado hasta el final menos lo acumulado antes del principio.
+
+Gastas memoria, `O(n)`, y cada respuesta pasa de `O(n)` a `O(1)`.
+
+### Por qué funciona la resta
+
+La lista es 3, 1, 4, 1, 5, 9 y quieres la suma de las posiciones 2 a 4: 4 + 1 + 5 = 10.
+
+- Lo acumulado hasta la 4 es 3 + 1 + 4 + 1 + 5 = **14**. Tiene lo que quieres, y de más el 3 y el 1 del principio.
+- Lo acumulado hasta la 1 es 3 + 1 = **4**: justo lo que sobra.
+- 14 − 4 = **10**.
+
+En general: `acumulado[hasta] − acumulado[desde − 1]`.
+
+¿Y si el tramo empieza en la posición 0? No hay nada antes que quitar, y la posición −1 no existe. Hay dos salidas: tratar ese caso aparte, o poner un **0 al principio** de la tabla para que la resta siempre funcione.
+
+## ¿Compensa?
+
+Depende de **cuántas veces** vayas a preguntar. Se cuenta el peor caso: tramos que abarcan casi toda la lista.
+
+<Tramos />
+
+## El mismo truco en todas partes
+
+| Dónde | Qué se guarda |
+|---|---|
+| Tu navegador | Imágenes ya descargadas |
+| Una tabla hash | Dónde está cada dato |
+| El índice de un libro | En qué página está cada tema |
+| Programación dinámica | Respuestas de problemas más pequeños |
+
+También funciona al revés: un archivo comprimido ocupa menos, pero hay que **gastar tiempo** en abrirlo.
+
+## Inténtalo
+
+<Construyelo ejercicio="suma-de-tramo" pide="Recorre la lista una sola vez, sin importar cuántos tramos te pidan. Cuidado con los tramos que empiezan en 0." />
+
+<Ojo>
+
+**Lo guardado envejece.** Si los datos cambian, hay que actualizar la copia o borrarla. Olvidarlo es una causa muy común de errores.
+
+</Ojo>
+
+## En resumen
+
+- Recordar resultados cambia **memoria por tiempo**.
+- Compensa si los vas a usar **muchas veces**.
+- Lo que guardas tiene que seguir siendo verdad.

@@ -1,0 +1,38 @@
+---
+// Sección 7: mide dos tareas en el navegador del alumno. Las tareas están en src/graficos/cronometro.ts.
+import { DUELOS, type Cual } from '../../graficos/cronometro';
+interface Props { duelo: Cual }
+const { duelo } = Astro.props;
+const d = DUELOS[duelo];
+---
+<figure class="crono" data-crono={duelo}>
+  <p>{d.explica}</p>
+  <div class="fila"><span>{d.a.nombre}</span><div><i data-ba></i></div><b data-a>–</b></div>
+  <div class="fila otra"><span>{d.b.nombre}</span><div><i data-bb></i></div><b data-b>–</b></div>
+  <button type="button" class="principal" data-medir>Medir en mi navegador</button>
+  <p role="status" data-dice>El resultado cambia según tu equipo.</p>
+</figure>
+<script>
+  import { DUELOS, mejorTiempo, type Cual } from '../../graficos/cronometro';
+  document.querySelectorAll<HTMLElement>('[data-crono]').forEach((f) => {
+    const $ = <T extends HTMLElement>(s: string) => f.querySelector<T>(s)!, d = DUELOS[f.dataset.crono as Cual], medir = $<HTMLButtonElement>('[data-medir]');
+    const ms = (x: number) => (x < .1 ? 'menos de 0,1 ms' : `${x.toFixed(1).replace('.', ',')} ms`);
+    let listas: [() => number, () => number] | undefined;
+    medir.onclick = () => {
+      medir.disabled = true; medir.textContent = 'Midiendo…';
+      setTimeout(() => {
+        listas ??= [d.a.prepara(), d.b.prepara()];
+        const a = mejorTiempo(listas[0]), b = mejorTiempo(listas[1]), tope = Math.max(a, b, .01), veces = Math.max(a, b) / Math.max(Math.min(a, b), .01);
+        $('[data-a]').textContent = ms(a); $('[data-b]').textContent = ms(b); $('[data-ba]').style.width = `${(a / tope) * 100}%`; $('[data-bb]').style.width = `${(b / tope) * 100}%`;
+        $('[data-dice]').textContent = veces < 1.3 ? 'Casi empatan en tu equipo. Prueba otra vez: a veces influye lo que esté haciendo la computadora.' : `«${a < b ? d.a.nombre : d.b.nombre}» fue ${(veces < 10 ? veces.toFixed(1) : String(Math.round(veces))).replace('.', ',')} veces más rápido.`;
+        medir.disabled = false; medir.textContent = 'Medir otra vez';
+      }, 40);
+    };
+  });
+</script>
+<style>
+  .crono { margin: 18px 0; padding: 18px; border: 1px solid color-mix(in srgb, var(--lima) 45%, transparent); background: var(--panel); }
+  .fila { display: grid; grid-template-columns: 200px minmax(0, 1fr) 130px; gap: 14px; align-items: center; margin: 12px 0; line-height: 1.3; } .fila i { display: block; width: 0; min-width: 4px; height: 24px; background: var(--lima); transition: width .4s; } .otra i { background: var(--fucsia); } .fila > b { text-align: right; }
+  [data-dice] { min-height: 3.2em; margin-top: 12px; font-weight: 700; }
+  @media (max-width: 600px) { .fila { grid-template-columns: 1fr auto; } .fila > div { grid-column: 1 / -1; grid-row: 2; } }
+</style>

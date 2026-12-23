@@ -1,0 +1,84 @@
+---
+minutos: 9
+resumen: "Leer los mismos números en otro orden puede tardar varias veces más. La culpa es de la distancia a la memoria."
+preguntas:
+  - pregunta: "¿Por qué recorrer por filas suele ser más rápido?"
+    opciones:
+      - texto: "Porque hay menos números."
+      - texto: "Porque los vecinos ya vienen en la caché."
+        bien: true
+      - texto: "Porque las filas son más cortas."
+    explica: "Al leer un dato, el procesador trae también los de al lado."
+  - pregunta: "¿Qué es la caché?"
+    opciones:
+      - texto: "Una copia de seguridad."
+      - texto: "Una memoria pequeña y muy rápida, pegada al procesador."
+        bien: true
+      - texto: "Parte del disco."
+    explica: "Guarda lo que se acaba de usar y lo que está cerca."
+  - pregunta: "¿Cambia la O grande al recorrer por columnas?"
+    opciones:
+      - texto: "Sí, pasa a O(n²)."
+      - texto: "No: se leen los mismos números."
+        bien: true
+      - texto: "Sí, pasa a O(log n)."
+    explica: "Es el mismo número de pasos. Lo que cambia es lo que tarda cada uno."
+---
+import Cronometro from '../../../../components/graficos/Cronometro.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tienes una tabla de 2048 por 2048 números y quieres sumarlos. ¿Da igual recorrerla **por filas o por columnas**? Son los mismos números y la misma cantidad de sumas.
+
+## Mídelo
+
+<Cronometro duelo="cache" />
+
+## Qué está pasando
+
+El procesador es rapidísimo; la memoria, no tanto. Para no esperar, guarda cerca una copia de lo último que usó: la **caché**.
+
+Y no trae un número suelto. Trae un **bloque de vecinos**, normalmente 64 bytes: dieciséis números de 4 bytes.
+
+- **Por filas**, lees uno y los quince siguientes ya están ahí.
+- **Por columnas**, saltas 2048 números cada vez. Casi nunca está cerca.
+
+### Contar los viajes
+
+Imagina una tabla de 16 columnas. Cada viaje a la memoria trae 16 números, es decir, una fila completa.
+
+- **Por filas:** un viaje trae la fila 1 y la usas entera. Otro trae la fila 2. Con 16 filas, **16 viajes**.
+- **Por columnas:** lees el primero de la fila 1, y llega toda la fila. Después saltas a la fila 2, y llega otra. Si la caché es pequeña, al volver a la fila 1 para la segunda columna ya la ha soltado y hay que traerla **otra vez**. En el peor caso, 16 × 16 = **256 viajes**.
+
+Los números sumados son los mismos: 256. Lo que cambia es cuántas veces esperas. Es como hacer la compra: puedes traer 16 cosas en un viaje, o ir 16 veces a por una.
+
+## Las distancias
+
+Son valores **aproximados**, de una [lista muy conocida](https://gist.github.com/jboner/2841832) de hacia 2012. Cambian con cada equipo; quédate con la proporción.
+
+| Leer de… | Tiempo aproximado | Si la caché tardara 1 segundo |
+|---|---|---|
+| La caché más cercana | 0,5 nanosegundos | 1 segundo |
+| La memoria principal | 100 nanosegundos | Más de 3 minutos |
+| Un disco SSD, al azar | 150 000 nanosegundos | Unos 3 días y medio |
+
+## Cómo aprovecharlo
+
+- Recorre los datos **en el orden en que están guardados**.
+- Junta lo que se usa junto.
+- Prefiere un arreglo a muchos objetos sueltos.
+
+<Ojo>
+
+**Depende del lenguaje.** En C, Rust o NumPy las tablas suelen estar guardadas fila tras fila. En Fortran, columna tras columna: ahí conviene al revés.
+
+**Con tablas pequeñas no se nota.** Si todo cabe en la caché, el orden casi da igual.
+
+</Ojo>
+
+## En resumen
+
+- La memoria lejana es **cientos de veces** más lenta que la cercana.
+- Leer en orden aprovecha los **vecinos** que ya llegaron.
+- La O no lo ve; el cronómetro, sí.

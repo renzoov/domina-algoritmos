@@ -1,0 +1,9 @@
+---
+import Laminas from './Laminas.astro';
+---
+<Laminas id="punteros" nombre="Una casilla que guarda una dirección" />
+<script>
+  import { punteros } from '../../graficos/datos';
+  import { laminas } from '../../scripts/laminas';
+  laminas('punteros', () => punteros());
+</script>

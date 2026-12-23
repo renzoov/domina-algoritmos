@@ -1,0 +1,89 @@
+---
+minutos: 8
+resumen: "Un programa puede acertar muchas veces y seguir teniendo un error. Encuéntralo con un solo caso."
+preguntas:
+  - pregunta: "Un programa acierta en 1000 pruebas. ¿Es correcto?"
+    opciones:
+      - texto: "Sí."
+      - texto: "No se sabe: solo que acierta en esas."
+        bien: true
+      - texto: "Solo si son números grandes."
+    explica: "Puede fallar en la que no probaste."
+  - pregunta: "¿Cuántos casos hacen falta para saber que un programa está mal?"
+    opciones:
+      - texto: "Uno."
+        bien: true
+      - texto: "La mitad."
+      - texto: "Todos."
+    explica: "Un contraejemplo basta."
+  - pregunta: "¿Podrías probar todas las parejas de enteros de 64 bits?"
+    opciones:
+      - texto: "Sí, en una tarde."
+      - texto: "No: son demasiadas."
+        bien: true
+      - texto: "Sí, con más memoria."
+    explica: "Son 2¹²⁸ parejas. Ninguna computadora terminaría."
+---
+import PruebaBisiesto from '../../../../components/graficos/PruebaBisiesto.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Has probado tu programa con diez casos y todos salen bien. Lo publicas y al día siguiente falla. **¿Qué hiciste mal?** Quizá nada: probar enseña que hay errores, no que no los hay.
+
+## Encuentra el fallo
+
+<PruebaBisiesto />
+
+## La idea
+
+- **Un contraejemplo** demuestra que un programa está mal.
+- **Mil aciertos** no demuestran que esté bien.
+
+Y probarlo todo no es posible: una función que suma dos enteros de 64 bits tiene 2¹²⁸ entradas distintas.
+
+El informático Edsger Dijkstra lo resumió así: las pruebas pueden mostrar que hay errores, **nunca que no los hay**.
+
+## Dos herramientas que se ayudan
+
+| | Demostrar | Probar |
+|---|---|---|
+| Cubre | Todos los casos | Los que eliges |
+| Se equivoca si | Te saltas un paso | Te falta un caso |
+| Sirve para | El algoritmo | El código que escribiste |
+
+Puedes demostrar una idea correcta y escribirla mal. Por eso se usan **las dos**.
+
+## Cómo elegir mejor tus casos
+
+Los años 2023, 2024, 2025 y 2026 no encontraron el error, aunque fueran cuatro pruebas. Todos recorren **los mismos dos caminos**: se divide entre 4 o no se divide.
+
+La regla completa tiene cuatro situaciones, y basta un año de cada una:
+
+| Situación | Año | Bisiesto |
+|---|---|---|
+| No se divide entre 4 | 2023 | No |
+| Entre 4, pero no entre 100 | 2024 | Sí |
+| Entre 100, pero no entre 400 | 1900 | No |
+| Entre 400 | 2000 | Sí |
+
+Cuatro casos **distintos** valen más que cuatrocientos parecidos. Lee el enunciado, busca cada «si», «pero» y «salvo», y prueba los dos lados.
+
+## Inténtalo
+
+Arregla el programa. La regla del calendario tiene tres partes.
+
+<Construyelo ejercicio="es-bisiesto" pide="Entre 4 sí, entre 100 no, entre 400 sí. Piensa en qué orden preguntarlo." />
+
+<Ojo>
+
+**Un error famoso.** Muchos programas trataron 1900 como bisiesto. Excel [lo sigue haciendo](https://support.microsoft.com/kb/214326), para ser compatible con uno anterior.
+
+</Ojo>
+
+## En resumen
+
+- Un solo caso basta para saber que está **mal**.
+- Muchos aciertos no aseguran que esté **bien**.
+- **Demuestra** la idea y **prueba** el código.

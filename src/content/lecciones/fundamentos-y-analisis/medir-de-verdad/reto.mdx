@@ -1,0 +1,65 @@
+---
+titulo: "Reto: que no te engañe el reloj"
+minutos: 13
+resumen: "Decide qué está pasando en cinco medidas y programa la mediana, que no se deja engañar por un valor raro."
+preguntas:
+  - pregunta: "¿Qué es más fiable para resumir varias medidas?"
+    opciones:
+      - texto: "La primera."
+      - texto: "El promedio."
+      - texto: "La menor o la mediana."
+        bien: true
+    explica: "Un solo valor raro estropea el promedio."
+  - pregunta: "Cambias O(n²) por O(n log n) y con 10 datos va más lento. ¿Lo deshaces?"
+    opciones:
+      - texto: "Sí, claramente."
+      - texto: "Depende: prueba con el tamaño que tendrás de verdad."
+        bien: true
+      - texto: "Nunca."
+    explica: "Con 10 datos mandan las constantes; con 100 000, la forma de crecer."
+  - pregunta: "El perfilador dice que el 80 % del tiempo se va en leer archivos. ¿Qué mejoras?"
+    opciones:
+      - texto: "El ordenamiento."
+      - texto: "La lectura de archivos."
+        bien: true
+      - texto: "Los nombres de las variables."
+    explica: "Ahí está el tiempo."
+  - pregunta: "Dos recorridos O(n) de la misma tabla tardan muy distinto. ¿Primera sospecha?"
+    opciones:
+      - texto: "Un error de cálculo."
+      - texto: "El orden en que leen la memoria."
+        bien: true
+      - texto: "El color de la pantalla."
+    explica: "Leer vecinos aprovecha la caché."
+  - pregunta: "Tu medida da siempre 0 en C++. ¿Qué puede haber pasado?"
+    opciones:
+      - texto: "El código es perfecto."
+      - texto: "El compilador eliminó un cálculo que nadie usa."
+        bien: true
+      - texto: "Falta memoria."
+    explica: "Usa el resultado para que no pueda borrarlo."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Este reto junta las cinco lecciones: interpretar medidas, programar una herramienta para resumirlas y responder las preguntas de **Ponte a prueba**.
+
+## Primera parte
+
+<Clasifica titulo="¿Qué está pasando?" pide="Elige la explicación más probable de cada medida." opciones={["La constante", "La caché", "Una interrupción", "La O grande"]} casos={[{ texto: "Nueve medidas dan 10 ms y una da 70.", es: "Una interrupción", porque: "El sistema hizo otra cosa justo entonces." }, { texto: "Al pasar de 1000 a 10 000 datos, tarda 100 veces más.", es: "La O grande", porque: "Diez veces más datos y cien veces más tiempo: crece como n²." }, { texto: "Sumar una tabla por columnas tarda más que por filas.", es: "La caché", porque: "Los mismos pasos, pero saltando por la memoria." }, { texto: "Dos ciclos de n vueltas: uno suma y el otro crea un texto por número. El segundo tarda más.", es: "La constante", porque: "La misma forma de crecer, con más trabajo en cada vuelta." }]} />
+
+## Segunda parte
+
+Mediste cinco veces: 12, 11, 90, 12 y 13. El promedio es 27,6, y **ninguna medida se parece a eso**. La **mediana** es 12: el valor del medio después de ordenar.
+
+Tu función recibe los tiempos y devuelve la mediana. Si hay una cantidad par, es el promedio de los dos del medio.
+
+<Construyelo ejercicio="mediana" pide="Puedes usar el ordenamiento de tu lenguaje. En JavaScript, cuidado: sort() ordena como texto si no le dices otra cosa." />
+
+## Lo que te llevas
+
+- Repite, y resume con el **menor** o la **mediana**.
+- La O dice cómo crece; la constante y la caché, cuánto tarda.
+- Antes de mejorar algo, **perfila**.
+
+La siguiente sección abre la memoria para ver qué hay dentro: bits, direcciones y referencias.

@@ -1,0 +1,88 @@
+---
+minutos: 9
+resumen: "Una forma sencilla de demostrar un costo amortizado: que las operaciones baratas ahorren para las caras."
+preguntas:
+  - pregunta: "¿Qué representan las monedas?"
+    opciones:
+      - texto: "Dinero real del programa."
+      - texto: "Trabajo que se paga por adelantado."
+        bien: true
+      - texto: "La memoria disponible."
+    explica: "No existen en el código: son una forma de llevar la cuenta."
+  - pregunta: "¿Qué hay que comprobar para que el método valga?"
+    opciones:
+      - texto: "Que sobre mucho ahorro."
+      - texto: "Que el ahorro nunca quede por debajo de cero."
+        bien: true
+      - texto: "Que todas las operaciones cuesten igual."
+    explica: "Si nunca falta, lo cobrado cubre todo el trabajo real."
+  - pregunta: "Cobras 3 por operación y nunca te quedas en deuda. ¿Qué puedes afirmar?"
+    opciones:
+      - texto: "Que cada operación cuesta 3."
+      - texto: "Que n operaciones cuestan como mucho 3n."
+        bien: true
+      - texto: "Que la peor cuesta 3."
+    explica: "Por eso el costo amortizado es O(1)."
+---
+import Banquero from '../../../../components/graficos/Banquero.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Viste que añadir a una lista sale barato de media. Pero un dibujo no es una prueba. ¿Cómo **demuestras** que el promedio nunca se dispara?
+
+## Míralo paso a paso
+
+Cada elemento que entra paga **3 monedas**. Escribir uno gasta 1 y copiar uno gasta 1.
+
+<Banquero />
+
+## La idea
+
+Cobra de más en las operaciones baratas y guarda la diferencia. Cuando llega la cara, **págala con el ahorro**.
+
+¿Por qué 3?
+
+- 1 para escribirse ahora.
+- 1 para copiarse a sí mismo en la próxima mudanza.
+- 1 para copiar a un elemento antiguo, que ya gastó lo suyo.
+
+Entre una mudanza y la siguiente entran tantos elementos nuevos como antiguos había. Cada nuevo paga su copia y la de un antiguo: **alcanza justo**.
+
+## La cuenta completa
+
+| Elemento | Paga | Gasta | Ahorro |
+|---|---|---|---|
+| 1 | 3 | 1 | 2 |
+| 2 | 3 | 2: copia 1 y escribe | 3 |
+| 3 | 3 | 3: copia 2 y escribe | 3 |
+| 4 | 3 | 1 | 5 |
+| 5 | 3 | 5: copia 4 y escribe | 3 |
+| 6, 7 y 8 | 3 cada uno | 1 cada uno | 9 |
+| 9 | 3 | 9: copia 8 y escribe | 3 |
+
+Mira la última mudanza. Entre el 5 y el 8 entraron **cuatro** elementos nuevos, y hay que copiar **ocho**: esos cuatro y los cuatro antiguos. Cada nuevo dejó 2 monedas ahorradas: 4 × 2 = 8. Justo lo que cuesta.
+
+En la próxima mudanza pasará lo mismo con 8 nuevos y 16 copias. Por eso funciona **siempre**, y no solo en esta tabla.
+
+## Cómo usarlo
+
+1. Elige un precio por operación.
+2. Comprueba que, pase lo que pase, el ahorro **nunca baja de 0**.
+3. Entonces, n operaciones cuestan como mucho n veces ese precio.
+
+El trabajo está en acertar con el precio. Si te quedas corto, el ahorro se vuelve negativo; si te pasas, la afirmación es verdad, pero dice menos.
+
+<Ojo>
+
+**Las monedas no están en el código.** Nadie las programa: solo sirven para razonar.
+
+**Con 2 no alcanza.** Prueba a mano: al añadir el quinto habría deuda.
+
+</Ojo>
+
+## En resumen
+
+- Las operaciones baratas **ahorran** para las caras.
+- Si el ahorro nunca es negativo, el precio es un techo del **costo amortizado**.
+- Añadir a una lista cuesta 3 monedas: `O(1)` amortizado.

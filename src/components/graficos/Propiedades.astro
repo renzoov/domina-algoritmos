@@ -1,0 +1,28 @@
+---
+// Lección 10.6: pruebas aleatorias que encuentran un fallo y lo reducen.
+import { PROPIEDADES } from '../../graficos/demostrar';
+---
+<figure class="prop" data-propiedades>
+  <p>Una función <b>ordenar</b> tiene un error escondido. Elige qué debe cumplir y lanza 100 listas al azar.</p>
+  <div class="formas" role="group" aria-label="Propiedad">{Object.entries(PROPIEDADES).map(([id, p], i) => <button type="button" data-prop={id} aria-pressed={i === 0 ? 'true' : 'false'}>{p.nombre}</button>)}</div>
+  <button type="button" class="principal" data-lanzar>Lanzar 100 pruebas</button>
+  <p class="total" data-total>Sin probar todavía</p><ol data-pasos></ol><p role="status" data-dice>Ordenar 3, 1, 2 da 1, 2, 3. Parece que funciona.</p>
+</figure>
+<script>
+  import { PROPIEDADES, buscaFallo, ordenarMal } from '../../graficos/demostrar';
+  const f = document.querySelector<HTMLElement>('[data-propiedades]')!, bs = [...f.querySelectorAll<HTMLButtonElement>('[data-prop]')], pon = (s: string, t: string) => { f.querySelector(s)!.textContent = t; };
+  let cual: keyof typeof PROPIEDADES = 'orden';
+  bs.forEach((b) => { b.onclick = () => { cual = b.dataset.prop as keyof typeof PROPIEDADES; bs.forEach((o) => o.setAttribute('aria-pressed', String(o === b))); }; });
+  f.querySelector<HTMLButtonElement>('[data-lanzar]')!.onclick = () => {
+    const r = buscaFallo(PROPIEDADES[cual].cumple), pasos = f.querySelector('[data-pasos]')!;
+    if (!r) { pon('[data-total]', '100 de 100 pasan'); pasos.innerHTML = ''; pon('[data-dice]', cual === 'orden' ? 'El resultado siempre queda en orden. Pero ¿basta con eso? Prueba la otra propiedad.' : 'Esta vez hubo suerte. Lánzalas otra vez.'); return; }
+    const u = r.pasos.at(-1)!; pon('[data-total]', `Falló en la prueba ${r.intento}`);
+    pasos.innerHTML = [...new Set([r.pasos[0], u])].map((l, i) => `<li>${i ? 'Reducida: ' : 'Falla con: '}${l.join(', ')}</li>`).join('');
+    pon('[data-dice]', `El caso más pequeño que falla es ${u.join(', ')}: devuelve solo ${ordenarMal(u).join(', ')}. ¡Pierde los repetidos!`);
+  };
+</script>
+<style>
+  .prop { margin: 18px 0; padding: 18px; border: 1px solid color-mix(in srgb, var(--lima) 45%, transparent); background: var(--panel); }
+  label b { color: #ffd500; } input[type='range'] { display: block; width: 100%; margin: 6px 0 14px; } .total { margin: 10px 0 6px; font: 900 1.4rem/1.25 var(--titulo); color: var(--lima); } [data-dice] { min-height: 3.2em; }
+  .formas { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; } [aria-pressed='true'] { background: #8a2cff; border-color: #8a2cff; } ol { min-height: 3.6em; margin: 0 0 10px; padding: 0; list-style: none; font: 700 1rem/1.8 var(--mono); }
+</style>

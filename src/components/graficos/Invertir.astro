@@ -1,0 +1,11 @@
+---
+import Laminas from './Laminas.astro';
+---
+<Laminas id="invertir" nombre="Invertir una lista sin crear otra"><label>Tu lista<input type="text" value="1, 2, 3, 4, 5, 6, 7" style="width: 13em" autocomplete="off" /></label></Laminas>
+<script>
+  import { invertir } from '../../graficos/memoria';
+  import { leerLista } from '../../graficos/empezar';
+  import { laminas } from '../../scripts/laminas';
+  const campo = document.querySelector<HTMLInputElement>('[data-laminas="invertir"] .datos input')!;
+  campo.oninput = laminas('invertir', () => { const l = leerLista(campo.value); return l && l.length >= 2 && l.length <= 9 ? invertir(l) : 'Escribe de 2 a 9 números enteros, separados por comas.'; });
+</script>

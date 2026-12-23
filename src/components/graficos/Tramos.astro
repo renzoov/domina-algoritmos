@@ -1,0 +1,24 @@
+---
+// Lección 5.4: el mismo trabajo con y sin una tabla preparada.
+---
+<figure class="tramos" data-tramos>
+  <label>Preguntas: <b data-q></b><input type="range" min="0" max="6" value="3" data-preguntas aria-label="Cantidad de preguntas" /></label>
+  <table><thead><tr><th>Con 10 000 números</th><th>Sumar cada vez</th><th>Preparar una tabla</th></tr></thead><tbody><tr><td>Pasos</td><td data-a></td><td data-b></td></tr><tr><td>Memoria extra</td><td data-ma></td><td data-mb></td></tr></tbody></table>
+  <p role="status" data-dice></p>
+</figure>
+<script>
+  import { tramos } from '../../graficos/memoria';
+  import { miles } from '../../graficos/mates';
+  const f = document.querySelector<HTMLElement>('[data-tramos]')!, r = f.querySelector<HTMLInputElement>('[data-preguntas]')!, pon = (s: string, t: string) => { f.querySelector(s)!.textContent = t; };
+  r.oninput = () => {
+    const q = 10 ** Number(r.value), t = tramos(10_000, q);
+    pon('[data-q]', miles(q)); r.setAttribute('aria-valuetext', miles(q));
+    pon('[data-a]', miles(t.directo.pasos)); pon('[data-b]', miles(t.tabla.pasos)); pon('[data-ma]', '1 casilla'); pon('[data-mb]', `${miles(t.tabla.memoria)} casillas`);
+    pon('[data-dice]', q === 1 ? 'Para una sola pregunta, la tabla no compensa.' : `La tabla da unas ${miles(Math.round(t.directo.pasos / t.tabla.pasos))} veces menos pasos, a cambio de memoria.`);
+  };
+  r.dispatchEvent(new Event('input'));
+</script>
+<style>
+  .tramos { margin: 18px 0; padding: 18px; border: 1px solid color-mix(in srgb, var(--lima) 45%, transparent); background: var(--panel); }
+  label b { color: #ffd500; } input { display: block; width: 100%; margin: 6px 0 14px; } table { width: 100%; margin: 0 0 12px; font-variant-numeric: tabular-nums; } [data-dice] { font-weight: 700; min-height: 3.2em; }
+</style>

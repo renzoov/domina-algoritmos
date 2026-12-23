@@ -1,0 +1,88 @@
+---
+minutos: 10
+resumen: "Las siete formas de crecer que aparecen en casi todos los algoritmos, comparadas con pasos y con tiempos."
+preguntas:
+  - pregunta: "Con un millón de datos, ¿cuál es más rápido?"
+    opciones:
+      - texto: "O(n)"
+      - texto: "O(log n)"
+        bien: true
+      - texto: "O(n log n)"
+    explica: "log₂ de un millón es cerca de 20 pasos."
+  - pregunta: "Un algoritmo O(n²) tarda 1 segundo con 1000 datos. ¿Y con 10 000?"
+    opciones:
+      - texto: "10 segundos"
+      - texto: "Unos 100 segundos"
+        bien: true
+      - texto: "1000 segundos"
+    explica: "Diez veces más datos son 10² = 100 veces más trabajo."
+  - pregunta: "¿Con cuál puedes trabajar solo si hay unas pocas decenas de datos?"
+    opciones:
+      - texto: "O(n²)"
+      - texto: "O(n log n)"
+      - texto: "O(2ⁿ)"
+        bien: true
+    explica: "Cada dato nuevo duplica el trabajo. Con 100 ya es imposible."
+---
+import Carrera from '../../../../components/graficos/Carrera.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Hay miles de algoritmos, pero casi todos crecen de **siete maneras**. Si las conoces, puedes saber si un programa aguantará antes de ejecutarlo.
+
+## Míralo
+
+Aumenta n. La ventana se aleja para que quepa todo: fíjate en qué curvas se vuelven un muro.
+
+<Carrera />
+
+## Una por una
+
+| Costo | Nombre | Si duplicas los datos… | Ejemplo |
+|---|---|---|---|
+| `O(1)` | Constante | Nada cambia | Leer una posición de un arreglo |
+| `O(log n)` | Logarítmico | Un paso más | Búsqueda binaria |
+| `O(n)` | Lineal | El doble | Recorrer una lista |
+| `O(n log n)` | Casi lineal | Un poco más del doble | Ordenar bien |
+| `O(n²)` | Cuadrático | Cuatro veces más | Comparar todos con todos |
+| `O(2ⁿ)` | Exponencial | Se eleva al cuadrado | Probar todos los grupos |
+| `O(n!)` | Factorial | Se dispara | Probar todos los órdenes |
+
+## Cómo reconocerlas
+
+- **`O(1)`**: haces lo mismo haya diez datos o un millón. Sabes la posición y vas.
+- **`O(log n)`**: en cada paso **descartas una parte** de lo que queda.
+- **`O(n)`**: miras **cada dato** un número fijo de veces.
+- **`O(n log n)`**: haces una pasada completa por cada mitad posible. Con 8 datos, ordenar por mezcla da 3 rondas de 8: 24 pasos.
+- **`O(n²)`**: por cada dato, vuelves a mirar **todos los demás**.
+- **`O(2ⁿ)`**: cada dato puede **estar o no estar**, y pruebas todas las opciones. Un dato más duplica el trabajo.
+- **`O(n!)`**: pruebas todos los **órdenes** posibles. Con 10 datos ya son 3 628 800.
+
+## ¿Hasta dónde llega cada uno?
+
+Si tienes cerca de un segundo y cien millones de pasos sencillos, estos son tamaños **orientativos**:
+
+| Datos | Suele bastar con |
+|---|---|
+| Hasta 10 | `O(n!)` |
+| Hasta 25 | `O(2ⁿ)` |
+| Hasta 10 000 | `O(n²)` |
+| Hasta un millón | `O(n log n)` |
+| Cien millones | `O(n)` |
+
+En programación competitiva se usa al revés: miras cuántos datos hay y **deduces qué algoritmo esperan**.
+
+<Ojo>
+
+**`O(1)` no es «un solo paso».** Es una cantidad que no depende de n. Pueden ser cien pasos, siempre los mismos.
+
+**Con pocos datos el orden cambia.** Con n = 5, n² son 25 pasos y 2ⁿ, 32: casi igual. La diferencia aparece al crecer.
+
+</Ojo>
+
+## En resumen
+
+- De mejor a peor: 1, log n, n, n log n, n², 2ⁿ y n!.
+- Entre `O(n log n)` y `O(n²)` está la frontera de lo que aguanta **muchos datos**.
+- 2ⁿ y n! solo sirven con muy pocos.

@@ -1,5 +1,5 @@
 ---
-minutos: 9
+minutos: 10
 resumen: "Qué es una potencia, qué es un logaritmo y por qué uno crece sin freno y el otro casi no se mueve."
 preguntas:
   - pregunta: "¿Cuánto es log₂ 32?"
@@ -63,6 +63,16 @@ Hay una forma más fácil de verlo: cuántas veces puedes **partir por la mitad*
 | 1 000 000 000 | 30 |
 
 Multiplicar los datos por mil solo suma **diez pasos**. Por eso un algoritmo de costo `O(log n)` apenas nota que la lista creció.
+
+## Calcular uno sin calculadora
+
+¿Cuánto es log₂ 100? Parte por la mitad y cuenta:
+
+100 → 50 → 25 → 12,5 → 6,25 → 3,1 → 1,6 → 0,8
+
+Con seis mitades todavía pasas de 1, y con siete ya no llegas. El logaritmo está **entre 6 y 7**: es 6,64.
+
+También puedes ir al revés: 2⁶ es 64 y 2⁷ es 128. Como 100 está entre los dos, su logaritmo está entre 6 y 7. Para analizar un algoritmo, esa precisión casi siempre basta.
 
 <Ojo>
 

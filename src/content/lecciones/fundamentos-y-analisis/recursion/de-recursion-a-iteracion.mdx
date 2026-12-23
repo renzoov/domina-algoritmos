@@ -1,0 +1,115 @@
+---
+minutos: 12
+resumen: "Cómo convertir una función recursiva en un ciclo: con variables si es sencilla, o con una pila tuya."
+preguntas:
+  - pregunta: "Una recursión de cola se convierte en…"
+    opciones:
+      - texto: "Dos funciones."
+      - texto: "Un ciclo con unas variables."
+        bien: true
+      - texto: "Un árbol."
+    explica: "Los parámetros pasan a ser variables que cambian en cada vuelta."
+  - pregunta: "¿Cuándo necesitas una pila propia?"
+    opciones:
+      - texto: "Siempre."
+      - texto: "Cuando quedan varias cosas pendientes a la vez."
+        bien: true
+      - texto: "Cuando la lista es corta."
+    explica: "Por ejemplo, al recorrer un árbol o listas dentro de listas."
+  - pregunta: "¿Qué ventaja tiene una pila propia?"
+    opciones:
+      - texto: "Usa menos memoria siempre."
+      - texto: "Vive en el montón, así que puede crecer mucho más."
+        bien: true
+      - texto: "Es más corta de escribir."
+    explica: "La pila de llamadas tiene un límite pequeño."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import ConPila from '../../../../components/graficos/ConPila.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tu función recursiva es clara, pero con cien mil datos **la pila se llena**. Quieres el mismo resultado sin recursión.
+
+## Si es una línea recta
+
+Si la función se llama **una sola vez**, basta un ciclo. El factorial con acumulador se traduce así:
+
+| Recursión de cola | Ciclo |
+|---|---|
+| Parámetro `n` | Variable que cambia en cada vuelta |
+| Parámetro `ac` | Variable con el resultado |
+| Caso base | Condición para terminar |
+
+Con la suma de 1 a n se ve la traducción completa. Primero, la recursión de cola:
+
+```
+suma(n, ac)
+    si n = 0
+        devolver ac
+    devolver suma(n − 1, ac + n)
+```
+
+Y ahora el ciclo:
+
+```
+suma(n)
+    ac ← 0
+    mientras n ≠ 0
+        ac ← ac + n
+        n ← n − 1
+    devolver ac
+```
+
+El caso base, «n = 0», se convierte en la condición **contraria**: sigue mientras n no sea 0. Los valores que pasabas en la llamada son ahora los que guardas al final de cada vuelta.
+
+Cuidado con el orden: si restas 1 a n antes de sumarlo, el resultado cambia. En la llamada, los dos valores se calculaban a la vez.
+
+Ahora hazlo tú con el factorial.
+
+<Construyelo algoritmo="factorial" pide="Con un ciclo, sin que la función se llame a sí misma." />
+
+## Si se abre en ramas
+
+Con listas dentro de listas, o árboles, quedan **varias cosas pendientes**. Haz tú lo que hacía el lenguaje: guárdalas en una pila.
+
+<ConPila />
+
+El esquema sirve para casi todo:
+
+1. Pon el problema inicial en la pila.
+2. **Mientras** no esté vacía, saca uno.
+3. Si es pequeño, resuélvelo. Si no, pon sus partes en la pila.
+
+El programa del dibujo es este:
+
+```
+pila ← [caja]
+total ← 0
+mientras pila no esté vacía
+    x ← sacar de pila
+    si x es un número
+        total ← total + x
+    si no
+        poner en pila lo que hay en x
+devolver total
+```
+
+En la versión recursiva, el lenguaje recordaba por ti qué listas quedaban a medias. Aquí lo recuerda tu variable `pila`.
+
+La memoria sigue siendo la misma en O grande, pero está en el montón, que es **mucho mayor**.
+
+<Ojo>
+
+**El orden se invierte.** Lo último que pones es lo primero que sale. Si necesitas ir de izquierda a derecha, pon las partes al revés.
+
+**Con una cola en vez de una pila**, el recorrido cambia: va por niveles. Lo usarás en árboles y grafos.
+
+</Ojo>
+
+## En resumen
+
+- Una sola llamada: un **ciclo**.
+- Varias ramas: una **pila tuya**.
+- Todo lo recursivo se puede escribir sin recursión.

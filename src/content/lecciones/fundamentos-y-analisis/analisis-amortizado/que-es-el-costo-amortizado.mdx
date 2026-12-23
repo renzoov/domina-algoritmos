@@ -1,0 +1,81 @@
+---
+minutos: 9
+resumen: "Una operación puede ser cara de vez en cuando y barata de media. Cómo se mide eso sin hacer trampas."
+preguntas:
+  - pregunta: "¿Qué es el costo amortizado?"
+    opciones:
+      - texto: "El costo de la operación más barata."
+      - texto: "El total de una serie de operaciones, repartido entre todas."
+        bien: true
+      - texto: "El costo con datos al azar."
+    explica: "Es un reparto: las baratas compensan a la cara."
+  - pregunta: "¿En qué se diferencia del caso promedio?"
+    opciones:
+      - texto: "En nada."
+      - texto: "No depende del azar: vale para cualquier serie de operaciones."
+        bien: true
+      - texto: "El amortizado es menos exacto."
+    explica: "El promedio supone cómo son los datos. El amortizado es una garantía sobre el total."
+  - pregunta: "Una operación es O(1) amortizada. ¿Puede tardar mucho alguna vez?"
+    opciones:
+      - texto: "No, nunca."
+      - texto: "Sí, pero las demás lo compensan."
+        bien: true
+      - texto: "Solo si el código tiene un error."
+    explica: "La garantía es sobre el total, no sobre cada operación."
+---
+import CostosPorOperacion from '../../../../components/graficos/CostosPorOperacion.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un billete de autobús cuesta 1. Un abono de 30 viajes cuesta 20 **de golpe**. El día que lo compras parece caro, pero repartido entre los viajes sale a menos de 1.
+
+Con algunas operaciones pasa lo mismo: casi siempre baratas y, de vez en cuando, carísimas.
+
+## Míralo
+
+Cada barra es el costo de añadir un elemento a una lista. La línea verde es el promedio.
+
+<CostosPorOperacion />
+
+## La idea
+
+El **costo amortizado** reparte el total entre todas las operaciones:
+
+`costo total de n operaciones ÷ n`
+
+Si solo miras el peor caso, dirías que añadir cuesta `O(n)`. Es verdad para una operación suelta, pero engaña: hacer n seguidas **no** cuesta n veces eso.
+
+## Hazlo con números
+
+Añades 9 elementos a una lista que empieza con sitio para 1 y se duplica al llenarse. Cuando no cabe, hay que copiar todos los que había:
+
+| Elemento | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+|---|---|---|---|---|---|---|---|---|---|
+| Copias | 0 | 1 | 2 | 0 | 4 | 0 | 0 | 0 | 8 |
+| Costo | 1 | 2 | 3 | 1 | 5 | 1 | 1 | 1 | 9 |
+
+El noveno cuesta 9. Si creyeras que todos cuestan eso, calcularías 9 × 9 = 81. La suma real es **24**: menos de 3 por elemento.
+
+La operación cara existe, pero para llegar a ella tuvieron que pasar antes muchas baratas. **No puede ocurrir dos veces seguidas**: después de duplicar, vuelve a haber sitio de sobra.
+
+## No es un promedio con suerte
+
+| | Caso promedio | Costo amortizado |
+|---|---|---|
+| ¿Depende del azar? | Sí, de cómo vengan los datos | No |
+| ¿Qué asegura? | Lo esperado | El total de **cualquier** serie |
+| Ejemplo | Buscar en una lista | Añadir al final de un arreglo |
+
+<Ojo>
+
+**Cada operación suelta puede ser lenta.** Si tu programa no puede detenerse ni un instante, como en un marcapasos, el amortizado no basta: mira el peor caso.
+
+</Ojo>
+
+## En resumen
+
+- Amortizado: el total, **repartido** entre las operaciones.
+- Lo caro tiene que ser **raro** para que se compense.
+- Es una garantía sobre la serie completa, sin azar.

@@ -1,0 +1,21 @@
+---
+// Lección 9.8: llena la pila de llamadas del navegador, sin peligro: el navegador la corta y el error se recoge.
+---
+<figure class="hondo" data-hondo>
+  <p>Este botón ejecuta una función que se llama a sí misma <b>sin caso base</b>. Tu navegador la detendrá.</p>
+  <button type="button" class="principal" data-ir>Llenar la pila</button>
+  <p class="total" data-total>¿Cuántas llamadas aguantará?</p><p role="status" data-dice>No hay peligro: solo falla esa función.</p>
+</figure>
+<script>
+  import { miles } from '../../graficos/mates';
+  const f = document.querySelector<HTMLElement>('[data-hondo]')!;
+  f.querySelector<HTMLButtonElement>('[data-ir]')!.onclick = () => {
+    let n = 0; const baja = (): number => { n++; return baja() + 1; };
+    try { baja(); } catch (e) { f.querySelector('[data-total]')!.textContent = `${miles(n)} llamadas`; f.querySelector('[data-dice]')!.textContent = `Y entonces llegó el error: ${(e as Error).name}: ${(e as Error).message}`; }
+  };
+</script>
+<style>
+  .hondo { margin: 18px 0; padding: 18px; border: 1px solid color-mix(in srgb, var(--lima) 45%, transparent); background: var(--panel); }
+  label b { color: #ffd500; } input[type='range'] { display: block; width: 100%; margin: 6px 0 14px; } .total { margin: 10px 0 6px; font: 900 1.4rem/1.25 var(--titulo); color: var(--lima); } [data-dice] { min-height: 3.2em; }
+  .principal { margin-top: 12px; } [data-dice] { overflow-wrap: anywhere; }
+</style>

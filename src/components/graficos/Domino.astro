@@ -1,0 +1,27 @@
+---
+// Lección 10.3: la inducción necesita las dos condiciones.
+---
+<figure class="dom" data-domino>
+  <label><input type="checkbox" data-primera /> Cae la primera ficha (caso base)</label>
+  <label><input type="checkbox" data-paso /> Cada ficha que cae tumba a la siguiente (paso)</label>
+  <div class="fichas" data-fichas aria-hidden="true">{Array.from({ length: 10 }, () => <i></i>)}</div>
+  <p class="total" data-total></p><p role="status" data-dice></p>
+</figure>
+<script>
+  import { domino } from '../../graficos/demostrar';
+  const f = document.querySelector<HTMLElement>('[data-domino]')!, a = f.querySelector<HTMLInputElement>('[data-primera]')!, b = f.querySelector<HTMLInputElement>('[data-paso]')!, fs = [...f.querySelectorAll<HTMLElement>('[data-fichas] i')];
+  const pinta = () => {
+    const c = domino(a.checked, b.checked), n = c.filter(Boolean).length;
+    fs.forEach((x, i) => { x.classList.toggle('cae', c[i]); x.style.transitionDelay = `${c[i] ? i * 90 : 0}ms`; });
+    f.querySelector('[data-total]')!.textContent = n === 10 ? 'Caen todas' : n ? 'Cae solo 1' : 'No cae ninguna';
+    f.querySelector('[data-dice]')!.textContent = n === 10 ? 'Con las dos condiciones caen todas, aunque la fila fuera infinita.' : n ? 'Hay caso base, pero falta el paso: la caída no se contagia.' : b.checked ? 'Cada una tumbaría a la siguiente, pero nadie empuja la primera.' : 'Activa las condiciones, primero de una en una.';
+  };
+  a.onchange = b.onchange = pinta; pinta();
+</script>
+<style>
+  .dom { margin: 18px 0; padding: 18px; border: 1px solid color-mix(in srgb, var(--lima) 45%, transparent); background: var(--panel); }
+  label b { color: #ffd500; } input[type='range'] { display: block; width: 100%; margin: 6px 0 14px; } .total { margin: 10px 0 6px; font: 900 1.4rem/1.25 var(--titulo); color: var(--lima); } [data-dice] { min-height: 3.2em; }
+  label { display: flex; gap: 10px; align-items: center; min-height: 40px; } input { width: 20px; height: 20px; flex: none; accent-color: #b6ff00; }
+  .fichas { display: flex; gap: 6%; height: 120px; margin: 14px 0; padding: 0 12% 0 2%; align-items: end; border-bottom: 2px solid #8a83a0; overflow: hidden; } .fichas i { flex: 0 0 3.2%; height: 92px; background: var(--violeta); transform-origin: bottom right; transition: transform .35s, background .35s; } .fichas i:global(.cae) { transform: rotate(58deg); background: var(--lima); }
+  @media (prefers-reduced-motion: reduce) { .fichas i { transition: none; } }
+</style>

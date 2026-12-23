@@ -31,6 +31,6 @@ test('leer listas', () => { assert.deepEqual(leerLista('3, -1  4'), [3, -1, 4]);
 test('los repasos cruzan de mes', () => assert.deepEqual(repasos(new Date(2026, 11, 30)).map((d) => `${d.getMonth() + 1}-${d.getDate()}`), ['12-31', '1-2', '1-6', '1-13', '1-29']));
 for (const f of readdirSync('src/ejercicios').filter((x) => x !== 'tipos.ts')) test(`ejercicio ${f}: la solución pasa y la plantilla no`, async () => {
   const { default: e } = await import(`../src/ejercicios/${f}`);
-  const pasa = (codigo: string) => { const g = new Function(`${codigo}; return ${e.enPagina.javascript.funcion}`)(); return e.pruebas.every((p: { argumentos: unknown[]; espera: unknown }) => JSON.stringify(g(...p.argumentos)) === JSON.stringify(p.espera)); };
+  const pasa = (codigo: string) => { const g = new Function(`${codigo}; return ${e.enPagina.javascript.funcion}`)(); return e.pruebas.every((p: { argumentos: unknown[]; espera: unknown }) => JSON.stringify(g(...structuredClone(p.argumentos))) === JSON.stringify(p.espera)); };
   assert.ok(pasa(e.solucion)); assert.ok(!pasa(e.enPagina.javascript.plantilla));
 });

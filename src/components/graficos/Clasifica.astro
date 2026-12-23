@@ -1,6 +1,6 @@
 ---
 // Ejercicio de elegir la respuesta para varios casos, de uno en uno y siempre con las mismas opciones.
-interface Props { titulo: string; pide: string; opciones: string[]; casos: { texto: string; es: string; porque: string }[] }
+interface Props { titulo: string; pide: string; opciones: string[]; casos: { texto: string; codigo?: string; es: string; porque: string }[] }
 const { titulo, pide, opciones, casos } = Astro.props;
 const raro = casos.find((c) => !opciones.includes(c.es));
 if (raro) throw new Error(`«${raro.es}» no está entre las opciones de «${titulo}»`);
@@ -8,14 +8,14 @@ if (raro) throw new Error(`«${raro.es}» no está entre las opciones de «${tit
 <section class="clasifica" data-clasifica={JSON.stringify(casos)} aria-label={titulo}>
   <h3>{titulo}</h3>
   <p>{pide}</p>
-  <div class="tarjeta"><p class="lugar" data-lugar-caso></p><p class="caso" data-caso aria-live="polite"></p></div>
+  <div class="tarjeta"><p class="lugar" data-lugar-caso></p><p class="caso" data-caso aria-live="polite"></p><pre data-codigo hidden></pre></div>
   <div class="opciones">{opciones.map((o) => <button type="button" data-op={o}>{o}</button>)}</div>
   <p class="dice" data-dice role="status"></p>
   <button type="button" class="principal" data-sigue disabled>Siguiente</button>
 </section>
 <script>
   document.querySelectorAll<HTMLElement>('[data-clasifica]').forEach((caja) => {
-    const casos: { texto: string; es: string; porque: string }[] = JSON.parse(caja.dataset.clasifica!);
+    const casos: { texto: string; codigo?: string; es: string; porque: string }[] = JSON.parse(caja.dataset.clasifica!);
     const $ = <T extends HTMLElement>(s: string) => caja.querySelector<T>(s)!;
     const ops = [...caja.querySelectorAll<HTMLButtonElement>('[data-op]')], dice = $('[data-dice]'), sigue = $<HTMLButtonElement>('[data-sigue]');
     let n = 0, primeras = 0, fallo = false;
@@ -24,6 +24,8 @@ if (raro) throw new Error(`«${raro.es}» no está entre las opciones de «${tit
       const fin = n === casos.length;
       $('[data-lugar-caso]').textContent = fin ? 'Resultado' : `${n + 1} de ${casos.length}`;
       $('[data-caso]').textContent = fin ? `Acertaste ${primeras} de ${n} a la primera.` : casos[n].texto;
+      const pre = $('[data-codigo]'), codigo = fin ? undefined : casos[n].codigo;
+      pre.hidden = !codigo; pre.textContent = codigo ?? '';
       ops.forEach((b) => { b.className = ''; b.disabled = fin; });
       dice.textContent = ''; dice.className = 'dice';
       sigue.disabled = !fin;
@@ -47,6 +49,8 @@ if (raro) throw new Error(`«${raro.es}» no está entre las opciones de «${tit
   .tarjeta { min-height: 7.4em; margin: 14px 0; padding: 14px 18px; border-left: 5px solid var(--lima); background: var(--sup); }
   .lugar { font: 900 1.2rem/1.2 var(--titulo); color: var(--lima); margin-bottom: 6px; }
   .caso { font-size: 1.16rem; font-weight: 700; line-height: 1.45; }
+  pre { margin-top: 10px; font-size: .98rem; line-height: 1.6; overflow-x: auto; }
+  @media (max-width: 600px) { pre { font-size: .8rem; } .tarjeta { padding-inline: 12px; } }
   .opciones { display: flex; flex-wrap: wrap; gap: 9px; }
   .opciones button { flex: 1 1 150px; min-height: 50px; }
   .opciones button:disabled { opacity: .75; }

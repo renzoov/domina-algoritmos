@@ -1,0 +1,28 @@
+---
+// Lección 8.1: ocho interruptores y lo que significan.
+const PESOS = [128, 64, 32, 16, 8, 4, 2, 1], INICIO = 65;
+---
+<figure class="bits" data-bits>
+  <p>Pulsa los bits para encenderlos y apagarlos.</p>
+  <div class="ocho">{PESOS.map((p) => <button type="button" data-peso={p} aria-pressed={INICIO & p ? 'true' : 'false'} aria-label={`Bit que vale ${p}`}><b>{INICIO & p ? 1 : 0}</b><small>{p}</small></button>)}</div>
+  <p class="total" data-total></p>
+  <div class="lee"><p>Como número<b data-num></b></p><p>Como letra<b data-letra></b></p><p>Como gris<i data-gris></i></p></div>
+</figure>
+<script>
+  const f = document.querySelector<HTMLElement>('[data-bits]')!, bs = [...f.querySelectorAll<HTMLButtonElement>('[data-peso]')];
+  const pinta = () => {
+    const on = bs.filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => Number(b.dataset.peso)), n = on.reduce((a, b) => a + b, 0);
+    f.querySelector('[data-total]')!.textContent = `${on.join(' + ') || '0'}${on.length > 1 ? ` = ${n}` : ''}`;
+    f.querySelector('[data-num]')!.textContent = String(n); f.querySelector('[data-letra]')!.textContent = n > 32 && n < 127 ? String.fromCharCode(n) : 'no visible';
+    f.querySelector<HTMLElement>('[data-gris]')!.style.background = `rgb(${n} ${n} ${n})`;
+  };
+  bs.forEach((b) => { b.onclick = () => { const si = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(si)); b.querySelector('b')!.textContent = si ? '1' : '0'; pinta(); }; });
+  pinta();
+</script>
+<style>
+  .bits { margin: 18px 0; padding: 18px; border: 1px solid color-mix(in srgb, var(--lima) 45%, transparent); background: var(--panel); }
+  label b { color: #ffd500; } input[type='range'] { display: block; width: 100%; margin: 6px 0 14px; } .total { margin: 10px 0 6px; font: 900 1.4rem/1.25 var(--titulo); color: var(--lima); } [data-dice] { min-height: 3.2em; }
+  .ocho { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin: 14px 0; } .ocho button { display: grid; justify-items: center; padding: 10px 0; min-width: 0; font-family: var(--mono); } .ocho b { font-size: 1.4rem; } [aria-pressed='true'] { background: var(--lima); border-color: var(--lima); color: var(--sobre-lima); }
+  .total { min-height: 2.5em; } .lee { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; } .lee b { display: block; font: 700 1.3rem var(--mono); color: #ffd500; } .lee i { display: block; height: 34px; margin-top: 4px; border: 1px solid #8a83a0; }
+  @media (max-width: 600px) { .ocho { grid-template-columns: repeat(4, 1fr); } }
+</style>

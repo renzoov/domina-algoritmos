@@ -1,0 +1,67 @@
+---
+titulo: "Reto: con la misma memoria"
+minutos: 14
+resumen: "Calcula la memoria de cinco códigos y mueve los ceros de una lista sin crear otra."
+preguntas:
+  - pregunta: "Recorres una lista y guardas solo el mayor. ¿Tiempo y memoria extra?"
+    opciones:
+      - texto: "O(n) y O(1)"
+        bien: true
+      - texto: "O(n) y O(n)"
+      - texto: "O(1) y O(n)"
+    explica: "Miras todos los elementos, pero solo recuerdas uno."
+  - pregunta: "Dentro de un ciclo creas una lista de n elementos y la descartas en cada vuelta. ¿Memoria extra?"
+    opciones:
+      - texto: "O(n²)"
+      - texto: "O(n)"
+        bien: true
+      - texto: "O(1)"
+    explica: "Solo hay una viva a la vez, si el lenguaje ya liberó la anterior."
+  - pregunta: "¿Qué cuesta más memoria?"
+    opciones:
+      - texto: "Un ciclo de mil vueltas que llama a una función."
+      - texto: "Mil llamadas anidadas, una dentro de otra."
+        bien: true
+      - texto: "Da igual."
+    explica: "En el ciclo hay una caja a la vez. Anidadas, mil."
+  - pregunta: "Preguntas mil veces por tramos de una lista que no cambia. ¿Qué haces?"
+    opciones:
+      - texto: "Sumar cada vez."
+      - texto: "Preparar las sumas acumuladas."
+        bien: true
+      - texto: "Ordenar la lista."
+    explica: "Se prepara una vez y cada respuesta es una resta."
+  - pregunta: "¿Cuándo prefieres una copia en vez de trabajar en el lugar?"
+    opciones:
+      - texto: "Cuando falta memoria."
+      - texto: "Cuando otra parte del programa necesita la lista original."
+        bien: true
+      - texto: "Nunca."
+    explica: "Ahorrar memoria no compensa si rompes los datos de otro."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Este reto junta las cinco lecciones: medir la memoria, trabajar en el lugar y responder las preguntas de **Ponte a prueba**.
+
+## Primera parte
+
+<Clasifica titulo="¿Cuánta memoria extra?" pide="Sin contar la entrada ni la salida. Es el peor caso." opciones={["O(1)", "O(log n)", "O(n)", "O(n²)"]} casos={[{ texto: "Buscar el menor de una lista.", es: "O(1)", porque: "Solo recuerdas un candidato.", codigo: "menor ← lista[0]\npara cada x en lista\n    si x < menor\n        menor ← x" }, { texto: "Buscar repetidos con un conjunto.", es: "O(n)", porque: "Si no hay repetidos, los guarda todos.", codigo: "vistos ← conjunto vacío\npara cada x en lista\n    si x está en vistos\n        devolver sí\n    añadir x a vistos" }, { texto: "Una búsqueda por mitades con recursión.", es: "O(log n)", porque: "Hay log n llamadas esperando a la vez.", codigo: "buscar(tramo)\n    si queda uno, comprobarlo\n    buscar(una mitad del tramo)" }, { texto: "La distancia entre cada par de ciudades.", es: "O(n²)", porque: "Una casilla por cada pareja.", codigo: "tabla ← n filas de n casillas" }, { texto: "Invertir con dos marcadores.", es: "O(1)", porque: "Dos variables y la misma lista.", codigo: "mientras izq < der\n    intercambiar izq y der" }]} />
+
+## Segunda parte
+
+Te dan una lista de números. Lleva **todos los ceros al final** sin cambiar el orden de los demás: 0, 1, 0, 3, 12 queda en 1, 3, 12, 0, 0.
+
+Con otra lista es fácil. El reto es hacerlo **en el lugar**. Pista: un marcador recorre la lista y otro recuerda dónde va el siguiente número que no es cero.
+
+<Construyelo ejercicio="mueve-ceros" pide="Cambia la lista que recibes y devuélvela." />
+
+Las pruebas comprueban el resultado. Que no hayas creado otra lista **lo revisas tú**.
+
+## Lo que te llevas
+
+- La memoria se mide con O grande, en el momento de mayor uso.
+- La **pila de llamadas** también cuenta.
+- Memoria y tiempo se pueden **intercambiar**.
+
+La siguiente sección explica algo curioso: operaciones que a veces son carísimas y, aun así, salen baratas.

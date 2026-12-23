@@ -1,0 +1,78 @@
+---
+minutos: 7
+resumen: "La entrada, la salida y la memoria extra no son lo mismo. Cómo decir cuál estás contando."
+preguntas:
+  - pregunta: "Una función recibe una lista y devuelve otra con los cuadrados. Usa solo un contador más. ¿Memoria extra, sin contar la salida?"
+    opciones:
+      - texto: "O(1)"
+        bien: true
+      - texto: "O(n)"
+      - texto: "O(n²)"
+    explica: "La lista nueva es la respuesta que te pidieron. Aparte, solo hay un contador."
+  - pregunta: "Si alguien dice «usa O(n) de memoria», ¿qué conviene preguntar?"
+    opciones:
+      - texto: "En qué lenguaje."
+      - texto: "Si cuenta la entrada y la salida."
+        bien: true
+      - texto: "Cuánto tarda."
+    explica: "El mismo algoritmo puede ser O(1) u O(n) según lo que cuentes."
+  - pregunta: "¿Puede un algoritmo usar menos memoria total que la que ocupa su entrada?"
+    opciones:
+      - texto: "Nunca."
+      - texto: "Sí, si lee los datos de uno en uno."
+        bien: true
+      - texto: "Solo si están ordenados."
+    explica: "Para sumar un archivo enorme basta con guardar el total y el número actual."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Dos personas analizan la misma función. Una dice que usa `O(1)` de memoria y la otra, `O(n)`. **Las dos tienen razón**: están contando cosas distintas.
+
+## La idea
+
+| Memoria | Qué es | Ejemplo al calcular cuadrados |
+|---|---|---|
+| **Entrada** | Los datos que recibes | La lista de números |
+| **Salida** | Lo que te pidieron devolver | La lista de cuadrados |
+| **Extra** | Todo lo demás | Un contador |
+
+En esta web, cuando decimos «memoria extra», contamos **solo la tercera**. Si la salida también crece y es importante, lo decimos aparte.
+
+El mismo ejemplo, en pseudocódigo:
+
+```
+cuadrados(lista)
+    salida ← lista vacía
+    para cada x en lista
+        añadir x × x a salida
+    devolver salida
+```
+
+`lista` es la entrada: n casillas que ya existían. `salida` es lo que pidieron: otras n. Lo único propio es `x`: **una casilla**. Quien dice `O(1)` cuenta solo `x`. Quien dice `O(n)` cuenta también `salida`.
+
+## Clasifícala
+
+<Clasifica titulo="¿Qué memoria es?" pide="La función recibe una lista de palabras y devuelve las que no se repiten." opciones={["Entrada", "Salida", "Extra"]} casos={[{ texto: "La lista de palabras que llega a la función.", es: "Entrada", porque: "Son los datos del problema." }, { texto: "Un conjunto con las palabras que ya aparecieron.", es: "Extra", porque: "Lo creas tú para trabajar. Nadie te lo pidió." }, { texto: "La lista de palabras sin repetir que devuelves.", es: "Salida", porque: "Es la respuesta." }, { texto: "La variable que recorre la lista.", es: "Extra", porque: "Ocupa una casilla: O(1)." }]} />
+
+## Datos que no caben
+
+A veces ni siquiera la entrada cabe. ¿Cómo sumas un archivo de 500 gigabytes con 8 de memoria? Leyéndolo **de poco en poco**: lees un número, lo sumas y lo olvidas.
+
+Sirve si el algoritmo necesita recordar poco. La suma, el mayor o la cantidad se pueden calcular así. Para la mediana exacta no basta con un par de variables.
+
+<Ojo>
+
+**Pregunta en las entrevistas.** «¿Cuento la salida?» es una buena pregunta, y muestra que conoces la diferencia.
+
+**Cambiar la entrada tiene consecuencias.** Reutilizar la lista recibida ahorra memoria, pero quien te la dio quizá la quería intacta.
+
+</Ojo>
+
+## En resumen
+
+- Separa entrada, salida y **memoria extra**.
+- Di siempre cuál estás contando.
+- Leer de poco en poco permite trabajar con datos que no caben.

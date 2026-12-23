@@ -1,0 +1,9 @@
+---
+import Laminas from './Laminas.astro';
+---
+<Laminas id="con-pila" nombre="Una pila tuya en vez de recursión" />
+<script>
+  import { conPila } from '../../graficos/recursion';
+  import { laminas } from '../../scripts/laminas';
+  laminas('con-pila', () => conPila([1, [2, [3, 4]], 5]));
+</script>

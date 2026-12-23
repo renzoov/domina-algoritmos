@@ -1,0 +1,94 @@
+---
+minutos: 11
+resumen: "Cuatro reglas para sacar la O grande de un código mirando sus ciclos."
+preguntas:
+  - pregunta: "Un ciclo de n vueltas y, después, otro de n vueltas. ¿Costo?"
+    opciones:
+      - texto: "O(n)"
+        bien: true
+      - texto: "O(n²)"
+      - texto: "O(2n)"
+    explica: "Uno tras otro se suman: 2n, que es O(n)."
+  - pregunta: "Un ciclo de n vueltas y, dentro, una búsqueda binaria. ¿Costo?"
+    opciones:
+      - texto: "O(n)"
+      - texto: "O(n log n)"
+        bien: true
+      - texto: "O(n²)"
+    explica: "Se multiplican: n veces log n."
+  - pregunta: "Un ciclo recorre la lista a y, dentro, otro recorre la lista b. ¿Costo?"
+    opciones:
+      - texto: "O(n)"
+      - texto: "O(a + b)"
+      - texto: "O(a × b)"
+        bien: true
+    explica: "Son dos tamaños distintos, y cada uno lleva su letra."
+---
+import Rejilla from '../../../../components/graficos/Rejilla.astro';
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Contar cada paso de un programa largo es agotador. Por suerte, **los ciclos mandan**: basta con mirar cuántas vueltas dan y cómo están colocados.
+
+## Míralo
+
+Cada punto es una vuelta. Cambia la forma del ciclo y el valor de n.
+
+<Rejilla />
+
+## Las cuatro reglas
+
+| Regla | Ejemplo | Costo |
+|---|---|---|
+| Lo que va **seguido** se suma | Un ciclo y después otro | n + n → `O(n)` |
+| Lo que va **dentro** se multiplica | Un ciclo dentro de otro | n × n → `O(n²)` |
+| En un **si**, cuenta la rama más cara | Una rama lee y la otra recorre | `O(n)` |
+| Si cada vuelta **divide** entre 2, es un logaritmo | n, n ÷ 2, n ÷ 4… | `O(log n)` |
+
+Al final, quédate con lo que más crece.
+
+## De dónde sale cada una
+
+**Dentro se multiplica.** Con n = 4 y un ciclo dentro de otro, la primera vuelta de fuera hace 4 vueltas de dentro; la segunda, otras 4… Son 4 × 4 = 16. Si el de dentro da solo 3 vueltas, son 3n, y queda `O(n)`.
+
+**El triángulo.** En «El de dentro crece», el ciclo de dentro da 1 vuelta, después 2, después 3… hasta n. Es la suma de la sección 3: n × (n + 1) ÷ 2. Al abrir el paréntesis queda n² ÷ 2 + n ÷ 2. Lo que más crece es n², y el «÷ 2» es una constante: `O(n²)`.
+
+**Dividir entre 2.** Con n = 16, la variable vale 16, 8, 4, 2, 1. Al duplicar n a 32 solo hay **una vuelta más**. Eso es un logaritmo.
+
+## Un ejemplo completo
+
+```
+ordenar(lista)
+para cada x en lista
+    si x = buscado
+        contar ← contar + 1
+para i de 1 a n
+    para j de 1 a n
+        paso
+```
+
+1. Ordenar cuesta n log n.
+2. El primer ciclo da n vueltas con trabajo fijo: n.
+3. Los dos anidados: n × n = n².
+
+Van seguidos, así que se suman: n log n + n + n². Gana el último: **`O(n²)`**. Mejorar el ordenamiento no serviría de nada; hay que atacar los ciclos anidados.
+
+## Practica
+
+<Clasifica titulo="¿Cuánto cuesta?" pide="«paso» es una operación sencilla. Mira los ciclos y elige." opciones={["O(1)", "O(log n)", "O(n)", "O(n²)"]} casos={[{ texto: "Una sola pasada.", es: "O(n)", porque: "Un ciclo de n vueltas.", codigo: "para i de 1 a n\n    paso" }, { texto: "Un ciclo con un tope fijo.", es: "O(1)", porque: "Siempre son 100 vueltas, sin importar n.", codigo: "para i de 1 a 100\n    paso" }, { texto: "El de dentro empieza más adelante.", es: "O(n²)", porque: "Son n × (n − 1) ÷ 2 vueltas: todas las parejas.", codigo: "para i de 1 a n\n    para j de i + 1 a n\n        paso" }, { texto: "La variable se duplica.", es: "O(log n)", porque: "1, 2, 4, 8… llega a n en log₂ n vueltas.", codigo: "i ← 1\nmientras i < n\n    paso\n    i ← i × 2" }, { texto: "Uno detrás de otro.", es: "O(n)", porque: "n + n = 2n, y el 2 se quita.", codigo: "para i de 1 a n\n    paso\npara j de 1 a n\n    paso" }]} />
+
+<Ojo>
+
+**Dos listas, dos letras.** Si recorres una lista de tamaño a y otra de tamaño b, el costo es `O(a + b)`, o `O(a × b)` si van una dentro de otra. No las llames n a las dos.
+
+**No todo ciclo da n vueltas.** Mira cómo cambia la variable: si se multiplica o se divide, son muchas menos.
+
+</Ojo>
+
+## En resumen
+
+- Seguido se **suma**; dentro se **multiplica**.
+- Dividir en cada vuelta da un logaritmo.
+- Si hay varios términos, gana el que más crece.

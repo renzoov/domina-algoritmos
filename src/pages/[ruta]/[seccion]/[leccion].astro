@@ -65,9 +65,13 @@ const vecinas = [{ rotulo: 'Anterior', clase: 'ant', x: todas[i - 1] }, { rotulo
   @keyframes fluye { from { background-position: 150% 0; } to { background-position: 0 0; } }
   .creo a, .reporte a, .cuerpo :global(a) { color: var(--celeste); }
   .cuerpo :global(> h2) { font-size: 1.95rem; color: var(--violeta-texto); margin: 44px 0 12px; }
+  .cuerpo :global(> h3) { font: 700 1.25rem/1.3 var(--cuerpo); color: #ffd500; margin: 28px 0 10px; }
   .cuerpo :global(> p), .cuerpo :global(> ul) { max-width: 70ch; margin: 0 0 14px; }
   .cuerpo :global(> ul) { padding-left: 1.2em; display: grid; gap: 7px; }
   .cuerpo :global(li::marker) { color: var(--lima); }
+  /* Pseudocódigo escrito en la lección. El de los componentes tiene su propio estilo */
+  .cuerpo :global(pre[data-language]) { margin: 14px 0; padding: 14px 16px; border-left: 3px solid var(--violeta); background: var(--panel) !important; color: var(--texto) !important; font-size: 1rem; line-height: 1.6; overflow-x: auto; }
+  @media (max-width: 600px) { .cuerpo :global(pre[data-language]) { padding: 12px; font-size: .86rem; } }
   .cuerpo :global(:not(pre) > code) { font-size: .93em; color: var(--celeste); }
   .cuerpo :global(table) { width: 100%; max-width: 760px; border-collapse: collapse; background: var(--panel); margin: 0 0 16px; }
   .cuerpo :global(:is(th, td)) { padding: 10px 14px; border: 1px solid var(--borde); text-align: left; vertical-align: top; }

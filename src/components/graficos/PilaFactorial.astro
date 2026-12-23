@@ -1,0 +1,11 @@
+---
+import Laminas from './Laminas.astro';
+---
+<Laminas id="factorial" nombre="La pila al calcular un factorial"><label>Número<input type="text" inputmode="numeric" value="4" autocomplete="off" /></label></Laminas>
+<script>
+  import { pilaFactorial } from '../../graficos/recursion';
+  import { entero } from '../../graficos/mates';
+  import { laminas } from '../../scripts/laminas';
+  const campo = document.querySelector<HTMLInputElement>('[data-laminas="factorial"] .datos input')!;
+  campo.oninput = laminas('factorial', () => { const n = entero(campo.value, 1, 6); return n === null ? 'Escribe un número del 1 al 6.' : pilaFactorial(n); });
+</script>

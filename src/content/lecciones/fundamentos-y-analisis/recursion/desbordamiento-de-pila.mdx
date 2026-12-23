@@ -1,0 +1,92 @@
+---
+minutos: 8
+resumen: "Qué pasa cuando hay demasiadas llamadas pendientes: pruébalo en tu navegador y compara los lenguajes."
+preguntas:
+  - pregunta: "¿Qué es un desbordamiento de pila?"
+    opciones:
+      - texto: "Una lista demasiado larga."
+      - texto: "Demasiadas llamadas pendientes para el espacio de la pila."
+        bien: true
+      - texto: "Un número demasiado grande."
+    explica: "No confundir con el desbordamiento de enteros."
+  - pregunta: "Python se detiene cerca de las 1000 llamadas. ¿Por qué tan pronto?"
+    opciones:
+      - texto: "Porque su pila es pequeña."
+      - texto: "Porque pone un límite propio para avisar a tiempo."
+        bien: true
+      - texto: "Porque es lento."
+    explica: "Se puede cambiar con sys.setrecursionlimit, pero no suele ser la solución."
+  - pregunta: "Tu recursión falla solo con datos grandes. ¿Mejor arreglo?"
+    opciones:
+      - texto: "Subir el límite y listo."
+      - texto: "Usar un ciclo o una pila propia."
+        bien: true
+      - texto: "Borrar datos."
+    explica: "Subir el límite retrasa el fallo. Con una pila propia, desaparece."
+---
+import Hondo from '../../../../components/graficos/Hondo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tu función funciona con cien datos y con mil. Con cien mil **el programa se cae**. El código no cambió: cambió la profundidad.
+
+## Provócalo
+
+<Hondo />
+
+## La idea
+
+Cada llamada pendiente ocupa sitio en la pila, y la pila tiene un tamaño **limitado**. Si se llena, es un **desbordamiento de pila**; en inglés, *stack overflow*, el nombre de la famosa web de preguntas.
+
+Hay dos causas:
+
+1. **Un error**: falta el caso base o nunca se llega a él.
+2. **Datos profundos**: la función es correcta, pero baja demasiado.
+
+## Hasta dónde llega cada lenguaje
+
+Una función muy sencilla, medida en una computadora con Windows. **Cambia** según el sistema, la versión y las variables de la función.
+
+| Lenguaje | Llamadas | Qué ocurre |
+|---|---|---|
+| Python | 1000 por defecto | `RecursionError` |
+| JavaScript, en Node | Unas 12 000 | `RangeError` |
+| C# | Unas 13 000 | El programa termina: no se puede recoger |
+| Java | Unas 24 000 | `StackOverflowError` |
+| PHP | Más de un millón | Se queda sin memoria |
+| Go | Millones | La pila crece hasta 1 gigabyte y el programa termina |
+
+En **Rust y C++** el programa también termina de golpe, y el límite depende de la pila que dé el sistema.
+
+### De dónde salen esos números
+
+Haz la cuenta con valores redondos. Si la pila mide 1 megabyte, un millón de bytes, y cada caja ocupa unos 100, caben cerca de **10 000 llamadas**.
+
+De ahí se entienden tres cosas:
+
+- Una función con **más variables** llega menos lejos: sus cajas son más grandes.
+- Duplicar la pila solo **duplica** la profundidad. No arregla una recursión infinita.
+- Lo que cuenta es cuántas hay **a la vez**. Fibonacci puede hacer millones de llamadas sin llenar nada, porque nunca hay más de n esperando.
+
+Compara dos formas de recorrer un millón de datos. Quitando uno cada vez, un millón de cajas: falla. Partiendo por la mitad, **20 cajas**: ni se nota.
+
+## Qué hacer
+
+- Revisa el **caso base**. Es la causa más común.
+- Reduce la profundidad: partir por la mitad baja `log n` niveles; quitar uno, n.
+- Usa un ciclo o una **pila propia**.
+
+<Ojo>
+
+**No confíes en recoger el error.** En varios lenguajes el programa termina sin darte la oportunidad.
+
+**Cuidado con datos ajenos.** Si alguien puede enviarte listas con miles de niveles, pon un límite a la profundidad.
+
+</Ojo>
+
+## En resumen
+
+- La pila es **pequeña**; la recursión profunda la llena.
+- Primero, busca el caso base que falta.
+- Si los datos son profundos, **pila propia**.

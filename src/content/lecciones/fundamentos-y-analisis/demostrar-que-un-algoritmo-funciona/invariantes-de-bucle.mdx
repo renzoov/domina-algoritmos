@@ -1,0 +1,89 @@
+---
+minutos: 10
+resumen: "Una frase que es cierta en cada vuelta del ciclo y que, al final, dice justo lo que querías."
+preguntas:
+  - pregunta: "¿Qué es un invariante de bucle?"
+    opciones:
+      - texto: "Una variable que no cambia."
+      - texto: "Una frase que es cierta antes y después de cada vuelta."
+        bien: true
+      - texto: "Un ciclo infinito."
+    explica: "Las variables cambian; la frase sigue siendo verdad."
+  - pregunta: "¿Qué tres momentos hay que comprobar?"
+    opciones:
+      - texto: "Al empezar, en cada vuelta y al terminar."
+        bien: true
+      - texto: "Por la mañana, por la tarde y por la noche."
+      - texto: "Solo al terminar."
+    explica: "Si se cumple al empezar y cada vuelta lo conserva, se cumple al final."
+  - pregunta: "Buscas el mayor y empiezas con mayor = 0. ¿Qué falla?"
+    opciones:
+      - texto: "Nada."
+      - texto: "Al empezar, la frase «mayor es el más grande de los vistos» es falsa."
+        bien: true
+      - texto: "Es demasiado lento."
+    explica: "Con −5 y −2 devolvería 0, que ni está en la lista."
+---
+import InvarianteMayor from '../../../../components/graficos/InvarianteMayor.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un ciclo puede dar una vuelta o un millón. No puedes revisar todas. ¿Cómo sabes que **siempre** acaba bien?
+
+## Míralo paso a paso
+
+La frase verde es cierta en cada paso.
+
+<InvarianteMayor />
+
+## La idea
+
+Un **invariante** es una frase que se mantiene cierta durante todo el ciclo. Para usarlo, comprueba tres cosas:
+
+1. **Al empezar**: ¿es cierta antes de la primera vuelta?
+2. **En cada vuelta**: si era cierta al entrar, ¿lo sigue siendo al salir?
+3. **Al terminar**: ¿qué dice la frase cuando el ciclo acaba?
+
+Si las dos primeras se cumplen, la tercera sale sola. Así pruebas **todas** las vueltas revisando una.
+
+## Invariantes de algoritmos conocidos
+
+| Algoritmo | Frase que se mantiene |
+|---|---|
+| Sumar una lista | `total` es la suma de los ya vistos |
+| Búsqueda binaria | Si está, está entre `izquierda` y `derecha` |
+| Ordenar por inserción | Lo que queda a la izquierda ya está ordenado entre sí |
+| Invertir con dos marcadores | Lo de fuera de los marcadores ya está en su sitio |
+
+## Otro ejemplo: la búsqueda binaria
+
+La frase es: **si el número está en la lista, está entre `izquierda` y `derecha`**. Comprobamos los tres momentos, buscando el 23 en 2, 5, 8, 12, 16, 23, 38.
+
+**Al empezar.** El tramo es la lista entera, así que la frase es cierta sin hacer nada.
+
+**En cada vuelta.** El del medio es 12, menor que 23. Como la lista está ordenada, todo lo que hay a su izquierda también es menor: ahí **no puede estar**. Al mover `izquierda` a la posición siguiente, solo descartamos sitios imposibles, y la frase sigue siendo cierta.
+
+**Al terminar.** O lo encontramos, o el tramo quedó vacío. Si quedó vacío, la frase dice que está «entre nada y nada». Entonces **no está en la lista**, y devolver «no está» es correcto.
+
+Observa dónde se usó que la lista está ordenada: en la segunda parte. Si no lo estuviera, ese razonamiento se rompe, y el algoritmo también.
+
+## Úsalo para encontrar errores
+
+Escribe la frase como comentario sobre el ciclo y pregúntate en cada línea si se rompe. Si empiezas con `mayor = 0`, la primera comprobación **ya falla** con números negativos.
+
+También ayuda a escribir el código: primero la frase, después las líneas que la mantienen.
+
+<Ojo>
+
+**Tiene que servir para algo.** «n es un número» siempre es cierto, pero al terminar no te dice nada.
+
+**Puede romperse a mitad de la vuelta.** Es normal. Solo tiene que ser cierta al principio y al final de cada una.
+
+</Ojo>
+
+## En resumen
+
+- Una frase cierta **en cada vuelta**.
+- Comprueba: al empezar, en cada vuelta y al terminar.
+- Escribirla antes ayuda a **no equivocarse**.

@@ -1,0 +1,33 @@
+---
+// Lección 5.1: cada cuadro es una casilla de memoria extra.
+import { EXTRA } from '../../graficos/memoria';
+---
+<figure class="extra" data-extra>
+  <div class="formas" role="group" aria-label="Tarea">{Object.entries(EXTRA).map(([id, x], i) => <button type="button" data-tarea={id} aria-pressed={i === 0 ? 'true' : 'false'}>{x.nombre}</button>)}</div>
+  <label>Elementos de la lista: <b data-n>8</b><input type="range" min="1" max="16" value="8" data-tam aria-label="Elementos de la lista" /></label>
+  <div class="dos"><div><p>La lista</p><div class="cuadros entrada" data-entrada></div></div><div><p>Memoria extra</p><div class="cuadros" data-cuadros></div></div></div>
+  <p class="total" data-total></p><p role="status" data-dice></p>
+</figure>
+<script>
+  import { EXTRA } from '../../graficos/memoria';
+  const f = document.querySelector<HTMLElement>('[data-extra]')!, $ = <T extends HTMLElement>(s: string) => f.querySelector<T>(s)!, tam = $<HTMLInputElement>('[data-tam]'), bs = [...f.querySelectorAll<HTMLButtonElement>('[data-tarea]')];
+  let cual: keyof typeof EXTRA = 'sumar';
+  const pinta = () => {
+    const n = Number(tam.value), x = EXTRA[cual], c = x.casillas(n);
+    $('[data-n]').textContent = String(n); $('[data-entrada]').innerHTML = '<i></i>'.repeat(n); $('[data-cuadros]').innerHTML = '<i></i>'.repeat(c);
+    $('[data-cuadros]').style.gridTemplateColumns = `repeat(${Math.max(4, n)}, minmax(0, 14px))`; $('[data-entrada]').style.gridTemplateColumns = `repeat(${Math.max(4, n)}, minmax(0, 14px))`;
+    $('[data-total]').textContent = `${c} ${c === 1 ? 'casilla' : 'casillas'} · ${x.costo}`; $('[data-dice]').textContent = x.por;
+    bs.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tarea === cual)));
+  };
+  bs.forEach((b) => { b.onclick = () => { cual = b.dataset.tarea as keyof typeof EXTRA; pinta(); }; });
+  tam.oninput = pinta; pinta();
+</script>
+<style>
+  .extra { margin: 18px 0; padding: 18px; border: 1px solid color-mix(in srgb, var(--lima) 45%, transparent); background: var(--panel); }
+  .formas { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; } [aria-pressed='true'] { background: #8a2cff; border-color: #8a2cff; }
+  label b { color: #ffd500; } input { display: block; width: 100%; margin: 6px 0 14px; }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; min-height: 285px; align-items: start; align-content: start; } .dos p { margin-bottom: 8px; font-weight: 700; }
+  .cuadros { display: grid; gap: 2px; } .cuadros :global(i) { aspect-ratio: 1; background: var(--lima); } .entrada :global(i) { background: var(--violeta); }
+  .total { margin: 6px 0; font: 900 1.4rem/1.25 var(--titulo); color: var(--lima); } [data-dice] { min-height: 3.2em; }
+  @media (max-width: 600px) { .dos { min-height: 180px; } }
+</style>

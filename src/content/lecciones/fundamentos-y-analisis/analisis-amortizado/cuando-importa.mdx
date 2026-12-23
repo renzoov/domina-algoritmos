@@ -1,0 +1,75 @@
+---
+minutos: 8
+resumen: "Cuándo te puedes fiar del costo amortizado y cuándo tienes que mirar el peor caso de cada operación."
+preguntas:
+  - pregunta: "Un juego necesita dibujar cada imagen en 16 milisegundos. ¿Qué miras?"
+    opciones:
+      - texto: "Solo el costo amortizado."
+      - texto: "El peor caso de cada operación."
+        bien: true
+      - texto: "La memoria."
+    explica: "Una pausa larga se nota, aunque el promedio sea excelente."
+  - pregunta: "Un programa procesa un archivo durante la noche. ¿Qué miras?"
+    opciones:
+      - texto: "El total: el costo amortizado sirve."
+        bien: true
+      - texto: "El peor caso de cada línea."
+      - texto: "Nada."
+    explica: "Solo importa cuándo termina todo."
+  - pregunta: "¿Cómo evitas las mudanzas de una lista cuando sabes cuántos datos habrá?"
+    opciones:
+      - texto: "Usando varias listas."
+      - texto: "Reservando el tamaño al crearla."
+        bien: true
+      - texto: "No se puede."
+    explica: "Sin mudanzas, cada añadido cuesta 1 de verdad."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+El costo amortizado promete un buen **total**. Pero a veces lo que importa es que **ninguna** operación tarde demasiado.
+
+## ¿Te basta el amortizado?
+
+<Clasifica titulo="Cinco programas" pide="¿Qué mirarías para decidir si va bien?" opciones={["El total", "Cada operación"]} casos={[{ texto: "Un informe que se genera cada madrugada.", es: "El total", porque: "Nadie espera cada línea: importa la hora a la que termina." }, { texto: "El freno automático de un coche.", es: "Cada operación", porque: "Una sola respuesta tardía es peligrosa." }, { texto: "Cargar un millón de registros en una lista.", es: "El total", porque: "Las mudanzas se compensan entre todas." }, { texto: "El sonido de una videollamada.", es: "Cada operación", porque: "Una pausa se oye como un corte." }, { texto: "Un programa que ordena tus fotos en segundo plano.", es: "El total", porque: "Si se detiene un instante, no lo notas." }]} />
+
+## Qué hacer si no te basta
+
+- **Reserva el tamaño** al principio, si lo conoces.
+- **Reparte la mudanza**: mueve unos pocos elementos en cada operación, en vez de todos a la vez.
+- Usa una estructura con un buen **peor caso**, aunque su promedio sea un poco peor.
+
+### Repartir la mudanza
+
+Imagina que te mudas de casa. Puedes parar un día entero y llevarlo todo, o llevar dos cajas **cada vez que sales**. El trabajo es el mismo, pero nunca pierdes un día.
+
+Con una lista se hace igual. Al llenarse, se reserva el arreglo nuevo, pero no se copia todo: con cada elemento que añades, se trasladan **dos** de los antiguos. Cuando el nuevo se llena, el viejo ya está vacío.
+
+- **Ganas:** ninguna operación copia más de dos.
+- **Pierdes:** durante un tiempo tienes dos arreglos y, para leer, hay que saber en cuál está cada dato. Todo es un poco más lento y más difícil de programar.
+
+Por eso las listas normales no lo hacen: casi nadie necesita esa garantía.
+
+## Dónde te lo encontrarás
+
+| Estructura | Operación | Costo |
+|---|---|---|
+| Lista dinámica | Añadir al final | `O(1)` amortizado |
+| Tabla hash | Guardar un dato | `O(1)` de media, con mudanzas de vez en cuando |
+| Union-Find | Unir y buscar | Casi `O(1)` amortizado |
+
+Cada una tiene su lección más adelante.
+
+<Ojo>
+
+**Lee la palabra completa.** Si la documentación dice «amortizado», cada llamada suelta puede tardar más.
+
+</Ojo>
+
+## En resumen
+
+- Si importa **cuándo termina todo**, el amortizado sirve.
+- Si importa que **nada se detenga**, mira el peor caso de cada operación.
+- Reservar el tamaño quita las sorpresas.

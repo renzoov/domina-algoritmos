@@ -1,0 +1,86 @@
+---
+minutos: 8
+resumen: "O grande es un techo. Omega es un piso y Theta, las dos cosas a la vez. Qué dicen y cuándo verás cada una."
+preguntas:
+  - pregunta: "¿Es correcto decir que recorrer una lista es O(n²)?"
+    opciones:
+      - texto: "No, es falso."
+      - texto: "Sí, pero dice poco: el techo está demasiado alto."
+        bien: true
+      - texto: "Solo con listas grandes."
+    explica: "Si no pasa de n, tampoco pasa de n². Es verdad, pero O(n) informa más."
+  - pregunta: "¿Qué dice Θ(n)?"
+    opciones:
+      - texto: "Que crece como mucho como n."
+      - texto: "Que crece justo como n: ni más ni menos."
+        bien: true
+      - texto: "Que tarda n segundos."
+    explica: "Es techo y piso a la vez."
+  - pregunta: "Encontrar el mayor de una lista desordenada es Ω(n). ¿Por qué?"
+    opciones:
+      - texto: "Porque cualquier algoritmo tiene que mirar todos los números."
+        bien: true
+      - texto: "Porque nadie encontró uno mejor."
+      - texto: "Porque la lista está ordenada."
+    explica: "Si te saltas uno, ese podría ser el mayor."
+---
+import Cotas from '../../../../components/graficos/Cotas.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+
+## El problema
+
+«Esta mochila pesa menos de 100 kilos» es verdad, pero no dice mucho. Con la O grande pasa igual: es un **techo**, y un techo puede quedar muy alto.
+
+## Míralo
+
+La línea rosa son los pasos. ¿Con qué valores de c queda atrapada entre las otras dos?
+
+<Cotas doble />
+
+## La idea
+
+| Símbolo | Se lee | Dice que crece… | Como decir… |
+|---|---|---|---|
+| `O(n)` | O grande | como mucho como n | ≤ |
+| `Ω(n)` | Omega | como mínimo como n | ≥ |
+| `Θ(n)` | Theta | justo como n | = |
+
+Si un algoritmo es `O(n)` y también `Ω(n)`, entonces es `Θ(n)`. Es lo que ves en el dibujo: 3n + 8 está entre 3n y 4n.
+
+El significado que hoy tienen Ω y Θ en informática lo propuso Donald Knuth en 1976, en [un artículo corto y con humor](https://danluu.com/knuth-big-o.pdf), en inglés.
+
+### Por qué 3n + 8 es Θ(n)
+
+Hay que dar las dos razones:
+
+- **El piso:** 3n + 8 nunca baja de 3n, porque le sumas algo. Es `Ω(n)`.
+- **El techo:** 3n + 8 no pasa de 4n desde n = 8, como viste en la lección anterior. Es `O(n)`.
+
+Queda atrapado entre 3n y 4n. Como los dos crecen al ritmo de n, él también: `Θ(n)`.
+
+También sería cierto que 3n + 8 es `O(n²)`, igual que la mochila pesa menos de 100 kilos. Pero no sería `Θ(n²)`: el piso falla, porque n² lo deja atrás.
+
+## Para qué sirve el piso
+
+Omega permite decir algo muy fuerte: **nadie puede hacerlo mejor**. Para encontrar el mayor de una lista desordenada hay que mirarlos todos. Es `Ω(n)` para cualquier algoritmo, incluso los que todavía no existen.
+
+Lo mismo ocurre al ordenar comparando elementos: ninguno puede bajar de `n log n` en el peor caso. Lo verás en la ruta 4.
+
+<Ojo>
+
+**No confundas símbolo y caso.** O no es «el peor caso» ni Ω «el mejor». Puedes dar un techo y un piso de cada caso.
+
+**En la calle todo es O.** Mucha gente dice «es `O(n)`» queriendo decir `Θ(n)`. En esta web también damos siempre el techo más ajustado.
+
+</Ojo>
+
+## ¿Verdadero o falso?
+
+<Clasifica titulo="Cinco afirmaciones" pide="Piensa en techo, piso o las dos cosas." opciones={["Verdadero", "Falso"]} casos={[{ texto: "3n + 8 es O(n²).", es: "Verdadero", porque: "Está por debajo de n² desde cierto punto. Es un techo alto, pero válido." }, { texto: "3n + 8 es Θ(n²).", es: "Falso", porque: "Theta pide que crezca igual que n², y crece menos." }, { texto: "n² es O(n).", es: "Falso", porque: "Por grande que sea c, n² termina pasando a c × n." }, { texto: "Si algo es Θ(n), también es O(n).", es: "Verdadero", porque: "Theta incluye el techo." }, { texto: "n log n es Ω(n).", es: "Verdadero", porque: "Crece al menos como n." }]} />
+
+## En resumen
+
+- O es un **techo**, Ω es un **piso** y Θ, los dos a la vez.
+- Un techo muy alto es verdad, pero informa poco.
+- Con Ω se puede afirmar que un algoritmo **no se puede mejorar**.

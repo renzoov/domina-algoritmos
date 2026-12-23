@@ -1,0 +1,105 @@
+---
+minutos: 10
+resumen: "En vez de escribir ejemplos, describe qué debe cumplirse siempre y deja que la computadora busque el fallo."
+preguntas:
+  - pregunta: "¿Qué describes en este tipo de pruebas?"
+    opciones:
+      - texto: "El resultado exacto de cada ejemplo."
+      - texto: "Algo que debe cumplirse con cualquier entrada."
+        bien: true
+      - texto: "El tiempo máximo."
+    explica: "La computadora inventa las entradas."
+  - pregunta: "¿Qué significa reducir un fallo?"
+    opciones:
+      - texto: "Ocultarlo."
+      - texto: "Buscar la entrada más pequeña que sigue fallando."
+        bien: true
+      - texto: "Hacer el programa más corto."
+    explica: "Con dos números se entiende mejor que con ocho."
+  - pregunta: "Una función «ordenar» devuelve siempre una lista vacía. ¿Pasa la propiedad «queda en orden»?"
+    opciones:
+      - texto: "Sí: una propiedad sola puede no bastar."
+        bien: true
+      - texto: "No."
+      - texto: "Depende del azar."
+    explica: "Hay que pedir también que tenga los mismos elementos."
+---
+import Propiedades from '../../../../components/graficos/Propiedades.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tú escribes las pruebas con los casos que se te ocurren. Pero los errores están en los que **no** se te ocurren.
+
+## Míralo
+
+<Propiedades />
+
+## La idea
+
+En vez de decir «con esta lista espero esta respuesta», di **qué debe cumplirse siempre**. Después, la computadora prueba con cientos de entradas al azar.
+
+Cuando encuentra un fallo, lo **reduce**: va quitando datos mientras siga fallando, hasta dejar el caso más pequeño.
+
+## Qué propiedades buscar
+
+| Idea | Ejemplo |
+|---|---|
+| **Ida y vuelta** | Invertir dos veces devuelve la lista original |
+| **Algo se conserva** | Ordenar no cambia qué elementos hay |
+| **Comparar con el lento** | Mi versión rápida da lo mismo que la de fuerza bruta |
+| **Repetir no cambia nada** | Ordenar algo ya ordenado lo deja igual |
+| **Fácil de comprobar** | Es difícil encontrar los factores; multiplicarlos, no |
+
+La tercera es una de las más útiles al aprender: escribe la versión sencilla y úsala para **vigilar** a la rápida.
+
+## Escribir una, sin librerías
+
+La idea cabe en unas líneas:
+
+```
+repetir 1000 veces
+    lista ← números al azar
+    a ← miVersionRapida(lista)
+    b ← versionLenta(lista)
+    si a ≠ b
+        escribir lista, a, b
+        parar
+```
+
+Tres consejos para que encuentre fallos:
+
+- **Listas cortas**, de 0 a 8 elementos. Los errores casi siempre aparecen con pocos datos, y se entienden mejor.
+- **Números pequeños**, del 0 al 9. Así salen repetidos a menudo. Con números hasta un millón, casi nunca verías dos iguales.
+- **Copia la lista** antes de pasarla, por si una función la modifica.
+
+Eso es lo que hizo el botón de arriba. Una librería añade la reducción automática y guarda los casos que fallaron.
+
+## Herramientas
+
+| Lenguaje | Librería |
+|---|---|
+| Python | Hypothesis |
+| JavaScript y TypeScript | fast-check |
+| Java | jqwik |
+| C# | FsCheck |
+| Go | `testing/quick`, o las pruebas *fuzz* que trae el lenguaje |
+| Rust | proptest |
+| C++ | RapidCheck |
+| PHP | Eris |
+
+La idea se hizo conocida con QuickCheck, del lenguaje Haskell, presentada en el año 2000.
+
+<Ojo>
+
+**Guarda el caso que falló.** Conviértelo en una prueba fija, para que el error no vuelva.
+
+**El azar no lo cubre todo.** Un año al azar rara vez termina en 00. Añade tú los casos borde.
+
+</Ojo>
+
+## En resumen
+
+- Describe lo que **siempre** debe cumplirse.
+- La computadora busca el fallo y lo **reduce**.
+- Compara tu versión rápida con una **lenta y segura**.

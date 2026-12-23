@@ -1,0 +1,9 @@
+---
+import Laminas from './Laminas.astro';
+---
+<Laminas id="acumulados" nombre="Una tabla de sumas acumuladas" />
+<script>
+  import { acumulados } from '../../graficos/memoria';
+  import { laminas } from '../../scripts/laminas';
+  laminas('acumulados', () => acumulados([3, 1, 4, 1, 5, 9]));
+</script>

@@ -1,0 +1,97 @@
+---
+minutos: 10
+resumen: "Las dos partes de toda función recursiva y las tres formas más comunes de equivocarse."
+preguntas:
+  - pregunta: "¿Qué ocurre sin caso base?"
+    opciones:
+      - texto: "Devuelve 0."
+      - texto: "Se llama hasta llenar la pila y falla."
+        bien: true
+      - texto: "El lenguaje lo añade."
+    explica: "Nadie le dice cuándo parar."
+  - pregunta: "f(n) para en n = 0 y llama a f(n − 2). ¿Con qué número no termina?"
+    opciones:
+      - texto: "Con 6."
+      - texto: "Con 5."
+        bien: true
+      - texto: "Con 0."
+    explica: "5, 3, 1, −1… se salta el 0."
+  - pregunta: "Para sumar una lista con recursión, ¿cuál es el mejor caso base?"
+    opciones:
+      - texto: "Una lista de 10 elementos."
+      - texto: "La lista vacía, que suma 0."
+        bien: true
+      - texto: "Una lista ordenada."
+    explica: "Es el más pequeño que existe y cubre también ese caso borde."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Escribes tu primera función recursiva, la ejecutas y aparece un error larguísimo: **la pila se llenó**. Casi siempre falta lo mismo.
+
+## La idea
+
+Toda función recursiva tiene dos partes:
+
+| Parte | Qué hace | En el factorial |
+|---|---|---|
+| **Caso base** | Responde sin llamarse | Si n es 0, devuelve 1 |
+| **Caso recursivo** | Se llama con algo más pequeño | n × factorial(n − 1) |
+
+Y una condición que las une: **cada llamada debe acercarse al caso base**.
+
+## ¿Termina?
+
+<Clasifica titulo="Cinco funciones" pide="Todas empiezan con un entero mayor o igual que 0." opciones={["Siempre termina", "Puede no terminar"]} casos={[{ texto: "Una cuenta atrás.", es: "Siempre termina", porque: "Baja de uno en uno y llega a 0.", codigo: "f(n)\n    si n = 0, terminar\n    f(n − 1)" }, { texto: "Sin caso base.", es: "Puede no terminar", porque: "Nada la detiene.", codigo: "f(n)\n    f(n − 1)" }, { texto: "De dos en dos.", es: "Puede no terminar", porque: "Con un impar se salta el 0.", codigo: "f(n)\n    si n = 0, terminar\n    f(n − 2)" }, { texto: "Por mitades, sin decimales.", es: "Siempre termina", porque: "Dividir un entero entre 2 siempre acaba en 0.", codigo: "f(n)\n    si n = 0, terminar\n    f(n ÷ 2)" }, { texto: "En la dirección equivocada.", es: "Puede no terminar", porque: "Solo termina si empieza en 0.", codigo: "f(n)\n    si n = 0, terminar\n    f(n + 1)" }]} />
+
+## Cómo escribir una
+
+1. ¿Cuál es el caso **más pequeño** y cuál es su respuesta?
+2. ¿Cómo hago el problema **un poco más pequeño**?
+3. Si ya tuviera esa respuesta, ¿cómo **completo** la mía?
+
+Para sumar una lista: la vacía suma 0; quito el primero; la respuesta es el primero más la suma del resto.
+
+En pseudocódigo queda así:
+
+```
+suma(lista)
+    si lista está vacía
+        devolver 0
+    resto ← lista sin el primero
+    devolver lista[0] + suma(resto)
+```
+
+Compruébalo con 4, 7, 1:
+
+| Llamada | Devuelve |
+|---|---|
+| suma(4, 7, 1) | 4 + suma(7, 1) |
+| suma(7, 1) | 7 + suma(1) |
+| suma(1) | 1 + suma(vacía) |
+| suma(vacía) | 0 |
+
+De abajo hacia arriba: 0, después 1, después 8 y por fin **12**.
+
+¿Por qué el caso base es la lista vacía y no la de un elemento? Porque así funciona también si te dan una lista vacía desde el principio. Con «si queda uno», esa entrada fallaría.
+
+## Inténtalo
+
+<Construyelo ejercicio="suma-cifras" pide="La última cifra de n es n mod 10, y el resto del número es n ÷ 10 sin decimales." />
+
+<Ojo>
+
+**Olvidar devolver.** Si llamas a la función pero no usas `return`, la respuesta se pierde al subir.
+
+**Un caso base que se puede saltar.** «Si n es 0» no detiene al −1. «Si n es menor o igual que 0», sí.
+
+</Ojo>
+
+## En resumen
+
+- **Caso base**: la respuesta directa.
+- **Caso recursivo**: algo más pequeño.
+- Cada llamada tiene que **acercarse** al caso base.

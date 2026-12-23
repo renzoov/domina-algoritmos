@@ -1,5 +1,5 @@
 ---
-minutos: 9
+minutos: 11
 resumen: "Cuántas formas hay de elegir y ordenar cosas: la regla de multiplicar, las permutaciones y las combinaciones."
 preguntas:
   - pregunta: "Tienes 3 camisas y 4 pantalones. ¿Cuántos conjuntos distintos puedes hacer?"
@@ -55,6 +55,16 @@ Ordenar n cosas da `n × (n − 1) × … × 1` formas. Se llama **factorial** y
 | Ordenaciones, n! | 120 | más de 2 trillones |
 
 A mil millones de pruebas por segundo, las 20! ordenaciones llevarían unos **77 años**. Cuando veas un factorial, busca otra idea.
+
+## Un ejemplo de cada una
+
+Hay cinco personas: Ana, Beto, Carla, Dani y Eva.
+
+**¿De cuántas formas se reparten oro, plata y bronce?** El oro puede ir a 5 personas; la plata, a las 4 que quedan; el bronce, a 3. Son 5 × 4 × 3 = **60**.
+
+**¿Cuántos equipos de tres puedes formar?** Ahora el orden da igual. El equipo de Ana, Beto y Carla se contó varias veces entre esos 60: ABC, ACB, BAC, BCA, CAB y CBA. Son 6, porque tres personas se ordenan de 3 × 2 × 1 formas. Como a todos los equipos les pasa lo mismo, son 60 ÷ 6 = **10**.
+
+**¿Y cuántos grupos de cualquier tamaño?** Cada persona está o no está: 2 opciones. Son 2 × 2 × 2 × 2 × 2 = **32**, contando el grupo vacío.
 
 ## ¿Cómo lo cuentas?
 

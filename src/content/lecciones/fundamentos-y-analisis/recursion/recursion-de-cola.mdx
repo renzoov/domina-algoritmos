@@ -1,0 +1,95 @@
+---
+minutos: 9
+resumen: "Una recursión que no deja nada pendiente, y qué lenguajes la aprovechan de verdad."
+preguntas:
+  - pregunta: "¿Cuál es una llamada de cola?"
+    opciones:
+      - texto: "return n * f(n - 1)"
+      - texto: "return f(n - 1, acumulado * n)"
+        bien: true
+      - texto: "return 1 + f(n - 1)"
+    explica: "Es la única que no tiene que hacer nada al volver."
+  - pregunta: "¿Qué gana un lenguaje que optimiza la cola?"
+    opciones:
+      - texto: "Menos código."
+      - texto: "Reutiliza la caja: la memoria pasa de O(n) a O(1)."
+        bien: true
+      - texto: "Resultados más exactos."
+    explica: "Como no queda nada pendiente, la caja anterior ya no hace falta."
+  - pregunta: "En Python, ¿evita la recursión de cola que se llene la pila?"
+    opciones:
+      - texto: "Sí."
+      - texto: "No: Python no la optimiza."
+        bien: true
+      - texto: "Solo con números pares."
+    explica: "Tampoco Java, ni Node en la práctica. Usa un ciclo."
+---
+import Cola from '../../../../components/graficos/Cola.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+El factorial guarda n cajas porque a todas les queda **una multiplicación pendiente**. ¿Y si hacemos la multiplicación **antes** de llamar?
+
+## Míralo paso a paso
+
+<Cola />
+
+## La idea
+
+Una llamada es **de cola** si es lo último que hace la función: devuelve directamente lo que responda la otra, sin tocarlo.
+
+Para conseguirlo se añade un **acumulador**, un dato que lleva el resultado hecho hasta ahora:
+
+| Normal | De cola |
+|---|---|
+| `f(n) = n × f(n − 1)` | `f(n, ac) = f(n − 1, ac × n)` |
+| Al volver, falta multiplicar | Al volver, ya está todo hecho |
+
+Las dos versiones, en pseudocódigo:
+
+```
+normal(n)
+    si n = 0
+        devolver 1
+    devolver n × normal(n − 1)
+
+deCola(n, ac)
+    si n = 0
+        devolver ac
+    devolver deCola(n − 1, ac × n)
+```
+
+Mira la última línea de cada una. En `normal`, cuando vuelve la respuesta, **todavía hay que multiplicarla** por n: la caja tiene que seguir ahí para recordar cuánto valía n. En `deCola`, la multiplicación se hace antes de llamar y lo que vuelve se entrega tal cual.
+
+Se empieza con deCola(4, 1), y el acumulador va cambiando: 1, 4, 12, 24, 24. Al llegar a 0 **ya contiene la respuesta**.
+
+Si no queda nada pendiente, la caja vieja sobra. Algunos lenguajes la **reutilizan**: gastan `O(1)` de memoria, como un ciclo.
+
+## ¿Lo hace tu lenguaje?
+
+| Lenguaje | ¿Puedes contar con ello? |
+|---|---|
+| Python, Java, Go y PHP | No |
+| JavaScript y TypeScript | Está en la norma, pero Node y Chrome no lo hacen |
+| C# | No está garantizado |
+| C++ | Los compiladores suelen hacerlo al optimizar, sin garantía |
+| Rust | Tampoco se garantiza |
+
+Otros lenguajes, como Scheme, sí lo **garantizan**: allí es la forma normal de repetir.
+
+## Entonces, ¿para qué sirve?
+
+Porque una recursión de cola **es un ciclo disfrazado**. Si consigues escribirla así, el paso a un ciclo es directo: los parámetros se convierten en variables. Lo haces en la siguiente lección.
+
+<Ojo>
+
+**Que esté al final no basta.** `return 1 + f(n − 1)` está en la última línea, pero la suma queda pendiente.
+
+</Ojo>
+
+## En resumen
+
+- De cola: **nada pendiente** al volver.
+- Se consigue con un **acumulador**.
+- En la mayoría de los lenguajes de esta web **no ahorra memoria**: usa un ciclo.

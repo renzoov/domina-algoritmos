@@ -1,5 +1,5 @@
 ---
-minutos: 9
+minutos: 10
 resumen: "Qué pregunta el problema P contra NP: si comprobar una respuesta es fácil, ¿encontrarla también lo es?"
 origen:
   anio: "1971"
@@ -59,6 +59,16 @@ Hay problemas en los que **comprobar** una respuesta es fácil, pero **encontrar
 Todo lo que está en P también está en NP: si puedes resolverlo, puedes comprobarlo. La pregunta es si son **el mismo grupo**.
 
 «Rápido» tiene aquí un sentido preciso: que el tiempo crezca como una potencia del tamaño, por ejemplo `n²` o `n³`, y no como `2ⁿ`. Mueve el control del ejercicio y mira qué hace `2ⁿ`.
+
+La diferencia es enorme. Si cada paso tarda una millonésima de segundo:
+
+| Tamaño | n² pasos | 2ⁿ pasos |
+|---|---|---|
+| 10 | 0,0001 segundos | 0,001 segundos |
+| 30 | 0,0009 segundos | 18 minutos |
+| 60 | 0,0036 segundos | más de 36 000 años |
+
+Una computadora mil veces más rápida no lo arregla: con 2ⁿ, solo te permite añadir **unos 10 elementos** más.
 
 ## Los más difíciles de NP
 

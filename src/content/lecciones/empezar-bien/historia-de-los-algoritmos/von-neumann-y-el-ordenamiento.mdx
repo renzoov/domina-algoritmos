@@ -1,5 +1,5 @@
 ---
-minutos: 8
+minutos: 9
 resumen: "Cómo John von Neumann escribió en 1945 un programa de ordenamiento por mezcla, y cómo se mezclan dos listas ordenadas."
 origen:
   anio: "1945"
@@ -56,7 +56,19 @@ Para ordenar una lista desordenada, se empieza con trozos muy pequeños:
 3. Vuelves a mezclar: listas de 4, de 8, de 16…
 4. Cuando queda una sola lista, terminaste.
 
-Como el tamaño se duplica en cada ronda, un millón de números necesita solo **20 rondas**. Por eso cuesta `O(n log n)`, mucho menos que comparar cada número con todos los demás.
+Como el tamaño se duplica en cada ronda, un millón de números necesita solo **20 rondas**. En cada ronda se mira cada número una vez: son 20 millones de pasos. Comparar cada número con todos los demás serían cerca de **medio billón**.
+
+Ese costo se escribe `O(n log n)`: n números por log n rondas. Lo aprenderás a leer en la ruta 2.
+
+Con 7, 2, 9, 4 se ve entero:
+
+| Ronda | Listas ordenadas |
+|---|---|
+| Al empezar | 7 · 2 · 9 · 4 |
+| 1 | 2 7 · 4 9 |
+| 2 | 2 4 7 9 |
+
+En la última ronda se compara el 2 con el 4, y sale el 2. Después el 7 con el 4, y sale el 4. Luego el 7 con el 9, y sale el 7. Solo queda el 9.
 
 ## Por qué sigue vivo
 

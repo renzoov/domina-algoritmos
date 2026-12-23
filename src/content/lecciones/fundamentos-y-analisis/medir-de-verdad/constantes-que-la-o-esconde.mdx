@@ -1,0 +1,94 @@
+---
+minutos: 8
+resumen: "Dos códigos con el mismo costo O(n) pueden tardar tiempos muy distintos. Mídelo en tu navegador."
+preguntas:
+  - pregunta: "Dos códigos son O(n) y uno tarda 10 veces más. ¿Es una contradicción?"
+    opciones:
+      - texto: "Sí, uno está mal analizado."
+      - texto: "No: la O no dice cuánto trabajo hay en cada paso."
+        bien: true
+      - texto: "Sí, si los datos son iguales."
+    explica: "La O compara formas de crecer. La constante se descarta a propósito."
+  - pregunta: "¿Cuándo importa la constante?"
+    opciones:
+      - texto: "Nunca."
+      - texto: "Cuando los dos algoritmos crecen igual, o hay pocos datos."
+        bien: true
+      - texto: "Solo en C++."
+    explica: "Entre O(n) y O(n), gana el que hace menos por elemento."
+  - pregunta: "Un O(n²) sencillo y un O(n log n) complicado. Hay 15 datos. ¿Cuál gana?"
+    opciones:
+      - texto: "Siempre el segundo."
+      - texto: "Puede ganar el primero: hay que medir."
+        bien: true
+      - texto: "Empatan siempre."
+    explica: "Con pocos datos mandan las constantes."
+---
+import Cronometro from '../../../../components/graficos/Cronometro.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+La teoría dice que dos códigos son `O(n)`. **Son iguales**, según la O. ¿Y según el cronómetro?
+
+## Mídelo
+
+<Cronometro duelo="constantes" />
+
+## Qué está pasando
+
+Los dos dan un número fijo de pasadas. Pero uno solo suma, y el otro, por cada número, crea un objeto, forma un texto, lo compara y al final deja todo eso para que alguien lo limpie.
+
+Es la diferencia entre 2n y 50n: la O quita el 2 y el 50. **Quitarlos ayuda a pensar, no a predecir segundos.**
+
+En pseudocódigo se ve la diferencia. El primero:
+
+```
+total ← 0
+para cada x en lista
+    total ← total + x
+```
+
+Y el segundo:
+
+```
+objetos ← lista vacía
+para cada x en lista
+    añadir {valor: x, texto: "n" + x}
+buenos ← lista vacía
+para cada o en objetos
+    si o.texto no está vacío
+        añadir o a buenos
+total ← 0
+para cada o en buenos
+    total ← total + o.valor
+```
+
+Son tres ciclos **seguidos**, no anidados: n + n + n, `O(n)`. El análisis es correcto. Pero cada vuelta del primero crea un objeto y un texto, que cuestan muchísimo más que una suma. Hay además dos listas intermedias que nadie había pedido.
+
+## Qué suele esconder la constante
+
+| Trabajo | Por qué cuesta |
+|---|---|
+| Crear objetos | Hay que pedir memoria y después liberarla |
+| Copiar | Cada copia recorre los datos |
+| Convertir a texto | Son muchas operaciones por número |
+| Leer datos lejanos en la memoria | El procesador espera. Lo ves en la próxima lección |
+
+## ¿Y cuándo cambia el ganador?
+
+Si uno da 50n pasos y otro n², el segundo gana **hasta n = 50**. Por eso las librerías mezclan: al ordenar, muchas usan un método sencillo en los trozos pequeños y otro mejor para el conjunto.
+
+<Ojo>
+
+**Primero la O, después la constante.** Pasar de `O(n²)` a `O(n)` puede ser mil veces mejor. Quitar una copia, quizá dos.
+
+**No sacrifiques la claridad por nada.** Si tarda 2 milisegundos y se ejecuta una vez, déjalo legible.
+
+</Ojo>
+
+## En resumen
+
+- La O dice **cómo crece**, no cuánto tarda.
+- Entre dos algoritmos con la misma O, **mide**.
+- Con pocos datos, el sencillo suele ganar.

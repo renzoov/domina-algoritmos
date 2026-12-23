@@ -1,0 +1,9 @@
+---
+import Laminas from './Laminas.astro';
+---
+<Laminas id="basura" nombre="Marcar y barrer" />
+<script>
+  import { basura } from '../../graficos/datos';
+  import { laminas } from '../../scripts/laminas';
+  laminas('basura', () => basura());
+</script>

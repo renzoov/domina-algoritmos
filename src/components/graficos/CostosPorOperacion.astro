@@ -1,0 +1,31 @@
+---
+// Lecciones 6.1 y 6.2: lo que cuesta cada operación y el promedio. Dos formas de crecer.
+---
+<figure class="porop" data-porop>
+  <div class="formas" role="group" aria-label="Al llenarse"><button type="button" data-crece="doble" aria-pressed="true">Duplicar el tamaño</button><button type="button" data-crece="masDiez" aria-pressed="false">Añadir 10 sitios</button></div>
+  <label>Elementos añadidos: <b data-n></b><input type="range" min="10" max="200" step="10" value="60" data-tam aria-label="Elementos añadidos" /></label>
+  <svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><g data-barras></g><path data-media class="media" /></svg>
+  <p class="total" data-total></p><p role="status" data-dice></p>
+</figure>
+<script>
+  import { agregar, doble, masDiez } from '../../graficos/memoria';
+  const f = document.querySelector<HTMLElement>('[data-porop]')!, tam = f.querySelector<HTMLInputElement>('[data-tam]')!, bs = [...f.querySelectorAll<HTMLButtonElement>('[data-crece]')];
+  let cual = 'doble';
+  const pinta = () => {
+    const n = Number(tam.value), r = agregar(n, cual === 'doble' ? doble : masDiez, cual === 'doble' ? 1 : 10), tope = Math.max(...r.costos, 12) * 1.05, an = 100 / n, media = r.total / n;
+    f.querySelector('[data-n]')!.textContent = String(n);
+    f.querySelector('[data-barras]')!.innerHTML = r.costos.map((c, i) => `<rect x="${i * an}" y="${40 - (c / tope) * 40}" width="${an * .8}" height="${(c / tope) * 40}" fill="${c > 1 ? '#ff2fa0' : '#a550ff'}"/>`).join('');
+    f.querySelector('[data-media]')!.setAttribute('d', `M0 ${40 - (media / tope) * 40}H100`);
+    f.querySelector('[data-total]')!.textContent = `Promedio: ${media.toFixed(1).replace('.', ',')} por elemento`;
+    f.querySelector('[data-dice]')!.textContent = cual === 'doble' ? 'Las barras rosas son cada vez más altas, pero también más raras. El promedio nunca llega a 3.' : 'Las barras rosas llegan cada 10 elementos y no dejan de crecer. El promedio sube sin parar.';
+    bs.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.crece === cual)));
+  };
+  bs.forEach((b) => { b.onclick = () => { cual = b.dataset.crece!; pinta(); }; });
+  tam.oninput = pinta; pinta();
+</script>
+<style>
+  .porop { margin: 18px 0; padding: 18px; border: 1px solid color-mix(in srgb, var(--lima) 45%, transparent); background: var(--panel); }
+  .formas { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; } [aria-pressed='true'] { background: #8a2cff; border-color: #8a2cff; }
+  label b { color: #ffd500; } input { display: block; width: 100%; margin: 6px 0 14px; } svg { width: 100%; height: 220px; border-bottom: 2px solid #8a83a0; } .media { stroke: var(--lima); stroke-width: 3; vector-effect: non-scaling-stroke; }
+  .total { margin: 10px 0 6px; font: 900 1.4rem/1.25 var(--titulo); color: var(--lima); } [data-dice] { min-height: 3.2em; }
+</style>

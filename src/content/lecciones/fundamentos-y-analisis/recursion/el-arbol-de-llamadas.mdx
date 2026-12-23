@@ -1,0 +1,103 @@
+---
+minutos: 11
+resumen: "Cuando una función se llama dos veces, las llamadas forman un árbol que puede crecer muchísimo."
+preguntas:
+  - pregunta: "¿Por qué es lenta la versión sin memoria?"
+    opciones:
+      - texto: "Porque suma mal."
+      - texto: "Porque calcula lo mismo muchas veces."
+        bien: true
+      - texto: "Porque usa números grandes."
+    explica: "Son los círculos rosas del dibujo."
+  - pregunta: "Un árbol de llamadas se abre en 2 y tiene n niveles completos. ¿Cuántas llamadas hay, más o menos?"
+    opciones:
+      - texto: "2n"
+      - texto: "n²"
+      - texto: "2ⁿ"
+        bien: true
+    explica: "Cada nivel duplica al anterior."
+  - pregunta: "¿Cuánta memoria de pila necesita fibonacci(n) sin memoria?"
+    opciones:
+      - texto: "O(2ⁿ)"
+      - texto: "O(n)"
+        bien: true
+      - texto: "O(1)"
+    explica: "Solo está viva una rama a la vez, y mide como mucho n."
+---
+import Arbol from '../../../../components/graficos/Arbol.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Los números de Fibonacci empiezan 0, 1, 1, 2, 3, 5, 8… Cada uno es **la suma de los dos anteriores**. En código es una sola línea, pero pedir el número 50 puede tardar minutos u horas.
+
+## Míralo
+
+<Arbol />
+
+## La idea
+
+Este es el código:
+
+```
+fib(n)
+    si n < 2
+        devolver n
+    devolver fib(n − 1) + fib(n − 2)
+```
+
+La última línea llama **dos veces**. Para calcular fib(5) hacen falta fib(4) y fib(3). Pero fib(4) también necesita fib(3), y lo calcula **desde cero**, porque nadie apuntó el resultado. En el dibujo puedes contar cuántas veces aparece cada número.
+
+Si una función se llama dos veces, las llamadas forman un árbol. El costo total es el número de círculos: suma los de cada nivel.
+
+| La función… | Llamadas |
+|---|---|
+| Se llama una vez con n − 1 | n |
+| Se llama dos veces con n − 1 | Cerca de 2ⁿ |
+| Se llama dos veces con la mitad | Cerca de 2n |
+| Se llama una vez con la mitad | log₂ n |
+
+La tercera sorprende: también se abre en dos, pero el árbol es **muy bajo**. Es la forma de ordenar por mezcla.
+
+## Recordar lo ya calculado
+
+En el dibujo, los círculos rosas repiten trabajo. Guarda cada respuesta la primera vez y consúltala después: se llama **memoización**. Fibonacci pasa de crecer como una potencia a `O(n)`.
+
+Al código solo se le añade una tabla y los pasos para usarla:
+
+```
+guardado ← tabla vacía
+
+fib(n)
+    si n < 2
+        devolver n
+    si n está en guardado
+        devolver guardado[n]
+    r ← fib(n − 1) + fib(n − 2)
+    guardado[n] ← r
+    devolver r
+```
+
+Antes de calcular, pregunta si ya lo sabe. Después de calcular, lo apunta. Cada número se calcula **una sola vez**.
+
+| n | Llamadas sin memoria | Con memoria |
+|---|---|---|
+| 5 | 15 | 9 |
+| 20 | 21 891 | 39 |
+| 50 | más de 40 000 millones | 99 |
+
+Es la entrada a la programación dinámica, en la ruta 9.
+
+<Ojo>
+
+**No todo árbol se arregla así.** Guardar respuestas solo ayuda si las preguntas **se repiten**. Al ordenar por mezcla, cada trozo es distinto.
+
+**La memoria no es todo el árbol.** Solo cuenta la rama abierta en ese momento.
+
+</Ojo>
+
+## En resumen
+
+- Dos llamadas por función: las llamadas forman un **árbol**.
+- El tiempo es el tamaño del árbol; la pila, su **altura**.
+- Si las preguntas se repiten, **guarda las respuestas**.

@@ -1,0 +1,102 @@
+---
+minutos: 9
+resumen: "Cuánta memoria adicional usa un algoritmo y por qué se mide igual que el tiempo."
+preguntas:
+  - pregunta: "Un algoritmo usa cinco variables, sin importar cuántos datos haya. ¿Memoria extra?"
+    opciones:
+      - texto: "O(5)"
+      - texto: "O(1)"
+        bien: true
+      - texto: "O(n)"
+    explica: "Es una cantidad fija: no crece con los datos."
+  - pregunta: "Guardas en un conjunto cada elemento distinto que ves. ¿Memoria extra en el peor caso?"
+    opciones:
+      - texto: "O(1)"
+      - texto: "O(log n)"
+      - texto: "O(n)"
+        bien: true
+    explica: "Si todos son distintos, los guardas todos."
+  - pregunta: "¿Qué ocurre si un programa necesita más memoria de la que hay?"
+    opciones:
+      - texto: "Nada, solo va más lento."
+      - texto: "Puede fallar o volverse lentísimo."
+        bien: true
+      - texto: "El sistema compra más."
+    explica: "El tiempo se puede esperar; la memoria que falta, no siempre."
+---
+import MemoriaExtra from '../../../../components/graficos/MemoriaExtra.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un programa puede ser rápido y, aun así, **no caber** en la computadora. El tiempo se espera; la memoria se acaba.
+
+## Míralo
+
+Cada cuadro verde es una casilla que el algoritmo pide además de la lista.
+
+<MemoriaExtra />
+
+## La idea
+
+La **memoria extra** es la que pide el algoritmo por su cuenta, sin contar los datos que recibió. Se mide con la misma O grande: qué pasa cuando los datos crecen.
+
+| Usas… | Memoria extra |
+|---|---|
+| Unas cuantas variables | `O(1)` |
+| Una copia de la lista | `O(n)` |
+| Un conjunto con los ya vistos | `O(n)` en el peor caso |
+| Una tabla de todos con todos | `O(n²)` |
+
+Con un millón de elementos, una tabla `O(n²)` tendría un billón de casillas. A 4 bytes cada una, son **4 terabytes**.
+
+## Cómo calcularla
+
+1. Busca lo que se **crea**: listas, conjuntos, tablas, textos.
+2. Pregunta hasta dónde puede **crecer** cada uno.
+3. Suma, y quédate con lo que más crece.
+
+A diferencia del tiempo, la memoria **se reutiliza**. Si en cada vuelta creas una lista y la descartas, cuenta el momento en que más ocupas, no la suma de todas.
+
+## Dos soluciones, dos costos
+
+Quieres saber si una lista tiene repetidos. La primera compara todos con todos:
+
+```
+para i de 0 a n − 1
+    para j de i + 1 a n − 1
+        si lista[i] = lista[j]
+            devolver sí
+devolver no
+```
+
+Solo crea `i` y `j`. Memoria extra: `O(1)`. Tiempo: `O(n²)`.
+
+La segunda recuerda los que ya vio:
+
+```
+vistos ← conjunto vacío
+para cada x en lista
+    si x está en vistos
+        devolver sí
+    añadir x a vistos
+devolver no
+```
+
+`vistos` crece con la lista. En el peor caso, sin repetidos, guarda los n: `O(n)` de memoria. A cambio, el tiempo baja a `O(n)` de promedio.
+
+Ninguna es «la buena». Con cien millones de datos y poca memoria, quizá no puedas usar la segunda; con cien mil, seguro que la prefieres.
+
+<Ojo>
+
+**Cortar una lista la copia.** En Python, `lista[1:]` crea una lista nueva con casi todos los elementos.
+
+**Los textos también ocupan.** En muchos lenguajes, añadir una letra a un texto crea otro texto.
+
+</Ojo>
+
+## En resumen
+
+- Memoria extra: lo que pides **además** de los datos.
+- Se mide con O grande, en el **momento de mayor uso**.
+- Unas pocas variables son `O(1)`; una copia, `O(n)`.

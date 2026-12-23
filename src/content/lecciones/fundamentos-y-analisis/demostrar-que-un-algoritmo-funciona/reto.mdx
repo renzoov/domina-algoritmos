@@ -1,0 +1,71 @@
+---
+titulo: "Reto: estar seguro"
+minutos: 15
+resumen: "Encuentra la frase que se mantiene en cada ciclo y programa una búsqueda difícil sin errores por uno."
+preguntas:
+  - pregunta: "Demuestras que el algoritmo es correcto. ¿Hace falta probar el código?"
+    opciones:
+      - texto: "No."
+      - texto: "Sí: puedes haberlo escrito mal."
+        bien: true
+      - texto: "Solo en Python."
+    explica: "Se demuestra la idea; se prueba lo que escribiste."
+  - pregunta: "Un invariante se cumple al empezar y en cada vuelta, pero el ciclo no termina. ¿Es correcto el algoritmo?"
+    opciones:
+      - texto: "Sí."
+      - texto: "No: falta demostrar que acaba."
+        bien: true
+      - texto: "Depende del lenguaje."
+    explica: "Hacen falta las dos cosas."
+  - pregunta: "«Todas las listas que probé salieron bien». ¿Qué te falta?"
+    opciones:
+      - texto: "Nada."
+      - texto: "Un argumento que valga para todas."
+        bien: true
+      - texto: "Más memoria."
+    explica: "Un invariante o una inducción."
+  - pregunta: "¿Qué propiedad detecta que una función pierde elementos repetidos?"
+    opciones:
+      - texto: "Que el resultado quede en orden."
+      - texto: "Que la cantidad de elementos sea la misma."
+        bien: true
+      - texto: "Que termine rápido."
+    explica: "La primera se cumple aunque falten elementos."
+  - pregunta: "En una búsqueda por mitades, ¿qué demuestra que termina?"
+    opciones:
+      - texto: "Que la lista esté ordenada."
+      - texto: "Que el tramo sea más pequeño en cada vuelta."
+        bien: true
+      - texto: "Que el objetivo esté."
+    explica: "Un tamaño entero no puede bajar para siempre."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Este es el último reto de la ruta. Junta las seis lecciones: invariantes, terminación, casos borde y las preguntas de **Ponte a prueba**.
+
+## Primera parte
+
+<Clasifica titulo="¿Es un buen invariante?" pide="Debe ser cierto en cada vuelta y servir al terminar. El ciclo suma una lista y guarda el resultado en total." opciones={["Sirve", "No siempre es cierto", "Es cierto, pero no ayuda"]} casos={[{ texto: "«total es la suma de los números ya vistos».", es: "Sirve", porque: "Al terminar, los vistos son todos." }, { texto: "«total es la suma de toda la lista».", es: "No siempre es cierto", porque: "Solo lo es al final." }, { texto: "«La lista tiene la misma cantidad de elementos que al empezar».", es: "Es cierto, pero no ayuda", porque: "Al terminar no te dice nada de total." }, { texto: "«total es mayor que 0».", es: "No siempre es cierto", porque: "Al empezar vale 0, y puede haber negativos." }]} />
+
+## Segunda parte
+
+Tienes una lista ordenada **con repetidos** y quieres la **primera** vez que aparece un número. En 1, 3, 3, 3, 8, el primer 3 está en la posición 1.
+
+La búsqueda binaria normal puede encontrar cualquiera de los tres. Escribe antes la frase que vas a mantener:
+
+- Todo lo que está **antes** de izquierda es menor que el objetivo.
+- Todo lo que está **desde** derecha en adelante es mayor o igual.
+
+Cuando los dos marcadores se juntan, ahí está la respuesta, **si existe**.
+
+<Construyelo ejercicio="primera-posicion" pide="Empieza con derecha = tamaño de la lista. En cada vuelta, comprueba que las dos frases siguen siendo ciertas y que el tramo encoge." />
+
+## Lo que te llevas de la ruta 2
+
+- **Cuánto cuesta**: tiempo, memoria y costo amortizado.
+- **Qué pasa de verdad**: el cronómetro, la caché y cómo se guardan los datos.
+- **Cómo pensar en pequeño**: recursión.
+- **Cómo estar seguro**: invariantes, inducción y buenas pruebas.
+
+Ya puedes explicar por qué un algoritmo es rápido y por qué funciona. En la ruta 3 lo usarás con **arreglos y texto**.

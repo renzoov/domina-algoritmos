@@ -1,0 +1,86 @@
+---
+minutos: 8
+resumen: "Cómo asegurarte de que un ciclo acaba, y un ciclo de tres líneas que nadie sabe si siempre termina."
+preguntas:
+  - pregunta: "¿Cómo demuestras que un ciclo termina?"
+    opciones:
+      - texto: "Ejecutándolo un rato."
+      - texto: "Encontrando algo entero que baja en cada vuelta y no puede bajar de 0."
+        bien: true
+      - texto: "Contando sus líneas."
+    explica: "Algo así no puede bajar para siempre."
+  - pregunta: "En una búsqueda binaria escribes izquierda = medio en vez de medio + 1. ¿Qué puede pasar?"
+    opciones:
+      - texto: "Nada."
+      - texto: "Que el tramo deje de encoger y no termine."
+        bien: true
+      - texto: "Que devuelva dos respuestas."
+    explica: "Con dos elementos, el medio puede ser la propia izquierda."
+  - pregunta: "¿Existe un programa que diga, de cualquier otro, si termina?"
+    opciones:
+      - texto: "Sí, los compiladores."
+      - texto: "No: Turing demostró que es imposible."
+        bien: true
+      - texto: "Todavía no, pero pronto."
+    explica: "Es el problema de la parada. Para muchos programas concretos sí se puede saber."
+---
+import Collatz from '../../../../components/graficos/Collatz.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un invariante asegura que **si** el ciclo termina, el resultado es correcto. Falta el «si». Un ciclo que no acaba nunca tampoco da una respuesta equivocada: **no da ninguna**.
+
+## La idea
+
+Busca una cantidad que cumpla dos cosas:
+
+1. Es un entero que **no puede bajar de 0**.
+2. **Baja en cada vuelta.**
+
+No puede bajar para siempre, así que el ciclo termina.
+
+| Ciclo | Lo que baja |
+|---|---|
+| Recorrer una lista | Los elementos que faltan |
+| Búsqueda binaria | El tamaño del tramo |
+| Dos marcadores que se acercan | La distancia entre ellos |
+| Recursión | La distancia al caso base |
+
+## Un ciclo misterioso
+
+¿Qué baja aquí en cada vuelta?
+
+<Collatz />
+
+**Nada baja siempre**: a veces sube. Se llama **conjetura de Collatz**. Se ha comprobado con todos los números [hasta 2⁷¹](https://link.springer.com/article/10.1007/s11227-025-07337-0) y todos llegan a 1, pero **nadie lo ha demostrado**. Son tres líneas.
+
+## El error más común
+
+En la búsqueda binaria, si el objetivo es mayor que el del medio, hay que mover `izquierda` a `medio + 1`. Si pones solo `medio`, con dos elementos el medio es la izquierda: el tramo **no encoge** y el ciclo se queda ahí.
+
+Míralo con números. La lista es 10, 20 y buscas el 20:
+
+| Vuelta | izquierda | derecha | medio | Decisión |
+|---|---|---|---|---|
+| 1 | 0 | 1 | 0 | 10 es menor: izquierda ← medio |
+| 2 | **0** | 1 | 0 | 10 es menor: izquierda ← medio |
+| 3 | **0** | 1 | 0 | … y así para siempre |
+
+El tramo medía 2 y sigue midiendo 2. Con `medio + 1`, en la segunda vuelta izquierda vale 1, el medio es 1 y ahí está el 20.
+
+La comprobación es siempre la misma: calcula el tamaño del tramo **antes** y **después** de la vuelta. Si en algún caso es igual, el ciclo puede no terminar. Prueba sobre todo con tramos de uno y de dos.
+
+<Ojo>
+
+**Decimales.** Un ciclo que suma 0,1 y para cuando x sea igual a 1 puede no parar nunca: quizá se lo salte. Usa «menor que».
+
+**No hay un comprobador perfecto.** Turing demostró en 1936 que ningún programa puede decidir si cualquier otro termina.
+
+</Ojo>
+
+## En resumen
+
+- Para terminar, **algo entero tiene que bajar** en cada vuelta.
+- Correcto son dos cosas: resultado cierto **y** que acabe.
+- Comprueba que el tramo siempre **encoge**.

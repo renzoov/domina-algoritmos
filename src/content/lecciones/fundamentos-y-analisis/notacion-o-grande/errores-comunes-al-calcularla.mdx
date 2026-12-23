@@ -1,0 +1,73 @@
+---
+minutos: 7
+resumen: "Los fallos más frecuentes al calcular la O grande y cómo evitarlos."
+preguntas:
+  - pregunta: "Alguien ve dos ciclos y dice «es O(n²)». ¿Qué le preguntas?"
+    opciones:
+      - texto: "En qué lenguaje está."
+      - texto: "Si uno está dentro del otro."
+        bien: true
+      - texto: "Cuántos datos hay."
+    explica: "Solo se multiplican si están anidados. Seguidos, se suman."
+  - pregunta: "¿Está bien escrito O(3n + 5)?"
+    opciones:
+      - texto: "Sí, es más preciso."
+      - texto: "No es falso, pero se escribe O(n)."
+        bien: true
+      - texto: "No, debe ser O(3n)."
+    explica: "Las constantes y los términos menores no aportan nada dentro de la O."
+  - pregunta: "Un algoritmo O(n²) gana a uno O(n) en tu prueba con 20 datos. ¿Qué pasó?"
+    opciones:
+      - texto: "La O está mal calculada."
+      - texto: "Con pocos datos mandan las constantes."
+        bien: true
+      - texto: "El reloj falla."
+    explica: "La O habla de lo que ocurre cuando los datos crecen."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Las reglas son pocas, pero es fácil **aplicarlas de memoria** y equivocarse. Estos son los tropiezos de casi todo el mundo.
+
+## ¿Bien o mal?
+
+<Clasifica titulo="Revisa el razonamiento" pide="Un compañero calculó estos costos. ¿Tiene razón?" opciones={["Está bien", "Está mal"]} casos={[{ texto: "«Hay dos ciclos, así que es O(n²)».", es: "Está mal", porque: "Están uno tras otro: se suman y queda O(n).", codigo: "para i de 1 a n\n    paso\npara j de 1 a n\n    paso" }, { texto: "«Hay un solo ciclo, pero es O(log n)».", es: "Está bien", porque: "n se divide entre 2 en cada vuelta.", codigo: "mientras n > 1\n    n ← n ÷ 2" }, { texto: "«El de dentro da siempre 5 vueltas, así que es O(n)».", es: "Está bien", porque: "Son 5n vueltas, y el 5 se quita.", codigo: "para i de 1 a n\n    para j de 1 a 5\n        paso" }, { texto: "«Solo hay un ciclo, así que es O(n)».", es: "Está mal", porque: "Copiar la lista cuesta n y se hace n veces: O(n²).", codigo: "para i de 1 a n\n    copia ← copiar(lista)" }, { texto: "«A veces lo encuentra a la primera, así que es O(1)».", es: "Está mal", porque: "Ese es el mejor caso. Si no se aclara, se da el peor: O(n).", codigo: "para cada x en lista\n    si x = buscado\n        devolver sí" }]} />
+
+## Los errores más frecuentes
+
+| Error | Cómo evitarlo |
+|---|---|
+| Contar ciclos en vez de mirar cómo están | Seguidos se suman; anidados se multiplican |
+| Creer que todo ciclo da n vueltas | Mira cómo cambia la variable |
+| Olvidar lo que cuesta una función | Pregunta qué hace por dentro |
+| Llamar n a dos tamaños distintos | Usa a y b |
+| Dejar constantes: `O(2n)` | Quítalas al final |
+| Decir el mejor caso como si fuera el costo | Aclara el caso, o da el peor |
+| Usar la O para predecir segundos | Solo dice cómo crece |
+
+## Comprueba con números
+
+Si dudas, **duplica los datos** y cuenta los pasos:
+
+| Si al duplicar n los pasos… | Probablemente es |
+|---|---|
+| Suben en uno | `O(log n)` |
+| Se duplican | `O(n)` |
+| Se multiplican por 4 | `O(n²)` |
+| Se multiplican por 8 | `O(n³)` |
+
+Es una pista, no una demostración. Pero descubre enseguida un cálculo equivocado.
+
+<Ojo>
+
+**No te obsesiones.** Con veinte elementos, el código más claro es el mejor. La O importa cuando los datos crecen.
+
+</Ojo>
+
+## En resumen
+
+- Mira **cómo están colocados** los ciclos, no cuántos hay.
+- Cada tamaño lleva su letra, y la O no lleva constantes.
+- Duplica los datos para comprobar tu cálculo.

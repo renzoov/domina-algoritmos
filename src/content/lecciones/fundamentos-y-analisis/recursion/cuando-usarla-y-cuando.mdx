@@ -1,0 +1,82 @@
+---
+minutos: 8
+resumen: "Una regla práctica para elegir entre recursión y ciclo según la forma del problema."
+preguntas:
+  - pregunta: "¿Qué problema pide recursión?"
+    opciones:
+      - texto: "Sumar los números del 1 al 100."
+      - texto: "Recorrer una carpeta con subcarpetas."
+        bien: true
+      - texto: "Buscar el mayor de una lista."
+    explica: "Una carpeta contiene carpetas: el problema tiene su misma forma dentro."
+  - pregunta: "¿Qué importa más antes de usar recursión?"
+    opciones:
+      - texto: "El número de líneas."
+      - texto: "Hasta qué profundidad puede llegar."
+        bien: true
+      - texto: "El nombre de la función."
+    explica: "Con log n niveles no hay problema. Con un millón, sí."
+  - pregunta: "Recursión y ciclo dan la misma O. ¿Cuál suele ser algo más rápido?"
+    opciones:
+      - texto: "El ciclo: no crea una caja por paso."
+        bien: true
+      - texto: "La recursión."
+      - texto: "Siempre empatan."
+    explica: "La diferencia suele ser pequeña. Si la recursión se entiende mejor, puede compensar."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Todo lo que hace la recursión se puede hacer con un ciclo, y al revés. Entonces, **¿cuál eliges?**
+
+## La idea
+
+Mira la **forma** del problema. Si dentro tiene copias más pequeñas de sí mismo, la recursión encaja sola. Si es una línea recta, un ciclo es más sencillo.
+
+## Elige
+
+<Clasifica titulo="Seis problemas" pide="¿Qué usarías primero?" opciones={["Recursión", "Un ciclo"]} casos={[{ texto: "Calcular el tamaño de una carpeta con subcarpetas.", es: "Recursión", porque: "Cada carpeta contiene carpetas." }, { texto: "Sumar una lista de un millón de números.", es: "Un ciclo", porque: "Es una línea recta y bajaría un millón de niveles." }, { texto: "Recorrer un árbol genealógico.", es: "Recursión", porque: "Cada persona es la raíz de un árbol más pequeño." }, { texto: "Repetir una pregunta hasta que respondan bien.", es: "Un ciclo", porque: "No se sabe cuántas veces, y no hay un problema más pequeño." }, { texto: "Buscar la salida de un laberinto probando caminos.", es: "Recursión", porque: "Desde cada casilla, el problema es el mismo. Es backtracking." }, { texto: "Contar las vocales de un texto.", es: "Un ciclo", porque: "Basta con una pasada." }]} />
+
+## Tres preguntas
+
+| Pregunta | Si la respuesta es sí |
+|---|---|
+| ¿El problema se divide en partes de su misma forma? | Recursión |
+| ¿Puede bajar muchos miles de niveles? | Ciclo, o pila propia |
+| ¿Las preguntas se repiten? | Recursión **con memoria**, o programación dinámica |
+
+La profundidad suele ser el dato decisivo. Un árbol equilibrado de un millón de nodos tiene **20 niveles**: sin problema. Una lista enlazada de un millón tendría un millón.
+
+## La claridad cuenta
+
+Las Torres de Hanói se escriben en unas pocas líneas con recursión y son un rompecabezas con ciclos. Si la profundidad es pequeña, elige lo que **mejor se entienda**.
+
+### Hanói, para convencerte
+
+Hay tres postes y una torre de discos. Tienes que llevarla a otro poste, moviendo un disco cada vez y sin poner nunca uno grande sobre uno pequeño.
+
+```
+mover(n, desde, hasta, aux)
+    si n = 0, terminar
+    mover(n − 1, desde, aux, hasta)
+    llevar el disco n a hasta
+    mover(n − 1, aux, hasta, desde)
+```
+
+Léelo así: para mover 5 discos, **aparta los 4 de arriba**, mueve el grande y vuelve a poner los 4 encima. ¿Cómo se apartan 4? Igual, con uno menos. No hace falta imaginar todos los movimientos: basta con confiar en la llamada.
+
+Cuidado, eso sí, con el costo: son 2ⁿ − 1 movimientos. Con 3 discos son 7, y con 20, más de un millón. Pero la **profundidad** es solo n, así que la pila no sufre.
+
+<Ojo>
+
+**No la uses para lucirte.** Sumar una lista con recursión es un buen ejercicio, pero en Python fallaría con unos mil elementos.
+
+</Ojo>
+
+## En resumen
+
+- **Ramas**: recursión. **Línea recta**: ciclo.
+- Pregunta siempre por la **profundidad**.
+- Entre dos opciones correctas, la más clara.

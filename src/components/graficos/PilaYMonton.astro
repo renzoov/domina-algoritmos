@@ -1,0 +1,9 @@
+---
+import Laminas from './Laminas.astro';
+---
+<Laminas id="monton" nombre="La pila y el montón" />
+<script>
+  import { pilaYMonton } from '../../graficos/datos';
+  import { laminas } from '../../scripts/laminas';
+  laminas('monton', () => pilaYMonton());
+</script>

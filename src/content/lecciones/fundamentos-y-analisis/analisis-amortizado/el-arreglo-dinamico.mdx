@@ -1,0 +1,88 @@
+---
+minutos: 11
+resumen: "Cómo crecen por dentro las listas de tu lenguaje y por qué duplicar el tamaño sale barato."
+preguntas:
+  - pregunta: "El arreglo está lleno y añades uno más. ¿Qué ocurre?"
+    opciones:
+      - texto: "Da un error."
+      - texto: "Se reserva otro más grande y se copian todos."
+        bien: true
+      - texto: "Se borra el primero."
+    explica: "Los sitios de al lado pueden estar ocupados: hay que mudarse."
+  - pregunta: "¿Por qué crecer de 10 en 10 es mala idea?"
+    opciones:
+      - texto: "Porque gasta demasiada memoria."
+      - texto: "Porque obliga a copiar todo cada 10 elementos, y cada vez son más."
+        bien: true
+      - texto: "Porque 10 no es potencia de 2."
+    explica: "El total crece como n². Al multiplicar el tamaño, crece como n."
+  - pregunta: "Sabes que guardarás un millón de datos. ¿Qué ayuda?"
+    opciones:
+      - texto: "Reservar ese tamaño desde el principio."
+        bien: true
+      - texto: "Añadirlos en orden."
+      - texto: "Usar dos listas."
+    explica: "Te ahorras todas las copias."
+---
+import ArregloDinamico from '../../../../components/graficos/ArregloDinamico.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un arreglo tiene un tamaño **fijo**: sus casillas están juntas en la memoria. Pero en Python, JavaScript o Java añades elementos a una lista sin pensar en eso. ¿Dónde está el truco?
+
+## Míralo paso a paso
+
+<ArregloDinamico />
+
+## La idea
+
+La lista guarda un arreglo **con sitio de sobra**. Mientras haya hueco, añadir cuesta 1. Cuando se llena, reserva uno más grande, copia todo y sigue.
+
+La clave es **multiplicar** el tamaño, no sumarle una cantidad fija. Si se duplica, las copias suman 1 + 2 + 4 + 8 + …, que siempre es menos que 2n. Con los n que escribes, el total no llega a 3n: **`O(1)` amortizado** por elemento.
+
+Es la suma que se duplica de la sección 3: el último término manda.
+
+## Por qué sumar no funciona
+
+Compara lo que se copia al guardar 100 elementos:
+
+**Si añades 10 sitios cada vez**, empezando con 10, te mudas al pasar de 10, de 20, de 30… y cada vez copias todo: 10 + 20 + 30 + … + 90 = **450 copias**. Con 1000 elementos son 49 500. Diez veces más datos, unas cien veces más trabajo: crece como n².
+
+**Si duplicas**, copias 1 + 2 + 4 + 8 + 16 + 32 + 64 = **127**. Con 1000 elementos son 1023. Diez veces más datos, unas diez veces más trabajo.
+
+La diferencia está en **cada cuánto** te mudas. Sumando 10, las mudanzas llegan siempre al mismo ritmo, y cada una es más cara. Duplicando, la siguiente mudanza cuesta el doble, pero tarda el doble en llegar: una cosa compensa la otra.
+
+El precio es memoria: justo después de crecer, casi la mitad del arreglo está vacío.
+
+## Cómo crece en cada lenguaje
+
+| Lenguaje | Cuánto crece al llenarse |
+|---|---|
+| Python, `list` | Cerca de 1,125 veces |
+| Java, `ArrayList` | 1,5 veces |
+| C#, `List` | 2 veces |
+| Go, `append` | 2 veces al principio; con listas grandes, cerca de 1,25 |
+| Rust, `Vec` | 2 veces |
+| C++, `vector` | Depende del compilador: 2 o 1,5 veces |
+
+Son decisiones internas y pueden cambiar de una versión a otra. Un número pequeño desperdicia menos memoria, pero copia más veces. **Todos multiplican**, y por eso todos son `O(1)` amortizado.
+
+## Inténtalo
+
+<Construyelo ejercicio="cuenta-copias" pide="Cuenta solo las copias, no las escrituras de los elementos nuevos." />
+
+<Ojo>
+
+**Añadir al final no es añadir al principio.** Meter algo en la posición 0 mueve a todos los demás: `O(n)` cada vez, sin nada que lo compense.
+
+**Si conoces el tamaño, dilo.** Muchos lenguajes dejan reservar sitio: `new ArrayList<>(n)` en Java, `make([]int, 0, n)` en Go, `Vec::with_capacity(n)` en Rust.
+
+</Ojo>
+
+## En resumen
+
+- Una lista es un arreglo con **sitio de sobra** que se muda al llenarse.
+- Multiplicar el tamaño hace que añadir sea `O(1)` amortizado.
+- Sumar una cantidad fija lo estropea: `O(n)` por elemento.

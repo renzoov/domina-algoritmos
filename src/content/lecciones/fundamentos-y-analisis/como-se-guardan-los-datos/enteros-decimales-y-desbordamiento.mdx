@@ -1,0 +1,100 @@
+---
+minutos: 10
+resumen: "Qué pasa cuando un número no cabe en su tipo y por qué 0,1 + 0,2 no da exactamente 0,3."
+preguntas:
+  - pregunta: "En Java, le sumas 1 al entero más grande. ¿Qué obtienes?"
+    opciones:
+      - texto: "Un error."
+      - texto: "El más pequeño, negativo."
+        bien: true
+      - texto: "Infinito."
+    explica: "Da la vuelta, como un cuentakilómetros, y no avisa."
+  - pregunta: "¿Por qué 0,1 + 0,2 no da exactamente 0,3?"
+    opciones:
+      - texto: "Por un error del lenguaje."
+      - texto: "Porque 0,1 no se puede escribir exacto en binario."
+        bien: true
+      - texto: "Porque faltan paréntesis."
+    explica: "Le pasa lo que a 1 ÷ 3 en decimal: tendría infinitas cifras."
+  - pregunta: "¿Cómo guardarías el dinero de una tienda?"
+    opciones:
+      - texto: "En decimales corrientes."
+      - texto: "En centavos, con enteros."
+        bien: true
+      - texto: "En texto."
+    explica: "Los enteros son exactos. También sirve un tipo decimal, si tu lenguaje lo tiene."
+---
+import Desborda from '../../../../components/graficos/Desborda.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un contador de visitas llega a 2 147 483 647. Entra una persona más y el contador muestra **−2 147 483 648**. Nadie tocó el código. ¿Qué pasó?
+
+## Míralo
+
+Con un byte se ve mejor. Pasa de 127 a 128, y de 255 a 256.
+
+<Desborda />
+
+## La idea
+
+Un tipo con una cantidad fija de bits tiene un máximo. Si lo superas, ocurre un **desbordamiento**: sobran bits, se pierden y el resultado da la vuelta.
+
+Esto es lo que pasa al sumar 1 al máximo de 32 bits, salvo donde se indica:
+
+| Lenguaje | Resultado |
+|---|---|
+| Java, C# y Go | Da la vuelta y queda negativo, sin avisar |
+| Rust | Se detiene con un error al depurar; en la versión final da la vuelta |
+| C++ | No está definido: puede pasar cualquier cosa |
+| PHP | Usa 64 bits; si se pasa, cambia a decimal |
+| Python | No tiene máximo: usa más memoria |
+| JavaScript y TypeScript | Son decimales: exactos solo hasta 9 007 199 254 740 991 |
+
+En C# puedes pedir que avise con `checked`, y en Java con `Math.addExact`.
+
+### Qué pasa con los bits
+
+En un byte con signo, 127 es 01111111. Al sumarle 1 ocurre lo mismo que con 0999 + 1 en decimal: todas las cifras pasan a 0 y te llevas una.
+
+| | Bits | Con signo |
+|---|---|---|
+| Antes | 01111111 | 127 |
+| Después | 10000000 | −128 |
+
+La suma de los bits es correcta. Lo que falla es la lectura: en estos tipos, si el primer bit es 1, el número es **negativo**, porque ese bit vale −128 en vez de 128.
+
+Con 32 bits es igual, pero el salto ocurre en 2 147 483 647.
+
+## Los decimales son aproximados
+
+Escribe 0.1 + 0.2 en Python o en JavaScript y verás **0.30000000000000004**.
+
+En decimal, 1 ÷ 3 es 0,333… y nunca termina. En binario le pasa lo mismo a 0,1. La computadora guarda el valor más cercano que cabe, y a veces la diferencia se nota.
+
+- **No compares** decimales con «es igual a». Comprueba que la diferencia sea muy pequeña.
+- **El dinero**, en centavos enteros o con un tipo decimal exacto.
+
+Así se comparan dos decimales:
+
+```
+si |a − b| < 0,000001
+    tratarlos como iguales
+```
+
+Las barras son el valor absoluto: la distancia entre los dos. El margen depende de tus datos: una millonésima sirve para metros, pero no para medir átomos.
+
+<Ojo>
+
+**El medio de una búsqueda.** (izquierda + derecha) ÷ 2 puede desbordar con listas gigantescas. Por eso muchos escriben izquierda + (derecha − izquierda) ÷ 2.
+
+**Los factoriales crecen muy rápido.** El de 21 ya no cabe en un entero de 64 bits.
+
+</Ojo>
+
+## En resumen
+
+- Cada tipo tiene un **máximo**; pasarse da la vuelta, falla o pierde exactitud.
+- Los decimales son **aproximados**.
+- Antes de sumar o multiplicar mucho, pregunta si cabe.

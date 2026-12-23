@@ -1,0 +1,81 @@
+---
+minutos: 9
+resumen: "La lista de casos raros donde se esconden casi todos los errores, y cómo revisarla en un minuto."
+preguntas:
+  - pregunta: "¿Cuál es el primer caso borde de una función que recibe una lista?"
+    opciones:
+      - texto: "Una de mil elementos."
+      - texto: "La lista vacía."
+        bien: true
+      - texto: "Una ordenada."
+    explica: "¿Cuál es el mayor de una lista vacía? Hay que decidirlo."
+  - pregunta: "Un ciclo da una vuelta de más o de menos. ¿Cómo se llama ese error?"
+    opciones:
+      - texto: "Desbordamiento."
+      - texto: "Error por uno."
+        bien: true
+      - texto: "Fuga."
+    explica: "Suele venir de confundir «menor que» con «menor o igual que»."
+  - pregunta: "¿Qué haces si el enunciado no dice qué devolver con datos vacíos?"
+    opciones:
+      - texto: "Ignorarlo."
+      - texto: "Preguntarlo o decidirlo, y dejarlo escrito."
+        bien: true
+      - texto: "Devolver algo al azar."
+    explica: "Es una decisión del problema, no un detalle."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tu programa funciona con los datos **normales**. Los errores viven en las orillas: la lista vacía, el primero, el último, el que está justo en el límite.
+
+## La lista
+
+Repásala antes de dar algo por terminado:
+
+| Si recibes… | Prueba con… |
+|---|---|
+| Una lista | Vacía, un elemento, dos, todos iguales, ya ordenada, al revés |
+| Un número | 0, 1, negativo, el máximo |
+| Un texto | Vacío, con espacios, con tildes o emojis |
+| Un intervalo | Que se tocan en el borde, uno dentro de otro, iguales |
+| Algo que buscar | Que no está, que está primero, último o repetido |
+
+## Un ejemplo con bordes
+
+Dos reuniones: de 9 a 10 y de 10 a 11. **¿Se cruzan?** Terminan y empiezan a la misma hora. Hay que decidirlo, y aquí decimos que no.
+
+<Construyelo ejercicio="se-cruzan" pide="Pista: es más fácil pensar cuándo no se cruzan. Hay dos formas." />
+
+### Cómo pensarlo
+
+Intentar dibujar todas las formas de cruzarse es un lío: a empieza antes, b empieza antes, una dentro de otra… Dale la vuelta. **No se cruzan** solo en dos casos:
+
+1. a termina antes de que empiece b, o justo entonces.
+2. b termina antes de que empiece a, o justo entonces.
+
+Si no pasa ninguna de las dos, se cruzan. Todos los casos raros quedan cubiertos sin nombrarlos.
+
+El borde está en las palabras «**o justo entonces**». Ahí decides si la comparación lleva el igual. Con 9 a 10 y 10 a 11: a termina a las 10 y b empieza a las 10. Es el caso 1, así que no se cruzan. Si te equivocas de comparación, fallará **solo** esta prueba, y todas las demás saldrán bien.
+
+## Por qué fallan los bordes
+
+- **Error por uno**: usar «menor o igual» donde iba «menor».
+- **Suponer que hay algo**: tomar `lista[0]` sin comprobar que exista.
+- **Dividir entre cero**: el promedio de una lista vacía.
+
+Los tres se descubren con listas de cero, uno y dos elementos.
+
+<Ojo>
+
+**Un borde mal resuelto no se arregla con un «si» especial.** Antes de añadir una excepción, mira si el algoritmo se puede escribir para que el borde salga solo.
+
+</Ojo>
+
+## En resumen
+
+- Prueba primero: **vacío, uno y dos**.
+- En los límites, decide si el borde **cuenta** y escríbelo.
+- Sospecha de «menor» y «menor o igual».

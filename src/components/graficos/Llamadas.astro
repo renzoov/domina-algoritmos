@@ -1,0 +1,9 @@
+---
+import Laminas from './Laminas.astro';
+---
+<Laminas id="llamadas" nombre="La pila de llamadas crece y se vacía" />
+<script>
+  import { llamadas } from '../../graficos/memoria';
+  import { laminas } from '../../scripts/laminas';
+  laminas('llamadas', () => llamadas());
+</script>

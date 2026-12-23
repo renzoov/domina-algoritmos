@@ -1,0 +1,25 @@
+---
+// Lección 7.5: qué parte del programa conviene mejorar.
+const PARTES = [['Leer el archivo', 15], ['Buscar repetidos', 75], ['Dar formato', 7], ['Escribir el resultado', 3]] as const;
+---
+<figure class="amdahl" data-amdahl>
+  <p>Un programa tarda 100 segundos. Elige qué parte hacer <b>10 veces más rápida</b>.</p>
+  {PARTES.map(([n, p]) => <button type="button" data-parte={p} aria-pressed="false"><span>{n}</span><i style={`width:${p}%`}></i><b>{p} s</b></button>)}
+  <p class="total" data-total>Total: 100 segundos</p><p role="status" data-dice>El perfilador muestra el tiempo de cada parte.</p>
+</figure>
+<script>
+  import { amdahl } from '../../graficos/memoria';
+  const f = document.querySelector<HTMLElement>('[data-amdahl]')!, bs = [...f.querySelectorAll<HTMLButtonElement>('[data-parte]')];
+  bs.forEach((b) => { b.onclick = () => {
+    const p = Number(b.dataset.parte), v = amdahl(p / 100, 10), t = 100 / v, n = (x: number) => String(Math.round(x * 10) / 10).replace('.', ',');
+    bs.forEach((o) => { const q = Number(o.dataset.parte), si = o === b; o.setAttribute('aria-pressed', String(si)); o.querySelector('b')!.textContent = `${n(si ? q / 10 : q)} s`; o.querySelector<HTMLElement>('i')!.style.width = `${si ? q / 10 : q}%`; });
+    f.querySelector('[data-total]')!.textContent = `Total: ${n(t)} segundos`;
+    f.querySelector('[data-dice]')!.textContent = p === 75 ? `El programa entero va ${n(v)} veces más rápido. Aquí estaba el problema.` : `Ahorras ${n(100 - t)} segundos de 100. El mismo esfuerzo en otra parte rendiría más.`;
+  }; });
+</script>
+<style>
+  .amdahl { margin: 18px 0; padding: 18px; border: 1px solid color-mix(in srgb, var(--lima) 45%, transparent); background: var(--panel); }
+  button { display: grid; grid-template-columns: 190px minmax(0, 1fr) 70px; gap: 12px; align-items: center; width: 100%; margin-top: 8px; text-align: left; } button i { height: 20px; background: var(--violeta); transition: width .3s; } button b { text-align: right; } [aria-pressed='true'] { border-color: var(--lima); } [aria-pressed='true'] i { background: var(--lima); }
+  .total { margin: 16px 0 6px; font: 900 1.4rem/1.25 var(--titulo); color: var(--lima); } [data-dice] { min-height: 3.2em; }
+  @media (max-width: 600px) { button { grid-template-columns: 1fr 60px; } button i { grid-column: 1 / -1; grid-row: 2; } }
+</style>

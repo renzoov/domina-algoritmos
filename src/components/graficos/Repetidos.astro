@@ -1,0 +1,11 @@
+---
+import Laminas from './Laminas.astro';
+---
+<Laminas id="repetidos" nombre="Buscar un número repetido comparando todas las parejas"><label>Tu lista<input type="text" value="6, 2, 9, 4, 7" data-lista style="width: 12em" autocomplete="off" /></label></Laminas>
+<script>
+  import { repetidos } from '../../graficos/costos';
+  import { leerLista } from '../../graficos/empezar';
+  import { laminas } from '../../scripts/laminas';
+  const lista = document.querySelector<HTMLInputElement>('[data-laminas="repetidos"] [data-lista]')!;
+  lista.oninput = laminas('repetidos', () => { const l = leerLista(lista.value); return l && l.length >= 2 && l.length <= 7 ? repetidos(l) : 'Escribe de 2 a 7 números enteros, separados por comas.'; });
+</script>

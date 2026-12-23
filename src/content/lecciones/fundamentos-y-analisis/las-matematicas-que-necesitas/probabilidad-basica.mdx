@@ -63,7 +63,15 @@ El «caso promedio» de un algoritmo es justo eso: el valor esperado de sus paso
 
 ## Una sorpresa: los cumpleaños
 
-En un grupo de **23 personas**, la probabilidad de que dos cumplan años el mismo día pasa del 50 %. Parece poca gente, pero forman 253 parejas.
+En un grupo de **23 personas**, la probabilidad de que dos cumplan años el mismo día pasa del 50 %. Parece poca gente, pero forman 253 parejas, y cada pareja es una oportunidad de coincidir.
+
+Se calcula con la tercera regla, al revés: ¿qué probabilidad hay de que **nadie** coincida?
+
+- La segunda persona evita a la primera: 364 de 365 días.
+- La tercera evita a las dos: 363 de 365.
+- Así hasta la número 23, que evita a 22: 343 de 365.
+
+Al multiplicarlo todo queda 0,493. Entonces, que **alguien** coincida es 1 − 0,493 = **50,7 %**.
 
 Lo mismo ocurre en una tabla hash: dos datos acaban en la misma casilla **mucho antes** de que se llene.
 

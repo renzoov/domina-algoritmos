@@ -1,0 +1,96 @@
+---
+minutos: 9
+resumen: "Cómo encontrar la parte lenta de un programa con un perfilador, en vez de adivinar."
+preguntas:
+  - pregunta: "Tu programa es lento. ¿Qué haces primero?"
+    opciones:
+      - texto: "Reescribir la parte que parece fea."
+      - texto: "Medir en qué parte se va el tiempo."
+        bien: true
+      - texto: "Cambiar de lenguaje."
+    explica: "La intuición falla a menudo. El perfilador señala el sitio."
+  - pregunta: "Una parte ocupa el 5 % del tiempo. ¿Cuánto puedes ganar, como mucho, al mejorarla?"
+    opciones:
+      - texto: "El doble."
+      - texto: "Cerca de un 5 %"
+        bien: true
+      - texto: "Diez veces."
+    explica: "Aunque tardara cero, el otro 95 % seguiría ahí."
+  - pregunta: "¿Qué es un punto caliente?"
+    opciones:
+      - texto: "Un error."
+      - texto: "Una parte pequeña del código donde se va casi todo el tiempo."
+        bien: true
+      - texto: "Un procesador sin ventilador."
+    explica: "Es donde rinde tu esfuerzo."
+---
+import Amdahl from '../../../../components/graficos/Amdahl.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tu programa tarda demasiado. Revisas el código y encuentras una función fea. La mejoras durante una tarde y el programa tarda… **casi lo mismo**. Mejoraste la parte equivocada.
+
+## Pruébalo
+
+<Amdahl />
+
+## La idea
+
+El tiempo casi nunca se reparte por igual. Suele haber un **punto caliente**: una parte pequeña donde se va casi todo.
+
+Un **perfilador** ejecuta tu programa y te dice cuánto tiempo pasa en cada función. Así sabes dónde mirar.
+
+Lo que puedes ganar tiene un límite, llamado **ley de Amdahl**: si una parte ocupa el 15 %, aunque la hicieras instantánea solo te ahorrarías ese 15 %.
+
+### La cuenta
+
+Con los números del dibujo: buscar repetidos tarda 75 de los 100 segundos. Si lo haces 10 veces más rápido, pasa a 7,5. El total queda en 25 + 7,5 = **32,5 segundos**: el programa va unas 3 veces más rápido, no 10.
+
+¿Y si lo hicieras instantáneo? Quedarían los otros 25 segundos. **Nunca irá más de 4 veces más rápido** si solo tocas esa parte.
+
+Ahora con «Escribir el resultado», que tarda 3: aunque desapareciera, pasarías de 100 a 97. Esa tarde de trabajo no la notará nadie.
+
+## Leer el resultado
+
+Un perfilador suele mostrar, para cada función:
+
+- **Cuántas veces** se llamó. Un número enorme delata un ciclo escondido.
+- El tiempo **propio**: solo lo que gasta ella.
+- El tiempo **total**: el suyo más el de las funciones que llama.
+
+La función principal siempre tiene el total más alto, y eso no significa nada. Busca primero un tiempo **propio** alto.
+
+## Un perfilador en cada lenguaje
+
+| Lenguaje | Prueba con |
+|---|---|
+| Python | `python -m cProfile programa.py` |
+| JavaScript y TypeScript | La pestaña Rendimiento del navegador, o `node --cpu-prof` |
+| Java | Java Flight Recorder |
+| C# | `dotnet-trace` o Visual Studio |
+| Go | `go tool pprof` |
+| Rust y C++ | `perf`, en Linux |
+| PHP | Xdebug |
+
+## El orden correcto
+
+1. **Mide** el programa entero, con datos parecidos a los reales.
+2. Usa el perfilador y busca el **punto caliente**.
+3. Pregúntate por su **O grande**: ¿hay un ciclo escondido?
+4. Cambia **una sola cosa**.
+5. Vuelve a medir. Si no mejoró, deshaz el cambio.
+
+<Ojo>
+
+**Perfilar también frena.** Los tiempos del perfilador son más altos que los reales. Fíjate en las proporciones.
+
+**A veces no es el procesador.** Si el programa espera a la red o al disco, un algoritmo mejor no lo arregla.
+
+</Ojo>
+
+## En resumen
+
+- **No adivines**: mide.
+- Mejora la parte que ocupa **más tiempo**; las demás casi no cuentan.
+- Un cambio cada vez, y vuelve a medir.

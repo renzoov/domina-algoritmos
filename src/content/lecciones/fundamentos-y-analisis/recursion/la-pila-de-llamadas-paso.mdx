@@ -1,0 +1,88 @@
+---
+minutos: 8
+resumen: "Qué se ejecuta antes de la llamada recursiva y qué se ejecuta después, y por qué sale en orden inverso."
+preguntas:
+  - pregunta: "Una función recursiva escribe n después de llamarse. Con 3, ¿en qué orden salen?"
+    opciones:
+      - texto: "3 2 1"
+      - texto: "1 2 3"
+        bien: true
+      - texto: "3 1 2"
+    explica: "La primera que termina es la más profunda."
+  - pregunta: "¿Las variables n de cada llamada son la misma?"
+    opciones:
+      - texto: "No, cada caja tiene la suya."
+        bien: true
+      - texto: "Sí."
+      - texto: "Solo la primera es distinta."
+    explica: "Por eso, al volver, cada una recuerda su propio número."
+  - pregunta: "¿Dónde se hace el trabajo al recorrer una carpeta para calcular su tamaño?"
+    opciones:
+      - texto: "Antes de entrar en las subcarpetas."
+      - texto: "Después, cuando ya conoces el tamaño de cada una."
+        bien: true
+      - texto: "Da igual."
+    explica: "Necesitas las respuestas de abajo para completar la tuya."
+---
+import AntesYDespues from '../../../../components/graficos/AntesYDespues.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Una función escribe un número, se llama a sí misma y escribe **otra vez** el número. ¿Qué aparece en pantalla? Inténtalo antes de mirar:
+
+| Línea | cuenta(n) |
+|---|---|
+| 1 | Si n es 0, terminar |
+| 2 | Escribir n |
+| 3 | cuenta(n − 1) |
+| 4 | Escribir n |
+
+## Míralo paso a paso
+
+<AntesYDespues />
+
+## La idea
+
+Una llamada recursiva **parte la función en dos**:
+
+- Lo que está **antes** se hace al bajar: 3, 2, 1.
+- Lo que está **después** se hace al subir: 1, 2, 3.
+
+Cada llamada tiene su caja con **su propia n**. Al volver, sigue en la línea siguiente con el valor que tenía.
+
+### Seguirlo línea a línea, con n = 2
+
+1. cuenta(2) escribe **2** y llama a cuenta(1). Se queda parada en la línea 3.
+2. cuenta(1) escribe **1** y llama a cuenta(0). También se queda en la línea 3.
+3. cuenta(0) termina en la línea 1, sin escribir nada.
+4. cuenta(1) sigue en la **línea 4**: escribe **1**. Termina.
+5. cuenta(2) sigue en su línea 4: escribe **2**. Termina.
+
+Sale 2 1 1 2. Lo que más confunde es el paso 4: parece que la función «ya había acabado», porque la llamada estaba escrita más arriba. No había acabado: estaba **esperando**, con la línea 4 pendiente.
+
+## Para qué sirve
+
+| Colocas el trabajo… | Consigues… |
+|---|---|
+| Antes de llamar | Procesar primero lo de arriba: mostrar un menú con sus submenús |
+| Después de llamar | Usar las respuestas de abajo: el tamaño de una carpeta |
+| Entre dos llamadas | Recorrer un árbol de búsqueda en orden |
+
+Son los recorridos de árboles de la ruta 6: el mismo código, con **una línea en otro sitio**.
+
+## Seguirla con lápiz
+
+Escribe cada llamada un poco más a la derecha que la anterior. Al terminar una, vuelve a la columna de la que vino. Con n = 3 basta para entenderla.
+
+<Ojo>
+
+**Compartir una lista cambia las reglas.** Cada caja tiene su n, pero si todas reciben la misma lista, los cambios de una los ven las demás.
+
+</Ojo>
+
+## En resumen
+
+- **Antes** de llamar: al bajar. **Después**: al subir.
+- Cada llamada conserva **sus variables**.
+- Mover una línea cambia el orden del resultado.

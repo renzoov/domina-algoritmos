@@ -1,0 +1,91 @@
+---
+minutos: 11
+resumen: "Cómo medir cuánto tarda un código sin engañarte, con la función adecuada en cada uno de los 9 lenguajes."
+preguntas:
+  - pregunta: "Mides lo mismo cinco veces: 12, 11, 11, 48 y 12 milisegundos. ¿Qué pasó con el 48?"
+    opciones:
+      - texto: "El algoritmo empeoró."
+      - texto: "Algo interrumpió al programa."
+        bien: true
+      - texto: "El reloj está roto."
+    explica: "Otro programa, el sistema o el recolector de basura. Por eso se repite."
+  - pregunta: "¿Por qué no usar la hora del sistema para medir?"
+    opciones:
+      - texto: "Porque es más lenta."
+      - texto: "Porque puede saltar: el sistema la ajusta."
+        bien: true
+      - texto: "Porque solo da minutos."
+    explica: "Los relojes para medir nunca retroceden."
+  - pregunta: "Tu código tarda 0 milisegundos. ¿Qué haces?"
+    opciones:
+      - texto: "Celebrarlo."
+      - texto: "Repetirlo muchas veces o usar más datos."
+        bien: true
+      - texto: "Medir con una regla."
+    explica: "Es demasiado corto para el reloj: mide mil repeticiones y divide."
+---
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Mides tu programa: 40 milisegundos. Lo repites: 25. Otra vez: 31. **¿Cuánto tarda, entonces?** Medir parece fácil, pero el resultado se mueve.
+
+## La idea
+
+Tu programa no está solo. El sistema, otras aplicaciones y el propio lenguaje lo interrumpen. Esas interrupciones **solo suman** tiempo, así que:
+
+1. **Repite** la medida varias veces.
+2. Quédate con la **menor**, o con la mediana. El promedio se estropea con un solo valor raro.
+3. Mide **solo** lo que te interesa, sin contar la lectura de datos.
+
+## El código
+
+<ElCodigo algoritmo="medir" />
+
+La función recibe **otra función**, la tarea, y cuántas veces repetirla. En cada vuelta apunta la hora, ejecuta la tarea, resta y conserva el menor tiempo.
+
+¿Por qué el menor y no el promedio? Con las medidas 12, 11, 11, 48 y 12, el promedio es 18,8, y **nunca tardó eso**. El 48 no habla de tu código, sino de otro programa que se cruzó. El 11 es lo más cerca que estuviste de medir solo tu tarea.
+
+## Comprobar cómo crece
+
+Una medida suelta dice poco. Mide con n, 2n y 4n datos y mira **cuánto se multiplica** el tiempo:
+
+| Al duplicar los datos… | Parece |
+|---|---|
+| Casi no cambia | `O(1)` u `O(log n)` |
+| Se duplica | `O(n)` |
+| Se multiplica por 4 | `O(n²)` |
+
+Es la mejor forma de comprobar con el cronómetro lo que calculaste con lápiz.
+
+## El reloj correcto
+
+Usa un reloj **monótono**: uno que nunca retrocede. La hora del sistema puede ajustarse en mitad de tu medida.
+
+| Lenguaje | Usa | Evita |
+|---|---|---|
+| Python | `time.perf_counter()` | `time.time()` |
+| JavaScript y TypeScript | `performance.now()` | `Date.now()` |
+| Java | `System.nanoTime()` | `System.currentTimeMillis()` |
+| C# | `Stopwatch` | `DateTime.Now` |
+| Go | `time.Now()` con `time.Since()` | Restar horas guardadas como texto |
+| Rust | `Instant` | `SystemTime` |
+| C++ | `steady_clock` | `system_clock` |
+| PHP | `hrtime(true)` | `microtime(true)` |
+
+<Ojo>
+
+**Las primeras vueltas son más lentas.** Java, C# y JavaScript aceleran el código mientras se ejecuta. Deja que caliente antes de medir.
+
+**El compilador puede borrar tu prueba.** Si no usas el resultado, Rust o C++ pueden eliminar el cálculo entero. Guárdalo o imprímelo.
+
+**Compila con optimización.** En Rust y C++, una compilación de depuración puede ser muchísimo más lenta.
+
+</Ojo>
+
+## En resumen
+
+- Repite y quédate con el **menor** tiempo o la mediana.
+- Usa un reloj que **no retroceda**.
+- Compara siempre en la misma máquina y con los mismos datos.

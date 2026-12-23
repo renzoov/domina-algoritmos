@@ -1,0 +1,67 @@
+---
+titulo: "Reto: lo caro que sale barato"
+minutos: 14
+resumen: "Decide si un código anidado es lento de verdad y cuenta cuántas cifras cambian en un contador binario."
+preguntas:
+  - pregunta: "Una lista duplica su tamaño al llenarse. ¿Cuánto cuesta en total añadir n elementos?"
+    opciones:
+      - texto: "O(n)"
+        bien: true
+      - texto: "O(n log n)"
+      - texto: "O(n²)"
+    explica: "Las copias suman menos de 2n."
+  - pregunta: "¿Y si creciera de 100 en 100?"
+    opciones:
+      - texto: "O(n)"
+      - texto: "O(n²)"
+        bien: true
+      - texto: "O(log n)"
+    explica: "Copia todo cada 100 elementos. El 100 solo retrasa el problema."
+  - pregunta: "Una operación cuesta 1 casi siempre y 1000 una vez de cada 1000. ¿Costo medio por operación?"
+    opciones:
+      - texto: "1000"
+      - texto: "Cerca de 2"
+        bien: true
+      - texto: "500"
+    explica: "999 × 1 + 1000 = 1999, repartido entre 1000."
+  - pregunta: "¿Qué demuestra el método del banquero?"
+    opciones:
+      - texto: "Que hay memoria suficiente."
+      - texto: "Que lo cobrado por operación cubre siempre el trabajo real."
+        bien: true
+      - texto: "Que todas cuestan lo mismo."
+    explica: "Basta con que el ahorro nunca sea negativo."
+  - pregunta: "Un robot debe reaccionar siempre en menos de 1 milisegundo. ¿Te vale un O(1) amortizado?"
+    opciones:
+      - texto: "Sí."
+      - texto: "No sin revisar la operación más lenta."
+        bien: true
+      - texto: "Solo si es rápido de media."
+    explica: "El amortizado permite que alguna tarde mucho."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Este reto junta las cinco lecciones: descubrir costos escondidos, programar un clásico y responder las preguntas de **Ponte a prueba**.
+
+## Primera parte
+
+<Clasifica titulo="¿Cuánto cuesta todo el código?" pide="Pregúntate cuántas veces se toca cada elemento en total." opciones={["O(n)", "O(n²)"]} casos={[{ texto: "Añadir a una lista que duplica su tamaño.", es: "O(n)", porque: "Menos de 3n en total.", codigo: "para i de 1 a n\n    añadir i al final" }, { texto: "Meter siempre en el primer lugar.", es: "O(n²)", porque: "Cada vez se mueven todos los que ya había.", codigo: "para i de 1 a n\n    insertar i al principio" }, { texto: "Una pila que se vacía de vez en cuando.", es: "O(n)", porque: "Cada elemento entra una vez y sale una vez.", codigo: "para cada x en lista\n    mientras cima(pila) < x\n        quitar de la pila\n    poner x en la pila" }, { texto: "Dos ciclos que empiezan de cero.", es: "O(n²)", porque: "El de dentro vuelve al principio en cada vuelta.", codigo: "para i de 1 a n\n    para j de 1 a n\n        paso" }, { texto: "Un borde que solo avanza.", es: "O(n)", porque: "j nunca retrocede: da n pasos en total.", codigo: "j ← 1\npara i de 1 a n\n    mientras j ≤ n y cabe(i, j)\n        j ← j + 1" }]} />
+
+## Segunda parte
+
+Un contador binario pasa de 0111 a 1000 y cambian **cuatro cifras**. De 1000 a 1001 cambia solo una.
+
+Tu función recibe n y devuelve cuántas cifras cambian en total al contar de 0 a n. Hasta 4 son 7: de 0 a 1 cambia una, de 1 a 2 dos, de 2 a 3 una y de 3 a 4 tres.
+
+<Construyelo ejercicio="cambios-del-contador" pide="Puedes simular el contador. Después busca un patrón: ¿cada cuánto cambia la última cifra? ¿Y la penúltima?" />
+
+Compara tu resultado con 2n. **Nunca lo alcanza**: cada paso cuesta menos de 2 cambios, de media, aunque algunos cambien muchas cifras.
+
+## Lo que te llevas
+
+- Lo caro sale barato si es **raro**.
+- El **banquero** lo demuestra: las operaciones baratas pagan las caras.
+- Un ciclo dentro de otro no siempre es `O(n²)`.
+
+La siguiente sección baja a la realidad: el **cronómetro**.

@@ -1,0 +1,32 @@
+---
+// Lección 9.4: el árbol de llamadas de Fibonacci, con y sin memoria.
+---
+<figure class="arbol" data-arbol>
+  <div class="formas" role="group" aria-label="Versión"><button type="button" data-memo="no" aria-pressed="true">Sin memoria</button><button type="button" data-memo="si" aria-pressed="false">Con memoria</button></div>
+  <label>fibonacci de <b data-n></b><input type="range" min="2" max="7" value="5" data-tam aria-label="Número de Fibonacci" /></label>
+  <svg data-dibujo role="img" aria-label="Árbol de llamadas"></svg>
+  <p class="total" data-total></p><p role="status" data-dice></p>
+</figure>
+<script>
+  import { arbol, fibonacci } from '../../graficos/recursion';
+  const f = document.querySelector<HTMLElement>('[data-arbol]')!, tam = f.querySelector<HTMLInputElement>('[data-tam]')!, bs = [...f.querySelectorAll<HTMLButtonElement>('[data-memo]')], dib = f.querySelector('[data-dibujo]')!;
+  let memo = false;
+  const pinta = () => {
+    const n = Number(tam.value), a = arbol(n, memo), hojas = Math.max(...a.map((x) => x.x)), an = Math.max(300, hojas * 26 + 40), px = (x: number) => (an - hojas * 26) / 2 + x * 26, py = (y: number) => 20 + y * 48, rep = a.filter((x) => x.repetido).length;
+    dib.setAttribute('viewBox', `0 0 ${an} ${40 + (n - 1) * 48}`);
+    dib.innerHTML = a.map((x) => (x.padre < 0 ? '' : `<path d="M${px(a[x.padre].x)} ${py(a[x.padre].y)}L${px(x.x)} ${py(x.y)}" stroke="#6d6480" stroke-width="2"/>`)).join('') + a.map((x) => `<circle cx="${px(x.x)}" cy="${py(x.y)}" r="12.5" fill="${x.repetido ? '#ff2fa0' : '#b6ff00'}"/><text x="${px(x.x)}" y="${py(x.y)}">${x.k}</text>`).join('');
+    f.querySelector('[data-n]')!.textContent = String(n); f.querySelector('[data-total]')!.textContent = `${a.length} llamadas para llegar a ${fibonacci(n)}`;
+    f.querySelector('[data-dice]')!.textContent = memo ? 'Lo repetido, en rosa, ya no se abre: se lee la respuesta guardada.' : `${rep} ${rep === 1 ? 'llamada, en rosa, calcula' : 'llamadas, en rosa, calculan'} algo que ya se había calculado.`;
+    if (!memo && rep === 0) f.querySelector('[data-dice]')!.textContent = 'Todavía no se repite nada. Sube el número.';
+    bs.forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.memo === 'si') === memo)));
+  };
+  bs.forEach((b) => { b.onclick = () => { memo = b.dataset.memo === 'si'; pinta(); }; });
+  tam.oninput = pinta; pinta();
+</script>
+<style>
+  .arbol { margin: 18px 0; padding: 18px; border: 1px solid color-mix(in srgb, var(--lima) 45%, transparent); background: var(--panel); }
+  label b { color: #ffd500; } input[type='range'] { display: block; width: 100%; margin: 6px 0 14px; } .total { margin: 10px 0 6px; font: 900 1.4rem/1.25 var(--titulo); color: var(--lima); } [data-dice] { min-height: 3.2em; }
+  .formas { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; } [aria-pressed='true'] { background: #8a2cff; border-color: #8a2cff; }
+  svg { display: block; width: 100%; height: 330px; } svg :global(text) { font: 700 14px var(--mono); text-anchor: middle; dominant-baseline: central; fill: #0b0610; }
+  @media (max-width: 600px) { svg { height: 250px; } }
+</style>

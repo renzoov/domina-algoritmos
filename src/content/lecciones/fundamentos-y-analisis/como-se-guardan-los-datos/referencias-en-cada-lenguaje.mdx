@@ -1,0 +1,94 @@
+---
+minutos: 9
+resumen: "Por qué cambiar una lista puede cambiar otra: qué se copia y qué se comparte en los 9 lenguajes."
+preguntas:
+  - pregunta: "En Python: b = a, y después b.append(4). ¿Qué pasa con a?"
+    opciones:
+      - texto: "Nada."
+      - texto: "También tiene el 4."
+        bien: true
+      - texto: "Da un error."
+    explica: "Son dos nombres para la misma lista."
+  - pregunta: "¿En cuál de estos lenguajes se copia un arreglo al asignarlo?"
+    opciones:
+      - texto: "Java"
+      - texto: "JavaScript"
+      - texto: "PHP"
+        bien: true
+    explica: "En PHP los arreglos se comportan como valores. Los objetos, en cambio, se comparten."
+  - pregunta: "Copias una lista de listas con una copia superficial. ¿Qué se comparte?"
+    opciones:
+      - texto: "Nada."
+      - texto: "Las listas de dentro."
+        bien: true
+      - texto: "Todo."
+    explica: "Solo se copia el nivel de fuera. Las flechas hacia dentro siguen apuntando a lo mismo."
+---
+import Alias from '../../../../components/graficos/Alias.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Guardas una copia de una lista antes de modificarla. La modificas y… **la copia también cambió**. Es uno de los errores más frecuentes al empezar.
+
+## Míralo paso a paso
+
+<Alias />
+
+## La idea
+
+En muchos lenguajes, una variable no contiene la lista: contiene una **referencia**, la flecha que lleva a ella. Al escribir b = a copias la flecha.
+
+Dos nombres para el mismo objeto se llaman **alias**.
+
+## Qué pasa al escribir b = a
+
+| Lenguaje | Con una lista | Para copiarla |
+|---|---|---|
+| Python | Se comparte | `a.copy()` |
+| JavaScript y TypeScript | Se comparte | `[...a]` |
+| Java | Se comparte | `a.clone()` en arreglos |
+| C# | Se comparte | `a.ToArray()` |
+| Go | Un *slice* comparte; un arreglo se copia | `slices.Clone(a)` |
+| Rust | Se **traslada**: a ya no se puede usar | `a.clone()` |
+| C++ | Un `vector` se copia | Ya es una copia; para compartir, `&` |
+| PHP | Se copia | Ya es una copia; para compartir, `&` |
+
+### Copia superficial, paso a paso
+
+Copias una lista que tiene listas dentro:
+
+```
+a ← [[1, 2], [3, 4]]
+b ← copia de a
+añadir [5, 6] a b
+b[0][0] ← 99
+```
+
+- `añadir [5, 6] a b` solo cambia b. La lista de fuera es otra.
+- `b[0][0] ← 99` cambia **las dos**. La copia de fuera guarda las mismas flechas hacia las listas de dentro, y `a[0]` y `b[0]` son la misma.
+
+Al final, a es [[99, 2], [3, 4]]. Para que sean del todo independientes hay que copiar también lo de dentro: una **copia profunda**, como `copy.deepcopy` en Python o `structuredClone` en JavaScript.
+
+## ¿Iguales o el mismo?
+
+Son preguntas distintas:
+
+- ¿Tienen **el mismo contenido**?
+- ¿Son **el mismo objeto**?
+
+En Python, `==` responde la primera e `is`, la segunda. En Java, `==` entre objetos pregunta si son el mismo; para el contenido se usa `equals`, o `Arrays.equals` con arreglos. En JavaScript, dos listas iguales comparadas con `===` dan falso.
+
+<Ojo>
+
+**Copia superficial.** Las formas de la tabla copian un nivel. Si hay listas dentro de listas, en muchos lenguajes las de dentro se siguen compartiendo.
+
+**Añadir en Go.** Si el *slice* no tiene sitio, `append` crea otro arreglo y deja de compartir. Usa siempre lo que devuelve.
+
+</Ojo>
+
+## En resumen
+
+- Muchas variables guardan una **flecha**, no el dato.
+- Copiar la flecha **no** copia la lista.
+- Si vas a modificar y necesitas la original, **copia primero**.

@@ -1,0 +1,94 @@
+---
+minutos: 10
+resumen: "Cómo demostrar algo para infinitos casos comprobando solo dos cosas, como una fila de dominó."
+preguntas:
+  - pregunta: "¿Cuáles son las dos partes de la inducción?"
+    opciones:
+      - texto: "Probar con 1 y con 100."
+      - texto: "El caso base y el paso de uno al siguiente."
+        bien: true
+      - texto: "El principio y el final."
+    explica: "Con esas dos, caen todas las fichas."
+  - pregunta: "Compruebas una fórmula con 1, 2, 3… hasta 40 y siempre se cumple. ¿Está demostrada?"
+    opciones:
+      - texto: "Sí."
+      - texto: "No: falta el paso."
+        bien: true
+      - texto: "Solo si es una suma."
+    explica: "n² + n + 41 da primos de 0 a 39 y falla en 40."
+  - pregunta: "¿Qué puedes suponer en el paso?"
+    opciones:
+      - texto: "Que se cumple para todos."
+      - texto: "Que se cumple para n, para demostrarlo en n + 1."
+        bien: true
+      - texto: "Nada."
+    explica: "Es la ficha que cae: tú demuestras que tumba a la siguiente."
+---
+import Domino from '../../../../components/graficos/Domino.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Dices que 1 + 2 + … + n es siempre n × (n + 1) ÷ 2. ¿Para **todos** los n? Hay infinitos, y no puedes probarlos.
+
+## Pruébalo
+
+<Domino />
+
+## La idea
+
+La **inducción** demuestra infinitos casos con dos comprobaciones:
+
+1. **Caso base**: se cumple en el primero.
+2. **Paso**: *si* se cumple en n, *entonces* se cumple en n + 1.
+
+La primera ficha cae y cada una tumba a la siguiente. No queda ninguna en pie.
+
+## Un ejemplo completo
+
+**Queremos demostrar** que 1 + 2 + … + n = n × (n + 1) ÷ 2.
+
+- **Caso base**, con n = 1: la suma es 1 y la fórmula da 1 × 2 ÷ 2 = 1. Se cumple.
+- **Paso**: supongamos que se cumple para n. Añadimos el siguiente, n + 1:
+
+| Cuenta | Por qué |
+|---|---|
+| n × (n + 1) ÷ 2 + (n + 1) | Lo supuesto, más el nuevo |
+| (n + 1) × (n ÷ 2 + 1) | Los dos tienen n + 1 |
+| (n + 1) × (n + 2) ÷ 2 | Es la fórmula con n + 1 |
+
+Se cumple para el siguiente. **Demostrado.**
+
+Con números concretos se ve qué significa el paso. Supón que ya sabes que hasta 4 la suma es 10. Para llegar a 5 no vuelves a empezar: añades 5 y tienes 15. La fórmula, con 5, da 5 × 6 ÷ 2 = 15. **Coinciden.** El paso con letras dice que coincidirán siempre, no solo del 4 al 5.
+
+## ¿No es hacer trampa?
+
+«Supones justo lo que quieres demostrar». Es la duda más común, y la respuesta es no. No supones que se cumple para **todos**. Demuestras algo más pequeño: que **si** vale en uno, **entonces** vale en el siguiente.
+
+Ese «si» todavía no afirma nada. Es el caso base el que lo pone en marcha.
+
+Mira qué pasa sin él. Afirmación falsa: n es igual a n + 1. El paso funciona: si n = n + 1, sumando 1 a los dos lados queda n + 1 = n + 2. Pero en el caso base, 1 = 2 **es falso**. Ninguna ficha empuja a la primera, y no hay demostración.
+
+## Es la recursión, vista de otro lado
+
+| Recursión | Inducción |
+|---|---|
+| Caso base | Caso base |
+| Confío en que f(n − 1) funciona | Supongo que se cumple para n |
+| Completo la respuesta | Demuestro que se cumple para n + 1 |
+
+Por eso «confía en la llamada de abajo» no era un truco. Y un invariante es lo mismo aplicado a las **vueltas de un ciclo**.
+
+<Ojo>
+
+**Las dos partes son obligatorias.** Sin caso base, puedes «demostrar» cosas falsas.
+
+**El paso tiene que valer para cualquier n**, también al pasar del primero al segundo.
+
+</Ojo>
+
+## En resumen
+
+- **Caso base** y **paso**: con eso cubres infinitos casos.
+- Recursión e inducción tienen la **misma forma**.
+- Muchos ejemplos no sustituyen al paso.

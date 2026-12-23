@@ -1,0 +1,86 @@
+---
+minutos: 8
+resumen: "Las dos zonas de memoria de un programa: una ordenada y breve, y otra grande y flexible."
+preguntas:
+  - pregunta: "¿Dónde van las variables de una función mientras se ejecuta?"
+    opciones:
+      - texto: "Normalmente, en la pila."
+        bien: true
+      - texto: "En el disco."
+      - texto: "Siempre en el montón."
+    explica: "Van en su caja, que desaparece al terminar."
+  - pregunta: "Una función crea una lista y la devuelve. ¿Por qué no se pierde?"
+    opciones:
+      - texto: "Porque la pila la guarda."
+      - texto: "Porque la lista está en el montón y lo que se devuelve es la referencia."
+        bien: true
+      - texto: "Porque se imprime."
+    explica: "Desaparece la caja de la función, no la lista."
+  - pregunta: "¿Por qué reservar en la pila es tan rápido?"
+    opciones:
+      - texto: "Porque basta con mover la marca que indica el final."
+        bien: true
+      - texto: "Porque es más grande."
+      - texto: "Porque no guarda nada."
+    explica: "El montón, en cambio, tiene que buscar un hueco del tamaño adecuado."
+---
+import PilaYMonton from '../../../../components/graficos/PilaYMonton.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Las variables de una función desaparecen cuando termina. Pero si crea una lista y la devuelve, **la lista sigue viva**. ¿Dónde estaba guardada?
+
+## Míralo paso a paso
+
+<PilaYMonton />
+
+## La idea
+
+Un programa usa dos zonas:
+
+| | Pila | Montón |
+|---|---|---|
+| Guarda | Las cajas de las funciones | Lo que vive más o cuyo tamaño puede cambiar |
+| Orden | Lo último que entra es lo primero que sale | Cualquiera |
+| Reservar | Rapidísimo: mover una marca | Más lento: buscar un hueco |
+| Tamaño | Pequeño: a menudo, entre 1 y 8 megabytes | Casi toda la memoria |
+| Se libera | Sola, al terminar la función | Depende del lenguaje |
+
+El montón **no** tiene que ver con los montículos de la ruta 6, aunque en inglés los dos se llamen *heap*.
+
+### El mismo caso, en pseudocódigo
+
+```
+crear(n)
+    lista ← n ceros
+    devolver lista
+
+principal()
+    datos ← crear(3)
+    usar datos
+```
+
+La variable `lista` vive en la caja de `crear` y desaparece con ella. Pero solo guardaba **dónde está** la lista. Al devolverla, esa dirección se copia en `datos`, y la lista sigue en el montón.
+
+¿Por qué no va todo en la pila? Porque las cajas se quitan en orden: la última en llegar es la primera en irse. Algo que deba durar más que su función no puede estar ahí. Y como las cajas van pegadas, una lista tampoco tendría sitio para crecer.
+
+## ¿Quién decide?
+
+- En **C++ y Rust**, decides tú: una variable corriente va en la pila; un `vector` guarda sus elementos en el montón.
+- En **Go y Java**, el compilador puede dejar en la pila lo que no sale de la función.
+- En **Python**, los objetos viven en el montón, incluidos los números.
+
+En la práctica, lo que más te importará es esto: **crear muchos objetos pequeños cuesta**.
+
+<Ojo>
+
+**Son detalles de cada lenguaje.** El esquema te ayuda a razonar, pero el compilador puede mover cosas si el resultado es el mismo.
+
+</Ojo>
+
+## En resumen
+
+- Pila: **ordenada, rápida y breve**.
+- Montón: **flexible, grande y más lento**.
+- Lo que sobrevive a la función suele estar en el montón.

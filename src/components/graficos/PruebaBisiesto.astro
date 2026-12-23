@@ -1,0 +1,32 @@
+---
+// Lección 10.1: encuentra el año que rompe el programa.
+const codigo = 'si año mod 4 = 0\n    devolver sí\ndevolver no';
+---
+<figure class="bis" data-bisiesto>
+  <p>Este programa dice si un año es bisiesto. Tiene un error. <b>¿Con qué año falla?</b></p>
+  <pre set:text={codigo} />
+  <div class="fila"><label>Año<input type="text" inputmode="numeric" value="2024" data-anio autocomplete="off" /></label><button type="button" class="principal" data-probar>Probar</button></div>
+  <ol data-lista></ol>
+  <p role="status" data-dice>Empieza con 2024 y sigue con los que quieras, de 1600 a 9999.</p>
+</figure>
+<script>
+  import { bisiesto, bisiestoMal } from '../../graficos/demostrar';
+  import { entero } from '../../graficos/mates';
+  const f = document.querySelector<HTMLElement>('[data-bisiesto]')!, campo = f.querySelector<HTMLInputElement>('[data-anio]')!, lista = f.querySelector('[data-lista]')!, dice = f.querySelector('[data-dice]')!;
+  let bien = 0;
+  const prueba = () => {
+    const a = entero(campo.value, 1600, 9999);
+    if (a === null) { dice.textContent = 'Escribe un año entre 1600 y 9999.'; return; }
+    const ok = bisiesto(a) === bisiestoMal(a), li = document.createElement('li'); if (ok) bien++;
+    li.dataset.v = ok ? 'si' : 'no'; li.textContent = `${ok ? '✓' : '✗'} ${a}: dice «${bisiestoMal(a) ? 'sí' : 'no'}»${ok ? '' : `, pero es «${bisiesto(a) ? 'sí' : 'no'}»`}`;
+    lista.prepend(li); while (lista.children.length > 4) lista.lastElementChild!.remove();
+    dice.textContent = ok ? (bien < 3 ? 'Correcto. ¿Significa que el programa está bien?' : `Llevas ${bien} aciertos y el error sigue ahí. Pista: prueba con años que terminen en 00.`) : `¡Lo encontraste! ${a} termina en 00 y no se divide entre 400: no es bisiesto. Bastó un solo caso para saber que está mal.`;
+  };
+  f.querySelector<HTMLButtonElement>('[data-probar]')!.onclick = prueba; campo.onkeydown = (e) => { if (e.key === 'Enter') prueba(); };
+</script>
+<style>
+  .bis { margin: 18px 0; padding: 18px; border: 1px solid color-mix(in srgb, var(--lima) 45%, transparent); background: var(--panel); }
+  label b { color: #ffd500; } input[type='range'] { display: block; width: 100%; margin: 6px 0 14px; } .total { margin: 10px 0 6px; font: 900 1.4rem/1.25 var(--titulo); color: var(--lima); } [data-dice] { min-height: 3.2em; }
+  pre { margin: 12px 0; padding: 12px 14px; background: var(--fondo); font: 1rem/1.6 var(--mono); } .fila { display: flex; gap: 10px; align-items: end; } label { display: grid; gap: 4px; } input { width: 7em; font-family: var(--mono); }
+  ol { min-height: 7.4em; margin: 14px 0; padding: 0; list-style: none; font: 700 1rem/1.8 var(--mono); } ol :global([data-v='si']) { color: var(--bien); } ol :global([data-v='no']) { color: #ff7cc4; }
+</style>

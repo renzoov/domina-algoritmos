@@ -1,0 +1,69 @@
+---
+titulo: "Reto: de lento a rápido"
+minutos: 16
+resumen: "Calcula el costo de cinco códigos y convierte una solución cuadrática en una de una sola pasada."
+preguntas:
+  - pregunta: "Un algoritmo da n² ÷ 2 + 10n pasos. ¿Cuál es su costo?"
+    opciones:
+      - texto: "O(n² ÷ 2)"
+      - texto: "O(n²)"
+        bien: true
+      - texto: "O(n)"
+    explica: "Se queda lo que más crece, sin constantes."
+  - pregunta: "Tardas 1 segundo con 1 000 000 de datos y 2 segundos con 2 000 000. ¿Qué costo parece?"
+    opciones:
+      - texto: "O(n)"
+        bien: true
+      - texto: "O(n²)"
+      - texto: "O(log n)"
+    explica: "Al duplicar los datos se duplica el tiempo."
+  - pregunta: "Necesitas procesar un millón de datos en cerca de un segundo. ¿Cuál descartas?"
+    opciones:
+      - texto: "O(n)"
+      - texto: "O(n log n)"
+      - texto: "O(n²)"
+        bien: true
+    explica: "Serían un billón de pasos."
+  - pregunta: "¿Qué puedes decir de un algoritmo que es Θ(n log n)?"
+    opciones:
+      - texto: "Que como mucho crece como n log n, quizá menos."
+      - texto: "Que crece justo como n log n."
+        bien: true
+      - texto: "Que su mejor caso es n."
+    explica: "Theta es techo y piso a la vez."
+  - pregunta: "Recorres una lista de «a» clientes y, para cada uno, sus «b» pedidos. ¿Costo?"
+    opciones:
+      - texto: "O(n²)"
+      - texto: "O(a + b)"
+      - texto: "O(a × b)"
+        bien: true
+    explica: "Uno dentro de otro se multiplican, y cada tamaño lleva su letra."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Este reto junta las ocho lecciones: calcular costos, mejorar una solución lenta y responder las preguntas de **Ponte a prueba**.
+
+## Primera parte
+
+<Clasifica titulo="Cinco códigos" pide="Es el peor caso. Mira los ciclos y lo que esconden." opciones={["O(log n)", "O(n)", "O(n log n)", "O(n²)", "O(2ⁿ)"]} casos={[{ texto: "Una búsqueda por mitades.", es: "O(log n)", porque: "Cada vuelta deja la mitad.", codigo: "mientras quede más de uno\n    quedarse con una mitad" }, { texto: "Un ciclo, y dentro, una búsqueda binaria.", es: "O(n log n)", porque: "n veces log n.", codigo: "para cada x en lista\n    buscarPorMitades(b, x)" }, { texto: "Todas las parejas.", es: "O(n²)", porque: "n × (n − 1) ÷ 2 parejas.", codigo: "para i de 1 a n\n    para j de i + 1 a n\n        paso" }, { texto: "Tres recorridos seguidos.", es: "O(n)", porque: "3n, y el 3 se quita.", codigo: "minimo ← menor(lista)\nmaximo ← mayor(lista)\ntotal ← sumar(lista)" }, { texto: "Probar todos los grupos posibles de n objetos.", es: "O(2ⁿ)", porque: "Cada objeto está o no está: 2 × 2 × … × 2." }]} />
+
+## Segunda parte
+
+Tienes el precio de una acción en varios días seguidos. Puedes comprar un día y vender **otro posterior**. ¿Cuál es la mayor ganancia? En 7, 1, 5, 3, 6, 4 es 5: compras a 1 y vendes a 6.
+
+La primera idea es probar todas las parejas de días: `O(n²)`. Con un millón de precios no terminaría en un tiempo razonable.
+
+**Consigue hacerlo en una sola pasada**, `O(n)`. Pista: si hoy vendieras, ¿a qué día anterior te habría convenido comprar? ¿Qué único número tienes que recordar?
+
+<Construyelo ejercicio="mejor-ganancia" pide="Primero haz que funcione, aunque sea lento. Después quita el segundo ciclo." />
+
+Las pruebas comprueban el resultado, no la velocidad. **Eso te toca a ti**: mira tu código y calcula su costo.
+
+## Lo que te llevas
+
+- Cuenta **pasos** y quédate con lo que más crece.
+- Seguido se suma, anidado se multiplica, y las funciones también cuestan.
+- De `O(n²)` a `O(n)` suele haber una idea: **recordar algo** en vez de volver a buscarlo.
+
+El tiempo es solo la mitad de la historia. La siguiente sección mide la otra: la **memoria**.

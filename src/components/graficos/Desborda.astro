@@ -1,0 +1,27 @@
+---
+// Lección 8.2: un byte que se queda sin sitio, como un cuentakilómetros.
+---
+<figure class="desb" data-desborda>
+  <label>Cuenta hasta: <b data-n></b><input type="range" min="0" max="300" value="127" data-cuenta aria-label="Número que quieres guardar" /></label>
+  <div class="paso"><button type="button" data-menos>Uno menos</button><button type="button" data-mas>Uno más</button></div>
+  <p class="total" data-binario></p>
+  <table><thead><tr><th>Se lee como</th><th>De</th><th>Valor</th></tr></thead><tbody><tr><td>Byte sin signo</td><td>0 a 255</td><td data-sin></td></tr><tr><td>Byte con signo</td><td>−128 a 127</td><td data-con></td></tr></tbody></table>
+  <p role="status" data-dice></p>
+</figure>
+<script>
+  import { byte } from '../../graficos/datos';
+  const f = document.querySelector<HTMLElement>('[data-desborda]')!, $ = <T extends HTMLElement>(s: string) => f.querySelector<T>(s)!, r = $<HTMLInputElement>('[data-cuenta]');
+  const pinta = () => {
+    const n = Number(r.value), b = byte(n);
+    $('[data-n]').textContent = String(n); $('[data-binario]').textContent = b.bits;
+    for (const [s, v] of [['[data-sin]', b.sin], ['[data-con]', b.con]] as const) { $(s).textContent = String(v).replace('-', '−'); $(s).dataset.v = v === n ? 'si' : 'no'; }
+    $('[data-dice]').textContent = n > 255 ? 'Harían falta 9 bits. El noveno se pierde y los dos valores están mal.' : n > 127 ? 'Con signo, el primer bit encendido significa «negativo». Los mismos bits, otro número.' : n === 127 ? 'Es el máximo con signo. Suma uno y mira qué pasa.' : 'Cabe en los dos casos.';
+  };
+  r.oninput = pinta; for (const [s, d] of [['[data-menos]', -1], ['[data-mas]', 1]] as const) $(s).onclick = () => { r.value = String(Number(r.value) + d); pinta(); };
+  pinta();
+</script>
+<style>
+  .desb { margin: 18px 0; padding: 18px; border: 1px solid color-mix(in srgb, var(--lima) 45%, transparent); background: var(--panel); }
+  label b { color: #ffd500; } input[type='range'] { display: block; width: 100%; margin: 6px 0 14px; } .total { margin: 10px 0 6px; font: 900 1.4rem/1.25 var(--titulo); color: var(--lima); } [data-dice] { min-height: 3.2em; }
+  .paso { display: flex; gap: 8px; } table { width: 100%; margin: 0 0 12px; } td { font-variant-numeric: tabular-nums; } [data-v='si'] { color: var(--bien); font-weight: 700; } [data-v='no'] { color: #ff7cc4; font-weight: 700; }
+</style>

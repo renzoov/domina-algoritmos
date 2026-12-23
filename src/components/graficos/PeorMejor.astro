@@ -1,0 +1,33 @@
+---
+// Lección 4.5: elige qué número buscar y mira cuántas miradas cuesta, de uno en uno.
+import { LISTA } from '../../graficos/costos';
+---
+<figure class="casos" data-casos-busca>
+  <p>Pulsa el número que quieres buscar. Se mira de izquierda a derecha.</p>
+  <div class="lista">{LISTA.map((x) => <button type="button" data-busca={x}>{x}</button>)}</div>
+  <button type="button" data-busca="99">Buscar el 99, que no está</button>
+  <p class="total" role="status" data-dice>Ninguna búsqueda todavía</p>
+  <div class="barras" data-barras aria-hidden="true">{[...LISTA, 99].map((x) => <div data-barra-de={x}><i></i><b>{x === 99 ? 'no está' : x}</b></div>)}</div>
+  <p data-media></p>
+</figure>
+<script>
+  import { LISTA, miradas } from '../../graficos/costos';
+  const f = document.querySelector<HTMLElement>('[data-casos-busca]')!, bs = [...f.querySelectorAll<HTMLButtonElement>('[data-busca]')], hechas = new Set<number>();
+  bs.forEach((b) => { b.onclick = () => {
+    const x = Number(b.dataset.busca), m = miradas(LISTA, x), esta = LISTA.includes(x);
+    bs.forEach((o, i) => { o.dataset.e = i < m && i < LISTA.length ? (esta && i === m - 1 ? 'hallado' : 'visto') : ''; });
+    f.querySelector('[data-dice]')!.textContent = `${m} ${m === 1 ? 'mirada: el mejor caso' : m === LISTA.length ? 'miradas: el peor caso' : 'miradas'}`;
+    f.querySelector<HTMLElement>(`[data-barra-de="${x}"] i`)!.style.height = `${m * 10}%`;
+    if (esta) hechas.add(x);
+    const ms = [...hechas].map((h) => miradas(LISTA, h)), media = ms.reduce((p, q) => p + q, 0) / ms.length;
+    f.querySelector('[data-media]')!.textContent = !ms.length ? '' : ms.length < LISTA.length ? `Promedio de los que probaste: ${String(Math.round(media * 10) / 10).replace('.', ',')}. Prueba los diez.` : 'Probaste los diez. El promedio es 5,5: más o menos la mitad de la lista.';
+  }; });
+</script>
+<style>
+  .casos { margin: 18px 0; padding: 18px; border: 1px solid color-mix(in srgb, var(--lima) 45%, transparent); background: var(--panel); }
+  .lista { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; margin: 12px 0; } .lista button { padding: 0; font-family: var(--mono); border-color: var(--violeta); }
+  [data-e='visto'] { background: #3a1d5c; } [data-e='hallado'] { background: var(--e-encontrado); color: #00210f; }
+  .total { margin: 14px 0; font: 900 1.4rem/1.2 var(--titulo); color: var(--lima); } [data-media] { min-height: 1.7em; margin-top: 10px; }
+  .barras { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)) minmax(0, 1.6fr); gap: 5px; text-align: center; } .barras div { display: grid; grid-template-rows: 110px auto; } .barras i { align-self: end; height: 0; background: var(--violeta); transition: height .3s; } .barras b { border-top: 2px solid #8a83a0; font: 600 .85rem/1.5 var(--mono); }
+  @media (max-width: 600px) { .lista { grid-template-columns: repeat(5, 1fr); } .barras b { font-size: .7rem; } }
+</style>

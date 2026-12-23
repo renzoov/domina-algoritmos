@@ -1,0 +1,9 @@
+---
+import Laminas from './Laminas.astro';
+---
+<Laminas id="cola" nombre="Recursión normal y de cola" />
+<script>
+  import { colaContraNormal } from '../../graficos/recursion';
+  import { laminas } from '../../scripts/laminas';
+  laminas('cola', () => colaContraNormal(4));
+</script>

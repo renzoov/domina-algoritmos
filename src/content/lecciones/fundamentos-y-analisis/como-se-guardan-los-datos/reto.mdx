@@ -1,0 +1,67 @@
+---
+titulo: "Reto: cajas y flechas"
+minutos: 14
+resumen: "Predice qué valor queda en cada variable y cuenta los bits encendidos de un número."
+preguntas:
+  - pregunta: "¿Cuántos valores caben en 10 bits?"
+    opciones:
+      - texto: "20"
+      - texto: "100"
+      - texto: "1024"
+        bien: true
+    explica: "2¹⁰ = 1024."
+  - pregunta: "En JavaScript: a = [1]; b = a; b = [2]. ¿Cuánto vale a?"
+    opciones:
+      - texto: "[1]"
+        bien: true
+      - texto: "[2]"
+      - texto: "[1, 2]"
+    explica: "Reasignar b mueve su flecha. La lista de a no se toca."
+  - pregunta: "¿Cuál de estos usos de decimales corrientes es peligroso?"
+    opciones:
+      - texto: "La temperatura de una ciudad."
+      - texto: "Comparar si dos sumas de precios son iguales."
+        bien: true
+      - texto: "El tamaño de un dibujo."
+    explica: "Una diferencia minúscula hace que «iguales» dé falso."
+  - pregunta: "Un arreglo empieza en 5000 y sus elementos ocupan 8 bytes. ¿Dónde está la posición 3?"
+    opciones:
+      - texto: "5003"
+      - texto: "5024"
+        bien: true
+      - texto: "5008"
+    explica: "5000 + 3 × 8."
+  - pregunta: "¿Qué tienen en común el recolector de basura y buscar un camino en un mapa?"
+    opciones:
+      - texto: "Nada."
+      - texto: "Los dos recorren un grafo."
+        bien: true
+      - texto: "Los dos ordenan."
+    explica: "Uno sigue referencias; el otro, calles."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Este reto junta las siete lecciones: bits, referencias y memoria. Después, responde las preguntas de **Ponte a prueba**.
+
+## Primera parte
+
+<Clasifica titulo="¿Cambia la variable a?" pide="Se escribe en pseudocódigo, con las reglas de Python: las listas se comparten y los números se copian." opciones={["Cambia", "No cambia"]} casos={[{ texto: "Dos nombres para la misma lista.", es: "Cambia", porque: "b y a llevan a la misma lista.", codigo: "a ← [1, 2]\nb ← a\nañadir 3 a b" }, { texto: "Un número copiado.", es: "No cambia", porque: "b tiene su propio 5.", codigo: "a ← 5\nb ← a\nb ← b + 1" }, { texto: "Una copia de la lista.", es: "No cambia", porque: "Se copió la lista antes de tocarla.", codigo: "a ← [1, 2]\nb ← copia de a\nañadir 3 a b" }, { texto: "Reasignar dentro de una función.", es: "No cambia", porque: "Solo se mueve la flecha de x.", codigo: "función f(x)\n    x ← [9]\na ← [1, 2]\nf(a)" }, { texto: "Modificar dentro de una función.", es: "Cambia", porque: "x lleva a la misma lista que a.", codigo: "función f(x)\n    x[0] ← 9\na ← [1, 2]\nf(a)" }]} />
+
+## Segunda parte
+
+Los permisos de un archivo, las casillas ocupadas de un tablero o los días en que abre una tienda caben en un solo número: **un bit por cada sí o no**. Para saber cuántos hay, se cuentan los bits encendidos.
+
+El 10 es 1010 en binario, así que tiene **2**.
+
+<Construyelo ejercicio="cuenta-unos" pide="Divide entre 2 y suma los restos. Una de las pruebas usa un número que no cabe en 32 bits: cuidado con los operadores de bits de JavaScript." />
+
+Este truco vuelve en la ruta 12, con operaciones que trabajan sobre todos los bits a la vez.
+
+## Lo que te llevas
+
+- Todo son **bits**; el tipo les da significado.
+- Muchas variables guardan una **flecha**.
+- La memoria se reserva, se comparte y **alguien la libera**.
+
+En la siguiente sección, la pila de llamadas se vuelve protagonista: **recursión**.

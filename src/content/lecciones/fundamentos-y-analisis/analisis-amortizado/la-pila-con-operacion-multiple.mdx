@@ -1,0 +1,89 @@
+---
+minutos: 9
+resumen: "Una pila que puede quitar muchos elementos de golpe: por qué sigue siendo barata y dónde reaparece la idea."
+preguntas:
+  - pregunta: "Apilas n elementos en total. ¿Cuántos puedes quitar como mucho?"
+    opciones:
+      - texto: "n²"
+      - texto: "n"
+        bien: true
+      - texto: "2ⁿ"
+    explica: "No se puede quitar algo que no se puso."
+  - pregunta: "Hay un ciclo dentro de otro, pero cada elemento entra y sale una sola vez. ¿Costo total?"
+    opciones:
+      - texto: "Siempre O(n²)."
+      - texto: "O(n)"
+        bien: true
+      - texto: "O(1)"
+    explica: "Cuenta el trabajo por elemento, no por ciclo."
+  - pregunta: "Quitar k elementos de golpe cuesta k. ¿Cuál es su costo amortizado?"
+    opciones:
+      - texto: "O(k)"
+      - texto: "O(n)"
+      - texto: "O(1)"
+        bien: true
+    explica: "Cada elemento pagó su salida al entrar."
+---
+import PilaMultiple from '../../../../components/graficos/PilaMultiple.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Una pila tiene dos operaciones baratas: poner y quitar uno. Añade una tercera, **quitar varios**, que puede vaciarla entera. En el peor caso cuesta n. ¿Se vuelve lenta?
+
+## Míralo paso a paso
+
+<PilaMultiple />
+
+## La idea
+
+Cada elemento **entra una vez y sale una vez, como mucho**. Si en toda la serie pusiste n, no puedes quitar más de n. El total no pasa de 2n, y el costo amortizado es `O(1)`.
+
+Con el banquero es igual de fácil: cada uno paga **2 monedas** al entrar, una por entrar y otra por salir. Su salida ya está pagada.
+
+## Por qué te importa
+
+Este razonamiento explica códigos que **parecen** `O(n²)` y no lo son:
+
+| Paso | Qué hace |
+|---|---|
+| `para cada x en lista` | n vueltas |
+| `mientras cima < x` | Parece otro ciclo de n… |
+| `quitar de la pila` | …pero en total quita n como mucho |
+| `poner x en la pila` | n veces en total |
+
+Se llama **pila monótona** y la usarás en la ruta 3. La ventana deslizante funciona por el mismo motivo: el borde izquierdo solo avanza, así que en total da n pasos.
+
+### Un ejemplo: el siguiente mayor
+
+Para cada número de 4, 2, 3, 5 quieres saber cuál es el primero **mayor** que aparece a su derecha. La pila guarda los que todavía esperan respuesta:
+
+| Llega | Salen | Pila después |
+|---|---|---|
+| 4 | nadie | 4 |
+| 2 | nadie: 2 no supera a 4 | 4, 2 |
+| 3 | el 2: su respuesta es 3 | 4, 3 |
+| 5 | el 3 y el 4: su respuesta es 5 | 5 |
+
+Al llegar el 5, el ciclo de dentro dio **dos** vueltas. Con el 4 y el 2 no dio **ninguna**. En total entraron 4 y salieron 3: 7 movimientos, no 4 × 4 = 16.
+
+Quien sale ya no vuelve a entrar. Esa es toda la razón.
+
+## Cuenta por elemento
+
+Cuando veas un ciclo dentro de otro, haz dos preguntas:
+
+1. ¿El de dentro **empieza de cero** cada vez? Entonces multiplica.
+2. ¿**Continúa** donde se quedó? Entonces cuenta cuántas veces se toca cada elemento en total.
+
+<Ojo>
+
+**No todos los ciclos anidados se salvan.** Si el de dentro vuelve al principio en cada vuelta, sigue siendo `O(n²)`.
+
+</Ojo>
+
+## En resumen
+
+- Nadie sale más veces de las que entró.
+- Dos ciclos anidados pueden ser `O(n)` si el de dentro **no retrocede**.
+- Cuenta el trabajo **por elemento**, no por ciclo.

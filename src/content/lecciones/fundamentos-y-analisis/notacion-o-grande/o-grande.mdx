@@ -1,0 +1,89 @@
+---
+minutos: 11
+resumen: "Qué significa que un algoritmo sea O(n): quedarse con lo que más crece y poner un techo."
+preguntas:
+  - pregunta: "Un algoritmo da 5n² + 100n + 7 pasos. ¿Cuál es su O grande más ajustada?"
+    opciones:
+      - texto: "O(n)"
+      - texto: "O(n²)"
+        bien: true
+      - texto: "O(5n²)"
+    explica: "n² es lo que más crece, y el 5 se quita porque no cambia la forma de crecer."
+  - pregunta: "¿Por qué se quitan las constantes?"
+    opciones:
+      - texto: "Porque siempre valen 1."
+      - texto: "Porque dependen de la máquina y de cómo cuentes, y no cambian la forma de crecer."
+        bien: true
+      - texto: "Porque son difíciles de calcular."
+    explica: "Duplicar los datos duplica el trabajo tanto en 2n como en 50n."
+  - pregunta: "¿Cuál afirma «es O(n)»?"
+    opciones:
+      - texto: "Que da exactamente n pasos."
+      - texto: "Que, desde cierto tamaño, no pasa de una constante por n."
+        bien: true
+      - texto: "Que tarda n segundos."
+    explica: "Es un techo: dice cuánto puede crecer como mucho."
+---
+import Cotas from '../../../../components/graficos/Cotas.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un algoritmo da 3n + 8 pasos. Otro, 2n + 50. ¿Son muy distintos? Si llevas cada paso al detalle, te pierdes en números que casi no importan. Hace falta una forma de decir **lo esencial**.
+
+## La idea
+
+La **O grande** se queda con la forma de crecer. Son dos reglas:
+
+1. **Quédate con el término que más crece.** En n² + 100n, con un millón de datos, n² vale un billón y 100n, cien millones: diez mil veces menos.
+2. **Quita el número que lo multiplica.** 3n y 50n crecen igual: si duplicas los datos, se duplican los dos.
+
+| Pasos | Se queda en |
+|---|---|
+| 3n + 8 | `O(n)` |
+| 2n² + 40n + 9 | `O(n²)` |
+| 7 | `O(1)` |
+| n + log n | `O(n)` |
+
+Se lee «o de ene» o «del orden de ene».
+
+## Es un techo
+
+Decir que 3n + 8 es `O(n)` es prometer algo: existe un número **c** tal que, desde cierto tamaño, los pasos no pasan de c × n. Mueve c hasta encontrar uno que sirva.
+
+<Cotas />
+
+La zona clara empieza donde la promesa se cumple para siempre. Lo que pase antes, con pocos datos, no importa.
+
+### Con números
+
+Los pasos son 3n + 8. ¿Sirve c = 4? Compara:
+
+| n | 3n + 8 | 4n | ¿Queda por debajo? |
+|---|---|---|---|
+| 2 | 14 | 8 | No |
+| 5 | 23 | 20 | No |
+| 8 | 32 | 32 | Sí, justo |
+| 100 | 308 | 400 | Sí |
+
+Desde n = 8 se cumple **siempre**, porque 4n gana un n más en cada paso y el 8 no crece. Eso es todo lo que hace falta: un c y un punto de partida.
+
+¿Y c = 3? No sirve: 3n + 8 siempre le saca 8. ¿Y algo como n²? No hay ningún c que valga: con c = 1000, n² ya lo supera en cuanto n pasa de 1000. Por eso n² **no** es `O(n)`.
+
+## De dónde viene
+
+El matemático Paul Bachmann usó la O en un libro de 1894, y Edmund Landau la extendió después. La letra viene de la palabra alemana *Ordnung*, que significa orden. [Aquí está su historia, en inglés](https://old.maa.org/press/periodicals/convergence/math-origins-orders-of-growth).
+
+<Ojo>
+
+**`O(n)` no significa «rápido».** Significa que el trabajo crece al mismo ritmo que los datos.
+
+**La constante se quita al clasificar, no de la realidad.** Entre dos algoritmos `O(n)`, el de 3n sigue siendo mejor que el de 50n.
+
+</Ojo>
+
+## En resumen
+
+- Quédate con **lo que más crece** y quita su constante.
+- Es un **techo** que vale desde cierto tamaño en adelante.
+- Sirve para comparar formas de crecer, no segundos.

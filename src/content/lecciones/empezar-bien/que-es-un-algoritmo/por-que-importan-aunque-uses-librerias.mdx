@@ -1,5 +1,5 @@
 ---
-minutos: 8
+minutos: 9
 resumen: "Las librerías ya traen los algoritmos. Mide en tu navegador qué pasa cuando eliges mal cuál usar."
 preguntas:
   - pregunta: "Las dos versiones usan funciones que ya trae el lenguaje. ¿Por qué una tarda mucho más?"
@@ -47,6 +47,14 @@ Las dos recorren la primera lista y preguntan por cada número. Lo que cambia es
 |---|---|---|
 | `lista.includes(x)` | Recorre la lista: `O(n)` | `O(n²)` |
 | `conjunto.has(x)` | Va casi directa: `O(1)` en promedio | `O(n)` |
+
+Esas expresiones con O dicen **cómo crece el trabajo** cuando hay más datos. Las estudiarás en la ruta 2; por ahora basta con esto:
+
+- `O(1)`: cuesta lo mismo con diez datos que con un millón.
+- `O(n)`: con el doble de datos, el doble de trabajo.
+- `O(n²)`: con el doble de datos, **cuatro veces** más trabajo.
+
+Con números: si las dos listas tienen 10 000 elementos y ninguno coincide, la primera versión hace 10 000 × 10 000 = **100 millones** de comparaciones. La segunda guarda 10 000 números y hace 10 000 preguntas: unos **20 000** pasos.
 
 Desde fuera, `includes` parece una sola línea. Por dentro es **un ciclo escondido**, y dentro de otro ciclo se nota mucho.
 

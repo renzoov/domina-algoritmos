@@ -1,0 +1,29 @@
+---
+// Lección 10.4: un ciclo que nadie ha demostrado que siempre termine.
+const codigo = 'mientras n ≠ 1\n    si n es par: n ← n ÷ 2\n    si no: n ← 3 × n + 1';
+---
+<figure class="col" data-collatz>
+  <pre set:text={codigo} />
+  <label>Empieza en <input type="text" inputmode="numeric" value="27" data-inicio autocomplete="off" /></label>
+  <svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path data-linea /></svg>
+  <p class="total" data-total></p><p role="status" data-dice></p>
+</figure>
+<script>
+  import { collatz } from '../../graficos/demostrar';
+  import { entero, miles } from '../../graficos/mates';
+  const f = document.querySelector<HTMLElement>('[data-collatz]')!, campo = f.querySelector<HTMLInputElement>('[data-inicio]')!;
+  campo.oninput = () => {
+    const n = entero(campo.value, 1, 99999), dice = f.querySelector('[data-dice]')!;
+    if (n === null) { dice.textContent = 'Escribe un número del 1 al 99 999.'; return; }
+    const s = collatz(n), alto = Math.max(...s);
+    f.querySelector('[data-linea]')!.setAttribute('d', `M${s.map((v, i) => `${(i / Math.max(1, s.length - 1)) * 100} ${39 - (v / alto) * 37}`).join('L')}`);
+    f.querySelector('[data-total]')!.textContent = `${s.length - 1} ${s.length === 2 ? 'vuelta' : 'vueltas'} hasta el 1`; dice.textContent = `Subió hasta ${miles(alto)}. ${n === 27 ? 'Prueba con 26 o con 28: cambia muchísimo.' : 'Prueba con otro número cercano.'}`;
+  };
+  campo.dispatchEvent(new Event('input'));
+</script>
+<style>
+  .col { margin: 18px 0; padding: 18px; border: 1px solid color-mix(in srgb, var(--lima) 45%, transparent); background: var(--panel); }
+  label b { color: #ffd500; } input[type='range'] { display: block; width: 100%; margin: 6px 0 14px; } .total { margin: 10px 0 6px; font: 900 1.4rem/1.25 var(--titulo); color: var(--lima); } [data-dice] { min-height: 3.2em; }
+  pre { margin: 0 0 14px; padding: 12px 14px; background: var(--fondo); font: 1rem/1.6 var(--mono); overflow-x: auto; } input { width: 7em; font-family: var(--mono); } svg { width: 100%; height: 170px; margin-top: 14px; border-bottom: 2px solid #8a83a0; } path { fill: none; stroke: var(--lima); stroke-width: 2; vector-effect: non-scaling-stroke; }
+  @media (max-width: 600px) { pre { font-size: .9rem; } }
+</style>
