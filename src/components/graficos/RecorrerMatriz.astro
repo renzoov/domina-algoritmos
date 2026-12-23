@@ -1,0 +1,17 @@
+---
+import Laminas from './Laminas.astro';
+---
+<Laminas id="recorrer-matriz" nombre="Tres formas de recorrer una matriz">
+  <label>Recorrido<select data-recorrido><option value="filas">Por filas</option><option value="columnas">Por columnas</option><option value="espiral" selected>En espiral</option></select></label>
+  <label>Tamaño<select data-forma-matriz>{["3x4", "4x4", "5x3", "1x5", "4x1"].map((x) => <option value={x}>{x.replace("x", " × ")}</option>)}</select></label>
+</Laminas>
+<script>
+  import { recorrer, type Recorrido } from '../../graficos/arreglos';
+  import { laminas } from '../../scripts/laminas';
+  const tipo = document.querySelector<HTMLSelectElement>('[data-recorrido]')!, forma = document.querySelector<HTMLSelectElement>('[data-forma-matriz]')!;
+  const otra = laminas('recorrer-matriz', () => { const [f, c] = forma.value.split('x').map(Number); return recorrer(tipo.value as Recorrido, f, c); });
+  tipo.onchange = otra; forma.onchange = otra;
+</script>
+<style is:global>
+  .lam .cuadro { width: fit-content; max-width: 100%; margin: 0 auto; } .lam .cuadro .celdas { padding-top: 4px; } .lam .cuadro .celdas span { flex: 0 0 52px; min-height: 44px; } .lam .cuadro .celdas [data-e='actual'] { transform: none; }
+</style>

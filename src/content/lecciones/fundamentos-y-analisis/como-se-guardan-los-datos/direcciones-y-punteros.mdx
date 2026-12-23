@@ -1,5 +1,5 @@
 ---
-minutos: 7
+minutos: 10
 resumen: "La memoria como una fila de casillas numeradas, y cómo una variable puede guardar el número de otra casilla."
 preguntas:
   - pregunta: "¿Qué guarda un puntero?"
@@ -41,19 +41,54 @@ La memoria es una fila larguísima de bytes, cada uno con su número: la **direc
 
 Seguir un puntero es como ir a la casa que indica un papel. El papel es pequeño, aunque la casa sea enorme.
 
+### El dibujo, en pseudocódigo
+
+```
+edad ← 30
+p ← dirección de edad
+escribir p                 → 1004
+escribir lo que hay en p   → 30
+lo que hay en p ← 31
+escribir edad              → 31
+```
+
+Hay dos preguntas distintas, y confundirlas es el error típico:
+
+- **¿Cuánto vale p?** 1004: un número de casilla.
+- **¿Qué hay donde señala p?** 30: el dato.
+
+La quinta línea no cambia `p`, que sigue valiendo 1004. Cambia **la casilla 1004**, y esa casilla es la de `edad`. Por eso `edad` vale 31 aunque nadie la nombró.
+
+¿Y si haces `q ← p`? Copias el papel, no la casa. Ahora hay dos variables con el 1004, y las dos llevan al mismo dato.
+
 ## Por qué un arreglo es O(1)
 
 Sus elementos están juntos y ocupan lo mismo. Para llegar a la posición i basta una cuenta:
 
 `dirección = inicio + i × tamaño`
 
+Con el arreglo 7, 3, 9, 5, que empieza en la dirección 1000 y usa 4 bytes por número:
+
+| Posición | Cuenta | Dirección | Valor |
+|---|---|---|---|
+| 0 | 1000 + 0 × 4 | 1000 | 7 |
+| 1 | 1000 + 1 × 4 | 1004 | 3 |
+| 2 | 1000 + 2 × 4 | 1008 | 9 |
+| 3 | 1000 + 3 × 4 | 1012 | 5 |
+
+Si el arreglo fuera más largo, la posición 500 000 estaría en 1000 + 500 000 × 4 = **2 001 000**. La misma cuenta, el mismo trabajo.
+
 Una multiplicación y una suma, sin recorrer nada. También explica por qué se empieza en **0**: el primero está a cero pasos del inicio.
+
+**¿Qué pasa con la posición 4?** La cuenta da 1016, y ahí hay algo, pero **no es del arreglo**. Los ocho lenguajes de esta web lo comprueban antes de leer: unos fallan con un error, y otros, como JavaScript y PHP, responden que no hay nada.
+
+**¿Por qué la lista enlazada no puede hacer lo mismo?** Porque sus nodos no están seguidos. No hay cuenta que diga dónde está el quinto: hay que leer el primero para saber dónde está el segundo, y así hasta llegar.
 
 ## Quién los usa
 
 | Lenguaje | Punteros |
 |---|---|
-| C++ y Go | Los ves y los usas |
+| Go | Los ves y los usas |
 | Rust | Usa referencias comprobadas; los punteros sueltos piden `unsafe` |
 | C# | Existen, pero casi nunca se usan directamente |
 | Python, Java, JavaScript, TypeScript y PHP | Escondidos: trabajas con referencias |

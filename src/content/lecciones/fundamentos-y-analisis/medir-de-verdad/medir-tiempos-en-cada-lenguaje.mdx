@@ -1,6 +1,6 @@
 ---
 minutos: 11
-resumen: "Cómo medir cuánto tarda un código sin engañarte, con la función adecuada en cada uno de los 9 lenguajes."
+resumen: "Cómo medir cuánto tarda un código sin engañarte, con la función adecuada en cada uno de los 8 lenguajes."
 preguntas:
   - pregunta: "Mides lo mismo cinco veces: 12, 11, 11, 48 y 12 milisegundos. ¿Qué pasó con el 48?"
     opciones:
@@ -71,16 +71,15 @@ Usa un reloj **monótono**: uno que nunca retrocede. La hora del sistema puede a
 | C# | `Stopwatch` | `DateTime.Now` |
 | Go | `time.Now()` con `time.Since()` | Restar horas guardadas como texto |
 | Rust | `Instant` | `SystemTime` |
-| C++ | `steady_clock` | `system_clock` |
 | PHP | `hrtime(true)` | `microtime(true)` |
 
 <Ojo>
 
 **Las primeras vueltas son más lentas.** Java, C# y JavaScript aceleran el código mientras se ejecuta. Deja que caliente antes de medir.
 
-**El compilador puede borrar tu prueba.** Si no usas el resultado, Rust o C++ pueden eliminar el cálculo entero. Guárdalo o imprímelo.
+**El compilador puede borrar tu prueba.** Si no usas el resultado, el compilador de Rust puede eliminar el cálculo entero. Guárdalo o imprímelo.
 
-**Compila con optimización.** En Rust y C++, una compilación de depuración puede ser muchísimo más lenta.
+**Compila con optimización.** En Rust, una compilación de depuración puede ser muchísimo más lenta.
 
 </Ojo>
 

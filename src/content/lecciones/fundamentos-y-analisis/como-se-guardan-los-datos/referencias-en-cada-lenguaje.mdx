@@ -1,6 +1,6 @@
 ---
 minutos: 9
-resumen: "Por qué cambiar una lista puede cambiar otra: qué se copia y qué se comparte en los 9 lenguajes."
+resumen: "Por qué cambiar una lista puede cambiar otra: qué se copia y qué se comparte en los 8 lenguajes."
 preguntas:
   - pregunta: "En Python: b = a, y después b.append(4). ¿Qué pasa con a?"
     opciones:
@@ -51,7 +51,6 @@ Dos nombres para el mismo objeto se llaman **alias**.
 | C# | Se comparte | `a.ToArray()` |
 | Go | Un *slice* comparte; un arreglo se copia | `slices.Clone(a)` |
 | Rust | Se **traslada**: a ya no se puede usar | `a.clone()` |
-| C++ | Un `vector` se copia | Ya es una copia; para compartir, `&` |
 | PHP | Se copia | Ya es una copia; para compartir, `&` |
 
 ### Copia superficial, paso a paso

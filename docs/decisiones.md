@@ -11,14 +11,14 @@ Acordadas el 2026-12-21 en una sesión de preguntas y respuestas (grill-me, una 
 
 ## Lenguajes y código
 
-- **Nueve lenguajes:** Python, JavaScript, TypeScript, Java, C#, Go, Rust, C++ y PHP.
-- **Los 9 van solo en las lecciones que implementan un algoritmo o una estructura**, y ninguna se publica si falta alguno. Las conceptuales usan gráficos y, si hace falta, pseudocódigo. Las que tratan un lenguaje concreto (17.1, 17.3…) muestran solo ese.
+- **Ocho lenguajes:** Python, JavaScript, TypeScript, Java, C#, Go, Rust y PHP. Eran nueve: el autor quitó uno el 2026-12-23 porque verificarlo exigía tener Docker abierto.
+- **Los 8 van solo en las lecciones que implementan un algoritmo o una estructura**, y ninguna se publica si falta alguno. Las conceptuales usan gráficos y, si hace falta, pseudocódigo. Las que tratan un lenguaje concreto (17.1, 17.3…) muestran solo ese.
 - **Nombres en español**, sin tildes ni ñ, con las convenciones de cada lenguaje (`busqueda_binaria`, `busquedaBinaria`, `BusquedaBinaria`). Lo que nadie traduce queda en inglés: `hash`, `heap`, `trie`, BFS, DFS.
-- El algoritmo sigue **los mismos pasos en los 9**. La versión con la librería del lenguaje va aparte, en «En tu lenguaje».
-- **Verificación en el PC del autor:** un comando ejecuta los ejemplos, comprueba que los 9 den el mismo resultado y guarda la salida. C++ se compila en un contenedor de **Docker**; TypeScript es dependencia del proyecto. En Cloudflare solo se comprueba que todo esté verificado.
+- El algoritmo sigue **los mismos pasos en los 8**. La versión con la librería del lenguaje va aparte, en «En tu lenguaje».
+- **Verificación en el PC del autor:** un comando ejecuta los ejemplos, comprueba que los 8 den el mismo resultado y guarda la salida. TypeScript es dependencia del proyecto. En Cloudflare solo se comprueba que todo esté verificado.
 - **Se ejecutan en la página JavaScript, TypeScript y Python** (Pyodide, que se descarga al pulsar «Ejecutar»). Los otros seis muestran su salida verificada y se corren con el `.zip` de la sección. Más lenguajes en WebAssembly: después de la primera versión.
 - **Rutas en la cabecera:** un letrero de puntos de la misma altura que el selector de lenguaje, con el nombre de la ruta (lleva al mapa de las 12), flechas a las vecinas y una luz por ruta. Elegido entre 11 bocetos: `docs/bocetos/rutas-arriba.html`, n.º 10 (2026-12-22).
-- **Selector de lenguaje:** se elige una vez y toda la web lo respeta (se guarda en el navegador). Python por defecto, con un aviso discreto para cambiarlo. En la cabecera es un desplegable violeta; sobre cada bloque de código, los 9 en una sola fila (JavaScript y TypeScript como JS y TS), con el elegido en violeta y su punto en lima. El celeste no gustó ahí (2026-12-22). La portada explica para qué sirve, después de las 12 rutas. En pantallas anchas se pueden comparar dos lenguajes. La dirección de la página no cambia con el lenguaje.
+- **Selector de lenguaje:** se elige una vez y toda la web lo respeta (se guarda en el navegador). Python por defecto, con un aviso discreto para cambiarlo. En la cabecera es un desplegable violeta; sobre cada bloque de código, los 8 en una sola fila (JavaScript y TypeScript como JS y TS), con el elegido en violeta y su punto en lima. El celeste no gustó ahí (2026-12-22). La portada explica para qué sirve, después de las 12 rutas. En pantallas anchas se pueden comparar dos lenguajes. La dirección de la página no cambia con el lenguaje.
 
 ## Visualizador
 
@@ -47,6 +47,7 @@ Estructura fija para las lecciones con algoritmo. Los bloques con (*) son obliga
 9. **En resumen** (*): de 3 a 5 ideas clave.
 10. **Ponte a prueba** (*): preguntas al costado, como en domina-arquitectura.
 
+- **Explicación completa, siempre** (el autor, 2026-12-23): cada lección explica el porqué, resuelve un ejemplo con números, comenta el código y responde las dudas típicas. De 380 a 500 palabras de cuerpo como mínimo, sin contar las preguntas. Cada término se define la primera vez que aparece.
 - **Conceptuales:** el problema, la idea con al menos un gráfico interactivo, el resumen y las preguntas.
 - **Reto de cada sección:** es el archivo `reto.mdx` de su carpeta. Lleva preguntas mezcladas, un ejercicio propio y un «Constrúyelo tú». Se marca como hecho, pero no suma en las lecciones estudiadas.
 - **Gráficos por láminas:** los que no son un arreglo usan `Laminas.astro` (anterior, reproducir y siguiente). Los pasos se calculan en `src/graficos/`, sin tocar la página, y llevan pruebas.
@@ -76,14 +77,14 @@ Cada lección con algoritmo lleva uno o dos, además de las preguntas. El **Reto
 ## Banco de problemas
 
 - 150 problemas en `/problemas`, que **crecen con las secciones**, con filtros por patrón, dificultad y estado.
-- Cada uno trae enunciado, ejemplos, pistas de una en una, editor con pruebas, solución en los 9 lenguajes (de la fuerza bruta a la mejor) y complejidad.
+- Cada uno trae enunciado, ejemplos, pistas de una en una, editor con pruebas, solución en los 8 lenguajes (de la fuerza bruta a la mejor) y complejidad.
 - **Enunciados propios.** No se copian textos ni ejemplos de otras plataformas; solo se indica el nombre con que se conoce el problema en inglés.
 - **Repaso espaciado** con los datos guardados en el navegador.
 
 ## Proyectos
 
-- Los 10 del temario. Cada uno es un programa de consola con entrada y salida, para que **las mismas pruebas sirvan en los 9 lenguajes**.
-- **Punto de partida en los 9** (un `.zip` por lenguaje) y **solución completa en Python, TypeScript y Java**; las otras seis llegan después.
+- Los 10 del temario. Cada uno es un programa de consola con entrada y salida, para que **las mismas pruebas sirvan en los 8 lenguajes**.
+- **Punto de partida en los 8** (un `.zip` por lenguaje) y **solución completa en Python, TypeScript y Java**; las otras cinco llegan después.
 - **La parte visual se entrega hecha** y lee la salida del programa. En el proyecto 2 los algoritmos van en cualquier lenguaje y la página que los anima, en TypeScript.
 - Cada proyecto sale cuando están publicadas las secciones que practica.
 
@@ -123,7 +124,8 @@ Cada lección con algoritmo lleva uno o dos, además de las preguntas. El **Reto
 - [x] Diseño: boceto, logo, paleta, pie, imagen para redes y fondo, elegidos el 2026-12-21. Se ve completo en `docs/bocetos/elegido.html`.
 - [ ] Base de la web y lección piloto, **18.2 Búsqueda binaria**: construida el 2026-12-22, revisada y ajustada por el autor ese día. Por ahora el dibujo se anima con CSS; GSAP se agrega cuando un dibujo lo necesite.
 - [ ] **Ruta 1, Empezar bien:** el autor pidió empezar por ella (2026-12-22). Escrita entera ese día: 25 lecciones y 3 retos. **Falta la revisión del autor.**
-- [ ] **Ruta 2, Fundamentos y análisis:** las 8 secciones escritas (51 lecciones y 8 retos). **Falta la revisión del autor.**
+- [ ] **Ruta 2, Fundamentos y análisis:** las 8 secciones escritas (51 lecciones y 8 retos). El 2026-12-23 se releyeron las rutas 1 y 2, se ampliaron 14 lecciones (0.2, 0.3, 0.6, 0.9, 1.1, 1.3, 1.4, 1.6, 1.7, 2.6, 3.3, 4.7, 7.4 y 8.3) y se corrigieron seis referencias a rutas. **Falta la revisión del autor.**
+- [ ] **Ruta 3, Estructuras lineales:** en marcha. Escrita la sección 11, Arreglos (8 lecciones y un reto), el 2026-12-23. **Falta la revisión del autor.** Sigue la 12, Cadenas.
 - [ ] Primera entrega: secciones **4, 18, 25 y 34** (30 lecciones y 4 retos), con sus problemas y páginas.
 - [ ] Publicar y seguir con las rutas en orden, de la 1 a la 12. Lo que falte aparece como «próximamente».
 

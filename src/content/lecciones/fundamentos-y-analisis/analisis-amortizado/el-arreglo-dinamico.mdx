@@ -65,7 +65,6 @@ El precio es memoria: justo después de crecer, casi la mitad del arreglo está 
 | C#, `List` | 2 veces |
 | Go, `append` | 2 veces al principio; con listas grandes, cerca de 1,25 |
 | Rust, `Vec` | 2 veces |
-| C++, `vector` | Depende del compilador: 2 o 1,5 veces |
 
 Son decisiones internas y pueden cambiar de una versión a otra. Un número pequeño desperdicia menos memoria, pero copia más veces. **Todos multiplican**, y por eso todos son `O(1)` amortizado.
 

@@ -1,0 +1,17 @@
+---
+import Laminas from './Laminas.astro';
+---
+<Laminas id="mover-vecinos" nombre="Insertar y borrar mueven a los de la derecha">
+  <label>Operación<select data-op><option value="insertar" selected>Insertar el 9</option><option value="borrar">Borrar</option></select></label>
+  <label>Posición<select data-pos>{[0, 1, 2, 3, 4, 5].map((i) => <option value={i} selected={i === 1}>{i}</option>)}</select></label>
+</Laminas>
+<script>
+  import { borrar, insertar } from '../../graficos/arreglos';
+  import { laminas } from '../../scripts/laminas';
+  const LISTA = [5, 8, 2, 6, 3];
+  const caja = document.querySelector<HTMLElement>('[data-laminas="mover-vecinos"]')!, op = caja.querySelector<HTMLSelectElement>('[data-op]')!, pos = caja.querySelector<HTMLSelectElement>('[data-pos]')!;
+  const otra = laminas('mover-vecinos', () => { const p = Number(pos.value); return op.value === 'insertar' ? insertar(LISTA, p, 9) : borrar(LISTA, p); });
+  // Se puede insertar después del último, pero ahí no hay nada que borrar
+  op.onchange = () => { const fin = pos.querySelector<HTMLOptionElement>('[value="5"]')!; fin.disabled = op.value === 'borrar'; if (fin.disabled && pos.value === '5') pos.value = '4'; otra(); };
+  pos.onchange = otra;
+</script>

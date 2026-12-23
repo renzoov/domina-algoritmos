@@ -1,5 +1,5 @@
 ---
-minutos: 7
+minutos: 10
 resumen: "La misma búsqueda en una lista desordenada y en una ordenada: por qué los datos y el algoritmo se eligen juntos."
 preguntas:
   - pregunta: "¿Por qué la búsqueda rápida no sirve en la lista desordenada?"
@@ -39,6 +39,25 @@ Buscas un número entre quince. Los datos son los mismos en las dos listas, pero
 
 En la lista desordenada solo queda mirar de uno en uno. En la ordenada, el número del medio te dice en qué lado seguir, y **descartas la mitad** con cada mirada.
 
+### Buscar el 38, mirada por mirada
+
+La lista ordenada es 3, 7, 12, 19, 24, 31, 38, 47, 51, 58, 66, 72, 83, 90, 95.
+
+| Mirada | Quedan | El del medio | Qué haces |
+|---|---|---|---|
+| 1 | Los 15 | 47 | 38 es menor: fuera el 47 y todo lo de su derecha |
+| 2 | Del 3 al 38: 7 números | 19 | 38 es mayor: fuera el 19 y todo lo de su izquierda |
+| 3 | 24, 31 y 38 | 31 | 38 es mayor: fuera el 24 y el 31 |
+| 4 | 38 | 38 | **Encontrado** |
+
+De 15 a 7, de 7 a 3 y de 3 a 1. En la lista desordenada, el 38 está en el puesto 14: **catorce miradas**.
+
+### Por qué puedes descartar tanto
+
+Al ver el 47 no miraste el 51 ni el 95, y aun así sabes que no son el 38. Lo sabes porque la lista está ordenada: todo lo que hay a la derecha del 47 es **mayor** que 47.
+
+En la desordenada, ver un 47 solo te dice que ahí hay un 47. El 38 puede estar a cualquier lado.
+
 El algoritmo rápido no funciona con cualquier lista: **necesita que los datos estén organizados** de cierta manera. Por eso se estudian juntos:
 
 - La **estructura** decide qué se puede hacer rápido.
@@ -53,6 +72,18 @@ El algoritmo rápido no funciona con cualquier lista: **necesita que los datos e
 | 1 000 000 | 1 000 000 | 20 |
 
 Prueba en el dibujo a buscar el 58: es el primero de la lista desordenada, y ahí gana ella. Por eso comparamos el **peor caso**, no un golpe de suerte.
+
+## ¿Cuándo compensa ordenar?
+
+Con 1000 números, ordenar cuesta unos 10 000 pasos. Es un cálculo aproximado, que aprenderás a hacer en la ruta 2. Después, cada búsqueda cuesta 10 en vez de 1000:
+
+| Búsquedas | De uno en uno | Ordenar y después buscar |
+|---|---|---|
+| 1 | 1000 | 10 010 |
+| 10 | 10 000 | 10 100 |
+| 100 | 100 000 | 11 000 |
+
+Con una sola búsqueda, ordenar es un mal negocio. Hacia las diez se igualan, y con cien ya ganas **nueve veces**.
 
 <Ojo>
 

@@ -1,6 +1,6 @@
 ---
-minutos: 8
-resumen: "La división entera dice cuántas vueltas completas caben; el módulo, lo que sobra. Con un reloj y con los nueve lenguajes."
+minutos: 10
+resumen: "La división entera dice cuántas vueltas completas caben; el módulo, lo que sobra. Con un reloj y con los ocho lenguajes."
 preguntas:
   - pregunta: "¿Cuánto es 23 mod 7?"
     opciones:
@@ -68,11 +68,34 @@ Los lenguajes no se ponen de acuerdo:
 | Lenguaje | −7 entre 3, entera | −7 módulo 3 |
 |---|---|---|
 | Python | −3 | 2 |
-| Java, C#, Go, Rust y C++ | −2 | −1 |
+| Java, C#, Go y Rust | −2 | −1 |
 | PHP, con `intdiv` | −2 | −1 |
 | JavaScript y TypeScript, con `Math.trunc` | −2 | −1 |
 
 Python redondea hacia abajo; los demás quitan los decimales. Para tener siempre un resultado positivo, usa `((a % m) + m) % m`.
+
+### Por qué hay dos respuestas
+
+Las dos cumplen la misma igualdad, `número = vueltas × 3 + resto`:
+
+- Python: −7 = **−3** × 3 + **2**
+- Los demás: −7 = **−2** × 3 + (**−1**)
+
+Ninguna está mal. Solo cambia hacia dónde se redondea −2,33: a −3 o a −2.
+
+### La fórmula, paso a paso
+
+Prueba `((a % m) + m) % m` con m = 3, en un lenguaje que da restos negativos:
+
+| Cuenta | Con a = −7 | Con a = 7 |
+|---|---|---|
+| `a % m` | −1 | 1 |
+| `+ m` | 2 | 4 |
+| `% m` | **2** | **1** |
+
+Sumar m convierte el resto negativo en positivo. Pero si ya era positivo se pasa, como el 4, y el segundo módulo lo devuelve a su sitio. Por eso hacen falta **los dos**.
+
+**¿Dónde se usa?** Al ir hacia atrás en un círculo. Estás en la posición 0 de 7 y retrocedes una: 0 − 1 = −1. Con la fórmula sale (−1 + 7) % 7 = **6**, la última. Sin ella tendrías −1, una posición que no existe.
 
 ## Inténtalo
 

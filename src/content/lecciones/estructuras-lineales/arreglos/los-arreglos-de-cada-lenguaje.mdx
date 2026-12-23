@@ -1,0 +1,112 @@
+---
+minutos: 11
+resumen: "Las mismas operaciones con la lista de tu lenguaje, cuánto cuesta cada una y las sorpresas que conviene conocer."
+preguntas:
+  - pregunta: "¿Cuál de estas operaciones es O(n) en todas las listas de esta lección?"
+    opciones:
+      - texto: "Leer el último elemento."
+      - texto: "Insertar en la posición 1."
+        bien: true
+      - texto: "Cambiar el elemento del medio."
+    explica: "Por dentro son arreglos: insertar al principio mueve a casi todos."
+  - pregunta: "En Go haces `tramo := lista[1:4]` y cambias `tramo[0]`. ¿Qué ocurre con lista?"
+    opciones:
+      - texto: "Nada: tramo es una copia."
+      - texto: "También cambia: comparten las mismas casillas."
+        bien: true
+      - texto: "Da un error."
+    explica: "Un slice es una ventana al mismo arreglo. Para separarlos se usa slices.Clone."
+  - pregunta: "En JavaScript, ¿qué devuelve `[10, 9, 1].sort()`?"
+    opciones:
+      - texto: "[1, 9, 10]"
+      - texto: "[1, 10, 9]"
+        bien: true
+      - texto: "[10, 9, 1]"
+    explica: "Sin una función de comparación, ordena como si fueran textos, y «10» va antes que «9»."
+---
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Ya sabes cómo funciona un arreglo por dentro. En el día a día usarás el que trae tu lenguaje, y cada uno le pone otros nombres a lo mismo: `append`, `push`, `add`, `Add`… Además, algunos esconden **sorpresas** que cuestan horas si no las conoces.
+
+## Las mismas operaciones
+
+Este programa hace lo mismo en los 8 lenguajes: lee el último, agrega al final, inserta, borra, toma un tramo y copia. El comentario de cada línea dice cómo queda la lista.
+
+<ElCodigo algoritmo="arreglos-de-tu-lenguaje" />
+
+## Cuánto cuesta cada una
+
+Todas estas listas son arreglos dinámicos, así que los costos se deducen de lo que ya sabes:
+
+| Operación | Costo | Por qué |
+|---|---|---|
+| Leer o cambiar por índice | `O(1)` | Una cuenta |
+| Agregar al final | `O(1)` amortizado | A veces se muda |
+| Quitar el último | `O(1)` | No mueve a nadie |
+| Insertar o borrar en la posición p | `O(n − p)` | Mueve a los de la derecha |
+| Tomar un tramo de k elementos | `O(k)` | Los copia, salvo en Go y Rust, donde puede ser una ventana |
+| Copiar todo | `O(n)` | Una copia por elemento |
+| Buscar un valor | `O(n)` | Los mira uno por uno |
+
+En el ejemplo, la lista tiene 5 elementos después de agregar el 9. Insertar en la posición 1 mueve 4, y borrar en la 0, otros 5. Con 5 elementos no se nota; dentro de un ciclo de un millón de vueltas, sí.
+
+## Qué guarda cada una por dentro
+
+| Lenguaje | La lista de siempre | Qué hay en las casillas |
+|---|---|---|
+| Python | `list` | Referencias: los números están en otro lugar |
+| JavaScript y TypeScript | `Array` | Lo decide el motor; con números suele ser compacto |
+| Java | `ArrayList<Integer>` | Referencias; en `int[]`, los propios números |
+| C# | `List<int>` | Los propios números |
+| Go | `[]int` | Los propios números |
+| Rust | `Vec<i32>` | Los propios números |
+| PHP | `array` | Valores de tamaño fijo; también sirve de tabla hash |
+
+Guardar los propios números ocupa menos y se recorre más rápido, porque están pegados y aprovechan la caché. Si en Python vas a trabajar con millones de números, para eso están `array` y NumPy. En JavaScript, `Int32Array` y sus parientes.
+
+## La sorpresa de cada lenguaje
+
+- **Python.** `b = a` no copia la lista: las dos variables llegan a la misma. Usa `a.copy()`.
+- **JavaScript y TypeScript.** `sort()` sin argumentos ordena **como texto**: 10 va antes que 9. Usa `sort((a, b) => a - b)`.
+- **Java.** En una lista de `Integer`, `remove(5)` borra el de la **posición** 5, no el número 5. Para borrar el número: `remove(Integer.valueOf(5))`.
+- **C#.** Si agregas o quitas elementos dentro de un `foreach` que recorre esa lista, lanza una excepción.
+- **Go.** Un tramo como `lista[1:4]` es una **ventana** al mismo arreglo: si cambias uno, cambia el otro. Y `append` devuelve la lista nueva: escribe siempre `lista = append(lista, x)`.
+- **Rust.** `let b = a` **traslada** la lista, y `a` deja de poder usarse. Si quieres las dos, `a.clone()`.
+- **PHP.** Al revés que en Python, `$b = $a` se comporta como una copia. Y `unset($a[1])` borra el elemento, pero deja el **hueco** en los índices: 0, 2, 3. `array_values` los vuelve a numerar.
+
+## Un ejemplo resuelto: la ventana de Go
+
+Es la que más confunde, así que vamos despacio:
+
+```
+lista := []int{5, 8, 2, 6}
+tramo := lista[1:3]     // ve 8, 2
+tramo[0] = 99           // lista es ahora 5, 99, 2, 6
+```
+
+`tramo` no tiene datos propios. Guarda tres cosas: dónde empieza, cuántos elementos ve (2) y hasta dónde podría crecer (3). Escribir en `tramo[0]` escribe en la posición 1 de `lista`.
+
+Lo mismo sucede con `append(tramo, 7)`: como en el arreglo cabe uno más, lo escribe encima del 6 de `lista`. Con `slices.Clone(lista[1:3])` obtienes una copia independiente.
+
+## Inténtalo
+
+<Clasifica titulo="¿Barato o caro?" pide="Una lista con un millón de elementos, en cualquiera de los 8 lenguajes." opciones={["O(1)", "O(1) amortizado", "O(n)"]} casos={[{ texto: "Borrar el primer elemento.", es: "O(n)", porque: "Los otros 999 999 retroceden un lugar." }, { texto: "Agregar uno al final.", es: "O(1) amortizado", porque: "Casi siempre hay sitio; de vez en cuando, se muda." }, { texto: "Cambiar el elemento 500 000.", es: "O(1)", porque: "Se calcula su dirección y se escribe." }, { texto: "Comprobar si contiene el 7.", es: "O(n)", porque: "Aunque sea una sola llamada, por dentro es un ciclo." }, { texto: "Hacer una copia independiente.", es: "O(n)", porque: "Hay que copiar cada elemento." }]} />
+
+<Ojo>
+
+**Una línea no es un paso.** `lista.insert(0, x)`, `lista.contains(x)` o `[...lista, x]` esconden un ciclo. Dentro de otro ciclo, el total es `O(n²)`.
+
+**La copia suele ser de un solo nivel.** Si la lista contiene otras listas, la copia comparte las de dentro. Lo viste en la lección 8.4.
+
+</Ojo>
+
+## En resumen
+
+- Cambian los nombres; los **costos son los mismos**, porque todas son arreglos por dentro.
+- Barato por el final, caro por el principio.
+- Averigua si al asignar o tomar un tramo **copias o compartes**.
+- Aprende la sorpresa de tu lenguaje antes de que te la encuentres.

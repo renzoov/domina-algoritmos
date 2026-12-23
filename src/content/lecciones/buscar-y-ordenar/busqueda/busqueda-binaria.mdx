@@ -1,6 +1,6 @@
 ---
 minutos: 12
-resumen: "Cómo encontrar un elemento en una lista ordenada descartando la mitad en cada paso, con un visualizador y código en 9 lenguajes."
+resumen: "Cómo encontrar un elemento en una lista ordenada descartando la mitad en cada paso, con un visualizador y código en 8 lenguajes."
 origen:
   anio: "1946"
   quien: John Mauchly
@@ -98,7 +98,7 @@ En un proyecto real, usa la versión de la librería si tu lenguaje la trae.
 
 **Con repetidos, no sabes cuál te toca.** Este código devuelve la posición de uno de ellos, no necesariamente el primero.
 
-**`(izquierda + derecha) / 2` puede desbordarse.** En Java, C#, C++ y otros lenguajes con enteros de 32 bits, esa suma se pasa del límite con listas enormes. Por eso ahí escribimos `izquierda + (derecha - izquierda) / 2`. El error estuvo años en la librería de Java, hasta que [Joshua Bloch lo contó en 2006](https://research.google/blog/extra-extra-read-all-about-it-nearly-all-binary-searches-and-mergesorts-are-broken/).
+**`(izquierda + derecha) / 2` puede desbordarse.** En Java, C# y otros lenguajes con enteros de 32 bits, esa suma se pasa del límite con listas enormes. Por eso ahí escribimos `izquierda + (derecha - izquierda) / 2`. El error estuvo años en la librería de Java, hasta que [Joshua Bloch lo contó en 2006](https://research.google/blog/extra-extra-read-all-about-it-nearly-all-binary-searches-and-mergesorts-are-broken/).
 
 </Ojo>
 

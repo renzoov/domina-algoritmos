@@ -1,0 +1,116 @@
+---
+minutos: 11
+resumen: "Filas y columnas: cómo se guarda una matriz en una memoria que solo tiene una fila, y cómo no confundir los dos índices."
+preguntas:
+  - pregunta: "Una matriz tiene 5 filas y 10 columnas, guardada fila por fila. ¿En qué posición está la fila 2, columna 3?"
+    opciones:
+      - texto: "13"
+      - texto: "23"
+        bien: true
+      - texto: "32"
+    explica: "2 × 10 + 3 = 23. Se multiplica por la cantidad de columnas."
+  - pregunta: "¿Cuánto cuesta recorrer una matriz de n filas y m columnas?"
+    opciones:
+      - texto: "O(n + m)"
+      - texto: "O(n × m)"
+        bien: true
+      - texto: "O(n²) siempre"
+    explica: "Se visita cada casilla. Solo es n² si la matriz es cuadrada."
+  - pregunta: "En Python escribes `m = [[0] * 3] * 2` y después `m[0][0] = 5`. ¿Qué queda?"
+    opciones:
+      - texto: "[[5, 0, 0], [0, 0, 0]]"
+      - texto: "[[5, 0, 0], [5, 0, 0]]"
+        bien: true
+      - texto: "Un error."
+    explica: "Las dos filas son la misma lista, repetida. Al cambiar una, se ve en las dos."
+---
+import MatrizEnFila from '../../../../components/graficos/MatrizEnFila.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un tablero de ajedrez, una foto o una hoja de cálculo tienen **filas y columnas**. Pero la memoria es una sola fila larguísima de casillas. ¿Cómo se guarda algo con dos dimensiones en algo que solo tiene una?
+
+## Míralo
+
+<MatrizEnFila />
+
+## La idea
+
+Una **matriz** es un arreglo de dos dimensiones. Para llegar a una casilla hacen falta **dos índices**: `matriz[fila][columna]`. Primero la fila, después la columna, y los dos empiezan en 0.
+
+Para guardarla en la memoria se pone una fila detrás de otra: primero toda la fila 0, después la 1, y así. Se llama **orden por filas**. La posición sale de esta cuenta:
+
+`posición = fila × columnas + columna`
+
+¿Por qué? Antes de tu fila hay `fila` filas completas, y cada una ocupa `columnas` casillas. Te las saltas y después avanzas dentro de la tuya. Es la misma idea que las páginas de un libro con 30 líneas: la línea 4 de la página 2 viene después de 2 × 30 líneas y 4 más, contando desde 0.
+
+Es una multiplicación y dos sumas: llegar a cualquier casilla sigue siendo `O(1)`.
+
+## Un ejemplo resuelto, de ida y de vuelta
+
+Con 4 columnas, como en el dibujo:
+
+- **De casilla a posición.** La fila 2, columna 1, está en 2 × 4 + 1 = **9**.
+- **De posición a casilla.** La posición 9 es la fila 9 ÷ 4 = **2** (división entera) y la columna 9 mod 4 = **1**.
+
+La vuelta usa la división entera y el módulo de la lección 3.3: cuántas filas completas caben y cuánto sobra. Sirve mucho cuando te dan un número de casilla, como el asiento 9 de un cine, y necesitas su fila y su columna.
+
+## Dos formas de tenerla
+
+| | Un solo bloque | Un arreglo de arreglos |
+|---|---|---|
+| Cómo es | Todas las filas pegadas | Cada fila es otro arreglo, en su propio lugar |
+| Lo usan | `int[,]` en C#, `[3][4]int` en Go, `[[i32; 4]; 3]` en Rust | Las listas de listas de Python, JavaScript, TypeScript y PHP; `int[][]` en Java y C# |
+| Filas de distinto largo | No | Sí |
+| Saltos en la memoria | Ninguno | Uno para llegar a cada fila |
+
+Con la segunda, `matriz[2][1]` son dos pasos: `matriz[2]` te da **una fila entera**, y `[1]` busca dentro de ella. Por eso `matriz.length` es la cantidad de filas, y `matriz[0].length`, la de columnas.
+
+Si necesitas el bloque único y tu lenguaje no lo trae, usa un arreglo normal de filas × columnas casillas y haz tú la cuenta.
+
+## Recorrerla
+
+Hacen falta dos ciclos, uno dentro de otro:
+
+```
+para f desde 0 hasta filas − 1
+    para c desde 0 hasta columnas − 1
+        usar matriz[f][c]
+```
+
+Son filas × columnas visitas. Si es cuadrada, de n × n, son `O(n²)`; pero cuidado al decirlo: la matriz **tiene** n² datos, así que mirar cada uno una vez es lo mínimo posible.
+
+El orden de los ciclos importa. Con la fila por fuera, lees casillas vecinas y aprovechas la **caché**, la memoria pequeña y rápida del procesador. Con la columna por fuera, saltas una fila entera en cada paso. Lo mediste en la lección 7.3.
+
+## Más dimensiones
+
+Una foto en color tiene fila, columna y color: tres índices. La cuenta se repite igual. Con 3 colores por punto:
+
+`posición = (fila × columnas + columna) × 3 + color`
+
+La memoria crece muy deprisa: 100 × 100 × 100 ya es un millón de casillas.
+
+## Inténtalo
+
+**Trasponer** una matriz es cambiar filas por columnas: lo que estaba en la fila f, columna c, pasa a la fila c, columna f. Si la original es de 2 × 3, el resultado es de **3 × 2**.
+
+<Construyelo ejercicio="trasponer" pide="La matriz tiene al menos una casilla y puede no ser cuadrada." />
+
+<Ojo>
+
+**No repitas la misma fila.** En Python, `[[0] * 3] * 2` crea **una** lista y la pone dos veces. Usa `[[0] * 3 for _ in range(2)]`. En JavaScript, `Array(2).fill([0, 0, 0])` tiene el mismo problema: usa `Array.from({ length: 2 }, () => [0, 0, 0])`.
+
+**Fila y columna no son x e y.** En un dibujo, x va hacia la derecha: es la **columna**. El punto (x, y) se guarda en `matriz[y][x]`. Llama a tus variables `fila` y `columna`, y el error se verá enseguida.
+
+**Prueba con una que no sea cuadrada.** En una de 3 × 3, confundir filas con columnas puede pasar inadvertido. En una de 2 × 5, falla al momento.
+
+</Ojo>
+
+## En resumen
+
+- Una matriz se lee con **dos índices**: primero la fila, después la columna.
+- En la memoria va fila por fila: `posición = fila × columnas + columna`.
+- En muchos lenguajes es un **arreglo de arreglos**, y cada fila está en su propio lugar.
+- Recorrerla cuesta filas × columnas, y conviene hacerlo **por filas**.

@@ -5,7 +5,7 @@ export interface Prueba { nombre: string; argumentos: unknown[]; espera: unknown
 export interface Pagina {
   /** Con qué datos se ejecuta el ejemplo: «Con la lista del ejemplo y buscando el 47» */
   ejemplo: string;
-  /** Salida del ejemplo, la misma en los 9 lenguajes */
+  /** Salida del ejemplo, la misma en los 8 lenguajes */
   salida: string;
   enPagina: Record<'python' | 'javascript' | 'typescript', EnPagina>;
   pruebas: Prueba[];

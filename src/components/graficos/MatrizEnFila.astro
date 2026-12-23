@@ -1,0 +1,35 @@
+---
+// Lección 11.5: una matriz de 3 × 4 y la fila de memoria donde se guarda.
+const FILAS = 3, COLUMNAS = 4, V = [7, 2, 9, 4, 1, 8, 3, 6, 5, 0, 2, 7];
+---
+<figure class="mat" data-matriz>
+  <p>Pulsa una casilla de la matriz para ver dónde está en la memoria.</p>
+  <div class="tabla" role="group" aria-label="Matriz de 3 filas y 4 columnas">
+    <span></span>{Array.from({ length: COLUMNAS }, (_, c) => <span class="eje">col. {c}</span>)}
+    {Array.from({ length: FILAS }, (_, f) => <><span class="eje">fila {f}</span>{Array.from({ length: COLUMNAS }, (_, c) => <button type="button" data-f={f} data-c={c} aria-pressed={f === 1 && c === 2 ? 'true' : 'false'} aria-label={`Fila ${f}, columna ${c}: ${V[f * COLUMNAS + c]}`}>{V[f * COLUMNAS + c]}</button>)}</>)}
+  </div>
+  <div class="tira" aria-hidden="true">{V.map((v, i) => <p class={`f${Math.floor(i / COLUMNAS)}`} data-k={i}><b>{v}</b><small>{i}</small></p>)}</div>
+  <p class="cuenta" data-cuenta></p>
+  <p role="status" data-dice></p>
+</figure>
+<script>
+  import { enFila } from '../../graficos/arreglos';
+  const fig = document.querySelector<HTMLElement>('[data-matriz]')!, bs = [...fig.querySelectorAll<HTMLButtonElement>('[data-f]')], tira = [...fig.querySelectorAll<HTMLElement>('[data-k]')];
+  const elige = (b: HTMLButtonElement) => {
+    const f = Number(b.dataset.f), c = Number(b.dataset.c), k = enFila(f, c, 4);
+    bs.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); tira.forEach((x, i) => x.classList.toggle('viva', i === k));
+    fig.querySelector('[data-cuenta]')!.textContent = `${f} × 4 + ${c} = ${k}`;
+    fig.querySelector('[data-dice]')!.textContent = f ? `Antes de la fila ${f} hay ${f} ${f === 1 ? 'fila completa' : 'filas completas'} de 4: son ${f * 4} casillas. Después avanzas ${c} más.` : `La fila 0 es la primera: no hay ninguna antes. Solo avanzas ${c}.`;
+  };
+  bs.forEach((b) => { b.onclick = () => elige(b); });
+  elige(bs[6]);
+</script>
+<style>
+  .mat { margin: 18px 0; padding: 18px; border: 1px solid color-mix(in srgb, var(--lima) 45%, transparent); background: var(--panel); }
+  .tabla { display: grid; grid-template-columns: auto repeat(4, 62px); gap: 5px; align-items: center; width: fit-content; margin: 14px 0 22px; } .eje { padding-right: 6px; text-align: center; font: 600 .92rem var(--mono); color: var(--celeste); }
+  button { min-height: 50px; padding: 4px; border-color: var(--violeta); font: 700 1.1rem var(--mono); } [aria-pressed='true'] { background: var(--lima); border-color: var(--lima); color: var(--sobre-lima); }
+  .tira { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; } .tira p { text-align: center; } .tira b { display: grid; place-items: center; height: 46px; border: 1px solid var(--violeta); font-family: var(--mono); } .tira small { font: 600 .9rem var(--mono); color: #ffd500; }
+  .f0 b { background: #1d1030; } .f1 b { background: #40107a; } .f2 b { background: #5c0f45; } .tira .viva b { background: var(--lima); border-color: var(--lima); color: var(--sobre-lima); }
+  .cuenta { margin-top: 14px; font: 900 1.5rem/1.25 var(--titulo); color: var(--lima); } [data-dice] { min-height: 3.2em; font-weight: 700; }
+  @media (max-width: 600px) { .tabla { grid-template-columns: auto repeat(4, minmax(0, 52px)); } .tira { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+</style>

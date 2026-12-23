@@ -2,25 +2,25 @@
 
 Fuente de verdad del temario. Las decisiones de cómo se enseña están en [`decisiones.md`](decisiones.md); la idea original queda como historia en `ideas/domina-algoritmos.md`.
 
-Las lecciones que implementan un algoritmo o una estructura llevan visualizador y código en los 9 lenguajes. Cada sección cierra con un Reto, que no se cuenta como lección.
+Las lecciones que implementan un algoritmo o una estructura llevan visualizador y código en los 8 lenguajes. Cada sección cierra con un Reto, que no se cuenta como lección.
 
 | Ruta | Secciones | Lecciones |
 |---|---|---|
-| **Camino principal** | **74** | **500** |
+| **Camino principal** | **74** | **498** |
 | Ruta 1 · Empezar bien | 3 | 25 |
 | Ruta 2 · Fundamentos y análisis | 8 | 51 |
-| Ruta 3 · Estructuras lineales | 7 | 55 |
+| Ruta 3 · Estructuras lineales | 7 | 54 |
 | Ruta 4 · Buscar y ordenar | 6 | 41 |
 | Ruta 5 · Árboles | 9 | 70 |
 | Ruta 6 · Grafos | 9 | 59 |
 | Ruta 7 · Técnicas de diseño | 9 | 63 |
 | Ruta 8 · Cadenas | 5 | 27 |
 | Ruta 9 · Patrones de entrevista | 12 | 69 |
-| Ruta 10 · Más allá | 6 | 40 |
+| Ruta 10 · Más allá | 6 | 39 |
 | **Práctica final** | **15** | **92** |
 | Ruta 11 · Proyectos | 10 | 67 |
 | Ruta 12 · Entrevistas y siguiente paso | 5 | 25 |
-| **Total** | **89** | **592** |
+| **Total** | **89** | **590** |
 
 ### Ruta 1 · Empezar bien
 
@@ -252,8 +252,8 @@ Gráfico principal: Una llave entra a la función hash y cae en su casilla.
 | 16.9 | Ataques a tablas hash |
 | 16.10 | Las tablas hash de cada lenguaje |
 
-**17. Las estructuras de tu lenguaje** (9 lecciones y un reto)  
-Gráfico principal: La misma tarea con las estructuras de nueve lenguajes.
+**17. Las estructuras de tu lenguaje** (8 lecciones y un reto)  
+Gráfico principal: La misma tarea con las estructuras de ocho lenguajes.
 
 | # | Lección |
 |---|---|
@@ -263,9 +263,8 @@ Gráfico principal: La misma tarea con las estructuras de nueve lenguajes.
 | 17.4 | C#: System.Collections.Generic |
 | 17.5 | Go: slices y maps |
 | 17.6 | Rust: Vec, HashMap y BTreeMap |
-| 17.7 | C++: la STL |
-| 17.8 | PHP: arreglos y SPL |
-| 17.9 | Tabla de costos de cada operación |
+| 17.7 | PHP: arreglos y SPL |
+| 17.8 | Tabla de costos de cada operación |
 
 ### Ruta 4 · Buscar y ordenar
 
@@ -973,7 +972,7 @@ Gráfico principal: Dónde vive cada algoritmo: tu base de datos, Git, tu GPS y 
 | 72.7 | Recomendaciones |
 | 72.8 | Algoritmos de la IA: k vecinos, k-medias y descenso del gradiente |
 
-**73. Programación competitiva** (7 lecciones y un reto)  
+**73. Programación competitiva** (6 lecciones y un reto)  
 Gráfico principal: Un problema con límite de tiempo y su veredicto.
 
 | # | Lección |
@@ -983,8 +982,7 @@ Gráfico principal: Un problema con límite de tiempo y su veredicto.
 | 73.3 | Leer los límites y elegir la complejidad |
 | 73.4 | Entrada y salida rápidas |
 | 73.5 | Plantillas |
-| 73.6 | Por qué muchos usan C++ |
-| 73.7 | Cómo entrenar |
+| 73.6 | Cómo entrenar |
 
 ### Ruta 11 · Proyectos
 
@@ -1173,7 +1171,7 @@ Gráfico principal: Un mapa de lo que sigue.
 | 88.5 | Mantenerte en forma |
 
 ## Proyectos (aprobados: 10)
-**En los diez:** el alumno elige su lenguaje entre los nueve, y cada proyecto trae pruebas y medición de tiempos.
+**En los diez:** el alumno elige su lenguaje entre los ocho, y cada proyecto trae pruebas y medición de tiempos.
 
 | # | Proyecto | Qué practica |
 |---|---|---|

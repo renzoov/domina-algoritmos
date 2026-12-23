@@ -1,6 +1,6 @@
 ---
-minutos: 8
-resumen: "Qué es un algoritmo, qué condiciones cumple y cómo se ve uno sencillo por dentro, con código en 9 lenguajes."
+minutos: 11
+resumen: "Qué es un algoritmo, qué condiciones cumple y cómo se ve uno sencillo por dentro, con código en 8 lenguajes."
 preguntas:
   - pregunta: "¿Cuál de estos es un algoritmo?"
     opciones:
@@ -41,7 +41,26 @@ Tienes una lista de números y quieres saber cuál es el **mayor**. Con seis nú
 
 Guarda un candidato y compáralo con cada número. Si aparece uno más grande, ese es el nuevo candidato. Al terminar la lista, el candidato es la respuesta.
 
-Eso es un **algoritmo**: una serie de pasos claros que toma unos datos, termina y entrega un resultado. Cumple cinco condiciones:
+Con la lista 12, 7, 25, 9, 31, 4:
+
+| Se mira | ¿Es mayor que el candidato? | Candidato |
+|---|---|---|
+| 12 | Es el primero: se guarda | 12 |
+| 7 | ¿7 es mayor que 12? No | 12 |
+| 25 | ¿25 es mayor que 12? Sí | **25** |
+| 9 | ¿9 es mayor que 25? No | 25 |
+| 31 | ¿31 es mayor que 25? Sí | **31** |
+| 4 | ¿4 es mayor que 31? No | 31 |
+
+La respuesta es **31**. No hizo falta ver la lista entera de un vistazo: en cada momento solo se comparan **dos números**. Por eso funciona igual con seis que con un millón.
+
+### Por qué siempre acierta
+
+Después de cada fila, el candidato es **el mayor de los que ya miraste**. Es cierto al empezar, con uno solo. Y cada paso lo mantiene: si el nuevo es más grande, ocupa el puesto; si no, el candidato sigue siendo el mayor. Al terminar ya los miraste todos, así que es el mayor de todos.
+
+### Qué lo hace un algoritmo
+
+Lo que acabas de seguir es un **algoritmo**: una serie de pasos claros que toma unos datos, termina y entrega un resultado. Cumple cinco condiciones:
 
 | Condición | En este ejemplo |
 |---|---|
@@ -57,9 +76,29 @@ Eso es un **algoritmo**: una serie de pasos claros que toma unos datos, termina 
 
 ## El código
 
-Un algoritmo es la idea; un **programa** es esa idea escrita en un lenguaje. Aquí tienes la misma idea en nueve.
+Un algoritmo es la idea; un **programa** es esa idea escrita en un lenguaje. Aquí tienes la misma idea en ocho.
 
 <ElCodigo algoritmo="mayor" />
+
+Léelo por partes, en el lenguaje que elijas:
+
+1. **La función recibe la lista.** Es la entrada.
+2. **El candidato empieza con `lista[0]`**, el primer elemento. En programación se cuenta desde 0.
+3. **El ciclo** toma los números uno por uno. Lo que tiene dentro se repite con cada uno.
+4. **La condición** es la pregunta de la tabla. Solo si la respuesta es sí se cambia el candidato.
+5. **Al final se devuelve** el candidato, fuera del ciclo: cuando ya no quedan números.
+
+El ciclo también mira el primero y lo compara consigo mismo. No cambia nada, y así el código queda más corto.
+
+## Dudas frecuentes
+
+**¿Por qué no empezar con 0?** Porque quizá todos son negativos. Con −5, −2 y −9, ninguno supera a 0 y la respuesta sería 0, que ni siquiera está en la lista.
+
+**¿Y si el mayor se repite?** No importa. Con 8, 3, 8 el segundo 8 no es *mayor* que el primero, no hay cambio y la respuesta es 8.
+
+**¿Y si la lista está vacía?** No hay un mayor. Este código espera al menos un número; un programa real tiene que comprobarlo antes.
+
+**¿Algoritmo y programa son lo mismo?** No. La tabla de arriba es el algoritmo hecho a mano, sin computadora. El programa es una forma de escribirlo.
 
 ## Inténtalo
 

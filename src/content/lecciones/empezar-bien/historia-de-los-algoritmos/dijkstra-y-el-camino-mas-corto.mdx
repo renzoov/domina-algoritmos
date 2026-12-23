@@ -1,5 +1,5 @@
 ---
-minutos: 9
+minutos: 11
 resumen: "Cómo Edsger Dijkstra pensó en 1956 el algoritmo del camino más corto, con un mapa para seguirlo paso a paso."
 origen:
   anio: "1956"
@@ -59,6 +59,29 @@ El algoritmo guarda, para cada lugar, la mejor distancia que conoce desde el ori
 2. Mira a sus vecinos. Si pasando por ahí llegan más rápido, **corrige** su distancia.
 
 Es como una mancha de agua que se extiende: llega primero a lo cercano y después a lo lejano. Cuando toca el destino, no hay un camino más corto.
+
+## El ejemplo completo
+
+Son las distancias del dibujo, desde A. El signo ? significa «todavía no sé llegar».
+
+| Se visita | A | B | C | D | E | F |
+|---|---|---|---|---|---|---|
+| (al empezar) | 0 | ? | ? | ? | ? | ? |
+| A, a 0 | 0 | 4 | 2 | ? | ? | ? |
+| C, a 2 | 0 | **3** | 2 | 10 | 9 | ? |
+| B, a 3 | 0 | 3 | 2 | **8** | 9 | ? |
+| D, a 8 | 0 | 3 | 2 | 8 | 9 | 14 |
+| E, a 9 | 0 | 3 | 2 | 8 | 9 | **12** |
+
+En negrita, las correcciones. Mira la primera: B estaba a 4 por la calle directa. Al visitar C se descubre otro camino, 2 + 1 = 3, y se cambia.
+
+El siguiente más cercano es F, a **12**, y ahí termina. Para saber por dónde ir, cada lugar recuerda desde cuál se corrigió por última vez: F desde E, E desde C y C desde A. Leído al revés: **A → C → E → F**, 2 + 7 + 3 = 12.
+
+## Por qué no se equivoca
+
+Cuando visitas C, a 2, ¿no podría aparecer después un camino más corto hasta ella? No. Ese camino tendría que pasar por otro lugar sin visitar, y todos están **a 2 o más**. Seguir desde ahí solo puede sumar.
+
+Por eso, al visitar un lugar, su distancia ya es definitiva. Y por eso hacen falta distancias que no resten.
 
 <Ojo>
 

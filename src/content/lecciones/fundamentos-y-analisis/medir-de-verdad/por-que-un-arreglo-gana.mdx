@@ -1,5 +1,5 @@
 ---
-minutos: 7
+minutos: 10
 resumen: "Recorrer un arreglo y una lista enlazada cuesta O(n) en los dos casos, pero no tardan lo mismo."
 preguntas:
   - pregunta: "¿Por qué es más lento recorrer la lista enlazada?"
@@ -42,9 +42,35 @@ Los libros dicen que insertar en medio de una lista enlazada es `O(1)` y en un a
 
 En esta prueba los nodos están repartidos a propósito, como quedan después de muchos cambios. Recién creados y en orden, la diferencia es menor.
 
+### La cuenta
+
+La prueba recorre 300 000 números. Usa lo que viste en la lección anterior: cada viaje a la memoria trae 64 bytes. Supón que un número ocupa 4.
+
+- **Arreglo:** en cada viaje llegan 16 números seguidos. Son 300 000 ÷ 16 = **18 750 viajes**.
+- **Lista enlazada repartida:** el siguiente nodo está lejos y casi nunca ha llegado ya. En el peor caso, un viaje por nodo: **300 000 viajes**.
+
+Dieciséis veces más esperas para sumar lo mismo. El tiempo real no será exactamente 16 veces mayor, porque el lenguaje y el procesador también influyen, pero la dirección es esa.
+
+Hay algo más. En el arreglo, el procesador **adivina** que después de la posición 5 querrás la 6, y la pide por adelantado. En la lista no puede: la dirección del siguiente está escrita dentro del nodo que todavía está esperando.
+
+### También ocupa más
+
+Un nodo guarda el número, 4 bytes, y la dirección del siguiente, 8. Por la forma de alinear los datos, suele ocupar **16 bytes** o más. Son cuatro veces lo que ocupa el número solo, así que además caben menos nodos en la caché.
+
 ## Lo que no cuentan los libros
 
 Insertar en el medio de una lista enlazada es `O(1)` **si ya estás ahí**. Llegar cuesta `O(n)`, y saltando de nodo en nodo.
+
+Compara insertar en el centro de una lista de 1000:
+
+| | Arreglo | Lista enlazada |
+|---|---|---|
+| Llegar al centro | 1 cuenta | 500 saltos, uno detrás de otro |
+| Hacer sitio | Mover 500 números que están **juntos** | Cambiar 2 enlaces |
+
+Los dos hacen unos 500 pasos: `O(n)`. Pero mover datos vecinos es de lo más rápido que sabe hacer un procesador, y saltar, de lo más lento.
+
+La lista gana cuando **ya tienes el nodo** en la mano y no hay que buscarlo. Este es el resumen de las dos:
 
 | | Arreglo | Lista enlazada |
 |---|---|---|

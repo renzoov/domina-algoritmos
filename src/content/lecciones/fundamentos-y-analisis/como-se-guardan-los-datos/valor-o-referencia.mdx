@@ -71,7 +71,6 @@ La forma segura de «reasignar hacia fuera» es **devolver** el valor nuevo: `da
 
 ## Los que son distintos
 
-- **C++** copia el `vector` entero, salvo que pidas una referencia con `&`.
 - **PHP** se comporta como si copiara los arreglos, salvo que uses `&`. Los objetos se comparten.
 - **Go** copia arreglos y *structs*. Los *slices* y los mapas comparten su contenido.
 - **Rust** te obliga a decirlo: prestar para leer, `&`; prestar para cambiar, `&mut`; o entregar.

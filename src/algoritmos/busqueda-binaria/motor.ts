@@ -72,7 +72,7 @@ export function* pasos({ lista, objetivo }: Datos): Generator<Paso<Marca>> {
   yield paso('noesta', `No queda nada por mirar: ${objetivo} no está en la lista.`);
 }
 
-/** El resultado que debe dar el código en los 9 lenguajes */
+/** El resultado que debe dar el código en los 8 lenguajes */
 export function resultado(datos: Datos): number {
   let ultimo: Paso<Marca> | undefined;
   for (const p of pasos(datos)) ultimo = p;

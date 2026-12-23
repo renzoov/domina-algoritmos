@@ -1,0 +1,125 @@
+---
+minutos: 9
+resumen: "Un arreglo guarda muchos datos bajo un solo nombre, uno al lado del otro y numerados desde 0."
+preguntas:
+  - pregunta: "Un arreglo tiene 10 elementos. ¿Cuál es el índice del último?"
+    opciones:
+      - texto: "10"
+      - texto: "9"
+        bien: true
+      - texto: "1"
+    explica: "Se cuenta desde 0: los índices van del 0 al 9."
+  - pregunta: "¿Qué distingue a un arreglo de diez variables sueltas?"
+    opciones:
+      - texto: "Que se puede recorrer con un ciclo, porque cada dato tiene un número."
+        bien: true
+      - texto: "Que ocupa diez veces menos memoria."
+      - texto: "Que los datos quedan ordenados de menor a mayor."
+    explica: "Con un nombre y un número llegas a cualquiera. El arreglo guarda los datos en el orden en que los pones; no los ordena."
+  - pregunta: "¿Por qué un arreglo clásico no puede crecer sin más?"
+    opciones:
+      - texto: "Porque el lenguaje lo prohíbe por seguridad."
+      - texto: "Porque la memoria que tiene justo al lado puede estar ocupada por otra cosa."
+        bien: true
+      - texto: "Porque los índices se acaban."
+    explica: "Sus casillas están pegadas. Para crecer hay que buscar otro sitio más grande y copiar todo."
+---
+import QueEsArreglo from '../../../../components/graficos/QueEsArreglo.astro';
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Quieres guardar la temperatura de cada día de la semana y calcular el promedio. Con una variable por día escribes siete nombres. ¿Y si fueran las temperaturas de **todo un año**? Nadie quiere escribir 365 nombres, y además un ciclo no puede recorrer variables sueltas.
+
+## Míralo paso a paso
+
+<QueEsArreglo />
+
+## La idea
+
+Un **arreglo** (en inglés, *array*) es una fila de casillas con tres características:
+
+- **Un solo nombre** para todas. Cada casilla se distingue por su número, que se llama **índice**.
+- **Están pegadas** en la memoria, una detrás de otra y sin huecos.
+- **Todas miden lo mismo**. Por eso el arreglo clásico guarda datos de un solo tipo: solo números, o solo letras.
+
+Las dos últimas no son un capricho. Gracias a ellas se puede ir directamente a cualquier casilla, como verás en la próxima lección.
+
+El índice se escribe entre corchetes: `temperaturas[3]` se lee «temperaturas en la posición 3». Con él puedes **leer** un dato o **cambiarlo**:
+
+```
+temperaturas ← [21, 24, 19, 26, 23]
+
+mostrar temperaturas[1]      → 24
+temperaturas[1] ← 25         → [21, 25, 19, 26, 23]
+```
+
+## Por qué se empieza en 0
+
+El índice no dice «qué número de elemento es», sino **a cuántas casillas está del comienzo**. El primero está justo al comienzo: a 0 casillas. El segundo está a 1, y así con todos.
+
+De ahí salen dos reglas que usarás siempre. Si el arreglo tiene n elementos:
+
+- el primero es el **0** y el último es el **n − 1**;
+- el índice n ya está **fuera**.
+
+## Un ejemplo resuelto: el promedio
+
+La ventaja de tener un número por casilla es que ese número puede ser una **variable**. Así, un ciclo visita todas:
+
+```
+suma ← 0
+para i desde 0 hasta n − 1
+    suma ← suma + temperaturas[i]
+promedio ← suma ÷ n
+```
+
+Sigamos el ciclo con las 5 temperaturas del dibujo:
+
+| i | temperaturas[i] | suma |
+|---|---|---|
+| 0 | 21 | 21 |
+| 1 | 24 | 45 |
+| 2 | 19 | 64 |
+| 3 | 26 | 90 |
+| 4 | 23 | 113 |
+
+El promedio es 113 ÷ 5 = **22,6**. Con 365 días, el código es **exactamente el mismo**: solo cambia n. El ciclo mira cada dato una vez, así que cuesta `O(n)`.
+
+## Fijo o con sitio de sobra
+
+El arreglo clásico tiene un **tamaño fijo**: se decide al crearlo. Como sus casillas están pegadas, no puede estirarse, porque lo que sigue en la memoria puede ser de otro dato.
+
+Entonces, ¿por qué en Python o JavaScript puedes añadir elementos sin parar? Porque lo que usas ahí es un **arreglo dinámico**: por dentro tiene un arreglo fijo y, cuando se llena, se muda a otro más grande. Lo construirás en la lección 11.4.
+
+| | Arreglo fijo | Arreglo dinámico |
+|---|---|---|
+| Java | `int[]` | `ArrayList` |
+| C# | `int[]` | `List` |
+| Go | `[5]int` | *slice*, `[]int` |
+| Rust | `[i32; 5]` | `Vec` |
+| Python, JavaScript, TypeScript y PHP | Se usa poco | La lista o el arreglo de siempre |
+
+En esta web decimos «lista» cuando no importa cuál de los dos es.
+
+## Inténtalo
+
+<Clasifica titulo="¿Arreglo o no?" pide="Piensa si los datos tienen un orden y si te interesa llegar a ellos por su número." opciones={["Un arreglo encaja", "Mejor otra cosa"]} casos={[{ texto: "Las notas de los 30 alumnos de una clase, para calcular el promedio.", es: "Un arreglo encaja", porque: "Son datos del mismo tipo y vas a recorrerlos todos." }, { texto: "El nombre, la edad y la ciudad de una persona.", es: "Mejor otra cosa", porque: "Son datos distintos, y cada uno se busca por su nombre: es un objeto o un registro." }, { texto: "Los puntos de luz de una pantalla, fila por fila.", es: "Un arreglo encaja", porque: "Son millones de datos iguales, y su posición tiene significado." }, { texto: "Una agenda en la que escribes un nombre y quieres su teléfono.", es: "Mejor otra cosa", porque: "Buscas por un nombre, no por una posición. Para eso está la tabla hash, en la sección 16." }, { texto: "La temperatura de cada hora de un día.", es: "Un arreglo encaja", porque: "La hora es el índice: temperaturas[15] es la de las tres de la tarde." }]} />
+
+<Ojo>
+
+**Salirse por uno.** Es el error más común con arreglos. Si el ciclo llega hasta n en vez de n − 1, pide una casilla que no existe. Cuando algo falle, revisa primero el comienzo y el final del ciclo.
+
+**Posición y cantidad no son lo mismo.** «El tercer elemento» es el del índice **2**. Al leer un enunciado, fíjate en desde dónde cuenta.
+
+**Un arreglo vacío no tiene primer elemento.** Con n = 0, ni siquiera el índice 0 existe, y el promedio de arriba dividiría entre cero.
+
+</Ojo>
+
+## En resumen
+
+- Un arreglo es una fila de casillas **pegadas y del mismo tamaño**, con un solo nombre.
+- El **índice** dice a cuántas casillas está del comienzo: va de 0 a n − 1.
+- Un ciclo que cambia el índice recorre cualquier cantidad de datos en `O(n)`.
+- El arreglo clásico es **fijo**; las listas de muchos lenguajes son arreglos que se mudan.

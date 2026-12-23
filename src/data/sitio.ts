@@ -3,7 +3,7 @@ export const SITIO = 'https://domina-algoritmos.pages.dev';
 export const REPO = 'https://github.com/renzoov/domina-algoritmos';
 export const NOMBRE = 'domina-algoritmos';
 export const LEMA = 'Punto por punto';
-export const DESCRIPCION = 'Algoritmos y estructuras de datos en español, paso a paso y en 9 lenguajes. Gratis y sin cuentas.';
+export const DESCRIPCION = 'Algoritmos y estructuras de datos en español, paso a paso y en 8 lenguajes. Gratis y sin cuentas.';
 /** Página para elegir qué reportar (los formularios están en .github/ISSUE_TEMPLATE/) */
 export const REPORTAR = `${REPO}/issues/new/choose`;
 

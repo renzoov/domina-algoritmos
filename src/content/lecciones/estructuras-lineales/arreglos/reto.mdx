@@ -1,0 +1,79 @@
+---
+titulo: "Reto: gira la imagen"
+minutos: 18
+resumen: "Decide cuánto cuesta cada operación y gira una matriz 90 grados sin crear otra."
+preguntas:
+  - pregunta: "Un arreglo empieza en la dirección 1000 y sus elementos ocupan 8 bytes. ¿Dónde está el del índice 4?"
+    opciones:
+      - texto: "1004"
+      - texto: "1032"
+        bien: true
+      - texto: "1040"
+    explica: "1000 + 4 × 8 = 1032."
+  - pregunta: "Vacías una lista de n elementos quitando siempre el primero. ¿Cuánto cuesta en total?"
+    opciones:
+      - texto: "O(n)"
+      - texto: "O(n log n)"
+      - texto: "O(n²)"
+        bien: true
+    explica: "Los movimientos son (n − 1) + (n − 2) + … + 0, cerca de n² ÷ 2. Quitando el último sería O(n)."
+  - pregunta: "Una lista dinámica tiene capacidad 16 y encoge en la cuarta parte. ¿Con cuántos datos encoge?"
+    opciones:
+      - texto: "8"
+      - texto: "4"
+        bien: true
+      - texto: "15"
+    explica: "16 ÷ 4 = 4. Encoge a 8 y queda medio llena."
+  - pregunta: "Una matriz de 6 columnas está guardada por filas. ¿Qué casilla es la posición 20?"
+    opciones:
+      - texto: "Fila 3, columna 2"
+        bien: true
+      - texto: "Fila 2, columna 3"
+      - texto: "Fila 3, columna 3"
+    explica: "20 ÷ 6 = 3 y sobran 2."
+  - pregunta: "Inviertes una lista entera y después otra vez entera. ¿Qué obtienes?"
+    opciones:
+      - texto: "La lista rotada."
+      - texto: "La lista original."
+        bien: true
+      - texto: "La lista ordenada."
+    explica: "La segunda deshace la primera. Las tres inversiones funcionan porque las otras dos son por tramos."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Este reto junta las ocho lecciones: calcular el costo de lo que haces con un arreglo, controlar los índices de una matriz y responder las preguntas de **Ponte a prueba**.
+
+## Primera parte
+
+<Clasifica titulo="¿Cuánto cuesta el código completo?" pide="La lista tiene n elementos. Busca los ciclos escondidos en cada operación." opciones={["O(1)", "O(n)", "O(n²)"]} casos={[{ texto: "Construir una lista poniendo cada dato al principio.", es: "O(n²)", porque: "Cada inserción mueve a todos los anteriores: 0 + 1 + 2 + … + (n − 1).", codigo: "para cada x en datos\n    insertar x en la posición 0 de lista" }, { texto: "Construirla por el final y darle la vuelta.", es: "O(n)", porque: "Agregar es O(1) amortizado, y la vuelta se da una sola vez. El resultado es el mismo que antes.", codigo: "para cada x en datos\n    agregar x al final de lista\ninvertir lista" }, { texto: "Borrar un elemento cuando el orden no importa.", es: "O(1)", porque: "Una copia y una resta, sin mover a nadie más.", codigo: "lista[p] ← lista[cantidad − 1]\ncantidad ← cantidad − 1" }, { texto: "Quitar los repetidos preguntando a otra lista.", es: "O(n²)", porque: "«Está en» recorre la lista de vistos, y se hace n veces.", codigo: "para cada x en lista\n    si x no está en vistos\n        agregar x a vistos" }, { texto: "Leer el elemento i de la lista rotada, sin rotarla.", es: "O(1)", porque: "Solo se calcula una posición. k está entre 0 y n − 1.", codigo: "devolver lista[(i − k + n) mod n]" }]} />
+
+## Segunda parte
+
+Sacas una foto con el teléfono de lado y hay que **girarla 90 grados a la derecha**. La foto es una matriz cuadrada:
+
+```
+1 2 3        7 4 1
+4 5 6   →    8 5 2
+7 8 9        9 6 3
+```
+
+La primera fila pasa a ser la **última columna**. Con otra matriz es fácil. El reto es hacerlo **en el lugar**, solo con intercambios.
+
+**Pista 1.** Combina dos movimientos que ya conoces. Uno cambia filas por columnas; el otro da la vuelta a una lista.
+
+**Pista 2.** Primero traspón la matriz: la primera fila queda 1 4 7. ¿Qué le falta para ser 7 4 1?
+
+**Pista 3.** Para trasponer en el lugar, intercambia `matriz[f][c]` con `matriz[c][f]`, pero recorre solo un lado de la diagonal, con c mayor que f. Si recorres la matriz entera, cada pareja se intercambia **dos veces** y todo queda como al principio.
+
+<Construyelo ejercicio="girar-matriz" pide="La matriz es cuadrada. Cambia la que recibes y devuélvela." />
+
+Las pruebas comprueban el resultado. Que no hayas creado otra matriz **lo revisas tú**.
+
+## Lo que te llevas
+
+- Un arreglo es **rápido para leer** y para trabajar por el final; es lento al insertar y borrar por el medio.
+- Muchas operaciones de una línea esconden un **ciclo**.
+- Invertir, rotar, trasponer y recorrer en espiral son la misma habilidad: **controlar los índices**.
+
+La siguiente sección trata un arreglo muy especial, que en muchos lenguajes ni siquiera se puede cambiar: el **texto**.

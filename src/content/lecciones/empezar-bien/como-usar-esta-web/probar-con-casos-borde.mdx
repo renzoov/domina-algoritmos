@@ -1,5 +1,5 @@
 ---
-minutos: 8
+minutos: 11
 resumen: "Encuentra los datos que rompen tres programas que parecen correctos y aprende qué casos probar siempre."
 preguntas:
   - pregunta: "¿Qué es un caso borde?"
@@ -46,6 +46,49 @@ Un **caso borde** es una entrada válida, pero extrema. Estos son los que convie
 | Todos iguales | Negativos | Todo igual |
 | Ya ordenada, o al revés | El más grande permitido | Con espacios o tildes |
 | La respuesta al principio o al final | Decimales, si se permiten | Mayúsculas y minúsculas |
+
+## Un error, de principio a fin
+
+Es el primer programa del ejercicio, el que busca el mayor:
+
+```
+mayor ← 0
+para cada n en lista
+    si n > mayor
+        mayor ← n
+devolver mayor
+```
+
+**1. Encontrar el caso.** Con 3, 8, 5 da 8. Prueba la columna «con números»: ¿y si son negativos?
+
+| Se mira | ¿Es mayor que 0? | mayor |
+|---|---|---|
+| (al empezar) | | 0 |
+| −5 | No | 0 |
+| −2 | No | 0 |
+| −9 | No | 0 |
+
+Devuelve 0. Tenía que devolver **−2**.
+
+**2. Entender por qué.** El 0 del principio no salió de la lista. Funciona solo si algún número lo supera. El fallo no está en el ciclo, sino en el **valor inicial**.
+
+**3. Arreglarlo.** Empieza con un número que sí esté en la lista:
+
+```
+mayor ← lista[0]
+```
+
+Ahora empieza en −5, el −2 lo supera, el −9 no, y sale −2.
+
+**4. Volver a probar todo.** El arreglo trae un caso nuevo: con la lista vacía, `lista[0]` **no existe** y el programa falla. Hay que preguntarlo antes:
+
+```
+si lista está vacía
+    avisar de que no hay mayor
+mayor ← lista[0]
+```
+
+Mira lo que pasó: al corregir un borde apareció otro. Por eso, después de cada cambio, se repiten **todas** las pruebas, no solo la que fallaba.
 
 ## Cómo encontrarlos
 

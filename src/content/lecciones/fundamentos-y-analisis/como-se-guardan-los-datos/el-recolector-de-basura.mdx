@@ -42,7 +42,7 @@ Un objeto es **basura** cuando ya no se puede llegar a él desde las variables v
 1. **Marcar**: empieza en las variables y sigue todas las flechas.
 2. **Barrer**: borra lo que quedó sin marca.
 
-¿Te suena? Es un **recorrido de grafo**, el de la ruta 7.
+¿Te suena? Es un **recorrido de grafo**, el de la ruta 6.
 
 ## La otra forma: contar flechas
 
@@ -66,7 +66,6 @@ Marcar y barrer no tiene ese problema, porque no pregunta «¿te apunta alguien?
 | Java, C#, Go, JavaScript y TypeScript | Un recolector que sigue las flechas |
 | Python y PHP | Cuentan cuántas flechas llegan a cada objeto, y buscan aparte los que se apuntan en círculo |
 | Rust | Cada dato tiene un dueño: se libera cuando el dueño desaparece |
-| C++ | Se libera al salir del bloque, con tipos como `vector` o `unique_ptr`; si usas `new`, te toca a ti |
 
 ## Qué cuesta
 

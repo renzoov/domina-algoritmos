@@ -1,0 +1,9 @@
+---
+import Laminas from './Laminas.astro';
+---
+<Laminas id="que-es-arreglo" nombre="De variables sueltas a un arreglo"></Laminas>
+<script>
+  import { queEs } from '../../graficos/arreglos';
+  import { laminas } from '../../scripts/laminas';
+  laminas('que-es-arreglo', () => queEs());
+</script>

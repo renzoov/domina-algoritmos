@@ -1,0 +1,12 @@
+---
+import Laminas from './Laminas.astro';
+---
+<Laminas id="rotar" nombre="Rotar una lista con tres inversiones">
+  <label>Lugares a la derecha<select data-k>{[0, 1, 2, 3, 4, 5, 6, 7, 10].map((x) => <option value={x} selected={x === 3}>{x}</option>)}</select></label>
+</Laminas>
+<script>
+  import { rotar } from '../../graficos/arreglos';
+  import { laminas } from '../../scripts/laminas';
+  const k = document.querySelector<HTMLSelectElement>('[data-k]')!;
+  k.onchange = laminas('rotar', () => rotar([1, 2, 3, 4, 5, 6, 7], Number(k.value)));
+</script>

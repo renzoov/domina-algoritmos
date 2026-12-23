@@ -1,4 +1,4 @@
-// Verifica el código de los algoritmos (src/algoritmos/<algoritmo>/{codigo,libreria}) en los 9 lenguajes.
+// Verifica el código de los algoritmos (src/algoritmos/<algoritmo>/{codigo,libreria}) en los 8 lenguajes.
 //
 //   npm run ejemplos                 ejecuta lo nuevo o cambiado y compara su salida con salida.txt
 //   npm run ejemplos -- --todos      vuelve a ejecutar todo
@@ -7,7 +7,7 @@
 //                                    no ejecuta nada (lo usa la compilación, también en Cloudflare): falla
 //                                    si falta un lenguaje o una marca, o si algo cambió sin verificarse
 //
-// Hace falta tener instalados los lenguajes; C++ se compila en Docker. Lo verificado queda en
+// Hace falta tener instalados los lenguajes. Lo verificado queda en
 // src/algoritmos/verificados.json con su huella y la versión del lenguaje.
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -17,7 +17,6 @@ import { basename, extname, join, resolve } from 'node:path';
 const RAIZ = 'src/algoritmos';
 const REGISTRO = join(RAIZ, 'verificados.json');
 const CACHE = resolve('.cache/ejemplos');
-const IMAGEN = 'domina-algoritmos-cpp';
 const A_LA_VEZ = 3;
 
 const args = process.argv.slice(2);
@@ -48,11 +47,6 @@ const LENGUAJES = {
   rust: {
     ext: '.rs', version: () => corre('rustc', ['--version']),
     corre: async (f, d, entrada) => { const s = join(d, `programa${exe}`); await corre('rustc', ['--edition=2024', '-o', s, f]); return corre(s, [], { entrada }); },
-  },
-  cpp: {
-    ext: '.cpp', version: () => corre('docker', ['run', '--rm', IMAGEN, 'g++', '--version']),
-    prepara: () => corre('docker', ['build', '-q', '-t', IMAGEN, 'herramientas/cpp']),
-    corre: (f, d, entrada) => corre('docker', ['run', '--rm', '-i', '--network=none', '-v', `${d}:/fuente:ro`, IMAGEN, 'sh', '-c', `g++ -std=c++20 -Wall -Wextra -Werror -o /tmp/p /fuente/${basename(f)} && /tmp/p`], { entrada }),
   },
   php: { ext: '.php', corre: (f, d, entrada) => corre('php', [f], { entrada }), version: () => corre('php', ['--version']) },
 };
@@ -100,7 +94,6 @@ if (comprobar) {
 
 const usados = [...new Set(pendientes.map((p) => p.lenguaje))];
 await Promise.all(usados.map(async (l) => {
-  await LENGUAJES[l].prepara?.();
   registro.versiones[l] = (await LENGUAJES[l].version()).match(/\d+(\.\d+)+/)[0];
 }));
 

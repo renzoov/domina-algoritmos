@@ -72,11 +72,11 @@ option { background: #16131c; color: #fff; }
 .boton.dos:hover { border-color: var(--lima); }
 .solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* El código está en la página en los 9 lenguajes; se ve el que eligió el alumno (lo pone Base.astro antes de pintar) */
+/* El código está en la página en los 8 lenguajes; se ve el que eligió el alumno (lo pone Base.astro antes de pintar) */
 [data-l] { display: none; }
 [data-lenguaje='python'] [data-l~='python'], [data-lenguaje='javascript'] [data-l~='javascript'], [data-lenguaje='typescript'] [data-l~='typescript'],
 [data-lenguaje='java'] [data-l~='java'], [data-lenguaje='csharp'] [data-l~='csharp'], [data-lenguaje='go'] [data-l~='go'],
-[data-lenguaje='rust'] [data-l~='rust'], [data-lenguaje='cpp'] [data-l~='cpp'], [data-lenguaje='php'] [data-l~='php'] { display: block; }
+[data-lenguaje='rust'] [data-l~='rust'], [data-lenguaje='php'] [data-l~='php'] { display: block; }
 
 /* Pestaña del lenguaje elegido. Va aquí para que se vea bien desde el primer momento, antes de cargar el script */
 html[data-lenguaje='python'] .pestanas button[data-pon-lenguaje='python'],
@@ -86,7 +86,6 @@ html[data-lenguaje='java'] .pestanas button[data-pon-lenguaje='java'],
 html[data-lenguaje='csharp'] .pestanas button[data-pon-lenguaje='csharp'],
 html[data-lenguaje='go'] .pestanas button[data-pon-lenguaje='go'],
 html[data-lenguaje='rust'] .pestanas button[data-pon-lenguaje='rust'],
-html[data-lenguaje='cpp'] .pestanas button[data-pon-lenguaje='cpp'],
 html[data-lenguaje='php'] .pestanas button[data-pon-lenguaje='php'] { background: #8a2cff; color: #fff; }
 html[data-lenguaje='python'] .pestanas button[data-pon-lenguaje='python']::after,
 html[data-lenguaje='javascript'] .pestanas button[data-pon-lenguaje='javascript']::after,
@@ -95,7 +94,6 @@ html[data-lenguaje='java'] .pestanas button[data-pon-lenguaje='java']::after,
 html[data-lenguaje='csharp'] .pestanas button[data-pon-lenguaje='csharp']::after,
 html[data-lenguaje='go'] .pestanas button[data-pon-lenguaje='go']::after,
 html[data-lenguaje='rust'] .pestanas button[data-pon-lenguaje='rust']::after,
-html[data-lenguaje='cpp'] .pestanas button[data-pon-lenguaje='cpp']::after,
 html[data-lenguaje='php'] .pestanas button[data-pon-lenguaje='php']::after { background: var(--lima); box-shadow: 0 0 10px var(--lima); }
 
 @media (prefers-reduced-motion: reduce) {

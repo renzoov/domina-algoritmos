@@ -1,5 +1,5 @@
 ---
-minutos: 8
+minutos: 10
 resumen: "Quién fue al-Juarismi, por qué de su nombre viene la palabra algoritmo y cómo resolvía ecuaciones con cuadrados."
 origen:
   anio: "Siglo IX"
@@ -57,6 +57,35 @@ Estos son los pasos que él dio para esa ecuación:
 5. Quita la mitad de las raíces: 8 − 5 = **3**.
 
 Lo importante no es el 3. Es que **los mismos cinco pasos sirven para cualquier ecuación de ese tipo**. No hace falta tener una idea nueva cada vez: basta con seguirlos.
+
+## Por qué funciona
+
+El paso 3 parece un truco: ¿de dónde sale ese 25? Del dibujo.
+
+- `x²` es un cuadrado de lado x.
+- `10x` es un rectángulo de 10 por x. Si lo partes en dos, tienes **dos de 5 por x**. Por eso se toma la mitad.
+- Pon uno a la derecha del cuadrado y otro debajo. Casi forman un cuadrado más grande, de lado x + 5, pero **falta la esquina**.
+- Esa esquina mide 5 por 5: **25**. Es lo que se suma.
+
+Sin la esquina, el área era 39. Con ella es 39 + 25 = 64. Un cuadrado de área 64 tiene 8 de lado, y ese lado es x + 5. Entonces x es 3.
+
+Compruébalo en la ecuación: 3² + 10 × 3 = 9 + 30 = **39**.
+
+### La misma receta con otros números
+
+Ahora, x² + 6x = 16:
+
+| Paso | Con 10 y 39 | Con 6 y 16 |
+|---|---|---|
+| 1. La mitad de las raíces | 5 | 3 |
+| 2. Por sí misma | 25 | 9 |
+| 3. Se suma al número | 64 | 25 |
+| 4. Raíz cuadrada | 8 | 5 |
+| 5. Se quita la mitad | **3** | **2** |
+
+Se cumple: 2² + 6 × 2 = 4 + 12 = 16. Cambiaron los datos; los pasos, no.
+
+**¿Y las soluciones negativas?** Hoy sabemos que x = −13 también cumple la primera: 169 − 130 = 39. Al-Juarismi no la daba, porque un lado no puede medir menos que cero.
 
 ## Dos palabras que salieron de sus libros
 

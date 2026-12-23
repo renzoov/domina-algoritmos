@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 9
 resumen: "Algoritmos y estructuras de datos que usas cada día: el mapa, el botón Deshacer, los archivos .zip y las recomendaciones."
 preguntas:
   - pregunta: "¿Qué estructura encaja con el botón «Deshacer»?"
@@ -42,6 +42,30 @@ Parece que los algoritmos son cosa de programadores. Pero hoy ya usaste decenas 
 | Entras en tu cuenta | Una búsqueda por clave en un índice |
 
 Cada programa tiene sus propios detalles. La tabla muestra la idea principal, no todo lo que hay dentro.
+
+## Un caso por dentro: «Deshacer»
+
+Escribes «Hola», lo pones en negrita y después borras una palabra. El programa apunta cada cambio **encima** del anterior:
+
+| Haces | Pila de cambios, de abajo a arriba |
+|---|---|
+| Escribir «Hola» | escribir |
+| Poner negrita | escribir, negrita |
+| Borrar una palabra | escribir, negrita, borrar |
+| Pulsar «Deshacer» | escribir, negrita |
+| Pulsar «Deshacer» otra vez | escribir |
+
+El primer «Deshacer» recupera la palabra; el segundo quita la negrita. Siempre se deshace **lo último**, y eso es justo lo que una pila tiene a mano: el de arriba.
+
+¿Por qué no una cola? Porque daría primero el más antiguo: desharía «Hola» y dejaría la negrita aplicada a un texto que ya no existe.
+
+El botón «Atrás» del navegador usa la misma idea, con páginas en vez de cambios.
+
+## Otro: entrar en tu cuenta
+
+Un servicio tiene un millón de usuarios y tú escribes tu correo. Si mirara la lista de uno en uno, podría hacer **un millón** de comparaciones cada vez que alguien entra.
+
+Con los correos ordenados y descartando mitades, como en la [lección anterior](/empezar-bien/que-es-un-algoritmo/por-que-van-juntos), bastan unas **20**. Por eso las bases de datos guardan aparte un **índice**: los correos bien organizados, y junto a cada uno, dónde están sus datos. Es como el índice de un libro.
 
 ## Descubre qué hay detrás
 

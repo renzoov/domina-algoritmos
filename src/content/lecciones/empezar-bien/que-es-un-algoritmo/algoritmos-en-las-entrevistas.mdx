@@ -1,5 +1,5 @@
 ---
-minutos: 7
+minutos: 10
 resumen: "Cómo leer el enunciado de un problema de entrevista y reconocer qué idea lo resuelve."
 preguntas:
   - pregunta: "El enunciado dice que la lista está ordenada. ¿Qué te sugiere?"
@@ -43,7 +43,33 @@ Los problemas son miles, pero las ideas que los resuelven son **pocas y se repit
 | «Todas las combinaciones» | Backtracking |
 | «Los k mayores» | Un heap |
 
-No te preocupes si no conoces esos nombres: **cada uno tiene su sección** en esta web.
+Las tablas hash y los grafos ya los viste. Los otros nombres quieren decir esto:
+
+- **Búsqueda binaria**: mirar el del medio y descartar la mitad. Es la que hiciste con el 38.
+- **Dos punteros**: dos marcadores que recorren la lista a la vez; por ejemplo, uno desde cada extremo.
+- **Backtracking**: probar una opción, seguir y, si no sirve, **volver atrás** y probar otra. Así se sale de un laberinto.
+- **Heap**, o montículo: una estructura que siempre tiene a mano el mayor, o el menor, sin ordenar todo lo demás.
+
+Con esto basta por ahora: **cada uno tiene su sección** en esta web.
+
+## Un enunciado resuelto
+
+«Una lista de precios está ordenada: 1, 4, 6, 9, 13. Tienes una tarjeta de 15. ¿Hay **dos** productos que sumen exactamente 15?»
+
+**La pista:** está ordenada, y se piden dos valores. Prueba con dos punteros, uno en cada extremo:
+
+| Izq. | Der. | Suma | Qué haces |
+|---|---|---|---|
+| 1 | 13 | 14 | Falta: avanza la izq. |
+| 4 | 13 | 17 | Sobra: retrocede la der. |
+| 4 | 9 | 13 | Falta: avanza la izq. |
+| 6 | 9 | **15** | Encontrado |
+
+¿Por qué se puede descartar el 1 tan pronto? Porque 1 + 13 = 14, y el 13 es **el mayor que hay**. Si con él no llega, con ningún otro llegará. Con el 13 pasa al revés: si ya sobra con el 4, sobrará con cualquiera más grande.
+
+Cada paso elimina un número. Con mil precios son menos de mil pasos, y probar todas las parejas serían casi medio millón.
+
+**¿Y si la lista no estuviera ordenada?** Ese razonamiento ya no vale. Convendría recordar los ya vistos en una tabla hash. Un solo dato del enunciado cambia la solución, y por eso hay que leerlo despacio.
 
 ## Practica con las pistas
 

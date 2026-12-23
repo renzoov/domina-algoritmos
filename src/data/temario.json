@@ -1,6 +1,6 @@
 {
  "secciones": 89,
- "lecciones": 592,
+ "lecciones": 590,
  "rutas": [
   {
    "n": 1,
@@ -649,7 +649,7 @@
      "n": 17,
      "slug": "las-estructuras-de-tu-lenguaje",
      "titulo": "Las estructuras de tu lenguaje",
-     "grafico": "La misma tarea con las estructuras de nueve lenguajes.",
+     "grafico": "La misma tarea con las estructuras de ocho lenguajes.",
      "lecciones": [
       {
        "slug": "python",
@@ -674,10 +674,6 @@
       {
        "slug": "rust",
        "titulo": "Rust: Vec, HashMap y BTreeMap"
-      },
-      {
-       "slug": "c-7",
-       "titulo": "C++: la STL"
       },
       {
        "slug": "php",
@@ -2651,10 +2647,6 @@
       {
        "slug": "plantillas",
        "titulo": "Plantillas"
-      },
-      {
-       "slug": "por-que-muchos-usan-c",
-       "titulo": "Por qué muchos usan C++"
       },
       {
        "slug": "como-entrenar",

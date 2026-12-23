@@ -1,4 +1,4 @@
-// Lee el código de un algoritmo en los 9 lenguajes, lo colorea y separa las marcas «@paso», que el alumno no ve.
+// Lee el código de un algoritmo en los 8 lenguajes, lo colorea y separa las marcas «@paso», que el alumno no ve.
 // Falla la compilación si falta un lenguaje. Que esté verificado lo comprueba herramientas/ejemplos.mjs.
 import { createHighlighter, type ThemeRegistrationAny } from 'shiki';
 import { LENGUAJES, type Lenguaje } from '../data/lenguajes';

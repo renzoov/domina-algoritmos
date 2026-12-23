@@ -1,5 +1,5 @@
 ---
-minutos: 9
+minutos: 11
 resumen: "Dónde trabajan los algoritmos cada día: buscadores, mapas, redes y archivos comprimidos, con PageRank paso a paso."
 origen:
   anio: "1998"
@@ -48,6 +48,26 @@ Sergey Brin y Larry Page, dos estudiantes de Stanford, pensaron que la respuesta
 Cada página reparte su importancia entre las que enlaza. Se repite hasta que los números casi no cambian. Una pequeña parte, el 15 %, se reparte por igual entre todas. Así, ninguna queda en cero.
 
 Parece un círculo sin salida: para saber cuánto vale A hace falta C, y para C hace falta A. La solución es **empezar con cualquier valor y corregirlo vuelta tras vuelta**.
+
+### Una vuelta con números
+
+En el dibujo hay cuatro páginas, y todas empiezan con 25 %. Los enlaces son: A lleva a B y a C; B lleva a C; C lleva a A; y D lleva a C.
+
+Cada página recibe dos cosas:
+
+- **Una parte fija**: el 15 % entre cuatro páginas, 3,75 %.
+- **Lo que le dan sus enlaces**: cada página reparte el 85 % de lo suyo. El 85 % de 25 es 21,25 %.
+
+| Página | Parte fija | Le llega de los enlaces | Total |
+|---|---|---|---|
+| A | 3,75 | 21,25 de C | **25 %** |
+| B | 3,75 | 10,625 de A | **14,4 %** |
+| C | 3,75 | 10,625 de A + 21,25 de B + 21,25 de D | **56,9 %** |
+| D | 3,75 | nada: nadie la enlaza | **3,75 %** |
+
+A tiene dos enlaces, así que da la mitad a cada uno: 21,25 ÷ 2 = 10,625.
+
+En la segunda vuelta se hace lo mismo **con los números nuevos**. Ahora C tiene 56,9 % y se lo da todo a A: el 85 % de 56,9 es 48,3, más 3,75, son **52,1 %**. A sube de golpe con un solo enlace, porque se lo da una página importante. Contar enlaces no basta: importa **de quién** vienen.
 
 Un buscador de hoy usa muchas más señales. Esta fue la idea que marcó la diferencia.
 

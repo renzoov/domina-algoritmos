@@ -1,0 +1,121 @@
+---
+minutos: 11
+resumen: "Meter o sacar un elemento del medio obliga a mover a los de la derecha. Paso a paso y con código en 8 lenguajes."
+preguntas:
+  - pregunta: "Una lista tiene 100 elementos. ¿Cuántos se mueven al insertar en la posición 0?"
+    opciones:
+      - texto: "0"
+      - texto: "50"
+      - texto: "100"
+        bien: true
+    explica: "Todos están a la derecha de la posición 0, así que todos avanzan un lugar."
+  - pregunta: "Al insertar, ¿por qué se empieza a mover por el último?"
+    opciones:
+      - texto: "Porque es más rápido."
+      - texto: "Porque, si empiezas por el primero, escribes encima del siguiente y lo pierdes."
+        bien: true
+      - texto: "Da igual el orden."
+    explica: "El último tiene la casilla libre a su lado. Al moverlo, deja libre la suya para el anterior."
+  - pregunta: "No te importa el orden de la lista y quieres borrar el del índice 3. ¿Qué es lo más barato?"
+    opciones:
+      - texto: "Poner el último en su lugar y quitar el final."
+        bien: true
+      - texto: "Mover a todos los de la derecha."
+      - texto: "Crear otra lista sin él."
+    explica: "Es una sola copia: O(1). Solo sirve si el orden no importa."
+---
+import MoverVecinos from '../../../../components/graficos/MoverVecinos.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tienes una fila de libros en un estante, muy juntos. Para poner uno nuevo en medio, tienes que **empujar** a todos los de la derecha. Con un arreglo pasa lo mismo: sus casillas están pegadas y no hay huecos entre ellas.
+
+## Míralo paso a paso
+
+Prueba a insertar en la posición 0 y después en la 5. Fíjate en el contador.
+
+<MoverVecinos />
+
+## La idea
+
+**Insertar** tiene dos partes: hacer sitio y escribir. Para hacer sitio, cada elemento desde la posición elegida hasta el final avanza un lugar a la derecha.
+
+**Borrar** es lo contrario: los de la derecha retroceden un lugar para tapar el hueco.
+
+Leer un elemento era una cuenta. Aquí hay que **mover datos**, y eso cuesta según cuántos haya a la derecha.
+
+## El código
+
+La lista recibe `cantidad`, el número de casillas que ya tienen un dato. Al insertar, tiene que haber al menos una libre al final.
+
+<ElCodigo algoritmo="insertar-y-borrar" />
+
+## Línea por línea
+
+**Insertar el 9 en la posición 1** de la lista 5, 8, 2, 6. El punto es la casilla libre:
+
+| i | Qué copia | Cómo queda |
+|---|---|---|
+| | Al comenzar | 5, 8, 2, 6, · |
+| 4 | El 6, de la 3 a la 4 | 5, 8, 2, 6, 6 |
+| 3 | El 2, de la 2 a la 3 | 5, 8, 2, 2, 6 |
+| 2 | El 8, de la 1 a la 2 | 5, 8, 8, 2, 6 |
+| | Escribe el 9 en la 1 | 5, **9**, 8, 2, 6 |
+
+Cada copia deja un número repetido por un momento. No importa: el siguiente paso escribe encima.
+
+El ciclo va **del final hacia el comienzo**. Si fuera al revés, la primera copia pondría el 8 encima del 2, y el 2 se perdería para siempre. Acabarías con 5, 9, 8, 8, 8.
+
+**Al borrar el orden es el contrario**: del hueco hacia el final. Primero se tapa el hueco con su vecino, después se tapa el hueco que dejó ese vecino, y así. El ciclo termina en `cantidad - 1` porque el último no tiene a nadie a su derecha.
+
+Después de borrar, la última casilla conserva una copia vieja. Por eso quien usa el arreglo debe recordar que ahora hay **un dato menos**.
+
+## Cuánto cuesta
+
+Al insertar en la posición p de una lista con n elementos se mueven **n − p**. Al borrar, n − p − 1.
+
+| Dónde | Movimientos al insertar | Costo |
+|---|---|---|
+| Al final | 0 | `O(1)`, si hay sitio |
+| En el medio | n ÷ 2 | `O(n)` |
+| Al principio | n | `O(n)` |
+
+Una inserción de `O(n)` no asusta. El problema es repetirla. Si construyes una lista de 1000 elementos metiendo cada uno **al principio**, los movimientos son 0 + 1 + 2 + … + 999 = **499 500**. Si los añades al final, no se mueve ninguno. La primera forma es `O(n²)`.
+
+La memoria extra es `O(1)`: todo ocurre en el mismo arreglo.
+
+## Dos trucos para mover menos
+
+**Si el orden no importa**, no tapes el hueco moviendo a todos: pon ahí el último elemento y reduce la cantidad en uno. Para borrar el 8 de 5, 8, 2, 6 copias el 6 y queda 5, 6, 2. Es `O(1)`.
+
+**Si vas a borrar muchos**, no los borres de uno en uno. Recorre la lista una sola vez y ve copiando hacia delante los que se quedan, como hiciste con los ceros en el reto de la sección 5. Es `O(n)` en total, en lugar de `O(n)` por cada uno.
+
+## Inténtalo
+
+<Construyelo algoritmo="insertar-y-borrar" pide="Escribe la función insertar." />
+
+<Ojo>
+
+**Borrar mientras recorres se salta elementos.** Si borras el del índice 2, el que estaba en el 3 pasa al 2, y el ciclo sigue con el 3 sin haberlo mirado. Recorre de atrás hacia delante, o copia los que se quedan.
+
+**Tu lenguaje esconde el ciclo.** `insert(0, x)` en Python, `unshift` en JavaScript o `add(0, x)` en Java son una sola línea, pero mueven toda la lista.
+
+</Ojo>
+
+## Cuándo usarlo y cuándo no
+
+| Un arreglo va bien | Mejor otra cosa |
+|---|---|
+| Agregas y quitas por el final | Quitas siempre el primero: una **cola**, en la sección 15 |
+| Insertas en el medio pocas veces | Insertas junto a un nodo que ya tienes: una **lista enlazada**, en la sección 13 |
+| La lista es pequeña | Hay que mantener el orden con miles de entradas y salidas: un **árbol**, en la ruta 5 |
+
+## En resumen
+
+- Insertar y borrar en el medio **mueve a los de la derecha**: `O(n)`.
+- Al insertar se mueve **desde el final**; al borrar, **desde el hueco**.
+- Por el final es `O(1)`; por el principio, el peor caso.
+- Si el orden no importa, se borra en `O(1)` con el último.

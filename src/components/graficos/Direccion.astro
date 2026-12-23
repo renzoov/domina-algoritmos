@@ -1,0 +1,35 @@
+---
+// Lección 11.2: la dirección de cualquier elemento sale de una sola cuenta.
+---
+<figure class="dir" data-direccion>
+  <div class="mandos">
+    <label>Índice: <b data-i></b><input type="range" min="0" max="8" value="3" data-indice aria-label="Índice" /></label>
+    <label>Cada elemento ocupa<select data-tamano><option value="1">1 byte</option><option value="4" selected>4 bytes</option><option value="8">8 bytes</option></select></label>
+  </div>
+  <div class="fila" data-fila aria-hidden="true"></div>
+  <p class="cuenta" data-cuenta></p>
+  <p role="status" data-dice></p>
+</figure>
+<script>
+  import { INICIO, direccion } from '../../graficos/arreglos';
+  const DATOS = [21, 24, 19, 26, 23, 20, 18, 25];
+  const f = document.querySelector<HTMLElement>('[data-direccion]')!, $ = <T extends HTMLElement>(s: string) => f.querySelector<T>(s)!, indice = $<HTMLInputElement>('[data-indice]'), tamano = $<HTMLSelectElement>('[data-tamano]');
+  const pinta = () => {
+    const i = Number(indice.value), t = Number(tamano.value), d = direccion(i, t), fuera = i >= DATOS.length;
+    $('[data-i]').textContent = String(i);
+    $('[data-fila]').innerHTML = [...DATOS, '?'].map((v, k) => `<p class="${k === i ? (fuera ? 'mal' : 'viva') : ''} ${k === DATOS.length ? 'ajena' : ''}"><small>${direccion(k, t)}</small><b>${v}</b><span>[${k}]</span></p>`).join('');
+    $('[data-cuenta]').textContent = `${INICIO} + ${i} × ${t} = ${d}`;
+    $('[data-dice]').textContent = fuera ? `La cuenta da ${d}, pero esa casilla no es del arreglo: hay ${DATOS.length} elementos y el último índice es ${DATOS.length - 1}. Estás fuera de rango.` : `En la dirección ${d} está el ${DATOS[i]}. Una multiplicación y una suma: lo mismo para cualquier índice.`;
+  };
+  indice.oninput = pinta; tamano.onchange = pinta; pinta();
+</script>
+<style>
+  .dir { margin: 18px 0; padding: 18px; border: 1px solid color-mix(in srgb, var(--lima) 45%, transparent); background: var(--panel); }
+  .mandos { display: flex; flex-wrap: wrap; gap: 14px 26px; } label { display: grid; gap: 4px; flex: 1 1 200px; } label:first-child { flex-grow: 2; display: block; } label b { color: #ffd500; } input { display: block; width: 100%; }
+  .fila { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 5px; margin: 18px 0; }
+  .fila :global(p) { text-align: center; line-height: 1.5; } .fila :global(small) { color: var(--celeste); font: 600 .9rem var(--mono); } .fila :global(span) { font: 700 .95rem var(--mono); color: #ffd500; }
+  .fila :global(b) { display: grid; place-items: center; height: 52px; border: 1px solid var(--violeta); background: color-mix(in srgb, var(--violeta) 14%, var(--fondo)); font-family: var(--mono); }
+  .fila :global(.ajena b) { border: 1px dashed #8a83a0; background: none; } .fila :global(.viva b) { background: var(--lima); border-color: var(--lima); color: var(--sobre-lima); } .fila :global(.mal b) { border: 2px solid var(--mal); background: #350d10; }
+  .cuenta { font: 900 1.5rem/1.25 var(--titulo); color: var(--lima); } [data-dice] { min-height: 4.8em; margin-top: 6px; font-weight: 700; }
+  @media (max-width: 600px) { .fila { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+</style>

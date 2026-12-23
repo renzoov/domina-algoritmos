@@ -1,0 +1,12 @@
+---
+import Laminas from './Laminas.astro';
+---
+<Laminas id="encoger" nombre="Una lista que crece y encoge">
+  <label>Encoger cuando los datos ocupan<select data-regla><option value="mitad" selected>la mitad</option><option value="cuarta">la cuarta parte</option></select></label>
+</Laminas>
+<script>
+  import { encoger, type Regla } from '../../graficos/arreglos';
+  import { laminas } from '../../scripts/laminas';
+  const regla = document.querySelector<HTMLSelectElement>('[data-regla]')!;
+  regla.onchange = laminas('encoger', () => encoger(regla.value as Regla).laminas);
+</script>

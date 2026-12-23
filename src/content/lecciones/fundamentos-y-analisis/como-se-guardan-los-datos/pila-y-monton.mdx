@@ -47,7 +47,7 @@ Un programa usa dos zonas:
 | Tamaño | Pequeño: a menudo, entre 1 y 8 megabytes | Casi toda la memoria |
 | Se libera | Sola, al terminar la función | Depende del lenguaje |
 
-El montón **no** tiene que ver con los montículos de la ruta 6, aunque en inglés los dos se llamen *heap*.
+El montón **no** tiene que ver con los montículos de la ruta 5, aunque en inglés los dos se llamen *heap*.
 
 ### El mismo caso, en pseudocódigo
 
@@ -67,7 +67,7 @@ La variable `lista` vive en la caja de `crear` y desaparece con ella. Pero solo 
 
 ## ¿Quién decide?
 
-- En **C++ y Rust**, decides tú: una variable corriente va en la pila; un `vector` guarda sus elementos en el montón.
+- En **Rust**, decides tú: una variable corriente va en la pila; un `Vec` guarda sus elementos en el montón.
 - En **Go y Java**, el compilador puede dejar en la pila lo que no sale de la función.
 - En **Python**, los objetos viven en el montón, incluidos los números.
 

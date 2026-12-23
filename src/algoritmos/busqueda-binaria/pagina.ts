@@ -29,7 +29,6 @@ export default {
     csharp: '`Array.BinarySearch` devuelve un número negativo si no lo encuentra. Si hay repetidos, puede devolver cualquiera de ellos.',
     go: '`slices.BinarySearch` devuelve dos valores: la posición y si el número está. Si no está, la posición es donde iría.',
     rust: '`binary_search` devuelve `Ok(posición)` si está y `Err(posición)` con el lugar donde iría si no está.',
-    cpp: '`std::binary_search` solo responde sí o no. Para saber la posición se usa `std::lower_bound` y se comprueba el elemento.',
     php: 'PHP no trae una búsqueda binaria. `array_search` e `in_array` recorren el arreglo elemento por elemento.',
   } satisfies Record<Lenguaje, string>,
 } satisfies Pagina;

@@ -1,10 +1,10 @@
 ---
 // Lenguaje del alumno: se elige una vez y toda la web lo respeta.
-// «menu» es el desplegable de la cabecera; «pestanas», los 9 lenguajes a la vista sobre cada bloque de código.
+// «menu» es el desplegable de la cabecera; «pestanas», los 8 lenguajes a la vista sobre cada bloque de código.
 import { LENGUAJES } from '../data/lenguajes';
 interface Props { tipo?: 'menu' | 'pestanas' }
 const { tipo = 'menu' } = Astro.props;
-// Nombres cortos, para que los 9 quepan siempre en una fila
+// Nombres cortos, para que los 8 quepan siempre en una fila
 const CORTOS: Record<string, string> = { javascript: 'JS', typescript: 'TS' };
 ---
 {tipo === 'menu' ? (

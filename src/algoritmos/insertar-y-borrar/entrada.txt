@@ -1,0 +1,7 @@
+insertar 1 9 5 8 2 6
+insertar 0 7 3 4
+insertar 4 1 5 8 2 6
+insertar 0 5
+borrar 1 5 8 2 6
+borrar 3 5 8 2 6
+borrar 0 5 8 2 6

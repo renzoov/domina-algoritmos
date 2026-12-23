@@ -1,0 +1,127 @@
+---
+minutos: 13
+resumen: "Construye por dentro una lista que crece y encoge sola, y descubre por qué no conviene encogerla demasiado pronto."
+preguntas:
+  - pregunta: "¿Qué diferencia hay entre cantidad y capacidad?"
+    opciones:
+      - texto: "Ninguna: son dos nombres para lo mismo."
+      - texto: "La cantidad son los datos que hay; la capacidad, los que caben sin mudarse."
+        bien: true
+      - texto: "La capacidad son los datos que hay; la cantidad, los que caben."
+    explica: "La diferencia entre las dos son las casillas libres."
+  - pregunta: "Encoges cuando los datos ocupan la mitad. ¿Cuál es el riesgo?"
+    opciones:
+      - texto: "Que falte memoria."
+      - texto: "Que agregar y quitar uno, una y otra vez, copie todo en cada operación."
+        bien: true
+      - texto: "Que se pierda el último dato."
+    explica: "Después de encoger queda llena. El siguiente dato la obliga a crecer, y el que se va, a encoger."
+  - pregunta: "La lista tiene 5 datos y capacidad 8. Pides el del índice 6. ¿Qué debería ocurrir?"
+    opciones:
+      - texto: "Devolver lo que haya en esa casilla."
+      - texto: "Un error: solo son válidos los índices del 0 al 4."
+        bien: true
+      - texto: "Crecer hasta tener 7 datos."
+    explica: "La casilla existe, pero no contiene un dato tuyo. El límite es la cantidad, no la capacidad."
+---
+import Encoger from '../../../../components/graficos/Encoger.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un arreglo tiene un tamaño fijo, pero casi nunca sabes cuántos datos llegarán. En la lección 6.2 viste el truco: cuando se llena, la lista **se muda** a un arreglo del doble. Ahora vas a construirla entera, y falta una pregunta que allí no hicimos: si después **quitas** casi todo, ¿quién devuelve la memoria?
+
+## Míralo paso a paso
+
+La lista sube a 5 datos y después quita y agrega uno varias veces. Recórrela con las dos reglas y compara las copias del final.
+
+<Encoger />
+
+## La idea
+
+La lista guarda tres cosas:
+
+- **datos**: un arreglo fijo, con sitio de sobra.
+- **cantidad**: cuántas casillas tienen un dato tuyo.
+- **capacidad**: cuántas casillas hay en total.
+
+Todo sale de comparar las dos últimas:
+
+- **Agregar.** Si cantidad = capacidad, está llena: múdate a un arreglo del doble. Después escribe en la posición `cantidad` y suma 1.
+- **Quitar.** Resta 1 a la cantidad y devuelve ese dato. Si ya sobra demasiado sitio, múdate a uno de la mitad.
+- **Mudarse.** Crea el arreglo nuevo, copia los datos uno por uno y olvida el viejo.
+
+Fíjate en que `cantidad` hace dos trabajos: dice cuántos datos hay y también **dónde va el siguiente**. Con 5 datos, ocupan del 0 al 4, y el próximo va en el 5.
+
+## Cuándo encoger
+
+Lo natural sería encoger en cuanto los datos ocupen **la mitad**. El dibujo muestra por qué es mala idea.
+
+Con 4 datos y capacidad 4, la lista está llena:
+
+1. Agregas uno: crece a 8 y copia 4.
+2. Lo quitas: quedan 4, la mitad de 8. Encoge a 4 y copia 4.
+3. Agregas otro: crece a 8 y copia 4…
+
+**Cada operación copia todo.** Con un millón de datos, serían un millón de copias por cada paso. El costo amortizado `O(1)` desaparece.
+
+La solución es esperar a que ocupen **la cuarta parte** y encoger a la mitad. Así, después de cualquier mudanza, la lista queda **medio llena**: lejos de llenarse y lejos de vaciarse. Para volver a mudarse tienen que pasar muchas operaciones baratas, que pagan la siguiente copia.
+
+En el dibujo, la primera regla hace 31 copias y la segunda, 7, con las mismas once operaciones.
+
+## El código
+
+<ElCodigo algoritmo="lista-dinamica" />
+
+## Un ejemplo resuelto
+
+Agregas del 1 al 5 y después quitas tres:
+
+| Operación | Cantidad | Capacidad | Copias |
+|---|---|---|---|
+| Al comenzar | 0 | 1 | |
+| Agregar 1 | 1 | 1 | 0 |
+| Agregar 2 | 2 | 2 | 1 |
+| Agregar 3 | 3 | 4 | 2 |
+| Agregar 4 | 4 | 4 | 0 |
+| Agregar 5 | 5 | 8 | 4 |
+| Quitar | 4 | 8 | 0 |
+| Quitar | 3 | 8 | 0 |
+| Quitar | 2 | **4** | 2 |
+
+En la última línea quedan 2 datos, la cuarta parte de 8: encoge a 4. Son 9 copias en 8 operaciones, poco más de una por cada una.
+
+La condición `cantidad > 0` evita un caso raro: con la lista vacía, la mitad de la mitad acabaría en un arreglo de **0 casillas**, y el doble de 0 sigue siendo 0. No podría volver a crecer.
+
+## Cuánto cuesta
+
+| Operación | Tiempo |
+|---|---|
+| Leer o cambiar por índice | `O(1)` |
+| Agregar o quitar al final | `O(1)` amortizado; `O(n)` cuando se muda |
+| Insertar o borrar en el medio | `O(n)` |
+
+En memoria, el arreglo nunca tiene más de cuatro veces los datos que guarda, salvo cuando está casi vacío. Durante una mudanza existen el viejo y el nuevo **a la vez**.
+
+## Inténtalo
+
+<Construyelo ejercicio="cantidad-y-capacidad" pide="Simula la lista de esta lección, sin guardar los datos: solo importan la cantidad y la capacidad. Encoge a la mitad cuando los datos, sin ser cero, sean justo la cuarta parte." />
+
+<Ojo>
+
+**Muchas listas reales no encogen solas.** `ArrayList` de Java, `List` de C#, los *slices* de Go y `Vec` de Rust conservan la capacidad aunque las vacíes. Si te sobra mucha memoria, se pide a mano: `trimToSize()`, `TrimExcess()`, `slices.Clone` o `shrink_to_fit()`. La lista de Python sí encoge sola.
+
+**No guardes la dirección de una casilla.** Después de una mudanza los datos están en otro lugar. En Go, un *slice* que apuntaba al arreglo viejo sigue viendo los datos viejos.
+
+**Agregar puede ser lento una vez.** El promedio es excelente, pero una operación concreta puede copiar un millón de datos. Si eso no es aceptable, reserva el tamaño desde el principio.
+
+</Ojo>
+
+## En resumen
+
+- Una lista dinámica es un arreglo fijo, una **cantidad** y una **capacidad**.
+- Crece al **doble** cuando se llena; encoge a la **mitad** cuando queda en la **cuarta parte**.
+- Ese margen evita mudarse una y otra vez: agregar y quitar al final son `O(1)` amortizado.
+- Los índices válidos los marca la **cantidad**, no la capacidad.

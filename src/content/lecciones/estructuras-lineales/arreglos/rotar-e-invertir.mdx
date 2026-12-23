@@ -1,0 +1,113 @@
+---
+minutos: 11
+resumen: "Mover toda una lista k lugares sin crear otra: tres inversiones bastan. Código en 8 lenguajes."
+preguntas:
+  - pregunta: "Rotas 1, 2, 3, 4, 5 dos lugares a la derecha. ¿Qué queda?"
+    opciones:
+      - texto: "3, 4, 5, 1, 2"
+      - texto: "4, 5, 1, 2, 3"
+        bien: true
+      - texto: "5, 4, 3, 2, 1"
+    explica: "Los dos últimos pasan delante. La primera opción es rotar dos a la izquierda."
+  - pregunta: "Una lista de 5 elementos se rota 12 lugares. ¿A cuántos equivale?"
+    opciones:
+      - texto: "2"
+        bien: true
+      - texto: "7"
+      - texto: "12"
+    explica: "12 mod 5 = 2. Cada 5 lugares, la lista vuelve a quedar como estaba."
+  - pregunta: "¿Qué ventaja tienen las tres inversiones sobre crear otra lista?"
+    opciones:
+      - texto: "Son O(log n)."
+      - texto: "Usan O(1) de memoria extra."
+        bien: true
+      - texto: "No mueven ningún elemento."
+    explica: "Las dos formas tardan O(n). La diferencia es la memoria."
+---
+import Rotar from '../../../../components/graficos/Rotar.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Siete personas hacen turnos de guardia, apuntadas en una lista. Cada semana las tres últimas pasan al principio, y las demás se corren. Eso es **rotar** la lista tres lugares a la derecha: lo que se sale por un lado **entra por el otro**.
+
+De 1, 2, 3, 4, 5, 6, 7 pasas a 5, 6, 7, 1, 2, 3, 4. ¿Cómo lo harías sin crear otra lista?
+
+## Míralo paso a paso
+
+<Rotar />
+
+## Tres formas de hacerlo
+
+**1. De lugar en lugar.** Guarda el último, mueve a todos uno a la derecha y pon el guardado al principio. Repítelo k veces. Es sencillo, pero cada vuelta mueve n elementos: `O(n × k)`. Con un millón de datos y k = 500 000, no termina en un tiempo razonable.
+
+**2. Con otra lista.** El elemento de la posición i acaba en la posición (i + k) mod n. Creas una lista nueva y pones cada uno en su sitio. Es `O(n)`, pero ocupa **otra lista entera**.
+
+El módulo hace que la cuenta dé la vuelta. Con n = 7 y k = 3, el de la posición 5 va a la (5 + 3) mod 7 = 1.
+
+**3. Con tres inversiones.** También `O(n)`, y con `O(1)` de memoria extra. Es la de esta lección.
+
+## La idea de las tres inversiones
+
+**Invertir** es dar la vuelta: de 1, 2, 3 a 3, 2, 1. Lo hiciste en la lección 5.5, con dos marcadores que se acercan e intercambian.
+
+Piensa en la lista como dos grupos, **A** (los que se quedan atrás) y **B** (los k últimos, que pasan delante):
+
+| Paso | Lista | Qué se consigue |
+|---|---|---|
+| Al comenzar | 1 2 3 4 · 5 6 7 | A y después B |
+| Invertir todo | 7 6 5 · 4 3 2 1 | B ya está delante, pero al revés |
+| Invertir los 3 primeros | **5 6 7** · 4 3 2 1 | B, en su orden |
+| Invertir el resto | 5 6 7 · **1 2 3 4** | A, en su orden |
+
+La primera inversión hace el trabajo importante: **cambia los grupos de lado**. Como efecto secundario deja cada grupo al revés. Las otras dos lo arreglan, porque invertir algo dos veces lo deja como estaba.
+
+## El código
+
+<ElCodigo algoritmo="rotar" />
+
+## Línea por línea
+
+- **`k = k % n`.** Rotar n lugares deja la lista igual, así que las vueltas completas sobran. Rotar 10 en una lista de 7 es rotar 3. Sin esta línea, `k - 1` podría salirse de la lista.
+- **Primero se comprueba que la lista no esté vacía.** Si n es 0, el módulo sería una división entre cero.
+- **Si k queda en 0, no hay nada que hacer** y se termina ahí.
+- **`invertir(lista, desde, hasta)`** da la vuelta solo a un tramo, con los dos extremos incluidos. Los k primeros van de 0 a k − 1, y el resto, de k a n − 1.
+
+## Cuánto cuesta
+
+Invertir un tramo de n elementos son unos n ÷ 2 intercambios. La primera inversión hace n ÷ 2, y las otras dos, juntas, otros n ÷ 2. En total, cerca de **n intercambios**: `O(n)`, y no depende de k.
+
+| Forma | Tiempo | Memoria extra |
+|---|---|---|
+| De lugar en lugar | `O(n × k)` | `O(1)` |
+| Con otra lista | `O(n)` | `O(n)` |
+| Tres inversiones | `O(n)` | `O(1)` |
+
+## Rotar a la izquierda
+
+No hace falta otro algoritmo. Rotar k a la **izquierda** es lo mismo que rotar n − k a la **derecha**. Con 7 elementos, 2 a la izquierda son 5 a la derecha: en los dos casos queda 3, 4, 5, 6, 7, 1, 2.
+
+## Inténtalo
+
+<Construyelo algoritmo="rotar" />
+
+## En tu lenguaje
+
+Algunos lo traen hecho: `Collections.rotate(lista, k)` en Java y `lista.rotate_right(k)` en Rust, los dos en el lugar. En Python lo más corto es `lista[-k:] + lista[:-k]`, que crea otra lista y necesita que k ya esté entre 1 y n.
+
+<Ojo>
+
+**Quizá no tengas que mover nada.** Si solo quieres leer la lista rotada, calcula la posición: el elemento i de la rotada es el (i − k + n) mod n de la original, con k ya reducido. Es `O(1)` y no toca los datos. Las colas circulares de la sección 15 usan esa idea.
+
+**El módulo de un número negativo cambia según el lenguaje.** −1 mod 7 es 6 en Python, pero −1 en Java, JavaScript, C#, Go, Rust y PHP. Por eso arriba se suma n antes.
+
+</Ojo>
+
+## En resumen
+
+- Rotar es mover todo k lugares, y lo que sale por un lado **entra por el otro**.
+- `k mod n` quita las vueltas completas.
+- **Invertir todo, los k primeros y el resto**: `O(n)` y sin otra lista.
+- Si solo vas a leer, basta con calcular el índice.

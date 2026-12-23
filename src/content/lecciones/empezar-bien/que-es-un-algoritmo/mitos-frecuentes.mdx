@@ -1,5 +1,5 @@
 ---
-minutos: 6
+minutos: 9
 resumen: "Siete ideas sobre los algoritmos que se repiten mucho. Decide cuáles son verdad y cuáles son mitos."
 preguntas:
   - pregunta: "¿Cuánta matemática necesitas para empezar?"
@@ -34,6 +34,48 @@ Mucha gente abandona antes de empezar por **ideas que no son ciertas**. Vamos a 
 ## ¿Verdad o mito?
 
 <Clasifica titulo="Siete afirmaciones" pide="Decide antes de leer la explicación." opciones={["Verdad", "Mito"]} casos={[{ texto: "Hay que ser muy bueno en matemáticas para aprender algoritmos.", es: "Mito", porque: "Para empezar basta con la aritmética y la lógica. La siguiente ruta explica las matemáticas que hacen falta." }, { texto: "Un algoritmo simple puede ganar a uno sofisticado si hay pocos datos.", es: "Verdad", porque: "Por eso muchos ordenamientos de librería usan inserción, que es muy simple, en los tramos pequeños." }, { texto: "Solo sirven para pasar entrevistas.", es: "Mito", porque: "Deciden si un programa responde al instante o se queda pensando." }, { texto: "El código más corto es el más rápido.", es: "Mito", porque: "Una sola línea puede esconder un recorrido entero." }, { texto: "Un mismo problema puede tener varios algoritmos correctos.", es: "Verdad", porque: "Se diferencian en el tiempo, la memoria y lo fáciles que son de escribir." }, { texto: "Como la IA escribe código, ya no hace falta entenderlo.", es: "Mito", porque: "Puede equivocarse o elegir algo que no sirve para tus datos. Tienes que poder comprobarlo." }, { texto: "Hay que memorizar todos los algoritmos.", es: "Mito", porque: "Se consultan. Lo que conviene recordar es la idea y cuándo usarla." }]} />
+
+## Tres que merecen más explicación
+
+### «El sofisticado siempre gana»
+
+Imagina dos algoritmos que ordenan. El sencillo da n × n pasos. El sofisticado da 20 × n, pero antes necesita 100 para prepararse:
+
+| Datos | Sencillo | Sofisticado |
+|---|---|---|
+| 10 | **100** | 300 |
+| 20 | **400** | 500 |
+| 30 | 900 | **700** |
+| 1000 | 1 000 000 | **20 100** |
+
+En negrita, el ganador: con pocos datos es el sencillo y, con muchos, el sofisticado.
+
+Son números inventados, pero lo que muestran pasa de verdad. «¿Cuál es mejor?» no tiene respuesta hasta que dices **con cuántos datos**.
+
+### «La IA ya lo escribe por mí»
+
+Pides una función que encuentre el mayor de una lista y recibes esta:
+
+```
+mayor ← 0
+para cada n en lista
+    si n > mayor
+        mayor ← n
+devolver mayor
+```
+
+La pruebas con 3, 8, 5 y da 8. Parece perfecta. Ahora piensa en las temperaturas de una noche de invierno: −5, −2, −9. Ninguna supera a 0, así que responde **0**, una temperatura que no hubo.
+
+La herramienta te ahorró escribir. Encontrar el fallo **te tocó a ti**, y solo puedes hacerlo si entiendes qué hace cada línea.
+
+### «Hay que memorizarlos todos»
+
+Compara estas dos formas de recordar la búsqueda binaria:
+
+- **De memoria:** unas diez líneas con `izquierda`, `derecha` y `medio + 1`. Si olvidas un signo, no funciona.
+- **La idea:** «está ordenada; miro el del medio y descarto la mitad».
+
+La segunda cabe en una frase, no se olvida y te permite **volver a escribir** la primera.
 
 ## Lo que sí es cierto
 

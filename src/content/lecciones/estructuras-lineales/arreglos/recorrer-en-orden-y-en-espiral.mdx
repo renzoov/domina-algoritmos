@@ -1,0 +1,128 @@
+---
+minutos: 12
+resumen: "Recorre una matriz por filas, por columnas y en espiral con cuatro límites que se cierran. Código en 8 lenguajes."
+preguntas:
+  - pregunta: "En la espiral, ¿qué se hace después de recorrer la fila de arriba?"
+    opciones:
+      - texto: "Bajar el límite de arriba, porque esa fila ya está."
+        bien: true
+      - texto: "Volver a empezar por la izquierda."
+      - texto: "Borrar la fila."
+    explica: "Cada lado recorrido se descarta moviendo su límite. Así ninguna casilla se visita dos veces."
+  - pregunta: "¿Por qué se comprueban otra vez los límites antes de ir hacia la izquierda?"
+    opciones:
+      - texto: "Por costumbre."
+      - texto: "Porque, si solo quedaba una fila, ya la recorriste al ir hacia la derecha."
+        bien: true
+      - texto: "Para que sea más rápido."
+    explica: "Sin esa comprobación, una matriz de una sola fila saldría de ida y de vuelta."
+  - pregunta: "¿Cuánto cuesta recorrer en espiral una matriz de n × m?"
+    opciones:
+      - texto: "O(n + m)"
+      - texto: "O(n × m)"
+        bien: true
+      - texto: "O((n × m)²)"
+    explica: "Es otro orden, pero las mismas casillas: cada una se visita una vez."
+---
+import RecorrerMatriz from '../../../../components/graficos/RecorrerMatriz.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Te dan una matriz y piden sus números **en espiral**: por la fila de arriba, bajando por la derecha, volviendo por abajo, subiendo por la izquierda, y otra vez hacia dentro. Es un ejercicio clásico de entrevista. No necesita ninguna teoría difícil: pone a prueba si controlas bien los **índices**.
+
+## Míralo paso a paso
+
+Empieza con la espiral y después compara con los otros dos recorridos. Prueba también las matrices de una sola fila y de una sola columna.
+
+<RecorrerMatriz />
+
+## Los recorridos sencillos
+
+**Por filas** y **por columnas** solo se distinguen en qué ciclo va por fuera:
+
+```
+por filas
+    para f desde 0 hasta filas − 1
+        para c desde 0 hasta columnas − 1
+            visitar matriz[f][c]
+
+por columnas
+    para c desde 0 hasta columnas − 1
+        para f desde 0 hasta filas − 1
+            visitar matriz[f][c]
+```
+
+Fíjate en que dentro siempre pone `matriz[f][c]`. Lo que cambia es **cuál se mueve más deprisa**: el índice del ciclo de dentro.
+
+## La idea de la espiral
+
+Un primer intento sería avanzar casilla a casilla y girar al chocar con un borde o con una casilla ya visitada. Funciona, pero necesita apuntar cuáles visitaste: `O(n × m)` de memoria.
+
+Hay una forma más limpia. Guarda **cuatro límites**: arriba, abajo, izquierda y derecha. Encierran la parte que falta por visitar. En cada vuelta recorres los cuatro lados de ese rectángulo, y después de cada lado **mueves su límite hacia dentro**:
+
+1. Fila de arriba, hacia la derecha. Después, `arriba` suma 1.
+2. Columna derecha, hacia abajo. Después, `derecha` resta 1.
+3. Fila de abajo, hacia la izquierda. Después, `abajo` resta 1.
+4. Columna izquierda, hacia arriba. Después, `izquierda` suma 1.
+
+Cuando los límites **se cruzan**, no queda nada dentro y terminaste. Es como pelar una cebolla: quitas una capa y debajo hay otra matriz más pequeña.
+
+## El código
+
+<ElCodigo algoritmo="espiral" />
+
+## Un ejemplo resuelto
+
+Con la matriz de 3 filas y 4 columnas que tiene los números del 1 al 12:
+
+| Lado | Números | Límites después |
+|---|---|---|
+| Arriba | 1 2 3 4 | arriba = 1 |
+| Derecha | 8 12 | derecha = 2 |
+| Abajo | 11 10 9 | abajo = 1 |
+| Izquierda | 5 | izquierda = 1 |
+| Arriba, segunda vuelta | 6 7 | arriba = 2 |
+
+Ahora `arriba` vale 2 y `abajo` vale 1: se cruzaron. El resultado es 1 2 3 4 8 12 11 10 9 5 6 7, los **doce** números.
+
+Observa las esquinas. El 4 está en la fila de arriba **y** en la columna derecha, pero sale una sola vez: cuando se recorre la columna, `arriba` ya bajó, y empieza por el 8.
+
+## Las dos comprobaciones
+
+El ciclo ya comprueba los límites al comenzar cada vuelta. ¿Por qué hay dos `if` más dentro?
+
+Porque los límites cambian **a mitad de la vuelta**. En el ejemplo, la segunda vuelta comienza con una sola fila: 6 7. Al recorrerla, `arriba` pasa a 2 y ya no queda nada. Sin el primer `if`, el paso 3 volvería por la misma fila y añadiría el 6 **otra vez**.
+
+El segundo `if` hace lo mismo con una sola columna.
+
+## Cuánto cuesta
+
+Cada casilla se visita una vez: `O(n × m)` de tiempo. Sin contar el resultado, la memoria extra es `O(1)`: cuatro números.
+
+## Inténtalo
+
+<Construyelo algoritmo="espiral" />
+
+<Ojo>
+
+**Prueba siempre con 1 × n y con n × 1.** Ahí fallan casi todas las primeras versiones, porque recorren dos veces la misma fila o columna.
+
+**Una forma rápida de detectar el error:** cuenta. El resultado debe tener **filas × columnas** números. Si hay más, repetiste un lado; si hay menos, un límite se movió antes de tiempo.
+
+**La matriz vacía.** Si no tiene filas, `matriz[0]` no existe y el código falla. Aquí suponemos que hay al menos una casilla. Si puede llegar vacía, compruébalo al principio.
+
+</Ojo>
+
+## Cuándo usarlo y cuándo no
+
+La espiral aparece sobre todo en entrevistas. La técnica de **encoger límites**, en cambio, sirve en muchos sitios: girar una imagen por capas, la búsqueda binaria o los dos punteros de la ruta 9.
+
+## En resumen
+
+- Por filas o por columnas: cambia qué ciclo va **por fuera**.
+- La espiral usa **cuatro límites** que se cierran después de cada lado.
+- Comprueba los límites otra vez **a mitad de la vuelta**.
+- Cualquier orden que visite todo cuesta `O(n × m)`.

@@ -36,7 +36,7 @@ body:
     attributes:
       label: Lenguaje
       description: Opcional. Solo si el problema está en el código.
-      options: [Python, JavaScript, TypeScript, Java, "C#", Go, Rust, C++, PHP]
+      options: [Python, JavaScript, TypeScript, Java, "C#", Go, Rust, PHP]
   - type: textarea
     id: que-paso
     attributes:

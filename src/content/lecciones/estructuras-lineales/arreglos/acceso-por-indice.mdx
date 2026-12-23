@@ -1,0 +1,113 @@
+---
+minutos: 9
+resumen: "Por qué llegar a cualquier posición de un arreglo cuesta lo mismo, y qué pasa si pides una que no existe."
+preguntas:
+  - pregunta: "Un arreglo empieza en la dirección 2000 y cada elemento ocupa 4 bytes. ¿Dónde está el del índice 5?"
+    opciones:
+      - texto: "2005"
+      - texto: "2020"
+        bien: true
+      - texto: "2024"
+    explica: "2000 + 5 × 4 = 2020. Con 2024 llegarías al del índice 6."
+  - pregunta: "¿Qué hace falta para que esa cuenta funcione?"
+    opciones:
+      - texto: "Que los datos estén ordenados."
+      - texto: "Que los elementos estén pegados y ocupen lo mismo."
+        bien: true
+      - texto: "Que el arreglo sea pequeño."
+    explica: "Si cada uno midiera distinto, habría que sumar los tamaños de todos los anteriores."
+  - pregunta: "¿Cuánto cuesta averiguar si el 47 está en un arreglo desordenado?"
+    opciones:
+      - texto: "O(1), porque es un arreglo."
+      - texto: "O(n), porque no sabes en qué posición está."
+        bien: true
+      - texto: "O(log n)"
+    explica: "Ir a una posición es O(1). Buscar un valor es otra pregunta: hay que mirar uno por uno."
+---
+import Direccion from '../../../../components/graficos/Direccion.astro';
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un arreglo tiene un millón de elementos y pides el del índice 999 999. ¿La computadora pasa por los 999 999 anteriores? No: tarda lo mismo que si pidieras el primero. ¿Cómo sabe dónde está **sin buscarlo**?
+
+## Míralo
+
+Cambia el índice y el tamaño de cada elemento. El último valor del control se sale del arreglo a propósito.
+
+<Direccion />
+
+## La idea
+
+La memoria es una fila de bytes numerados, y ese número se llama **dirección** (lo viste en la lección 8.3). El programa recuerda dos cosas del arreglo: **dónde empieza** y **cuánto ocupa cada elemento**. Con eso calcula cualquier dirección:
+
+`dirección = inicio + índice × tamaño`
+
+Es como una calle en la que todas las casas miden 10 metros de ancho. Si la primera empieza en el metro 0, la casa 7 empieza en el metro 70. No hace falta caminar mirando puertas: haces la cuenta y vas.
+
+## Un ejemplo resuelto
+
+Un arreglo de enteros de 4 bytes empieza en la dirección 2000:
+
+| Pides | Cuenta | Dirección |
+|---|---|---|
+| `lista[0]` | 2000 + 0 × 4 | 2000 |
+| `lista[3]` | 2000 + 3 × 4 | 2012 |
+| `lista[999 999]` | 2000 + 999 999 × 4 | 4 001 996 |
+
+Las tres filas hacen **el mismo trabajo**: una multiplicación, una suma y una lectura. El número de pasos no depende del índice ni de n. Eso es `O(1)`, o **tiempo constante**.
+
+Fíjate en la primera fila: con el índice 0 no hay que sumar nada. Es otra manera de ver por qué se cuenta desde 0.
+
+## Qué pasa si los elementos no miden lo mismo
+
+La cuenta necesita que todos ocupen igual. Pero en Python una lista puede tener un número, un texto larguísimo y otra lista. ¿Cómo lo logra?
+
+No guarda los datos en las casillas: guarda **referencias**, es decir, la dirección donde está cada dato. Todas las referencias miden lo mismo, normalmente 8 bytes, así que la cuenta vuelve a funcionar. El precio es un salto más: primero vas a la casilla y después a donde ella señala. Los arreglos de objetos de Java, C# y JavaScript hacen lo mismo.
+
+## Acceder no es buscar
+
+Son dos preguntas distintas, y confundirlas estropea muchos cálculos de complejidad:
+
+| Pregunta | Costo | Por qué |
+|---|---|---|
+| ¿Qué hay en la posición 5? | `O(1)` | Una cuenta |
+| Cambia lo de la posición 5 | `O(1)` | La misma cuenta, y escribir |
+| ¿En qué posición está el 47? | `O(n)` | Nadie lo sabe: hay que mirar |
+| ¿Está el 47? | `O(n)` | Igual, y si no está los miras todos |
+
+Por eso `if x in lista`, `includes` o `contains` parecen una sola operación, pero esconden un ciclo. Si el arreglo está **ordenado**, la búsqueda baja a `O(log n)` con la búsqueda binaria.
+
+## Si te sales del arreglo
+
+La cuenta también da un resultado con un índice que no existe. Lo que ocurre después depende del lenguaje:
+
+| Lenguaje | Al leer fuera de rango |
+|---|---|
+| Python | Error `IndexError`, salvo los negativos: `lista[-1]` es el último |
+| Java y C# | Lanza una excepción |
+| Go y Rust | El programa se detiene con un error |
+| JavaScript y TypeScript | Devuelve `undefined`, sin avisar |
+| PHP | Avisa con una advertencia y devuelve `null` |
+
+Los que se detienen comparan antes el índice con el tamaño. Es una comparación más, también `O(1)`, y evita leer memoria de otro dato.
+
+## Inténtalo
+
+<Clasifica titulo="¿Una cuenta o un recorrido?" pide="Un arreglo desordenado de n números. ¿Cuánto cuesta en el peor caso?" opciones={["O(1)", "O(n)"]} casos={[{ texto: "Leer el elemento del medio.", es: "O(1)", porque: "Su posición es n ÷ 2: la calculas y vas." }, { texto: "Encontrar el número más pequeño.", es: "O(n)", porque: "Puede estar en cualquier parte: hay que mirarlos todos." }, { texto: "Intercambiar el primero y el último.", es: "O(1)", porque: "Conoces las dos posiciones: dos lecturas y dos escrituras." }, { texto: "Comprobar si el 0 aparece.", es: "O(n)", porque: "Si no está, solo lo sabes después de mirar el último." }, { texto: "Sumar los tres últimos elementos.", es: "O(1)", porque: "Son siempre tres lecturas, aunque haya un millón de datos." }]} />
+
+<Ojo>
+
+**JavaScript no se queja.** `lista[10]` en una lista de 3 devuelve `undefined`. Si después lo sumas, obtienes `NaN` lejos de donde está el error. Desconfía del índice cuando veas uno de los dos.
+
+**El −1 de Python puede esconder un error.** Si calculas mal un índice y te da −1, Python no falla: te entrega el **último** elemento, y el resultado sale mal en silencio.
+
+</Ojo>
+
+## En resumen
+
+- La dirección se **calcula**: inicio + índice × tamaño.
+- Por eso leer y escribir por índice es `O(1)`, sin importar n.
+- Funciona porque los elementos están **pegados** y **miden lo mismo**.
+- Buscar un **valor** es otra cosa: `O(n)` si no hay orden.

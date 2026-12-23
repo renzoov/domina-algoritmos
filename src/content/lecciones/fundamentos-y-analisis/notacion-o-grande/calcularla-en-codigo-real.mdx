@@ -1,5 +1,5 @@
 ---
-minutos: 10
+minutos: 12
 resumen: "Cómo analizar un código de verdad: línea por línea, contando también lo que cuestan las funciones que llama."
 preguntas:
   - pregunta: "Dentro de un ciclo de n vueltas llamas a una función que recorre toda la lista. ¿Costo?"
@@ -72,16 +72,48 @@ Estas parecen gratis y no lo son. Los costos de Python salen de [su documentaci�
 
 En otros lenguajes pasa algo parecido: buscar en una lista la recorre y copiar un trozo cuesta su tamaño.
 
-## Practica
-
-<Clasifica titulo="Busca el trabajo escondido" pide="La lista tiene n elementos. Es el peor caso." opciones={["O(n)", "O(n log n)", "O(n²)"]} casos={[{ texto: "Cuenta cuántos de «a» están en la lista «b». Las dos tienen n elementos.", es: "O(n²)", porque: "Cada «in» recorre b. Con un conjunto sería O(n) de promedio.", codigo: "para cada x en a\n    si x está en la lista b\n        total ← total + 1" }, { texto: "Encuentra la menor diferencia entre dos números.", es: "O(n log n)", porque: "Ordenar cuesta n log n y recorrer, n. Gana ordenar.", codigo: "ordenar(lista)\npara i de 1 a n − 1\n    comparar vecinos i − 1, i" }, { texto: "Suma y después busca el mayor.", es: "O(n)", porque: "Dos recorridos seguidos: 2n.", codigo: "total ← sumar(lista)\nmaximo ← mayor(lista)" }, { texto: "Quita del principio hasta vaciar.", es: "O(n²)", porque: "Cada vez se mueven todos los que quedan: n + (n − 1) + … + 1.", codigo: "mientras la lista no esté vacía\n    quitar el primero" }]} />
-
 ## El método
 
 1. **¿Qué es n?** Dilo con palabras: «los elementos de la lista».
 2. Escribe el costo de **cada línea**, contando lo que hace por dentro.
 3. **Multiplica** por las vueltas del ciclo que la rodea.
 4. **Suma** y quédate con lo que más crece.
+
+### El método, con un ejemplo
+
+Esta función devuelve la lista sin repetidos:
+
+```
+sinRepetidos(lista)
+    salida ← lista vacía
+    para cada x en lista
+        si x no está en salida
+            añadir x a salida
+    devolver salida
+```
+
+**1. ¿Qué es n?** Los elementos de `lista`.
+
+**2 y 3. El costo de cada línea y sus vueltas**, en el peor caso:
+
+| Línea | Costo | Veces | Total |
+|---|---|---|---|
+| Crear `salida` | `O(1)` | 1 | 1 |
+| Tomar x | `O(1)` | n | n |
+| Buscar x en `salida` | **`O(n)`** | n | n² |
+| Añadir | `O(1)` | n | n |
+
+Buscar cuesta `O(n)` porque recorre la lista. Añadir es `O(1)` **amortizado**, es decir, repartido entre todas las veces. Lo verás en la sección 6.
+
+**4. Sumar.** 1 + n + n² + n: gana n². Es **`O(n²)`**, aunque solo se vea un ciclo.
+
+¿Seguro que cuesta n, si `salida` empieza vacía? El peor caso es que no haya repetidos. Entonces `salida` mide 0, 1, 2… hasta n − 1, y la suma es n × (n − 1) ÷ 2. Con mil elementos son **499 500** comparaciones. Es la mitad de n², y la mitad es una constante.
+
+**Cómo mejorarla.** La línea cara es la pregunta. Si guardas también los ya vistos en un conjunto, preguntar cuesta `O(1)` de promedio y el total baja a **`O(n)`**: unas mil preguntas. A cambio usas más memoria.
+
+## Practica
+
+<Clasifica titulo="Busca el trabajo escondido" pide="La lista tiene n elementos. Es el peor caso." opciones={["O(n)", "O(n log n)", "O(n²)"]} casos={[{ texto: "Cuenta cuántos de «a» están en la lista «b». Las dos tienen n elementos.", es: "O(n²)", porque: "Cada «in» recorre b. Con un conjunto sería O(n) de promedio.", codigo: "para cada x en a\n    si x está en la lista b\n        total ← total + 1" }, { texto: "Encuentra la menor diferencia entre dos números.", es: "O(n log n)", porque: "Ordenar cuesta n log n y recorrer, n. Gana ordenar.", codigo: "ordenar(lista)\npara i de 1 a n − 1\n    comparar vecinos i − 1, i" }, { texto: "Suma y después busca el mayor.", es: "O(n)", porque: "Dos recorridos seguidos: 2n.", codigo: "total ← sumar(lista)\nmaximo ← mayor(lista)" }, { texto: "Quita del principio hasta vaciar.", es: "O(n²)", porque: "Cada vez se mueven todos los que quedan: n + (n − 1) + … + 1.", codigo: "mientras la lista no esté vacía\n    quitar el primero" }]} />
 
 <Ojo>
 
