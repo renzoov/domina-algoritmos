@@ -1,0 +1,80 @@
+---
+minutos: 9
+resumen: "Por qué mil ejemplos no bastan, cómo un solo contraejemplo tumba una idea y cómo funciona la inducción."
+preguntas:
+  - pregunta: "Una afirmación acierta con los primeros mil números. ¿Está demostrada?"
+    opciones:
+      - texto: "Sí, mil son muchos."
+      - texto: "No: puede fallar en el siguiente."
+        bien: true
+      - texto: "Sí, si los números son grandes."
+    explica: "Los ejemplos dan confianza, pero no cubren todos los casos."
+  - pregunta: "¿Qué basta para probar que «todos los primos son impares» es falso?"
+    opciones:
+      - texto: "Mostrar el 2."
+        bien: true
+      - texto: "Revisar todos los primos."
+      - texto: "Mostrar el 3."
+    explica: "El 2 es primo y es par. Un solo contraejemplo es suficiente."
+  - pregunta: "¿Qué dos cosas pide la inducción?"
+    opciones:
+      - texto: "Dos ejemplos."
+      - texto: "Que se cumpla el primer caso y que cada caso lleve al siguiente."
+        bien: true
+      - texto: "Una fórmula y un dibujo."
+    explica: "Como las fichas de dominó: cae la primera, y cada una tira a la siguiente."
+---
+import Contraejemplo from '../../../../components/graficos/Contraejemplo.astro';
+import Impares from '../../../../components/graficos/Impares.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tu algoritmo pasa todas las pruebas. ¿Eso significa que **siempre** funciona? Mira lo que le pasa a esta fórmula.
+
+## Míralo
+
+<Contraejemplo />
+
+Euler estudió fórmulas de esta familia [en 1772](https://mathworld.wolfram.com/Prime-GeneratingPolynomial.html). Acierta **40 veces seguidas**, de 0 a 39, y falla en la siguiente.
+
+Un caso que rompe una afirmación se llama **contraejemplo**. Con uno basta para saber que es falsa. En cambio, ningún montón de ejemplos basta para saber que es verdadera.
+
+## Demostrar es dar una razón
+
+Afirmación: la suma de dos números pares es par.
+
+1. Un número par es el doble de algo: el primero es 2 × a y el segundo, 2 × b.
+2. La suma es 2 × a + 2 × b, que es 2 × (a + b).
+3. Es el doble de algo, así que **es par**.
+
+No probamos ningún número concreto, y por eso vale para todos.
+
+## Inducción: las fichas de dominó
+
+Afirmación: si sumas los primeros números impares, siempre sale un cuadrado.
+
+<Impares />
+
+La **inducción** demuestra algo para todos los números en dos partes:
+
+- **El primer caso** se cumple: 1 es 1 × 1. Cae la primera ficha.
+- **Cada caso lleva al siguiente**: si el cuadrado de lado k está completo, añadir el siguiente impar completa el de lado k + 1. Cada ficha tira a la próxima.
+
+Con las dos, caen todas.
+
+## Por contradicción
+
+Supón lo contrario y busca un absurdo. ¿Existe el número más grande? Si existiera, súmale 1: es mayor. Contradicción, así que **no existe**.
+
+<Ojo>
+
+**Las pruebas de tu código son ejemplos.** Sirven para encontrar errores, no para asegurar que no queda ninguno. La sección 10 enseña a dar razones sobre un algoritmo.
+
+</Ojo>
+
+## En resumen
+
+- Un contraejemplo basta para **tumbar** una idea.
+- Mil aciertos no bastan para **demostrarla**: hace falta una razón que valga siempre.
+- Inducción: el primer caso, y que cada uno lleve al siguiente.

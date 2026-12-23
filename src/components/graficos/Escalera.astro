@@ -1,0 +1,11 @@
+---
+import Laminas from './Laminas.astro';
+---
+<Laminas id="escalera" nombre="Sumar de 1 a n con una escalera"><label>Sumar hasta<input type="text" inputmode="numeric" value="6" autocomplete="off" /></label></Laminas>
+<script>
+  import { entero, escalera } from '../../graficos/mates';
+  import { laminas } from '../../scripts/laminas';
+  const campos = document.querySelectorAll<HTMLInputElement>('[data-laminas="escalera"] .datos input');
+  const empieza = laminas('escalera', () => { const n = entero(campos[0].value, 2, 12); return n === null ? 'Escribe un número entero de 2 a 12.' : escalera(n); });
+  campos.forEach((c) => { c.oninput = empieza; });
+</script>

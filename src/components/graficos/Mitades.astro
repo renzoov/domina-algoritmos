@@ -1,0 +1,11 @@
+---
+import Laminas from './Laminas.astro';
+---
+<Laminas id="mitades" nombre="Dividir entre 2 hasta llegar a 1"><label>Número<input type="text" inputmode="numeric" value="1000" autocomplete="off" /></label></Laminas>
+<script>
+  import { entero, mitades } from '../../graficos/mates';
+  import { laminas } from '../../scripts/laminas';
+  const campos = document.querySelectorAll<HTMLInputElement>('[data-laminas="mitades"] .datos input');
+  const empieza = laminas('mitades', () => { const n = entero(campos[0].value, 2, 1_000_000); return n === null ? 'Escribe un número entero de 2 a 1 000 000.' : mitades(n); });
+  campos.forEach((c) => { c.oninput = empieza; });
+</script>

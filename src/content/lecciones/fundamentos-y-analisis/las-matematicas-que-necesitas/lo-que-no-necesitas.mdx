@@ -1,0 +1,68 @@
+---
+minutos: 5
+resumen: "Qué matemáticas puedes dejar para después sin que te frenen, y cuáles vas a usar en esta web."
+preguntas:
+  - pregunta: "¿Qué usarás más al estudiar algoritmos?"
+    opciones:
+      - texto: "Derivadas e integrales."
+      - texto: "Potencias, logaritmos y sumas."
+        bien: true
+      - texto: "Trigonometría."
+    explica: "Casi todo el análisis de costos se hace con esas tres."
+  - pregunta: "Ves una fórmula que no entiendes en una lección. ¿Qué conviene?"
+    opciones:
+      - texto: "Dejar los algoritmos."
+      - texto: "Probarla con números pequeños."
+        bien: true
+      - texto: "Memorizarla."
+    explica: "Con n = 1, 2, 3 casi siempre se ve qué está contando."
+  - pregunta: "¿Cuándo harán falta más matemáticas?"
+    opciones:
+      - texto: "Desde la primera estructura de datos."
+      - texto: "En temas concretos, como gráficos 3D, criptografía o aprendizaje automático."
+        bien: true
+      - texto: "Nunca."
+    explica: "Las aprendes cuando un tema las pida, y ya sabrás para qué son."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Mucha gente no empieza con los algoritmos porque cree que antes debe estudiar **años de matemáticas**. No es así. Esta lección es corta a propósito.
+
+## Lo que sí usarás
+
+| Tema | Para qué |
+|---|---|
+| Potencias y logaritmos | Entender cuánto cuesta un algoritmo |
+| Sumas de 1 a n | Contar las vueltas de un ciclo |
+| Módulo | Dar vueltas, repartir en casillas |
+| Contar posibilidades | Saber si se pueden probar todas |
+| Un poco de probabilidad | Entender el caso promedio |
+| Dar una razón | Confiar en que tu algoritmo funciona |
+
+Es lo que viste en las seis lecciones anteriores. **Ya lo tienes.**
+
+## ¿Ahora o después?
+
+<Clasifica titulo="Seis temas" pide="¿Hace falta para seguir con esta web?" opciones={["Lo usarás aquí", "Puede esperar"]} casos={[{ texto: "Integrales.", es: "Puede esperar", porque: "No las usamos para analizar los algoritmos de esta web." }, { texto: "Saber que log₂ de un millón es cerca de 20.", es: "Lo usarás aquí", porque: "Aparece cada vez que un algoritmo descarta mitades." }, { texto: "Senos y cosenos.", es: "Puede esperar", porque: "Hacen falta en gráficos y juegos, no para buscar u ordenar." }, { texto: "Calcular el resto de una división.", es: "Lo usarás aquí", porque: "Está en las tablas hash, en las colas circulares y en Euclides." }, { texto: "Multiplicar matrices a mano.", es: "Puede esperar", porque: "Es la base del aprendizaje automático, pero no la necesitas para empezar." }, { texto: "Sumar 1 + 2 + … + n.", es: "Lo usarás aquí", porque: "Es lo que cuesta comparar todos con todos." }]} />
+
+## Cuando una fórmula te asuste
+
+1. **Ponle números pequeños.** Con n = 1, 2 y 3 se ve qué cuenta.
+2. **Léela en voz alta**, con palabras: «n por n más uno, entre dos».
+3. **Pregunta cuánto crece.** Muchas veces solo importa si se parece a n, a n² o a log n.
+4. **Sigue adelante** y vuelve después. Un ejemplo suele aclararla.
+
+<Ojo>
+
+**«Puede esperar» no es «no sirve».** Si te gustan las matemáticas, estudiarlas te abrirá puertas. Solo decimos que no son un requisito.
+
+</Ojo>
+
+## En resumen
+
+- Con aritmética, potencias, logaritmos y sumas **puedes empezar hoy**.
+- Lo demás se aprende cuando un tema lo pida.
+- Ante una fórmula, prueba con números pequeños.

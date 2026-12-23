@@ -1,0 +1,73 @@
+---
+minutos: 9
+resumen: "Cuántas formas hay de elegir y ordenar cosas: la regla de multiplicar, las permutaciones y las combinaciones."
+preguntas:
+  - pregunta: "Tienes 3 camisas y 4 pantalones. ¿Cuántos conjuntos distintos puedes hacer?"
+    opciones:
+      - texto: "7"
+      - texto: "12"
+        bien: true
+      - texto: "24"
+    explica: "Por cada camisa hay 4 pantalones: 3 × 4."
+  - pregunta: "¿De cuántas formas se pueden ordenar 5 libros en un estante?"
+    opciones:
+      - texto: "25"
+      - texto: "120"
+        bien: true
+      - texto: "10"
+    explica: "5 × 4 × 3 × 2 × 1 = 120."
+  - pregunta: "Eliges 2 personas de un grupo de 5 para limpiar. ¿Importa el orden?"
+    opciones:
+      - texto: "Sí: hay 20 formas."
+      - texto: "No: hay 10 formas."
+        bien: true
+      - texto: "No: hay 25 formas."
+    explica: "Ana y Luis es el mismo equipo que Luis y Ana: 5 × 4 ÷ 2 = 10."
+---
+import Contar from '../../../../components/graficos/Contar.astro';
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un candado tiene cuatro ruedas con diez cifras cada una. ¿Cuánto tardarías en probarlas todas? Saber **cuántas posibilidades hay** te dice si un programa puede revisarlas una por una o tardaría siglos.
+
+## La regla de multiplicar
+
+Si decides en varios pasos, **multiplica** las opciones de cada uno. El candado: 10 × 10 × 10 × 10 = 10 000 claves.
+
+Ahora elige letras sin repetir. Cambia los valores y mira qué pasa cuando el orden deja de importar.
+
+<Contar />
+
+## La idea
+
+**Permutación: importa el orden.** Quién gana el oro, la plata y el bronce. La primera vez eliges entre n, después entre n − 1, y así.
+
+**Combinación: no importa el orden.** Qué tres frutas van en la ensalada. Cada grupo se contó varias veces, una por cada orden, así que **divides** entre las formas de ordenarlo.
+
+Ordenar n cosas da `n × (n − 1) × … × 1` formas. Se llama **factorial** y se escribe `n!`.
+
+| Qué cuentas | Con n = 5 | Con n = 20 |
+|---|---|---|
+| Parejas sin orden | 10 | 190 |
+| Grupos de cualquier tamaño, 2ⁿ | 32 | 1 048 576 |
+| Ordenaciones, n! | 120 | más de 2 trillones |
+
+A mil millones de pruebas por segundo, las 20! ordenaciones llevarían unos **77 años**. Cuando veas un factorial, busca otra idea.
+
+## ¿Cómo lo cuentas?
+
+<Clasifica titulo="Cuatro situaciones" pide="Pregúntate si cambiar el orden da un resultado distinto." opciones={["Importa el orden", "No importa el orden"]} casos={[{ texto: "Elegir presidente y vicepresidente entre 10 personas.", es: "Importa el orden", porque: "Ana de presidenta y Luis de vice no es lo mismo que al revés." }, { texto: "Elegir 3 ingredientes para una pizza.", es: "No importa el orden", porque: "Queso, tomate y maíz es la misma pizza en cualquier orden." }, { texto: "Decidir en qué orden visitar 6 ciudades.", es: "Importa el orden", porque: "Cada orden es una ruta distinta: 6! = 720." }, { texto: "Formar todas las parejas de un grupo para comparar a todos con todos.", es: "No importa el orden", porque: "Comparar A con B ya incluye comparar B con A." }]} />
+
+<Ojo>
+
+**Mira si se puede repetir.** En el candado, 7777 vale: siempre hay 10 opciones. Al ordenar libros, cada uno se usa una sola vez.
+
+</Ojo>
+
+## En resumen
+
+- Decisiones seguidas: **multiplica** las opciones.
+- Si el orden no importa, divide entre las formas de ordenar.
+- Los grupos crecen como 2ⁿ y las ordenaciones como n!: los dos se vuelven imposibles muy pronto.

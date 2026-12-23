@@ -1,0 +1,67 @@
+---
+titulo: "Reto: elige tu herramienta"
+minutos: 14
+resumen: "Elige la herramienta matemática para cada problema y cuenta las cifras de un número sin convertirlo en texto."
+preguntas:
+  - pregunta: "Un torneo empieza con 64 equipos y en cada ronda queda la mitad. ¿Cuántas rondas hay?"
+    opciones:
+      - texto: "32"
+      - texto: "6"
+        bien: true
+      - texto: "8"
+    explica: "log₂ 64 = 6."
+  - pregunta: "Diez servidores se conectan todos con todos. ¿Cuántos cables hacen falta?"
+    opciones:
+      - texto: "100"
+      - texto: "45"
+        bien: true
+      - texto: "90"
+    explica: "Parejas sin orden: 10 × 9 ÷ 2."
+  - pregunta: "Repartes tareas por turno entre 4 personas, numeradas de 0 a 3. ¿A quién le toca la tarea 10, si empiezas en la 0?"
+    opciones:
+      - texto: "A la 3"
+      - texto: "A la 2"
+        bien: true
+      - texto: "A la 1"
+    explica: "10 mod 4 = 2."
+  - pregunta: "Una clave tiene 8 cifras. ¿Cuántas claves hay?"
+    opciones:
+      - texto: "80"
+      - texto: "100 000 000"
+        bien: true
+      - texto: "40 320"
+    explica: "Diez opciones en cada posición: 10⁸."
+  - pregunta: "Alguien dice: «mi función siempre acierta; la probé con 500 números». ¿Qué respondes?"
+    opciones:
+      - texto: "Que está demostrado."
+      - texto: "Que eso da confianza, pero no es una demostración."
+        bien: true
+      - texto: "Que está mal."
+    explica: "La fórmula de Euler acertó 40 veces antes de fallar."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Este reto junta las siete lecciones: reconocer qué herramienta sirve, programar con ella y responder las preguntas de **Ponte a prueba**.
+
+## Primera parte
+
+<Clasifica titulo="¿Qué herramienta usas?" pide="No hace falta calcular: solo reconocer la idea." opciones={["Logaritmo", "Sumatoria", "Módulo", "Factorial"]} casos={[{ texto: "Cuántas veces puedes partir por la mitad una lista de 500 nombres.", es: "Logaritmo", porque: "Son 8 mitades: log₂ 500 es 8,97, y se quitan los decimales." }, { texto: "Saber qué día de la semana cae dentro de 1000 días.", es: "Módulo", porque: "Los días se repiten cada 7: importa el resto." }, { texto: "Un ciclo hace 1 vuelta, después 2, después 3… hasta 200. ¿Cuántas en total?", es: "Sumatoria", porque: "200 × 201 ÷ 2 = 20 100." }, { texto: "De cuántas formas se pueden sentar 8 personas en 8 sillas.", es: "Factorial", porque: "8! = 40 320 órdenes." }, { texto: "Saltar del último elemento de una lista al primero.", es: "Módulo", porque: "(i + 1) mod n vuelve a 0 al llegar al final." }]} />
+
+## Segunda parte
+
+Tu función recibe un número entero, 0 o mayor, y devuelve **cuántas cifras tiene**. El 305 tiene tres.
+
+Hazlo solo con cuentas, sin convertirlo en texto. Pista: ¿qué le pasa a 305 si lo divides entre 10 y te quedas con la parte entera?
+
+<Construyelo ejercicio="cuenta-cifras" pide="Escribe la función desde cero. Piensa bien qué pasa con el 0." />
+
+¿Notaste algo? Las vueltas de tu ciclo son un **logaritmo**, esta vez en base 10. Un número de un millón de millones tiene solo 13 cifras.
+
+## Lo que te llevas
+
+- Partir por la mitad, o entre 10, lleva a un **logaritmo**.
+- Comparar todos con todos lleva a **n × (n − 1) ÷ 2**.
+- Dar vueltas pide **módulo**, y probar todos los órdenes, un **factorial**.
+
+En la siguiente sección usarás todo esto para medir algoritmos con la **notación O grande**.

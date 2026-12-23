@@ -1,0 +1,84 @@
+---
+minutos: 8
+resumen: "Cómo sumar de 1 a n sin sumar uno por uno, qué significa el símbolo Σ y dónde aparece en el código."
+preguntas:
+  - pregunta: "¿Cuánto suman los números del 1 al 10?"
+    opciones:
+      - texto: "50"
+      - texto: "55"
+        bien: true
+      - texto: "100"
+    explica: "10 × 11 ÷ 2 = 55."
+  - pregunta: "Un ciclo hace 1 paso, después 2, después 3… hasta n. ¿Cuánto crece el total?"
+    opciones:
+      - texto: "Como n."
+      - texto: "Como n²."
+        bien: true
+      - texto: "Como log n."
+    explica: "Son n × (n + 1) ÷ 2 pasos: más o menos la mitad de n²."
+  - pregunta: "¿Cuánto suma 1 + 2 + 4 + 8 + 16?"
+    opciones:
+      - texto: "31"
+        bien: true
+      - texto: "32"
+      - texto: "30"
+    explica: "Cuando cada número es el doble del anterior, la suma es el siguiente doble menos 1: 32 − 1."
+---
+import Escalera from '../../../../components/graficos/Escalera.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+En una reunión de 100 personas, todas se saludan una vez. La primera saluda a 99, la segunda a 98 más, la tercera a 97… ¿Cuántos saludos son? Sumar uno por uno es lento. Hay un atajo.
+
+## Míralo paso a paso
+
+<Escalera />
+
+## La idea
+
+Dos escaleras iguales forman un rectángulo de `n` por `n + 1`. Una sola es la mitad:
+
+`1 + 2 + 3 + … + n = n × (n + 1) ÷ 2`
+
+En la reunión se suma hasta 99: 99 × 100 ÷ 2 = **4950 saludos**.
+
+## El símbolo Σ
+
+Los libros escriben esa suma con la letra griega sigma. Se lee así:
+
+| Parte | Significa |
+|---|---|
+| Σ | Suma todo lo que viene |
+| i = 1, debajo | Empieza con i en 1 |
+| n, encima | Termina cuando i llega a n |
+| i, a la derecha | Lo que sumas en cada vuelta |
+
+Es **un ciclo escrito en una línea**: para i desde 1 hasta n, suma i.
+
+## Tres sumas que verás mucho
+
+| Suma | Resultado | Dónde aparece |
+|---|---|---|
+| 1 + 1 + … + 1, n veces | n | Un ciclo sencillo |
+| 1 + 2 + … + n | n × (n + 1) ÷ 2 | Comparar todos con todos |
+| 1 + 2 + 4 + … + 2ᵏ | 2ᵏ⁺¹ − 1 | Algo que se duplica |
+
+La última tiene una sorpresa: **el último número pesa más que todos los anteriores juntos**. En 1 + 2 + 4 + 8, el 8 supera a 1 + 2 + 4 = 7.
+
+## Inténtalo
+
+<Construyelo ejercicio="suma-hasta" pide="Usa la fórmula, no un ciclo. Así tarda lo mismo con 4 que con un millón." />
+
+<Ojo>
+
+**Multiplica antes de dividir.** Si divides primero, con un n impar pierdes el medio que sobra: 5 ÷ 2 se queda en 2 con enteros.
+
+</Ojo>
+
+## En resumen
+
+- Σ es un ciclo que suma, escrito en corto.
+- De 1 a n suman **n × (n + 1) ÷ 2**, que crece como n².
+- Si cada término es el doble del anterior, manda el último.

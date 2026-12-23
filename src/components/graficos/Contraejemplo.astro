@@ -1,0 +1,30 @@
+---
+// Lección 3.6: una fórmula que acierta 40 veces seguidas y falla a la siguiente.
+---
+<figure class="contra" data-contra>
+  <p>Alguien asegura: «<b>n × n + n + 41</b> siempre da un número primo».</p>
+  <label>n = <input type="number" min="0" max="999" value="0" data-n /></label>
+  <div class="botones"><button type="button" data-uno>Probar el siguiente</button><button type="button" class="principal" data-todos>Probar hasta que falle</button></div>
+  <p class="dice" role="status" data-dice></p>
+</figure>
+<script>
+  import { divisor, euler, miles } from '../../graficos/mates';
+  const f = document.querySelector<HTMLElement>('[data-contra]')!, n = f.querySelector<HTMLInputElement>('[data-n]')!, dice = f.querySelector<HTMLElement>('[data-dice]')!;
+  const pinta = () => {
+    const x = Number(n.value);
+    if (n.value === '' || !Number.isInteger(x) || x < 0 || x > 999) { dice.textContent = 'Escribe un número entero de 0 a 999.'; dice.className = 'dice'; return; }
+    const v = euler(x), d = divisor(v);
+    dice.textContent = d === v ? `Con ${x} sale ${miles(v)}, que es primo.` : `Con ${x} sale ${miles(v)} = ${d} × ${miles(v / d)}. ¡No es primo! La afirmación es falsa.`;
+    dice.className = `dice ${d === v ? 'bien' : 'mal'}`;
+  };
+  n.oninput = pinta;
+  const pon = (x: number) => { n.value = String(Math.min(x, 999)); pinta(); };
+  f.querySelector<HTMLElement>('[data-uno]')!.onclick = () => pon(Number(n.value) + 1);
+  f.querySelector<HTMLElement>('[data-todos]')!.onclick = () => { let x = 0; while (divisor(euler(x)) === euler(x)) x++; pon(x); };
+  pinta();
+</script>
+<style>
+  .contra { margin: 18px 0; padding: 18px; border: 1px solid color-mix(in srgb, var(--lima) 45%, transparent); background: var(--panel); }
+  .contra > p b { color: #ffd500; font-family: var(--mono); } label { display: block; margin: 14px 0; } input { width: 6em; font-family: var(--mono); } .botones { display: flex; flex-wrap: wrap; gap: 9px; }
+  .dice { min-height: 3.2em; margin-top: 14px; font-weight: 700; } .dice:global(.bien) { color: #7dffb8; } .dice:global(.mal) { color: #ff8585; }
+</style>

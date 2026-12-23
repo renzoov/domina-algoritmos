@@ -1,0 +1,11 @@
+---
+import Laminas from './Laminas.astro';
+---
+<Laminas id="reloj" nombre="La división entera y el módulo en un reloj"><label>Pasos<input type="text" inputmode="numeric" value="17" autocomplete="off" /></label><label>Posiciones<input type="text" inputmode="numeric" value="5" autocomplete="off" /></label></Laminas>
+<script>
+  import { entero, reloj } from '../../graficos/mates';
+  import { laminas } from '../../scripts/laminas';
+  const campos = document.querySelectorAll<HTMLInputElement>('[data-laminas="reloj"] .datos input');
+  const empieza = laminas('reloj', () => { const n = entero(campos[0].value, 0, 99), m = entero(campos[1].value, 2, 12); return n === null || m === null ? 'Escribe de 0 a 99 pasos y de 2 a 12 posiciones.' : reloj(n, m); });
+  campos.forEach((c) => { c.oninput = empieza; });
+</script>

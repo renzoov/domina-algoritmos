@@ -1,0 +1,81 @@
+---
+minutos: 9
+resumen: "Qué es una potencia, qué es un logaritmo y por qué uno crece sin freno y el otro casi no se mueve."
+preguntas:
+  - pregunta: "¿Cuánto es log₂ 32?"
+    opciones:
+      - texto: "16"
+      - texto: "5"
+        bien: true
+      - texto: "6"
+    explica: "2 × 2 × 2 × 2 × 2 = 32: hacen falta cinco doses."
+  - pregunta: "Una lista pasa de 1000 a 2000 elementos. Si el costo es log₂ n, ¿cuántos pasos más hay?"
+    opciones:
+      - texto: "El doble."
+      - texto: "Uno más."
+        bien: true
+      - texto: "Mil más."
+    explica: "Duplicar los datos solo añade una mitad más por descartar."
+  - pregunta: "Cada persona avisa a otras dos, y cada una de ellas, a otras dos. ¿Qué crece así?"
+    opciones:
+      - texto: "Un logaritmo."
+      - texto: "Una potencia."
+        bien: true
+      - texto: "Una suma normal."
+    explica: "En cada ronda se multiplica por 2."
+---
+import PotenciaLogaritmo from '../../../../components/graficos/PotenciaLogaritmo.astro';
+import Mitades from '../../../../components/graficos/Mitades.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Dobla una hoja de papel por la mitad. Otra vez. Otra. Si pudieras doblarla 30 veces, su grosor pasaría de **100 kilómetros**. ¿Cómo puede crecer tanto algo que solo se duplica?
+
+## Míralo
+
+Mueve **x** y compara las dos curvas.
+
+<PotenciaLogaritmo />
+
+## La idea
+
+Una **potencia** cuenta lo que tienes tras multiplicar varias veces por lo mismo:
+
+`2⁵ = 2 × 2 × 2 × 2 × 2 = 32`
+
+Un **logaritmo** hace la pregunta al revés: ¿cuántas veces tuve que multiplicar?
+
+`log₂ 32 = 5`
+
+El 2 pequeño se llama **base**. En algoritmos casi siempre es 2, porque muchos dividen el problema en dos.
+
+## El logaritmo son mitades
+
+Hay una forma más fácil de verlo: cuántas veces puedes **partir por la mitad** hasta llegar a 1.
+
+<Mitades />
+
+| n | log₂ n, aproximado |
+|---|---|
+| 1000 | 10 |
+| 1 000 000 | 20 |
+| 1 000 000 000 | 30 |
+
+Multiplicar los datos por mil solo suma **diez pasos**. Por eso un algoritmo de costo `O(log n)` apenas nota que la lista creció.
+
+<Ojo>
+
+**No es lo mismo x² que 2ˣ.** Con x = 30, x² es 900 y 2ˣ pasa de mil millones.
+
+**Cualquier número elevado a 0 es 1.** Por eso log₂ 1 es 0: no hizo falta ninguna mitad.
+
+**La base casi no importa.** Cambiarla solo multiplica el resultado por un número fijo, así que muchas veces se escribe `log n` sin más.
+
+</Ojo>
+
+## En resumen
+
+- Una potencia **multiplica** en cada paso; un logaritmo **cuenta** esos pasos.
+- El logaritmo en base 2 es el número de mitades hasta llegar a 1.
+- Con mil millones de datos, log₂ n es solo 30.

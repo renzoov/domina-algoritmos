@@ -123,6 +123,7 @@ Cada lección con algoritmo lleva uno o dos, además de las preguntas. El **Reto
 - [x] Diseño: boceto, logo, paleta, pie, imagen para redes y fondo, elegidos el 2026-12-21. Se ve completo en `docs/bocetos/elegido.html`.
 - [ ] Base de la web y lección piloto, **18.2 Búsqueda binaria**: construida el 2026-12-22, revisada y ajustada por el autor ese día. Por ahora el dibujo se anima con CSS; GSAP se agrega cuando un dibujo lo necesite.
 - [ ] **Ruta 1, Empezar bien:** el autor pidió empezar por ella (2026-12-22). Escrita entera ese día: 25 lecciones y 3 retos. **Falta la revisión del autor.**
+- [ ] **Ruta 2, Fundamentos y análisis:** sección 3 escrita (7 lecciones y el reto). Siguen de la 4 a la 10.
 - [ ] Primera entrega: secciones **4, 18, 25 y 34** (30 lecciones y 4 retos), con sus problemas y páginas.
 - [ ] Publicar y seguir con las rutas en orden, de la 1 a la 12. Lo que falte aparece como «próximamente».
 

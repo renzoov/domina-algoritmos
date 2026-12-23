@@ -1,0 +1,9 @@
+---
+import Laminas from './Laminas.astro';
+---
+<Laminas id="impares" nombre="La suma de los primeros impares es un cuadrado" />
+<script>
+  import { impares } from '../../graficos/mates';
+  import { laminas } from '../../scripts/laminas';
+  laminas('impares', () => impares(6));
+</script>

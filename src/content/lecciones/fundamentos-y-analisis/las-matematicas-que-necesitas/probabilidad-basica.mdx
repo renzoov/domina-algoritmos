@@ -1,0 +1,82 @@
+---
+minutos: 8
+resumen: "Qué significa que algo pase una de cada seis veces, qué es el valor esperado y por qué los algoritmos lo necesitan."
+preguntas:
+  - pregunta: "Con dos dados, ¿qué suma sale más?"
+    opciones:
+      - texto: "El 6."
+      - texto: "El 7."
+        bien: true
+      - texto: "El 12."
+    explica: "Hay seis formas de sumar 7: más que para cualquier otra suma."
+  - pregunta: "Una moneda salió cara cinco veces seguidas. ¿Qué probabilidad hay de cruz ahora?"
+    opciones:
+      - texto: "Más de la mitad."
+      - texto: "La mitad."
+        bien: true
+      - texto: "Menos de la mitad."
+    explica: "La moneda no recuerda lo que salió antes."
+  - pregunta: "Buscas un número que está en la lista, en una posición al azar entre 100. ¿Cuántas miradas necesitas de promedio, de una en una?"
+    opciones:
+      - texto: "100"
+      - texto: "Unas 50"
+        bien: true
+      - texto: "10"
+    explica: "A veces está al principio y a veces al final: el promedio cae hacia la mitad."
+---
+import Dados from '../../../../components/graficos/Dados.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Una búsqueda puede acertar a la primera o recorrer toda la lista. Entonces, ¿cuánto tarda **normalmente**? Para responder hace falta un poco de probabilidad.
+
+## Míralo
+
+Tira dos dados y suma lo que salga. Prueba con pocas tiradas y después con muchas.
+
+<Dados />
+
+## La idea
+
+Si todos los resultados son igual de posibles, la **probabilidad** es una división:
+
+`casos que te sirven ÷ casos posibles`
+
+Dos dados tienen 6 × 6 = 36 resultados. Seis suman 7, así que su probabilidad es 6 ÷ 36, un 16,7 %. Solo uno suma 12: 1 ÷ 36, un 2,8 %.
+
+Con pocas tiradas puede salir cualquier cosa. **Con muchas, el resultado se acerca a lo esperado.** Los algoritmos que usan el azar se apoyan en eso.
+
+## Tres reglas
+
+| Quieres… | Haces… | Ejemplo |
+|---|---|---|
+| Que pasen las dos cosas, si son independientes | Multiplicas | Dos caras: ½ × ½ = ¼ |
+| Que pase una u otra, si no pueden darse a la vez | Sumas | Un 1 o un 2 en un dado: ⅙ + ⅙ = ⅓ |
+| Que **no** pase | 1 menos la probabilidad | No sacar un 6: 1 − ⅙ = ⅚ |
+
+## El valor esperado
+
+Es el **promedio a la larga**. Un dado da de media (1 + 2 + 3 + 4 + 5 + 6) ÷ 6 = 3,5. Nunca saldrá 3,5 en una tirada, pero es lo que obtienes por tirada si juegas mucho.
+
+El «caso promedio» de un algoritmo es justo eso: el valor esperado de sus pasos.
+
+## Una sorpresa: los cumpleaños
+
+En un grupo de **23 personas**, la probabilidad de que dos cumplan años el mismo día pasa del 50 %. Parece poca gente, pero forman 253 parejas.
+
+Lo mismo ocurre en una tabla hash: dos datos acaban en la misma casilla **mucho antes** de que se llene.
+
+<Ojo>
+
+**El azar no tiene memoria.** Después de cinco caras seguidas, la sexta tirada sigue siendo mitad y mitad.
+
+**Promedio no es garantía.** Un algoritmo rápido de media puede tener un mal día. Por eso también miramos el peor caso.
+
+</Ojo>
+
+## En resumen
+
+- Probabilidad: casos que te sirven entre casos posibles.
+- El **valor esperado** es el promedio a la larga.
+- Las coincidencias aparecen antes de lo que parece.

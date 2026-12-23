@@ -1,0 +1,93 @@
+---
+minutos: 8
+resumen: "La división entera dice cuántas vueltas completas caben; el módulo, lo que sobra. Con un reloj y con los nueve lenguajes."
+preguntas:
+  - pregunta: "¿Cuánto es 23 mod 7?"
+    opciones:
+      - texto: "3"
+      - texto: "2"
+        bien: true
+      - texto: "16"
+    explica: "23 = 3 × 7 + 2. Caben tres vueltas y sobran 2."
+  - pregunta: "Son las 10. ¿Qué hora será dentro de 5 horas en un reloj de 12?"
+    opciones:
+      - texto: "Las 15."
+      - texto: "Las 3."
+        bien: true
+      - texto: "Las 5."
+    explica: "10 + 5 = 15, y 15 mod 12 = 3."
+  - pregunta: "Quieres saber si n es múltiplo de 5. ¿Qué compruebas?"
+    opciones:
+      - texto: "Que n ÷ 5 sea 0."
+      - texto: "Que n mod 5 sea 0."
+        bien: true
+      - texto: "Que n mod 5 sea 5."
+    explica: "Es múltiplo si no sobra nada."
+---
+import Reloj from '../../../../components/graficos/Reloj.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Hoy es martes. ¿Qué día será dentro de 100 días? No hace falta contar cien casillas: los días **se repiten cada siete**. Lo que importa es lo que sobra después de las semanas completas.
+
+## Míralo paso a paso
+
+<Reloj />
+
+## La idea
+
+Al dividir 17 entre 5 salen dos números útiles:
+
+- La **división entera**: caben 3 vueltas completas.
+- El **módulo**, o resto: sobran 2.
+
+`17 = 3 × 5 + 2`
+
+El módulo de dividir entre `m` siempre va **de 0 a m − 1**. Por eso sirve para dar vueltas sin salirse.
+
+Para el problema del principio: 100 mod 7 = 2. Dos días después del martes es **jueves**.
+
+## Para qué se usa
+
+| Quieres… | Haces… |
+|---|---|
+| Saber si es par | `n % 2` es 0 |
+| Sacar la última cifra | `n % 10` |
+| Quitar la última cifra | División entera entre 10 |
+| Volver al principio de una lista | `(i + 1) % n` |
+| Repartir datos en casillas | `clave % casillas` |
+
+El último es el corazón de las **tablas hash**, que verás en la ruta 3.
+
+## Cuidado con los negativos
+
+Los lenguajes no se ponen de acuerdo:
+
+| Lenguaje | −7 entre 3, entera | −7 módulo 3 |
+|---|---|---|
+| Python | −3 | 2 |
+| Java, C#, Go, Rust y C++ | −2 | −1 |
+| PHP, con `intdiv` | −2 | −1 |
+| JavaScript y TypeScript, con `Math.trunc` | −2 | −1 |
+
+Python redondea hacia abajo; los demás quitan los decimales. Para tener siempre un resultado positivo, usa `((a % m) + m) % m`.
+
+## Inténtalo
+
+<Construyelo ejercicio="posicion-circular" pide="Siete amigos en círculo son los puestos 0 a 6. Si empiezas en el 5 y avanzas 4, terminas en el 2." />
+
+<Ojo>
+
+**No se puede calcular módulo 0.** Es dividir entre cero. Comprueba antes que la lista no esté vacía.
+
+**En JavaScript, `/` no es división entera.** 7 / 2 da 3.5. Usa `Math.floor(7 / 2)`.
+
+</Ojo>
+
+## En resumen
+
+- La división entera cuenta **vueltas**; el módulo, lo que **sobra**.
+- El módulo mantiene un número entre 0 y m − 1.
+- Con negativos, comprueba qué hace tu lenguaje.
