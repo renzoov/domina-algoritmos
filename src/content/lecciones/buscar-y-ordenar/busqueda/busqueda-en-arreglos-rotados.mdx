@@ -1,0 +1,118 @@
+---
+minutos: 12
+resumen: "Una lista ordenada que alguien giró. Parece que ya no sirve la búsqueda binaria, pero siempre hay una mitad en orden."
+preguntas:
+  - pregunta: "En 40, 50, 60, 5, 10, 20, 30, el medio es 5. ¿Qué mitad está en orden?"
+    opciones:
+      - texto: "La izquierda, de 40 a 5"
+      - texto: "La derecha, de 5 a 30"
+        bien: true
+      - texto: "Ninguna"
+    explica: "40 es mayor que 5: la caída está a la izquierda."
+  - pregunta: "¿Por qué se mira la mitad ordenada y no la otra?"
+    opciones:
+      - texto: "Porque en ella basta comparar con sus extremos para saber si x cabe"
+        bien: true
+      - texto: "Porque es más corta"
+      - texto: "Porque x siempre está ahí"
+    explica: "Si no cabe ahí, está en la otra o no está."
+  - pregunta: "¿Qué complica los repetidos?"
+    opciones:
+      - texto: "Con 3, 3, 3, 1, 3 no se sabe qué mitad está en orden"
+        bien: true
+      - texto: "Que hay que ordenarlos"
+      - texto: "Nada"
+    explica: "El primero, el medio y el último pueden ser iguales."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un servidor guarda los últimos registros en un arreglo circular, como el de la [lección 15.2](/estructuras-lineales/colas/cola-con-arreglo-circular). Las horas están en orden, pero el principio puede quedar **en cualquier sitio**: 30, 40, 50, 60, 5, 10, 20. ¿Se puede buscar sin recorrerlo entero?
+
+## Míralo paso a paso
+
+<Dibujo id="rotado" />
+
+## La idea
+
+Una lista rotada es una lista ordenada que se cortó en dos y se pegó al revés. Al recorrerla sube, **cae una sola vez** y vuelve a subir.
+
+Ahora córtala por el medio. La caída está en una de las dos mitades, así que **la otra está completamente en orden**. Y con una mitad en orden sabes trabajar: basta mirar sus dos extremos para saber si x puede estar ahí.
+
+En cada vuelta:
+
+1. Si el del medio es x, terminaste.
+2. ¿Qué mitad está en orden? Si `lista[izq] <= lista[medio]`, la izquierda. Si no, la derecha.
+3. ¿x está **entre los extremos** de esa mitad? Entonces sigue ahí. Si no, en la otra.
+
+No hace falta saber dónde se giró.
+
+## El código
+
+<ElCodigo algoritmo="busqueda-rotada" />
+
+Buscando el 10 en 30, 40, 50, 60, 5, 10, 20:
+
+| Tramo | medio | En orden | ¿Cabe? |
+|---|---|---|---|
+| 0 a 6 | 60 | 30 a 60 | No: a la otra |
+| 4 a 6 | 10 | | ¡Es el 10! |
+
+Está en la posición **5**. Con el 7:
+
+| Tramo | medio | En orden | ¿Cabe? |
+|---|---|---|---|
+| 0 a 6 | 60 | 30 a 60 | No: a la otra |
+| 4 a 6 | 10 | 5 a 10 | Sí: ahí |
+| 4 a 4 | 5 | 5 a 5 | No: a la otra |
+| vacío | | | No está |
+
+## Cuánto cuesta
+
+Cada vuelta descarta la mitad con un par de comparaciones más que la búsqueda normal: `O(log n)`. Un millón de datos, unas 20 vueltas. La memoria extra es `O(1)`.
+
+## Otra manera: encontrar el corte
+
+También se puede hacer en dos pasos:
+
+1. Encuentra **el menor**, que es donde empieza el orden.
+2. Haz una búsqueda binaria normal en el tramo que corresponda.
+
+Para encontrar el menor, compara el medio con **el último**:
+
+- Si `lista[medio] > lista[der]`, la caída está a la derecha del medio.
+- Si no, el menor es el medio o está a su izquierda.
+
+Son dos búsquedas de `O(log n)`, que siguen siendo `O(log n)`. Hay quien la encuentra más fácil de recordar.
+
+¿Por qué con el último y no con el primero? Porque si la lista **no está girada**, el medio es mayor que el primero, igual que cuando la caída está a la derecha. Comparando con el primero no podrías distinguir los dos casos.
+
+## Inténtalo
+
+<Construyelo ejercicio="menor-del-rotado" pide="Usa la comparación con el último. Cuando izq y der se juntan, ahí está el menor." />
+
+## Dudas frecuentes
+
+**¿Dónde aparece esto?** En arreglos circulares y, sobre todo, en entrevistas. Es una de las preguntas favoritas porque obliga a entender la búsqueda binaria en vez de recitarla.
+
+**¿Por qué `<=` y no `<` al comparar izq con medio?** Cuando quedan dos datos, izq y medio son la misma posición. Una mitad de un solo dato **está en orden**, y con `<` dirías que no.
+
+**¿Y si no está girada?** Funciona igual: la izquierda siempre está en orden y se comporta como la normal.
+
+<Ojo>
+
+**Con repetidos puede fallar.** En 3, 3, 3, 1, 3, el primero, el medio y el último son 3. ¿Dónde está la caída? No se sabe. La salida es avanzar izq y retroceder der un puesto, y entonces el peor caso es `O(n)`.
+
+**Cuidado con los extremos.** x puede ser igual al primero de la mitad: es `lista[izq] <= x`. Con el medio es `<`, porque ya sabes que no es ese.
+
+</Ojo>
+
+## En resumen
+
+- Al partir una lista rotada, **una de las mitades está en orden**.
+- Mira si x cabe entre los extremos de **esa** mitad.
+- `O(log n)`, si no hay repetidos.

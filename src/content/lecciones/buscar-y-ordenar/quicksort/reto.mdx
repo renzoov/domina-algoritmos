@@ -1,0 +1,78 @@
+---
+titulo: "Reto: la suma del podio"
+minutos: 20
+resumen: "Reconoce qué pivote da problemas y suma los mejores sin ordenar la lista."
+preguntas:
+  - pregunta: "El pivote queda en la posición 0. ¿Qué sabes?"
+    opciones:
+      - texto: "Que la lista está en orden"
+      - texto: "Que ninguno era menor que él"
+        bien: true
+      - texto: "Que la partición falló"
+    explica: "Ha quitado solo un dato: un mal pivote."
+  - pregunta: "¿Qué partición NO deja el pivote en su sitio?"
+    opciones:
+      - texto: "La de Lomuto"
+      - texto: "La de Hoare"
+        bien: true
+      - texto: "La de tres partes"
+    explica: "Solo da un corte."
+  - pregunta: "Quickselect sigue por un solo lado. ¿Qué cambia en el costo promedio?"
+    opciones:
+      - texto: "De O(n log n) a O(n)"
+        bien: true
+      - texto: "De O(n) a O(log n)"
+      - texto: "Nada"
+    explica: "n + n ÷ 2 + n ÷ 4 + … no llega a 2n."
+  - pregunta: "Con un millón de datos y buenos pivotes, ¿cuántos niveles habrá?"
+    opciones:
+      - texto: "Unas decenas"
+        bien: true
+      - texto: "Unos mil"
+      - texto: "Medio millón"
+    explica: "Entre 20 y unos 50, según la suerte."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Este reto junta la sección: particiones, pivotes, peor caso y quickselect, además de las preguntas de **Ponte a prueba**.
+
+## Primera parte
+
+<Clasifica titulo="¿Va bien o va mal?" pide="Un quicksort con partición de Lomuto. ¿Cómo se portará?" opciones={["O(n log n)", "O(n²)"]} casos={[{ texto: "Pivote: el último. Datos: al azar.", es: "O(n log n)", porque: "De promedio, parte razonablemente bien." }, { texto: "Pivote: el último. Datos: ya en orden.", es: "O(n²)", porque: "El último es el mayor: quita uno por vuelta." }, { texto: "Pivote: al azar. Datos: ya en orden.", es: "O(n log n)", porque: "El orden de los datos ya no importa." }, { texto: "Pivote: al azar. Datos: todos iguales.", es: "O(n²)", porque: "Da igual cuál elijas: ninguno es menor, y Lomuto los deja todos en un lado." }, { texto: "Pivote: el del medio. Datos: en orden, sin repetir.", es: "O(n log n)", porque: "Es exactamente la mediana en la primera partición." }]} />
+
+## Segunda parte
+
+En un concurso con miles de participantes, el premio depende de **la suma de los k mejores**. Calcúlala **sin ordenar toda la lista**.
+
+Con 40, 10, 90, 60, 30 y k = 3, los mejores son 90, 60 y 40: **190**.
+
+**Pista 1.** No necesitas saber quién quedó primero y quién segundo. Solo **quiénes están** entre los k mejores.
+
+**Pista 2.** Parte por un pivote en mayores, iguales y menores. Si hay al menos k mayores, los k están todos ahí.
+
+**Pista 3.** Si hay menos, los mayores entran **todos**: súmalos. Faltan k menos esos. ¿Bastan los iguales, o hay que seguir en los menores?
+
+<Construyelo ejercicio="suma-del-podio" pide="Los iguales al pivote te salvan de los empates. No olvides k = 0." />
+
+Un paso a paso posible, según los pivotes que toquen:
+
+| Trozo | Pivote | Suma | Faltan |
+|---|---|---|---|
+| 40 10 90 60 30 | 90 | 90 | 2 |
+| 40 10 60 30 | 60 | 60 | 1 |
+| 40 10 30 | 30 | nada | 1 |
+| 40 | 40 | 40 | 0 |
+
+En la tercera fila hay un mayor que el pivote, el 40, y solo falta uno: basta con seguir en los mayores.
+
+De promedio es `O(n)`: cada partición descarta una parte de los datos.
+
+## Lo que te llevas
+
+- El trabajo está en **partir**; el pivote de Lomuto queda en su sitio y el de Hoare, no.
+- Un pivote en el extremo es el peor caso. **Al azar** o **del medio**, y cuidado con los iguales.
+- **Tres partes** para muchos repetidos; **quickselect** si solo quieres uno.
+- Gana en la práctica porque **escribe poco** y recorre vecinos.
+
+Todos los métodos hasta ahora **comparan** datos. ¿Se puede ordenar sin comparar? Sí, y más rápido que `n log n`. Es la siguiente sección.

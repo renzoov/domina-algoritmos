@@ -1,0 +1,118 @@
+---
+minutos: 10
+resumen: "Dos datos empatan. ¿Quién va antes? Un orden estable respeta el que traían, y eso te ahorra muchos problemas."
+preguntas:
+  - pregunta: "¿Qué promete un orden estable?"
+    opciones:
+      - texto: "Que siempre tarda lo mismo"
+      - texto: "Que los empates conservan el orden que tenían"
+        bien: true
+      - texto: "Que no hay empates"
+    explica: "Solo habla de los datos con la misma llave."
+  - pregunta: "Ordenas una lista de números sueltos. ¿Importa la estabilidad?"
+    opciones:
+      - texto: "No: dos cincos son indistinguibles"
+        bien: true
+      - texto: "Sí, siempre"
+      - texto: "Solo si son negativos"
+    explica: "Solo importa si el dato lleva algo más que la llave."
+  - pregunta: "¿Cuál de estos es estable?"
+    opciones:
+      - texto: "Quicksort"
+      - texto: "Selección"
+      - texto: "Mezcla"
+        bien: true
+    explica: "Con un menor o igual al mezclar, el de la izquierda sale primero."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tu tienda enseña los productos por orden alfabético. Un cliente pulsa «ordenar por precio». Hay 40 productos de 10 euros. ¿Siguen en orden alfabético entre ellos, o salen revueltos? Depende de una propiedad del ordenamiento que casi nadie mira.
+
+## Míralo paso a paso
+
+<Dibujo id="estable" />
+
+## La idea
+
+La **llave** es lo que usas para comparar: el precio, la nota, la fecha. El resto del dato va con ella.
+
+Un ordenamiento es **estable** si, cuando dos datos tienen **la misma llave**, el que iba antes sigue yendo antes.
+
+Los dos resultados del dibujo están bien ordenados por nota. La diferencia es qué pasó con los empates. El estable **no inventa nada**: donde la llave no decide, deja las cosas como estaban.
+
+## Quién lo es y quién no
+
+| Estables | No estables |
+|---|---|
+| Burbuja, inserción | Selección, Shell |
+| Mezcla, Timsort | Quicksort, introsort |
+| Conteo, radix | Montículo |
+
+La regla para reconocerlos: si un dato puede **saltar por encima** de otro con su misma llave sin compararse con él, no es estable.
+
+Mira la selección con 5a, 5b, 1:
+
+| Paso | La lista |
+|---|---|
+| Al empezar | 5a 5b 1 |
+| El 1 se cambia con 5a | 1 5b 5a |
+
+El 5a voló por encima del 5b, y nadie los comparó.
+
+En la mezcla depende **de un carácter**: con `<=` es estable, con `<` no.
+
+## Cuándo importa
+
+- **Datos con varios campos** que ya venían en un orden útil.
+- **Ordenar por varias llaves** con varias pasadas, como en la 23.6.
+- **Que el resultado no cambie solo.** Si la pantalla se ordena cada minuto y los empates bailan, parece un error.
+
+Y cuándo **no**: con números o textos sueltos. Dos cincos son idénticos, y nadie puede saber cuál era cuál.
+
+## Hacer estable a uno que no lo es
+
+Guarda con cada dato **la posición que tenía** y úsala para desempatar:
+
+```
+comparar(a, b)
+    si a.llave ≠ b.llave
+        decide la llave
+    si no
+        decide la posición de antes
+```
+
+Ya no hay empates, así que cualquier método da el resultado estable. Es justo lo que hace PHP desde la versión 8.0: su quicksort no es estable, pero guarda la posición original para desempatar.
+
+El precio es memoria: un número más por dato.
+
+## Cuánto cuesta
+
+La estabilidad no cambia la O. Lo que suele costar es **memoria**: los estables rápidos, como la mezcla, piden `O(n)`, y los que ordenan en el sitio, como quicksort, no lo son. Por eso muchos lenguajes ofrecen los dos.
+
+## Inténtalo
+
+<Construyelo ejercicio="es-estable" pide="Mira cada dato con el anterior. ¿Cuándo hay un problema?" />
+
+## Dudas frecuentes
+
+**¿El de mi lenguaje es estable?** Python, JavaScript, PHP y Rust (`sort`), sí. En Java, con objetos sí. En C# y Go hay que elegir. La lección 23.7 tiene la lista completa.
+
+**¿Lo pruebo con un ejemplo?** Un ejemplo no demuestra nada. Muchos usan inserción con listas pequeñas, que **sí** es estable: con 10 datos parece que funciona, y con 1000 falla. Mira la documentación.
+
+**¿Y si ordeno de mayor a menor?** También conserva los empates, si le das la vuelta **a la comparación**. Si ordenas y después inviertes la lista, los empates quedan al revés.
+
+<Ojo>
+
+**No confíes en la estabilidad sin escribirlo.** Si tu programa la necesita, deja un comentario. Otra persona puede cambiar el método por uno «más rápido» y romperlo sin que falle ninguna prueba.
+
+</Ojo>
+
+## En resumen
+
+- **Estable**: los empates conservan el orden que traían.
+- Importa con datos de **varios campos**, no con números sueltos.
+- Si no lo es, **desempata con la posición** original.

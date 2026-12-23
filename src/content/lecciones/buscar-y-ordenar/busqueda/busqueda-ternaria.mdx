@@ -1,0 +1,116 @@
+---
+minutos: 10
+resumen: "Encontrar la cima de algo que sube y después baja, mirando dos puntos en cada vuelta. Y por qué dividir en tres no es más rápido."
+preguntas:
+  - pregunta: "¿En qué tipo de lista sirve?"
+    opciones:
+      - texto: "En cualquiera"
+      - texto: "En la que sube y después baja, o al revés"
+        bien: true
+      - texto: "Solo en las ordenadas de menor a mayor"
+    explica: "Se busca el punto donde cambia de dirección."
+  - pregunta: "En «a» hay 9 y en «b», que está a su derecha, hay 11. ¿Qué descartas?"
+    opciones:
+      - texto: "a y todo lo de su izquierda"
+        bien: true
+      - texto: "b y todo lo de su derecha"
+      - texto: "Lo que hay entre a y b"
+    explica: "En a todavía se sube, así que la cima está después."
+  - pregunta: "Para buscar un número en una lista ordenada, ¿es mejor partir en tres?"
+    opciones:
+      - texto: "Sí, porque descarta dos tercios"
+      - texto: "No: hace más comparaciones que partir en dos"
+        bien: true
+      - texto: "Es exactamente igual"
+    explica: "Cada vuelta descarta más, pero cuesta el doble."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un cañón de agua lanza más lejos al subir el ángulo, hasta cierto punto. Después, cuanto más subes, **menos** llega. ¿Cuál es el mejor ángulo? Los datos no están ordenados: suben y luego bajan. La búsqueda binaria de siempre no sirve, porque mirar un solo punto **no dice hacia qué lado está la cima**.
+
+## Míralo paso a paso
+
+<Dibujo id="ternaria" />
+
+## La idea
+
+Con los ojos vendados en una montaña, un punto no te dice nada. Pero si comparas **dos**, sí. Sean «a» y «b», con «a» a la izquierda:
+
+- Si a está **más bajo** que b, en a todavía se está subiendo. La cima está después de a.
+- Si a **no está más bajo**, en b ya se está bajando. La cima está antes de b.
+
+En los dos casos se descarta un tercio. Se colocan a un tercio y a dos tercios del tramo, y por eso se llama **ternaria**.
+
+A una lista que sube y después baja se la llama **unimodal**: tiene una sola cima.
+
+## El código
+
+<ElCodigo algoritmo="busqueda-ternaria" />
+
+Con 2, 5, 9, 14, 17, 11, 6, 3:
+
+| izq | der | a | b | Compara | Queda |
+|---|---|---|---|---|---|
+| 0 | 7 | 2 | 5 | 9 y 11 | 3 a 7 |
+| 3 | 7 | 4 | 6 | 17 y 6 | 3 a 5 |
+| 3 | 5 | 3 | 5 | 14 y 11 | 3 a 4 |
+| 3 | 4 | 3 | 4 | 14 y 17 | **4** |
+
+La cima es 17, en la posición 4.
+
+## Cuánto cuesta
+
+Cada vuelta deja dos tercios. Para bajar de n a 1 hacen falta unas log₁,₅ n vueltas, con dos miradas cada una. Es `O(log n)`: la base no cambia la O, como viste en [potencias y logaritmos](/fundamentos-y-analisis/las-matematicas-que-necesitas/potencias-y-logaritmos).
+
+Con un millón son unas 34 vueltas y 68 miradas.
+
+## Hay una forma mejor para listas
+
+Si los datos están en un arreglo, mira el medio **y su vecino**:
+
+- `lista[medio] < lista[medio + 1]`: se sube, la cima está a la derecha.
+- Si no, se baja: la cima es el medio o está a su izquierda.
+
+También son dos miradas por vuelta, pero descarta **la mitad**, no un tercio. Con un millón, 20 vueltas y 40 miradas. Es una búsqueda binaria sobre la pregunta «¿aquí ya se baja?».
+
+¿Para qué queda entonces la ternaria? Para funciones **con decimales**, como la del cañón. Ahí no hay «vecino», y dos puntos muy juntos dan casi el mismo valor.
+
+## Dividir en tres no es más rápido
+
+Es tentador pensar que, en una lista ordenada normal, partir en tres gana a partir en dos. Haz la cuenta con un millón de datos, para un valor que no está:
+
+| | Vueltas | Comparaciones por vuelta | Total |
+|---|---|---|---|
+| En dos | 20 | 1 | 20 |
+| En tres | 13 | 2 | 26 |
+
+Hay menos vueltas, pero cada una cuesta el doble. (Se cuenta solo la comparación «es menor».)
+
+## Inténtalo
+
+<Construyelo ejercicio="la-cima" pide="Usa la forma del vecino. ¿Por qué medio + 1 nunca se sale si izq es menor que der?" />
+
+## Dudas frecuentes
+
+**¿Y si hay varias cimas?** Encontrarás una, pero no sabes si es la más alta. Para eso hay que mirarlas todas, o usar otras técnicas.
+
+**¿Sirve para buscar un valle?** Sí: cambia el sentido de la comparación.
+
+**¿Cuándo paro con decimales?** Tras un número fijo de vueltas, por ejemplo 100, o cuando el tramo sea más pequeño que la precisión que necesitas.
+
+<Ojo>
+
+**Cuidado con los tramos planos.** En 1, 1, 1, 5, 1, si a y b caen en dos unos, son iguales y no se sabe hacia dónde ir. La lista debe subir y bajar **de verdad**, sin vecinos iguales salvo en la cima.
+
+</Ojo>
+
+## En resumen
+
+- Compara **dos puntos** para saber de qué lado está la cima.
+- En un arreglo, mejor el medio **y su vecino**.
+- Partir en tres **no** mejora la búsqueda normal.

@@ -1,0 +1,116 @@
+---
+minutos: 11
+resumen: "Tú decides qué va antes. Una función pequeña, tres respuestas posibles y unas reglas que no se pueden romper."
+preguntas:
+  - pregunta: "El comparador devuelve un número negativo. ¿Qué significa?"
+    opciones:
+      - texto: "El primero va antes"
+        bien: true
+      - texto: "El segundo va antes"
+      - texto: "Empatan"
+    explica: "Positivo es lo contrario, y cero es empate."
+  - pregunta: "¿Qué da `[10, 9, 1].sort()` en JavaScript?"
+    opciones:
+      - texto: "1, 9, 10"
+      - texto: "1, 10, 9"
+        bien: true
+      - texto: "10, 9, 1"
+    explica: "Sin comparador, los compara como textos."
+  - pregunta: "¿Por qué es peligroso restar enteros en Java o C#?"
+    opciones:
+      - texto: "Es lento"
+      - texto: "La resta puede desbordarse y cambiar de signo"
+        bien: true
+      - texto: "Siempre da positivo"
+    explica: "Con números muy grandes de signos distintos."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+El ordenamiento de tu lenguaje sabe ordenar números y textos. Pero tú quieres ordenar **pedidos por importe**, o palabras por su largo, o versiones de un programa. No hay que escribir otro algoritmo. Basta con decirle **cómo comparar dos**.
+
+## Míralo paso a paso
+
+<Dibujo id="comparador" />
+
+## La idea
+
+El algoritmo hace todo el trabajo y, cada vez que duda, **te pregunta**: «de estos dos, ¿cuál va antes?». Tu función recibe a y b, y contesta con un número:
+
+| Devuelve | Significa |
+|---|---|
+| Negativo | a va antes |
+| Cero | Empatan |
+| Positivo | b va antes |
+
+Solo importa **el signo**. Con números, `a − b` cumple la regla: si a es menor, sale negativo. Para ir de mayor a menor, dale la vuelta: `b − a`.
+
+Hay otra forma, más cómoda: dar **la llave** de cada dato en vez de comparar dos. «Ordena por el largo». La usan Python (`key`), C# (`OrderBy`), Rust (`sort_by_key`) y Java (`comparing`).
+
+## El código
+
+<ElCodigo algoritmo="comparador-propio" />
+
+Ordenando 10, 9, 1, 25 de mayor a menor, con `b − a`:
+
+| a | b | b − a | Va antes |
+|---|---|---|---|
+| 10 | 9 | −1 | el 10 |
+| 9 | 1 | −8 | el 9 |
+| 1 | 25 | 24 | el 25 |
+
+## Las tres reglas
+
+El algoritmo **se fía** de ti. Tu función debe cumplir:
+
+1. **Al revés, contrario.** Si a va antes que b, al preguntar por b y a debe decir lo mismo.
+2. **En cadena.** Si a va antes que b, y b antes que c, a va antes que c.
+3. **Siempre igual.** Los mismos datos, la misma respuesta. Nada de azar.
+
+Si las rompes, no hay garantías. Java puede lanzar «Comparison method violates its general contract!». Rust puede detener el programa. JavaScript simplemente te devuelve **algo mal ordenado**.
+
+Un ejemplo muy visto es `sort(() => Math.random() − 0.5)` para mezclar una baraja. Rompe la regla 3, y además unas mezclas salen mucho más que otras.
+
+## Errores que verás
+
+**Devolver sí o no.** `(a, b) => a > b` devuelve verdadero o falso, que se leen como 1 o 0. Nunca sale negativo, así que «a va antes» y «empatan» son lo mismo. Con listas cortas a veces parece que funciona.
+
+**Restar enteros grandes.** En Java, 2 000 000 000 − (−2 000 000 000) **se desborda** y sale negativo. Usa `Integer.compare(a, b)` o `a.CompareTo(b)`.
+
+**Restar decimales y convertir a entero.** 0,3 − 0,1 es 0,2, que pasa a **0**: empate falso.
+
+**Olvidar el comparador en JavaScript.** Los números se ordenan como textos, y «10» va antes que «9».
+
+## Cuánto cuesta
+
+Tu función se ejecuta unas **n log n veces**. Con 100 000 datos, cerca de 1,7 millones. Si cada llamada pasa un texto a minúsculas o lee una fecha, se nota.
+
+El arreglo es calcular la llave **una sola vez por dato**: guarda parejas de llave y dato, ordénalas y quédate con el dato. Python lo hace solo con `key`, y Rust con `sort_by_cached_key`.
+
+## Inténtalo
+
+<Construyelo ejercicio="compara-versiones" pide="Compara número a número, no letra a letra. ¿Qué haces si una tiene menos números?" />
+
+## Dudas frecuentes
+
+**¿Cómo ordeno textos con tildes y ñ?** Comparando letras por su código, la «ñ» va después de la «z». Usa la comparación de tu idioma: `localeCompare` en JavaScript, `Collator` en Java, y en C# la del idioma actual.
+
+**¿Dónde pongo los vacíos?** Decídelo tú, al principio de la función: si a está vacío y b no, a va después.
+
+**¿Y con NaN?** No es menor, ni mayor, ni igual a nada: rompe las reglas. Quítalos antes.
+
+<Ojo>
+
+**No cambies los datos dentro del comparador.** Si al comparar modificas un campo, la siguiente respuesta será distinta y romperás la tercera regla.
+
+</Ojo>
+
+## En resumen
+
+- **Negativo**: a antes. **Cero**: empate. **Positivo**: b antes.
+- Debe ser coherente: **al revés, en cadena y siempre igual**.
+- Usa la función de comparar de tu lenguaje en vez de **restar**.

@@ -1,0 +1,107 @@
+---
+minutos: 11
+resumen: "Como ordenar las cartas en la mano: coges una y la metes entre las que ya tienes en orden."
+preguntas:
+  - pregunta: "¿Cuántos movimientos hace con una lista ya ordenada?"
+    opciones:
+      - texto: "Ninguno"
+        bien: true
+      - texto: "n"
+      - texto: "n²"
+    explica: "Cada dato se compara una vez con el de su izquierda y se queda."
+  - pregunta: "Estás insertando el 3 en 1, 4, 6. ¿Qué pasa?"
+    opciones:
+      - texto: "Se intercambia con el 1"
+      - texto: "El 6 y el 4 se corren un puesto, y el 3 va después del 1"
+        bien: true
+      - texto: "Va al final"
+    explica: "Se corren los mayores hasta llegar a uno que no lo es."
+  - pregunta: "¿Qué es verdad de la parte izquierda en cada momento?"
+    opciones:
+      - texto: "Está en orden, pero puede cambiar aún"
+        bien: true
+      - texto: "Son los menores de toda la lista"
+      - texto: "Ya no se vuelve a tocar"
+    explica: "Un dato pequeño que venga después se meterá en medio."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Te reparten cartas de una en una. Seguramente haces esto: coges la nueva, miras las que ya tienes en orden **de derecha a izquierda** y la metes en su hueco. Nadie te lo enseñó, y es un buen algoritmo.
+
+## Míralo paso a paso
+
+<Dibujo id="insercion" />
+
+## La idea
+
+La parte izquierda de la lista es tu mano: siempre está en orden. Al principio tiene una sola carta. En cada vuelta:
+
+1. Coge el siguiente dato y **guárdalo aparte**.
+2. Mira a su izquierda. Mientras haya uno mayor, **córrelo un puesto a la derecha**.
+3. Cuando el de la izquierda no sea mayor, o no quede ninguno, pon ahí el que guardaste.
+
+No es lo mismo que la selección. Allí la izquierda son **los menores de todos** y ya no cambian. Aquí son **los primeros que llegaron**, en orden entre sí, y uno nuevo puede colarse en medio.
+
+## El código
+
+<ElCodigo algoritmo="insercion" />
+
+Con 5, 2, 4, 1, 3:
+
+| Toma | Se corren | Queda así |
+|---|---|---|
+| 2 | 5 | **2 5** 4 1 3 |
+| 4 | 5 | **2 4 5** 1 3 |
+| 1 | 5, 4, 2 | **1 2 4 5** 3 |
+| 3 | 5, 4 | **1 2 3 4 5** |
+
+En total, **7** movimientos. Son los mismos 7 que hizo la burbuja, y no es casualidad: los dos corrigen una pareja al revés cada vez. Pero correr un dato es **una** escritura, e intercambiar son dos.
+
+## Cuánto cuesta
+
+| Caso | Movimientos | O |
+|---|---|---|
+| Ya ordenada | 0 | `O(n)` |
+| Al azar | unos n² ÷ 4 | `O(n²)` |
+| Al revés | n(n − 1) ÷ 2 | `O(n²)` |
+
+¿Por qué n² ÷ 4? De promedio, cada dato retrocede hasta **la mitad** de los que ya están en orden. La memoria extra es `O(1)`.
+
+Lo interesante es la primera fila. Si la lista está en orden, cada dato hace una sola comparación y se queda. Y si está **casi** en orden, casi. Esta ventaja tiene su propia lección, la 19.6.
+
+## ¿Y si busco el hueco por mitades?
+
+La izquierda está en orden, así que podrías encontrar el sitio con la [búsqueda binaria](/buscar-y-ordenar/busqueda/insertar-en-orden). Bajan las comparaciones a `O(n log n)`, pero **correr los datos sigue siendo `O(n²)`**.
+
+Merece la pena si comparar es caro, por ejemplo con textos largos. Con números no, y además pierdes la ventaja de la lista casi en orden: la búsqueda por mitades siempre hace `log n` comparaciones.
+
+## Inténtalo
+
+<Construyelo ejercicio="acomoda-el-ultimo" pide="Es una sola vuelta: la última. Guarda el valor antes de correr nada." />
+
+## Dudas frecuentes
+
+**¿Por qué empieza en 1?** Un solo dato ya está en orden. No hay nada que hacer con él.
+
+**¿Es estable?** Sí. Como solo corre a los **mayores**, uno igual se queda delante. Con `>=` dejaría de serlo.
+
+**¿Sirve si los datos llegan poco a poco?** Muy bien: en todo momento tienes en orden los que han llegado. La selección necesita tenerlos todos desde el principio.
+
+<Ojo>
+
+**Comprueba `j > 0` antes de mirar `lista[j − 1]`**, y en ese orden. Si lo escribes al revés, con el menor de todos leerás la posición −1. En Python ni siquiera falla: −1 es el último.
+
+**Guarda el valor primero.** Al correr el primer dato, escribes encima del que querías colocar.
+
+</Ojo>
+
+## En resumen
+
+- La izquierda está en orden: **mete el siguiente en su hueco**.
+- `O(n²)` en general, pero `O(n)` si ya estaba en orden.
+- Estable, sin memoria extra, y buena con datos que van llegando.

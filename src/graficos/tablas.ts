@@ -9,7 +9,7 @@ const letra = (c: string) => c.charCodeAt(0) - 96;
 const tabla = (d: Celda[], e: (i: number) => string = () => '', marca: (i: number) => string = () => '') =>
   `<div class="memoria">${d.map((v, i) => `<p><small>${i}</small><b data-e="${e(i)}">${v ?? '·'}</b><span>${marca(i)}</span></p>`).join('')}</div>`;
 /** Una fila por casilla, con su lista */
-const cubetas = (d: Celda[][], fila = -1, dato: Celda = null, e = 'actual') =>
+export const cubetas = (d: Celda[][], fila = -1, dato: Celda = null, e = 'actual') =>
   d.map((xs, i) => celdas([{ t: i, e: i === fila ? 'actual' : 'vacia' }, ...(xs.length ? xs.flatMap((x) => [{ t: '→', e: 'vacia' }, { t: x!, e: i === fila && x === dato ? e : '' }]) : [])])).join('');
 
 export const sumaLetras = (t: string) => [...t].reduce((s, c) => s + letra(c), 0);

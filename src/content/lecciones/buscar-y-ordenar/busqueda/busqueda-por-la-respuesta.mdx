@@ -1,0 +1,125 @@
+---
+minutos: 13
+resumen: "No hay ninguna lista. Se busca por mitades entre las respuestas posibles, preguntando «¿con esto alcanza?»."
+preguntas:
+  - pregunta: "¿Qué condición hace falta para buscar por la respuesta?"
+    opciones:
+      - texto: "Que si un valor sirve, todos los mayores también (o al revés)"
+        bien: true
+      - texto: "Que haya una lista ordenada"
+      - texto: "Que la respuesta sea un número par"
+    explica: "Así las respuestas forman «no, no, no, sí, sí, sí», y se busca la frontera."
+  - pregunta: "La respuesta está entre 1 y mil millones. ¿Cuántas pruebas hacen falta?"
+    opciones:
+      - texto: "Mil millones"
+      - texto: "Un millón"
+      - texto: "Unas 30"
+        bien: true
+    explica: "Cada prueba descarta la mitad."
+  - pregunta: "Con 5 platos por hora alcanza. ¿Qué haces?"
+    opciones:
+      - texto: "Devolver 5"
+      - texto: "Probar con menos"
+        bien: true
+      - texto: "Probar con más"
+    explica: "Buscas el menor que sirve. El 5 sirve, pero quizá el 4 también."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Hay cuatro pilas de platos sucios: 3, 6, 7 y 10. Tienes 8 horas. En cada hora trabajas en **una sola pila** y lavas como mucho k platos; si la pila se acaba antes, descansas hasta la siguiente hora. ¿Cuál es el **menor k** con el que terminas a tiempo?
+
+No hay ninguna lista donde buscar. ¿O sí?
+
+## Míralo paso a paso
+
+<Dibujo id="respuesta" />
+
+## La idea
+
+Calcular k directamente es difícil. Pero **comprobar** un k es fácil: cuenta las horas de cada pila y suma.
+
+Prueba todos los valores, del 1 al 10:
+
+| k | 1 a 3 | 4 a 10 |
+|---|---|---|
+| ¿Llega? | no, no, no | sí, sí, sí, sí, sí, sí, sí |
+
+Mira la fila de abajo: primero todo «no» y después todo «sí». **Está ordenada.** Tiene sentido: si con 4 platos por hora llegas, con 5 también. Buscar el primer «sí» es una búsqueda binaria, aunque la lista no exista en la memoria.
+
+A esa propiedad se le llama **monotonía**: la respuesta cambia una sola vez y no vuelve atrás.
+
+## La receta
+
+1. ¿Entre qué valores está la respuesta? Aquí, entre 1 y la pila más grande.
+2. Escribe una función que diga si un valor **sirve**.
+3. Comprueba que, si uno sirve, los mayores también.
+4. Busca la frontera por mitades: si sirve, prueba con menos; si no, con más.
+
+## El código
+
+<ElCodigo algoritmo="busqueda-por-respuesta" />
+
+Con las pilas 3, 6, 7, 10 y 8 horas:
+
+| izq | der | k | Horas | ¿Llega? |
+|---|---|---|---|---|
+| 1 | 10 | 5 | 1 + 2 + 2 + 2 = 7 | Sí: der = 4 |
+| 1 | 4 | 2 | 2 + 3 + 4 + 5 = 14 | No: izq = 3 |
+| 3 | 4 | 3 | 1 + 2 + 3 + 4 = 10 | No: izq = 4 |
+| 4 | 4 | 4 | 1 + 2 + 2 + 3 = 8 | Sí: der = 3 |
+| **4** | 3 | | | fin |
+
+La respuesta es izq: **4**. Con 4 horas y 4 pilas solo hay una hora para cada una, así que k tiene que ser 10.
+
+### Redondear hacia arriba
+
+Una pila de 7 con k = 4 no tarda 1,75 horas, sino **2**. Con enteros se escribe `(p + k − 1) ÷ k`, sin decimales: (7 + 3) ÷ 4 = 2.
+
+## Cuánto cuesta
+
+Cada comprobación recorre las n pilas. Y se hacen `log(máximo)` comprobaciones: `O(n log máximo)`.
+
+Con 10 000 pilas de hasta mil millones de platos son 30 comprobaciones de 10 000 pasos: 300 000. Probando los k de uno en uno serían hasta 10 billones.
+
+## Cómo reconocerlo
+
+Fíjate en el enunciado:
+
+- «El **menor** … con el que **se puede** …»
+- «El **mayor** … que **todavía** permite …»
+- «**Minimizar el máximo**» o «maximizar el mínimo».
+
+Otros ejemplos: la carga más pequeña de un camión para entregar en 5 días, la mayor distancia posible entre antenas, o la raíz cuadrada de un número.
+
+## Inténtalo
+
+La raíz también es una frontera: los que tienen un cuadrado que no pasa de n, y los que sí.
+
+<Construyelo ejercicio="raiz-entera" pide="Ahora buscas el mayor que sirve, no el menor. Al terminar, ¿la respuesta es izq o der?" />
+
+## Dudas frecuentes
+
+**¿Cómo elijo los límites?** Deben contener la respuesta con seguridad. Si dudas, hazlos más anchos: duplicar el rango cuesta **una** comprobación más.
+
+**¿Y si la respuesta tiene decimales?** Se hace igual, sin `+ 1` ni `− 1`, y se para tras un número fijo de vueltas. Con 100 vueltas tienes toda la precisión posible.
+
+**¿Y si «sirve» no es monótona?** Entonces esta técnica no vale. Descartarías mitades con respuestas buenas.
+
+<Ojo>
+
+**No empieces en 0** si vas a dividir entre k. Con izq = 0 y pilas de un plato, k podría ser 0.
+
+**La función que comprueba es donde se cometen los errores.** Pruébala sola, con un par de valores hechos a mano, antes de poner la búsqueda.
+
+</Ojo>
+
+## En resumen
+
+- Si **comprobar** es fácil y calcular difícil, busca por la respuesta.
+- Hace falta que sea «no, no, sí, sí»: **una sola frontera**.
+- Cuesta lo que una comprobación, por `log` del rango.

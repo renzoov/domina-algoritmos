@@ -1,0 +1,124 @@
+---
+minutos: 10
+resumen: "De dónde sale el n log n: cuántos niveles hay y cuánto cuesta cada uno. Con un dibujo se ve sin fórmulas."
+preguntas:
+  - pregunta: "Una lista de 32 datos, ¿cuántos niveles de mezcla tiene?"
+    opciones:
+      - texto: "5"
+        bien: true
+      - texto: "16"
+      - texto: "32"
+    explica: "2 elevado a 5 es 32."
+  - pregunta: "Se duplica la lista. ¿Qué pasa con el trabajo?"
+    opciones:
+      - texto: "Se duplica exactamente"
+      - texto: "Algo más del doble"
+        bien: true
+      - texto: "Se multiplica por cuatro"
+    explica: "Cada nivel cuesta el doble y además hay un nivel más."
+  - pregunta: "¿Cuánto cuesta cada nivel completo?"
+    opciones:
+      - texto: "Depende del nivel"
+      - texto: "Unos n pasos, siempre"
+        bien: true
+      - texto: "log n pasos"
+    explica: "Los trozos son más pequeños, pero hay más: juntos suman n."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Has leído que el ordenamiento por mezcla es `O(n log n)`. ¿De dónde sale? El código no tiene ningún ciclo de n dentro de otro de log n que se pueda contar a simple vista. Hay que mirar **la forma** de las llamadas.
+
+## Míralo paso a paso
+
+<Dibujo id="niveles" />
+
+## La idea
+
+Coloca los trozos en filas, una por cada tamaño. Después hazte dos preguntas.
+
+**¿Cuánto cuesta cada fila?** Mezclar dos trozos cuesta lo que suman los dos. Arriba hay una mezcla de 8. Debajo, dos de 4. Más abajo, cuatro de 2. **Siempre suman 8**: en cada fila, cada dato se copia una vez.
+
+**¿Cuántas filas hay?** Tantas como veces puedes partir n por la mitad hasta llegar a 1. Eso es log₂ n. Con 8 son 3.
+
+Total: n × log₂ n. Con 8 datos, 8 × 3 = **24** copias.
+
+## La cuenta con números de verdad
+
+| n | Niveles | n × niveles | n² ÷ 4 |
+|---|---|---|---|
+| 8 | 3 | 24 | 16 |
+| 64 | 6 | 384 | 1024 |
+| 1024 | 10 | 10 240 | 262 144 |
+| 1 048 576 | 20 | 21 millones | 275 000 millones |
+
+La última columna es la inserción con datos al azar. Con 8 datos gana ella; con un millón, la mezcla hace **unas 13 000 veces menos** trabajo.
+
+Fíjate en los niveles: de mil a un millón, los datos se multiplican por 1024 y los niveles **solo se duplican**.
+
+## Con una fórmula
+
+La misma idea se escribe así, donde T(n) es el costo con n datos:
+
+```
+T(1) = 1
+T(n) = 2 × T(n ÷ 2) + n
+```
+
+Se lee: «ordenar n cuesta dos veces ordenar la mitad, más n por mezclar». Una fórmula que se usa a sí misma se llama **recurrencia**. Si la despliegas:
+
+```
+T(n) = 2 T(n/2) + n
+     = 4 T(n/4) + n + n
+     = 8 T(n/8) + n + n + n
+```
+
+En cada paso aparece **otra n**. Tras log₂ n pasos queda n × T(1), y has sumado log₂ n veces n.
+
+Lo viste con el [árbol de llamadas](/fundamentos-y-analisis/recursion/el-arbol-de-llamadas). En la ruta 7 hay un atajo, el teorema maestro, que responde a muchas recurrencias sin desplegarlas.
+
+## El mejor y el peor caso
+
+El número de niveles no depende de los datos, y cada nivel copia siempre los n. Por eso el caso mejor y el peor son `O(n log n)`.
+
+Lo que sí cambia un poco son las **comparaciones**. Si las mitades ya están una detrás de otra, una se agota pronto. Con 8 datos:
+
+| | Comparaciones |
+|---|---|
+| Las mínimas | 12 |
+| Las máximas | 17 |
+
+Hay una mejora fácil: antes de mezclar, mira si el último de A es menor o igual que el primero de B. Si lo es, **ya están en orden** y no hace falta mezclar. Con una lista ya ordenada, las comparaciones bajan a `O(n)`.
+
+## La memoria
+
+Mezclar pide un sitio extra de hasta n: `O(n)`. ¿Y no hay log n niveles que también lo piden? Sí, pero **no a la vez**. Cuando un trozo termina, su memoria se libera. Lo que hay vivo a la vez es n + n ÷ 2 + n ÷ 4 + …, menos de 2n.
+
+La pila de llamadas añade `O(log n)`, que al lado de n no se nota.
+
+## Inténtalo
+
+<Construyelo ejercicio="niveles-de-mezcla" pide="Si n es impar, manda la mitad mayor: con 5 quedan 3 y 2." />
+
+## Dudas frecuentes
+
+**¿Por qué el logaritmo es en base 2?** Porque se parte en dos. En la O mayúscula la base da igual, pero para contar niveles sí importa.
+
+**¿Se puede bajar de n log n?** Comparando datos, **no**. Está demostrado, y la lección 22.1 lo explica. Sin comparar, a veces sí.
+
+**¿n log n es mucho más que n?** Muy poco más. Con un millón, 20 veces. En la práctica se siente casi lineal.
+
+<Ojo>
+
+**No todo lo que parte en dos es `O(n log n)`.** La búsqueda binaria parte en dos, pero sigue por **una** sola mitad y no recorre nada: es `O(log n)`. Cuenta siempre las dos cosas: cuántos niveles y cuánto cuesta cada uno.
+
+</Ojo>
+
+## En resumen
+
+- **Niveles**: log₂ n. **Cada nivel**: n. Total: `O(n log n)`.
+- No depende de cómo vengan los datos.
+- `O(n)` de memoria, porque los niveles no la usan todos a la vez.

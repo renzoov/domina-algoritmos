@@ -1,0 +1,113 @@
+---
+minutos: 11
+resumen: "Qué algoritmo hay detrás de cada función, si es estable, si cambia tu lista y la trampa de cada lenguaje."
+preguntas:
+  - pregunta: "¿Qué devuelve `lista.sort()` en Python?"
+    opciones:
+      - texto: "La lista en orden"
+      - texto: "`None`: ordena la que ya tienes"
+        bien: true
+      - texto: "Una copia"
+    explica: "Para una lista nueva está `sorted`."
+  - pregunta: "¿Cuál de estos NO es estable?"
+    opciones:
+      - texto: "`sorted` de Python"
+      - texto: "`toSorted` de JavaScript"
+      - texto: "`List.Sort` de C#"
+        bien: true
+    explica: "Es introsort. `OrderBy` sí lo es."
+  - pregunta: "¿Qué usa Java con un `int[]`?"
+    opciones:
+      - texto: "Un quicksort de dos pivotes"
+        bien: true
+      - texto: "Timsort"
+      - texto: "Inserción"
+    explica: "Con números sueltos la estabilidad no importa."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import EnTuLenguaje from '../../../../components/leccion/EnTuLenguaje.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Todos los lenguajes tienen un ordenamiento, y todos ordenan bien. Pero no hacen lo mismo: unos cambian tu lista, otros te dan otra; unos respetan los empates, otros no. Son cuatro preguntas que conviene saber contestar **del tuyo**.
+
+## El código
+
+Una copia en orden, sin tocar la original:
+
+<ElCodigo algoritmo="ordenar-de-tu-lenguaje" />
+
+<EnTuLenguaje algoritmo="ordenar-de-tu-lenguaje" />
+
+## Qué hay detrás
+
+| Lenguaje | Algoritmo | ¿Estable? |
+|---|---|---|
+| Python | Timsort | Sí |
+| JavaScript, TypeScript | Timsort (Chrome y Node) | Sí |
+| Java, objetos | Timsort | Sí |
+| Java, números | Quicksort de 2 pivotes | No importa |
+| C#, `Sort` | Introsort | **No** |
+| C#, `OrderBy` | Quicksort con la posición | Sí |
+| Go, `Sort` | Pdqsort | **No** |
+| Rust, `sort` | Driftsort | Sí |
+| Rust, `sort_unstable` | Ipnsort | **No** |
+| PHP | Quicksort con la posición | Sí |
+
+Ya conoces todas las piezas. Los estables son **mezclas**, o quicksort que recuerda la posición original. Los que no lo son, **quicksort vigilados**. Y casi todos llevan una **inserción** dentro para los trozos pequeños.
+
+## ¿Cambia mi lista?
+
+| | La tuya | Otra |
+|---|---|---|
+| Python | `sort` | `sorted` |
+| JavaScript | `sort` | `toSorted` |
+| Java | `sort` | `sorted` |
+| C# | `Sort` | `OrderBy` |
+| Go | `Sort` | una copia |
+| Rust | `sort` | una copia |
+| PHP | `sort` | una copia |
+
+Cambiar la tuya ahorra memoria. Pero si otra parte del programa usa **la misma lista**, también la verá cambiada, como viste en [valor o referencia](/fundamentos-y-analisis/como-se-guardan-los-datos/valor-o-referencia).
+
+## La trampa de cada uno
+
+Ordenando 5, 10, 1, 9:
+
+- **JavaScript**: `sort()` sin comparador da 1, 10, 5, 9. Los trata como textos.
+- **Python**: `lista = lista.sort()` deja `None`. Has perdido la lista.
+- **Java**: con un `int[]` no puedes pasar un comparador. Hace falta `Integer[]` o una lista.
+- **C#**: `OrderBy` es **perezoso**. No ordena hasta que recorres el resultado, y lo repite si lo recorres dos veces. Guárdalo con `ToList`.
+- **Go**: `slices.Sort` no devuelve nada, y ordena el trozo que comparte memoria con otros.
+- **Rust**: `sort` no compila con decimales, porque `NaN` no tiene orden.
+- **PHP**: `sort` pierde las llaves. En `['ana' => 7]`, «ana» desaparece. Usa `asort`.
+
+## Cuánto cuesta
+
+Todos son `O(n log n)`. Los estables suelen pedir hasta `O(n)` de memoria extra; los otros, `O(log n)`. Con un millón de números, cualquiera tarda una fracción de segundo.
+
+## Inténtalo
+
+<Construyelo ejercicio="ordena-sin-tocar" pide="Usa el ordenamiento de tu lenguaje. Dos pruebas están pensadas para la trampa de JavaScript." />
+
+## Dudas frecuentes
+
+**¿Puede cambiar en una versión futura?** El algoritmo sí: Python, Rust y Go lo han hecho en los últimos años. Lo que se mantiene es **lo que promete la documentación**. Confía en eso, no en el algoritmo.
+
+**¿Debo escribir el mío por rapidez?** Casi nunca. Antes, comprueba dos cosas: que no ordenas la misma lista muchas veces y que tu comparador no es lento.
+
+**¿Y si solo quiero los 10 primeros?** No ordenes todo. Usa [quickselect](/buscar-y-ordenar/quicksort/quickselect) o un montículo.
+
+<Ojo>
+
+**No ordenes dentro de un ciclo.** «Agregar uno, ordenar, agregar otro, ordenar…» es el error de rendimiento más común. Agrega todos y ordena **una vez**, o inserta en su sitio.
+
+</Ojo>
+
+## En resumen
+
+- Mira de tu función: **¿cambia la mía?, ¿es estable?, ¿cómo compara?**
+- Por dentro son **mezclas** o **quicksort vigilados**, con inserción.
+- Fíate de lo que **promete la documentación**.

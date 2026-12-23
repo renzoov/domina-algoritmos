@@ -1,0 +1,122 @@
+---
+minutos: 11
+resumen: "Encontrar el k-ésimo menor sin ordenar. Es quicksort, pero solo por un lado."
+preguntas:
+  - pregunta: "Buscas el 5.º menor y el pivote queda en la posición 7 (desde 0). ¿Dónde sigues?"
+    opciones:
+      - texto: "A la izquierda"
+        bien: true
+      - texto: "A la derecha"
+      - texto: "Ya lo tienes"
+    explica: "El 5.º está en la posición 4, antes de la 7."
+  - pregunta: "¿Cuánto cuesta de promedio?"
+    opciones:
+      - texto: "O(n log n)"
+      - texto: "O(n)"
+        bien: true
+      - texto: "O(log n)"
+    explica: "n + n ÷ 2 + n ÷ 4 + … no llega a 2n."
+  - pregunta: "Tras encontrar el k-ésimo menor, ¿qué hay a su izquierda?"
+    opciones:
+      - texto: "Los k − 1 menores, sin ordenar"
+        bien: true
+      - texto: "Los k − 1 menores, en orden"
+      - texto: "Cualquier cosa"
+    explica: "La partición los dejó ahí, pero nadie los ordenó."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Quieres saber el sueldo **mediano** de un millón de personas: el que deja a la mitad por debajo. Ordenar todo y mirar el centro funciona, pero has ordenado un millón de datos para usar **uno**.
+
+## Míralo paso a paso
+
+<Dibujo id="quickselect" />
+
+## La idea
+
+Al partir, el pivote queda en su sitio definitivo. Si cae en la posición p, sabes que es el (p + 1)-ésimo menor. Y entonces:
+
+- Si es **justo** el que buscas, terminaste.
+- Si buscas uno más pequeño, está **a la izquierda**. La derecha se olvida.
+- Si buscas uno más grande, está **a la derecha**. La izquierda se olvida.
+
+Quicksort sigue por los dos lados. Quickselect, **solo por uno**. Es la misma diferencia que hay entre recorrer una lista y la búsqueda binaria. También es de Hoare.
+
+## El código
+
+<ElCodigo algoritmo="quickselect" />
+
+Para el 6.º menor de 6, 2, 8, 1, 7, 3, 4, tomando como pivote el último para seguirlo mejor:
+
+| Trozo | Pivote | Menores | Se busca |
+|---|---|---|---|
+| 6 2 8 1 7 3 4 | 4 | 3 | el 6.º: a la derecha |
+| 6 8 7 | 7 | 1 | el 2.º: ¡es el pivote! |
+
+¿De dónde sale el «2.º»? Al ir a la derecha dejas atrás 3 menores y el pivote: 6 − 3 − 1 = **2**. El código de arriba no necesita esa resta, porque trabaja con posiciones de la lista completa. El de Rust sí, porque pasa solo el trozo.
+
+El código usa el pivote del **medio**, para no caer en el peor caso con listas en orden.
+
+## Cuánto cuesta
+
+Si cada pivote parte por la mitad:
+
+`n + n ÷ 2 + n ÷ 4 + … < 2n`
+
+Es `O(n)`. Con pivotes al azar parte peor, y el promedio sube a **entre 2 y 3,4 veces n**, según el k. Sigue siendo `O(n)`.
+
+| Un millón de datos | Comparaciones, aprox. |
+|---|---|
+| Ordenar con quicksort | 28 millones |
+| Quickselect | 3 millones |
+
+El peor caso es `O(n²)`, con los mismos culpables y los mismos remedios que quicksort. La memoria extra es `O(1)`, porque es un ciclo.
+
+## Lo que deja hecho
+
+Fíjate en la lista al terminar: a la izquierda de la posición k − 1 están **los menores**, y a la derecha, los demás. No están en orden, pero están separados. Así que también responde a:
+
+- ¿Cuáles son los 10 más baratos? Los de la izquierda. Si los quieres en orden, ordena **solo esos diez**.
+- ¿Cuál es la mediana? k en la mitad.
+- ¿A partir de qué nota está el 5 % mejor? El k-ésimo mayor.
+
+## En tu lenguaje
+
+| Lenguaje | Cómo |
+|---|---|
+| Rust | `select_nth_unstable` |
+| Python | `heapq.nsmallest(k, lista)` |
+| Los demás | No traen; ordena o escríbelo |
+
+`heapq` no usa quickselect, sino un montículo: `O(n log k)`. Va muy bien si k es pequeño, y sirve cuando los datos llegan poco a poco.
+
+## Inténtalo
+
+<Construyelo ejercicio="k-esimo-mayor" pide="El k-ésimo mayor también es el (n − k + 1)-ésimo menor. Puedes usar listas nuevas: es más fácil de escribir." />
+
+## Dudas frecuentes
+
+**¿No es más fácil ordenar?** Sí, y con pocos miles de datos hazlo sin dudar. Quickselect compensa con muchos datos, o si lo haces muchas veces.
+
+**¿Y si pido varios k?** Con dos o tres, repite. Con muchos, ordena una vez.
+
+**¿Cómo influyen los repetidos?** Cuentan como datos distintos. En 5, 5, 1 el segundo mayor es 5.
+
+<Ojo>
+
+**Cambia el orden de tu lista.** Si la necesitas como estaba, pásale una copia.
+
+**Cuidado con k.** «El tercero» es la posición **2**. Es el error típico.
+
+</Ojo>
+
+## En resumen
+
+- Parte y sigue **solo por el lado** donde está k.
+- `O(n)` de promedio, sin ordenar.
+- Deja los k menores a la izquierda, **sin orden**.

@@ -1,0 +1,113 @@
+---
+minutos: 10
+resumen: "Burbuja, selección, inserción y Shell con las mismas listas, contando cada paso. El ganador cambia según cómo vengan los datos."
+preguntas:
+  - pregunta: "Los datos están casi en orden. ¿Cuál elegirías?"
+    opciones:
+      - texto: "Selección"
+      - texto: "Inserción"
+        bien: true
+      - texto: "Da igual"
+    explica: "Solo trabaja lo que falta por ordenar."
+  - pregunta: "¿Cuál hace lo mismo pase lo que pase con los datos?"
+    opciones:
+      - texto: "Selección"
+        bien: true
+      - texto: "Burbuja"
+      - texto: "Inserción"
+    explica: "Sus comparaciones son siempre n(n − 1) ÷ 2."
+  - pregunta: "¿Cuáles son estables?"
+    opciones:
+      - texto: "Selección y Shell"
+      - texto: "Burbuja e inserción"
+        bien: true
+      - texto: "Los cuatro"
+    explica: "Solo mueven un dato por encima de otro si es estrictamente mayor."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Ya conoces cuatro maneras de ordenar. Tres son `O(n²)`, así que ¿son iguales? No. La O mayúscula dice **cómo crecen**, no cuál es mejor con tu lista. Vamos a contarlo.
+
+## Míralo paso a paso
+
+Cada barra suma las **comparaciones** y los **movimientos** que hace cada uno. Cambia el tipo de lista:
+
+<Dibujo id="cuatro" />
+
+## Los resultados
+
+Con 1000 datos:
+
+| | Al azar | Casi en orden | Al revés |
+|---|---|---|---|
+| Burbuja | 735 526 | 2097 | 999 000 |
+| Selección | 500 497 | 499 600 | 500 000 |
+| Inserción | 476 348 | 1199 | 999 000 |
+| Shell | 24 139 | 8206 | 16 416 |
+
+La lista «casi en orden» tiene 100 parejas de vecinos cambiadas. Cada intercambio se cuenta como un solo movimiento, aunque son dos escrituras.
+
+Tres cosas llaman la atención:
+
+- **Shell gana con holgura** al azar y al revés. Es el único que mueve datos lejos.
+- **La inserción gana cuando la lista está casi en orden**: 1199 pasos frente a medio millón de la selección. Es unas 400 veces menos, y los dos son `O(n²)`.
+- **La selección no se entera de nada.** Hace el mismo trabajo siempre. Eso es malo con listas buenas, y no tanto con las malas: al revés, le gana a la burbuja y a la inserción.
+
+## La ficha de cada uno
+
+| | Mejor | Peor | Estable |
+|---|---|---|---|
+| Burbuja | `O(n)` | `O(n²)` | Sí |
+| Selección | `O(n²)` | `O(n²)` | No |
+| Inserción | `O(n)` | `O(n²)` | Sí |
+| Shell | `O(n log n)` | `O(n²)` * | No |
+
+\* Con los saltos n ÷ 2, n ÷ 4… Hay otros mejores.
+
+Los cuatro ordenan **en el sitio**: su memoria extra es `O(1)`.
+
+## Por qué los tres primeros son lentos
+
+Hay una razón de fondo. Llama **inversión** a una pareja que está al revés: el mayor antes que el menor. Ordenar es dejar cero inversiones.
+
+La burbuja y la inserción comparan **vecinos**, y cada cambio arregla **una sola** inversión. Una lista al azar tiene de promedio n(n − 1) ÷ 4. Con 1000 datos son unas 250 000, y hay que arreglarlas de una en una. No hay truco que lo evite.
+
+Para ir más rápido, un solo movimiento tiene que arreglar **muchas**. Shell lo hace saltando. La mezcla y quicksort, que vienen ahora, lo hacen aún mejor.
+
+## Cómo elegir
+
+1. ¿Es para un programa real? **Usa el ordenamiento de tu lenguaje.** Está en la sección 23.
+2. ¿Son pocos datos, o casi en orden? **Inserción.**
+3. ¿Mover un dato es carísimo? **Selección.**
+4. ¿No tienes memoria ni librerías, y son miles? **Shell.**
+5. ¿Burbuja? Para aprender.
+
+## Inténtalo
+
+Cuenta los movimientos del que menos mueve.
+
+<Construyelo ejercicio="intercambios-de-seleccion" pide="Añade un contador a la selección. Si el menor ya está en su sitio, no cuentes." />
+
+## Dudas frecuentes
+
+**¿Contar pasos es lo mismo que medir tiempo?** No. Un movimiento, una comparación y un salto de memoria no tardan igual. Contar pasos no depende de la máquina; medir, sí. Lo viste en [medir de verdad](/fundamentos-y-analisis/medir-de-verdad/medir-tiempos-en-cada-lenguaje).
+
+**¿Por qué la inserción y la burbuja empatan al revés?** Las dos hacen n(n − 1) ÷ 2 comparaciones y otros tantos movimientos: es el peor caso de ambas.
+
+**¿Y la comparación con las de verdad?** Con un millón de datos, los `O(n²)` tardan muchos minutos. Los `O(n log n)`, menos de un segundo.
+
+<Ojo>
+
+**Un solo ejemplo no compara nada.** Si pruebas solo con listas al azar, la inserción parece mediocre. Si pruebas solo con listas en orden, parece imbatible. Prueba con las que vas a tener de verdad.
+
+</Ojo>
+
+## En resumen
+
+- La misma O no significa **el mismo trabajo**.
+- Casi en orden, **inserción**; pocas escrituras, **selección**; en general, **Shell**.
+- Cambiar vecinos arregla **una inversión** cada vez, y por eso es lento.

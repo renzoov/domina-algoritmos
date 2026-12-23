@@ -1,0 +1,123 @@
+---
+minutos: 11
+resumen: "Cien gigas de datos y cuatro de memoria. Ordena por trozos, guárdalos en el disco y mézclalos leyendo poco a poco."
+preguntas:
+  - pregunta: "¿Cuál es la operación cara aquí?"
+    opciones:
+      - texto: "Comparar"
+      - texto: "Leer y escribir en el disco"
+        bien: true
+      - texto: "Sumar"
+    explica: "El disco es muchísimo más lento que la memoria."
+  - pregunta: "Al mezclar 25 trozos, ¿cuánto hay que tener en memoria?"
+    opciones:
+      - texto: "Los 25 trozos enteros"
+      - texto: "Un pedazo del principio de cada uno"
+        bien: true
+      - texto: "Todo el resultado"
+    explica: "Solo hacen falta los primeros; el resto espera en el disco."
+  - pregunta: "60 GB de datos y 4 GB de memoria. ¿Cuántos trozos?"
+    opciones:
+      - texto: "15"
+        bien: true
+      - texto: "4"
+      - texto: "60"
+    explica: "60 ÷ 4."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tienes un archivo de 100 GB con las ventas de años, y un ordenador con 4 GB libres. No puedes cargarlo entero, así que quicksort no te sirve: necesita saltar por **toda** la lista. ¿Cómo se ordena algo que **no cabe**?
+
+## Míralo paso a paso
+
+<Dibujo id="externo" />
+
+## La idea
+
+Lo que cambia es **qué cuesta caro**. En la memoria contábamos comparaciones. Aquí manda el disco: traer un dato de él puede costar miles de veces más que compararlo. Pero leer **seguido** es mucho mejor que ir saltando.
+
+¿Qué método lee siempre hacia delante? **La mezcla.** Se hace en dos fases:
+
+**Fase 1: trozos en orden.** Lee lo que quepa, 4 GB. Ordénalo en la memoria con el método que quieras. Escríbelo en el disco. Repite. Quedan 25 archivos, cada uno en orden.
+
+**Fase 2: mezclar todos a la vez.** Abre los 25. Lee solo **el principio** de cada uno. El menor de todos es uno de esos 25 primeros: escríbelo y lee el siguiente **de ese archivo**.
+
+```
+abrir todos los trozos
+leer el primero de cada uno
+mientras quede alguno
+    m ← el menor de los que hay en memoria
+    escribir m en el resultado
+    leer el siguiente del trozo de m
+```
+
+Es la mezcla de dos listas, pero con 25.
+
+## Con los números del dibujo
+
+Nueve datos, y en la memoria caben tres. Los trozos en orden son 2 7 9, 1 4 8 y 3 5 6:
+
+| En memoria | Sale | Se lee |
+|---|---|---|
+| 2, 1, 3 | 1 | 4 |
+| 2, 4, 3 | 2 | 7 |
+| 7, 4, 3 | 3 | 5 |
+| 7, 4, 5 | 4 | 8 |
+| … | … | … |
+
+Nunca hay más de tres datos en memoria.
+
+## Cuánto cuesta
+
+Cada dato se lee y se escribe **dos veces**: una en cada fase. Con 100 GB son 200 GB leídos y 200 escritos. Con un disco que mueve 500 MB por segundo, unos 13 minutos solo de disco.
+
+| Si mezclaras de dos en dos | De golpe |
+|---|---|
+| 25 → 13 → 7 → 4 → 2 → 1 | 25 → 1 |
+| 5 pasadas por el disco | 1 pasada |
+
+Por eso se mezclan **todos a la vez**. Es la gran diferencia con la mezcla en memoria, donde ir de dos en dos no era un problema.
+
+¿Y elegir el menor entre 25 en cada paso? Mirarlos todos son 24 comparaciones por dato. Con un montículo, unas 5. Lo verás en la ruta 5.
+
+## Leer por bloques
+
+Pedir los datos de uno en uno sería lentísimo. Se reserva un **bloque** para cada trozo. Con 4 GB y 25 trozos, más uno para la salida, son 26 bloques de unos 150 MB. Cuando uno se vacía, se rellena de golpe.
+
+## Dónde se usa
+
+- **Bases de datos**: al ordenar una consulta enorme, crean archivos temporales. Hacen exactamente esto.
+- **La orden `sort`** de Linux, que ordena archivos más grandes que la memoria.
+- **Sistemas repartidos**: cada ordenador ordena su parte, y después se mezclan.
+
+La idea es de los años de las cintas magnéticas, que solo sabían avanzar. Hoy vale igual para discos y para datos en la nube.
+
+## Inténtalo
+
+<Construyelo ejercicio="trozos-en-orden" pide="Es la fase 1. Puedes usar el ordenamiento de tu lenguaje para cada trozo. La fase 2 ya la hiciste en el reto de la mezcla." />
+
+## Dudas frecuentes
+
+**¿Y si hay demasiados trozos?** Con miles, los bloques serían diminutos. Entonces se mezclan por grupos, en dos pasadas.
+
+**¿Con un disco rápido sigue importando?** Sí. Un disco moderno es mucho más rápido que los antiguos, pero la memoria aún le saca mucha ventaja.
+
+**¿No puedo usar una base de datos?** Claro, y muchas veces es lo mejor. Ya lo trae resuelto.
+
+<Ojo>
+
+**Cuenta con el espacio.** Mientras mezclas, existen a la vez los trozos y el resultado: necesitas al menos **otros 100 GB** libres, además del original.
+
+**Cierra y borra los archivos temporales**, también si algo falla a mitad.
+
+</Ojo>
+
+## En resumen
+
+- Lo caro es el **disco**: hay que leer seguido y pocas veces.
+- **Trozos en orden** en la memoria, y una **mezcla de todos a la vez**.
+- Cada dato se lee y se escribe **dos veces**.

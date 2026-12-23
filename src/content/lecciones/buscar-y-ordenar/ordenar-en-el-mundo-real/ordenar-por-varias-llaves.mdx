@@ -1,0 +1,128 @@
+---
+minutos: 10
+resumen: "Por ciudad y, dentro de cada ciudad, por edad. Dos maneras de hacerlo: un comparador que desempata o varias pasadas estables."
+preguntas:
+  - pregunta: "Ordenas por ciudad y después por nombre. ¿Cuándo se mira el nombre?"
+    opciones:
+      - texto: "Siempre"
+      - texto: "Solo si las ciudades son iguales"
+        bien: true
+      - texto: "Nunca"
+    explica: "La segunda llave solo desempata."
+  - pregunta: "Con pasadas estables, ¿por cuál llave empiezas?"
+    opciones:
+      - texto: "Por la menos importante"
+        bien: true
+      - texto: "Por la más importante"
+      - texto: "Da igual"
+    explica: "La última pasada es la que manda."
+  - pregunta: "¿Qué pasa si las pasadas no son estables?"
+    opciones:
+      - texto: "Va más lento"
+      - texto: "La segunda puede deshacer el orden de la primera"
+        bien: true
+      - texto: "Nada"
+    explica: "Los empates ya no conservarían el orden anterior."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Una lista de clientes ordenada **por ciudad** y, dentro de cada ciudad, **de mayor a menor edad**. Son dos criterios, y uno va en sentido contrario. ¿Cómo se lo explicas al ordenamiento?
+
+## Míralo paso a paso
+
+<Dibujo id="varias-llaves" />
+
+## La idea
+
+Es lo que haces con un diccionario: miras la primera letra; **solo si empatan**, la segunda.
+
+### Forma 1: un comparador que desempata
+
+```
+comparar(a, b)
+    si a.ciudad ≠ b.ciudad
+        decide la ciudad
+    si no
+        decide la edad, al revés
+```
+
+Un solo ordenamiento. Es lo normal cuando sabes todas las llaves de antemano. En muchos lenguajes hay una forma corta:
+
+- **Tuplas** (Python) o **arreglos** (PHP): se comparan valor a valor, en orden.
+- **Encadenar**: `thenComparing`, `ThenBy`, `then_with`, `cmp.Or`.
+- En JavaScript, `||`: si lo primero da 0, pasa a lo segundo.
+
+### Forma 2: varias pasadas estables
+
+Ordena primero por la llave **menos** importante y termina por la **más** importante. Los empates de cada pasada conservan el orden de la anterior. Es la idea de [radix](/buscar-y-ordenar/ordenar-sin-comparar/radix).
+
+Es lo que ocurre cuando alguien pulsa la cabecera «nombre» en una tabla y después «ciudad». Si el ordenamiento es estable, funciona sin que tú hagas nada.
+
+## El código
+
+<ElCodigo algoritmo="varias-llaves" />
+
+Con estos cuatro:
+
+| Nombre | Ciudad | Edad |
+|---|---|---|
+| Eva | Lima | 30 |
+| Leo | Cusco | 25 |
+| Ana | Lima | 41 |
+| Sol | Cusco | 38 |
+
+Algunas preguntas que hace el algoritmo:
+
+| Compara | Ciudad | Edad | Va antes |
+|---|---|---|---|
+| Eva y Leo | Lima > Cusco | no se mira | Leo |
+| Eva y Ana | empatan | 41 > 30 | Ana |
+| Leo y Sol | empatan | 38 > 25 | Sol |
+
+Queda: Sol, Leo, Ana, Eva.
+
+## Una llave al revés
+
+Para que solo **una** vaya de mayor a menor:
+
+- **Con números**, cambia el signo: −41 va antes que −30.
+- **Con textos** no hay signo. Cambia a y b de lado en esa comparación, o usa la función que lo invierte: `reversed`, `ThenByDescending`.
+- **Con dos pasadas**, cada una puede ir en su sentido.
+
+## Cuánto cuesta
+
+| Forma | Costo |
+|---|---|
+| Un comparador con k llaves | `O(n log n)`, y hasta k comparaciones cada vez |
+| k pasadas | k veces `O(n log n)` |
+
+La primera es mejor casi siempre: hace un solo ordenamiento y la mayoría de las veces decide la primera llave.
+
+## Inténtalo
+
+<Construyelo ejercicio="tabla-de-la-liga" pide="Puedes usar el ordenamiento de tu lenguaje. Junta cada equipo con sus puntos antes de ordenar." />
+
+## Dudas frecuentes
+
+**¿Puedo juntar las llaves en un solo texto?** Como «Lima041». Funciona si rellenas con ceros a la izquierda, pero es fácil equivocarse: sin los ceros, «9» va después que «41». Mejor un comparador.
+
+**¿Conviene una última llave que no se repita?** Sí. Añade un identificador al final, y el resultado será **siempre el mismo**, aunque el ordenamiento no sea estable. Es imprescindible si muestras páginas de resultados: sin eso, un producto puede salir en dos páginas.
+
+**¿Es igual en una base de datos?** Es la misma idea: `ORDER BY ciudad, edad DESC`. Y si no pones un desempate, el orden de los empates no está garantizado.
+
+<Ojo>
+
+**Empezar por la más importante es el error clásico** con varias pasadas. Si ordenas por ciudad y después por edad, la lista queda **por edad**, y la ciudad solo desempata.
+
+</Ojo>
+
+## En resumen
+
+- La segunda llave **solo desempata** a la primera.
+- Un comparador con varias llaves, o **pasadas estables de menos a más importante**.
+- Una llave final única hace el orden **repetible**.

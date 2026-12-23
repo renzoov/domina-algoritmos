@@ -1,0 +1,110 @@
+---
+minutos: 10
+resumen: "Busca el menor y ponlo el primero. Después, el menor de los que quedan. Muy pocos intercambios, siempre las mismas comparaciones."
+preguntas:
+  - pregunta: "La lista ya está ordenada. ¿Cuántas comparaciones hace la selección?"
+    opciones:
+      - texto: "Ninguna"
+      - texto: "n − 1"
+      - texto: "Las mismas que si estuviera desordenada"
+        bien: true
+    explica: "No tiene forma de saberlo: busca el menor cada vez."
+  - pregunta: "¿Cuántos intercambios hace como mucho con n datos?"
+    opciones:
+      - texto: "n − 1"
+        bien: true
+      - texto: "n²"
+      - texto: "n(n − 1) ÷ 2"
+    explica: "Uno por cada puesto, menos el último."
+  - pregunta: "¿Cuándo es útil?"
+    opciones:
+      - texto: "Cuando mover un dato es muy caro"
+        bien: true
+      - texto: "Cuando la lista está casi en orden"
+      - texto: "Con millones de datos"
+    explica: "Es, de los básicos, el que menos veces escribe."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tienes que ordenar cajas muy pesadas en una estantería. Mirar una etiqueta no cuesta nada; **mover una caja cuesta mucho**. ¿Cómo las ordenas moviéndolas lo menos posible?
+
+## Míralo paso a paso
+
+<Dibujo id="seleccion" />
+
+## La idea
+
+Es lo que haría cualquiera a mano:
+
+1. Busca la más pequeña de todas.
+2. Cámbiala con la que está en el primer puesto.
+3. Repite con las que quedan, a partir del segundo.
+
+La lista queda dividida en dos: a la izquierda, lo que **ya está en su sitio definitivo**; a la derecha, lo que falta. La frontera avanza un puesto por vuelta.
+
+El invariante es: «los i primeros son los i menores, y en orden». Cuando solo falta uno, ese tiene que ser el mayor, y se acabó.
+
+## El código
+
+<ElCodigo algoritmo="seleccion" />
+
+Con 5, 2, 4, 1, 3:
+
+| Puesto | Menor | Queda así | Compara |
+|---|---|---|---|
+| 0 | 1 | **1** 2 4 5 3 | 4 |
+| 1 | 2 | **1 2** 4 5 3 | 3 |
+| 2 | 3 | **1 2 3** 5 4 | 2 |
+| 3 | 4 | **1 2 3 4** 5 | 1 |
+
+**10** comparaciones, igual que la burbuja, pero solo **3** intercambios de verdad en vez de 7.
+
+Fíjate en que `menor` guarda **la posición**, no el valor. Si guardaras el valor, no sabrías con quién intercambiar.
+
+## Cuánto cuesta
+
+| Caso | Compara | Cambia |
+|---|---|---|
+| Ya ordenada | n(n − 1) ÷ 2 | 0 |
+| Al azar | n(n − 1) ÷ 2 | casi n |
+| Lo más posible | n(n − 1) ÷ 2 | n − 1 |
+
+Las comparaciones **no cambian nunca**: `O(n²)` en el mejor caso y en el peor. No aprende nada de cómo venía la lista. En cambio, los intercambios son `O(n)`, poquísimos. La memoria extra es `O(1)`.
+
+## Cuándo tiene sentido
+
+- **Escribir es caro**: por ejemplo, en memorias que se gastan con cada escritura.
+- **Solo quieres los k menores**: para tras k vueltas y tendrás los k primeros en orden, con unas k × n comparaciones.
+
+Esa segunda idea es la semilla de algo mejor. Lo caro es **buscar el menor** una y otra vez. Si hubiera una estructura que lo diera en `O(log n)`, todo costaría `O(n log n)`. Existe: es el **montículo**, y el algoritmo se llama ordenamiento por montículo. Está en la ruta 5.
+
+## Inténtalo
+
+<Construyelo ejercicio="menor-desde" pide="Es la búsqueda de dentro. Una de las pruebas tiene dos iguales." />
+
+## Dudas frecuentes
+
+**¿Se puede buscar el mayor y ponerlo al final?** Sí, es exactamente igual al revés.
+
+**¿Y si busco el menor y el mayor a la vez?** Darás la mitad de vueltas, pero cada una hace más comparaciones. Sigue siendo `O(n²)`.
+
+**¿Por qué intercambiar y no correr todos a la derecha?** Correr a todos conserva el orden, pero son hasta n escrituras por vuelta. Pierdes justo lo bueno de la selección.
+
+<Ojo>
+
+**No conserva el orden de los iguales.** Con 5a, 5b, 1, el 1 se cambia con 5a y queda 1, 5b, 5a. Los dos cincos han cambiado de orden. Si eso te importa, usa inserción.
+
+**La salida temprana no sirve aquí.** Que en una vuelta el menor ya estuviera en su sitio no dice nada del resto: en 1, 4, 3, 2 el primero está bien y lo demás no.
+
+</Ojo>
+
+## En resumen
+
+- Busca **el menor de los que faltan** y ponlo en su puesto.
+- Siempre las mismas comparaciones: `O(n²)`.
+- Es el que **menos mueve**: como mucho n − 1 intercambios.

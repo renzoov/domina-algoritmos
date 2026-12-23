@@ -1,0 +1,78 @@
+---
+titulo: "Reto: la clasificación"
+minutos: 20
+resumen: "Reconoce cada algoritmo por lo que deja a medias y ordena una clasificación sin perder los empates."
+preguntas:
+  - pregunta: "¿Cuál deja los k menores fijos al principio tras k vueltas?"
+    opciones:
+      - texto: "Inserción"
+      - texto: "Selección"
+        bien: true
+      - texto: "Shell"
+    explica: "La inserción solo deja en orden los que ya ha visto."
+  - pregunta: "Una lista tiene 12 inversiones. ¿Cuántos intercambios hace la burbuja?"
+    opciones:
+      - texto: "12"
+        bien: true
+      - texto: "24"
+      - texto: "Depende"
+    explica: "Cada intercambio de vecinos arregla exactamente una."
+  - pregunta: "¿Qué cambia si la inserción compara con mayor o igual?"
+    opciones:
+      - texto: "No ordena bien"
+      - texto: "Deja de ser estable y trabaja de más"
+        bien: true
+      - texto: "Es más rápida"
+    explica: "Corre también a los iguales, que cambian de orden."
+  - pregunta: "Con salto 3, ¿con quién se compara el dato de la posición 7?"
+    opciones:
+      - texto: "Con el de la 6"
+      - texto: "Con el de la 4"
+        bien: true
+      - texto: "Con el de la 10"
+    explica: "7 − 3 = 4. Si hace falta, después con el de la 1."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Este reto junta los cuatro ordenamientos básicos: cómo trabajan, cuándo conviene cada uno y las preguntas de **Ponte a prueba**.
+
+## Primera parte
+
+Alguien paró cada algoritmo a la mitad. ¿Cuál era?
+
+<Clasifica titulo="¿Quién lo dejó así?" pide="La lista era 6, 3, 5, 1, 4, 2 y cada uno ha dado dos vueltas completas." opciones={["Burbuja", "Selección", "Inserción"]} casos={[{ texto: "3, 1, 4, 2, 5, 6", es: "Burbuja", porque: "Los dos mayores, 5 y 6, ya están al final." }, { texto: "1, 2, 5, 6, 4, 3", es: "Selección", porque: "Los dos menores están delante: el 1 se cambió con el 6 y el 2, con el 3." }, { texto: "3, 5, 6, 1, 4, 2", es: "Inserción", porque: "Los tres primeros están en orden y el resto no se ha tocado." }]} />
+
+## Segunda parte
+
+En un torneo, `puntos[i]` son los puntos del jugador i. Hay que devolver **los números de los jugadores**, del que más puntos tiene al que menos. Si dos empatan, va antes el de número menor. No uses el ordenamiento de tu lenguaje.
+
+Con 10, 30, 10, 30 la respuesta es **1, 3, 0, 2**:
+
+| Jugador | Puntos | Puesto |
+|---|---|---|
+| 1 | 30 | 1.º |
+| 3 | 30 | 2.º (empata, pero su número es mayor) |
+| 0 | 10 | 3.º |
+| 2 | 10 | 4.º |
+
+**Pista 1.** No ordenes los puntos: perderías de quién son. Empieza con la lista de jugadores 0, 1, 2, 3 y ordena **esa**.
+
+**Pista 2.** Al comparar dos jugadores, mira sus puntos: `puntos[jugador]`.
+
+**Pista 3.** Los jugadores empiezan ordenados por número. Si usas un algoritmo **estable**, los empates salen bien solos. ¿Cuál elegirías?
+
+<Construyelo ejercicio="clasificacion" pide="De mayor a menor: corre a los que tienen menos puntos, y solo a esos." />
+
+La inserción compara `puntos[r[j − 1]] < puntos[jugador]`. Con ese `<` estricto, un jugador con los mismos puntos no se corre, y conserva su puesto.
+
+Ordenar **índices** en vez de datos es un truco muy útil: la lista original no se toca y cada movimiento es un simple número, aunque los datos sean enormes.
+
+## Lo que te llevas
+
+- **Burbuja**: los mayores se fijan al final. **Selección**: los menores se fijan al principio. **Inserción**: los primeros están en orden entre sí.
+- **Shell** es una inserción que salta.
+- Cambiar vecinos arregla **una inversión** por movimiento. Ese es su límite.
+- La inserción es la que **sobrevive** en los programas reales.
+
+Para romper el límite de `O(n²)` hace falta otra idea: partir el problema en dos. Empieza en la siguiente sección, el ordenamiento por mezcla.

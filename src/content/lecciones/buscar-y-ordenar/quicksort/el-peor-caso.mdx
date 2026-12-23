@@ -1,0 +1,121 @@
+---
+minutos: 11
+resumen: "Quicksort puede ser tan lento como la burbuja. Cuándo pasa, cuánto cuesta de verdad y cómo se evita."
+preguntas:
+  - pregunta: "Con el último como pivote, ¿cuántas comparaciones hace con 1000 datos ya en orden?"
+    opciones:
+      - texto: "Unas 10 000"
+      - texto: "499 500"
+        bien: true
+      - texto: "1000"
+    explica: "999 + 998 + … + 1."
+  - pregunta: "Además de lento, ¿qué otro problema tiene el peor caso?"
+    opciones:
+      - texto: "La pila puede llenarse"
+        bien: true
+      - texto: "Pierde datos"
+      - texto: "Ordena al revés"
+    explica: "Con n niveles hay n llamadas abiertas a la vez."
+  - pregunta: "¿Cómo se limita la pila a O(log n) siempre?"
+    opciones:
+      - texto: "Recursión solo con la parte pequeña y ciclo con la grande"
+        bien: true
+      - texto: "Usando la parte grande primero"
+      - texto: "No se puede"
+    explica: "La parte pequeña tiene como mucho la mitad."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Una empresa ordena sus facturas cada noche con un quicksort propio. Funciona bien durante meses. Un día alguien lo ejecuta **dos veces seguidas**, con la lista ya ordenada, y el programa se cuelga. No cambió ni una línea. ¿Qué pasó?
+
+## Míralo paso a paso
+
+<Dibujo id="peor-quick" />
+
+## La idea
+
+El último era el pivote, y en una lista en orden el último es **el mayor**. Todos los demás caen a su izquierda. La partición recorrió n datos para quitar **uno**.
+
+| Nivel | Quedan | Comparaciones |
+|---|---|---|
+| 1 | 1000 | 999 |
+| 2 | 999 | 998 |
+| 3 | 998 | 997 |
+| … | … | … |
+| 999 | 2 | 1 |
+
+En total, 999 × 1000 ÷ 2 = **499 500**. Es la misma suma de la burbuja: `O(n²)`. Al azar, con la misma cantidad, conté **12 216**.
+
+Con un millón de datos en orden serían medio billón de comparaciones: de una décima de segundo a muchos minutos.
+
+## Qué listas son malas
+
+Depende de cómo elijas el pivote:
+
+| Pivote | Su peor caso |
+|---|---|
+| El último o el primero | En orden, o al revés |
+| El del medio | Listas raras, hechas a propósito |
+| Con Lomuto, cualquiera | Todos iguales |
+| Al azar | Ninguna en concreto |
+
+## Y se llena la pila
+
+Hay otro problema. Son casi mil niveles, y cada uno es una **llamada abierta**. Con 100 000 datos, Python se queja enseguida, y Java o JavaScript pueden dar un [desbordamiento de pila](/fundamentos-y-analisis/recursion/desbordamiento-de-pila). El programa no va lento: **se rompe**.
+
+El arreglo es elegante. Tras partir hay dos trozos, uno pequeño y otro grande:
+
+```
+mientras el trozo tenga más de un dato
+    partir
+    ordenar la parte pequeña (recursión)
+    seguir con la parte grande (el ciclo)
+```
+
+La recursión solo entra en la parte pequeña, que tiene **como mucho la mitad**. Así nunca hay más de log₂ n llamadas abiertas: 20 con un millón, en el peor de los casos. El tiempo no mejora, pero la pila está a salvo.
+
+## ¿Es probable?
+
+Con datos al azar, o pivote al azar, casi nunca. Para llegar a `O(n²)` tendría que salir un pivote pésimo cientos de veces seguidas. Por eso se dice que quicksort es `O(n log n)` **en promedio**.
+
+Pero hay dos situaciones reales:
+
+- **Datos con forma**: en orden, casi en orden, al revés, con muchos iguales. Son muy frecuentes.
+- **Ataques.** Si una web ordena lo que le mandan, alguien puede fabricar la lista que la bloquea.
+
+## Los remedios
+
+1. **No uses el primero ni el último.** El del medio, al azar o la mediana de tres.
+2. **Trata bien los iguales**, con Hoare o con tres partes.
+3. **Recursión en la parte pequeña.**
+4. **Vigila los niveles.** Si hay demasiados, cambia a otro algoritmo con garantía. Es la idea de introsort, en la 23.3.
+
+Con los cuatro, el peor caso `O(n²)` desaparece de verdad.
+
+## Inténtalo
+
+<Construyelo ejercicio="comparaciones-de-quicksort" pide="Suma n − 1 por cada partición. Prueba con la lista en orden y compárala con n(n − 1) ÷ 2." />
+
+## Dudas frecuentes
+
+**Entonces, ¿quicksort es `O(n²)` o `O(n log n)`?** Las dos cosas, según el caso: peor, `O(n²)`; promedio, `O(n log n)`. Lo viste en [peor, mejor y caso promedio](/fundamentos-y-analisis/notacion-o-grande/peor-mejor-y-caso-promedio).
+
+**¿Mezclar los datos antes ayuda?** Sí. Desordenarlos al azar cuesta `O(n)` y equivale a elegir pivotes al azar. Suena absurdo desordenar para ordenar, pero funciona.
+
+**¿La mezcla tiene este problema?** No. Parte siempre por el centro.
+
+<Ojo>
+
+**Las pruebas con datos al azar no descubren este fallo.** Prueba siempre con: en orden, al revés, todos iguales y casi en orden.
+
+</Ojo>
+
+## En resumen
+
+- Un pivote en el extremo quita **uno** por vuelta: `O(n²)`.
+- También **llena la pila**; se evita con recursión en la parte pequeña.
+- Pivote razonable, iguales bien tratados y un **límite de niveles**.

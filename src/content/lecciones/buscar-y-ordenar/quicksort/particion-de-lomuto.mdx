@@ -1,0 +1,122 @@
+---
+minutos: 11
+resumen: "Partir dentro del mismo arreglo con un solo recorrido. La forma más fácil de entender y de escribir bien."
+preguntas:
+  - pregunta: "¿Qué señala «i» durante el recorrido?"
+    opciones:
+      - texto: "El sitio donde irá el próximo menor"
+        bien: true
+      - texto: "La posición del pivote"
+      - texto: "El dato que se está mirando"
+    explica: "Todo lo que hay antes de i ya es menor que el pivote."
+  - pregunta: "Al terminar, ¿con quién se intercambia el pivote?"
+    opciones:
+      - texto: "Con el primero"
+      - texto: "Con el que está en i"
+        bien: true
+      - texto: "Con el que está en i − 1"
+    explica: "En i está el primero de los que no son menores."
+  - pregunta: "¿Qué pasa si todos los datos son iguales?"
+    opciones:
+      - texto: "Va más rápido"
+      - texto: "Cada partición quita solo uno: O(n²)"
+        bien: true
+      - texto: "No ordena"
+    explica: "Ninguno es menor, así que todos caen al mismo lado."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Quieres partir un arreglo por el pivote **sin crear otro**. Solo puedes intercambiar datos entre sí. ¿Cómo juntas los menores delante en un solo recorrido?
+
+## Míralo paso a paso
+
+<Dibujo id="lomuto" />
+
+## La idea
+
+El pivote es el **último**. Hay dos posiciones:
+
+- `j` recorre la lista y **mira** cada dato.
+- `i` marca el **sitio donde irá el próximo menor**.
+
+Si el dato de j es menor que el pivote, se intercambia con el de i, e i avanza. Si no, no se hace nada.
+
+En todo momento la lista tiene cuatro zonas:
+
+```
+[ menores | los demás | sin mirar | P ]
+           ↑           ↑
+           i           j
+```
+
+Al llegar al final, todos los menores están antes de i. Se intercambia el pivote con el de la posición i, y ya está en su sitio.
+
+Es como ordenar la compra en una mesa: cada vez que encuentras algo frío, lo pones detrás del último frío, y lo que estaba ahí pasa al hueco.
+
+## El código
+
+<ElCodigo algoritmo="quick-lomuto" />
+
+La partición de 6, 2, 8, 1, 7, 3, **4**:
+
+| j | Dato | ¿Menor que 4? | La lista | i |
+|---|---|---|---|---|
+| 0 | 6 | No | 6 2 8 1 7 3 4 | 0 |
+| 1 | 2 | Sí | 2 6 8 1 7 3 4 | 1 |
+| 2 | 8 | No | igual | 1 |
+| 3 | 1 | Sí | 2 1 8 6 7 3 4 | 2 |
+| 4 | 7 | No | igual | 2 |
+| 5 | 3 | Sí | 2 1 3 6 7 8 4 | 3 |
+
+Al final se cambia el pivote con la posición 3: 2 1 3 **4** 7 8 6. Tres menores delante, tres mayores detrás. Devuelve 3.
+
+## Por qué es correcta
+
+El invariante: **antes de i, todos son menores; de i a j − 1, ninguno lo es**.
+
+- Al empezar, las dos zonas están vacías. Se cumple.
+- Si el dato nuevo no es menor, la segunda zona crece por la derecha.
+- Si es menor, cambia de sitio con el primero de la segunda zona. Las dos siguen siendo correctas.
+
+Cuando j llega al pivote, todo está clasificado.
+
+## Cuánto cuesta
+
+Una partición de n datos hace **n − 1 comparaciones**: `O(n)`, con `O(1)` de memoria. El número de intercambios es el número de menores, más el del pivote.
+
+A veces intercambia un dato **consigo mismo**, cuando i y j coinciden. No hace daño.
+
+## Ordenar todo
+
+`ordenar` parte y se llama dos veces, **sin el pivote**: de `desde` a `p − 1` y de `p + 1` a `hasta`. En Go, Rust y C# se pasa directamente un trozo del arreglo, que no copia nada.
+
+## Inténtalo
+
+<Construyelo ejercicio="particion-de-lomuto" pide="Solo la partición. La prueba compara la lista exacta, así que sigue los pasos tal cual." />
+
+## Dudas frecuentes
+
+**¿Por qué el último y no otro?** Por comodidad: así el pivote no estorba durante el recorrido. Si prefieres otro, **cámbialo primero con el último** y sigue igual.
+
+**¿Es la mejor partición?** Es la más clara. La de Hoare, que viene ahora, hace bastantes menos intercambios.
+
+**¿Quién era Lomuto?** Nico Lomuto. Jon Bentley dio a conocer su versión en un libro muy famoso, y por eso está en tantos cursos.
+
+<Ojo>
+
+**Con muchos iguales va fatal.** Si todos valen 5, ninguno es menor que el pivote: i no se mueve y se quita uno por vuelta. Es `O(n²)`, aunque no haya nada que ordenar. La 21.6 lo arregla.
+
+**Con la lista ya en orden, también.** El último es el mayor, y todos caen a su izquierda.
+
+</Ojo>
+
+## En resumen
+
+- `j` mira; `i` dice **dónde va el próximo menor**.
+- Al final, el pivote se cambia con el de **i**.
+- Fácil de escribir, pero débil con **muchos iguales**.

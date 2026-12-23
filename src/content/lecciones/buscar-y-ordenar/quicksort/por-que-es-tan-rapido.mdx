@@ -1,0 +1,104 @@
+---
+minutos: 11
+resumen: "Compara más que la mezcla y su peor caso es terrible. Aun así, suele ganar. La razón está en la memoria, no en las cuentas."
+preguntas:
+  - pregunta: "¿Quién hace menos comparaciones con datos al azar?"
+    opciones:
+      - texto: "Quicksort"
+      - texto: "La mezcla"
+        bien: true
+      - texto: "El montículo"
+    explica: "Quicksort gana por otras razones."
+  - pregunta: "¿Por qué aprovecha bien la caché?"
+    opciones:
+      - texto: "Recorre posiciones seguidas del mismo arreglo"
+        bien: true
+      - texto: "Porque usa muy poca pila"
+      - texto: "Porque salta mucho"
+    explica: "El procesador trae los vecinos por adelantado."
+  - pregunta: "¿Cuándo elegirías la mezcla?"
+    opciones:
+      - texto: "Nunca"
+      - texto: "Cuando necesitas que sea estable o un peor caso garantizado"
+        bien: true
+      - texto: "Cuando hay poca memoria"
+    explica: "Y también con listas enlazadas o archivos."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Mira las fichas. La mezcla es `O(n log n)` **siempre**, es estable y hace menos comparaciones. Quicksort puede caer a `O(n²)` y desordena los iguales. Sobre el papel pierde en todo menos en la memoria. ¿Por qué lleva sesenta años en las librerías?
+
+## Míralo paso a paso
+
+Medí los dos, y también el ordenamiento por montículo, con un millón de números al azar. En los tres casos es código sencillo, sin mejoras:
+
+<Dibujo id="medido" />
+
+## La idea
+
+La O mayúscula dice que son iguales. Las constantes, no. Hay tres razones.
+
+### 1. Mueve poco
+
+La partición de Hoare solo toca lo que está **en el lado equivocado**. Si un dato ya está bien, lo mira y sigue. La mezcla, en cambio, **copia todos los datos en todos los niveles**: 20 niveles de un millón, 20 millones de escrituras.
+
+Quicksort hizo **9,4** millones, menos de la mitad.
+
+### 2. Trabaja con datos vecinos
+
+Los marcadores avanzan de uno en uno, y el procesador ya tiene preparados los siguientes en su [caché](/fundamentos-y-analisis/medir-de-verdad/la-cache-del-procesador). Además, tras unos cuantos niveles, el trozo entero **cabe en la caché** y no hay que volver a la memoria.
+
+El montículo es el contraejemplo. Tampoco usa memoria extra y su peor caso es bueno, pero **salta** de la posición i a la 2i por todo el arreglo. Cada salto puede ser una espera.
+
+### 3. Su ciclo es mínimo
+
+«Compara con el pivote, avanza». El pivote no cambia, así que se queda en un registro del procesador. La mezcla tiene que vigilar dos listas, sus dos finales y dónde escribir.
+
+## Una pega moderna
+
+El procesador intenta **adivinar** el resultado de cada comparación para adelantar trabajo. Con un buen pivote, «¿es menor?» es sí la mitad de las veces: imposible de adivinar. Cada fallo cuesta unos 15 o 20 pasos de reloj.
+
+Las versiones más nuevas, como pdqsort, evitan la pregunta: en vez de decidir si mueven un dato, calculan **cuánto avanza** la posición, 0 o 1. Lo verás en la 23.4.
+
+## Cuándo elegir cada uno
+
+| Necesitas | Mejor |
+|---|---|
+| Ordenar números en memoria | Quicksort |
+| Conservar el orden de los iguales | Mezcla |
+| Tiempo garantizado | Mezcla o montículo |
+| Listas enlazadas o archivos | Mezcla |
+| Datos ya casi en orden | Una mezcla como Timsort |
+| Comparar es caro (textos) | Mezcla: compara menos |
+
+La última fila explica algo curioso. Python y Java usan **mezcla** para los objetos, donde comparar puede ser lento. Java usa **quicksort** para los números sueltos, donde comparar no cuesta nada.
+
+## Inténtalo
+
+Cuenta cuántos datos están en el lado equivocado: es el mínimo que hay que mover.
+
+<Construyelo ejercicio="fuera-de-lugar" pide="Primero averigua cuántos menores hay. Esos son los puestos de delante." />
+
+## Dudas frecuentes
+
+**¿Estos tiempos valen para mi ordenador?** Las cifras exactas, no: cambian con la máquina, el lenguaje y los datos. La forma suele parecerse. Compruébalo [midiendo](/fundamentos-y-analisis/medir-de-verdad/medir-tiempos-en-cada-lenguaje).
+
+**¿El montículo no sirve, entonces?** Sirve de red de seguridad: garantiza `O(n log n)` sin memoria. Es lo que usa introsort cuando quicksort va mal.
+
+**¿Se puede repartir entre varios núcleos?** Sí. Tras partir, los dos lados son independientes. La mezcla también se reparte bien.
+
+<Ojo>
+
+**No escribas tu quicksort para un programa real.** El de tu lenguaje lleva años de mejoras y trata casos que a ti no se te ocurrirán. Lo que ganas al aprenderlo es saber **qué esperar** de él.
+
+</Ojo>
+
+## En resumen
+
+- Compara más, pero **escribe menos** y no pide otro arreglo.
+- Recorre **vecinos**: la caché trabaja a su favor.
+- Si necesitas orden **estable** o garantías, la mezcla.

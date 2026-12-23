@@ -1,0 +1,114 @@
+---
+minutos: 10
+resumen: "Elige uno, pon los menores a su izquierda y los mayores a su derecha. Repite. Es el ordenamiento más usado del mundo."
+preguntas:
+  - pregunta: "Tras partir, ¿qué es seguro del pivote?"
+    opciones:
+      - texto: "Que ya está en su sitio definitivo"
+        bien: true
+      - texto: "Que es el menor"
+      - texto: "Que está en el medio"
+    explica: "Todos los menores están antes y todos los demás, después."
+  - pregunta: "¿Dónde está el trabajo en quicksort?"
+    opciones:
+      - texto: "Al partir"
+        bien: true
+      - texto: "Al juntar"
+      - texto: "En el caso base"
+    explica: "Es al revés que en la mezcla: aquí juntar no cuesta nada."
+  - pregunta: "¿Quién inventó quicksort?"
+    opciones:
+      - texto: "John von Neumann"
+      - texto: "Tony Hoare"
+        bien: true
+      - texto: "Donald Shell"
+    explica: "Lo ideó hacia 1959 y lo publicó en 1961."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+El ordenamiento por mezcla es rápido, pero necesita **otro arreglo** igual de grande. En 1959, el joven Tony Hoare quería ordenar palabras para traducir del ruso y buscó otra manera de dividir. La que encontró es, más de sesenta años después, la base de muchísimos ordenamientos reales.
+
+## Míralo paso a paso
+
+<Dibujo id="quick" />
+
+## La idea
+
+1. **Elige** un dato cualquiera: el **pivote**.
+2. **Parte** la lista: los menores que él, a un lado; los mayores, al otro.
+3. **Repite** con cada lado.
+
+Tras el paso 2, el pivote está **en su sitio definitivo**. Si tiene tres menores delante, su posición final es la 3, pase lo que pase con el resto. No se vuelve a tocar.
+
+Cuando todos los trozos tienen uno o ningún dato, todo está en su sitio. No hay que juntar nada: las partes ya están una detrás de otra.
+
+Imagina que ordenas a una clase por altura. Señalas a una persona: «los más bajos que Marta, a la izquierda; los demás, a la derecha». Marta ya no se mueve más. Y repites con cada grupo.
+
+## El código
+
+Esta versión crea listas nuevas. No es la que se usa en la práctica, pero se lee como la explicación:
+
+<ElCodigo algoritmo="quicksort" />
+
+Con 6, 2, 8, 1, 7, 3, 4:
+
+| Trozo | Pivote | Menores | Mayores |
+|---|---|---|---|
+| 6 2 8 1 7 3 4 | 4 | 2 1 3 | 6 8 7 |
+| 2 1 3 | 3 | 2 1 | ninguno |
+| 2 1 | 1 | ninguno | 2 |
+| 6 8 7 | 7 | 6 | 8 |
+
+Los pivotes quedan fijos: el 4 en la posición 3, el 3 en la 2, el 1 en la 0 y el 7 en la 5.
+
+## Mezcla y quicksort, frente a frente
+
+Las dos dividen y vencen, pero trabajan en momentos distintos:
+
+| | Mezcla | Quicksort |
+|---|---|---|
+| Partir | Gratis | **Aquí está el trabajo** |
+| Juntar | **Aquí está el trabajo** | Gratis |
+| Las mitades | Siempre iguales | Depende del pivote |
+| Memoria extra | `O(n)` | `O(log n)` de pila |
+
+La tercera fila es la importante. La mezcla corta siempre por el centro. Quicksort corta **por donde caiga el pivote**, y a veces cae muy mal.
+
+## Cuánto cuesta
+
+- Si cada pivote parte más o menos por la mitad, hay log n niveles de n comparaciones: `O(n log n)`.
+- Con datos al azar, el promedio también es `O(n log n)`.
+- Si cada pivote es el menor o el mayor, se quita **uno** cada vez: `O(n²)`.
+
+Ese peor caso tiene su lección, la 21.5, y varios remedios.
+
+## Inténtalo
+
+<Construyelo ejercicio="parte-por-pivote" pide="Es el corazón de quicksort. Separa también los iguales: te servirá en la 21.6." />
+
+## Dudas frecuentes
+
+**¿El pivote tiene que ser el último?** No, puede ser cualquiera. El resultado es el mismo; cambia cuánto se tarda.
+
+**¿Qué hago con los iguales al pivote?** Pueden ir a cualquiera de los dos lados. Aquí van con los mayores. Lo que no puedes es **perderlos**: si usas `<` para unos y `>` para otros, los iguales desaparecen.
+
+**¿Es estable?** Esta versión con listas podría serlo con algo de cuidado. Las que se usan de verdad, no.
+
+<Ojo>
+
+**Saca el pivote antes de partir.** Si lo dejas en la lista de los mayores y resulta ser el menor, esa lista es igual que la de antes y la recursión **no termina**.
+
+**Esta versión gasta memoria.** Crea listas en cada paso. La gracia de quicksort es partir **dentro del mismo arreglo**, y eso viene ahora.
+
+</Ojo>
+
+## En resumen
+
+- Elige un **pivote**, parte en menores y mayores, repite.
+- El pivote queda en su sitio **para siempre**.
+- `O(n log n)` de promedio; depende de **dónde caiga** el pivote.

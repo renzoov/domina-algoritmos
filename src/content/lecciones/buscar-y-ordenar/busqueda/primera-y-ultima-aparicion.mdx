@@ -1,0 +1,121 @@
+---
+minutos: 11
+resumen: "Con repetidos, la búsqueda binaria te da uno cualquiera. Un cambio de una línea te da el primero, o el último."
+preguntas:
+  - pregunta: "Encuentras el valor buscado en el medio y quieres la primera aparición. ¿Qué haces?"
+    opciones:
+      - texto: "Devolver esa posición"
+      - texto: "Anotarla y seguir por la izquierda"
+        bien: true
+      - texto: "Retroceder de uno en uno"
+    explica: "Puede haber otro antes. Retroceder de uno en uno puede costar O(n)."
+  - pregunta: "La primera está en la 4 y la última en la 9. ¿Cuántas veces aparece?"
+    opciones:
+      - texto: "5"
+      - texto: "6"
+        bien: true
+      - texto: "9"
+    explica: "9 − 4 + 1. Los dos extremos cuentan."
+  - pregunta: "¿Cuánto cuesta contar así las apariciones?"
+    opciones:
+      - texto: "O(log n)"
+        bien: true
+      - texto: "O(n)"
+      - texto: "O(1)"
+    explica: "Son dos búsquedas binarias."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Una lista ordenada guarda la hora de cada visita a una web, y quieres saber cuántas hubo a las 15. Hay miles de «15» seguidos. La búsqueda binaria encuentra **uno**, pero no sabes cuál. Necesitas **el primero y el último**.
+
+## Míralo paso a paso
+
+<Dibujo id="extremo" />
+
+## La idea
+
+La búsqueda binaria normal para en cuanto encuentra el valor. Aquí **no pares**. Piensa: «he encontrado uno, pero quizá haya otro antes».
+
+1. Anota la posición en `respuesta`.
+2. Descarta el medio **y todo lo de su derecha**: ahí no puede haber uno anterior.
+3. Sigue buscando en la izquierda.
+
+Si aparece otro, sustituye la respuesta. Si no, la que tenías era la buena. Para la última aparición es igual, siguiendo por la derecha.
+
+Es como buscar la primera página de un capítulo. Abres el libro, caes dentro del capítulo, pones el dedo ahí y sigues mirando **hacia atrás**.
+
+## El código
+
+<ElCodigo algoritmo="primera-y-ultima" />
+
+Buscando la **primera** vez que sale el 3 en 1, 3, 3, 3, 3, 5, 8, 9:
+
+| Tramo | medio | Valor | Anota | Sigue |
+|---|---|---|---|---|
+| 0 a 7 | 3 | 3 | 3 | ← |
+| 0 a 2 | 1 | 3 | 1 | ← |
+| 0 a 0 | 0 | 1 | | → |
+| vacío | | | **1** | fin |
+
+La respuesta pasó de 3 a 1. Después se miró el 1, que es menor, y no quedó nada. La primera está en la **1**, y con la otra función, la última está en la **4**.
+
+## Por qué no retroceder a mano
+
+Parece más fácil: encuentra uno con la búsqueda normal y retrocede hasta que cambie el valor. Funciona, pero si **toda la lista** es un 3, desde el medio retrocedes n ÷ 2 pasos. Habrías convertido `O(log n)` en `O(n)`.
+
+Con un millón de iguales son 500 000 pasos frente a 20.
+
+## Cuántas veces aparece
+
+Con los dos extremos se cuenta sin recorrer:
+
+`cantidad = última − primera + 1`
+
+En el ejemplo, 4 − 1 + 1 = **4**. El `+ 1` se olvida mucho: de la 1 a la 4 hay cuatro posiciones, no tres.
+
+Si no está, las dos funciones devuelven −1, y la cuenta daría −1 − (−1) + 1 = 1. **Comprueba antes** que exista.
+
+## Preguntas que se responden igual
+
+| Pregunta | Cómo |
+|---|---|
+| ¿Cuántos valen 3? | última − primera + 1 |
+| ¿Cuántos son menores que 3? | la posición del primer 3 |
+| ¿Cuántos hay entre 10 y 20? | último ≤ 20 menos primero ≥ 10, más 1 |
+
+La tercera necesita encontrar un sitio aunque el valor no esté. Es la próxima lección.
+
+## Cuánto cuesta
+
+`O(log n)` cada extremo, y `O(1)` de memoria. A diferencia de la búsqueda normal, esta **no termina antes** aunque acierte a la primera: siempre llega hasta el final.
+
+## Inténtalo
+
+<Construyelo ejercicio="cuantas-veces" pide="Dos búsquedas y una resta. Una de las pruebas busca un número que no está." />
+
+## Dudas frecuentes
+
+**¿Es lo que hacen `bisect_left` y `bisect_right` de Python?** Casi. Devuelven un sitio **donde insertar**: la izquierda, el del primero; la derecha, uno **después** del último.
+
+**¿La búsqueda de mi lenguaje da la primera?** No te fíes. `Arrays.binarySearch` de Java y `Array.BinarySearch` de C# dan una cualquiera. `slices.BinarySearch` de Go sí da la primera.
+
+**¿Puedo juntar las dos en una función?** Sí, con un parámetro que diga hacia dónde seguir, como en la mayoría de los códigos de arriba.
+
+<Ojo>
+
+**Al acertar, mueve también el límite.** Si solo anotas la respuesta y no cambias `der`, el ciclo no termina nunca.
+
+**No uses `der ← medio` con `izq <= der`.** Cuando quede un solo dato, el rango no se reducirá.
+
+</Ojo>
+
+## En resumen
+
+- Al encontrarlo: **anota y sigue**, sin parar.
+- Primera: por la **izquierda**. Última: por la **derecha**.
+- `última − primera + 1` cuenta los iguales en `O(log n)`.

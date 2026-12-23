@@ -1,0 +1,91 @@
+---
+titulo: "Reto: el medallero"
+minutos: 20
+resumen: "Decide qué ordenamiento encaja en cada caso real y ordena un medallero con cuatro criterios."
+preguntas:
+  - pregunta: "¿Qué tienen en común Timsort y pdqsort?"
+    opciones:
+      - texto: "Aprovechan los datos que ya vienen en orden"
+        bien: true
+      - texto: "Son estables"
+      - texto: "No usan memoria"
+    explica: "Pero solo Timsort es estable."
+  - pregunta: "Un comparador devuelve 0. ¿Qué va antes en un orden estable?"
+    opciones:
+      - texto: "El menor"
+      - texto: "El que ya iba antes"
+        bien: true
+      - texto: "Cualquiera de los dos"
+    explica: "Es la definición de estable."
+  - pregunta: "Ordenas por edad y después, con otra pasada estable, por ciudad. ¿Cómo queda?"
+    opciones:
+      - texto: "Por ciudad y, dentro, por edad"
+        bien: true
+      - texto: "Por edad y, dentro, por ciudad"
+      - texto: "Solo por ciudad, con las edades revueltas"
+    explica: "La última pasada es la que manda."
+  - pregunta: "¿Por qué introsort nunca es O(n²)?"
+    opciones:
+      - texto: "Porque elige pivotes perfectos"
+      - texto: "Porque cambia a montículo tras demasiados niveles"
+        bien: true
+      - texto: "Porque usa memoria extra"
+    explica: "El presupuesto de niveles corta los malos casos."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Este reto cierra la sección **y la ruta**: estabilidad, los ordenamientos reales, comparadores y varias llaves, además de las preguntas de **Ponte a prueba**.
+
+## Primera parte
+
+<Clasifica titulo="¿Qué necesitas?" pide="Piensa en los empates, en la memoria y en si los datos ya traen orden." opciones={["Uno estable", "Uno sin memoria extra", "Uno externo"]} casos={[{ texto: "Correos en orden de llegada, que ahora se agrupan por remitente sin perder ese orden.", es: "Uno estable", porque: "Los del mismo remitente empatan y deben conservar su orden." }, { texto: "Cien millones de números sueltos, con la memoria casi llena.", es: "Uno sin memoria extra", porque: "No hay nada que conservar en los empates: un quicksort vigilado." }, { texto: "300 GB de registros en un portátil.", es: "Uno externo", porque: "No caben: trozos en orden y mezcla." }, { texto: "Una tabla web que se ordena pulsando una columna y después otra.", es: "Uno estable", porque: "Cada pulsación respeta la anterior." }, { texto: "Medio millón de identificadores distintos en un programa pequeño.", es: "Uno sin memoria extra", porque: "Son números sin repetir: la estabilidad no aporta nada." }]} />
+
+## Segunda parte
+
+Ordena un medallero. `medallas[i]` son los `[oros, platas, bronces]` de `paises[i]`:
+
+1. Más **oros** va antes.
+2. Si empatan, más **platas**.
+3. Si empatan, más **bronces**.
+4. Si todo empata, por **orden alfabético**.
+
+| País | Oros | Platas | Bronces |
+|---|---|---|---|
+| Chile | 2 | 3 | 0 |
+| Peru | 2 | 1 | 0 |
+| Cuba | 1 | 9 | 9 |
+
+Chile y Peru empatan en oros, y decide la plata. Cuba tiene 19 medallas y va la última: solo se miran las platas **si empatan los oros**.
+
+**Pista 1.** Las medallas y los países están en listas separadas. Júntalos en parejas, o ordena los índices.
+
+**Pista 2.** Tres llaves van de mayor a menor y una de menor a mayor. ¿Cómo se le da la vuelta a un número?
+
+**Pista 3.** En Python, una tupla con los números en negativo y el nombre al final. En JavaScript, cuatro comparaciones unidas con `||`.
+
+<Construyelo ejercicio="medallero" pide="Puedes usar el ordenamiento de tu lenguaje: el trabajo está en el comparador." />
+
+Como el nombre no se repite, **nunca hay empates de verdad**: el resultado es siempre el mismo, sea estable el ordenamiento o no.
+
+## Lo que te llevas de la sección
+
+- **Estable**: los empates conservan su orden.
+- **Timsort** aprovecha tramos; **introsort** se vigila; **pdqsort** reconoce patrones.
+- Un comparador responde con **un signo**, y tiene que ser coherente.
+- Si no cabe en memoria: **trozos y mezcla**.
+
+## Lo que te llevas de la ruta
+
+| Si necesitas | Piensa en |
+|---|---|
+| Encontrar en datos con orden | Búsqueda binaria |
+| La menor cantidad que alcanza | Búsqueda por la respuesta |
+| Pocos datos, o casi en orden | Inserción |
+| Garantías y empates | Mezcla |
+| Velocidad en memoria | Quicksort |
+| Solo el k-ésimo | Quickselect |
+| Pocos valores posibles | Conteo |
+| Un programa de verdad | El de tu lenguaje |
+
+Una lista ordenada se busca muy rápido, pero insertar en ella cuesta `O(n)`. ¿Y si pudieras buscar **e** insertar en `O(log n)`? Para eso hay que salir de la fila y empezar a ramificarse: es la **ruta 5, Árboles**.

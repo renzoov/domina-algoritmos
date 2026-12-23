@@ -1,0 +1,74 @@
+---
+titulo: "Reto: juntar varias listas"
+minutos: 20
+resumen: "Decide cuándo conviene la mezcla y junta varias listas ordenadas en una sola."
+preguntas:
+  - pregunta: "Con 1000 datos, ¿cuántos niveles tiene la mezcla?"
+    opciones:
+      - texto: "7"
+      - texto: "10"
+        bien: true
+      - texto: "500"
+    explica: "2 elevado a 10 es 1024."
+  - pregunta: "¿Cuál es el principal defecto de la mezcla en arreglos?"
+    opciones:
+      - texto: "Necesita O(n) de memoria extra"
+        bien: true
+      - texto: "Su peor caso es O(n²)"
+      - texto: "No es estable"
+    explica: "Su tiempo es siempre O(n log n) y es estable."
+  - pregunta: "Mezclas listas de 3 y 5 datos. ¿Cuántas comparaciones como mucho?"
+    opciones:
+      - texto: "7"
+        bien: true
+      - texto: "8"
+      - texto: "15"
+    explica: "n + m − 1."
+  - pregunta: "Una lista tiene 0 inversiones. ¿Qué sabes?"
+    opciones:
+      - texto: "Que no tiene repetidos"
+      - texto: "Que está en orden"
+        bien: true
+      - texto: "Que está vacía"
+    explica: "Ninguna pareja está al revés. Puede haber iguales."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Este reto junta la sección: partir, mezclar, contar niveles e inversiones, y las preguntas de **Ponte a prueba**.
+
+## Primera parte
+
+<Clasifica titulo="¿Conviene la mezcla?" pide="Piensa en la memoria, en la estabilidad y en cómo se guardan los datos." opciones={["Sí, es ideal", "Mejor otra cosa"]} casos={[{ texto: "Una lista enlazada de un millón de nodos.", es: "Sí, es ideal", porque: "Solo camina hacia delante y no pide otro arreglo." }, { texto: "Doce números en un aparato con muy poca memoria.", es: "Mejor otra cosa", porque: "La inserción es más corta, más rápida ahí y no gasta nada." }, { texto: "Un archivo enorme que no cabe en la memoria.", es: "Sí, es ideal", porque: "Se ordena por trozos y se mezclan leyendo poco a poco." }, { texto: "Pedidos por fecha que, dentro de cada día, deben seguir como estaban.", es: "Sí, es ideal", porque: "Es estable." }, { texto: "Agregar un solo dato a una lista ya ordenada.", es: "Mejor otra cosa", porque: "Basta con insertarlo en su sitio: O(n)." }]} />
+
+## Segunda parte
+
+Varias tiendas te mandan sus ventas, cada una ya en orden. Júntalas **en una sola lista en orden**.
+
+Con 1 4 7, 2 5 y 3 6 8 9, el resultado es 1 2 3 4 5 6 7 8 9.
+
+**Pista 1.** Ya sabes mezclar dos. ¿Y si mezclas la primera con la segunda, el resultado con la tercera, y así?
+
+**Pista 2.** Funciona, pero los datos de la primera lista se copian **en cada mezcla**. Con k listas y N datos en total, son hasta k × N copias.
+
+**Pista 3.** Mezcla **por parejas**: la primera con la segunda, la tercera con la cuarta… Queda la mitad de listas. Repite hasta que quede una. ¿Te suena?
+
+<Construyelo ejercicio="mezcla-varias" pide="Cuidado con un número impar de listas, con las vacías y con no recibir ninguna." />
+
+Cada ronda copia los N datos una vez, y las rondas son log₂ k:
+
+| Con 1000 listas y un millón de datos | Copias |
+|---|---|
+| Una detrás de otra | unos 500 millones |
+| Por parejas | unos 10 millones |
+
+Es la versión de abajo hacia arriba, empezando con trozos que ya venían hechos. Hay otra solución con un montículo, igual de rápida, que verás en la ruta 5.
+
+## Lo que te llevas
+
+- **Dividir** no cuesta; el trabajo está en **mezclar**.
+- log n niveles de n pasos: `O(n log n)`, pase lo que pase.
+- El `<=` la hace **estable**, y el resto **no se olvida**.
+- Pide `O(n)` de memoria en arreglos, y casi nada en listas enlazadas.
+
+¿Se puede tener la misma velocidad **sin** la memoria extra? Quicksort lo intenta, y lo consigue casi siempre. Es la siguiente sección.

@@ -1,0 +1,112 @@
+---
+minutos: 11
+resumen: "Inserción a saltos: primero mueve los datos lejos, después cada vez más cerca. Una idea de 1959 que cambia mucho con muy poco código."
+preguntas:
+  - pregunta: "¿Qué problema de la inserción resuelve?"
+    opciones:
+      - texto: "Que cada dato avanza de uno en uno"
+        bien: true
+      - texto: "Que usa mucha memoria"
+      - texto: "Que no es estable"
+    explica: "Con saltos largos, uno que está lejos llega en pocos pasos."
+  - pregunta: "¿Con qué salto debe terminar siempre?"
+    opciones:
+      - texto: "Con n ÷ 2"
+      - texto: "Con 2"
+      - texto: "Con 1"
+        bien: true
+    explica: "La última pasada es una inserción normal, que garantiza el orden."
+  - pregunta: "Tras la pasada con salto 4, ¿qué está en orden?"
+    opciones:
+      - texto: "Toda la lista"
+      - texto: "Cada grupo de datos separados por 4 puestos"
+        bien: true
+      - texto: "Los 4 primeros"
+    explica: "Las posiciones 0, 4, 8… están en orden entre sí, y las 1, 5, 9… también."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+En la inserción, si el menor está al final, tiene que retroceder **puesto a puesto** hasta el principio. Con 1000 datos son 999 movimientos para colocar uno. ¿Y si pudiera dar saltos grandes?
+
+## Míralo paso a paso
+
+<Dibujo id="shell" />
+
+## La idea
+
+Donald Shell la publicó en 1959. Haz inserción, pero comparando cada dato con el que está **varios puestos antes**, no con su vecino.
+
+Con salto 4, la lista se trata como cuatro listas mezcladas: las posiciones 0 y 4, las 1 y 5, las 2 y 6, las 3 y 7. Cada una se ordena por su cuenta. Después repites con salto 2, y por último con salto **1**, que es la inserción de siempre.
+
+¿Para qué tantas vueltas, si la última ya lo ordena todo? Porque llega **casi hecho**. Los saltos largos ya llevaron cada dato cerca de su sitio, y la inserción es rapidísima con listas casi en orden.
+
+## El código
+
+<ElCodigo algoritmo="shell" />
+
+Compáralo con la inserción: es el mismo código, con `salto` donde antes había un 1, y un ciclo más por fuera.
+
+Con 8, 5, 3, 7, 1, 6, 2, 4:
+
+| Salto | Queda así | Movimientos |
+|---|---|---|
+| 4 | 1 5 2 4 8 6 3 7 | 3 |
+| 2 | 1 4 2 5 3 6 8 7 | 2 |
+| 1 | 1 2 3 4 5 6 7 8 | 4 |
+
+**9** movimientos. La inserción sola necesita **19** con la misma lista.
+
+Mira el 8: en un solo movimiento pasó de la posición 0 a la 4. El 1 hizo el camino contrario.
+
+## Cuánto cuesta
+
+Es una pregunta sorprendentemente difícil, porque **depende de los saltos**:
+
+| Saltos | Peor caso |
+|---|---|
+| n ÷ 2, n ÷ 4, …, 1 (los de aquí) | `O(n²)` |
+| 1, 3, 7, 15, 31… | `O(n√n)` |
+| 1, 2, 3, 4, 6, 8, 9, 12… | `O(n log² n)` |
+
+La primera fila asusta, pero es un caso raro. Con 1000 datos al azar conté comparaciones y movimientos juntos: la inserción necesita 476 348 pasos y Shell, **24 139**. Unas 20 veces menos.
+
+Hay una lista de saltos obtenida probando, muy usada: 1, 4, 10, 23, 57, 132, 301, 701. Va muy bien, y **nadie ha demostrado** cuál es la mejor posible.
+
+La memoria extra es `O(1)`.
+
+## Cuándo se usa
+
+En programas pequeños donde no cabe otra cosa: aparatos con muy poca memoria, o código que no puede usar recursión. Es corto, no pide memoria y aguanta bien unos miles de datos.
+
+Para lo demás hay métodos `O(n log n)` más rápidos, que empiezan en la siguiente sección.
+
+## Inténtalo
+
+<Construyelo ejercicio="pasada-con-salto" pide="Parte de la inserción y cambia cada 1 por el salto. ¿Dónde empieza ahora i?" />
+
+## Dudas frecuentes
+
+**¿Por qué el ciclo de i va de uno en uno y no de salto en salto?** Porque así pasa por todas las listas mezcladas en un solo recorrido. Cada dato mira hacia atrás dentro de la suya.
+
+**¿Qué tienen de malo los saltos n ÷ 2, n ÷ 4…?** Con n potencia de 2, todos son pares menos el último. Las posiciones pares y las impares **no se comparan nunca** hasta la pasada final. Si los grandes están todos en las pares, el trabajo queda para el final.
+
+**¿Es la misma idea que la búsqueda por saltos?** Se parecen en avanzar rápido primero y despacio después, pero aquella busca y esta ordena.
+
+<Ojo>
+
+**No es estable.** Dos iguales pueden caer en listas distintas y adelantarse.
+
+**El salto 1 no se puede quitar.** Sin él, la lista queda casi en orden, que es lo mismo que decir desordenada. Vigila cómo divides: 3 ÷ 2 debe dar 1, y 1 ÷ 2 debe dar 0 para terminar.
+
+</Ojo>
+
+## En resumen
+
+- Es una inserción **a saltos**, cada vez más cortos, hasta 1.
+- Los saltos largos dejan la lista **casi en orden** para el final.
+- Sin memoria extra, y mucho mejor que `O(n²)` en la práctica.

@@ -1,0 +1,77 @@
+---
+titulo: "Reto: el camión justo"
+minutos: 20
+resumen: "Elige qué búsqueda conviene y encuentra la menor carga de un camión para repartir a tiempo."
+preguntas:
+  - pregunta: "En una lista ordenada de 1000, ¿cuántas vueltas da como mucho la búsqueda binaria?"
+    opciones:
+      - texto: "500"
+      - texto: "10"
+        bien: true
+      - texto: "32"
+    explica: "2 elevado a 10 es 1024."
+  - pregunta: "Buscas dónde insertar el 7 en 7, 7, 9 y quieres ponerlo antes de los iguales. ¿Qué posición es?"
+    opciones:
+      - texto: "0"
+        bien: true
+      - texto: "2"
+      - texto: "3"
+    explica: "Es la del primero que no es menor que 7."
+  - pregunta: "«Con 12 alcanza y con 9 no». ¿Dónde está la respuesta mínima?"
+    opciones:
+      - texto: "En 12, seguro"
+      - texto: "Entre 10 y 12"
+        bien: true
+      - texto: "En 9"
+    explica: "El 10 y el 11 están por probar."
+  - pregunta: "En una lista rotada, el primero es menor que el último. ¿Qué sabes?"
+    opciones:
+      - texto: "Que tiene repetidos"
+      - texto: "Que no está girada"
+        bien: true
+      - texto: "Que el menor está en el medio"
+    explica: "Si hubiera una caída, el último sería menor que el primero."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Este reto junta las ocho lecciones: qué búsqueda usar, dónde está la frontera y las preguntas de **Ponte a prueba**.
+
+## Primera parte
+
+<Clasifica titulo="¿Qué búsqueda usas?" pide="Fíjate en si hay orden y en cuántas veces vas a buscar." opciones={["Lineal", "Binaria", "Por la respuesta", "Ninguna: un conjunto"]} casos={[{ texto: "Una lista desordenada de 30 nombres, y buscas uno una vez.", es: "Lineal", porque: "Preparar los datos costaría más." }, { texto: "Un millón de fechas en orden: ¿cuántas son anteriores a hoy?", es: "Binaria", porque: "Es la posición de la primera que no es anterior." }, { texto: "La menor velocidad con la que llegas a tiempo.", es: "Por la respuesta", porque: "Si llegas con una, llegas con todas las mayores." }, { texto: "Miles de preguntas de «¿está este usuario?», sin que importe el orden.", es: "Ninguna: un conjunto", porque: "O(1) de promedio cada una." }, { texto: "El primer pedido de más de 100 euros, en orden de llegada.", es: "Lineal", porque: "Los importes no están en orden." }, { texto: "El mayor tamaño de letra con el que un texto cabe en la pantalla.", es: "Por la respuesta", porque: "Si uno cabe, los menores también." }]} />
+
+## Segunda parte
+
+Un camión hace **un viaje al día**. Los paquetes esperan en fila y se cargan **en ese orden**, sin partirlos. Tienes que entregarlos en un número de días. ¿Cuál es la menor capacidad que necesita el camión?
+
+Con pesos 3, 2, 2, 4, 1, 4 y 3 días, la respuesta es **6**:
+
+| Día | Paquetes | Peso |
+|---|---|---|
+| 1 | 3, 2 | 5 |
+| 2 | 2, 4 | 6 |
+| 3 | 1, 4 | 5 |
+
+Con 5 harían falta cuatro días: 3 + 2, 2, 4 + 1 y 4.
+
+**Pista 1.** Si con una capacidad llegas a tiempo, con más también. ¿A qué lección te recuerda?
+
+**Pista 2.** ¿Entre qué valores está la respuesta? Tiene que caber el paquete **más pesado**. Y con **la suma** de todos basta un día.
+
+**Pista 3.** Para comprobar una capacidad, carga paquetes mientras quepan. Cuando uno no quepa, empieza otro día.
+
+<Construyelo ejercicio="capacidad-del-camion" pide="Escribe primero la función que cuenta los días para una capacidad. Después, busca la frontera." />
+
+Cada comprobación es `O(n)`, y se hacen `log(suma)`. Con 50 000 paquetes de hasta 500 kilos, la suma llega a 25 millones: 25 comprobaciones.
+
+Fíjate en el límite de abajo: si empiezas en 1 en vez de en el paquete más pesado, habrá capacidades en las que un paquete **no cabe nunca**, y tu función tendría que tratarlo aparte.
+
+## Lo que te llevas
+
+- Sin orden, **lineal**. Con orden, **por mitades**. Con muchas preguntas, un **conjunto**.
+- Todas las búsquedas por mitades encuentran una **frontera** entre «no» y «sí».
+- La lista puede no existir: basta con poder **comprobar** una respuesta.
+- Una plantilla, siempre la misma, y pruebas con **0, 1 y 2** datos.
+
+Casi todo esto pide datos en orden. ¿Y quién los ordena? Eso empieza en la siguiente sección.

@@ -1,0 +1,122 @@
+---
+minutos: 10
+resumen: "Compara vecinos y cámbialos si están al revés. El primero que aprende todo el mundo, y el que casi nadie usa."
+preguntas:
+  - pregunta: "Tras la primera pasada, ¿qué es seguro?"
+    opciones:
+      - texto: "Que el menor está al principio"
+      - texto: "Que el mayor está al final"
+        bien: true
+      - texto: "Que la lista está ordenada"
+    explica: "El mayor gana todas las comparaciones y va siendo empujado hasta el final."
+  - pregunta: "Una pasada termina sin ningún intercambio. ¿Qué significa?"
+    opciones:
+      - texto: "La lista ya está ordenada"
+        bien: true
+      - texto: "Hay que dar otra pasada"
+      - texto: "Hay un error"
+    explica: "Si ningún vecino está al revés, todos están en orden."
+  - pregunta: "¿Cuántas comparaciones hace, como mucho, con 5 datos?"
+    opciones:
+      - texto: "5"
+      - texto: "10"
+        bien: true
+      - texto: "25"
+    explica: "4 + 3 + 2 + 1."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tienes una fila de personas y quieres ordenarlas por altura, pero solo puedes mirar **a dos vecinos a la vez**. Si el de la izquierda es más alto, se cambian. ¿Se puede ordenar toda la fila solo con eso? Sí, si tienes paciencia.
+
+## Míralo paso a paso
+
+<Dibujo id="burbuja" />
+
+## La idea
+
+Recorre la lista de izquierda a derecha comparando cada dato con el siguiente. Si están al revés, **intercámbialos**.
+
+Fíjate en el mayor de todos. En cuanto lo alcanzas, gana cada comparación y avanza un puesto, y otro, hasta el final. Es como una burbuja que sube, y de ahí viene el nombre.
+
+Después de una pasada, el mayor está **en su sitio definitivo**. Tras dos, los dos mayores. Así que cada pasada puede terminar un puesto antes.
+
+```
+para fin de n − 1 a 1
+    para i de 0 a fin − 1
+        si lista[i] > lista[i + 1]
+            intercambiar los dos
+    si no hubo intercambios
+        terminar
+```
+
+## El código
+
+<ElCodigo algoritmo="burbuja" />
+
+Con 5, 2, 4, 1, 3:
+
+| Pasada | Queda así | Cambios |
+|---|---|---|
+| 1 | 2 4 1 3 **5** | 4 |
+| 2 | 2 1 3 **4 5** | 2 |
+| 3 | 1 2 **3 4 5** | 1 |
+| 4 | **1 2 3 4 5** | 0: termina |
+
+Son 4 + 3 + 2 + 1 = **10** comparaciones y **7** intercambios. La cuarta pasada no cambió nada, pero hizo falta para saber que estaba lista.
+
+## Cuánto cuesta
+
+| Caso | Comparaciones | O |
+|---|---|---|
+| Ya ordenada | n − 1 | `O(n)` |
+| Al azar | unas n² ÷ 2 | `O(n²)` |
+| Al revés | n(n − 1) ÷ 2 | `O(n²)` |
+
+La suma (n − 1) + (n − 2) + … + 1 es n(n − 1) ÷ 2, como viste en [las sumatorias](/fundamentos-y-analisis/las-matematicas-que-necesitas/sumatorias). Con 1000 datos, casi medio millón de comparaciones. Con un millón, medio **billón**.
+
+La memoria extra es `O(1)`: ordena dentro del mismo arreglo.
+
+## Liebres y tortugas
+
+Los números grandes que están al principio llegan rápido al final: son **liebres**. Pero uno pequeño que está al final retrocede **un solo puesto por pasada**: es una **tortuga**.
+
+Prueba con 2, 3, 4, 5, 1. Está casi en orden, pero el 1 necesita cuatro pasadas para llegar al principio. Una sola tortuga arruina toda la ventaja.
+
+## Entonces, ¿para qué se enseña?
+
+- Es **muy fácil de entender** y de dibujar.
+- Tiene lo importante: comparar, intercambiar, algo que queda fijo en cada pasada, y una salida temprana.
+- La pasada sin cambios es una forma sencilla de **comprobar si una lista está ordenada**.
+
+Para ordenar de verdad, la inserción es igual de corta y casi siempre mejor. La verás en dos lecciones.
+
+## Inténtalo
+
+<Construyelo ejercicio="una-pasada" pide="Solo la pasada de dentro. ¿Hasta qué posición puede llegar i sin leer fuera?" />
+
+## Dudas frecuentes
+
+**¿Por qué comparar con `>` y no con `>=`?** Con `>=` se cambiarían dos iguales sin necesidad. Peor aún: siempre habría cambios y la salida temprana no funcionaría.
+
+**¿Conserva el orden de los iguales?** Sí, porque nunca los intercambia. A eso se le llama ser **estable**, y tiene su lección en la 23.1.
+
+**¿Cuántos intercambios hace?** Exactamente uno por cada pareja que está al revés. En el ejemplo hay 7 parejas así. Volverá en la lección 20.5.
+
+<Ojo>
+
+**No recorras hasta el último.** Al comparar con `i + 1`, i debe parar en el penúltimo. Si no, leerás fuera de la lista.
+
+**Intercambiar necesita ayuda.** En los lenguajes sin intercambio directo, guarda uno en una variable temporal. Si escribes `a ← b` y después `b ← a`, tendrás dos veces el mismo.
+
+</Ojo>
+
+## En resumen
+
+- Compara **vecinos** y cambia los que están al revés.
+- Cada pasada deja **el mayor** de los que faltan en su sitio.
+- `O(n²)`; `O(n)` si ya estaba en orden y tienes la salida temprana.

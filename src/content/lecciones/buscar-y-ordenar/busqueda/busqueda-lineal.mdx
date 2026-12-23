@@ -1,0 +1,119 @@
+---
+minutos: 9
+resumen: "Mirar uno por uno hasta encontrarlo. El algoritmo más sencillo, y a veces el mejor."
+preguntas:
+  - pregunta: "Buscas un número que no está en una lista de 50. ¿Cuántos miras?"
+    opciones:
+      - texto: "25"
+      - texto: "1"
+      - texto: "50"
+        bien: true
+    explica: "Hasta no mirar el último, no puedes decir que no está."
+  - pregunta: "¿Qué necesita la búsqueda lineal de la lista?"
+    opciones:
+      - texto: "Nada: sirve con cualquiera"
+        bien: true
+      - texto: "Que esté ordenada"
+      - texto: "Que no tenga repetidos"
+    explica: "Por eso es la única opción si no sabes nada de los datos."
+  - pregunta: "¿Cuándo conviene más que la búsqueda binaria?"
+    opciones:
+      - texto: "La lista está desordenada y buscas una sola vez"
+        bien: true
+      - texto: "La lista está ordenada y es enorme"
+      - texto: "Nunca"
+    explica: "Ordenarla antes costaría más que recorrerla."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Buscas las llaves de casa y no recuerdas dónde las dejaste. No hay truco: miras en un sitio, después en otro, **hasta encontrarlas o acabar con todos**. Con una lista desordenada pasa lo mismo.
+
+## Míralo paso a paso
+
+<Dibujo id="lineal" />
+
+## La idea
+
+Empieza en la posición 0 y avanza de una en una. En cada paso hay una sola pregunta: ¿es este? Si lo es, devuelve **la posición** y para. Si se acaba la lista, no está.
+
+```
+para i de 0 a n − 1
+    si lista[i] = buscado
+        devolver i
+devolver −1
+```
+
+El `−1` es un acuerdo muy común para decir «no está», porque ninguna posición es negativa. Otros lenguajes tienen algo mejor: Rust devuelve `None`.
+
+## El código
+
+<ElCodigo algoritmo="busqueda-lineal" />
+
+Buscando el 9 en 7, 3, 8, 9, 2, 5:
+
+| i | lista[i] | ¿Es 9? |
+|---|---|---|
+| 0 | 7 | No |
+| 1 | 3 | No |
+| 2 | 8 | No |
+| 3 | 9 | Sí: devuelve **3** |
+
+El 2 y el 5 ni se miran. Con el 6, en cambio, se miran los seis y se devuelve −1.
+
+## Cuánto cuesta
+
+| Caso | Miradas | Con n = 1000 |
+|---|---|---|
+| Mejor: es el primero | 1 | 1 |
+| Promedio, si está | (n + 1) ÷ 2 | unas 500 |
+| Peor: es el último o no está | n | 1000 |
+
+¿De dónde sale el promedio? Si está en cualquier sitio con la misma probabilidad, a veces miras 1, a veces 2… hasta n. La media de 1, 2, …, n es (n + 1) ÷ 2. Quitando la constante, es `O(n)`. La memoria extra es `O(1)`.
+
+## Cuándo es la mejor opción
+
+Parece la hermana pobre de la búsqueda binaria, que verás ahora. Pero gana en muchos casos:
+
+- **Buscas una sola vez en una lista desordenada.** Ordenarla antes cuesta `O(n log n)`, más que recorrerla.
+- **La lista es corta.** Con 10 o 20 datos, recorrerlos seguidos es rapidísimo.
+- **Buscas por una condición**, no por un valor: «el primer pedido de más de 100 euros».
+- **Es una lista enlazada.** No se puede saltar al medio.
+
+Si vas a buscar **muchas veces**, prepara los datos antes: ordénalos o mételos en un conjunto. Con 1000 búsquedas en 1000 datos, la lineal hace hasta un millón de miradas.
+
+## Un pequeño truco: el centinela
+
+En cada vuelta se hacen dos preguntas: ¿se acabó la lista? y ¿es este? Si pones el buscado **al final**, como un dato más, siempre lo encontrarás, y la primera pregunta sobra. Después compruebas si lo hallaste en el sitio falso.
+
+Ahorra tiempo, pero sigue siendo `O(n)`, y modifica la lista. Hoy es una curiosidad: conócela, no la uses por costumbre.
+
+## Inténtalo
+
+<Construyelo ejercicio="todas-las-posiciones" pide="Esta vez no pares en la primera: guarda todas. ¿Cambia el peor caso?" />
+
+## Dudas frecuentes
+
+**¿Las funciones de mi lenguaje hacen esto?** Sí: `in` e `index` de Python, `indexOf` e `includes` de JavaScript, `contains` de las listas de Java. Son cómodas, pero cada una cuesta `O(n)`.
+
+**¿Puedo empezar por el final?** Claro. Va bien si sospechas que lo que buscas es reciente y los nuevos se agregan al final.
+
+**¿Y si pongo delante los que más se buscan?** Buena idea: el promedio baja. Es lo que hace una caché.
+
+<Ojo>
+
+**No devuelvas −1 dentro del ciclo.** El error típico es escribir «si no es, devolver −1». Entonces solo miras el primero. El −1 va **después** del ciclo.
+
+**Una búsqueda dentro de un ciclo es `O(n²)`.** No se nota a simple vista, porque la búsqueda ocupa una sola palabra.
+
+</Ojo>
+
+## En resumen
+
+- Mira **uno por uno**, y para al encontrarlo.
+- Sirve con **cualquier lista**, sin preparar nada.
+- `O(n)`: bien para una vez; para muchas, ordena o usa un conjunto.

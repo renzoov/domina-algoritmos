@@ -1,0 +1,131 @@
+---
+minutos: 11
+resumen: "Menores, iguales y mayores. Con muchos repetidos, quicksort pasa de ser lento a ser rapidísimo."
+preguntas:
+  - pregunta: "Al encontrar uno mayor, se cambia con el de b. ¿Por qué no avanza i?"
+    opciones:
+      - texto: "Por ahorrar tiempo"
+      - texto: "Porque el que ha llegado aún no se ha mirado"
+        bien: true
+      - texto: "Porque ya está en su sitio"
+    explica: "Puede ser menor, igual o mayor."
+  - pregunta: "¿Con qué trozos sigue la recursión?"
+    opciones:
+      - texto: "Con los tres"
+      - texto: "Con los menores y los mayores"
+        bien: true
+      - texto: "Solo con los iguales"
+    explica: "Los iguales ya están en su sitio."
+  - pregunta: "Un millón de datos, pero solo 3 valores distintos. ¿Cuánto cuesta?"
+    opciones:
+      - texto: "O(n)"
+        bien: true
+      - texto: "O(n log n)"
+      - texto: "O(n²)"
+    explica: "Tras muy pocas particiones no queda nada que ordenar."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tienes un millón de encuestas y las quieres ordenar por nota, del 1 al 5. Hay **200 000 personas con un 3**. Un quicksort normal mueve esos treses de un lado a otro en cada nivel, como si fueran distintos. ¿No se podrían colocar todos de una vez?
+
+## Míralo paso a paso
+
+<Dibujo id="tres-partes" />
+
+## La idea
+
+En vez de dos zonas, **tres**: menores, iguales y mayores. Se hace en un solo recorrido con tres posiciones:
+
+- `a`: donde empieza la zona de los **iguales**.
+- `i`: el que se está **mirando**.
+- `b`: el último que queda **sin mirar**. Después vienen los mayores.
+
+```
+[ menores | iguales | sin mirar | mayores ]
+           ↑         ↑         ↑
+           a         i         b
+```
+
+Para cada dato:
+
+| El dato es | Se hace |
+|---|---|
+| Menor | Se cambia con el de a; avanzan a **e i** |
+| Igual | Avanza i |
+| Mayor | Se cambia con el de b; retrocede b |
+
+Edsger Dijkstra lo planteó como el **problema de la bandera holandesa**: ordenar bolas rojas, blancas y azules en una pasada.
+
+## El código
+
+<ElCodigo algoritmo="quick-tres-partes" />
+
+La partición de 4, 1, 4, 7, 4, 2, 6 con pivote **4**:
+
+| Dato | Es | La lista |
+|---|---|---|
+| 4 | igual | 4 1 4 7 4 2 6 |
+| 1 | menor | 1 4 4 7 4 2 6 |
+| 4 | igual | igual |
+| 7 | mayor | 1 4 4 6 4 2 7 |
+| 6 | mayor | 1 4 4 2 4 6 7 |
+| 2 | menor | 1 2 4 4 4 6 7 |
+| 4 | igual | igual |
+
+Los tres cuatros quedaron juntos y **en su sitio definitivo**. Solo falta ordenar 1 2 y 6 7. El programa elige como pivote el del medio, el 7, así que sus pasos son otros; la partición funciona igual.
+
+## Por qué i no avanza con los mayores
+
+Es el detalle que hay que entender:
+
+- Al cambiar con **a**, lo que llega a i es un **igual** (o el propio dato). Ya se había mirado. Avanza.
+- Al cambiar con **b**, lo que llega a i viene de la zona **sin mirar**. Puede ser cualquier cosa. Hay que mirarlo.
+
+Mira la tabla: al sacar el 7 llegó el 6, y al sacar el 6 llegó el 2, que resultó ser menor.
+
+## Cuánto cuesta
+
+La partición sigue siendo `O(n)`. Lo que cambia es cuántas hacen falta:
+
+| Datos | Lomuto | Tres partes |
+|---|---|---|
+| Todos distintos | `O(n log n)` | `O(n log n)` |
+| k valores distintos | hasta `O(n²)` | `O(n log k)` |
+| Todos iguales | `O(n²)` | `O(n)` |
+
+Los tiempos de los dos primeros casos son de promedio. Con las notas del 1 al 5, son unas pocas pasadas para un millón de datos.
+
+¿Tiene alguna pega? Con datos **todos distintos** hace algo más de trabajo que Hoare. Por eso las librerías lo usan solo si detectan muchos repetidos.
+
+## Cuándo hay muchos repetidos
+
+Casi siempre que ordenas **por una categoría**: país, talla, mes, estado del pedido, edad. Es mucho más común que una lista de valores distintos.
+
+## Inténtalo
+
+<Construyelo ejercicio="tres-colores" pide="El pivote es el 1. Una sola pasada, sin contar cuántos hay de cada uno." />
+
+## Dudas frecuentes
+
+**¿El ciclo para en `i < b` o en `i <= b`?** En `i <= b`. b está sin mirar, así que cuando i llega a b todavía queda uno.
+
+**¿Puedo contar ceros, unos y doses?** Para el ejercicio, sí, y es el ordenamiento por conteo de la 22.2. Pero solo vale con números: aquí también puedes mover fichas con más datos.
+
+**¿Es estable?** No. Los cambios con b dan la vuelta al orden.
+
+<Ojo>
+
+**Guarda el valor del pivote.** Si comparas con `lista[medio]` cada vez, en cuanto se mueva estarás comparando con otro.
+
+</Ojo>
+
+## En resumen
+
+- Tres zonas en **una sola pasada**.
+- Con los mayores, **i no avanza**: falta mirar al que llega.
+- Los iguales salen de la recursión: con pocos valores distintos, casi `O(n)`.

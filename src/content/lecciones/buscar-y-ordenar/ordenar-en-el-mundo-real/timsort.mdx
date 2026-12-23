@@ -1,0 +1,124 @@
+---
+minutos: 12
+resumen: "El ordenamiento de Python, y de medio mundo. Su idea: los datos reales casi nunca están del todo desordenados."
+preguntas:
+  - pregunta: "¿Qué busca antes de ordenar?"
+    opciones:
+      - texto: "Tramos que ya suben o bajan"
+        bien: true
+      - texto: "El menor"
+      - texto: "Un buen pivote"
+    explica: "Aprovecha el orden que ya hay."
+  - pregunta: "¿Qué hace con un tramo que baja?"
+    opciones:
+      - texto: "Lo parte"
+      - texto: "Le da la vuelta"
+        bien: true
+      - texto: "Lo ordena por inserción"
+    explica: "Invertirlo cuesta O(n) y queda en orden."
+  - pregunta: "Con una lista ya en orden, ¿cuánto cuesta?"
+    opciones:
+      - texto: "O(n)"
+        bien: true
+      - texto: "O(n log n)"
+      - texto: "O(1)"
+    explica: "Es un único tramo: basta con recorrerlo."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+En 2002, Tim Peters tenía que mejorar el ordenamiento de Python. Se fijó en algo: los datos de verdad **traen orden**. Un registro al que se añaden líneas, dos listas ordenadas pegadas, una tabla que alguien ordenó ayer. La mezcla normal parte todo eso en trocitos y tira el orden a la basura.
+
+## Míralo paso a paso
+
+<Dibujo id="timsort" />
+
+## La idea
+
+Es una mezcla de abajo hacia arriba que no empieza con trozos de 1, sino con los que **ya vienen hechos**:
+
+1. Recorre la lista buscando **tramos** (*runs*) que suben.
+2. Si un tramo **baja**, dale la vuelta.
+3. Si es muy corto, alárgalo con inserción hasta un mínimo.
+4. **Mezcla** los tramos.
+
+Con 1 4 7 9 6 3 2 5 8:
+
+| Tramo | Dirección | Queda |
+|---|---|---|
+| 1 4 7 9 | sube | 1 4 7 9 |
+| 6 3 2 | baja | 2 3 6 |
+| 5 8 | sube | 5 8 |
+
+Se mezclan 2 3 6 y 5 8 → 2 3 5 6 8. Y esa con 1 4 7 9 → la lista en orden. Dos mezclas en vez de tres niveles completos.
+
+Bajar tiene que ser **estrictamente**: con dos iguales, darle la vuelta los cambiaría de orden, y dejaría de ser estable.
+
+## Los detalles que lo hacen rápido
+
+**Un tamaño mínimo.** Con datos al azar los tramos miden 2 o 3. Mezclarlos así sería lento. Por eso se alargan hasta 32 o 64 datos con inserción, el terreno donde brilla la [inserción](/buscar-y-ordenar/ordenamientos-basicos/cuando-la-insercion-es-la-mejor).
+
+**Mezclar tamaños parecidos.** Mezclar uno de un millón con uno de 10, y después con otro de 10, copia el millón dos veces. Timsort guarda los tramos en una pila y decide cuáles juntar para que midan parecido.
+
+**El galope.** Si al mezclar un lado gana muchas veces seguidas, deja de comparar uno a uno. Salta 1, 3, 7, 15… y después busca por mitades dónde acaba la racha. Entonces copia todo el bloque de golpe.
+
+El esquema completo:
+
+```
+mientras queden datos
+    buscar el siguiente tramo
+    si baja, invertirlo
+    si es corto, alargarlo
+    ponerlo en la pila
+    mientras la pila no esté
+    equilibrada: mezclar dos
+mezclar lo que quede en la pila
+```
+
+## Cuánto cuesta
+
+| Datos | Costo |
+|---|---|
+| En orden, o al revés | `O(n)` |
+| Con r tramos | `O(n log r)` |
+| Al azar | `O(n log n)` |
+| Memoria | hasta n ÷ 2: `O(n)` |
+
+Es estable. Con mil datos en orden hace 999 comparaciones; una mezcla normal, unas 5000.
+
+## Dónde está
+
+En Python, en los objetos de Java, en los arreglos de JavaScript de Chrome y Node. La versión estable de Rust, *driftsort*, también busca tramos que ya existen.
+
+Python cambió en la 3.11 la forma de decidir qué tramos se mezclan. Ahora usa **powersort**, de Ian Munro y Sebastian Wild, que se acerca más al reparto ideal. El resto sigue siendo Timsort.
+
+## Una historia para recordar
+
+En 2015, un equipo intentó **demostrar** matemáticamente que el de Java era correcto. No pudieron, porque **no lo era**. La regla de la pila tenía un hueco: con ciertas listas enormes, la pila se quedaba pequeña y el programa fallaba. Llevaba años en miles de millones de aparatos. Es el mejor ejemplo de por qué [probar no basta](/fundamentos-y-analisis/demostrar-que-un-algoritmo-funciona/por-que-probar-no-basta).
+
+## Inténtalo
+
+<Construyelo ejercicio="cuenta-tramos" pide="Mira los dos primeros para saber si sube o baja. Después, avanza mientras siga igual." />
+
+## Dudas frecuentes
+
+**¿Por qué no lo usan todos?** Necesita memoria extra. Con números sueltos y al azar, un buen quicksort suele ganarle.
+
+**¿Tengo que saber escribirlo?** No: el de verdad tiene cientos de líneas. Quédate con la idea de los tramos.
+
+**¿Qué gano sabiéndolo?** Que si agregas unos pocos datos a una lista en orden y vuelves a ordenar en Python, es casi `O(n)`. No necesitas nada especial.
+
+<Ojo>
+
+**Solo ve los tramos seguidos.** Una lista como 1, 100, 2, 99, 3, 98 tiene un patrón claro para ti, pero sus tramos son de dos en dos. Para Timsort es como si fuera al azar.
+
+</Ojo>
+
+## En resumen
+
+- Busca **tramos ya en orden** y los mezcla.
+- `O(n)` si ya estaba en orden, `O(n log n)` como mucho.
+- Estable, pensado para **datos reales**.

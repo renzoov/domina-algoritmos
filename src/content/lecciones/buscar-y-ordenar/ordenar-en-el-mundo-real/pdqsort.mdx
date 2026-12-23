@@ -1,0 +1,123 @@
+---
+minutos: 11
+resumen: "Quicksort que reconoce patrones: listas en orden, al revés o llenas de repetidos. El que usa Go."
+preguntas:
+  - pregunta: "Una partición no movió ningún dato. ¿Qué sospecha pdqsort?"
+    opciones:
+      - texto: "Que la lista ya está en orden"
+        bien: true
+      - texto: "Que hay un error"
+      - texto: "Que hay repetidos"
+    explica: "Y prueba una inserción con muy pocos movimientos permitidos."
+  - pregunta: "¿Qué hace si detecta un mal pivote?"
+    opciones:
+      - texto: "Empieza de nuevo"
+      - texto: "Cambia de sitio unos pocos datos"
+        bien: true
+      - texto: "Nada"
+    explica: "Así rompe el patrón que causaba los malos pivotes."
+  - pregunta: "¿Es estable?"
+    opciones:
+      - texto: "Sí"
+      - texto: "No"
+        bien: true
+      - texto: "Solo con listas en orden"
+    explica: "Es un quicksort: intercambia datos lejanos."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Introsort evita el desastre, pero no **aprovecha** nada. Si la lista ya está en orden, hace todo el trabajo igual. Timsort sí lo aprovecha, pero gasta memoria. ¿Se puede tener un quicksort que se dé cuenta de lo fácil?
+
+## Míralo paso a paso
+
+<Dibujo id="patrones" />
+
+## La idea
+
+El nombre es *pattern-defeating quicksort*, el quicksort que vence a los patrones. Es de Orson Peters. Parte de introsort y añade **sospechas baratas**: pequeñas señales que ya tiene a mano mientras trabaja.
+
+| Señal | Sospecha | Qué hace |
+|---|---|---|
+| Partir no movió nada | Ya está en orden | Prueba con inserción |
+| Las muestras bajan | Está al revés | Le da la vuelta |
+| El pivote es igual al anterior | Hay repetidos | Aparta todos los iguales |
+| Un lado casi vacío | Patrón malo | Cambia unos datos de sitio |
+
+La tercera merece una explicación. Un trozo que está **a la derecha** de un pivote no tiene nada menor que él. Si el nuevo pivote es igual al anterior, también es **el menor de su trozo**. Todos los iguales pueden ir juntos al principio, y ya están en su sitio. Es la [partición en tres partes](/buscar-y-ordenar/quicksort/particion-en-tres-partes), pero solo cuando hace falta.
+
+## La inserción con freno
+
+¿Y si la sospecha es falsa? Probar una inserción completa en una lista desordenada costaría `O(n²)`. Por eso tiene **permiso para muy pocos movimientos**:
+
+```
+inserción con freno(trozo)
+    movimientos ← 0
+    para cada dato
+        si está fuera de sitio
+            movimientos ← movimientos + 1
+            si movimientos > límite
+                devolver «no era tan fácil»
+            colocarlo
+    devolver «ya está»
+```
+
+Si acierta, el trozo termina en `O(n)`. Si no, se ha perdido muy poco y sigue como quicksort.
+
+Con 1 a 8 en orden: una partición de 7 comparaciones, ningún movimiento, y una inserción de otras pocas. Terminado. Quicksort haría 3 niveles completos.
+
+## Partir sin adivinar
+
+Hay otra mejora, de más bajo nivel. Recuerda que el procesador intenta adivinar cada «¿es menor?», y con datos al azar **falla la mitad de las veces**.
+
+La versión para números evita la pregunta. En vez de «si es menor, apunta su posición», hace siempre lo mismo:
+
+```
+apuntadas[k] ← j
+k ← k + (1 si lista[j] < pivote, si no 0)
+```
+
+Siempre apunta. Lo que cambia es si `k` avanza. No hay ninguna decisión que adivinar, y con números al azar puede ir **alrededor del doble de rápido**.
+
+## Cuánto cuesta
+
+| Datos | Costo |
+|---|---|
+| En orden, al revés, todos iguales | `O(n)` |
+| k valores distintos | `O(n log k)` |
+| Al azar | `O(n log n)` |
+| Peor caso | `O(n log n)`: tiene su vigilante |
+
+Memoria: la pila, `O(log n)`. **No es estable.**
+
+## Dónde está
+
+- **Go**: `slices.Sort` y el paquete `sort`, desde la versión 1.19. No incluye el truco de partir sin adivinar.
+- **Rust**: `sort_unstable` lo usó durante años. Desde la 1.81 tiene un sucesor, *ipnsort*, con ideas parecidas.
+
+## Inténtalo
+
+<Construyelo ejercicio="que-patron" pide="Una sola pasada, contando subidas y bajadas." />
+
+## Dudas frecuentes
+
+**¿Es mejor que Timsort?** Depende. Con números al azar, suele ser más rápido y sin memoria extra. Con trozos en orden mezclados, Timsort aprovecha más. Y solo Timsort es estable.
+
+**¿Cambiar datos de sitio no estropea lo hecho?** No. Aún no están ordenados dentro de su trozo, así que da igual dónde estén.
+
+**¿Cuántos datos cambia?** Tres o cuatro en cada lado, a posiciones fijas. Basta para romper el patrón.
+
+<Ojo>
+
+**No confundas «no es estable» con «es incorrecto».** El orden es perfecto; solo los empates pueden cambiar. Con números sueltos es la mejor elección.
+
+</Ojo>
+
+## En resumen
+
+- Un introsort que **detecta patrones** con señales baratas.
+- `O(n)` en listas en orden, al revés o iguales, **sin memoria extra**.
+- No es estable. Es el de **Go**.

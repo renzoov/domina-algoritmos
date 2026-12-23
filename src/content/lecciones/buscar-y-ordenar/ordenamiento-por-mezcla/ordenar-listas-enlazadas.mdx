@@ -1,0 +1,118 @@
+---
+minutos: 11
+resumen: "Quicksort necesita saltar por la lista; la mezcla no. Por eso es la reina de las listas enlazadas, y sin arreglo auxiliar."
+preguntas:
+  - pregunta: "¿Por qué la mezcla va tan bien con listas enlazadas?"
+    opciones:
+      - texto: "Solo recorre hacia delante y cambia enlaces"
+        bien: true
+      - texto: "Porque son más cortas"
+      - texto: "Porque puede saltar al medio"
+    explica: "Nunca necesita ir a una posición cualquiera."
+  - pregunta: "¿Cómo se encuentra el medio?"
+    opciones:
+      - texto: "Con lista[n ÷ 2]"
+      - texto: "Con un puntero lento y otro rápido"
+        bien: true
+      - texto: "No hace falta"
+    explica: "Cuando el rápido llega al final, el lento va por la mitad."
+  - pregunta: "¿Qué pasa si no pones a nulo el final de la primera mitad?"
+    opciones:
+      - texto: "La primera «mitad» sigue siendo la lista entera"
+        bien: true
+      - texto: "Se pierde un dato"
+      - texto: "Nada"
+    explica: "La recursión no terminaría nunca."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tienes una lista enlazada con miles de nodos y quieres ordenarla. Casi todos los métodos rápidos **saltan** de una posición a otra, y en una lista enlazada ir a la posición 500 cuesta 500 pasos. ¿Hay alguno que solo necesite caminar hacia delante?
+
+## Míralo paso a paso
+
+<Dibujo id="mezcla-enlazada" />
+
+## La idea
+
+El ordenamiento por mezcla encaja perfectamente, y cada pieza ya la conoces:
+
+1. **Partir**: el lento y el rápido de la [lección 13.8](/estructuras-lineales/listas-enlazadas/puntero-lento-y-rapido) encuentran la mitad. Se corta la flecha.
+2. **Ordenar** cada mitad con recursión.
+3. **Mezclar** cambiando flechas, con ayuda de un [nodo centinela](/estructuras-lineales/listas-enlazadas/nodo-centinela).
+
+Y aquí desaparece su único defecto. En un arreglo, mezclar pide otro arreglo. En una lista, los nodos **no se mueven de sitio**: solo cambia a quién apuntan. No hace falta memoria para los datos.
+
+## El código
+
+<ElCodigo algoritmo="ordenar-enlazada" />
+
+Mezclando A = 1 → 4 y B = 2 → 3:
+
+| a | b | Se engancha | La lista |
+|---|---|---|---|
+| 1 | 2 | 1 | 1 |
+| 4 | 2 | 2 | 1 → 2 |
+| 4 | 3 | 3 | 1 → 2 → 3 |
+| 4 | nada | el resto | 1 → 2 → 3 → 4 |
+
+Mira la última fila. En un arreglo, el resto se copia dato a dato. Aquí se engancha **de un golpe**: una sola flecha, aunque queden mil nodos.
+
+## Por qué el rápido empieza un paso por delante
+
+Es el detalle donde casi todo el mundo se equivoca. Con dos nodos, 4 → 1:
+
+- Si los dos empiezan en el 4, el rápido avanza dos y el lento acaba **en el 1**. La primera mitad es toda la lista, y la segunda, vacía. **No termina nunca.**
+- Si el rápido empieza en el segundo, no puede avanzar, y el lento se queda en el 4. Se corta en 4 y 1. Correcto.
+
+Queremos que el lento termine en el **último de la primera mitad**, no en el primero de la segunda.
+
+## Cuánto cuesta
+
+| | Arreglo | Lista enlazada |
+|---|---|---|
+| Tiempo | `O(n log n)` | `O(n log n)` |
+| Para mezclar | `O(n)` | `O(1)` |
+| Pila | `O(log n)` | `O(log n)` |
+
+Buscar el medio añade n ÷ 2 pasos por nivel, que no cambian la O.
+
+Con la versión de abajo hacia arriba se quita también la pila, y queda en `O(1)` de memoria. Es más larga de escribir.
+
+## ¿Y si copio a un arreglo?
+
+Es una opción muy razonable: pasa los valores a un arreglo, ordénalo con tu lenguaje y vuelve a la lista. Cuesta `O(n)` de memoria, y a menudo es **más rápido**, porque los nodos están repartidos por la memoria y el arreglo no.
+
+Elige la mezcla si no hay memoria, si los nodos llevan datos grandes o si otros guardan referencias a ellos.
+
+## Inténtalo
+
+Aquí los enlaces son posiciones de un arreglo, como en las listas de la ruta 3.
+
+<Construyelo ejercicio="mezcla-enlaces" pide="Recuerda cuál fue el último enganchado y cambia su siguiente. Los valores no se tocan." />
+
+## Dudas frecuentes
+
+**¿Por qué no usar inserción, que es más simple?** Con listas cortas, o casi en orden, va bien. Con miles es `O(n²)`.
+
+**¿Es estable?** Sí, con el `<=` que da preferencia a la primera mitad.
+
+**¿Funciona igual con listas dobles?** Sí. Lo más fácil es ordenar usando solo `sig` y, al final, dar una pasada para rehacer los `ant`.
+
+<Ojo>
+
+**Corta la lista.** Sin `lento.sig ← nulo`, la primera mitad sigue enlazada con la segunda.
+
+**Guarda la nueva cabeza.** El primer nodo de antes puede acabar en cualquier sitio. La función **devuelve** la cabeza, y tienes que quedarte con ella.
+
+</Ojo>
+
+## En resumen
+
+- La mezcla solo camina hacia delante: es **ideal** para listas enlazadas.
+- Mezclar es **cambiar flechas**, sin arreglo auxiliar.
+- El rápido empieza **un nodo por delante**, y se corta la flecha.

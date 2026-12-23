@@ -1,0 +1,131 @@
+---
+minutos: 10
+resumen: "Reparte los datos en cubetas por zonas, ordena cada una y júntalas. Muy rápido si se reparten bien."
+preguntas:
+  - pregunta: "¿Cuándo va mejor?"
+    opciones:
+      - texto: "Con datos repartidos de forma pareja"
+        bien: true
+      - texto: "Con datos muy juntos"
+      - texto: "Con muy pocos datos"
+    explica: "Así cada cubeta recibe pocos."
+  - pregunta: "Todos los datos caen en la misma cubeta. ¿Qué ocurre?"
+    opciones:
+      - texto: "No ordena"
+      - texto: "Cuesta lo mismo que ordenar todo dentro de ella"
+        bien: true
+      - texto: "Va más rápido"
+    explica: "El reparto no ha servido de nada."
+  - pregunta: "¿En qué se diferencia del conteo?"
+    opciones:
+      - texto: "Cada cubeta es un tramo de valores, no uno solo"
+        bien: true
+      - texto: "No hay diferencia"
+      - texto: "Las cubetas no están en orden"
+    explica: "Por eso dentro de cada una hay que ordenar."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tienes un millón de números con decimales entre 0 y 1. El conteo no sirve: entre 0 y 1 hay infinitos valores. Radix tampoco va directo. Pero sabes algo útil: están **repartidos por igual**.
+
+## Míralo paso a paso
+
+<Dibujo id="cubetas" />
+
+## La idea
+
+1. Divide el rango en **tramos iguales** y pon una cubeta por tramo.
+2. Echa cada dato en la suya, con una cuenta.
+3. **Ordena cada cubeta** por separado.
+4. Júntalas en orden.
+
+Todo lo de la cubeta 0 es menor que todo lo de la 1. Así que, una vez ordenadas por dentro, juntarlas es solo ponerlas en fila.
+
+Es lo que hace una persona con 200 exámenes: primero montones de la A a la E, de la F a la J…; después ordena cada montón.
+
+La cubeta sale de una regla de tres:
+
+`cubeta = dato × número de cubetas ÷ tope`
+
+Con 5 cubetas para valores de 0 a 99, el 42 va a 42 × 5 ÷ 100 = 2,1: la **2**.
+
+## El código
+
+El código usa **tantas cubetas como datos**, que es lo habitual:
+
+<ElCodigo algoritmo="cubetas" />
+
+En el dibujo, con 5 cubetas y 42, 7, 58, 31, 49, 12, 85, 37:
+
+| Cubeta | Valores | Recibe | En orden |
+|---|---|---|---|
+| 0 | 0 a 19 | 7, 12 | 7, 12 |
+| 1 | 20 a 39 | 31, 37 | 31, 37 |
+| 2 | 40 a 59 | 42, 58, 49 | 42, 49, 58 |
+| 3 | 60 a 79 | | |
+| 4 | 80 a 99 | 85 | 85 |
+
+Juntas: 7 12 31 37 42 49 58 85.
+
+## Cuánto cuesta
+
+| Caso | Costo |
+|---|---|
+| Repartidos por igual | `O(n)` de promedio |
+| Todos en una cubeta | lo que cueste ordenar esa: `O(n log n)`, u `O(n²)` con inserción |
+| Memoria | `O(n)` |
+
+Con n datos y n cubetas, a cada una le toca **1 de promedio**. Unas tendrán 0, otras 2 o 3. Ordenar 3 datos no cuesta casi nada.
+
+Todo depende del reparto. Si ordenas sueldos entre 0 y 10 millones, casi todos caen en las primeras cubetas y una persona muy rica tiene una para ella sola.
+
+## Primos hermanos
+
+Se parecen mucho, y es fácil confundirlos:
+
+| | Cada cubeta tiene | ¿Se ordena dentro? |
+|---|---|---|
+| Conteo | Un solo valor | No hace falta |
+| Cubetas | Un tramo de valores | Sí |
+| Radix | Los de la misma cifra | No: se repite por cifras |
+| Tabla hash | Los que diga el hash | No, y no hay orden entre ellas |
+
+La última es interesante. Una [tabla hash](/estructuras-lineales/tablas-hash/encadenamiento) reparte **al azar a propósito**, para que nunca se amontonen. Aquí se reparte **respetando el orden**, y a cambio pueden amontonarse.
+
+## Dónde se usa
+
+- Datos que se sabe que se reparten bien: posiciones al azar, medidas de sensores.
+- Trabajo **en paralelo**: cada núcleo u ordenador se queda con unas cubetas. Los sistemas que ordenan billones de datos funcionan así, eligiendo los límites con una muestra para que el reparto salga parejo.
+
+## Inténtalo
+
+<Construyelo ejercicio="llena-las-cubetas" pide="Solo el reparto. Prueba a mano con el 0 y con el mayor posible." />
+
+## Dudas frecuentes
+
+**¿Cuántas cubetas pongo?** Tantas como datos es un buen comienzo. Muchas menos, y cada una será grande. Muchas más, y perderás el tiempo recorriendo vacías.
+
+**¿Y si no sé el mínimo ni el máximo?** Búscalos primero, con una pasada. Resta el mínimo antes de calcular la cubeta.
+
+**¿Con qué ordeno cada cubeta?** Con el ordenamiento de tu lenguaje, o con inserción, porque hay muy pocos.
+
+**¿Es estable?** Sí, si cada cubeta conserva el orden de llegada y se ordena con un método estable.
+
+<Ojo>
+
+**El mayor puede salirse.** Si el dato es **igual** al tope, la cuenta da n, y las cubetas van de 0 a n − 1. Usa un tope mayor que todos, o limita el resultado a n − 1.
+
+**Multiplica antes de dividir.** 42 ÷ 100 × 5 con enteros da 0. Y vigila que el producto no se desborde.
+
+</Ojo>
+
+## En resumen
+
+- Reparte por **tramos**, ordena cada cubeta y júntalas.
+- `O(n)` si el reparto es **parejo**; si no, no ganas nada.
+- Buena para decimales y para **trabajar en paralelo**.

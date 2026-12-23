@@ -1,0 +1,111 @@
+---
+minutos: 10
+resumen: "Conteo, radix, cubetas o el ordenamiento de siempre. Tres preguntas bastan para decidir."
+preguntas:
+  - pregunta: "Un millón de edades. ¿Cuál es el más adecuado?"
+    opciones:
+      - texto: "Conteo"
+        bien: true
+      - texto: "Cubetas"
+      - texto: "Radix"
+    explica: "Hay unos 120 valores posibles y muchísimos datos."
+  - pregunta: "50 nombres de personas. ¿Qué usas?"
+    opciones:
+      - texto: "Radix"
+      - texto: "Conteo"
+      - texto: "El ordenamiento de tu lenguaje"
+        bien: true
+    explica: "Con tan pocos datos nada le gana en sencillez."
+  - pregunta: "¿Qué tienen en común los tres sin comparar?"
+    opciones:
+      - texto: "Necesitan saber algo de los datos"
+        bien: true
+      - texto: "No usan memoria extra"
+      - texto: "Son siempre los más rápidos"
+    explica: "El rango, las cifras o cómo se reparten."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Si se puede ordenar en `O(n)`, ¿por qué el ordenamiento de tu lenguaje compara? Porque no sabe **qué le vas a dar**: números, fechas, textos, personas. Comparar funciona con todo. Los de esta sección son más rápidos, pero **piden algo a cambio**.
+
+## Los tres, lado a lado
+
+| | Pide | Falla con |
+|---|---|---|
+| Conteo | Pocos valores | Un rango enorme |
+| Radix | Cifras o bytes | Datos muy largos |
+| Cubetas | Reparto parejo | Datos amontonados |
+
+| | Tiempo | Memoria |
+|---|---|---|
+| Conteo | `O(n + k)` | `O(n + k)` |
+| Radix | `O(d(n + b))` | `O(n + b)` |
+| Cubetas | `O(n)` promedio | `O(n)` |
+
+Conteo y radix son estables; las cubetas, solo si se ordenan por dentro con un método estable.
+
+k son los valores posibles; d, las cifras; b, la base.
+
+## Tres preguntas para decidir
+
+**1. ¿Son enteros, o se pueden convertir en enteros?** Si no, compara. Si son decimales bien repartidos, piensa en cubetas.
+
+**2. ¿Cuántos valores posibles hay?** Si son menos que los datos, o parecidos, **conteo**.
+
+**3. ¿Son muchos datos?** Con cientos de miles y llaves cortas, **radix**. Con unos miles, usa el de tu lenguaje: la diferencia no se nota.
+
+## Ejemplos resueltos
+
+| Qué ordenas | n | Elección |
+|---|---|---|
+| Edades de un país | 40 millones | Conteo: unos 120 valores |
+| Teléfonos | 5 millones | Radix: 9 cifras |
+| Letras de un texto | un millón | Conteo |
+| Medidas de 0 a 1 | un millón | Cubetas |
+| Precios de una tienda | 300 | El de tu lenguaje |
+| Apellidos | 20 000 | El de tu lenguaje |
+
+Haz la cuenta de los teléfonos. Radix en base 10 son 9 pasadas; en base 1000, solo **3**, con mil casillas. Son 3 × 5 millones = 15 millones de pasos, más una pasada igual para contar en cada una. Comparando, 5 millones × 22 = 110 millones de comparaciones.
+
+Y si pruebas el conteo con teléfonos: mil millones de casillas para 5 millones de datos. Casi todas vacías.
+
+## El truco del desplazamiento
+
+El conteo no necesita que los valores empiecen en 0. Solo que estén **juntos**. Si las temperaturas van de −5 a 3, hay 9 valores: resta −5 a cada una y tendrás posiciones de 0 a 8.
+
+| Temperatura | −5 | −2 | 0 | 3 |
+|---|---|---|---|---|
+| Casilla | 0 | 3 | 5 | 8 |
+
+Al escribir, vuelve a sumar el menor. Lo mismo vale para años entre 1950 y 2030: 81 casillas.
+
+Con los años, los números son grandes pero **el rango es pequeño**. Lo que importa es la diferencia entre el mayor y el menor.
+
+## Inténtalo
+
+<Construyelo ejercicio="conteo-con-negativos" pide="Busca primero el menor y el mayor. ¿Cuántas casillas hacen falta?" />
+
+## Dudas frecuentes
+
+**¿Alguna librería los usa?** Sí. NumPy usa radix en su orden estable para enteros de 16 bits o menos. Java cambia a conteo con arreglos grandes de `byte`, `char` y `short`. En ambos casos, porque el rango es pequeño y conocido.
+
+**¿Puedo combinarlos con los que comparan?** Es muy común. Unas cubetas para repartir y, dentro, inserción o quicksort.
+
+**¿Merece la pena escribirlos?** En un programa normal, casi nunca. El conteo, a veces: son cinco líneas. Pero la idea de **usar el dato como posición** la usarás constantemente.
+
+**Si `O(n)` es mejor que `O(n log n)`, ¿radix no gana siempre?** No. Con un millón, log n es 20. Si radix hace 8 pasadas de dos recorridos, con saltos por la memoria, la ventaja desaparece.
+
+<Ojo>
+
+**Mira el rango de verdad, no el que imaginas.** Un código de producto «de 1 a 5000» puede tener mañana uno de 9 cifras, y el conteo pedirá mil millones de casillas. Comprueba el máximo antes de reservar.
+
+</Ojo>
+
+## En resumen
+
+- **Pocos valores**: conteo. **Muchos números cortos**: radix. **Reparto parejo**: cubetas.
+- **Todo lo demás**, y casi siempre: el de tu lenguaje.
+- Importa **el rango**, no lo grandes que sean los números.

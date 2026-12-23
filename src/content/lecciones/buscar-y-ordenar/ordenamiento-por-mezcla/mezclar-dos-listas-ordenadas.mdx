@@ -1,0 +1,124 @@
+---
+minutos: 10
+resumen: "Dos filas ordenadas se convierten en una sola mirando únicamente a los dos primeros. La pieza que sostiene toda la sección."
+preguntas:
+  - pregunta: "A es 2, 5 y B es 3, 4. ¿Cuál sale en segundo lugar?"
+    opciones:
+      - texto: "El 5"
+      - texto: "El 3"
+        bien: true
+      - texto: "El 4"
+    explica: "Sale el 2, y después se comparan 5 y 3."
+  - pregunta: "¿Cuántas comparaciones hacen falta, como mucho, para mezclar dos listas de 4?"
+    opciones:
+      - texto: "7"
+        bien: true
+      - texto: "8"
+      - texto: "16"
+    explica: "Cada comparación saca un dato, y el último sale sin comparar."
+  - pregunta: "En un empate, ¿por qué sale primero el de A?"
+    opciones:
+      - texto: "Porque es más rápido"
+      - texto: "Para conservar el orden de los iguales"
+        bien: true
+      - texto: "Da un error si no"
+    explica: "El de A iba antes en la lista original."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Dos filas de personas, cada una ordenada por altura. Quieres **una sola fila en orden**. Una solución es juntarlas y ordenar todo desde cero. Pero eso tira a la basura el orden que ya tenían.
+
+## Míralo paso a paso
+
+<Dibujo id="mezclar-dos" />
+
+## La idea
+
+El más bajo de todos está **al principio de una de las dos filas**. No puede estar en otro sitio, porque cada fila está en orden. Así que:
+
+1. Compara los dos primeros.
+2. Saca el menor y ponlo en la fila nueva.
+3. Repite con los que quedan delante.
+
+Cuando una fila se acaba, el resto de la otra pasa tal cual: ya está en orden, y todos son mayores o iguales que los que han salido.
+
+Bastan dos posiciones, `i` para A y `j` para B, que **solo avanzan**.
+
+## El código
+
+<ElCodigo algoritmo="mezclar-dos" />
+
+Con A = 2, 5, 8 y B = 1, 4, 6, 9:
+
+| De A | De B | Sale |
+|---|---|---|
+| 2 | 1 | 1 |
+| 2 | 4 | 2 |
+| 5 | 4 | 4 |
+| 5 | 6 | 5 |
+| 8 | 6 | 6 |
+| 8 | 9 | 8 |
+| nada | 9 | 9, sin comparar |
+
+**6** comparaciones para 7 datos.
+
+## Cuánto cuesta
+
+Cada comparación saca exactamente un dato. Si las listas tienen n y m, son como mucho **n + m − 1** comparaciones: `O(n + m)`. La memoria es otro tanto, porque hace falta un sitio nuevo.
+
+Juntarlas y ordenar de cero costaría `O((n + m) log(n + m))`. Con dos listas de medio millón, hasta un millón de comparaciones frente a unos 20 millones.
+
+## El empate importa
+
+Mira el `<=` de la comparación. Si los dos son iguales, sale **el de A**. En el ordenamiento por mezcla, A es la mitad izquierda, así que esos datos iban antes en la lista original. Con `<` saldría primero el de B y se perdería el orden de los iguales.
+
+Un solo carácter decide si el método es **estable**.
+
+## Mezclar sin memoria extra
+
+Un caso clásico: el arreglo A tiene **huecos libres al final**, justo los que necesita B. ¿Puedes mezclar dentro de A?
+
+Si empiezas por el principio, escribirás encima de datos que aún necesitas. El truco es empezar **por el final**: coloca el mayor en el último hueco, y ve hacia atrás.
+
+Con A = 1, 5, 8, _, _, _ y B = 2, 6, 9:
+
+| Compara | Va al hueco | Queda |
+|---|---|---|
+| 8 y 9 | 5 | 1 5 8 _ _ **9** |
+| 8 y 6 | 4 | 1 5 8 _ **8** 9 |
+| 5 y 6 | 3 | 1 5 8 **6** 8 9 |
+| 5 y 2 | 2 | 1 5 **5** 6 8 9 |
+| 1 y 2 | 1 | 1 **2** 5 6 8 9 |
+
+Nunca se pisa un dato útil: siempre hay al menos tantos huecos como datos de B por colocar.
+
+## Inténtalo
+
+<Construyelo ejercicio="mezcla-desde-el-final" pide="Tres posiciones: el último de a, el último de b y el último hueco. ¿Cuándo puedes parar?" />
+
+## Dudas frecuentes
+
+**¿Por qué se puede parar cuando se acaba B?** Porque los que quedan de A **ya están en su sitio**. Si se acaba A, en cambio, hay que copiar los de B.
+
+**¿Y si quiero mezclar tres listas o más?** Puedes mezclar las dos primeras y después la tercera, pero hay formas mejores. Está en el reto.
+
+**¿Sirve para otras cosas?** Sí. Con el mismo recorrido puedes sacar **los que están en las dos** listas, o los que están solo en una. Es la técnica de los dos punteros, que tiene su sección en la ruta 9.
+
+<Ojo>
+
+**No olvides el resto.** Al salir del ciclo, una de las listas todavía tiene datos. Es el error más común: con el ejemplo perderías el 9.
+
+**Comprueba que quedan datos antes de comparar.** Leer `b[j]` cuando j ya llegó al final da un error o basura.
+
+</Ojo>
+
+## En resumen
+
+- El menor siempre es **uno de los dos primeros**.
+- `O(n + m)`: cada comparación coloca un dato.
+- En un empate, primero **el de la izquierda**. Y no olvides **el resto**.

@@ -1,0 +1,131 @@
+---
+minutos: 11
+resumen: "La búsqueda binaria que nunca falla: aunque el número no esté, te dice dónde debería ir."
+preguntas:
+  - pregunta: "La lista es 2, 5, 8, 12. ¿En qué posición va el 9?"
+    opciones:
+      - texto: "2"
+      - texto: "3"
+        bien: true
+      - texto: "4"
+    explica: "Delante del 12, que está en la 3."
+  - pregunta: "¿Cuánto cuesta insertar en orden en un arreglo?"
+    opciones:
+      - texto: "O(log n)"
+      - texto: "O(n)"
+        bien: true
+      - texto: "O(1)"
+    explica: "Encontrar el sitio es O(log n), pero hay que correr a los de su derecha."
+  - pregunta: "Al terminar el ciclo, ¿qué hay a la izquierda de «izq»?"
+    opciones:
+      - texto: "Solo números menores que x"
+        bien: true
+      - texto: "Solo números mayores"
+      - texto: "Nada"
+    explica: "izq solo avanza por encima de los que son menores."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un juego guarda los puntos en orden y llega uno nuevo: 6. La búsqueda binaria dice «no está», y ya lo sabías. Lo que quieres saber es **dónde ponerlo** para que la lista siga en orden.
+
+## Míralo paso a paso
+
+<Dibujo id="insertar-orden" />
+
+## La idea
+
+Cambia la pregunta. En vez de «¿dónde está x?», pregunta: **¿cuál es el primero que no es menor que x?** Esa posición siempre existe. Si todos son menores, es la del final.
+
+Y con esa pregunta, solo hay dos casos en cada vuelta:
+
+- El del medio **es menor** que x: el sitio está a su derecha.
+- El del medio **no es menor**: el sitio es ese, o está a su izquierda.
+
+No se comprueba si es igual. El ciclo termina cuando no queda nada, y la respuesta es **`izq`**.
+
+## Por qué la respuesta es izq
+
+Durante todo el ciclo se cumplen dos frases:
+
+- Todo lo que hay a la **izquierda de izq** es menor que x.
+- Todo lo que hay a la **derecha de der** no es menor que x.
+
+Al acabar, izq está justo una posición después de der. No queda nada en medio: a un lado, los menores; al otro, los demás. `izq` es exactamente la frontera. Es un [invariante](/fundamentos-y-analisis/demostrar-que-un-algoritmo-funciona/invariantes-de-bucle), y sirve para entender casi cualquier búsqueda binaria.
+
+## El código
+
+<ElCodigo algoritmo="insertar-en-orden" />
+
+¿Dónde va el 6 en 2, 5, 8, 12?
+
+| izq | der | medio | Valor | ¿Menor que 6? |
+|---|---|---|---|---|
+| 0 | 3 | 1 | 5 | Sí: izq = 2 |
+| 2 | 3 | 2 | 8 | No: der = 1 |
+| **2** | 1 | | | fin |
+
+Va en la **2**: después del 5 y antes del 8. Con el 20, todos son menores, izq llega a 4 y se agrega al final.
+
+La versión de Rust usa otra forma igual de correcta: `der` empieza **fuera** de la lista y el ciclo sigue mientras `izq < der`. La razón es que sus posiciones no pueden bajar de 0. La lección 18.8 compara las dos.
+
+## Cuánto cuesta
+
+| Paso | Costo |
+|---|---|
+| Encontrar el sitio | `O(log n)` |
+| Correr a los de su derecha | `O(n)` |
+| Total | `O(n)` |
+
+La búsqueda es rapidísima, pero **insertar sigue siendo `O(n)`**. Si metes n datos de uno en uno, el total es `O(n²)`. Con 100 000 datos conviene agregarlos todos y ordenar una sola vez. Si llegan poco a poco y la lista debe estar siempre en orden, lo tuyo es un árbol, en la ruta 5.
+
+## Esta pregunta responde muchas
+
+Con la función `donde` ya puedes contestar, en `O(log n)`:
+
+- ¿Está x? Mira si en esa posición hay un x.
+- ¿Cuántos son menores que x? La propia posición.
+- ¿Cuál es el siguiente mayor o igual? El que está ahí.
+- ¿Cuál es el anterior? El de la posición de antes.
+- ¿Cuántos hay entre 10 y 20, incluidos? `donde(21) − donde(10)`, si son enteros.
+
+Por eso muchos programadores solo se aprenden esta versión.
+
+## En tu lenguaje
+
+| Lenguaje | La función |
+|---|---|
+| Python | `bisect_left`, `insort` |
+| Java | `binarySearch` |
+| C# | `BinarySearch` |
+| Go | `slices.BinarySearch` |
+| Rust | `partition_point` |
+| JavaScript y PHP | No traen |
+
+En Java y C#, si no está, devuelven un número **negativo** que esconde el sitio. En Java es `−(sitio) − 1`. En C# se recupera con `~resultado`.
+
+## Inténtalo
+
+<Construyelo ejercicio="el-mas-cercano" pide="Busca el sitio de x. El más cercano es el que está ahí o el de antes. ¿Y si uno de los dos no existe?" />
+
+## Dudas frecuentes
+
+**Si x ya está, ¿va antes o después?** Con `<`, antes de los iguales. Con `<=`, después. Solo importa si los datos llevan algo más, como un nombre: ponerlo después respeta el orden de llegada.
+
+**¿Y si la lista está vacía?** El ciclo no entra y devuelve 0. Correcto.
+
+<Ojo>
+
+**La respuesta puede ser n**, una posición que no existe. Antes de leer `lista[izq]`, comprueba que izq sea menor que n.
+
+</Ojo>
+
+## En resumen
+
+- Pregunta por **el primero que no es menor que x**: siempre tiene respuesta.
+- Al terminar, el sitio es **izq**.
+- Encontrarlo es `O(log n)`; insertarlo en un arreglo, `O(n)`.

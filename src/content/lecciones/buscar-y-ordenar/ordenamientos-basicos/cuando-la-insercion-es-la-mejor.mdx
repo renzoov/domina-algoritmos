@@ -1,0 +1,107 @@
+---
+minutos: 10
+resumen: "Un algoritmo O(n²) que vive dentro de casi todos los ordenamientos profesionales. Por qué, y desde qué tamaño deja de convenir."
+preguntas:
+  - pregunta: "¿Por qué gana con listas de 10 datos, si es O(n²)?"
+    opciones:
+      - texto: "Porque cada paso cuesta muy poco y no hay preparación"
+        bien: true
+      - texto: "Porque con 10 datos es O(1)"
+      - texto: "No gana nunca"
+    explica: "Con n pequeño mandan las constantes."
+  - pregunta: "Cada dato está, como mucho, a 3 puestos de su sitio. ¿Cuánto cuesta la inserción?"
+    opciones:
+      - texto: "O(n)"
+        bien: true
+      - texto: "O(n²)"
+      - texto: "O(n log n)"
+    explica: "Cada uno retrocede unos pocos puestos: como mucho, 3n movimientos en total."
+  - pregunta: "¿Qué hacen los ordenamientos de las librerías con los trozos pequeños?"
+    opciones:
+      - texto: "Los siguen partiendo hasta quedar uno"
+      - texto: "Los ordenan por inserción"
+        bien: true
+      - texto: "Los dejan sin ordenar"
+    explica: "Es más rápido que seguir llamando funciones."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Después de ver tantos `O(n²)`, lo normal es olvidarse de ellos y usar siempre un `O(n log n)`. Sin embargo, si abres el código del ordenamiento de Python, Java, Rust o Go, **encontrarás una inserción dentro**. ¿Qué hace ahí?
+
+## Míralo paso a paso
+
+<Dibujo id="insercion-casi" />
+
+## Primera razón: listas casi en orden
+
+La inserción solo trabaja lo que falta. Con precisión: hace **tantos movimientos como inversiones** tenga la lista, más unas n comparaciones. Su costo es `O(n + inversiones)`.
+
+Con 2, 1, 3, 4, 6, 5, 7, 8 hay dos inversiones: (2, 1) y (6, 5). Son **2** movimientos y ya está.
+
+Si cada dato está como mucho a k puestos de su sitio, nadie retrocede más que unos pocos puestos, y el total es `O(n × k)`. Con k pequeño y fijo, es `O(n)`: **mejor que cualquier `O(n log n)`**.
+
+Pasa mucho en la vida real:
+
+- Mensajes que llegan **casi** en orden de hora, porque la red retrasa alguno.
+- Una tabla ordenada a la que le cambiaste un par de valores.
+- Los objetos de un juego, ordenados por distancia: de un fotograma a otro apenas cambian.
+
+## Segunda razón: listas pequeñas
+
+La O mayúscula olvida las constantes, y con pocos datos **son lo único que importa**. Imagina que un paso de inserción cuesta 1 y un paso de un método complejo cuesta 4. Son cifras inventadas para ver la forma:
+
+| n | Inserción: n² ÷ 4 | Otro: 4 × n log₂ n |
+|---|---|---|
+| 8 | 16 | 96 |
+| 16 | 64 | 256 |
+| 64 | 1024 | 1536 |
+| 128 | 4096 | 3584 |
+| 1024 | 262 144 | 40 960 |
+
+Hasta un centenar gana la inserción, y después se hunde. ¿Por qué son tan baratos sus pasos?
+
+- **No llama a funciones** ni pide memoria.
+- Recorre **posiciones seguidas**, que el procesador ya tiene a mano, como viste en [por qué un arreglo gana](/fundamentos-y-analisis/medir-de-verdad/por-que-un-arreglo-gana).
+- El código es tan corto que cabe entero en la caché.
+
+## Las dos juntas: los híbridos
+
+Los métodos rápidos parten la lista en trozos cada vez más pequeños. Al final hay **miles de trozos de pocos datos**, justo donde la inserción gana. Así que se combinan:
+
+```
+ordenar(lista, desde, hasta)
+    si hay 16 datos o menos
+        inserción en ese trozo
+    si no
+        partir y ordenar cada parte
+```
+
+El 16 no es mágico. Cada librería elige el suyo **midiendo**, y suele estar entre 10 y 50. Verás los de verdad en Timsort (23.2), introsort (23.3) y pdqsort (23.4).
+
+## Inténtalo
+
+<Construyelo ejercicio="el-viaje-mas-largo" pide="Si la respuesta es pequeña, la inserción fue rápida. Apunta cuánto retrocede cada dato y quédate con el mayor." />
+
+## Dudas frecuentes
+
+**¿Cómo sé si mis datos están casi en orden?** Cuenta cuántas veces un dato es menor que el anterior: es una sola pasada. Pocas caídas son buena señal, pero no una garantía: en 2, 3, 4, 5, 1 hay **una sola caída** y el 1 tiene que cruzar toda la lista.
+
+**¿Escribo yo el híbrido?** No. El ordenamiento de tu lenguaje ya lo hace, y muchos además aprovechan los datos casi en orden.
+
+**¿Cuándo escribo yo una inserción?** Al **mantener** una lista en orden mientras llegan datos sueltos, o en un aparato sin librerías.
+
+<Ojo>
+
+**«Son pocos datos» cambia con el tiempo.** Lo que hoy son 50 clientes mañana son 50 000. Si el tamaño no tiene un límite claro, usa el ordenamiento de la librería.
+
+</Ojo>
+
+## En resumen
+
+- Su costo es `O(n + inversiones)`: con listas **casi en orden**, `O(n)`.
+- Con **pocas decenas** de datos gana, porque cada paso es muy barato.
+- Por eso los ordenamientos profesionales la **llevan dentro**.

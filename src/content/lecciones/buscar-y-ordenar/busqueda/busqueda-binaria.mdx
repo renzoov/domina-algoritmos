@@ -70,9 +70,35 @@ Los dos límites, `izquierda` y `derecha`, marcan el tramo donde el número toda
 
 <ElCodigo algoritmo="busqueda-binaria" />
 
+Buscando el 23 en 4, 9, 15, 23, 31, 42 y 58:
+
+| Tramo | medio | Valor | Qué se hace |
+|---|---|---|---|
+| 0 a 6 | 3 | 23 | ¡Es ese! Está en la **3** |
+
+Demasiada suerte. Prueba con el 42:
+
+| Tramo | medio | Valor | Qué se hace |
+|---|---|---|---|
+| 0 a 6 | 3 | 23 | Es menor: izquierda = 4 |
+| 4 a 6 | 5 | 42 | Está en la **5** |
+
+Y con el 30, que no está:
+
+| Tramo | medio | Valor | Qué se hace |
+|---|---|---|---|
+| 0 a 6 | 3 | 23 | Es menor: izquierda = 4 |
+| 4 a 6 | 5 | 42 | Es mayor: derecha = 4 |
+| 4 a 4 | 4 | 31 | Es mayor: derecha = 3 |
+| vacío | | | izquierda pasó a derecha: **no está** |
+
+En la tercera vuelta los dos límites son iguales y todavía había un número por mirar. Por eso la condición lleva el igual.
+
 ## Cuánto cuesta
 
 <CuantoCuesta />
+
+¿De dónde sale el logaritmo? De contar cuántas veces puedes partir la lista por la mitad: 1000, 500, 250, 125, 62, 31, 15, 7, 3, 1. Son **10 miradas** para mil números. Si la lista se duplica, solo hace falta **una más**.
 
 | Caso | Tiempo | Cuándo ocurre |
 |---|---|---|
@@ -110,6 +136,16 @@ En un proyecto real, usa la versión de la librería si tu lenguaje la trae.
 | Puedes saltar a cualquier posición, como en un arreglo | Es una lista enlazada: llegar al medio ya cuesta un recorrido |
 | Los datos casi no cambian | Entran y salen datos todo el tiempo: un árbol balanceado |
 | También te sirve saber cuál es el más cercano | Solo quieres saber si está: una tabla hash |
+
+## Dudas frecuentes
+
+**Si mi lista está desordenada, ¿la ordeno antes?** Depende de cuántas veces busques. Ordenar cuesta `O(n log n)`, más que una búsqueda lineal. Para una sola búsqueda no compensa; para miles, sí.
+
+**¿Y si el medio cae entre dos posiciones?** Se redondea hacia abajo. También valdría hacia arriba: lo importante es que el medio **salga siempre** del rango.
+
+**¿Sirve para textos?** Sí, si están ordenados con la misma regla con la que comparas. Es lo que haces al buscar en un diccionario de papel.
+
+**¿Qué hago si hay repetidos y quiero el primero?** Una variante pequeña, que está en la [próxima lección](/buscar-y-ordenar/busqueda/primera-y-ultima-aparicion).
 
 ## En resumen
 

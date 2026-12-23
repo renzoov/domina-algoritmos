@@ -1,0 +1,117 @@
+---
+minutos: 12
+resumen: "Dos marcadores entran por los extremos y se intercambian lo que está en el lado equivocado. La original, y la más rápida."
+preguntas:
+  - pregunta: "¿Cuándo se para el marcador de la izquierda?"
+    opciones:
+      - texto: "En el pivote, siempre"
+      - texto: "En uno que no es menor que el pivote"
+        bien: true
+      - texto: "En el primero que es menor"
+    explica: "Ese dato está en el lado equivocado, o es igual al pivote."
+  - pregunta: "¿Está el pivote en su sitio al terminar?"
+    opciones:
+      - texto: "Sí, siempre"
+      - texto: "No necesariamente"
+        bien: true
+      - texto: "Está al final"
+    explica: "Solo se sabe que a la izquierda no hay mayores, y a la derecha, no hay menores."
+  - pregunta: "Devuelve j = 3. ¿Cómo sigue la recursión?"
+    opciones:
+      - texto: "De desde a 3, y de 4 a hasta"
+        bien: true
+      - texto: "De desde a 2, y de 4 a hasta"
+      - texto: "De desde a 4, y de 5 a hasta"
+    explica: "La posición j se incluye en la parte izquierda."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Lomuto mueve datos que quizá ya estaban bien. En 1, 2, 3, 9, 8, 5 los menores ya están delante, y aun así se intercambian uno a uno consigo mismos. ¿Y si solo se movieran los que están **en el lado equivocado**?
+
+## Míralo paso a paso
+
+<Dibujo id="hoare" />
+
+## La idea
+
+Es la partición original de Tony Hoare. Dos marcadores empiezan en los extremos y caminan hacia el centro:
+
+1. `i` avanza mientras los datos **sean menores** que el pivote: están bien donde están.
+2. `j` retrocede mientras **sean mayores**: también están bien.
+3. Cuando los dos se paran, uno sobra en la izquierda y otro en la derecha. **Se intercambian**, y arreglas dos de un golpe.
+4. Repite hasta que se crucen.
+
+Es como dos personas ordenando una estantería mezclada: una busca desde la izquierda un libro que no va ahí, la otra desde la derecha, y se los cambian.
+
+## El código
+
+<ElCodigo algoritmo="quick-hoare" />
+
+Con 6, 2, 8, **4**, 7, 3, 1, el pivote es el valor **4**:
+
+| i se para en | j se para en | La lista |
+|---|---|---|
+| 6 (posición 0) | 1 (posición 6) | 1 2 8 4 7 3 6 |
+| 8 (posición 2) | 3 (posición 5) | 1 2 3 4 7 8 6 |
+| 4 (posición 3) | 4 (posición 3) | se encuentran |
+
+Corta después de la **3**: a la izquierda, 1 2 3 4; a la derecha, 7 8 6. Solo **dos** intercambios.
+
+## El pivote no queda en su sitio
+
+Aquí está la gran diferencia con Lomuto. Hoare no promete dónde queda el pivote. Solo dice:
+
+- hasta j, **ninguno es mayor** que él;
+- después de j, **ninguno es menor**.
+
+Por eso la recursión **incluye j** en la izquierda: `desde … j` y `j + 1 … hasta`. Si quitas esa posición, como en Lomuto, a veces perderás un dato por ordenar.
+
+## Por qué se para en los iguales
+
+Los ciclos usan `<` y `>`, no `<=` ni `>=`. Al encontrar uno igual al pivote, se para y lo intercambia, aunque parezca inútil.
+
+Es a propósito, por dos razones:
+
+- **El pivote hace de tope.** Nadie se sale de la lista, porque como mucho se para en él.
+- **Con todos iguales**, los dos avanzan a la vez y se cruzan en el centro. La lista queda partida por la mitad, `O(n log n)`. Con Lomuto era `O(n²)`.
+
+## Lomuto o Hoare
+
+| | Lomuto | Hoare |
+|---|---|---|
+| Recorrido | Uno, hacia delante | Dos, hacia el centro |
+| Intercambios | Unos n ÷ 2 | Unos n ÷ 6 |
+| Todos iguales | `O(n²)` | `O(n log n)` |
+| Pivote | En su sitio | En algún lugar |
+| Escribirla bien | Fácil | Delicado |
+
+Los intercambios son promedios con datos al azar: Hoare hace **unas tres veces menos**.
+
+## Inténtalo
+
+<Construyelo ejercicio="corte-de-hoare" pide="Devuelve j. Tras cada intercambio, los dos marcadores dan un paso antes de seguir." />
+
+## Dudas frecuentes
+
+**¿Puedo usar el último como pivote?** Con esta versión, **no**. Si el último es el mayor de todos, i llega hasta él, j no se mueve, y devuelve la última posición: la parte izquierda es la lista entera y no termina. Usa el del medio redondeando hacia abajo, o el primero.
+
+**¿Por qué guardar el valor del pivote y no su posición?** Porque el pivote **se mueve** en los intercambios. Su valor no cambia.
+
+**¿Por qué `i++` y `j--` tras el intercambio?** Si no, con dos iguales al pivote los marcadores se quedarían parados cambiándolos para siempre.
+
+<Ojo>
+
+**No mezcles las dos versiones.** La recursión de Lomuto (`p − 1` y `p + 1`) con la partición de Hoare deja listas mal ordenadas, y **solo a veces**. Es de los errores más difíciles de encontrar.
+
+</Ojo>
+
+## En resumen
+
+- Dos marcadores hacia el centro que **intercambian lo mal puesto**.
+- Devuelve un **corte**; j va en la parte izquierda.
+- Menos intercambios que Lomuto, y aguanta bien **los iguales**.

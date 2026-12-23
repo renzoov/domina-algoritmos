@@ -1,0 +1,115 @@
+---
+minutos: 12
+resumen: "Ordena por las unidades, después por las decenas, después por las centenas. Al terminar, todo está en orden. Parece magia."
+preguntas:
+  - pregunta: "¿Por qué cifra se empieza?"
+    opciones:
+      - texto: "Por la de la derecha"
+        bien: true
+      - texto: "Por la de la izquierda"
+      - texto: "Da igual"
+    explica: "La última pasada es la que más manda, y debe ser la cifra más importante."
+  - pregunta: "¿Qué propiedad necesita cada pasada?"
+    opciones:
+      - texto: "Ser estable"
+        bien: true
+      - texto: "Usar poca memoria"
+      - texto: "Comparar números enteros"
+    explica: "Los empates tienen que conservar el orden de las pasadas anteriores."
+  - pregunta: "Un millón de números de 6 cifras. ¿Cuántas pasadas?"
+    opciones:
+      - texto: "20"
+      - texto: "6"
+        bien: true
+      - texto: "Un millón"
+    explica: "Una por cifra, sin importar cuántos números haya."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+El conteo es genial con notas del 0 al 10, pero imposible con números de teléfono: harían falta miles de millones de casillas. Sin embargo, un teléfono son **nueve cifras**, y cada cifra solo tiene **diez valores**. ¿Y si ordenas cifra a cifra?
+
+## Míralo paso a paso
+
+<Dibujo id="radix" />
+
+## La idea
+
+Haz una pasada de conteo por cada cifra, **empezando por la de la derecha**:
+
+1. Ordena por las unidades.
+2. Ordena por las decenas, **sin deshacer los empates**.
+3. Ordena por las centenas, igual.
+
+*Radix* quiere decir base: aquí, la base 10. La idea es más antigua que los ordenadores. A finales del siglo XIX las máquinas de Hollerith clasificaban fichas de cartón, y las clasificadoras posteriores ordenaban así, columna a columna.
+
+## El código
+
+<ElCodigo algoritmo="radix" />
+
+`porCifra` es el conteo estable de la [lección anterior](/buscar-y-ordenar/ordenar-sin-comparar/ordenamiento-por-conteo). Con 170, 45, 75, 90, 2, 24, 66:
+
+| Pasada | Queda así |
+|---|---|
+| Unidades | 17**0** 9**0** **2** 2**4** 4**5** 7**5** 6**6** |
+| Decenas | 2 **2**4 **4**5 **6**6 1**7**0 **7**5 **9**0 |
+| Centenas | 2 24 45 66 75 90 **1**70 |
+
+Mira las decenas. El 170 y el 75 empatan con un 7. El 170 va antes porque **venía antes**. En la última pasada, el 75 tiene un 0 en las centenas y adelanta al 170.
+
+## Por qué funciona
+
+Toma dos números y mira **la primera cifra en la que se diferencian**, desde la izquierda. Por ejemplo, 45 y 75: las decenas.
+
+- En la pasada de esa cifra, el menor queda delante.
+- En las pasadas siguientes, sus cifras son iguales: **empatan**. Y como cada pasada es estable, conservan el orden.
+
+Así que al final están bien, sea cual sea la pareja. Sin estabilidad, la siguiente pasada podría darles la vuelta, y todo se vendría abajo.
+
+¿Y por qué no empezar por la izquierda? Porque la última pasada es la que manda, y acabarías ordenados **por las unidades**.
+
+## Cuánto cuesta
+
+Con n números de d cifras en base b: `O(d × (n + b))`.
+
+| Un millón de números de | Pasadas en base 10 | En base 256 |
+|---|---|---|
+| 6 cifras | 6 | 3 |
+| 32 bits | 10 | 4 |
+| 64 bits | 20 | 8 |
+
+La base **la eliges tú**. En los programas reales se usa 256, un byte por pasada: menos pasadas, y la cifra se saca con operaciones de bits, mucho más baratas que dividir.
+
+La memoria es `O(n + b)`. Con enteros de 32 bits, cuatro pasadas frente a los 20 niveles de una mezcla: con muchos datos suele ganar con claridad.
+
+¿Es entonces `O(n)`? Si d es fijo, sí. Pero para tener n números **distintos** hacen falta al menos log n cifras. Por eso no es magia gratis.
+
+## Inténtalo
+
+<Construyelo ejercicio="una-pasada-de-radix" pide="Diez listas, una por cifra, y juntarlas en orden. ¿Por qué así es estable?" />
+
+## Dudas frecuentes
+
+**¿Qué pasa con números de distinta longitud?** Se completan con ceros a la izquierda: 2 es 002. La división ya lo hace sola: 2 ÷ 100 da 0.
+
+**¿Y los negativos?** Sepáralos, ordénalos sin signo, dales la vuelta y ponlos delante. O suma a todos una cantidad que los haga positivos.
+
+**¿Sirve para textos?** Sí, si tienen la misma longitud: una pasada por letra, desde la última. Con longitudes distintas se suele empezar por la izquierda y ordenar cada grupo aparte. Es otra variante, llamada MSD.
+
+<Ojo>
+
+**Cada pasada debe ser estable.** Si usas un ordenamiento que no lo es, el resultado saldrá mal **solo algunas veces**.
+
+**El lugar puede desbordarse.** Al multiplicar por 10 se pasa de los 32 bits con números grandes. Por eso en Java y C# va en un `long`.
+
+</Ojo>
+
+## En resumen
+
+- Una pasada **estable** por cifra, de **derecha a izquierda**.
+- `O(d × (n + b))`: muy bueno con muchos números de pocas cifras.
+- La estabilidad es lo que hace que **funcione**.

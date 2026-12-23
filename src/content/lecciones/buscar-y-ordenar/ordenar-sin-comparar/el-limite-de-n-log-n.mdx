@@ -1,0 +1,109 @@
+---
+minutos: 11
+resumen: "Nadie inventará un ordenamiento por comparación más rápido que n log n. Está demostrado, y la demostración cabe en una servilleta."
+preguntas:
+  - pregunta: "¿De cuántas maneras se pueden ordenar 4 datos distintos?"
+    opciones:
+      - texto: "4"
+      - texto: "16"
+      - texto: "24"
+        bien: true
+    explica: "4 × 3 × 2 × 1."
+  - pregunta: "¿Cuántas posibilidades descarta una comparación, en el peor caso?"
+    opciones:
+      - texto: "Todas menos una"
+      - texto: "Como mucho, la mitad"
+        bien: true
+      - texto: "Ninguna"
+    explica: "Solo hay dos respuestas, y puede tocarte la que deja más."
+  - pregunta: "¿Se puede ordenar más rápido que n log n?"
+    opciones:
+      - texto: "No, nunca"
+      - texto: "Sí, si no te basas solo en comparar"
+        bien: true
+      - texto: "Sí, con un ordenador mejor"
+    explica: "El límite es para los que solo comparan."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Has visto la mezcla, quicksort y se ha nombrado el montículo. Todos se quedan en `O(n log n)`. ¿Es que nadie ha sido bastante listo todavía? No: **es imposible** hacerlo mejor comparando. Lo sorprendente es que se puede demostrar sin mirar ningún algoritmo.
+
+## Míralo paso a paso
+
+Juega a las adivinanzas: hay que averiguar en qué orden están tres datos, y solo se puede preguntar «¿este es menor que aquel?».
+
+<Dibujo id="decisiones" />
+
+## La idea
+
+Un algoritmo que compara **no ve los datos**. Solo recibe respuestas de sí o no. Con ellas tiene que descubrir cuál de todos los órdenes posibles es el correcto.
+
+**¿Cuántos órdenes hay?** Para el primer puesto hay n opciones; para el segundo, n − 1… En total n × (n − 1) × … × 1. Se llama **factorial** y se escribe n!. Con 3 son 6; con 10, más de tres millones y medio.
+
+**¿Cuánto ayuda cada pregunta?** Separa las posibilidades en dos grupos: las que dirían sí y las que dirían no. En el peor caso te toca **el grupo grande**, que tiene al menos la mitad.
+
+Así que cada comparación divide las posibilidades **entre 2, como mucho**. Y hay que llegar a una sola:
+
+`comparaciones ≥ log₂(n!)`
+
+Es el juego de adivinar un personaje con preguntas de sí o no: con k preguntas distingues como mucho 2 elevado a k.
+
+## Con números
+
+| n | Órdenes (n!) | Mínimo |
+|---|---|---|
+| 3 | 6 | 3 |
+| 4 | 24 | 5 |
+| 5 | 120 | 7 |
+| 10 | 3 628 800 | 22 |
+| 1000 | un número de 2568 cifras | 8530 |
+
+Con 3 datos hay 6 órdenes. Dos preguntas distinguen 4, y no bastan. Hacen falta **3**. Mira el dibujo: con 3 1 2 hicieron falta tres y con otros datos dos. El límite es para el **peor caso**.
+
+## Por qué es n log n
+
+El producto n! tiene n números. La mitad de ellos son **mayores o iguales que n ÷ 2**. Así que n! es, como poco, (n ÷ 2) elevado a (n ÷ 2). Y su logaritmo:
+
+`log₂(n!) ≥ (n ÷ 2) × log₂(n ÷ 2)`
+
+Eso crece como **n log n**. Por arriba también, porque n! es menor que n elevado a n. En la notación de la [lección 4.6](/fundamentos-y-analisis/notacion-o-grande/omega-y-theta), ordenar comparando es `Ω(n log n)`.
+
+## Qué significa
+
+- La mezcla es **casi perfecta**. Con un millón de datos el mínimo es de unos 18,5 millones de comparaciones, y en la lección 21.8 conté **18,7**.
+- No pierdas el tiempo buscando uno mejor… **por ese camino**.
+- El límite se aplica a cualquier algoritmo que compare, incluidos los que aún no se han inventado.
+
+## La salida
+
+La demostración supone que **solo se compara**. ¿Y si sabes algo más de los datos? Si son notas del 0 al 10, no hace falta comparar un 7 con un 3: el propio número te dice dónde va.
+
+Usar el dato **como posición** no es una pregunta de sí o no: elige entre muchos sitios a la vez. Es lo que harán las próximas tres lecciones, y llegan a `O(n)`.
+
+## Inténtalo
+
+<Construyelo ejercicio="comparaciones-minimas" pide="Calcula el factorial y cuenta cuántas veces hay que partirlo por la mitad hasta llegar a 1 o menos." />
+
+## Dudas frecuentes
+
+**La inserción con una lista en orden hace n − 1 comparaciones. ¿No rompe el límite?** No. El límite es para el **peor caso**, y también para el promedio con datos al azar. Con una lista concreta puedes tener suerte.
+
+**¿Siempre se alcanza el mínimo?** Casi. Para algunos tamaños, como 12, se sabe que hace falta una más: el cálculo dice 29, y la verdad es 30.
+
+**¿Vale para buscar?** Sí, con el mismo razonamiento. Entre n posiciones hacen falta log₂ n preguntas: la búsqueda binaria es la mejor posible comparando.
+
+<Ojo>
+
+**«Imposible» tiene letra pequeña.** Es imposible *comparando de dos en dos y para cualquier dato*. Antes de aceptar un límite, mira qué supone.
+
+</Ojo>
+
+## En resumen
+
+- Hay **n!** órdenes y cada comparación descarta como mucho **la mitad**.
+- Hacen falta al menos log₂(n!), que crece como **n log n**.
+- Para ir más rápido hay que **dejar de comparar**.

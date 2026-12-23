@@ -1,0 +1,145 @@
+---
+minutos: 12
+resumen: "Es corta y casi nadie la escribe bien a la primera. Los fallos de siempre, cómo se ven y una plantilla en la que confiar."
+preguntas:
+  - pregunta: "Con «der ← medio − 1», ¿qué condición lleva el ciclo?"
+    opciones:
+      - texto: "mientras izq <= der"
+        bien: true
+      - texto: "mientras izq < der"
+      - texto: "mientras izq ≠ der"
+    explica: "Los dos límites están incluidos: si son iguales, queda uno por mirar."
+  - pregunta: "Con «der» fuera del tramo, ¿qué haces cuando el medio no es menor que x?"
+    opciones:
+      - texto: "der ← medio − 1"
+      - texto: "der ← medio"
+        bien: true
+      - texto: "izq ← medio"
+    explica: "der ya no se incluye, así que medio queda descartado."
+  - pregunta: "¿Qué lista descubre más errores?"
+    opciones:
+      - texto: "Una de un millón de números al azar"
+      - texto: "Las de 0, 1 y 2 elementos"
+        bien: true
+      - texto: "Una de cien iguales"
+    explica: "Ahí es donde los límites se juntan."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+La búsqueda binaria tiene unas diez líneas. Aun así, cuando Jon Bentley pidió escribirla a programadores profesionales, contó que **cerca del 90 %** la entregó con errores, y con un par de horas de tiempo. Aquí están los fallos de siempre, para que los reconozcas en tu código.
+
+## Míralo paso a paso
+
+<Dibujo id="errores-binaria" />
+
+## Los seis errores
+
+**1. Olvidar el + 1 o el − 1.** Con `izq ← medio`, cuando quedan dos datos el medio es izq y nada cambia. **El programa se cuelga.**
+
+**2. La condición equivocada.** Con los dos límites incluidos y `izq < der`, el último dato nunca se mira. Dice que no está, y está.
+
+**3. Empezar mal.** `der ← n` con `izq <= der` lee fuera de la lista.
+
+**4. La lista no estaba ordenada.** No falla: **devuelve mentiras**. O estaba ordenada como texto, donde «10» va antes que «9».
+
+**5. La suma se desborda.** En Java, C#, Go con `int32` o Rust, `izq + der` puede pasar de 2147 millones. Por eso se escribe `izq + (der − izq) / 2`. En Python no ocurre.
+
+**6. Confundir el valor con la posición.** Devolver `lista[medio]` en vez de `medio`, o comparar `medio` con x. Con listas como 0, 1, 2, 3 **parece** que funciona.
+
+## Las dos plantillas
+
+Casi todos los errores vienen de **mezclar** dos formas correctas. Elige una.
+
+**Los dos incluidos.** El tramo va de izq a der, ambos dentro:
+
+```
+izq ← 0
+der ← n − 1
+mientras izq <= der
+    medio ← (izq + der) ÷ 2
+    si lista[medio] < x
+        izq ← medio + 1
+    si no
+        der ← medio − 1
+devolver izq
+```
+
+**El derecho fuera.** El tramo va de izq hasta **antes** de der:
+
+```
+izq ← 0
+der ← n
+mientras izq < der
+    medio ← (izq + der) ÷ 2
+    si lista[medio] < x
+        izq ← medio + 1
+    si no
+        der ← medio
+devolver izq
+```
+
+| | Incluidos | Derecho fuera |
+|---|---|---|
+| Al empezar | der = n − 1 | der = n |
+| Condición | `izq <= der` | `izq < der` |
+| Hacia la izquierda | der = medio − 1 | der = medio |
+| Vacío cuando | izq pasa a der | izq = der |
+
+Cada fila encaja con las demás **de su columna**. En esta web usamos la primera; en Rust, la segunda. Muchas librerías también usan la segunda.
+
+## Cómo comprobarla
+
+Pregúntate tres cosas:
+
+1. **¿Siempre se reduce?** Cuando quedan uno o dos datos, ¿cambia izq o der en cada rama? Si no, se cuelga.
+2. **¿Qué es verdad siempre?** «A la izquierda de izq todos son menores que x». ¿Cada línea lo respeta?
+3. **¿Y los casos pequeños?** Prueba a mano:
+
+| Lista | Busca | Debe dar |
+|---|---|---|
+| vacía | 5 | no está |
+| 5 | 5 | 0 |
+| 5 | 3 y 8 | no está |
+| 5, 8 | 5 y 8 | 0 y 1 |
+| 5, 8 | 6 | no está |
+
+Son siete búsquedas y descubren casi todo. Después, compárala con la búsqueda lineal en cientos de listas al azar: es una [prueba basada en propiedades](/fundamentos-y-analisis/demostrar-que-un-algoritmo-funciona/pruebas-basadas-en-propiedades).
+
+## Una sola idea para todas
+
+Las variantes de esta sección son la misma: **encontrar la frontera** entre los que cumplen algo y los que no.
+
+| Lección | La pregunta sobre el medio |
+|---|---|
+| 18.3 Primera aparición | ¿No es menor que x? |
+| 18.5 El menor del rotado | ¿No es mayor que el último? |
+| 18.6 Por la respuesta | ¿Con este valor alcanza? |
+| 18.7 La cima | ¿Aquí ya se baja? |
+
+En todas la respuesta es «no, no, no, **sí**, sí», y buscas el primer sí. Con una plantilla y una buena pregunta las tienes todas.
+
+## Inténtalo
+
+<Construyelo ejercicio="la-primera-que-falla" pide="Es la idea pura: la lista ya son los «no» y los «sí». Cuidado si no hay ningún sí." />
+
+## Dudas frecuentes
+
+**¿Tengo que escribirla en el trabajo?** Pocas veces: usa la de tu librería. Pero la de «por la respuesta» no viene hecha, y en entrevistas la piden.
+
+**¿La recursiva es más segura?** Tiene los mismos límites y los mismos errores, y además gasta pila.
+
+<Ojo>
+
+**Que funcione con tu ejemplo no quiere decir nada.** El error de la suma vivió unos nueve años en la librería de Java. Solo aparecía con más de mil millones de datos.
+
+</Ojo>
+
+## En resumen
+
+- Elige **una plantilla** y no la mezcles con la otra.
+- El tramo debe reducirse **en todas las ramas**.
+- Prueba con listas de **0, 1 y 2** datos.

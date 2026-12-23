@@ -1,0 +1,122 @@
+---
+minutos: 11
+resumen: "Cuenta cuántos hay de cada valor y escríbelos en orden. Sin una sola comparación entre datos."
+preguntas:
+  - pregunta: "¿Cuándo es buena idea?"
+    opciones:
+      - texto: "Muchos datos y pocos valores posibles"
+        bien: true
+      - texto: "Pocos datos y valores enormes"
+      - texto: "Datos con decimales"
+    explica: "Hace falta una casilla por cada valor posible."
+  - pregunta: "Ordenas 100 números entre 0 y mil millones. ¿Qué pasa?"
+    opciones:
+      - texto: "Es rapidísimo"
+      - texto: "Necesitas mil millones de casillas para 100 datos"
+        bien: true
+      - texto: "No se puede"
+    explica: "Funciona, pero gasta muchísimo más que ordenar comparando."
+  - pregunta: "¿Cuánto cuesta, con n datos y k valores?"
+    opciones:
+      - texto: "O(n × k)"
+      - texto: "O(n + k)"
+        bien: true
+      - texto: "O(n log n)"
+    explica: "Un recorrido de los datos y otro de las casillas."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un instituto tiene 100 000 exámenes con notas del 0 al 10 y los quiere en orden. ¿De verdad hay que comparar dos sietes entre sí? Basta con saber **cuántos sietes hay**.
+
+## Míralo paso a paso
+
+<Dibujo id="conteo" />
+
+## La idea
+
+1. Prepara una casilla por cada valor posible, a cero.
+2. Recorre los datos y **suma 1** en la casilla de cada uno.
+3. Recorre las casillas en orden y escribe cada valor **tantas veces** como diga su cuenta.
+
+Las casillas ya están en orden: la 0 va antes que la 1. El orden sale solo. Es votar: nadie compara las papeletas entre sí, se hacen montones y se cuentan.
+
+## El código
+
+<ElCodigo algoritmo="conteo" />
+
+Con 3, 0, 2, 3, 0, 5:
+
+| Valor | 0 | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|---|
+| Veces | 2 | 0 | 1 | 2 | 0 | 1 |
+
+Se escribe: dos ceros, ningún uno, un dos, dos treses, ningún cuatro y un cinco. Sale 0 0 2 3 3 5.
+
+## Cuánto cuesta
+
+Un recorrido de los n datos y otro de las k casillas: `O(n + k)`. La memoria es otro tanto.
+
+| n | k | n + k | n log₂ n |
+|---|---|---|---|
+| 100 000 | 11 | 100 011 | 1,7 millones |
+| 100 000 | 100 000 | 200 000 | 1,7 millones |
+| 100 | mil millones | mil millones | 664 |
+
+La última fila es el aviso: **todo depende de k**. Si los valores posibles son muchos más que los datos, es una idea pésima.
+
+No contradice el límite de la lección anterior: aquí **no se compara**. Cada dato se usa como posición.
+
+## Cuando los datos llevan algo más
+
+Esa versión escribe números nuevos. Pero si ordenas **alumnos por nota**, no puedes «escribir dos sietes»: necesitas a Ana y a Luis. Hace falta saber **dónde empieza cada grupo**.
+
+Suma las cuentas anteriores:
+
+| Valor | 0 | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|---|
+| Veces | 2 | 0 | 1 | 2 | 0 | 1 |
+| Empieza en | 0 | 2 | 2 | 3 | 5 | 5 |
+
+El 3 empieza en la posición 3, porque antes hay 2 + 0 + 1 datos. Después:
+
+```
+para cada alumno, en su orden
+    p ← empieza[nota]
+    sale[p] ← alumno
+    empieza[nota] ← p + 1
+```
+
+Cada uno va directo a su sitio. Y como se recorren **en el orden en que venían**, dos con la misma nota conservan su orden: es **estable**. Esa propiedad es imprescindible para la próxima lección.
+
+## Inténtalo
+
+<Construyelo ejercicio="donde-empieza-cada-valor" pide="Cuenta primero. Después lleva una suma y apúntala antes de añadir cada cuenta." />
+
+## Dudas frecuentes
+
+**¿Sirve con negativos?** Sí. Resta el menor a todos para usarlo como posición, y súmalo al escribir. Lo harás en la 22.5.
+
+**¿Y con letras?** Perfecto: son números por dentro. Con las 26 minúsculas basta un arreglo de 26.
+
+**¿Y con decimales o textos largos?** No directamente: no sirven como posición. Los textos se pueden ordenar letra a letra, con la idea de radix.
+
+**¿Es lo mismo que una tabla hash con las cuentas?** Se parece, pero una tabla hash no tiene las llaves en orden. Aquí el orden de las casillas es la clave.
+
+<Ojo>
+
+**Hacen falta k + 1 casillas si el mayor es k.** De 0 a 5 hay seis valores. Olvidar el + 1 deja fuera al mayor.
+
+**Un solo dato enorme lo estropea.** Con notas del 0 al 10 y un 9 999 999 escrito por error, pides diez millones de casillas.
+
+</Ojo>
+
+## En resumen
+
+- **Cuenta** cada valor y escríbelos en orden.
+- `O(n + k)`: ideal con **pocos valores** posibles.
+- Con las posiciones de inicio es **estable** y sirve para datos con más campos.

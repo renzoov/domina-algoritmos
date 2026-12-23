@@ -1,0 +1,75 @@
+---
+titulo: "Reto: fechas sin comparar"
+minutos: 20
+resumen: "Elige el método por lo que sabes de los datos y ordena fechas sin compararlas entre sí."
+preguntas:
+  - pregunta: "¿Cuál es el mínimo de comparaciones para ordenar 4 datos en el peor caso?"
+    opciones:
+      - texto: "4"
+      - texto: "5"
+        bien: true
+      - texto: "6"
+    explica: "Hay 24 órdenes, y 2 elevado a 5 es 32."
+  - pregunta: "En radix, cambias el conteo por un quicksort. ¿Qué puede pasar?"
+    opciones:
+      - texto: "Que el resultado salga mal"
+        bien: true
+      - texto: "Solo que vaya más lento"
+      - texto: "Nada"
+    explica: "Quicksort no es estable, y radix lo necesita."
+  - pregunta: "Ordenas años entre 1900 y 2100 con conteo. ¿Cuántas casillas?"
+    opciones:
+      - texto: "2101"
+      - texto: "201"
+        bien: true
+      - texto: "200"
+    explica: "2100 − 1900 + 1."
+  - pregunta: "1000 datos en 1000 cubetas, todos en la misma. ¿Qué has ganado?"
+    opciones:
+      - texto: "Es O(n) igualmente"
+      - texto: "Nada: hay que ordenar los 1000 dentro"
+        bien: true
+      - texto: "Memoria"
+    explica: "El reparto parejo es la condición."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Este reto junta la sección: el límite de comparar, conteo, radix y cubetas, además de las preguntas de **Ponte a prueba**.
+
+## Primera parte
+
+<Clasifica titulo="¿Cuál eliges?" pide="Mira cuántos datos hay y cuántos valores posibles." opciones={["Conteo", "Radix", "Cubetas", "El de tu lenguaje"]} casos={[{ texto: "Dos millones de votos para 12 candidatos.", es: "Conteo", porque: "Doce valores posibles." }, { texto: "Tres millones de códigos de 8 cifras.", es: "Radix", porque: "Hay cien millones de valores posibles, pero solo 8 cifras." }, { texto: "Un millón de decimales al azar entre 0 y 1.", es: "Cubetas", porque: "No sirven como posición, pero se reparten por igual." }, { texto: "80 títulos de libros.", es: "El de tu lenguaje", porque: "Son textos, y muy pocos." }, { texto: "100 números entre 0 y mil millones.", es: "El de tu lenguaje", porque: "Con 100 datos no compensa preparar nada." }]} />
+
+## Segunda parte
+
+Tienes fechas como `[día, mes, año]`, con años de 2000 a 2099. Ordénalas de la más antigua a la más nueva **sin comparar ninguna fecha con otra**.
+
+**Pista 1.** Una fecha es como un número de tres «cifras»: día, mes y año. ¿Cuál es la menos importante?
+
+**Pista 2.** Haz tres pasadas estables: primero por el día, después por el mes y por último por el año.
+
+**Pista 3.** Cada pasada reparte en listas: 32 para los días, 13 para los meses y 100 para los años. Después las junta en orden. Escribe **una sola función** y llámala tres veces.
+
+<Construyelo ejercicio="ordena-fechas" pide="El año no puede ser la casilla tal cual: réstale 2000." />
+
+Con 9/5, 30/4 y 1/5 del mismo año:
+
+| Pasada | Queda así |
+|---|---|
+| Por día | 1/5 · 9/5 · 30/4 |
+| Por mes | 30/4 · 1/5 · 9/5 |
+| Por año | igual |
+
+En la segunda pasada, 1/5 y 9/5 empatan y **conservan** el orden de los días. Es radix, con una base distinta en cada cifra.
+
+El costo es `O(n)`: tres pasadas, más 145 casillas en total.
+
+## Lo que te llevas
+
+- Comparando, **n log n** es el límite, y está demostrado.
+- Usar el dato **como posición** se salta ese límite.
+- La **estabilidad** permite ordenar por partes, de la menos a la más importante.
+- Hay que **saber algo** de los datos: su rango, sus cifras o su reparto.
+
+Esa última idea, ordenar por varias cosas con pasadas estables, se usa todos los días. Es parte de la siguiente sección: cómo se ordena en el mundo real.

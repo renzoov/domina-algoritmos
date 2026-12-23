@@ -1,0 +1,129 @@
+---
+minutos: 10
+resumen: "El último, el del medio, uno al azar o la mediana de tres. De esta decisión depende que quicksort vuele o se arrastre."
+preguntas:
+  - pregunta: "¿Cuál es el pivote ideal?"
+    opciones:
+      - texto: "El menor"
+      - texto: "La mediana: tantos menores como mayores"
+        bien: true
+      - texto: "El que está en la posición del medio"
+    explica: "Partiría siempre por la mitad exacta."
+  - pregunta: "La mediana de tres mira 9, 5 y 4. ¿Cuál elige?"
+    opciones:
+      - texto: "9"
+      - texto: "5"
+        bien: true
+      - texto: "4"
+    explica: "El que queda en el medio de los tres valores."
+  - pregunta: "¿Qué ventaja tiene elegir al azar?"
+    opciones:
+      - texto: "Ninguna lista concreta es mala siempre"
+        bien: true
+      - texto: "Acierta siempre la mediana"
+      - texto: "Evita comparar"
+    explica: "La mala suerte pasa a depender del azar y no de los datos."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tienes 1, 2, 3, 4, 5, 6, 7, ya en orden. Con el último como pivote, el 7 deja a los otros seis a su izquierda y a nadie a su derecha. Después el 6, después el 5… ¿Cómo se elige uno mejor sin gastar demasiado en elegirlo?
+
+## Míralo paso a paso
+
+<Dibujo id="pivote" />
+
+## La idea
+
+El mejor pivote es la **mediana**: el que tiene tantos menores como mayores. Pero encontrarla cuesta casi tanto como partir. Hay que conformarse con uno **razonable y barato**.
+
+### El primero o el último
+
+No cuesta nada, y es la peor idea en la práctica. Las listas en orden, o casi, son muy comunes, y son justo su peor caso.
+
+### El del medio
+
+Tampoco cuesta nada, y con listas en orden es **perfecto**. Sigue habiendo listas malas, pero es raro que aparezcan solas.
+
+### Uno al azar
+
+Elige una posición cualquiera. Ya no existe **una lista mala**: para que salga mal hay que tener muy mala suerte muchas veces seguidas. Con miles de datos, es prácticamente imposible.
+
+### La mediana de tres
+
+Mira el primero, el del medio y el último, y quédate con el que está **entre los otros dos**. Nunca elige el menor ni el mayor de los tres.
+
+## El código
+
+La mediana de tres, que devuelve **la posición** del elegido:
+
+<ElCodigo algoritmo="mediana-de-tres" />
+
+Con 9, 2, 5, 7, 4:
+
+| Paso | a | b | c |
+|---|---|---|---|
+| Primero, medio, último | 9 | 5 | 4 |
+| ¿9 > 5? Se cambian | 5 | 9 | 4 |
+| ¿9 > 4? b no puede ser | 5 | | 4 |
+| ¿4 > 5? No: es a | **5** | | |
+
+El elegido es el 5, en la posición 2. De los cinco datos, dos son menores y dos mayores: aquí ha dado con la mediana exacta.
+
+## Cuánto ayuda
+
+Con datos al azar, quicksort hace de promedio:
+
+| Pivote | Comparaciones |
+|---|---|
+| Perfecto | n log₂ n |
+| Al azar | 1,39 × n log₂ n |
+| Mediana de tres | 1,19 × n log₂ n |
+
+Aun con mala puntería, solo se paga un 39 % más. ¿Por qué tan poco? Porque **no hace falta acertar**. Un pivote que deja un 10 % a un lado y un 90 % al otro sigue dando un número de niveles logarítmico: con un millón de datos, unos 130 en vez de 20. Solo es grave si casi siempre queda pegado a un extremo.
+
+## Qué hacen los de verdad
+
+- Listas cortas: el del medio.
+- Medianas: la mediana de tres.
+- Grandes: la **mediana de medianas de tres**, que mira nueve datos. Se llama *ninther*.
+
+Mirar más datos cuesta un poco, y solo se nota si la lista es grande.
+
+## Cómo usarlo
+
+Una vez elegido, lo más sencillo es **llevarlo al sitio que espera tu partición**:
+
+```
+p ← elegir(lista)
+intercambiar lista[p] y lista[último]
+partir con Lomuto, como siempre
+```
+
+## Inténtalo
+
+<Construyelo ejercicio="valor-del-medio" pide="Con dos o tres comparaciones basta. Prueba también con iguales." />
+
+## Dudas frecuentes
+
+**¿La mediana de tres elimina el peor caso?** No. Se pueden construir listas que la engañan siempre. En 1999 se publicó un programa que las fabrica para casi cualquier quicksort. De eso trata la siguiente lección.
+
+**¿Y elegir al azar es lento?** Generar un número al azar cuesta algo más que mirar el del medio, pero se hace una vez por partición.
+
+**¿Existe una forma de acertar siempre?** Sí, la «mediana de medianas», que garantiza un buen pivote en `O(n)`. Es más lenta en la práctica y casi no se usa.
+
+<Ojo>
+
+**No uses un azar que siempre empieza igual** si ordenas datos que manda un desconocido. Si puede adivinar tus pivotes, puede preparar la peor lista.
+
+</Ojo>
+
+## En resumen
+
+- Lo ideal es la **mediana**; basta con uno que no quede en un extremo.
+- El último es mala idea; el **del medio** o **al azar**, buena.
+- **Mediana de tres**: barata y algo mejor.

@@ -1,0 +1,120 @@
+---
+minutos: 10
+resumen: "Quicksort con un vigilante. Si las cosas van mal, cambia de método antes de que sea tarde."
+preguntas:
+  - pregunta: "¿Qué vigila introsort?"
+    opciones:
+      - texto: "Cuántos niveles lleva la recursión"
+        bien: true
+      - texto: "Cuánto tiempo ha pasado"
+      - texto: "Cuántos repetidos hay"
+    explica: "Demasiados niveles son señal de pivotes malos."
+  - pregunta: "¿A qué método cambia si se pasa del límite?"
+    opciones:
+      - texto: "A la mezcla"
+      - texto: "Al montículo"
+        bien: true
+      - texto: "A la burbuja"
+    explica: "Garantiza n log n sin memoria extra."
+  - pregunta: "¿Cuál es su peor caso?"
+    opciones:
+      - texto: "O(n log n)"
+        bien: true
+      - texto: "O(n²)"
+      - texto: "O(n)"
+    explica: "Es justo lo que arregla de quicksort."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Quicksort es rapidísimo casi siempre, y desastroso alguna vez. El ordenamiento por montículo es más lento, pero **nunca** pasa de `n log n`. ¿Hay que elegir entre rapidez y seguridad?
+
+## Míralo paso a paso
+
+<Dibujo id="introsort" />
+
+## La idea
+
+David Musser lo resolvió en 1997 con una idea sencilla: **empieza con quicksort y vigílalo**.
+
+Si los pivotes son razonables, con n datos hay unos log₂ n niveles, quizá alguno más. Si llevas **el doble** y sigues partiendo, algo va mal. Entonces ese trozo se termina con montículo.
+
+Y con los trozos muy pequeños, inserción. Son **tres métodos en uno**, cada uno donde es bueno:
+
+| Situación | Método | Por qué |
+|---|---|---|
+| Lo normal | Quicksort | Es el más rápido |
+| 16 datos o menos | Inserción | Pasos muy baratos |
+| Demasiados niveles | Montículo | No falla nunca |
+
+El nombre viene de *introspective*: se observa a sí mismo.
+
+## El esquema
+
+```
+ordenar(trozo, niveles)
+    si tiene 16 datos o menos
+        inserción
+    si no, si niveles = 0
+        montículo
+    si no
+        partir por un pivote
+        ordenar(izquierda, niveles − 1)
+        ordenar(derecha, niveles − 1)
+
+ordenar(lista, 2 × log₂ n)
+```
+
+`niveles` es un **presupuesto**. Cada llamada recibe uno menos, y cuando se acaba, se cambia de plan.
+
+## Con números
+
+Con 1000 datos, log₂ 1000 es 9,97; redondeado hacia abajo, 9. El presupuesto es 2 × 9 = **18**.
+
+- **Pivotes buenos**: 1000, 500, 250, 125, 62, 31, 15. Al sexto nivel ya se usa inserción. No llega ni a la mitad del presupuesto.
+- **Pivotes pésimos**: 1000, 999, 998… Tras 18 niveles quedan 982 datos. Se han gastado unas 18 000 comparaciones, y el resto lo hace el montículo.
+
+Sin vigilante, ese caso costaría 499 500. Lo que se pierde hasta detectarlo es poco: como mucho 2 × log₂ n pasadas, que es `O(n log n)`.
+
+## Cuánto cuesta
+
+| Caso | Quicksort | Introsort |
+|---|---|---|
+| Promedio | `O(n log n)` | `O(n log n)` |
+| Peor | `O(n²)` | `O(n log n)` |
+| Pila | hasta `O(n)` | `O(log n)` |
+
+La memoria es solo la de la pila, y nunca se llena porque los niveles tienen límite. **No es estable**, como los dos métodos grandes que lleva dentro.
+
+## Dónde está
+
+En C#: `Array.Sort` y `List.Sort` son introsort desde .NET 4.5. Antes usaban un quicksort sin vigilante.
+
+La idea del vigilante está aún en más sitios. El quicksort de dos pivotes de Java también cambia a montículo si se pasa de niveles, y pdqsort, en Go, tiene su propio límite.
+
+## Inténtalo
+
+<Construyelo ejercicio="limite-de-niveles" pide="Es 2 × log₂ n sin decimales. Cuenta divisiones: con un logaritmo decimal podrías fallar por redondeo." />
+
+## Dudas frecuentes
+
+**¿Por qué el doble y no el triple?** Es una elección práctica. Más bajo, y saltaría con mala suerte normal. Más alto, y tardaría en reaccionar. No cambia la O.
+
+**¿Por qué montículo y no mezcla?** Porque no pide memoria extra. El montículo se explica en la ruta 5; aquí basta saber que siempre es `O(n log n)`.
+
+**¿Se usa el montículo a menudo?** Casi nunca. Es como el airbag: lo normal es no verlo, y está para el día malo.
+
+<Ojo>
+
+**El límite se calcula una vez, con la lista completa.** Si lo recalculas en cada trozo, el presupuesto no se agota nunca y el vigilante no sirve.
+
+</Ojo>
+
+## En resumen
+
+- **Quicksort** por defecto, **inserción** al final, **montículo** si va mal.
+- Un **presupuesto de niveles** detecta los malos pivotes.
+- Rápido como quicksort y con peor caso `O(n log n)`.

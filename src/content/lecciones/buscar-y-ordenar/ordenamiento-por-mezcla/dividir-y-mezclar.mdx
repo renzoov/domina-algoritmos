@@ -1,0 +1,114 @@
+---
+minutos: 11
+resumen: "Parte la lista en dos, ordena cada mitad y júntalas. El primer método rápido de verdad, inventado en 1945."
+preguntas:
+  - pregunta: "¿Cuándo deja de partir?"
+    opciones:
+      - texto: "Cuando la lista ya está en orden"
+      - texto: "Cuando queda uno o ninguno"
+        bien: true
+      - texto: "Cuando quedan dos"
+    explica: "Una lista de un solo dato ya está ordenada: es el caso base."
+  - pregunta: "¿En qué momento se ordenan de verdad los datos?"
+    opciones:
+      - texto: "Al partir"
+      - texto: "Al mezclar"
+        bien: true
+      - texto: "En el caso base"
+    explica: "Partir no compara nada. Todo el trabajo está en juntar."
+  - pregunta: "¿Cuánta memoria extra necesita?"
+    opciones:
+      - texto: "O(n)"
+        bien: true
+      - texto: "O(1)"
+      - texto: "O(n²)"
+    explica: "Para mezclar hace falta otro sitio donde dejar los datos."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tienes 200 exámenes que ordenar por nota y una amiga que te ayuda. Le das la mitad. Cada uno ordena los suyos, y al final **juntáis los dos montones**. Juntarlos es fácil: basta mirar el de arriba de cada uno. ¿Y si tu amiga hace lo mismo con otras dos personas, y ellas con otras cuatro?
+
+## Míralo paso a paso
+
+<Dibujo id="mezcla" />
+
+## La idea
+
+1. **Divide** la lista por la mitad.
+2. **Ordena** cada mitad, de la misma manera.
+3. **Mezcla** las dos mitades, que ya están en orden.
+
+El paso 2 parece trampa: ¿cómo las ordeno? Igual, partiéndolas otra vez. Es [recursión](/fundamentos-y-analisis/recursion/que-es-la-recursion). Llega un momento en que cada trozo tiene **un solo dato**, y uno solo ya está en orden. Ese es el caso base.
+
+A esta forma de pensar se la llama **divide y vencerás**: partir un problema en otros iguales más pequeños y combinar las respuestas. John von Neumann la usó para ordenar en 1945, cuando los ordenadores apenas existían.
+
+## El código
+
+<ElCodigo algoritmo="mezcla" />
+
+Con 6, 3, 8, 1, 7, 2, 5, 4:
+
+| Momento | Los trozos |
+|---|---|
+| Partir | 6 3 8 1 · 7 2 5 4 |
+| Partir | 6 3 · 8 1 · 7 2 · 5 4 |
+| Partir | 6 · 3 · 8 · 1 · 7 · 2 · 5 · 4 |
+| Mezclar | 3 6 · 1 8 · 2 7 · 4 5 |
+| Mezclar | 1 3 6 8 · 2 4 5 7 |
+| Mezclar | 1 2 3 4 5 6 7 8 |
+
+Las tres primeras filas no comparan nada. Todo el orden aparece al volver.
+
+En la tabla parece que todos los trozos avanzan a la vez. En realidad la recursión termina **toda la mitad izquierda** antes de empezar la derecha. El resultado es el mismo.
+
+## Por qué funciona
+
+Es una [prueba por inducción](/fundamentos-y-analisis/demostrar-que-un-algoritmo-funciona/induccion) casi inmediata:
+
+- Con 0 o 1 datos, la lista está en orden.
+- Si ordena bien las listas más pequeñas, las dos mitades vuelven en orden. Y mezclar dos listas en orden da una lista en orden.
+
+Solo queda comprobar que la mezcla es correcta. Es la próxima lección.
+
+## Cuánto cuesta
+
+| | Costo |
+|---|---|
+| Mejor caso | `O(n log n)` |
+| Peor caso | `O(n log n)` |
+| Memoria extra | `O(n)` |
+
+Siempre lo mismo, venga como venga la lista. Con un millón de datos son unos **20 millones** de pasos. La inserción necesitaría unos 250 000 millones de movimientos. De dónde sale ese `n log n` lo verás en la 20.3.
+
+## Inténtalo
+
+<Construyelo ejercicio="ordena-palabras" pide="Dos funciones: una que parte y otra que mezcla. Las palabras van en minúsculas y sin tildes, así que puedes compararlas directamente." />
+
+## Dudas frecuentes
+
+**¿Y si la cantidad es impar?** Una mitad tiene uno más. Con 5 datos salen 2 y 3. No pasa nada.
+
+**¿Por qué no partir en tres?** Se puede. Hay menos niveles, pero cada mezcla compara tres datos en vez de dos. No se gana en general.
+
+**¿Es estable?** Sí, si en un empate sale primero el de la izquierda. Es la razón por la que muchas librerías lo usan de base.
+
+**¿No se llena la pila de llamadas?** No. La profundidad es `log n`: con un millón de datos, unas 20 llamadas abiertas a la vez.
+
+<Ojo>
+
+**El caso base es «menos de dos», no «igual a uno».** Con una lista vacía, si solo compruebas el 1, partirá el vacío en dos vacíos para siempre.
+
+**Partir copiando es cómodo, pero gasta.** Cada `slice` crea una lista. Las versiones rápidas usan un solo arreglo auxiliar para todo, como en la 20.4.
+
+</Ojo>
+
+## En resumen
+
+- **Divide** en dos, **ordena** cada mitad, **mezcla**.
+- El trabajo está en **mezclar**; partir es gratis.
+- `O(n log n)` siempre, a cambio de `O(n)` de memoria.
