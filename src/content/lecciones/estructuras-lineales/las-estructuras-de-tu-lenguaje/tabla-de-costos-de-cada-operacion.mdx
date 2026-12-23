@@ -1,0 +1,125 @@
+---
+minutos: 12
+resumen: "Todas las estructuras de la ruta en una página: qué cuesta cada operación, por qué, y cómo elegir en cinco preguntas."
+preguntas:
+  - pregunta: "¿Qué estructura lee la posición k en O(1)?"
+    opciones:
+      - texto: "El arreglo"
+        bien: true
+      - texto: "La lista enlazada"
+      - texto: "La tabla hash"
+    explica: "Sus datos están juntos y la dirección se calcula."
+  - pregunta: "Agregas al final de un arreglo dinámico. ¿Cuál es el costo?"
+    opciones:
+      - texto: "O(n) siempre"
+      - texto: "O(1) amortizado"
+        bien: true
+      - texto: "O(log n)"
+    explica: "De vez en cuando se muda, y esa vez cuesta O(n)."
+  - pregunta: "Tu programa pregunta mucho «¿está?» y nunca necesita orden. ¿Qué usas?"
+    opciones:
+      - texto: "Un arreglo ordenado"
+      - texto: "Una tabla hash"
+        bien: true
+      - texto: "Una cola"
+    explica: "O(1) de promedio. El arreglo ordenado da O(log n)."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Has visto siete estructuras. En una entrevista tienes un minuto para elegir; en el trabajo, a veces ni eso. Esta página es para **volver a ella**: guarda la tabla y, sobre todo, el porqué de cada celda.
+
+## La tabla
+
+| | Leer | Buscar | Inicio | Final |
+|---|---|---|---|---|
+| Arreglo | `O(1)` | `O(n)` | `O(n)` | `O(1)` † |
+| Ordenado | `O(1)` | `O(log n)` | `O(n)` | `O(n)` |
+| Simple | `O(n)` | `O(n)` | `O(1)` | `O(n)` |
+| Doble | `O(n)` | `O(n)` | `O(1)` | `O(1)` |
+| Pila | — | — | — | `O(1)` † |
+| Cola doble | `O(1)` | `O(n)` | `O(1)` † | `O(1)` † |
+| Hash | — | `O(1)` * | — | — |
+
+«Arreglo» es el dinámico; «Ordenado», un arreglo ordenado; «Simple» y «Doble», las listas enlazadas. «Leer» es ir a la posición k. «Inicio» y «Final» son agregar **o quitar** ahí, y se cuenta el más caro de los dos. La cola doble está hecha con un arreglo circular.
+
+- **†** amortizado: de vez en cuando se muda.
+- **\*** de promedio: en el peor caso, `O(n)`. También agregar y borrar.
+- **—** no es una operación de esa estructura.
+
+En el arreglo ordenado, agregar por un extremo solo vale si el dato va ahí. En general hay que encontrar su sitio y correr a los demás: `O(n)`.
+
+## No la memorices: dedúcela
+
+Casi toda la tabla sale de tres preguntas:
+
+1. **¿Los datos están juntos?** Entonces se salta a cualquier posición, pero meter uno en medio **corre a los demás**.
+2. **¿Están unidos por enlaces?** Entonces cambiar un enlace es gratis, pero **hay que llegar** hasta él.
+3. **¿La posición sale de la llave?** Entonces se encuentra enseguida, pero **no hay orden**.
+
+Prueba con una celda: quitar el último de una lista simple. Están unidos por enlaces, y hay que llegar al penúltimo. `O(n)`.
+
+## Qué significa con números
+
+Un programa hace 100 000 operaciones sobre 100 000 datos:
+
+| Costo | Pasos en total | Tiempo, a 100 millones por segundo |
+|---|---|---|
+| `O(1)` | 100 000 | 1 milésima |
+| `O(log n)` | 1,7 millones | 17 milésimas |
+| `O(n)` | 10 000 millones | 100 segundos |
+
+De la segunda fila a la tercera se pasa de «ni lo noto» a «está colgado». Entre las dos primeras, casi nunca verás la diferencia.
+
+## Cómo elegir en cinco preguntas
+
+Para en la primera a la que respondas que sí:
+
+1. ¿Busco por una llave o pregunto si algo está? **Tabla hash.**
+2. ¿Sale primero lo último que llegó? **Pila.**
+3. ¿Sale primero lo que llegó antes, o uso los dos extremos? **Cola** o **cola doble**.
+4. ¿Quito del medio elementos que ya tengo localizados? **Lista doble.**
+5. ¿Nada de lo anterior? **Arreglo dinámico.** Es la respuesta más frecuente.
+
+Hay dos necesidades que ninguna cubre bien: «dame siempre el menor» y «mantén todo ordenado mientras cambia». Son los **montículos** y los **árboles**, en la ruta 5.
+
+## Combinarlas
+
+Los mejores diseños usan dos a la vez, y cada una cubre lo que a la otra le falta:
+
+| Juntas | Sirven para |
+|---|---|
+| Tabla hash y lista doble | Una caché que olvida lo menos usado |
+| Tabla hash y arreglo | Un diccionario con orden de llegada |
+| Dos pilas | Deshacer y rehacer |
+| Conjunto y cola | Recorrer un laberinto sin repetir casillas |
+
+El precio es mantener las dos **de acuerdo**: cada cambio se hace en ambas.
+
+## Inténtalo
+
+Comprueba la primera fila de la tabla contando movimientos.
+
+<Construyelo ejercicio="datos-que-se-mueven" pide="Lleva la cuenta de cuántos datos hay. ¿Cuántos se corren al agregar al principio? ¿Y al quitar el primero?" />
+
+## Dudas frecuentes
+
+**¿Y la memoria?** Todas son `O(n)`. Cambia la constante: el arreglo guarda casi solo los datos; las listas suman uno o dos enlaces por dato; la tabla hash, casillas vacías.
+
+**Si dos tienen la misma O, ¿da igual?** No. Con los datos juntos se va más rápido. Entre un arreglo y una lista enlazada para recorrer, elige el arreglo.
+
+**¿Con pocos datos importa?** Casi nunca. Con 20 elementos, elige la que haga el código **más claro**.
+
+<Ojo>
+
+**Suma todas las operaciones, no solo una.** «Insertar es `O(1)`» no sirve de nada si antes buscas el sitio en `O(n)`. Escribe qué hace tu programa, cuántas veces, y multiplica.
+
+</Ojo>
+
+## En resumen
+
+- **Juntos:** saltar es gratis. **Enlazados:** cambiar es gratis. **Hash:** buscar es gratis.
+- Empieza por el **arreglo** y cambia solo si una operación frecuente sale cara.
+- Combina dos estructuras cuando una sola no llegue.

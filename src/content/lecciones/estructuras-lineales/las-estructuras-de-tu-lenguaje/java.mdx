@@ -1,0 +1,118 @@
+---
+minutos: 11
+resumen: "ArrayList, ArrayDeque, HashMap y compañía: cuál elegir, qué cuesta y por qué == te engaña con los números."
+preguntas:
+  - pregunta: "Necesitas una pila. ¿Qué recomienda la propia documentación?"
+    opciones:
+      - texto: "Stack"
+      - texto: "Una implementación de Deque, como ArrayDeque"
+        bien: true
+      - texto: "LinkedList"
+    explica: "Stack es una clase antigua, heredera de Vector."
+  - pregunta: "Integer a = 1000, b = 1000. ¿Cómo sabes si valen lo mismo?"
+    opciones:
+      - texto: "a == b"
+      - texto: "a.equals(b)"
+        bien: true
+      - texto: "a = b"
+    explica: "Con ==, dos objetos Integer se comparan por referencia, y aquí da falso."
+  - pregunta: "¿Qué hace lista.remove(1) en una List de Integer?"
+    opciones:
+      - texto: "Quita el valor 1"
+      - texto: "Quita el de la posición 1"
+        bien: true
+      - texto: "No compila"
+    explica: "Para quitar un valor: lista.remove(Integer.valueOf(1))."
+---
+import CodigoDe from '../../../../components/leccion/CodigoDe.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Java tiene **muchas** colecciones: varias para hacer una lista, varias para una cola, varias para un mapa. La mayoría de los programas usan cuatro. Saber cuáles te ahorra tiempo y sustos.
+
+## Las cinco de cada día
+
+<CodigoDe algoritmo="estructuras-del-lenguaje" lenguaje="java" />
+
+A la izquierda va la **interfaz**, lo que sabe hacer: `List`, `Deque`, `Map`. A la derecha, la **clase**, cómo lo hace: `ArrayList`, `ArrayDeque`, `HashMap`. Así puedes cambiar una sin tocar el resto.
+
+## Qué hay detrás de cada una
+
+| Quieres | Usa | Por dentro |
+|---|---|---|
+| Una lista | `ArrayList` | Arreglo dinámico |
+| Pila, cola o cola doble | `ArrayDeque` | Arreglo circular |
+| Sin repetidos | `HashSet` | Tabla hash |
+| Llave y valor | `HashMap` | Tabla hash |
+| Con orden de llegada | `LinkedHashMap` | Tabla y lista doble |
+| Llaves ordenadas | `TreeMap` | Árbol equilibrado |
+| El menor primero | `PriorityQueue` | Montículo |
+
+`LinkedList` también es lista y cola, pero casi siempre va más lenta que `ArrayList` y `ArrayDeque`.
+
+## Cuánto cuesta
+
+| Operación | Costo |
+|---|---|
+| `ArrayList`: `get`, `set` | `O(1)` |
+| `ArrayList`: `add` al final | `O(1)` amortizado |
+| `ArrayList`: `add(0, x)`, `remove(0)` | `O(n)` |
+| `ArrayList`: `contains` | `O(n)` |
+| `ArrayDeque`: por los extremos | `O(1)` amortizado |
+| `HashMap`, `HashSet` | `O(1)` de promedio |
+| `TreeMap` | `O(log n)` |
+| `PriorityQueue`: `offer`, `poll` | `O(log n)` |
+
+## Un ejemplo con cuentas: int o Integer
+
+Las colecciones guardan **objetos**, no números sueltos. Cada `int` se envuelve en un `Integer`:
+
+| Un millón de números | Memoria aproximada |
+|---|---|
+| `int[]` | 4 MB |
+| `ArrayList<Integer>` | unos 20 MB |
+
+Son 4 bytes de referencia más unos 16 del objeto. Y además quedan repartidos, así que recorrerlos es más lento. Si solo necesitas números y conoces la cantidad, usa `int[]`.
+
+## Atajos que conviene conocer
+
+- `mapa.merge(k, 1, Integer::sum)`: cuenta.
+- `mapa.computeIfAbsent(k, x -> new ArrayList<>()).add(v)`: agrupa.
+- `lista.removeIf(x -> x < 0)`: quita los que cumplen algo, en `O(n)`.
+- `Collections.binarySearch(lista, x)`: en una lista ordenada.
+
+## Las trampas
+
+**`==` con `Integer`.** Compara referencias. Con 1000 y 1000 da **falso**. Y con 100 y 100 da verdadero, porque Java guarda ya creados los números de −128 a 127. Por eso el fallo no aparece en las pruebas pequeñas. Usa `equals`.
+
+**`remove` tiene dos significados.** En la lista 10, 20, 30, `remove(1)` quita el **20**, el de la posición 1. Para quitar el valor 10, `remove(Integer.valueOf(10))`.
+
+**Hay listas que no se pueden cambiar.** `List.of(1).add(2)` lanza una excepción, y `Arrays.asList(1, 2).add(3)` también. Copia: `new ArrayList<>(List.of(1))`.
+
+**Quitar mientras recorres** lanza `ConcurrentModificationException`. Usa `removeIf`.
+
+## Inténtalo
+
+<Construyelo ejercicio="los-k-menores" pide="En Java usarías una PriorityQueue. Aquí puedes ordenar una copia. ¿Qué pasa si k es mayor que la lista?" />
+
+## Dudas frecuentes
+
+**¿Puedo recorrer una `PriorityQueue` y ver los datos en orden?** No. Solo el primero está garantizado. Para verlos en orden hay que sacarlos uno a uno.
+
+**¿Por qué `ArrayDeque` no acepta `null`?** Porque `poll` devuelve `null` para decir «está vacía». Si pudieras guardarlo, no habría forma de distinguirlo.
+
+**¿`HashMap` acepta `null` como llave?** Sí, una. `TreeMap` y `Map.of`, no.
+
+<Ojo>
+
+**Si escribes `equals`, escribe `hashCode`.** Si no, tu objeto se pierde dentro de un `HashMap`, como viste en la [lección 16.8](/estructuras-lineales/tablas-hash/llaves-propias). Un `record` te da los dos.
+
+</Ojo>
+
+## En resumen
+
+- `ArrayList`, `ArrayDeque`, `HashMap` y `HashSet` resuelven casi todo.
+- Compara objetos con **`equals`**, también los `Integer`.
+- Para muchos números, **`int[]`**.

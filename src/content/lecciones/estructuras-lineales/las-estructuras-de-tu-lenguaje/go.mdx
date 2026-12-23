@@ -1,0 +1,119 @@
+---
+minutos: 11
+resumen: "Slices y mapas: con dos piezas se hace casi todo. Cómo comparten memoria los slices y por qué un mapa vacío puede detener tu programa."
+preguntas:
+  - pregunta: "¿Por qué se escribe s = append(s, x)?"
+    opciones:
+      - texto: "Porque append puede mudarse a otro arreglo y devuelve el nuevo slice"
+        bien: true
+      - texto: "Por costumbre"
+      - texto: "Porque si no, ordena mal"
+    explica: "Si no guardas el resultado, no ves el dato nuevo."
+  - pregunta: "¿Qué pasa al escribir en un mapa declarado con var m map[string]int?"
+    opciones:
+      - texto: "Se crea solo"
+      - texto: "El programa se detiene: el mapa es nil"
+        bien: true
+      - texto: "Se ignora"
+    explica: "Leerlo sí se puede. Para escribir, hay que crearlo con make."
+  - pregunta: "¿Cómo se hace un conjunto en Go?"
+    opciones:
+      - texto: "Con el tipo set"
+      - texto: "Con un mapa cuyas llaves son los datos"
+        bien: true
+      - texto: "No se puede"
+    explica: "Lo habitual es map[T]struct{} o map[T]bool."
+---
+import CodigoDe from '../../../../components/leccion/CodigoDe.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Go trae muy poco a propósito: **slices** y **mapas**. No hay conjunto, ni pila, ni cola. Se construyen con esas dos piezas en un par de líneas. A cambio, tienes que entender bien cómo funciona un slice, porque puede sorprenderte.
+
+## Las cinco de cada día
+
+<CodigoDe algoritmo="estructuras-del-lenguaje" lenguaje="go" />
+
+En el conjunto, el valor es `struct{}{}`, una estructura sin campos, que **no ocupa memoria**. También puedes usar `map[int]bool`, que se lee mejor.
+
+## Qué es un slice
+
+Es una **ventana** sobre un arreglo. Guarda tres cosas: dónde empieza, cuántos datos se ven (`len`) y cuántos caben antes de mudarse (`cap`).
+
+Dos slices pueden mirar **el mismo** arreglo. Sigue este ejemplo:
+
+```
+a := []int{1, 2, 3}
+b := append(a[:2], 9)
+```
+
+| Paso | Qué pasa | a |
+|---|---|---|
+| `a[:2]` | Ventana sobre 1, 2. Aún caben 3 | 1 2 3 |
+| `append(…, 9)` | Hay sitio: escribe **encima** del 3 | 1 2 **9** |
+
+Querías crear `b` y has cambiado `a`. Para evitarlo, copia antes: `b := append(slices.Clone(a[:2]), 9)`.
+
+## Qué usar
+
+| Quieres | Usa |
+|---|---|
+| Lista o pila | `[]T` |
+| Una cola | `[]T` y `c = c[1:]` |
+| Cola entre tareas a la vez | Un canal, `chan T` |
+| Sin repetidos | `map[T]struct{}` |
+| Llave y valor | `map[K]V` |
+| El menor primero | `container/heap` |
+| Lista doble | `container/list` |
+
+## Cuánto cuesta
+
+| Operación | Costo |
+|---|---|
+| `s[i]`, `len(s)` | `O(1)` |
+| `append(s, x)` | `O(1)` amortizado |
+| `s[a:b]` | `O(1)`: **no copia** |
+| `slices.Contains(s, x)` | `O(n)` |
+| `slices.Insert`, `slices.Delete` | `O(n)` |
+| `slices.Sort(s)` | `O(n log n)` |
+| `m[k]`, `delete(m, k)` | `O(1)` de promedio |
+
+Que cortar no copie es rápido, y tiene un precio: si guardas un trozo de 10 datos de un arreglo de un millón, **el millón sigue en memoria**. Clona el trozo si va a vivir mucho.
+
+Por lo mismo, en una cola con `c = c[1:]` los datos atendidos siguen ocupando sitio hasta que `append` se muda a otro arreglo.
+
+## Las trampas
+
+**El mapa sin crear.** Con `var m map[string]int`, leer `m["x"]` da 0, pero escribir **detiene el programa**. Créalo: `m := map[string]int{}`. Un slice sin crear no tiene ese problema: `append` funciona.
+
+**El cero que no sabes si es un dato.** Si la llave no está, da el cero del tipo. Para distinguirlo: `v, ok := m["x"]`.
+
+**El orden de un mapa cambia** en cada recorrido, a propósito. Para un orden fijo: `slices.Sorted(maps.Keys(m))`.
+
+**`range` te da copias.** En `for _, p := range personas`, cambiar `p.edad` no cambia el slice. Escribe `personas[i].edad`.
+
+## Inténtalo
+
+<Construyelo ejercicio="parte-en-trozos" pide="En Go serían ventanas s[i:j] sin copiar, o slices.Chunk. Cuida que el último trozo no se salga." />
+
+## Dudas frecuentes
+
+**¿Paso un slice o un puntero al slice?** El slice. Lo que cambies en sus casillas se ve fuera. Pero si la función hace `append`, devuélvelo: quien llama no ve el largo nuevo.
+
+**¿Puedo usar un slice como llave de un mapa?** No, no compila. Un arreglo de tamaño fijo, `[2]int`, o una estructura sin slices, sí.
+
+**¿Reservo el tamaño?** Si lo sabes, sí: `make([]int, 0, n)` evita todas las mudanzas.
+
+<Ojo>
+
+**`make([]int, 5)` y `make([]int, 0, 5)` no son lo mismo.** El primero ya tiene **cinco ceros**: al hacer `append` el dato va en la sexta posición. El segundo está vacío, con sitio para cinco.
+
+</Ojo>
+
+## En resumen
+
+- **Slices y mapas** hacen de lista, pila, cola y conjunto.
+- Dos slices pueden **compartir** el mismo arreglo.
+- Un mapa hay que **crearlo** antes de escribir en él.

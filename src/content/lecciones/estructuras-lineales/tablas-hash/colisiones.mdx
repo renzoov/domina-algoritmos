@@ -1,0 +1,112 @@
+---
+minutos: 11
+resumen: "Dos llaves en la misma casilla: por qué pasa mucho antes de lo que imaginas y qué dos caminos hay para resolverlo."
+preguntas:
+  - pregunta: "¿Cuántas personas hacen falta para que sea más probable que improbable que dos cumplan años el mismo día?"
+    opciones:
+      - texto: "23"
+        bien: true
+      - texto: "183"
+      - texto: "365"
+    explica: "Lo que cuenta son las parejas, y con 23 personas hay 253."
+  - pregunta: "Tienes 13 llaves distintas y 12 casillas. ¿Puede no haber colisión?"
+    opciones:
+      - texto: "Sí, con una buena función"
+      - texto: "No, es imposible"
+        bien: true
+      - texto: "Solo si están ordenadas"
+    explica: "Es el principio del palomar: si hay más llaves que casillas, alguna se repite."
+  - pregunta: "¿Qué arregla una buena función hash?"
+    opciones:
+      - texto: "Elimina las colisiones"
+      - texto: "Las reparte, para que ninguna casilla acumule muchas"
+        bien: true
+      - texto: "Hace la tabla más grande"
+    explica: "Siempre habrá algunas. Lo importante es que no se amontonen."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tienes 10 casillas y solo 5 números. Sobra sitio. ¿Qué tan probable es que dos caigan en la misma? Casi todo el mundo dice «poco». En realidad pasa cerca de **7 veces de cada 10**.
+
+## Míralo paso a paso
+
+<Dibujo id="colision" />
+
+## Por qué son inevitables
+
+**Si hay más llaves que casillas, seguro que hay colisión.** Mete 13 palomas en 12 nidos: algún nido tendrá dos. Se llama **principio del palomar**.
+
+Pero no hace falta llegar a eso. La sorpresa es lo pronto que aparece la primera.
+
+## La paradoja del cumpleaños
+
+En una sala hay 23 personas. ¿Es probable que dos cumplan años el mismo día? El año tiene 365 días, así que parece que no. La probabilidad es del **51 %**.
+
+El truco está en qué se cuenta. No son 23 oportunidades: son **parejas**. La primera persona puede coincidir con otras 22, la segunda con 21 más… En total, 23 × 22 ÷ 2 = **253 parejas**.
+
+Con una tabla es igual. Cambia «personas» por llaves y «días» por casillas:
+
+| Casillas | Llaves para llegar al 50 % |
+|---|---|
+| 365 | 23 |
+| 1000 | 38 |
+| 1 000 000 | unas 1180 |
+
+La regla aproximada es 1,2 × √casillas. Con un millón de casillas basta llenar una de cada mil para que lo normal sea tener ya un choque.
+
+### El 7 de cada 10, con cuentas
+
+Con 5 llaves y 10 casillas, la probabilidad de que **ninguna** choque es que cada una caiga en una libre:
+
+| Llave | Casillas libres | Probabilidad |
+|---|---|---|
+| 1.ª | 10 de 10 | 1 |
+| 2.ª | 9 de 10 | 0,9 |
+| 3.ª | 8 de 10 | 0,8 |
+| 4.ª | 7 de 10 | 0,7 |
+| 5.ª | 6 de 10 | 0,6 |
+
+Se multiplican: 0,9 × 0,8 × 0,7 × 0,6 ≈ **0,30**. Entonces hay choque el otro 70 % de las veces.
+
+## Qué hacer con ellas
+
+La conclusión no es «busca una función sin colisiones», sino «**prepárate para ellas**». Hay dos caminos:
+
+- **Encadenamiento** (lección 16.4): cada casilla guarda una lista. Son varios abrigos en el mismo gancho.
+- **Direccionamiento abierto** (lección 16.5): si está ocupada, prueba otra. Es un aparcamiento, en el que sigues hasta encontrar un hueco.
+
+En los dos casos hace falta guardar la **llave** junto al valor. Si dos llaves comparten casilla, es la única forma de saber cuál es cuál.
+
+## Cuánto cuestan
+
+Buscar una llave cuesta calcular la casilla más **mirar a las que chocaron con ella**. Si hay n llaves bien repartidas en m casillas, cada casilla tiene de media n ÷ m. Con 1000 llaves y 1000 casillas, es 1: por eso el promedio es `O(1)`.
+
+Si todas cayeran en la misma, buscar sería recorrer una lista: `O(n)`. La función no evita los choques, evita que **se amontonen**.
+
+## Inténtalo
+
+<Construyelo ejercicio="cuenta-colisiones" pide="Recuerda qué casillas ya se han usado. Cuenta las llaves que llegan a una de ellas." />
+
+## Dudas frecuentes
+
+**¿Una colisión es un error?** No. Es algo normal, y la tabla la resuelve sin que te enteres. Solo es un problema de velocidad si hay demasiadas.
+
+**¿Y si pongo muchísimas casillas?** Habrá menos choques, pero nunca cero, y gastarás memoria. El equilibrio se elige con el factor de carga, en la lección 16.6.
+
+**¿Importa esto fuera de las tablas?** Sí. Si identificas archivos con un número al azar corto, dos acabarán coincidiendo antes de lo que crees. Por eso los identificadores universales (UUID) tienen 128 bits.
+
+<Ojo>
+
+**Mismo hash no significa misma llave.** Compara siempre la llave completa. Un programa que confía solo en el número funciona meses, hasta que un día devuelve el dato de otra persona.
+
+</Ojo>
+
+## En resumen
+
+- Más llaves que casillas: colisión **segura**.
+- Con muchas menos, ya es **probable**: cuentan las parejas.
+- Se resuelven con una **lista por casilla** o **buscando otra casilla**.

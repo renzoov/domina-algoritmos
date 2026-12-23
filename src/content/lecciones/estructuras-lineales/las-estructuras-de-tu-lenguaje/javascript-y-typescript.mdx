@@ -1,0 +1,127 @@
+---
+minutos: 11
+resumen: "Array, Map y Set, lo que no trae el lenguaje y por qué [10, 9, 1].sort() no ordena como esperas."
+preguntas:
+  - pregunta: "¿Qué da [10, 9, 1].sort()?"
+    opciones:
+      - texto: "1, 9, 10"
+      - texto: "1, 10, 9"
+        bien: true
+      - texto: "10, 9, 1"
+    explica: "Sin función, compara como textos: «10» va antes que «9»."
+  - pregunta: "Las llaves vienen de los datos del usuario. ¿Qué usas?"
+    opciones:
+      - texto: "Un objeto"
+      - texto: "Un Map"
+        bien: true
+      - texto: "Un arreglo"
+    explica: "Un objeto tiene llaves heredadas y solo admite textos y símbolos."
+  - pregunta: "¿Trae JavaScript una cola o un montículo?"
+    opciones:
+      - texto: "No"
+        bien: true
+      - texto: "Sí, Queue y Heap"
+      - texto: "Solo en TypeScript"
+    explica: "TypeScript agrega tipos, no estructuras nuevas."
+---
+import CodigoDe from '../../../../components/leccion/CodigoDe.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+JavaScript trae muy pocas estructuras: arreglos, `Map`, `Set` y objetos. Con eso se hace todo, pero hay que saber **qué usar en lugar de lo que falta** y evitar tres o cuatro sorpresas famosas. TypeScript usa las mismas: solo añade los tipos.
+
+## Las cinco de cada día
+
+<CodigoDe algoritmo="estructuras-del-lenguaje" lenguaje="javascript" />
+
+Con TypeScript, el mismo programa dice qué guarda cada una:
+
+<CodigoDe algoritmo="estructuras-del-lenguaje" lenguaje="typescript" />
+
+Fíjate en `pila.pop()`: su tipo es `number | undefined`. El compilador te recuerda que la pila **puede estar vacía**.
+
+## Qué hay detrás de cada una
+
+| Quieres | Usa |
+|---|---|
+| Una lista o una pila | `Array` |
+| Una cola | `Array` y un índice |
+| Sin repetidos | `Set` |
+| Llave y valor | `Map` |
+| Muchos números del mismo tipo | `Int32Array`, `Float64Array` |
+| El menor primero | No hay: ruta 5 |
+
+`Map` y `Set` recorren sus datos en **orden de llegada**.
+
+## Cuánto cuesta
+
+| Operación | Costo |
+|---|---|
+| `a[i]`, `a.length` | `O(1)` |
+| `a.push(x)`, `a.pop()` | `O(1)` amortizado |
+| `a.shift()`, `a.unshift(x)` | hasta `O(n)` |
+| `a.includes(x)`, `a.indexOf(x)` | `O(n)` |
+| `a.slice()`, `[...a]` | `O(n)`: **copia** |
+| `a.sort(f)` | `O(n log n)` |
+| `m.get`, `m.set`, `s.has` | `O(1)` de promedio |
+
+El lenguaje solo promete que `Map` y `Set` sean mejores que recorrerlo todo. En la práctica son tablas hash.
+
+## Un ejemplo con cuentas
+
+Juntar objetos dentro de un ciclo parece inocente:
+
+```
+let todo = {};
+for (const x of lista) {
+  todo = { ...todo, [x.id]: x };
+}
+```
+
+Cada vuelta **copia todo** lo anterior. Con 10 000 elementos son 0 + 1 + 2 + … ≈ 50 millones de copias: `O(n²)`. Con un `Map` y `set`, 10 000 pasos. Lo mismo pasa con `[...lista, x]` dentro de un `reduce`.
+
+## Atajos que conviene conocer
+
+- `[...new Set(a)]`: quita repetidos.
+- `Map.groupBy(a, f)`: agrupa.
+- `a.at(-1)`: el último.
+- `a.toSorted(f)`: ordena **una copia** y deja `a` como estaba.
+- `Array.from({ length: 3 }, () => [])`: tres listas distintas.
+
+## Las trampas
+
+**`sort` compara textos.** `[10, 9, 1].sort()` da 1, 10, 9. Para números, siempre `sort((a, b) => a - b)`.
+
+**`fill` repite la misma referencia.** Con `Array(2).fill([])`, agregas en una lista y aparece en las dos.
+
+**Los objetos no conservan siempre el orden.** Las llaves que parecen números enteros van primero, de menor a mayor. Con las llaves b, 2 y 1, el recorrido da 1, 2, b.
+
+**`Set` no compara contenido.** `new Set([[1], [1]])` tiene **2** elementos: son dos arreglos distintos.
+
+**`delete a[1]` deja un hueco.** El largo no cambia y esa posición vale `undefined`. Para quitar, `splice`.
+
+## Inténtalo
+
+<Construyelo ejercicio="agrupa-por-largo" pide="Un Map de largo a palabras. Después ordena los largos como números: una prueba tiene una palabra de diez letras." />
+
+## Dudas frecuentes
+
+**¿Cómo hago una cola de verdad?** Un índice que avanza basta para casi todo. Si la cola vive mucho tiempo, usa la cola doble de la [lección 15.4](/estructuras-lineales/colas/cola-doble), que sí libera los datos atendidos.
+
+**¿Los tipos de TypeScript se comprueban al ejecutar?** No: desaparecen al compilar. Si los datos vienen de fuera, compruébalos tú.
+
+**¿Qué son `WeakMap` y `WeakSet`?** Guardan objetos sin impedir que se limpien de la memoria. Sirven para anotar datos sobre objetos ajenos.
+
+<Ojo>
+
+**Ordenar cambia el arreglo original**, también si lo recibiste como parámetro. Quien te lo prestó se llevará una sorpresa. Usa `toSorted`.
+
+</Ojo>
+
+## En resumen
+
+- `Array`, `Map` y `Set` cubren casi todo. **No hay** cola ni montículo.
+- Ordena números con `(a, b) => a - b`.
+- Copiar dentro de un ciclo es `O(n²)` escondido.

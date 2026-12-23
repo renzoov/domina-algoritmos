@@ -1,0 +1,137 @@
+---
+minutos: 12
+resumen: "Agregar al principio, buscar y recorrer una lista enlazada, con el código completo en 8 lenguajes."
+preguntas:
+  - pregunta: "¿Cuánto cuesta agregar al principio de una lista enlazada de n nodos?"
+    opciones:
+      - texto: "O(1)"
+        bien: true
+      - texto: "O(n)"
+      - texto: "O(log n)"
+    explica: "Se crea un nodo y se cambia el inicio. Los demás no se enteran."
+  - pregunta: "Agregas al principio 1, después 2 y después 3. ¿Cómo queda la lista?"
+    opciones:
+      - texto: "1 → 2 → 3"
+      - texto: "3 → 2 → 1"
+        bien: true
+      - texto: "2 → 3 → 1"
+    explica: "Cada nuevo se pone delante: el último en entrar queda primero."
+  - pregunta: "¿Por qué no sirve la búsqueda binaria en una lista enlazada, aunque esté ordenada?"
+    opciones:
+      - texto: "Porque los números se repiten"
+      - texto: "Porque no se puede ir al del medio sin recorrer la mitad"
+        bien: true
+      - texto: "Porque no tiene final"
+    explica: "La búsqueda binaria necesita saltar a una posición en O(1)."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Ya sabes unir tres nodos a mano. Ahora quieres una **lista de verdad**: que alguien le pida «agrega este», «¿está aquel?» o «enséñame todo» sin saber que por dentro hay enlaces.
+
+## Míralo paso a paso
+
+Busca el 5, el primero y uno que no está.
+
+<Dibujo id="buscar-enlazada" />
+
+## La idea
+
+La lista guarda un solo dato, el **inicio**. Al empezar no señala a nadie. Con eso se hacen las tres operaciones:
+
+**Agregar al principio.** Crea un nodo que señale al que era el primero y haz que inicio sea el nuevo:
+
+```
+agregarAlPrincipio(valor)
+    inicio ← Nodo(valor, inicio)
+```
+
+En esa línea, el `inicio` de la derecha todavía es el **viejo**. Primero se crea el nodo, con ese enlace; después se cambia la variable.
+
+**Recorrer.** Una variable, `nodo`, va pasando de uno a otro:
+
+```
+nodo ← inicio
+mientras nodo no sea nada
+    usar nodo.valor
+    nodo ← nodo.siguiente
+```
+
+**Buscar.** Es el mismo recorrido, pero se detiene al encontrarlo.
+
+La línea `nodo ← nodo.siguiente` es a las listas lo que `i ← i + 1` es a los arreglos. Si te acostumbras a verla así, el resto de la sección será más fácil.
+
+## El código
+
+<ElCodigo algoritmo="lista-enlazada" />
+
+Sigue lo que pasa al agregar 9, 3 y 7:
+
+| Operación | inicio señala a | La lista |
+|---|---|---|
+| Al comenzar | nadie | vacía |
+| Agregar 9 | 9 | 9 |
+| Agregar 3 | 3 | 3 → 9 |
+| Agregar 7 | 7 | 7 → 3 → 9 |
+
+Quedan **al revés** de como llegaron. Y buscando el 9:
+
+| Vuelta | nodo | i | ¿Es 9? |
+|---|---|---|---|
+| 1 | 7 | 0 | No |
+| 2 | 3 | 1 | No |
+| 3 | 9 | 2 | Sí: devuelve **2** |
+
+Con el 4, la tercera vuelta también dice que no. `nodo` pasa a ser el siguiente del 9, que es nadie. El ciclo termina y devuelve −1.
+
+En Rust el código se ve distinto. `take()` saca el nodo que había en `inicio` y deja un hueco, porque un nodo no puede tener dos dueños ni un instante.
+
+## Cuánto cuesta
+
+| Operación | Tiempo | Por qué |
+|---|---|---|
+| Agregar al principio | `O(1)` | Un nodo y un enlace |
+| Buscar | `O(n)` | Puede ser el último |
+| Leer la posición k | `O(k)` | Hay que seguir k enlaces |
+| Agregar al final | `O(n)` | Hay que llegar hasta él |
+
+La última mejora con un truco: guardar **también** dónde está el último nodo. Entonces agregar al final es `O(1)`. Lo usarás para hacer una cola, en la sección 15.
+
+## Una trampa: el ciclo escondido
+
+Este código escribe la lista entera:
+
+```
+para i de 0 a n − 1
+    escribir valorEn(i)
+```
+
+Con un arreglo sería `O(n)`. Aquí, `valorEn(i)` empieza **desde el inicio cada vez**: 0 + 1 + 2 + … + (n − 1) enlaces, `O(n²)`. Con 10 000 nodos son unos 50 millones de saltos, cuando bastaban 10 000. Recorre con `nodo ← nodo.siguiente`, no con índices.
+
+## Inténtalo
+
+<Construyelo ejercicio="valor-en-posicion" pide="Los enlaces son posiciones, como en la lección anterior. Avanza k veces, pero no te salgas de la lista." />
+
+## Dudas frecuentes
+
+**¿Conviene guardar cuántos nodos hay?** Sí: un contador que suma y resta en cada cambio da el largo en `O(1)`. Sin él hay que recorrerla entera.
+
+**¿Por qué el ejercicio devuelve −1 si puede haber un −1 de verdad?** Buena observación. En un programa real es mejor un error, `None` o un valor vacío que no se confunda con un dato.
+
+<Ojo>
+
+**Lista vacía, un nodo y varios.** Prueba siempre los tres casos. Casi todos los fallos aparecen en los dos primeros.
+
+**El orden de las condiciones importa.** Escribe «nodo no es nada **y** nodo.valor es 5», en ese orden. Al revés, pides el valor de nadie.
+
+</Ojo>
+
+## En resumen
+
+- La lista solo guarda su **inicio**.
+- Se recorre con `nodo ← nodo.siguiente` **hasta que no haya nodo**.
+- Agregar al principio es `O(1)`; buscar o llegar a una posición, `O(n)`.

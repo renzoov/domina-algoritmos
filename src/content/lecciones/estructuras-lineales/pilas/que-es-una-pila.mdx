@@ -1,0 +1,123 @@
+---
+minutos: 10
+resumen: "Lo último que entra es lo primero que sale. Por qué una estructura con menos permisos resuelve tantos problemas."
+preguntas:
+  - pregunta: "Pones 4, 8 y 6 en una pila vacía y quitas uno. ¿Cuál sale?"
+    opciones:
+      - texto: "4"
+      - texto: "8"
+      - texto: "6"
+        bien: true
+    explica: "Sale el último que entró."
+  - pregunta: "¿Qué hace mirar la cima?"
+    opciones:
+      - texto: "Dice cuál es el de arriba y lo deja ahí"
+        bien: true
+      - texto: "Quita el de arriba"
+      - texto: "Dice cuántos hay"
+    explica: "Mirar no cambia la pila. Quitar, sí."
+  - pregunta: "¿Cuál de estos se comporta como una pila?"
+    opciones:
+      - texto: "La fila de un banco"
+      - texto: "El botón «Atrás» del navegador"
+        bien: true
+      - texto: "Una lista de asistencia"
+    explica: "«Atrás» vuelve a la última página que viste, no a la primera."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Estás leyendo una página y pulsas un enlace. En la nueva, pulsas otro. Ahora quieres volver. ¿A cuál? **A la última que dejaste**, después a la anterior, y así.
+
+Muchos programas tienen que recordar cosas para retomarlas en ese orden: de la más reciente a la más antigua. Eso es lo que hace una pila.
+
+## Míralo paso a paso
+
+<Dibujo id="pila-basica" />
+
+## La idea
+
+Piensa en una pila de platos. Pones uno encima y tomas el de encima. El de abajo no se puede sacar sin quitar antes los demás.
+
+Una **pila** (*stack*) es una estructura en la que solo se toca un extremo, llamado **cima**. Tiene tres operaciones:
+
+- **poner** (*push*): agrega un dato encima.
+- **quitar** (*pop*): saca el de encima y te lo da.
+- **mirar** la cima (*peek* o *top*): te dice cuál es, sin sacarlo.
+
+A eso se suma preguntar si está **vacía**. Es importante, porque quitar de una pila vacía no tiene sentido.
+
+La regla se resume con las siglas **LIFO**, del inglés *last in, first out*: el último en entrar es el primero en salir.
+
+## Un ejemplo con números
+
+| Operación | La pila (cima a la derecha) | Devuelve |
+|---|---|---|
+| poner 7 | 7 | |
+| poner 3 | 7, 3 | |
+| poner 9 | 7, 3, 9 | |
+| mirar | 7, 3, 9 | 9 |
+| quitar | 7, 3 | 9 |
+| quitar | 7 | 3 |
+| poner 5 | 7, 5 | |
+
+El 7 sigue ahí desde el principio. Fue el primero en entrar y será el último en salir.
+
+Hay una consecuencia útil: si pones 1, 2, 3 y después quitas todo, sale 3, 2, 1. **Una pila da la vuelta al orden.**
+
+## ¿Para qué quiero menos permisos?
+
+Un arreglo permite todo eso y además leer cualquier posición. ¿Por qué limitarse? Por tres razones:
+
+1. **Se entiende de un vistazo.** Quien lea «pila» en tu código sabe en qué orden salen los datos.
+2. **Hay menos formas de equivocarse.** Nadie puede tocar el del medio por error.
+3. **Todo es rápido.** Las tres operaciones son `O(1)`, sin excepciones que recordar.
+
+La pila es un **tipo abstracto**: dice *qué* se puede hacer, no *cómo* se guarda por dentro. En la próxima lección la construirás de dos maneras distintas, y quien la use no notará la diferencia.
+
+## Cómo reconocer que necesitas una
+
+Busca estas frases en el enunciado:
+
+- «Vuelve a lo último que…»: deshacer, retroceder.
+- «Lo que se abrió al final se cierra primero»: paréntesis, etiquetas HTML, carpetas dentro de carpetas.
+- «Deja esto a medias, haz aquello y luego sigue»: las llamadas a funciones.
+
+En los tres casos hay algo **pendiente**, y lo más reciente se atiende primero.
+
+## Cuánto cuesta
+
+| Operación | Tiempo |
+|---|---|
+| Poner, quitar, mirar, ¿está vacía? | `O(1)` |
+| Buscar un dato que no está en la cima | `O(n)`: hay que ir quitando |
+| Memoria con n datos | `O(n)` |
+
+## Inténtalo
+
+<Construyelo ejercicio="simula-pila" pide="Lee las operaciones una a una. Un número se pone y un 0 quita la cima, pero solo si hay algo." />
+
+## Dudas frecuentes
+
+**¿Es lo mismo que la pila de la memoria?** Es la misma idea. La pila de llamadas que viste en la [lección 8.5](/fundamentos-y-analisis/como-se-guardan-los-datos/pila-y-monton) es una pila que maneja el lenguaje por ti. Aquí la manejas tú.
+
+**¿Y si necesito ver el segundo de arriba?** Quitas uno, miras y lo vuelves a poner. Si lo haces a cada rato, quizá no necesitas una pila.
+
+**¿Se puede recorrer entera?** Casi todos los lenguajes lo permiten, pero entonces ya no la usas como pila.
+
+<Ojo>
+
+**Antes de quitar o mirar, comprueba que no esté vacía.** Es el error más común con pilas. En unos lenguajes falla el programa y en otros recibes un valor vacío que da problemas más tarde.
+
+**No confundas mirar con quitar.** Si usas quitar para «ver» la cima, la pierdes.
+
+</Ojo>
+
+## En resumen
+
+- Se entra y se sale por **un solo extremo**, la cima.
+- **El último en entrar es el primero en salir.**
+- Poner, quitar y mirar son `O(1)`. Úsala cuando lo más reciente va primero.

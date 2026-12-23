@@ -1,0 +1,124 @@
+---
+minutos: 10
+resumen: "En muchos lenguajes un texto no se puede cambiar: cada «cambio» crea otro. Qué ganas y qué pagas."
+preguntas:
+  - pregunta: "En un lenguaje con textos inmutables, ¿qué hace «s.toUpperCase()» si no guardas el resultado?"
+    opciones:
+      - texto: "Cambia s a mayúsculas"
+      - texto: "Crea otro texto y se pierde"
+        bien: true
+      - texto: "Da un error"
+    explica: "s no se puede cambiar. Hay que escribir s = s.toUpperCase()."
+  - pregunta: "¿Cuánto cuesta cambiar una letra de un texto inmutable de n letras?"
+    opciones:
+      - texto: "O(1)"
+      - texto: "O(n)"
+        bien: true
+      - texto: "O(log n)"
+    explica: "Se crea otro texto y se copian todas las letras."
+  - pregunta: "¿Cuál es una ventaja de que un texto no cambie?"
+    opciones:
+      - texto: "Varias variables pueden compartirlo sin peligro"
+        bien: true
+      - texto: "Ocupa la mitad"
+      - texto: "Se recorre más rápido"
+    explica: "Nadie puede modificarlo a escondidas, así que no hace falta copiarlo."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Escribes esto en JavaScript, Python o Java y esperas ver HOLA:
+
+```
+s ← "hola"
+pasar s a mayúsculas
+escribir s        → hola
+```
+
+Sigue en minúsculas. No hay ningún error en el lenguaje. Es una decisión: ese texto **no se puede cambiar**.
+
+## Míralo paso a paso
+
+<Dibujo id="inmutable" />
+
+## La idea
+
+Un dato es **inmutable** cuando, una vez creado, ya no cambia. Las operaciones que «modifican» un texto en realidad **devuelven otro**, y el original queda igual. Por eso hay que guardar el resultado:
+
+`s ← mayúsculas(s)`
+
+No confundas las dos cosas que pueden cambiar:
+
+- **La variable** sí cambia: puede pasar a señalar otro texto.
+- **El texto** no cambia: el de antes sigue en la memoria mientras alguien lo señale.
+
+Es la diferencia entre reasignar y modificar que viste en la [lección 8.6](/fundamentos-y-analisis/como-se-guardan-los-datos/valor-o-referencia).
+
+## Quién lo hace así
+
+| Lenguaje | ¿Se puede cambiar un texto? |
+|---|---|
+| Python, JavaScript, TypeScript, Java, C# y Go | No |
+| Rust | Un `String` marcado con `mut`, sí. Un `&str`, no |
+| PHP | Sí, pero cada variable se comporta como si tuviera su propia copia |
+
+## Qué ganas
+
+**1. Compartir sin miedo.** Le pasas un texto a una función y sabes que volverá igual. Con una lista no puedes estar tan seguro.
+
+**2. Usarlo como clave.** Una tabla hash decide la casilla a partir del texto. Si el texto cambiara después de guardarlo, lo buscarías en la casilla equivocada. Lo verás en la sección 16.
+
+**3. Copiar gratis.** `t ← s` solo copia la flecha, aunque el texto tenga un millón de letras.
+
+## Qué pagas
+
+Cambiar **una** letra cuesta copiar **todas**. Mira lo que pasa si quieres tapar un número de tarjeta de 16 cifras, letra por letra:
+
+```
+para i de 0 a 11
+    antes ← numero hasta i − 1
+    despues ← numero desde i + 1
+    numero ← antes + "*" + despues
+```
+
+Cada vuelta crea un texto nuevo de 16 letras. Son 12 vueltas: 12 × 16 = **192** letras copiadas para cambiar 12. Con un texto de n letras en el que cambias todas, son n × n: `O(n²)`.
+
+La solución es trabajar con algo que **sí** se pueda cambiar y convertirlo al final:
+
+```
+letras ← arreglo con numero   (16)
+para i de 0 a 11
+    letras[i] ← "*"           (1)
+numero ← unir letras          (16)
+```
+
+El número entre paréntesis son las copias o cambios de cada línea. Ahora son 16 + 12 + 16 = **44** pasos. En general, `O(n)`: una copia para abrir, una para cerrar y, en medio, cambios de una sola casilla.
+
+## Inténtalo
+
+<Construyelo ejercicio="tapar-tarjeta" pide="Tapa todo menos los cuatro últimos caracteres. No cortes y pegues el texto entero en cada vuelta." />
+
+## Dudas frecuentes
+
+**Entonces, ¿`s = s + "a"` no cambia s?** Cambia la variable. El texto anterior queda intacto, y s señala uno nuevo, con una letra más.
+
+**¿Una constante es lo mismo que algo inmutable?** No. `const` en JavaScript impide que la **variable** señale otra cosa. La inmutabilidad es del **dato**. Una lista `const` se puede modificar.
+
+**¿Los textos viejos llenan la memoria?** Cuando nadie los señala son basura, y el recolector los quita. Pero crear y limpiar miles de ellos cuesta tiempo.
+
+<Ojo>
+
+**Guarda lo que devuelve.** `texto.replace(...)` en una línea suelta no hace nada útil. Es un error muy frecuente, y casi ningún lenguaje te avisa.
+
+**En PHP, `$t = $s` no comparte los cambios.** Si después modificas `$t[0]`, PHP separa las dos y `$s` queda como estaba.
+
+</Ojo>
+
+## En resumen
+
+- Texto inmutable: **cada cambio crea otro** y copia todo.
+- Ganas seguridad al compartir; pagas en las modificaciones.
+- Para muchos cambios, pasa a un **arreglo**, modifica y une al final.

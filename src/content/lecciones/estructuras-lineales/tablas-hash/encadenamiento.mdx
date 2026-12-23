@@ -1,0 +1,121 @@
+---
+minutos: 11
+resumen: "Una lista en cada casilla. La forma más sencilla de resolver los choques, con la tabla completa en 8 lenguajes."
+preguntas:
+  - pregunta: "Con 5 casillas, ¿en cuál se busca el 23?"
+    opciones:
+      - texto: "En la 3"
+        bien: true
+      - texto: "En la 5"
+      - texto: "En todas"
+    explica: "23 mod 5 = 3. Solo se recorre la lista de esa casilla."
+  - pregunta: "Guardas una llave que ya estaba, con otro valor. ¿Qué debe pasar?"
+    opciones:
+      - texto: "Se agrega otra vez al final"
+      - texto: "Se cambia el valor de la que había"
+        bien: true
+      - texto: "Da un error"
+    explica: "Cada llave aparece una sola vez. Por eso se busca antes de agregar."
+  - pregunta: "Hay 300 llaves bien repartidas en 100 casillas. ¿Cuánto mide cada lista, de media?"
+    opciones:
+      - texto: "1"
+      - texto: "3"
+        bien: true
+      - texto: "100"
+    explica: "n ÷ m = 300 ÷ 100."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Dos llaves van a la misma casilla y en una casilla cabe una cosa. La solución más directa: que esa cosa sea **una lista**.
+
+## Míralo paso a paso
+
+<Dibujo id="encadenar" />
+
+## La idea
+
+Es un edificio con buzones, uno por piso. Si en un piso viven tres familias, sus cartas van al mismo buzón. Para encontrar la tuya vas a **tu** buzón y miras las pocas que hay. No revisas todo el edificio.
+
+Las tres operaciones empiezan igual, por calcular la casilla. Después:
+
+- **Poner:** busca la llave en su lista. Si está, cambia el valor. Si no, agrega el par al final.
+- **Buscar:** recorre la lista comparando llaves.
+- **Borrar:** encuentra el par y quítalo.
+
+El nombre viene de que esa lista era, al principio, una lista enlazada: una **cadena** de nodos.
+
+## El código
+
+<ElCodigo algoritmo="tabla-encadenada" />
+
+En el ejemplo, las tres llaves chocan a propósito, porque 12, 22 y 7 dan resto 2 al dividir por 5:
+
+| Operación | Lista de la casilla 2 | Devuelve |
+|---|---|---|
+| poner 12, sol | 12 sol | |
+| poner 22, mar | 12 sol, 22 mar | |
+| poner 7, luz | 12 sol, 22 mar, 7 luz | |
+| buscar 22 | igual | **mar** |
+| borrar 22 | 12 sol, 7 luz | |
+| buscar 7 | igual | **luz** |
+| poner 7, pez | 12 sol, 7 **pez** | |
+| buscar 7 | igual | **pez** |
+
+En la penúltima operación la lista no creció: el 7 ya estaba y solo cambió su valor.
+
+## Cuánto cuesta
+
+Llama **carga** a la media de datos por casilla: n ÷ m. Buscar cuesta 1, por calcular la casilla, más recorrer una lista de ese tamaño: `O(1 + n ÷ m)`.
+
+| Llaves | Casillas | Lista media | Buscar |
+|---|---|---|---|
+| 1000 | 1000 | 1 | casi inmediato |
+| 1000 | 100 | 10 | todavía rápido |
+| 1000 | 5 | 200 | ya es casi una lista |
+
+Si las casillas crecen a la vez que los datos, la media no cambia y el costo es `O(1)`. Mantener esa proporción es el tema de la lección 16.6.
+
+**Peor caso:** todas en la misma lista, `O(n)`.
+
+## Lo bueno y lo malo
+
+| A favor | En contra |
+|---|---|
+| Fácil de escribir y de borrar | Cada nodo es una reserva de memoria aparte |
+| Aguanta más datos que casillas | Los datos quedan repartidos por la memoria |
+| Una mala racha solo afecta a su casilla | Hay que guardar los enlaces |
+
+Lo usan `HashMap` de Java, `Dictionary` de C# y los arreglos de PHP. Los dos últimos con una mejora: guardan todos los pares **juntos en un arreglo**, y los enlaces son posiciones. Es la lista de «dos arreglos» que has practicado en la sección 13.
+
+Java hace algo más. Si una lista llega a 8 elementos y la tabla es grande, la convierte en un **árbol ordenado**. Así, el peor caso baja de `O(n)` a `O(log n)`, siempre que las llaves se puedan comparar.
+
+## Inténtalo
+
+<Construyelo ejercicio="reparte-en-listas" pide="Crea primero todas las listas vacías. Antes de agregar una llave, mira si ya está en la suya." />
+
+## Dudas frecuentes
+
+**¿Agrego al principio o al final de la lista?** Da igual para la corrección. Como antes hay que comprobar que la llave no está, ya la recorriste entera.
+
+**¿Las listas de dentro son enlazadas o arreglos?** Pueden ser cualquiera. El código usa las listas normales de cada lenguaje porque son cortas y se leen mejor.
+
+**¿Qué devuelvo si no está?** Algo que no se confunda con un valor: `None`, `null` o un segundo dato que diga «no estaba», como hace Go.
+
+<Ojo>
+
+**No crees la misma lista para todas las casillas.** En Python, `[[]] * 5` hace cinco referencias a **una sola** lista: agregas en una y aparece en todas. Escribe `[[] for _ in range(5)]`. En JavaScript pasa lo mismo con `Array(5).fill([])`.
+
+**No olvides comprobar si ya estaba.** Si agregas sin mirar, tendrás la llave dos veces: buscar dará el valor viejo, y al borrar una reaparecerá la otra.
+
+</Ojo>
+
+## En resumen
+
+- Cada casilla guarda **una lista de pares** llave y valor.
+- Se busca **solo** en la lista de su casilla: `O(1 + n ÷ m)`.
+- Poner una llave que ya está **cambia su valor**.

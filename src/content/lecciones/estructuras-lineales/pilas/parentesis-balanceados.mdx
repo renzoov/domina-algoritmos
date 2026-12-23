@@ -1,0 +1,125 @@
+---
+minutos: 11
+resumen: "Comprueba que cada paréntesis se cierra en su orden. El ejemplo clásico de pila, y lo que hace tu editor cuando subraya un error."
+preguntas:
+  - pregunta: "¿Por qué «([)]» está mal, si hay uno de cada?"
+    opciones:
+      - texto: "Porque faltan letras"
+      - texto: "Porque ) llega cuando el último abierto es ["
+        bien: true
+      - texto: "Porque empieza por ("
+    explica: "Lo último que se abre tiene que cerrarse primero."
+  - pregunta: "Se acaba el texto y la pila no está vacía. ¿Qué significa?"
+    opciones:
+      - texto: "Que algo se abrió y no se cerró"
+        bien: true
+      - texto: "Que sobra uno que cierra"
+      - texto: "Que está bien"
+    explica: "Lo que queda en la pila está esperando a su pareja."
+  - pregunta: "¿Cuánta memoria extra usa en el peor caso, con n caracteres?"
+    opciones:
+      - texto: "O(1)"
+      - texto: "O(log n)"
+      - texto: "O(n)"
+        bien: true
+    explica: "Si todos abren, como «((((», todos van a la pila."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tu editor subraya un error cuando olvidas cerrar un paréntesis. ¿Cómo lo sabe? Tiene que comprobar que `{[()]}` está bien y que `([)]` está mal, aunque los dos tengan **exactamente los mismos tipos en pareja**.
+
+Contar no basta. En `([)]` hay uno de cada, y aun así está mal: importa el **orden**.
+
+## Míralo paso a paso
+
+Prueba los cuatro textos. Cada uno enseña un caso distinto.
+
+<Dibujo id="parentesis" />
+
+## La idea
+
+Mira cualquier texto correcto: el que cierra siempre corresponde **al último que se abrió** y sigue sin pareja. «El último» es la señal de que hace falta una pila.
+
+Lee de izquierda a derecha:
+
+1. Si el carácter **abre**, ponlo en la pila. Queda pendiente.
+2. Si **cierra**, quita la cima. Tiene que ser su pareja; si no, está mal.
+3. Al terminar, la pila tiene que estar **vacía**.
+
+Es como guardar cajas dentro de cajas: no puedes cerrar la grande si la pequeña, que abriste después, sigue abierta.
+
+## El código
+
+<ElCodigo algoritmo="equilibrado" />
+
+La tabla `PAREJA` va del que cierra al que abre. Así, al llegar un `)`, preguntas directamente a quién esperas encontrar en la cima. Los demás caracteres, como las letras, no cuentan.
+
+Sigue el texto `f(a[0])`:
+
+| Carácter | Qué hace | Pila |
+|---|---|---|
+| `f` | Nada | vacía |
+| `(` | Poner | `(` |
+| `a` | Nada | `(` |
+| `[` | Poner | `(` `[` |
+| `0` | Nada | `(` `[` |
+| `]` | Quita `[`: son pareja | `(` |
+| `)` | Quita `(`: son pareja | vacía |
+
+Se acabó el texto y la pila está vacía: **está bien**.
+
+## Las tres formas de estar mal
+
+Todos los errores posibles son uno de estos:
+
+| Texto | Qué pasa | Dónde se descubre |
+|---|---|---|
+| `([)]` | La cima no es su pareja | Al cerrar |
+| `())` | La pila está vacía | Al cerrar |
+| `(()` | Queda algo en la pila | Al terminar |
+
+Si tu código falla, casi seguro olvidaste una de las tres filas. La última es la más fácil de pasar por alto: devolver «sí» al final sin mirar la pila.
+
+### ¿Por qué funciona?
+
+En todo momento la pila contiene **los que se abrieron y no se han cerrado, en orden**. Es verdad al empezar, porque está vacía. Abrir agrega uno al final, y cerrar quita el último. Por eso, la cima es siempre el único que se puede cerrar ahora.
+
+## Cuánto cuesta
+
+- **Tiempo:** `O(n)`. Se mira cada carácter una vez, y cada uno entra y sale de la pila como mucho una vez.
+- **Memoria extra:** `O(n)` en el peor caso, cuando todos abren.
+
+### Si solo hay un tipo
+
+Con solo `(` y `)`, todos los elementos de la pila serían iguales. Entonces no hace falta guardarlos: basta un **contador** que suma al abrir y resta al cerrar. Si baja de 0, sobra uno que cierra. La memoria pasa a `O(1)`.
+
+Con tres tipos no sirve, ni siquiera con tres contadores: `([)]` los dejaría todos en 0.
+
+## Inténtalo
+
+<Construyelo ejercicio="parentesis-que-faltan" pide="Cuenta dos cosas: los que siguen abiertos y los que cerraron sin que hubiera nada abierto." />
+
+## Dudas frecuentes
+
+**¿Sirve para HTML?** Sí. En vez de caracteres, pones en la pila el nombre de cada etiqueta que se abre, y lo comparas con la que cierra.
+
+**¿Y los paréntesis que están dentro de un texto entre comillas?** Un editor de verdad los ignora. Primero parte el código en piezas y después comprueba solo las que cuentan.
+
+**¿Un texto vacío está bien?** Sí: no hay nada sin cerrar.
+
+<Ojo>
+
+**Comprueba que la pila no esté vacía antes de quitar.** Con `())`, el último no tiene a nadie. En JavaScript y PHP recibes un valor vacío, que ya es distinto de la pareja; en Python y Java el programa falla.
+
+</Ojo>
+
+## En resumen
+
+- Los que abren **esperan en la pila**; el que cierra tiene que ser pareja de la cima.
+- Al final, la pila debe quedar **vacía**.
+- `O(n)` de tiempo. Con un solo tipo, basta un contador.

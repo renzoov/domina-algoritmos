@@ -1,0 +1,125 @@
+---
+minutos: 11
+resumen: "Una pila que además te dice el menor de sus datos en O(1). La idea de guardar la respuesta al lado de cada dato."
+preguntas:
+  - pregunta: "Pones 5, 7 y 3. ¿Qué hay en la pila de mínimos?"
+    opciones:
+      - texto: "3"
+      - texto: "5, 5, 3"
+        bien: true
+      - texto: "3, 5, 7"
+    explica: "Cada casilla guarda el menor de los datos que hay desde el fondo hasta ella."
+  - pregunta: "¿Por qué no basta una sola variable con el mínimo?"
+    opciones:
+      - texto: "Porque al quitar el menor no sabrías cuál era el anterior"
+        bien: true
+      - texto: "Porque ocupa más"
+      - texto: "Porque los datos pueden ser negativos"
+    explica: "Tendrías que recorrer la pila entera para encontrarlo."
+  - pregunta: "¿Cuánto cuesta pedir el mínimo?"
+    opciones:
+      - texto: "O(1)"
+        bien: true
+      - texto: "O(log n)"
+      - texto: "O(n)"
+    explica: "Es mirar la cima de la segunda pila."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Una tienda guarda los precios que va viendo en una pila. En cualquier momento quiere saber **el más barato** de los que hay. Recorrerla entera es `O(n)` cada vez. El reto: poner, quitar **y** pedir el mínimo, todo en `O(1)`.
+
+Es una pregunta muy repetida en entrevistas.
+
+## El intento que no funciona
+
+Lo primero que se ocurre es guardar el mínimo en una variable:
+
+| Operación | Datos | mínimo |
+|---|---|---|
+| poner 5 | 5 | 5 |
+| poner 7 | 5, 7 | 5 |
+| poner 3 | 5, 7, 3 | 3 |
+| quitar | 5, 7 | **¿?** |
+
+Al poner va perfecto. Al quitar el 3, la variable no sabe cuál era el menor **antes** de que llegara. Lo olvidamos al escribir encima.
+
+## Míralo paso a paso
+
+<Dibujo id="minimos" />
+
+## La idea
+
+No olvidarlo. Junto a cada dato se guarda **el menor de todos los que hay desde el fondo hasta él**. Son dos pilas que suben y bajan a la vez:
+
+- **poner(x):** x va a la pila de datos. A la de mínimos va el menor entre x y la cima que había.
+- **quitar():** se quita de las dos.
+- **minimo():** se mira la cima de la segunda.
+
+¿Por qué es posible? Porque en una pila, mientras un dato está dentro, **lo que tiene debajo no cambia**. Lo que calculaste al ponerlo sigue siendo verdad hasta que salga.
+
+Es como un álbum en el que, en cada página, anotas la foto más antigua vista hasta ahí. Si arrancas la última página, la anotación de la anterior sigue siendo correcta.
+
+## El código
+
+<ElCodigo algoritmo="pila-de-minimos" />
+
+| Operación | Datos | Mínimos | minimo() |
+|---|---|---|---|
+| poner 5 | 5 | 5 | 5 |
+| poner 7 | 5, 7 | 5, 5 | 5 |
+| poner 3 | 5, 7, 3 | 5, 5, 3 | 3 |
+| quitar | 5, 7 | 5, 5 | 5 |
+
+El 5 vuelve a ser el mínimo sin buscar nada: estaba esperando debajo.
+
+## Gastar un poco menos
+
+En la segunda pila el 5 se repite. Se puede guardar solo cuando aparece un mínimo **nuevo**:
+
+- Al poner x: si la pila de mínimos está vacía o x **es menor o igual** que su cima, se pone también ahí.
+- Al quitar x: si x es igual a la cima de los mínimos, se quita también de ahí.
+
+El «o igual» es importante. Con 3 y 3, si solo guardas uno, al quitar el primer 3 desaparece el mínimo, y todavía queda otro 3 en la pila. Es el error clásico de esta versión.
+
+En el peor caso, con datos que siempre bajan, ocupa lo mismo. La primera versión es más difícil de escribir mal.
+
+## Cuánto cuesta
+
+| | Recorrer cada vez | Dos pilas |
+|---|---|---|
+| poner y quitar | `O(1)` | `O(1)` |
+| minimo | `O(n)` | `O(1)` |
+| Memoria extra | `O(1)` | `O(n)` |
+
+Es el trato de siempre: **memoria a cambio de tiempo**. Si solo pides el mínimo una vez, recórrela y listo. Si lo pides después de cada operación, con 100 000 datos pasas de miles de millones de pasos a unos cientos de miles.
+
+## Inténtalo
+
+<Construyelo ejercicio="minimo-en-cada-paso" pide="Aquí basta con la pila de mínimos: no hace falta la de los datos. ¿Ves por qué?" />
+
+## Dudas frecuentes
+
+**¿Sirve para el máximo?** Igual, guardando el mayor. ¿Y para la suma? También, aunque esa se arregla con una variable: al quitar, se resta.
+
+**¿Por qué la suma sí y el mínimo no?** Porque la suma se puede deshacer: total − x. Del mínimo no puedes «restar» un dato.
+
+**¿Funciona con una cola?** No directamente, porque en una cola sale el del otro extremo. Hay una solución con dos pilas, y otra con una cola monótona, que verás en la ruta 9.
+
+**¿Y si quiero quitar el mínimo aunque no esté arriba?** Eso ya no es una pila. Es un **montículo**, y llega en la ruta 5.
+
+<Ojo>
+
+**Las dos pilas tienen que ir siempre juntas.** Si alguien quita de los datos sin quitar de los mínimos, las respuestas serán falsas y no habrá ningún error. Escóndelas dentro de una clase.
+
+</Ojo>
+
+## En resumen
+
+- Al lado de cada dato, guarda **el mínimo hasta ahí**.
+- Funciona porque lo de debajo **no cambia** mientras el dato está dentro.
+- Todo en `O(1)`, a cambio de `O(n)` de memoria.

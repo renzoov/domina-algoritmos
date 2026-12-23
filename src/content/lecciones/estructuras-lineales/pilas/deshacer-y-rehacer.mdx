@@ -1,0 +1,121 @@
+---
+minutos: 11
+resumen: "Cómo funciona Ctrl+Z: dos pilas, y una regla que explica por qué a veces no puedes rehacer."
+preguntas:
+  - pregunta: "Al deshacer, ¿a dónde va el estado que tenías?"
+    opciones:
+      - texto: "Se borra"
+      - texto: "A la pila de rehacer"
+        bien: true
+      - texto: "Se queda en la de deshacer"
+    explica: "Así «rehacer» puede recuperarlo."
+  - pregunta: "Deshaces dos veces y escribes algo nuevo. ¿Qué pasa con rehacer?"
+    opciones:
+      - texto: "Su pila se vacía"
+        bien: true
+      - texto: "Conserva los dos cambios"
+      - texto: "Conserva uno"
+    explica: "Empezaste otro camino. Lo que había delante ya no encaja con el texto nuevo."
+  - pregunta: "¿Por qué los editores suelen guardar cambios y no copias enteras?"
+    opciones:
+      - texto: "Porque es más fácil de programar"
+      - texto: "Porque ocupan mucho menos"
+        bien: true
+      - texto: "Porque así no hace falta una pila"
+    explica: "Un cambio es «se agregó la letra a aquí». Una copia es el documento entero."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Borras un párrafo sin querer y pulsas `Ctrl+Z`: vuelve. Pulsas `Ctrl+Y` y se borra otra vez. Pero si deshaces y **escribes algo**, ya no puedes rehacer. ¿Es un fallo del programa? No. Es una regla necesaria, y se entiende al ver cómo está hecho.
+
+## Míralo paso a paso
+
+<Dibujo id="deshacer" />
+
+## La idea
+
+Deshacer es «vuelve a lo último»: una pila. Rehacer es «vuelve a lo último que deshice»: otra pila. Trabajan juntas:
+
+- **Escribir:** guarda lo que había en *anteriores* y **vacía** *siguientes*.
+- **Deshacer:** guarda lo que hay ahora en *siguientes* y recupera la cima de *anteriores*.
+- **Rehacer:** lo mismo, al revés.
+
+Imagina que caminas y dejas una piedra en cada cruce. Deshacer es volver a la piedra anterior. Rehacer es avanzar otra vez por donde ya fuiste. Si en el cruce tomas **otra calle**, las piedras del camino viejo ya no te sirven.
+
+## El código
+
+<ElCodigo algoritmo="editor-con-deshacer" />
+
+Sigue el ejemplo entero. «Atrás» es la pila *anteriores* y «delante», *siguientes*:
+
+| Acción | texto | atrás | delante |
+|---|---|---|---|
+| Al empezar | «» | | |
+| «sol» | «sol» | «» | |
+| « y mar» | «sol y mar» | «», «sol» | |
+| Deshacer | «sol» | «» | «sol y mar» |
+| Rehacer | «sol y mar» | «», «sol» | |
+| Deshacer | «sol» | «» | «sol y mar» |
+| « y luz» | «sol y luz» | «», «sol» | **vacía** |
+| Rehacer | «sol y luz» | «», «sol» | |
+
+En la última línea no pasa nada, porque no hay nada que rehacer.
+
+### ¿Por qué vaciar la segunda pila?
+
+Supón que no lo haces. Tienes «sol y luz» y pulsas rehacer. Aparecería «sol y mar», y tu « y luz» se perdería sin aviso. Lo que hay en *siguientes* solo tiene sentido **a partir del texto donde deshiciste**.
+
+## Copias o cambios
+
+Este código guarda **el texto entero** cada vez. Es sencillo y siempre funciona, pero piensa en un documento de un millón de caracteres con 1000 cambios: mil copias, unos mil millones de caracteres.
+
+El dibujo hace otra cosa: guarda **el cambio** y sabe darle la vuelta.
+
+| Cambio | Para deshacerlo |
+|---|---|
+| Agregar «mar» en la posición 4 | Borrar 3 caracteres desde la 4 |
+| Borrar «mar» de la posición 4 | Agregar «mar» en la 4 |
+| Pintar de rojo lo que era azul | Pintar de azul |
+
+Para borrar, el cambio tiene que recordar **qué** se borró. Si no, no podría devolverlo.
+
+| | Copias enteras | Cambios |
+|---|---|---|
+| Memoria, con k acciones y n caracteres | `O(k × n)` | Lo que mida cada cambio |
+| Dificultad | Poca | Cada acción necesita su contraria |
+
+A esta segunda forma, en la que cada acción es un objeto que sabe hacerse y deshacerse, se la llama **patrón comando** (*command*).
+
+## Detalles de un editor real
+
+- **Agrupa las letras.** Si escribes «hola», deshacer quita la palabra, no una letra. Se juntan los cambios seguidos.
+- **Pone un límite.** Guarda, por ejemplo, los últimos 1000 cambios y olvida los más viejos. Pero esos están **en el fondo**, y una pila no deja tocarlo. Por eso se usa una cola doble, que verás en la sección 15.
+
+## Inténtalo
+
+<Construyelo ejercicio="deshacer-y-rehacer" pide="Puedes guardar el texto completo. Deshacer o rehacer sin nada guardado no hace nada." />
+
+## Dudas frecuentes
+
+**¿Git funciona así?** No del todo. Git conserva todos los caminos, como un árbol. Algunos editores también lo ofrecen, para no perder nunca lo que había en rehacer.
+
+**¿El botón «Atrás» del navegador es igual?** Sí: dos pilas, y visitar una página nueva vacía la de «Adelante». Pruébalo.
+
+<Ojo>
+
+**Guarda una copia, no una referencia.** Si tu documento es un arreglo que se modifica y guardas el mismo arreglo, todos los estados cambiarán a la vez. Es el tema de la [lección 8.6](/fundamentos-y-analisis/como-se-guardan-los-datos/valor-o-referencia). Con textos no pasa donde son inmutables.
+
+**No todo se puede deshacer.** Un correo enviado no vuelve. Por eso algunos programas esperan unos segundos antes de enviarlo.
+
+</Ojo>
+
+## En resumen
+
+- **Dos pilas:** una para volver atrás y otra para avanzar.
+- Un cambio nuevo **vacía** la de rehacer.
+- Guardar copias es fácil; guardar **cambios** ocupa mucho menos.

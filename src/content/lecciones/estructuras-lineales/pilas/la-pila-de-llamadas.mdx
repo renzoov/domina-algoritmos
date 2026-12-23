@@ -1,0 +1,140 @@
+---
+minutos: 11
+resumen: "Lo que el lenguaje hace por ti en cada función, hecho a mano: convertir una recursión en un ciclo con tu propia pila."
+preguntas:
+  - pregunta: "¿Qué guarda el lenguaje en la pila cada vez que llamas a una función?"
+    opciones:
+      - texto: "Una copia del programa"
+      - texto: "Sus variables y a dónde volver"
+        bien: true
+      - texto: "Solo el resultado"
+    explica: "Con eso puede retomar la función que quedó a medias."
+  - pregunta: "¿Qué ganas al usar tu propia pila en vez de recursión?"
+    opciones:
+      - texto: "Menos pasos"
+      - texto: "No depender del límite de la pila de llamadas"
+        bien: true
+      - texto: "No usar memoria"
+    explica: "Tu pila vive en el montón, que es mucho más grande. La memoria sigue siendo O(profundidad) o más."
+  - pregunta: "Quieres sacar los hijos de izquierda a derecha. ¿En qué orden los pones en la pila?"
+    opciones:
+      - texto: "De derecha a izquierda"
+        bien: true
+      - texto: "De izquierda a derecha"
+      - texto: "Da igual"
+    explica: "La pila da la vuelta: el último que pones es el primero que sale."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+En la sección de recursión viste que una función que se llama a sí misma cien mil veces puede hacer fallar el programa. La **pila de llamadas** tiene un tamaño fijo y se llena.
+
+Pero esa pila es… una pila. Y ahora sabes construir una. ¿Y si la llevas tú?
+
+## Míralo paso a paso
+
+Esta función suma de 1 a n: `suma(n) = n + suma(n − 1)`, y `suma(0) = 0`.
+
+<Dibujo id="pila-llamadas" />
+
+## Qué hay en cada caja
+
+Cuando una función llama a otra, se queda **a medias**. Para retomarla, el lenguaje guarda una caja, llamada **marco**, con:
+
+- Los valores de sus variables: n = 3.
+- El punto exacto donde se quedó: «falta sumar 3 al resultado».
+
+La última función en empezar es la primera en acabar. Por eso las cajas forman una pila.
+
+## La misma suma, con tu pila
+
+Lo que queda pendiente en cada llamada es solo un número. Se guarda en una pila propia:
+
+```
+suma(n)
+    pila ← vacía
+    mientras n > 0        // bajar
+        poner n en pila
+        n ← n − 1
+    total ← 0             // caso base
+    mientras pila no vacía // subir
+        total ← total + quitar de pila
+    devolver total
+```
+
+Con n = 3, la primera parte pone 3, 2 y 1. La segunda quita 1, 2 y 3 y acumula 1, 3 y **6**. Son los mismos valores que devolvían las llamadas del dibujo.
+
+Este ejemplo se puede escribir sin pila, con un ciclo que suma, porque aquí el orden no importa. Sirve para ver el mecanismo. El siguiente sí la necesita.
+
+## Un caso útil: listas dentro de listas
+
+Quieres sacar los números de `[1, [2, 3], 4]`, y dentro puede haber más listas, sin límite. Con recursión: «si es una lista, haz lo mismo con cada elemento».
+
+Con pila propia, guarda **lo que falta por mirar**:
+
+```
+pila ← [la lista entera]
+mientras pila no esté vacía
+    x ← quitar de pila
+    si x es un número
+        agregar x al resultado
+    si no
+        para cada elemento de x,
+          del último al primero
+            ponerlo en pila
+```
+
+| Sale | Qué hace | Pila (cima a la derecha) | Resultado |
+|---|---|---|---|
+| la lista entera | Pone 4, `[2, 3]` y 1 | 4, `[2, 3]`, 1 | |
+| 1 | Es un número | 4, `[2, 3]` | 1 |
+| `[2, 3]` | Pone 3 y 2 | 4, 3, 2 | 1 |
+| 2 | Es un número | 4, 3 | 1, 2 |
+| 3 | Es un número | 4 | 1, 2, 3 |
+| 4 | Es un número | vacía | 1, 2, 3, 4 |
+
+¿Por qué **del último al primero**? Porque la pila da la vuelta al orden. Para que salga antes el de la izquierda, tiene que entrar al final.
+
+## La receta
+
+1. ¿Qué recibe la función en cada llamada? **Eso** va en la pila.
+2. Empieza con la primera llamada dentro.
+3. Mientras no esté vacía, quita uno y haz el trabajo.
+4. Donde la función se llamaba a sí misma, **pon** en la pila.
+
+Funciona directamente cuando no queda nada por hacer después de la llamada. Si queda algo, como el «sumar 3», hay que guardarlo también. La [lección 9.6](/fundamentos-y-analisis/recursion/de-recursion-a-iteracion) trae más ejemplos.
+
+## Cuándo merece la pena
+
+| | Recursión | Pila propia |
+|---|---|---|
+| Se lee | Mejor, si el problema tiene forma de árbol | Peor |
+| Profundidad máxima | La pila de llamadas: miles de niveles | La memoria: millones |
+| Memoria | `O(profundidad)` | Parecida: lo que falta por mirar |
+
+Regla práctica: **escribe la recursión**. Cámbiala solo si la profundidad puede ser enorme o si los datos vienen de fuera, porque alguien podría mandar una lista con cien mil niveles para tumbar tu programa.
+
+## Inténtalo
+
+<Construyelo ejercicio="aplana-sin-recursion" pide="Usa la pila de «lo que falta por mirar». Recuerda en qué orden hay que poner los elementos." />
+
+## Dudas frecuentes
+
+**¿Es más rápido con pila propia?** A veces un poco. No lo hagas por velocidad sin medir.
+
+**¿Por qué un error muestra una lista de funciones?** Es la pila de llamadas en ese momento, el *stack trace*. Te dice quién llamó a quién hasta llegar al fallo.
+
+<Ojo>
+
+**Tu pila también gasta memoria.** Convertir la recursión no la vuelve `O(1)`. Solo cambia el sitio donde se guarda.
+
+</Ojo>
+
+## En resumen
+
+- Cada llamada deja una caja con **sus variables y a dónde volver**.
+- Puedes hacer lo mismo con tu pila: guarda **lo pendiente**.
+- Los elementos se ponen **al revés** de como quieres que salgan.

@@ -1,0 +1,130 @@
+---
+minutos: 11
+resumen: "Dar la vuelta a todas las flechas en una pasada, con tres variables. Una de las preguntas más repetidas en entrevistas."
+preguntas:
+  - pregunta: "¿Por qué hay que guardar el próximo nodo antes de cambiar la flecha?"
+    opciones:
+      - texto: "Porque al cambiarla se pierde el camino al resto"
+        bien: true
+      - texto: "Porque ahorra memoria"
+      - texto: "Porque la lista está ordenada"
+    explica: "La única forma de llegar al siguiente era esa flecha."
+  - pregunta: "Al terminar, ¿quién es el nuevo inicio?"
+    opciones:
+      - texto: "nodo"
+      - texto: "previo"
+        bien: true
+      - texto: "proximo"
+    explica: "nodo ya es nada. previo se quedó en el último nodo visitado."
+  - pregunta: "¿Cuánto cuesta con el método de las tres variables?"
+    opciones:
+      - texto: "O(n) de tiempo y O(1) de memoria extra"
+        bien: true
+      - texto: "O(n) de tiempo y O(n) de memoria extra"
+      - texto: "O(n²) de tiempo"
+    explica: "Una pasada y tres variables, sin crear nodos."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tienes 7 → 3 → 9 → 5 y quieres 5 → 9 → 3 → 7. En un arreglo intercambiabas los extremos. Aquí **no puedes ir hacia atrás**: desde el 5 nadie sabe volver al 9.
+
+## Míralo paso a paso
+
+<Dibujo id="invertir-enlazada" />
+
+## La idea
+
+No muevas los datos: **da la vuelta a las flechas**. Cada nodo tiene que señalar al que antes estaba detrás. Se hace en una pasada, con tres variables:
+
+- **previo**: el último nodo que ya diste la vuelta. Empieza en nada.
+- **nodo**: el que toca ahora.
+- **proximo**: el que vendrá después. Se guarda para no perderlo.
+
+En cada vuelta hay cuatro pasos, siempre en este orden:
+
+1. Guarda el próximo: `proximo ← nodo.siguiente`.
+2. Da la vuelta a la flecha: `nodo.siguiente ← previo`.
+3. Avanza previo: `previo ← nodo`.
+4. Avanza nodo: `nodo ← proximo`.
+
+## El código
+
+<ElCodigo algoritmo="invertir-enlazada" />
+
+Con 7 → 3 → 9 → 5, así están las variables **al terminar** cada vuelta:
+
+| Vuelta | Flecha que cambia | previo | nodo |
+|---|---|---|---|
+| Antes de empezar | | nada | 7 |
+| 1 | 7 → nada | 7 | 3 |
+| 2 | 3 → 7 | 3 | 9 |
+| 3 | 9 → 3 | 9 | 5 |
+| 4 | 5 → 9 | 5 | nada |
+
+Cuando nodo es nada, no queda nadie. El primero de la lista nueva es **previo**, el 5.
+
+### Por qué funciona
+
+En todo momento la lista está partida en dos:
+
+- Desde **previo** se recorre la parte ya invertida.
+- Desde **nodo** se recorre la parte que falta, tal como estaba.
+
+Entre las dos están todos los nodos. Al empezar, la primera está vacía. Cada vuelta pasa un nodo de la segunda al principio de la primera, y al final la segunda queda vacía. Es un [invariante](/fundamentos-y-analisis/demostrar-que-un-algoritmo-funciona/invariantes-de-bucle): si te pierdes escribiendo el código, comprueba esa frase.
+
+## Con recursión
+
+También se puede decir así: «invierte el resto y pon este nodo al final».
+
+```
+invertir(nodo)
+    si nodo es nada o nodo.siguiente es nada
+        devolver nodo
+    nuevoInicio ← invertir(nodo.siguiente)
+    nodo.siguiente.siguiente ← nodo
+    nodo.siguiente ← nada
+    devolver nuevoInicio
+```
+
+La línea rara es `nodo.siguiente.siguiente ← nodo`. Si estás en el 9, su siguiente es el 5: le dice al **5** que señale al 9.
+
+Es corta, pero cada llamada espera a la de abajo: `O(n)` de memoria en la pila. Con cien mil nodos, en muchos lenguajes falla. El ciclo no tiene ese problema.
+
+## Cuánto cuesta
+
+| Forma | Tiempo | Memoria extra |
+|---|---|---|
+| Tres variables | `O(n)` | `O(1)` |
+| Recursión | `O(n)` | `O(n)`, en la pila |
+| Pasar los valores a un arreglo y escribirlos al revés | `O(n)` | `O(n)` |
+
+## Inténtalo
+
+<Construyelo ejercicio="invierte-enlaces" pide="Los enlaces son posiciones y −1 es el final. Escribe los cuatro pasos sin mirar arriba." />
+
+## Dudas frecuentes
+
+**¿Y si la lista está vacía?** nodo empieza siendo nada, el ciclo no entra y devuelve previo, que también es nada. Correcto, sin un caso aparte.
+
+**¿Para qué sirve invertir una lista?** Es una pieza de otros problemas: sumar números guardados cifra a cifra, saber si una lista es un palíndromo o invertirla por grupos. Y se pregunta mucho porque muestra enseguida si controlas los enlaces.
+
+**¿Hay que crear nodos nuevos?** No. Los nodos son los mismos; solo cambian sus flechas.
+
+<Ojo>
+
+**Devuelve `previo`, no `inicio`.** El inicio de antes es ahora el **último**: si lo devuelves, verás una lista de un solo elemento.
+
+**La variable de fuera no cambia sola.** Escribe `inicio ← invertir(inicio)`.
+
+</Ojo>
+
+## En resumen
+
+- Se invierten las **flechas**, no los datos.
+- Guardar, girar, avanzar previo, avanzar nodo: **cuatro pasos** por vuelta.
+- `O(n)` de tiempo y `O(1)` de memoria. El nuevo inicio es **previo**.

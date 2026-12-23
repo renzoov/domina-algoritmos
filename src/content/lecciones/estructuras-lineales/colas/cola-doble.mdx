@@ -1,0 +1,130 @@
+---
+minutos: 11
+resumen: "Entrar y salir por los dos lados en O(1): una sola estructura que hace de pila, de cola y de historial con límite."
+preguntas:
+  - pregunta: "¿Qué puede hacer una cola doble?"
+    opciones:
+      - texto: "Leer el del medio más rápido que un arreglo"
+      - texto: "Meter y sacar por los dos extremos en O(1)"
+        bien: true
+      - texto: "Ordenar sus datos"
+    explica: "Es la suma de una pila y una cola."
+  - pregunta: "Quieres usarla como pila. ¿Qué haces?"
+    opciones:
+      - texto: "Meter y sacar por el mismo extremo"
+        bien: true
+      - texto: "Meter por uno y sacar por el otro"
+      - texto: "No se puede"
+    explica: "Por extremos contrarios sería una cola."
+  - pregunta: "Al girar 1 2 3 4 5 un puesto a la derecha, ¿qué movimiento haces?"
+    opciones:
+      - texto: "Sacar el primero y meterlo detrás"
+      - texto: "Sacar el último y meterlo delante"
+        bien: true
+      - texto: "Correr los cinco datos"
+    explica: "Queda 5 1 2 3 4, con un solo dato movido."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+En la [lección 14.5](/estructuras-lineales/pilas/deshacer-y-rehacer) quedó algo pendiente: un editor que solo recuerda los últimos 1000 cambios. Deshacer quita **el más reciente**, como una pila. Pero al pasar del límite hay que olvidar **el más viejo**, que está en el fondo. Una pila no deja tocarlo, y una cola no deja quitar el más reciente.
+
+Hace falta poder trabajar por los dos lados.
+
+## Míralo paso a paso
+
+<Dibujo id="deque" />
+
+## La idea
+
+Una **cola doble** permite cuatro operaciones, todas en `O(1)`:
+
+| | Meter | Sacar |
+|---|---|---|
+| Por delante | sí | sí |
+| Por detrás | sí | sí |
+
+En inglés se llama *deque* (*double-ended queue*), y se pronuncia «dek». Es como una baraja sobre la mesa: puedes tomar o poner cartas arriba o abajo.
+
+Según qué operaciones uses, se convierte en otra cosa:
+
+- Solo por detrás: es una **pila**.
+- Meter por detrás y sacar por delante: es una **cola**.
+
+Por eso varias librerías dan una sola clase para todo.
+
+## El código
+
+Girar una secuencia usa los dos extremos. Para llevarla un puesto a la derecha, el último pasa delante:
+
+<ElCodigo algoritmo="cola-doble" />
+
+Con 1 2 3 4 5 y dos puestos a la derecha:
+
+| Vuelta | Sale por detrás | Entra por delante | La cola |
+|---|---|---|---|
+| Antes | | | 1 2 3 4 5 |
+| 1 | 5 | 5 | 5 1 2 3 4 |
+| 2 | 4 | 4 | **4 5 1 2 3** |
+
+Un puesto a la izquierda es lo contrario: sale el 1 por delante, entra por detrás y queda 2 3 4 5 1. Cada giro mueve **un solo dato**, no los cinco.
+
+JavaScript no trae cola doble. La del código usa un truco: dos contadores, `inicio` y `fin`, y un mapa. Meter por delante resta 1 a `inicio`, y no importa que las posiciones sean negativas.
+
+## Cómo se hace por dentro
+
+- **Arreglo circular.** El de la lección 15.2, con dos operaciones más. Meter por delante es `frente ← (frente − 1 + capacidad) mod capacidad`. Se suma la capacidad para que no salga un número negativo. Lo usan `ArrayDeque` de Java y `VecDeque` de Rust.
+- **Lista doble.** Cada extremo conoce a su vecino, y las cuatro operaciones son `O(1)`. Es la de C#, Go y PHP en el código de arriba.
+- **Bloques enlazados.** Una mezcla: una lista doble cuyos nodos guardan muchos datos cada uno. Así es `deque` de Python.
+
+¿Y la lista simple? No sirve: sacar por el final cuesta `O(n)`.
+
+## Un historial con límite
+
+Con una cola doble, el problema del principio son dos líneas:
+
+```
+al hacer un cambio
+    meter por detrás el cambio
+    si hay más de limite
+        sacar por delante  // el más viejo
+
+al deshacer
+    sacar por detrás       // el más nuevo
+```
+
+Con un límite de 3 y los cambios 1, 2, 3 y 4: al llegar el 4 se olvida el 1 y quedan 2, 3, 4. Deshacer quita el 4.
+
+## Cuánto cuesta
+
+| Operación | Tiempo |
+|---|---|
+| Meter o sacar por cualquier extremo | `O(1)`, amortizado si es un arreglo que crece |
+| Leer el del medio | `O(1)` con arreglo circular, `O(n)` con nodos |
+| Meter o quitar en el medio | `O(n)` |
+
+## Inténtalo
+
+<Construyelo ejercicio="historial-con-limite" pide="Un número es un cambio y un 0 deshace. Lo que se olvidó por el límite ya no se puede recuperar." />
+
+## Dudas frecuentes
+
+**Si lo hace todo, ¿por qué no usarla siempre?** Puedes, y en Java y Python es lo normal. Pero ponle un nombre que diga cómo la usas, `pendientes` o `historial`, y no mezcles extremos sin motivo.
+
+**¿`cola[i]` en Python es rápido?** En los extremos, sí. En el medio es `O(n)`, porque va de bloque en bloque. Si necesitas muchas posiciones, usa una lista.
+
+<Ojo>
+
+**Los nombres engañan.** En Java, `push` de `ArrayDeque` mete **por delante** y `add`, por detrás. Si mezclas los dos creyendo que son lo mismo, el orden sale mal. Con `addFirst` y `addLast` no hay dudas.
+
+</Ojo>
+
+## En resumen
+
+- Cuatro operaciones en `O(1)`: meter y sacar, **por los dos lados**.
+- Sirve de pila y de cola.
+- Es la herramienta para «los últimos k»: **entra por un lado y olvida por el otro**.

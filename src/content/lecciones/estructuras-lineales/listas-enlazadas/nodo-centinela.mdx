@@ -1,0 +1,144 @@
+---
+minutos: 10
+resumen: "Un nodo de mentira al principio elimina los «si es el primero» y «si está vacía» de tu código."
+preguntas:
+  - pregunta: "¿Qué es un nodo centinela?"
+    opciones:
+      - texto: "El nodo con el valor más grande"
+      - texto: "Un nodo sin dato útil que siempre está al principio"
+        bien: true
+      - texto: "El último nodo"
+    explica: "No forma parte de los datos. Existe para que todos los nodos tengan un anterior."
+  - pregunta: "Con centinela, ¿cuál es el primer dato de la lista?"
+    opciones:
+      - texto: "El centinela"
+      - texto: "centinela.siguiente"
+        bien: true
+      - texto: "No hay forma de saberlo"
+    explica: "El centinela se salta siempre al mostrar la lista."
+  - pregunta: "¿Qué caso especial desaparece al borrar?"
+    opciones:
+      - texto: "Borrar el primero"
+        bien: true
+      - texto: "Que el valor no esté"
+      - texto: "Que haya repetidos"
+    explica: "El primero ya tiene anterior: el centinela."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Vuelve a mirar `borrar` en la [lección 13.3](/estructuras-lineales/listas-enlazadas/insertar-y-borrar). Tiene dos preguntas antes de empezar: ¿está vacía?, ¿es el primero? El resto del código es sencillo. Los **casos especiales** ocupan más que la idea.
+
+¿Se puede hacer que no existan?
+
+## Míralo paso a paso
+
+<Dibujo id="centinela" />
+
+## La idea
+
+El problema del primer nodo es que **no tiene anterior**. Pues se lo ponemos: un nodo de mentira, sin dato útil, delante de todos. Se llama **centinela**, o *dummy* en inglés.
+
+- La lista vacía es el centinela solo, señalando a nadie.
+- El primer dato es siempre `centinela.siguiente`.
+- **Todos** los nodos con datos tienen un anterior.
+
+Es como el escalón cero de una escalera. No es un piso, pero así todos los pisos se suben igual.
+
+## Compara
+
+Sin centinela:
+
+```
+borrar(inicio, valor)
+    si inicio es nada, devolver nada
+    si inicio.valor = valor
+        devolver inicio.siguiente
+    anterior ← inicio
+    mientras anterior.siguiente no sea nada
+        si anterior.siguiente.valor = valor
+            anterior.siguiente ← anterior.siguiente.siguiente
+            devolver inicio
+        anterior ← anterior.siguiente
+    devolver inicio
+```
+
+Con centinela:
+
+```
+borrar(inicio, valor)
+    centinela ← Nodo(0, inicio)
+    anterior ← centinela
+    mientras anterior.siguiente no sea nada
+        si anterior.siguiente.valor = valor
+            anterior.siguiente ← anterior.siguiente.siguiente
+            devolver centinela.siguiente
+        anterior ← anterior.siguiente
+    devolver centinela.siguiente
+```
+
+Desaparecieron las dos preguntas del principio. La clave está en lo que devuelve: **`centinela.siguiente`**, no `inicio`. Si se borró el primero, inicio señala al que ya no está. El centinela siempre señala al primero de verdad.
+
+## Borrar todos los que coinciden
+
+Aquí se nota más. En 3 → 3 → 7 → 3 → 9 quieres quitar **todos** los 3. Sin centinela, borrar el primero puede dejar otro 3 de primero, y hace falta otro ciclo. Con él, hay un solo recorrido:
+
+| anterior | Mira | Qué hace |
+|---|---|---|
+| ★ | 3 | Lo quita. No avanza |
+| ★ | 3 | Lo quita. No avanza |
+| ★ | 7 | Se queda: avanza al 7 |
+| 7 | 3 | Lo quita. No avanza |
+| 7 | 9 | Se queda: avanza al 9 |
+| 9 | nadie | Fin: quedan **7 → 9** |
+
+La regla que lo hace funcionar: **si quitas, no avances**. El siguiente cambió, y hay que mirarlo.
+
+## Construir una lista nueva
+
+Es el otro uso típico. Quieres unir dos listas ordenadas, 2 → 6 y 3 → 5. ¿Cuál es el primer nodo del resultado? Depende de los datos. Con un centinela no hace falta decidirlo:
+
+```
+centinela ← Nodo(0, nada)
+ultimo ← centinela
+mientras queden nodos en a y en b
+    enganchar en ultimo el menor de los dos
+    ultimo ← ultimo.siguiente
+enganchar lo que quede
+devolver centinela.siguiente
+```
+
+Al empezar, `ultimo` ya es un nodo al que se le puede enganchar algo. Queda ★ → 2 → 3 → 5 → 6, y se devuelve desde el 2.
+
+## Cuánto cuesta
+
+Un nodo más: `O(1)` de memoria. El tiempo es el mismo. Ganas algo que no sale en la tabla: **menos formas de equivocarte**.
+
+## Inténtalo
+
+<Construyelo ejercicio="quita-todos-iguales" pide="Los enlaces son posiciones. Como centinela puedes agregar una casilla más al final de siguiente, que señale al inicio, y quitarla antes de devolver." />
+
+## Dudas frecuentes
+
+**¿Qué valor le pongo?** Cualquiera: nunca se lee. Si alguna parte de tu código lo mira, ahí hay un error.
+
+**¿Lo creo en cada función o lo guardo en la lista?** Las dos formas valen. Si la lista es una clase, se crea una vez y se queda. En un ejercicio suelto, dentro de la función.
+
+**¿Hay centinelas en otras partes?** Sí. Un 0 al principio de las [sumas acumuladas](/fundamentos-y-analisis/complejidad-en-memoria/intercambiar-tiempo-por-memoria) hace el mismo papel: evita el caso «empieza en la posición 0».
+
+<Ojo>
+
+**Devuelve `centinela.siguiente`, no el centinela.** Si no, tu lista empieza con un 0 que nadie puso.
+
+**No lo cuentes.** El largo de la lista no lo incluye.
+
+</Ojo>
+
+## En resumen
+
+- Un nodo **sin dato** delante del primero.
+- Todos tienen anterior, y desaparecen los casos especiales.
+- El primero de verdad es **`centinela.siguiente`**.

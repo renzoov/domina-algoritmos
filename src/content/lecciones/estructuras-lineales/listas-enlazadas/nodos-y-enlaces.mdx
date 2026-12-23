@@ -1,0 +1,127 @@
+---
+minutos: 11
+resumen: "Cada dato vive donde encontró sitio y señala al siguiente. Qué es un nodo y qué ganas al no guardarlos juntos."
+preguntas:
+  - pregunta: "¿Qué guarda un nodo de una lista simple?"
+    opciones:
+      - texto: "Solo el dato"
+      - texto: "El dato y un enlace al siguiente"
+        bien: true
+      - texto: "El dato y su posición"
+    explica: "La posición no está escrita en ningún sitio: sale de seguir los enlaces."
+  - pregunta: "¿Qué necesita recordar el programa para tener la lista entera?"
+    opciones:
+      - texto: "Dónde está el primer nodo"
+        bien: true
+      - texto: "Dónde están todos los nodos"
+      - texto: "Cuántos nodos hay"
+    explica: "Desde el primero se llega a todos los demás."
+  - pregunta: "¿Cómo sabes que llegaste al último nodo?"
+    opciones:
+      - texto: "Su valor es 0"
+      - texto: "Su enlace no señala a nadie"
+        bien: true
+      - texto: "Es el que está más lejos en la memoria"
+    explica: "El último lleva null, None o nil en su enlace."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un arreglo necesita **todas sus casillas juntas**. Si no queda sitio al lado, hay que mudarlo entero. Y meter un dato en medio obliga a correr a los demás.
+
+¿Y si los datos pudieran estar en cualquier parte, sin perder el orden?
+
+## Míralo paso a paso
+
+<Dibujo id="repartidos" />
+
+## La idea
+
+Es una búsqueda del tesoro. En cada parada hay un objeto y un papel que dice dónde está la siguiente. Las paradas pueden estar por toda la ciudad: el orden lo ponen **los papeles**.
+
+Cada parada es un **nodo**, y guarda dos cosas:
+
+- **valor**: el dato.
+- **siguiente**: un enlace, es decir, la dirección del próximo nodo.
+
+El programa solo recuerda el primero, el **inicio**. Con él se llega a todos. El último lleva un enlace especial que significa «nadie»: `null`, `None` o `nil`, según el lenguaje.
+
+## Un nodo en código
+
+En pseudocódigo se crea así:
+
+```
+nodo Nodo
+    valor
+    siguiente
+
+tercero ← Nodo(9, nada)
+segundo ← Nodo(3, tercero)
+inicio ← Nodo(7, segundo)
+```
+
+Fíjate en el orden: se crea primero **el último**, porque cada nodo necesita saber a quién señala. Queda 7 → 3 → 9.
+
+Ahora sigue los enlaces:
+
+- `inicio.valor` es **7**.
+- `inicio.siguiente.valor` es **3**.
+- `inicio.siguiente.siguiente.valor` es **9**.
+- Con un `siguiente` más llegas a **nada**: se acabó.
+
+Con tres nodos se puede escribir a mano. Con mil, no: hace falta un ciclo que vaya de nodo en nodo. Lo harás en la próxima lección.
+
+## Qué ganas y qué pierdes
+
+| | Arreglo | Lista enlazada |
+|---|---|---|
+| Sitio en la memoria | Un bloque seguido | Donde haya hueco, nodo a nodo |
+| Ir al dato número 500 | Una cuenta: `O(1)` | Seguir 500 enlaces: `O(n)` |
+| Meter un dato donde ya estás | Correr a los demás: `O(n)` | Cambiar dos enlaces: `O(1)` |
+| Memoria por dato | El dato | El dato **y el enlace** |
+
+¿Por qué no se puede saltar al 500? En un arreglo la dirección se calcula, porque todos están seguidos. Aquí el nodo 500 puede estar en cualquier lugar, y **el único que lo sabe es el 499**.
+
+## Lo mismo, con dos arreglos
+
+Los ejercicios de esta sección usan una forma equivalente, que se puede escribir en cualquier lenguaje. En vez de direcciones, los enlaces son **posiciones**, y −1 significa «nadie»:
+
+| Posición | 0 | 1 | 2 |
+|---|---|---|---|
+| `valores` | 9 | 7 | 3 |
+| `siguiente` | −1 | 2 | 0 |
+
+Con `inicio` = 1, se lee así:
+
+1. En la 1 hay un **7**, y su siguiente es la 2.
+2. En la 2 hay un **3**, y su siguiente es la 0.
+3. En la 0 hay un **9**, y su siguiente es −1: fin.
+
+Es la lista 7 → 3 → 9, aunque en los arreglos esté escrita como 9, 7, 3. No es un truco solo para practicar: algunos programas guardan así sus listas para tener los nodos juntos en la memoria.
+
+## Inténtalo
+
+<Construyelo ejercicio="recorre-enlaces" pide="Empieza en inicio, guarda el valor y salta a su siguiente. ¿Cuándo paras?" />
+
+## Dudas frecuentes
+
+**¿Se parece a un puntero?** Es un puntero, o una referencia: lo que viste en la [lección 8.3](/fundamentos-y-analisis/como-se-guardan-los-datos/direcciones-y-punteros). El enlace no contiene al siguiente nodo, solo dice dónde está.
+
+**¿Quién quita los nodos que ya no uso?** Si nadie los señala, el recolector de basura. En Rust, cada nodo tiene un dueño y se libera con él.
+
+<Ojo>
+
+**Comprueba que hay nodo antes de usarlo.** `inicio.valor` falla si la lista está vacía, porque inicio es «nadie». Es el error más repetido con listas enlazadas.
+
+**No pierdas el inicio.** Si haces `inicio ← inicio.siguiente` para recorrer, el primer nodo se queda sin nadie que lo señale. Usa otra variable.
+
+</Ojo>
+
+## En resumen
+
+- Un **nodo** es un dato y un **enlace** al siguiente.
+- La lista es su **inicio**; el final es un enlace a nadie.
+- No hace falta que estén juntos, y por eso **no se puede saltar** a una posición.

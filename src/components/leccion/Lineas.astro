@@ -1,10 +1,10 @@
 ---
 // Un bloque de código ya coloreado. Cada línea lleva su marca «@paso» para que el visualizador la resalte.
 import type { Codigo } from '../../lib/codigo';
-interface Props { codigo: Codigo; numeros?: boolean }
-const { codigo, numeros = false } = Astro.props;
+interface Props { codigo: Codigo; numeros?: boolean; siempre?: boolean }
+const { codigo, numeros = false, siempre = false } = Astro.props;
 ---
-<pre data-l={codigo.lenguaje} class:list={{ numeros }} tabindex="0" aria-label={`Código en ${codigo.nombre}`}><code>{codigo.lineas.map((l) => <span class="lin" data-marca={l.marca || undefined}>{l.trozos.length ? l.trozos.map((t) => <span style={`color:${t.color}`}>{t.texto}</span>) : ' '}{'\n'}</span>)}</code></pre>
+<pre data-l={siempre ? undefined : codigo.lenguaje} class:list={{ numeros }} tabindex="0" aria-label={`Código en ${codigo.nombre}`}><code>{codigo.lineas.map((l) => <span class="lin" data-marca={l.marca || undefined}>{l.trozos.length ? l.trozos.map((t) => <span style={`color:${t.color}`}>{t.texto}</span>) : ' '}{'\n'}</span>)}</code></pre>
 <style>
   pre { overflow-x: auto; padding: 12px 0; font-size: .92rem; line-height: 1.65; }
   code { display: block; width: max-content; min-width: 100%; counter-reset: n; }

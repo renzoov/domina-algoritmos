@@ -1,0 +1,116 @@
+---
+minutos: 11
+resumen: "Un solo tipo, el arreglo, hace de lista, de mapa y de conjunto. Qué es por dentro, qué cuesta y dónde engaña."
+preguntas:
+  - pregunta: "¿Qué es por dentro un arreglo de PHP?"
+    opciones:
+      - texto: "Un arreglo como los demás"
+      - texto: "Una tabla hash que recuerda el orden"
+        bien: true
+      - texto: "Una lista enlazada simple"
+    explica: "Por eso acepta textos como llaves."
+  - pregunta: "Haces $b = $a con un arreglo y cambias $b. ¿Qué pasa con $a?"
+    opciones:
+      - texto: "Nada: los arreglos se copian por valor"
+        bien: true
+      - texto: "Cambia también"
+      - texto: "Da un error"
+    explica: "La copia real se hace al escribir, no al asignar."
+  - pregunta: "¿Qué llaves deja array_filter?"
+    opciones:
+      - texto: "0, 1, 2…"
+      - texto: "Las que tenían los que se quedan"
+        bien: true
+      - texto: "Ninguna"
+    explica: "Quedan huecos. array_values las vuelve a numerar."
+---
+import CodigoDe from '../../../../components/leccion/CodigoDe.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+En PHP, `[5, 2, 9]` y `['ana' => 31]` son **el mismo tipo**: `array`. Es cómodo, porque aprendes uno y lo usas para todo. Pero esconde preguntas importantes: ¿es una lista o un mapa? ¿Se copia? ¿Qué llaves quedan después de filtrar?
+
+## Las cinco de cada día
+
+<CodigoDe algoritmo="estructuras-del-lenguaje" lenguaje="php" />
+
+El conjunto usa **las llaves** del arreglo. El valor, `true`, da igual. Así, preguntar si está es `isset($conjunto[5])`, que calcula en vez de recorrer.
+
+## Qué hay detrás
+
+Es una **tabla hash con orden de llegada**: un arreglo de pares y otra tabla que dice dónde está cada llave. Si las llaves son 0, 1, 2…, PHP usa una forma más ligera, sin la segunda parte.
+
+| Quieres | Usa |
+|---|---|
+| Lista, pila o mapa | `array` |
+| Una cola | `SplQueue` |
+| Sin repetidos | `array`, con los datos como llaves |
+| Objetos sin repetir | `SplObjectStorage` |
+| El menor primero | `SplMinHeap` |
+| El más prioritario | `SplPriorityQueue` |
+| Muchos datos, tamaño fijo | `SplFixedArray` |
+
+## Cuánto cuesta
+
+| Operación | Costo |
+|---|---|
+| `$a[$k]`, `isset($a[$k])` | `O(1)` de promedio |
+| `$a[] = $x`, `array_pop($a)` | `O(1)` amortizado |
+| `count($a)` | `O(1)` |
+| `array_shift($a)`, `array_unshift` | `O(n)` |
+| `in_array($x, $a)`, `array_search` | `O(n)` |
+| `array_merge($a, $b)` | `O(n)`: crea otro |
+| `sort($a)` | `O(n log n)` |
+
+## Un ejemplo con cuentas
+
+Para 10 000 pedidos compruebas si el cliente está entre 10 000 clientes:
+
+- Con `in_array`, cada pregunta recorre la lista: hasta **100 millones** de comparaciones.
+- Con `$es = array_flip($clientes)` una vez, y después `isset($es[$id])`: 10 000 pasos para preparar y 10 000 para preguntar.
+
+`array_flip` cambia llaves por valores, así que los datos pasan a ser llaves.
+
+## Copiar no cuesta… hasta que escribes
+
+Al hacer `$b = $a`, los dos comparten los mismos datos. Solo cuando cambias uno, PHP **hace la copia**. Se llama *copia al escribir*.
+
+Por eso pasar un arreglo de un millón a una función es gratis si solo lo lee. Y si la función lo cambia, el tuyo no se entera. Para que se entere, tienes que devolverlo, o recibirlo por referencia, con `&`.
+
+Los objetos son distintos: `$b = $a` hace que los dos señalen al **mismo** objeto.
+
+## Las trampas
+
+**`array_filter` deja huecos.** En 1, 2, 3, 4, al quedarte con los pares las llaves son 1 y 3, no 0 y 1. `$pares[0]` no existe, y al pasarlo a JSON sale un objeto en vez de una lista. Termina con `array_values`.
+
+**`sort` borra las llaves.** Con `['b' => 2, 'a' => 1]` quedan 1, 2, sin nombres. Para conservarlas: `asort` ordena por valor y `ksort`, por llave.
+
+**El `&` que se queda.** Después de `foreach ($x as &$v)`, la variable `$v` sigue unida al último dato. Otro `foreach` con `$v` lo pisa, y 1, 2, 3 se convierte en 1, 2, **2**. Escribe `unset($v)` al terminar.
+
+**`in_array` compara sin mirar el tipo.** `in_array('1e1', ['10'])` da verdadero, porque los dos son el número 10. Pon `true` como tercer dato.
+
+## Inténtalo
+
+<Construyelo ejercicio="ordena-por-nota" pide="En PHP usarías usort y el operador <=>. Aquí, ordena parejas: primero por nota, de mayor a menor; en un empate, por nombre." />
+
+## Dudas frecuentes
+
+**¿Cómo sé si es lista o mapa?** `array_is_list($a)` dice si las llaves son 0, 1, 2… en orden.
+
+**¿Merecen la pena las clases `Spl`?** `SplQueue` y los montículos, sí: hacen algo que el arreglo no hace bien. Para lo demás, el arreglo suele ser más rápido.
+
+**¿`+` y `array_merge` son iguales?** No. Con `$a + $b`, si una llave se repite gana la de `$a`. Con `array_merge` gana la de `$b`, y las llaves numéricas se vuelven a numerar.
+
+<Ojo>
+
+**`isset` da falso si el valor es `null`.** Si necesitas distinguir «no está» de «está y vale null», usa `array_key_exists`.
+
+</Ojo>
+
+## En resumen
+
+- El arreglo es una **tabla hash con orden**: sirve de lista, mapa y conjunto.
+- Busca con **`isset`** sobre llaves, no con `in_array`.
+- Se copia **al escribir**. Tras filtrar, usa `array_values`.

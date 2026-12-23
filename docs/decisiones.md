@@ -125,7 +125,7 @@ Cada lección con algoritmo lleva uno o dos, además de las preguntas. El **Reto
 - [ ] Base de la web y lección piloto, **18.2 Búsqueda binaria**: construida el 2026-12-22, revisada y ajustada por el autor ese día. Por ahora el dibujo se anima con CSS; GSAP se agrega cuando un dibujo lo necesite.
 - [ ] **Ruta 1, Empezar bien:** el autor pidió empezar por ella (2026-12-22). Escrita entera ese día: 25 lecciones y 3 retos. **Falta la revisión del autor.**
 - [ ] **Ruta 2, Fundamentos y análisis:** las 8 secciones escritas (51 lecciones y 8 retos). El 2026-12-23 se releyeron las rutas 1 y 2, se ampliaron 14 lecciones (0.2, 0.3, 0.6, 0.9, 1.1, 1.3, 1.4, 1.6, 1.7, 2.6, 3.3, 4.7, 7.4 y 8.3) y se corrigieron seis referencias a rutas. **Falta la revisión del autor.**
-- [ ] **Ruta 3, Estructuras lineales:** en marcha. Escrita la sección 11, Arreglos (8 lecciones y un reto), el 2026-12-23. **Falta la revisión del autor.** Sigue la 12, Cadenas.
+- [ ] **Ruta 3, Estructuras lineales:** escrita entera, secciones 11 a 17 (54 lecciones y 7 retos), el 2026-12-23. **Falta la revisión del autor.** Sigue la ruta 4, Buscar y ordenar (sección 18).
 - [ ] Primera entrega: secciones **4, 18, 25 y 34** (30 lecciones y 4 retos), con sus problemas y páginas.
 - [ ] Publicar y seguir con las rutas en orden, de la 1 a la 12. Lo que falte aparece como «próximamente».
 

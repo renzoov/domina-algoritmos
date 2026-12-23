@@ -1,0 +1,126 @@
+---
+minutos: 12
+resumen: "Usar un punto, una fecha o una persona como llave. Las dos reglas que tiene que cumplir, y qué pasa si falta una."
+preguntas:
+  - pregunta: "Dos objetos son iguales. ¿Qué tiene que pasar con sus hashes?"
+    opciones:
+      - texto: "Tienen que ser el mismo número"
+        bien: true
+      - texto: "Tienen que ser distintos"
+      - texto: "Da igual"
+    explica: "Si no, la tabla buscaría en otra casilla y no lo encontraría."
+  - pregunta: "Dos objetos tienen el mismo hash. ¿Son iguales?"
+    opciones:
+      - texto: "Sí, siempre"
+      - texto: "No necesariamente"
+        bien: true
+      - texto: "Solo si son textos"
+    explica: "Puede ser una colisión. Por eso después se comparan."
+  - pregunta: "¿Por qué una llave no debe cambiar después de guardarla?"
+    opciones:
+      - texto: "Porque ocupa más"
+      - texto: "Porque su hash cambiaría, y quedaría en la casilla equivocada"
+        bien: true
+      - texto: "Porque el valor se borra"
+    explica: "La tabla no se entera de que la llave cambió."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import EnTuLenguaje from '../../../../components/leccion/EnTuLenguaje.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+En un juego quieres guardar qué hay en cada punto del mapa: en (2, 3), un cofre. Creas un punto, lo usas como llave y funciona. Después creas otro punto (2, 3) para consultarlo y la tabla dice: **no está**.
+
+## Míralo paso a paso
+
+<Dibujo id="llaves" />
+
+## Por qué falla
+
+Para ti, dos puntos (2, 3) son el mismo. Para muchos lenguajes son **dos objetos distintos**, en dos sitios de la memoria. Es la diferencia entre valor y referencia de la [lección 8.6](/fundamentos-y-analisis/como-se-guardan-los-datos/valor-o-referencia).
+
+Recuerda qué hace la tabla al buscar:
+
+1. Calcula el **hash** de la llave para elegir la casilla.
+2. En esa casilla, compara con **igualdad** para saber si es esa.
+
+Si no dices nada, muchos lenguajes hacen las dos cosas con la identidad del objeto. Hay que explicarle a la tabla cuándo dos puntos son el mismo, y son **dos** explicaciones: una por paso.
+
+## Las dos reglas
+
+**Regla 1. Si dos llaves son iguales, su hash es el mismo.** Es obligatoria. Al revés no hace falta: dos llaves distintas pueden compartir hash, y será una colisión normal.
+
+**Regla 2. Mientras una llave esté en la tabla, no puede cambiar.** Al menos, no los campos que usan el hash o la igualdad.
+
+Para cumplir la primera basta una costumbre: usa **los mismos campos** en las dos funciones. Si la igualdad mira x e y, el hash se calcula con x e y.
+
+## El código
+
+<ElCodigo algoritmo="llaves-propias" />
+
+El programa guarda «vacio» en (2, 3), «mapa» en (5, 1) y después «cofre» en **otro** punto (2, 3). Como los dos (2, 3) son la misma llave, el cofre sustituye a «vacio». Al consultar con un tercer punto sale **cofre**, y la tabla tiene **2** llaves, no 3.
+
+Con el hash `31 × x + y` de Java:
+
+| Punto | Hash |
+|---|---|
+| (2, 3) | 31 × 2 + 3 = 65 |
+| (3, 2) | 31 × 3 + 2 = 95 |
+| (5, 1) | 31 × 5 + 1 = 156 |
+
+Si el hash fuera x + y, los puntos (2, 3) y (3, 2) chocarían siempre. No sería un error, solo una tabla más lenta.
+
+## En tu lenguaje
+
+<EnTuLenguaje algoritmo="llaves-propias" />
+
+## Qué pasa si falta una regla
+
+| Escribiste | Resultado |
+|---|---|
+| Ninguna | Cada objeto es una llave distinta |
+| Solo la igualdad | Se busca en otra casilla: casi nunca lo encuentra |
+| Solo el hash | Llega a la casilla, pero dice «no es la misma» |
+| Las dos | Funciona |
+
+El segundo caso es el más traicionero: **a veces** funciona, si por casualidad los dos caen en la misma casilla.
+
+## La llave que cambia
+
+Guardas (2, 3) en la casilla de su hash. Después alguien modifica ese objeto y pone x = 9:
+
+- Si buscas (9, 3), la tabla va a **otra** casilla. No está.
+- Si buscas (2, 3), va a la casilla correcta, pero ahí hay un (9, 3). No es igual. No está.
+
+El dato sigue ocupando memoria y **nadie puede llegar a él**. Por eso las llaves deben ser **inmutables**: textos, números, tuplas o clases que no permiten cambios.
+
+## Cuando solo se admiten textos
+
+En JavaScript y PHP se construye un texto con los campos: «2,3». Tiene su propia trampa: **no olvides el separador**. Sin él, (1, 23) y (12, 3) serían los dos «123».
+
+Si los campos son textos que pueden llevar comas, usa `JSON.stringify` sobre un arreglo con los campos, que los distingue.
+
+## Inténtalo
+
+<Construyelo ejercicio="puntos-distintos" pide="Convierte cada punto en una llave que sirva en tu lenguaje y mételo en un conjunto." />
+
+## Dudas frecuentes
+
+**¿Uso todos los campos?** Los que definen «ser el mismo». Para una persona puede bastar su número de documento. Lo importante es que la igualdad y el hash usen los mismos.
+
+**¿Puedo devolver siempre 1 como hash?** Es correcto y desastroso: todas las llaves van a la misma casilla, y buscar es `O(n)`.
+
+<Ojo>
+
+**Si cambias la igualdad, cambia el hash.** Alguien agrega un campo a la clase, lo pone en una función y olvida la otra. Donde se pueda, deja que lo escriba el compilador: `record`, `dataclass` o `derive`.
+
+</Ojo>
+
+## En resumen
+
+- La tabla usa el **hash** para llegar y la **igualdad** para confirmar.
+- **Iguales implica mismo hash.** Usa los mismos campos en las dos.
+- Una llave **no debe cambiar** mientras está en la tabla.

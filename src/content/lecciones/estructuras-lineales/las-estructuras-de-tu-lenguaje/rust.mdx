@@ -1,0 +1,127 @@
+---
+minutos: 12
+resumen: "Vec, VecDeque, HashMap y el préstamo: cómo elegir la estructura y cómo entenderse con el compilador al usarla."
+preguntas:
+  - pregunta: "¿Qué devuelve v.get(10) si el Vec tiene 3 datos?"
+    opciones:
+      - texto: "0"
+      - texto: "None"
+        bien: true
+      - texto: "Detiene el programa"
+    explica: "v[10] sí lo detendría. get deja que decidas tú."
+  - pregunta: "¿Qué hace «for x in v», sin &?"
+    opciones:
+      - texto: "Copia los datos"
+      - texto: "Se queda con v: después ya no puedes usarlo"
+        bien: true
+      - texto: "Lo recorre al revés"
+    explica: "Con &v solo lo prestas y sigue siendo tuyo."
+  - pregunta: "BinaryHeap saca primero…"
+    opciones:
+      - texto: "El mayor"
+        bien: true
+      - texto: "El menor"
+      - texto: "El que llegó antes"
+    explica: "Para el menor, se envuelve cada dato en Reverse."
+---
+import CodigoDe from '../../../../components/leccion/CodigoDe.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Las colecciones de Rust son las mismas que en otros lenguajes. Lo que cambia es que el compilador pregunta en cada momento: **¿quién es el dueño de este dato?** Al principio parece que no te deja hacer nada. En realidad, está parando errores que en otros lenguajes aparecen con el programa ya en marcha.
+
+## Las cinco de cada día
+
+<CodigoDe algoritmo="estructuras-del-lenguaje" lenguaje="rust" />
+
+`pop` y `pop_front` devuelven un `Option`: `Some(2)` si había algo y `None` si estaba vacía. No puedes olvidarte de ese caso, porque el tipo no es un número.
+
+## Qué hay detrás de cada una
+
+| Quieres | Usa | Por dentro |
+|---|---|---|
+| Lista o pila | `Vec<T>` | Arreglo dinámico |
+| Cola o cola doble | `VecDeque<T>` | Arreglo circular |
+| Sin repetidos | `HashSet<T>` | Tabla hash |
+| Llave y valor | `HashMap<K, V>` | Tabla hash |
+| Llaves ordenadas | `BTreeMap<K, V>` | Árbol B |
+| El mayor primero | `BinaryHeap<T>` | Montículo |
+
+## Cuánto cuesta
+
+| Operación | Costo |
+|---|---|
+| `v[i]`, `v.len()` | `O(1)` |
+| `v.push(x)` | `O(1)` amortizado |
+| `v.insert(0, x)`, `v.remove(0)` | `O(n)` |
+| `v.swap_remove(i)` | `O(1)`: pone el último en el hueco |
+| `v.contains(&x)` | `O(n)` |
+| `v.sort()` | `O(n log n)` |
+| `HashMap`, `HashSet` | `O(1)` de promedio |
+| `BTreeMap` | `O(log n)` |
+| `v.clone()` | `O(n)`: copia todo |
+
+`swap_remove` merece atención. Si el orden no te importa, quitar del medio pasa de `O(n)` a `O(1)`. En 10, 20, 30, 40, `swap_remove(1)` devuelve el 20 y deja 10, **40**, 30.
+
+## Las tres formas de recorrer
+
+| Escribes | Recibes | Después, `v`… |
+|---|---|---|
+| `for x in &v` | Una referencia para leer | sigue ahí |
+| `for x in &mut v` | Una referencia para cambiar | sigue ahí, cambiado |
+| `for x in v` | El dato, y es tuyo | **ya no se puede usar** |
+
+Usa la primera salvo que necesites otra. Si el compilador dice que un valor se movió (*value used after move*), casi siempre falta un `&`.
+
+## Un ejemplo que no compila, y tiene razón
+
+```
+let mut v = vec![1, 2, 3];
+let primero = &v[0];
+v.push(4);
+println!("{primero}");
+```
+
+¿Por qué lo rechaza? `push` puede llenar el arreglo y **mudarse** a otro sitio, como viste en la sección 11. Entonces `primero` señalaría a memoria que ya se liberó. En C sería un fallo muy difícil de encontrar.
+
+La salida más sencilla: copia el número, `let primero = v[0];`. O usa la posición en vez de la referencia.
+
+## Atajos que conviene conocer
+
+- `*m.entry(k).or_insert(0) += 1`: cuenta.
+- `m.entry(k).or_default().push(v)`: agrupa.
+- `v.retain(|x| *x > 0)`: se queda con los que cumplen algo.
+- `v.windows(2)`: cada par de vecinos. `v.chunks(3)`: trozos de tres.
+- `v.binary_search(&x)`: en un `Vec` ordenado.
+
+## Las trampas
+
+**`v[i]` detiene el programa** si la posición no existe. Con datos de fuera, `v.get(i)`.
+
+**`usize` no baja de cero.** `v.len() - 1` con un `Vec` vacío falla en modo de desarrollo, y sin las comprobaciones da un número enorme.
+
+**Los decimales no se pueden ordenar con `sort`.** `f64` tiene el valor NaN, que no es mayor ni menor que nada. Usa `v.sort_by(f64::total_cmp)`.
+
+## Inténtalo
+
+<Construyelo ejercicio="vecinos-que-suben" pide="En Rust: v.windows(2).filter(|p| p[1] > p[0]).count(). Escríbelo con un ciclo y cuida las listas de 0 y 1 datos." />
+
+## Dudas frecuentes
+
+**¿`Vec<String>` o `Vec<&str>`?** `String` si la lista debe ser dueña de los textos. `&str` si solo los mira y el texto original vive más que ella.
+
+**¿Está mal usar `clone`?** No mientras aprendes, ni con datos pequeños. Dentro de un ciclo, piénsalo: copia todo cada vez.
+
+<Ojo>
+
+**No empieces por la lista enlazada.** Es el ejercicio más típico en otros lenguajes y de los más difíciles en Rust. Usa `Vec`, y posiciones en vez de enlaces.
+
+</Ojo>
+
+## En resumen
+
+- `Vec`, `VecDeque` y `HashMap` resuelven casi todo.
+- Recorre con **`&v`** para no perderlo.
+- `get` y `pop` devuelven **`Option`**: decide qué hacer si no hay nada.

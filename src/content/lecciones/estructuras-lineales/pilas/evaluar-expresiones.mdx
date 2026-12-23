@@ -1,0 +1,136 @@
+---
+minutos: 13
+resumen: "Cómo calcula una máquina 3 + 4 × 2 sin equivocarse de orden, con una pila y una forma de escribir sin paréntesis."
+preguntas:
+  - pregunta: "¿Cuánto vale 5 1 2 + × en notación posfija?"
+    opciones:
+      - texto: "7"
+      - texto: "15"
+        bien: true
+      - texto: "10"
+    explica: "1 + 2 = 3, y después 5 × 3 = 15."
+  - pregunta: "Al llegar un signo quitas primero el 3 y después el 8. El signo es −. ¿Qué calculas?"
+    opciones:
+      - texto: "8 − 3"
+        bien: true
+      - texto: "3 − 8"
+      - texto: "Da igual"
+    explica: "El primero que sale es el segundo número de la operación."
+  - pregunta: "¿Qué ventaja tiene la notación posfija?"
+    opciones:
+      - texto: "Es más corta de leer para las personas"
+      - texto: "No necesita paréntesis ni reglas de prioridad"
+        bien: true
+      - texto: "Solo usa sumas"
+    explica: "El orden de las operaciones ya está en el orden de las piezas."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Escribes `3 + 4 × 2` y sabes que da **11**, no 14, porque la multiplicación va primero. Pero un programa lee de izquierda a derecha: al ver `3 + 4` todavía no sabe que viene un `×`. ¿Cómo evita sumar antes de tiempo?
+
+## Míralo paso a paso
+
+<Dibujo id="posfija" />
+
+## La idea: escribir el signo después
+
+La forma normal, con el signo **en medio**, se llama **infija**. Hay otra, la **posfija**, en la que el signo va **después** de sus dos números:
+
+| Infija | Posfija |
+|---|---|
+| 3 + 4 | 3 4 + |
+| 3 + 4 × 2 | 3 4 2 × + |
+| (3 + 4) × 2 | 3 4 + 2 × |
+
+Mira las dos últimas. La infija necesita paréntesis para distinguirlas; la posfija, **no**. El orden de las piezas ya dice qué se hace primero. También se la conoce como notación polaca inversa.
+
+Para calcularla basta una regla por pieza:
+
+1. Si es un **número**, ponlo en la pila.
+2. Si es un **signo**, quita dos números, opera y pon el resultado.
+
+Al final queda un solo número: la respuesta.
+
+## El código
+
+<ElCodigo algoritmo="evaluar-posfija" />
+
+Con `8 2 - 3 /`:
+
+| Pieza | Qué hace | Pila |
+|---|---|---|
+| 8 | Poner | 8 |
+| 2 | Poner | 8, 2 |
+| − | Quita 2 y 8: 8 − 2 = 6 | 6 |
+| 3 | Poner | 6, 3 |
+| ÷ | Quita 3 y 6: 6 ÷ 3 = 2 | **2** |
+
+Cuidado con el orden: **el primero que quitas es el segundo de la operación**. Sale el 2 y después el 8, pero la cuenta es 8 − 2. En la suma no se nota; en la resta y la división, sí.
+
+## De infija a posfija
+
+Nadie escribe en posfija a mano. Falta convertir, y también se hace con una pila, esta vez **de signos**. Los números pasan directos a la salida. Los signos esperan en la pila hasta que se sepa que les toca:
+
+```
+para cada pieza
+    si es número: a la salida
+    si es ( : ponerlo en la pila
+    si es ) : pasar signos a la
+        salida hasta encontrar (
+    si es un signo:
+        mientras la cima sea un signo
+          de igual o mayor prioridad
+            pasar la cima a la salida
+        poner el signo en la pila
+al final, pasar lo que quede
+```
+
+`×` y `÷` tienen más prioridad que `+` y `−`. Con `3 + 4 × 2`:
+
+| Pieza | Salida | Pila de signos |
+|---|---|---|
+| 3 | 3 | |
+| + | 3 | + |
+| 4 | 3 4 | + |
+| × | 3 4 | + × |
+| 2 | 3 4 2 | + × |
+| fin | 3 4 2 × + | |
+
+Al llegar el `×`, el `+` **no sale**, porque tiene menos prioridad: tiene que esperar. Con `3 × 4 + 2` ocurre lo contrario. Llega el `+`, y el `×` sale antes.
+
+El método es de Edsger Dijkstra. Lo llamó *shunting yard*, por los patios donde se ordenan los vagones de tren.
+
+## Cuánto cuesta
+
+Cada pieza entra y sale de la pila como mucho una vez. Convertir es `O(n)`, y calcular también. La memoria es `O(n)` en el peor caso.
+
+## Inténtalo
+
+<Construyelo ejercicio="a-posfija" pide="Las piezas ya vienen separadas. Empieza por sumas y restas, agrega la prioridad y deja los paréntesis para el final." />
+
+## Dudas frecuentes
+
+**¿Por qué sale también el de igual prioridad?** Porque 8 − 2 − 1 se calcula de izquierda a derecha: (8 − 2) − 1 = 5. Si el primer `−` esperase, saldría 8 − (2 − 1) = 7.
+
+**¿Quién usa esto hoy?** Algunas calculadoras científicas y el lenguaje PostScript de las impresoras. Las máquinas virtuales de Java, de C# y de Python también calculan con una pila.
+
+**¿Y los números negativos, como −3?** Hay que distinguir el signo que resta del que forma parte del número. Lo hace el paso previo, que parte el texto en piezas.
+
+<Ojo>
+
+**No uses `eval` con texto de otras personas.** Calcula la expresión, sí, pero también ejecuta cualquier código que venga dentro.
+
+**Una expresión mal escrita deja rastros.** Si al llegar un signo hay menos de dos números, o al final queda más de uno, el texto no era válido.
+
+</Ojo>
+
+## En resumen
+
+- En **posfija** el signo va después, y sobran los paréntesis.
+- Números a la pila; un signo **quita dos y pone uno**.
+- Con otra pila, de signos, se convierte la forma normal en posfija. Todo en `O(n)`.

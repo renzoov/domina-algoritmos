@@ -1,0 +1,125 @@
+---
+minutos: 10
+resumen: "Una lista enlazada con dos marcas, frente y final. Nunca se llena, y tiene un caso que casi todo el mundo olvida."
+preguntas:
+  - pregunta: "¿Por qué la cola guarda también el último nodo?"
+    opciones:
+      - texto: "Para agregar al final sin recorrerla"
+        bien: true
+      - texto: "Para poder ir hacia atrás"
+      - texto: "Para saber cuántos hay"
+    explica: "Sin esa marca, cada «meter» costaría O(n)."
+  - pregunta: "¿Por qué se saca por el inicio de la lista y no por el final?"
+    opciones:
+      - texto: "Porque es más corto de escribir"
+      - texto: "Porque quitar el último en una lista simple es O(n)"
+        bien: true
+      - texto: "Porque el último es más nuevo que el primero"
+    explica: "Habría que encontrar al penúltimo."
+  - pregunta: "Sacas el único dato que quedaba. ¿Qué cambia?"
+    opciones:
+      - texto: "Solo el frente"
+      - texto: "Solo el final"
+      - texto: "El frente y el final"
+        bien: true
+    explica: "Los dos quedan en nada. Si final sigue señalando al nodo viejo, el próximo dato se pierde."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+El arreglo circular tiene un tamaño. Si no sabes cuántos llegarán, tiene que mudarse, y esa mudanza tarda. Una lista enlazada no se llena nunca: cada dato trae su propio nodo.
+
+Solo falta decidir qué extremo es cada cosa.
+
+## Míralo paso a paso
+
+<Dibujo id="cola-lista" />
+
+## La idea
+
+En una lista simple, mira qué es barato en cada extremo:
+
+| | Agregar | Quitar |
+|---|---|---|
+| Por el principio | `O(1)` | `O(1)` |
+| Por el final, si guardas el último | `O(1)` | `O(n)`: falta el penúltimo |
+
+La cola agrega por un lado y quita por el otro. Solo hay una combinación en la que las dos son baratas: **quitar por el principio y agregar por el final**. Por eso el frente es el primer nodo.
+
+La cola guarda dos marcas:
+
+- **frente**: el primero, el que saldrá ahora.
+- **final**: el último en llegar.
+
+## El código
+
+<ElCodigo algoritmo="cola-enlazada" />
+
+El ejemplo vacía la cola a propósito y después vuelve a usarla:
+
+| Operación | La lista | frente | final | Sale |
+|---|---|---|---|---|
+| Al empezar | vacía | nada | nada | |
+| meter 7 | 7 | 7 | 7 | |
+| meter 3 | 7 → 3 | 7 | 3 | |
+| sacar | 3 | 3 | 3 | 7 |
+| sacar | vacía | nada | **nada** | 3 |
+| meter 9 | 9 | 9 | 9 | |
+| sacar | vacía | nada | nada | 9 |
+
+## El caso que se olvida
+
+Fíjate en la quinta línea. Al sacar el último dato, `frente` pasa a ser nada solo, porque el nodo no tenía siguiente. Pero **`final` no se entera**: hay que ponerlo en nada a mano.
+
+¿Qué pasa si lo olvidas?
+
+1. La cola parece vacía: el frente es nada.
+2. Metes el 9. Como `final` todavía señala al nodo del 3, el código cree que hay alguien y hace `final.siguiente ← 9`.
+3. El 9 queda colgado de un nodo que **ya no pertenece a la cola**. El frente sigue siendo nada.
+4. Sacas y te dice que está vacía. El 9 se perdió.
+
+No hay ningún error en la pantalla. Por eso el ejemplo hace justo eso: llenar, vaciar y volver a llenar. **Pruébalo siempre así.**
+
+## En Rust
+
+El último nodo tiene **dos** que lo señalan: el nodo anterior y la marca `final`. Rust permite un solo dueño por dato, así que se usa `Rc`, que cuenta cuántos lo comparten, y `RefCell`, que permite modificarlo. Es bastante más largo, y en la práctica se usa `VecDeque`.
+
+## Cuál conviene
+
+| | Arreglo circular | Lista enlazada |
+|---|---|---|
+| Meter | `O(1)` amortizado, o rechaza | `O(1)` siempre |
+| Sacar | `O(1)` | `O(1)` |
+| Memoria por dato | El dato, más sitio libre | El dato y un enlace |
+| Reservar memoria | De vez en cuando | En cada «meter» |
+| Datos juntos | Sí | No |
+
+El arreglo circular suele ser más rápido, y es el que usan casi todas las librerías. La lista gana si no se admite ninguna pausa, o si la cola pasa de enorme a vacía y quieres devolver la memoria enseguida.
+
+## Inténtalo
+
+<Construyelo ejercicio="frente-y-final" pide="Hazlo con nodos de verdad y dos variables. Una de las pruebas vacía la cola y la vuelve a llenar." />
+
+## Dudas frecuentes
+
+**¿No basta con la mitad de los casos si uso un centinela?** Ayuda. Con un nodo de mentira delante, `final` nunca es nada: al vaciarse, vuelve a señalar al centinela. Es la idea de la [lección 13.6](/estructuras-lineales/listas-enlazadas/nodo-centinela).
+
+**¿Se podría hacer con una lista circular?** Sí, y con una sola marca, la del último: su siguiente es el frente.
+
+**¿Guardo también cuántos hay?** Si alguien lo va a preguntar, sí. Contarlos después es `O(n)`.
+
+<Ojo>
+
+**Dos marcas son dos cosas que se pueden desajustar.** Después de cada operación debe cumplirse: las dos son nada, o ninguna lo es.
+
+</Ojo>
+
+## En resumen
+
+- **Sale por el principio** y **entra por el final**: es la única combinación barata.
+- Dos marcas: `frente` y `final`.
+- Al sacar el último dato, **`final` también queda en nada**.

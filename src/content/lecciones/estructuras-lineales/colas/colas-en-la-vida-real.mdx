@@ -1,0 +1,128 @@
+---
+minutos: 11
+resumen: "Impresoras, servidores y mensajes: qué hace una cola en un sistema de verdad, cuánto se espera y qué pasa si crece sin parar."
+preguntas:
+  - pregunta: "Llegan 12 tareas por minuto y se atienden 10. ¿Cuántas esperan después de una hora?"
+    opciones:
+      - texto: "2"
+      - texto: "12"
+      - texto: "120"
+        bien: true
+    explica: "Sobran 2 cada minuto, durante 60 minutos."
+  - pregunta: "¿Para qué sirve una cola entre dos programas?"
+    opciones:
+      - texto: "Para que uno pueda ir más rápido que el otro durante un rato"
+        bien: true
+      - texto: "Para que las tareas tarden menos"
+      - texto: "Para ordenarlas por tamaño"
+    explica: "Absorbe los picos. No hace que el trabajo sea menor."
+  - pregunta: "Una persona llega en el segundo 4 y la caja queda libre en el 9. ¿Cuánto espera?"
+    opciones:
+      - texto: "9"
+      - texto: "5"
+        bien: true
+      - texto: "4"
+    explica: "Empieza en el mayor de los dos, el 9: 9 − 4 = 5."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Una web vende entradas. A las 10:00 llegan 50 000 pedidos en un minuto y el sistema de pagos puede con 5000. ¿Se rechazan los otros 45 000? No hace falta: se **ponen en cola** y se atienden en los minutos siguientes. Quien compra ve «estás en la fila».
+
+## Míralo paso a paso
+
+Una impresora y tres trabajos: la tesis tarda 6 segundos, la foto 1 y la carta 2.
+
+<Dibujo id="impresora" />
+
+## La idea: separar a quien pide de quien atiende
+
+Una cola va siempre entre dos partes:
+
+- El **productor** deja trabajo: quien pulsa «imprimir», quien compra una entrada.
+- El **consumidor** lo recoge cuando puede: la impresora, el sistema de pagos.
+
+El productor no espera a que el trabajo termine: lo deja y sigue. Y si durante un rato llega mucho, la cola **absorbe el pico**.
+
+La encontrarás en muchos sitios:
+
+| Dónde | Qué espera en la cola |
+|---|---|
+| El teclado | Las teclas que el programa aún no ha leído |
+| La red | Los paquetes que aún no caben por el cable |
+| JavaScript | Las funciones pendientes: los clics, los temporizadores |
+| Un vídeo en internet | Los segundos ya descargados |
+| Una web grande | Correos por enviar, fotos por reducir |
+
+Para el último caso hay programas dedicados, como RabbitMQ o Amazon SQS. Guardan los mensajes aunque se apague un servidor.
+
+## Cuánto se espera
+
+Con una sola caja y por orden de llegada, basta una variable, `libre`: el momento en que la caja termina con todos los anteriores.
+
+```
+libre ← 0
+para cada persona, por orden
+    empieza ← mayor(llegada, libre)
+    espera ← empieza − llegada
+    libre ← empieza + duracion
+```
+
+Con la impresora:
+
+| | Llega | Empieza | Espera | libre |
+|---|---|---|---|---|
+| tesis | 0 | 0 | 0 | 6 |
+| foto | 1 | 6 | 5 | 7 |
+| carta | 2 | 7 | 5 | 9 |
+
+La foto necesitaba 1 segundo y esperó 5. Es el precio del orden de llegada: **uno largo retrasa a todos los de detrás**. Es justo, pero no siempre es lo más cómodo.
+
+Fíjate en que no hizo falta guardar la cola: solo cuándo se libera la caja.
+
+## Si llega más de lo que sale
+
+Llegan 12 tareas por minuto y se atienden 10. Cada minuto quedan 2 más:
+
+| Minutos | Esperando | Espera de la próxima |
+|---|---|---|
+| 10 | 20 | 2 minutos |
+| 60 | 120 | 12 minutos |
+| 600 | 1200 | 2 horas |
+
+**Una cola arregla un pico, no una falta de capacidad.** Si el ritmo de llegada es mayor de forma permanente, crecerá hasta llenar la memoria. Hay que atender más rápido o decidir a quién se rechaza.
+
+Por eso las colas de verdad tienen **límite**. Cuando se llenan:
+
+1. **Rechazan** al nuevo: «inténtalo más tarde».
+2. **Hacen esperar al productor**, que no puede dejar más hasta que haya sitio.
+3. **Olvidan** los más viejos, si ya no importan: la posición de un jugador hace un segundo.
+
+## Inténtalo
+
+<Construyelo ejercicio="esperas" pide="Una variable con el momento en que la caja queda libre es suficiente. Cuidado si llega alguien cuando no hay nadie." />
+
+## Dudas frecuentes
+
+**¿Y si hay varias cajas?** Con una sola fila, el siguiente va a la primera que quede libre. Hay que recordar cuándo se libera cada una y tomar la menor: es un trabajo para un montículo, en la ruta 5.
+
+**¿Una fila por caja o una para todas?** Una para todas suele ser mejor. Nadie queda atrapado detrás de alguien lento mientras otra caja está vacía.
+
+**¿Qué pasa si el consumidor falla a mitad de una tarea?** En los sistemas serios, la tarea no se borra hasta que se confirma que terminó. Si falla, vuelve a la cola. Por eso puede llegar **dos veces**, y el programa debe estar preparado.
+
+<Ojo>
+
+**Mide la espera, no solo el largo.** Mil tareas de un milisegundo son un segundo. Diez de una hora son todo el día.
+
+**Una cola sin límite esconde el problema.** Todo parece ir bien hasta que se acaba la memoria.
+
+</Ojo>
+
+## En resumen
+
+- La cola va entre quien **produce** y quien **consume**, y absorbe los picos.
+- La espera es `mayor(llegada, libre) − llegada`.
+- Si siempre llega más de lo que sale, **crece sin fin**: ponle un límite.

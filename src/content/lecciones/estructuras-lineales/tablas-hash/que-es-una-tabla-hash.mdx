@@ -1,0 +1,119 @@
+---
+minutos: 12
+resumen: "Encontrar un dato entre un millón sin buscarlo: calcular dónde está. La estructura que más vas a usar."
+preguntas:
+  - pregunta: "¿Qué hace la función hash?"
+    opciones:
+      - texto: "Convierte una llave en un número, del que sale la casilla"
+        bien: true
+      - texto: "Ordena las llaves"
+      - texto: "Cifra los datos para que nadie los lea"
+    explica: "Ese número dice dónde guardar y dónde buscar."
+  - pregunta: "¿Cuánto cuesta buscar una llave en una tabla con un millón de datos?"
+    opciones:
+      - texto: "O(n)"
+      - texto: "O(log n)"
+      - texto: "O(1) de promedio"
+        bien: true
+    explica: "Se calcula la casilla y se mira ahí. No depende de cuántos datos haya."
+  - pregunta: "¿Para qué NO sirve bien una tabla hash?"
+    opciones:
+      - texto: "Para saber si un usuario existe"
+      - texto: "Para obtener los datos de menor a mayor"
+        bien: true
+      - texto: "Para guardar el precio de cada producto"
+    explica: "Reparte los datos sin seguir su orden."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Una tienda tiene un millón de productos y quiere el precio de «uva». En una lista desordenada hay que mirar hasta un millón. Si está ordenada, la búsqueda binaria tarda unos 20 pasos, pero mantenerla ordenada cuesta.
+
+En cambio, leer la casilla 5 de un arreglo es **un solo paso**. Ojalá pudieras escribir `precios["uva"]` y que fuera igual de rápido. Se puede.
+
+## Míralo paso a paso
+
+<Dibujo id="tabla-hash" />
+
+## La idea
+
+Un arreglo es rápido porque se llega con un número. Entonces, **convierte la llave en un número**.
+
+En el guardarropa de un teatro te dan una ficha con el 42. Al volver nadie busca tu abrigo entre todos: van directos al gancho 42. Aquí ni siquiera hace falta la ficha, porque el número **sale del propio nombre**.
+
+Las piezas son tres:
+
+- La **llave**: lo que usas para buscar, «uva».
+- El **valor**: lo que quieres encontrar, su precio, 3.
+- La **función hash**: una cuenta que convierte la llave en un número. Siempre da el mismo para la misma llave.
+
+Guardar y buscar empiezan igual:
+
+```
+casilla ← hash(llave) mod casillas
+```
+
+El **módulo** hace que el número quepa en el arreglo. A todo el conjunto se le llama **tabla hash**.
+
+## Un ejemplo con números
+
+La función del dibujo suma el puesto de cada letra: a es 1, b es 2, y así. Con 7 casillas:
+
+| Llave | Cuenta | mod 7 |
+|---|---|---|
+| uva | 21 + 22 + 1 = 44 | 2 |
+| kiwi | 11 + 9 + 23 + 9 = 52 | 3 |
+| pera | 16 + 5 + 18 + 1 = 40 | 5 |
+
+Para buscar «kiwi» repites la cuenta, sale 3 y miras **solo** la casilla 3. Con «higo» sale 39 mod 7 = 4. Esa casilla está vacía, así que no está. También con una sola mirada.
+
+Esta función es fácil de seguir a mano, pero es mala. En la próxima lección verás por qué.
+
+## ¿Y si dos llaves caen en la misma casilla?
+
+Pasa, y se llama **colisión**. Por eso en la casilla se guarda también la llave, no solo el valor: hay que comprobar que lo que hay ahí es lo que buscabas. Las lecciones 16.3 a 16.5 explican qué hacer.
+
+Con una buena función y sitio suficiente, en cada casilla hay muy pocos datos. Por eso el costo es `O(1)` **de promedio**. En el peor caso, con todas en la misma, es `O(n)`.
+
+## Cuánto cuesta
+
+| | Lista | Ordenada | Hash |
+|---|---|---|---|
+| Buscar | `O(n)` | `O(log n)` | `O(1)` * |
+| Agregar | `O(1)` | `O(n)` | `O(1)` * |
+| Borrar | `O(n)` | `O(n)` | `O(1)` * |
+
+El asterisco quiere decir «de promedio». «Lista» y «Ordenada» son arreglos. Calcular el hash de un texto cuesta lo que mide el texto, pero no depende de cuántos datos hay.
+
+¿Qué se paga? El **orden**. Para sacar los datos de menor a mayor, el arreglo ordenado solo los recorre, `O(n)`; con la tabla hash hay que ordenarlos antes, `O(n log n)`.
+
+## Dónde la has usado ya
+
+`dict` en Python, `Map` en JavaScript, `HashMap` en Java y Rust, `Dictionary` en C#, `map` en Go y los arreglos de PHP. Todos son tablas hash. También hay una detrás de los índices de algunas bases de datos y de casi cualquier **caché**.
+
+## Inténtalo
+
+<Construyelo ejercicio="casilla-de-una-llave" pide="Suma el puesto de cada letra y quédate con el resto. Solo hay minúsculas de la a a la z." />
+
+## Dudas frecuentes
+
+**¿Es lo mismo que el hash de una contraseña?** Comparten la idea: de un dato sale un número. Pero esos hashes están hechos para ser lentos o imposibles de invertir. Los de una tabla tienen que ser **rápidos**.
+
+**¿Puedo recuperar la llave desde el número?** No. Muchas llaves dan el mismo. Por eso se guarda la llave.
+
+**¿Gasta más memoria que un arreglo?** Sí: siempre quedan casillas vacías a propósito.
+
+<Ojo>
+
+**«Buscar por el valor» sigue siendo `O(n)`.** La tabla encuentra «uva» y te da 3. Si preguntas qué fruta cuesta 3, tiene que mirarlas todas.
+
+</Ojo>
+
+## En resumen
+
+- La **función hash** convierte la llave en una casilla.
+- Buscar, agregar y borrar son `O(1)` **de promedio**.
+- No conserva el orden, y dos llaves pueden **chocar**.

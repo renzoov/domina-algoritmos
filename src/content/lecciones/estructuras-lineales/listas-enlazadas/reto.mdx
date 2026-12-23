@@ -1,0 +1,75 @@
+---
+titulo: "Reto: contar desde el final"
+minutos: 18
+resumen: "Encuentra el k-ésimo desde el final en una sola pasada y decide qué lista conviene."
+preguntas:
+  - pregunta: "En 7 → 3 → 9 ejecutas inicio.siguiente ← inicio.siguiente.siguiente. ¿Qué queda?"
+    opciones:
+      - texto: "3 → 9"
+      - texto: "7 → 9"
+        bien: true
+      - texto: "7 → 3"
+    explica: "El 7 pasa a señalar al 9, y el 3 queda fuera."
+  - pregunta: "Una lista doble tiene un solo nodo y lo quitas. ¿Qué cambia?"
+    opciones:
+      - texto: "Solo inicio"
+      - texto: "inicio y fin"
+        bien: true
+      - texto: "Nada"
+    explica: "Los dos señalaban a ese nodo. La lista queda vacía."
+  - pregunta: "¿Cuántos nodos recorres para saber el largo de una lista simple sin contador?"
+    opciones:
+      - texto: "1"
+      - texto: "La mitad"
+      - texto: "Todos"
+        bien: true
+    explica: "Hay que llegar hasta el enlace vacío."
+  - pregunta: "Al invertir una lista cambias la flecha antes de guardar el próximo. ¿Qué pasa?"
+    opciones:
+      - texto: "Se pierde el resto de la lista"
+        bien: true
+      - texto: "Se invierte dos veces"
+      - texto: "Nada, da igual"
+    explica: "Esa flecha era el único camino."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Este reto junta las nueve lecciones: qué cuesta cada operación, varios marcadores a la vez y las preguntas de **Ponte a prueba**.
+
+## Primera parte
+
+<Clasifica titulo="¿Cuánto cuesta?" pide="La lista tiene n nodos. Fíjate en qué tienes al empezar." opciones={["O(1)", "O(n)", "O(n²)"]} casos={[{ texto: "Lista simple, solo tienes el inicio: agregar al principio.", es: "O(1)", porque: "Un nodo nuevo y el inicio cambia." }, { texto: "Lista simple, tienes el inicio y el último: quitar el último.", es: "O(n)", porque: "El penúltimo tiene que pasar a ser el último, y hay que buscarlo." }, { texto: "Lista doble, tienes el nodo: quitarlo.", es: "O(1)", porque: "Él mismo conoce a sus dos vecinos." }, { texto: "Lista simple: escribirla al revés, buscando cada vez el anterior desde el inicio.", es: "O(n²)", porque: "n + (n − 1) + … + 1 saltos. Mejor invertirla o guardarla en un arreglo." }, { texto: "Lista circular, guardas el último: agregar al final.", es: "O(1)", porque: "El nuevo va entre el último y el primero, y pasa a ser el último." }, { texto: "Saber si una lista tiene un ciclo, con lento y rápido.", es: "O(n)", porque: "Se encuentran como mucho en una vuelta después de entrar los dos en el ciclo." }]} />
+
+## Segunda parte
+
+Una aplicación guarda los mensajes en una lista enlazada simple y te pide **el tercero empezando por el final**. No sabes cuántos hay.
+
+La primera idea es recorrerla dos veces: una para contar los n nodos y otra para avanzar n − k. Funciona y es `O(n)`. El reto es hacerlo en **una sola pasada**.
+
+**Pista 1.** Piensa en una regla de madera de k centímetros. Si la deslizas hasta que un extremo toque el final, ¿dónde queda el otro?
+
+**Pista 2.** Usa dos marcadores. El primero sale antes, con k nodos de ventaja.
+
+**Pista 3.** Después avanzan los dos de uno en uno. Cuando el primero **se sale** de la lista, el segundo está en la respuesta.
+
+Con 7 → 3 → 9 → 5 y k = 2:
+
+| Momento | Adelantado | Atrasado |
+|---|---|---|
+| Después de la ventaja | 9 | 7 |
+| Avanzan | 5 | 3 |
+| Avanzan | fuera | **9** |
+
+El 9 es el segundo desde el final. ¿Y si k es mayor que el número de nodos? El adelantado se sale **durante la ventaja**: entonces no hay respuesta.
+
+<Construyelo ejercicio="k-desde-el-final" pide="Los enlaces son posiciones y −1 es el final. Una pasada y ninguna lista nueva." />
+
+## Lo que te llevas
+
+- Un **nodo** es un dato y un enlace; la lista es su inicio.
+- Antes de cambiar una flecha, **guarda a quién señalaba**.
+- El **centinela** quita casos especiales; la lista **doble** permite quitar en `O(1)`.
+- Dos marcadores, a distinta velocidad o con ventaja, responden mucho **sin memoria extra**.
+
+La siguiente sección usa lo que ya sabes para algo más restringido y muy útil: una estructura en la que solo se toca **un extremo**. Es la pila.

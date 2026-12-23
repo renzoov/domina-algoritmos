@@ -1,0 +1,111 @@
+---
+minutos: 10
+resumen: "Medir, cortar, buscar, reemplazar y unir textos en 8 lenguajes, con lo que tiene de especial cada uno."
+preguntas:
+  - pregunta: "Una función de búsqueda devuelve −1. ¿Qué significa?"
+    opciones:
+      - texto: "Que está en la última posición"
+      - texto: "Que no lo encontró"
+        bien: true
+      - texto: "Que hubo un error"
+    explica: "Es la señal habitual en Python, JavaScript, Java, C# y Go. Rust devuelve None y PHP, false."
+  - pregunta: "¿Qué obtienes al cortar «sol,mar,luz» de la posición 4 a la 7, sin incluir la 7?"
+    opciones:
+      - texto: ",mar"
+      - texto: "mar"
+        bien: true
+      - texto: "mar,"
+    explica: "La 4 es m, la 5 es a y la 6 es r. El final no se incluye."
+  - pregunta: "¿Cuánto cuesta «texto.split(',')» con un texto de n letras?"
+    opciones:
+      - texto: "O(1)"
+      - texto: "O(n)"
+        bien: true
+      - texto: "O(n²)"
+    explica: "Tiene que recorrer todo el texto para encontrar las comas."
+---
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import EnTuLenguaje from '../../../../components/leccion/EnTuLenguaje.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Te llega una línea de un archivo: `sol,mar,luz`. Hay que separarla, cambiar una palabra y volver a unirla. Todos los lenguajes lo hacen, pero con **nombres y reglas distintos**. Aquí tienes las operaciones de cada día, lado a lado.
+
+## El código
+
+Usa **Comparar con** para ver dos lenguajes a la vez.
+
+<ElCodigo algoritmo="textos-de-tu-lenguaje" />
+
+## Qué hace cada línea
+
+| Operación | Resultado | Costo |
+|---|---|---|
+| Largo | 11: nueve letras y dos comas | `O(1)` |
+| Tramo, del 4 al 7 | mar | lo que mide el tramo, si copia |
+| Buscar «mar» | 4 | `O(n)` con textos normales |
+| Mayúsculas | SOL,MAR,LUZ | `O(n)` |
+| Reemplazar | sol,rio,luz | `O(n)` |
+| Separar por comas | sol / mar / luz | `O(n)` |
+| Unir | luz-mar-sol | `O(n)` |
+
+### Contar posiciones
+
+| 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| s | o | l | , | m | a | r | , | l | u | z |
+
+El tramo **4 a 7** incluye la 4 y **no** la 7. Tiene una ventaja: el largo del tramo es una resta, 7 − 4 = 3. Dos lenguajes hacen otra cosa: en C# y en PHP, `Substring(4, 3)` y `substr` reciben el comienzo y **cuántas letras** quieres.
+
+## En tu lenguaje
+
+<EnTuLenguaje algoritmo="textos-de-tu-lenguaje" />
+
+## Cuando no lo encuentra
+
+Buscar algo que no está es lo más normal del mundo, y cada lenguaje lo dice a su manera:
+
+| Lenguaje | Si no está |
+|---|---|
+| Python, JavaScript, TypeScript, Java, C# y Go | −1 |
+| Rust | `None` |
+| PHP | `false` |
+
+El −1 es peligroso porque **es un número válido**. Si lo usas como posición sin comprobarlo, en Python `texto[-1]` es la última letra: no falla y te da un resultado falso.
+
+En PHP hay otra trampa. Si «sol» está en la posición **0**, `strpos` devuelve 0, y `if (strpos(...))` lo toma como «no está». Compara con `!== false`, o usa `str_contains`.
+
+## Un ejemplo completo
+
+De la línea ` Ana ; 27 ; Lima ` quieres el nombre y la edad:
+
+```
+partes ← separar linea por ";"
+nombre ← sin espacios(partes[0])
+edad ← a número(sin espacios(partes[1]))
+```
+
+Las partes son « Ana », « 27 » y « Lima »; el nombre queda en «Ana» y la edad, en 27. Son tres recorridos de una línea corta. Fíjate en que hay que **quitar los espacios**: separar no los quita, y « 27 » no siempre se convierte bien.
+
+¿Y si una línea viene incompleta? `partes[1]` no existiría. Comprueba primero **cuántas partes hay**.
+
+## Dudas frecuentes
+
+**¿Uso expresiones regulares?** Para separar por una coma o buscar una palabra, no hacen falta: las funciones sencillas se leen mejor. Guárdalas para formas más complicadas, como una fecha.
+
+**¿Por qué separar «a,,b» da tres partes?** Porque entre las dos comas hay un texto vacío. Suele ser lo correcto: esa columna estaba vacía.
+
+<Ojo>
+
+**Reemplazar no siempre cambia todo.** En JavaScript, `replace` con un texto cambia solo la **primera** aparición. Para todas, `replaceAll`.
+
+**Separar un archivo de verdad por comas falla** si un dato lleva comas dentro, entre comillas. Para CSV usa una librería.
+
+</Ojo>
+
+## En resumen
+
+- Medir es `O(1)`; casi todo lo demás **recorre el texto**.
+- El final de un tramo suele quedar **fuera**. En C# y PHP se da el largo.
+- Comprueba siempre el caso «**no está**» antes de usar la posición.

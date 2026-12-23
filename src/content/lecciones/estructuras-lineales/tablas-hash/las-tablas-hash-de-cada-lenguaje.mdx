@@ -1,0 +1,126 @@
+---
+minutos: 12
+resumen: "Crear, consultar, contar y recorrer una tabla hash en 8 lenguajes, y qué hace cada uno cuando la llave no está."
+preguntas:
+  - pregunta: "Buscas una llave que no está. ¿Qué pasa en todos los lenguajes?"
+    opciones:
+      - texto: "Devuelve 0"
+      - texto: "Da un error"
+      - texto: "Depende: cada uno responde de una forma"
+        bien: true
+    explica: "Es lo primero que debes aprender de la tabla de tu lenguaje."
+  - pregunta: "¿Qué lenguajes prometen recorrer la tabla normal en orden de llegada?"
+    opciones:
+      - texto: "Python, JavaScript y PHP"
+        bien: true
+      - texto: "Go y Rust"
+      - texto: "Todos"
+    explica: "En Java, Go y Rust el orden no significa nada, y en C# no está garantizado."
+  - pregunta: "¿Qué cuesta recorrer una tabla con n datos?"
+    opciones:
+      - texto: "O(1)"
+      - texto: "O(n)"
+        bien: true
+      - texto: "O(n²)"
+    explica: "Hay que pasar por todos."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import EnTuLenguaje from '../../../../components/leccion/EnTuLenguaje.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Ya sabes cómo funciona por dentro. En el trabajo usarás la que trae tu lenguaje, y ahí los problemas son otros: qué función usar, **qué pasa si la llave no está** y si el orden significa algo.
+
+## El código
+
+Las seis operaciones de cada día. Usa **Comparar con** para ver dos lenguajes a la vez.
+
+<ElCodigo algoritmo="tablas-de-tu-lenguaje" />
+
+## Qué hace cada línea
+
+| Operación | Resultado | Costo |
+|---|---|---|
+| Crear con Ana y Beto | 2 llaves | `O(n)` |
+| Agregar a Caro | 3 llaves | `O(1)` * |
+| Leer a Ana | 31 | `O(1)` * |
+| Leer a Zoe, con 0 si no está | 0 | `O(1)` * |
+| ¿Está Beto? Quitarlo | 2 llaves | `O(1)` * |
+| Cuántas hay | 2 | `O(1)` |
+| Recorrer y sumar | 31 + 40 = 71 | `O(n)` |
+
+El asterisco: de promedio. Agregar es, además, amortizado, porque la tabla puede crecer.
+
+## En tu lenguaje
+
+<EnTuLenguaje algoritmo="tablas-de-tu-lenguaje" />
+
+## Si la llave no está
+
+Es la diferencia que más errores causa al cambiar de lenguaje:
+
+| | Directa | Con otro valor |
+|---|---|---|
+| Python | Error | `get(k, 0)` |
+| JS y TS | `undefined` | `get(k) ?? 0` |
+| Java | `null` | `getOrDefault` |
+| C# | Error | `TryGetValue` |
+| Go | Un cero | Ya lo hace |
+| Rust | Error | `unwrap_or` |
+| PHP | Aviso y `null` | `$m[$k] ?? 0` |
+
+Un caso delicado: en Go, `edades["zoe"]` da 0. ¿Zoe tiene 0 años o no está? No se distinguen. Si importa, pide el segundo valor: `edad, ok := edades["zoe"]`.
+
+En Java, `int x = mapa.get("zoe")` compila y **falla al ejecutar**, porque `null` no se puede convertir en un número.
+
+## El orden al recorrer
+
+| | Normal | Ordenada por llave |
+|---|---|---|
+| Python | De llegada | `sorted(d)` |
+| JS y TS | De llegada | Ordena las llaves |
+| PHP | De llegada | `ksort` |
+| Java | Sin orden | `TreeMap` |
+| C# | Sin garantía | `SortedDictionary` |
+| Rust | Sin orden | `BTreeMap` |
+| Go | Cambia siempre | Ordena las llaves |
+
+¿Cómo puede una tabla hash recordar el orden de llegada? Con **dos piezas**: un arreglo con los pares, en orden, y otra tabla más pequeña que guarda la posición de cada uno. Así lo hacen Python y PHP. Los conjuntos de Python no lo hacen: `set` no conserva el orden.
+
+Los tipos ordenados de Java, C# y Rust no son tablas hash, sino **árboles**. Sus operaciones cuestan `O(log n)`, y los verás en la ruta 5.
+
+## Contar, agrupar y no repetir
+
+Varios lenguajes traen atajos para lo que hiciste en la 16.7:
+
+- **Python:** `Counter(palabras)` cuenta; `defaultdict(list)` agrupa.
+- **Java:** `merge(p, 1, Integer::sum)` suma 1; `computeIfAbsent` crea la lista del grupo.
+- **Rust:** `entry(p).or_insert(0)`.
+- **JavaScript:** `Map.groupBy` agrupa.
+- **PHP:** `array_count_values` cuenta y `array_unique` quita repetidos.
+
+## Inténtalo
+
+<Construyelo ejercicio="en-las-dos-listas" pide="Convierte una lista en conjunto antes de empezar. Cuidado: el resultado tampoco puede tener repetidos." />
+
+## Dudas frecuentes
+
+**¿En JavaScript uso un objeto o un `Map`?** Un `Map` si las llaves vienen de los datos. Un objeto, si los campos los conoces al escribir el programa. Los objetos tienen llaves heredadas, como `constructor`, que pueden darte una sorpresa.
+
+**¿Puedo usarla desde varios hilos?** En general, no a la vez. Java tiene `ConcurrentHashMap`; C#, `ConcurrentDictionary`. En Go, escribir desde dos sitios a la vez puede detener el programa.
+
+<Ojo>
+
+**En PHP, la llave `"5"` se convierte en el entero 5**, y también `true` se convierte en 1. Dos llaves que te parecían distintas pueden ser la misma.
+
+**No quites elementos mientras recorres.** En Python y Java da error. Rust ni siquiera compila; usa `retain`.
+
+</Ojo>
+
+## En resumen
+
+- Aprende qué hace tu lenguaje **cuando la llave no está**.
+- Solo Python, JavaScript y PHP prometen el **orden de llegada**.
+- Si necesitas las llaves ordenadas, es **otra estructura**.

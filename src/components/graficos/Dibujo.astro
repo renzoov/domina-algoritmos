@@ -1,0 +1,22 @@
+---
+// Un gráfico por láminas de la ruta 3. Los datos y las opciones están en src/graficos/lineales.ts.
+import Laminas from './Laminas.astro';
+import { DIBUJOS } from '../../graficos/lineales';
+interface Props { id: string }
+const { id } = Astro.props, d = DIBUJOS[id];
+if (!d) throw new Error(`No existe el dibujo «${id}»`);
+---
+{d.opciones
+  ? <Laminas id={id} nombre={d.nombre}><label>{d.etiqueta}<select data-opcion>{d.opciones.map((o) => <option value={o}>{o}</option>)}</select></label></Laminas>
+  : <Laminas id={id} nombre={d.nombre} />}
+<script>
+  import { DIBUJOS } from '../../graficos/lineales';
+  import { laminas } from '../../scripts/laminas';
+  document.querySelectorAll<HTMLElement>('[data-laminas]').forEach((caja) => {
+    const id = caja.dataset.laminas!, d = DIBUJOS[id];
+    if (!d) return;
+    const opcion = caja.querySelector<HTMLSelectElement>('[data-opcion]');
+    const empieza = laminas(id, () => d.hace(opcion?.value ?? ''));
+    if (opcion) opcion.onchange = empieza;
+  });
+</script>

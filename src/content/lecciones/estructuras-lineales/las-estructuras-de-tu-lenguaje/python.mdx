@@ -1,0 +1,118 @@
+---
+minutos: 11
+resumen: "list, deque, dict, set y heapq: cuál usar para cada cosa, cuánto cuesta y las trampas que muerden a todos."
+preguntas:
+  - pregunta: "Necesitas una cola con miles de datos. ¿Qué usas?"
+    opciones:
+      - texto: "Una lista y pop(0)"
+      - texto: "collections.deque y popleft()"
+        bien: true
+      - texto: "Una tupla"
+    explica: "pop(0) corre todos los demás: O(n). popleft es O(1)."
+  - pregunta: "¿Qué devuelve [3, 1, 2].sort()?"
+    opciones:
+      - texto: "[1, 2, 3]"
+      - texto: "None"
+        bien: true
+      - texto: "[3, 1, 2]"
+    explica: "Ordena la lista por dentro. Para obtener una nueva se usa sorted."
+  - pregunta: "¿Cuánto cuesta «x in lista»?"
+    opciones:
+      - texto: "O(1)"
+      - texto: "O(n)"
+        bien: true
+      - texto: "O(log n)"
+    explica: "Recorre la lista. En un conjunto sería O(1) de promedio."
+---
+import CodigoDe from '../../../../components/leccion/CodigoDe.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Python hace que todo parezca igual de fácil: `x in lista` y `x in conjunto` se escriben igual. Pero con un millón de datos, una tarda milisegundos y la otra, casi nada. Esta página es tu **chuleta**: qué usar, qué cuesta y dónde se tropieza.
+
+## Las cinco de cada día
+
+<CodigoDe algoritmo="estructuras-del-lenguaje" lenguaje="python" />
+
+## Qué hay detrás de cada una
+
+| Quieres | Usa | Por dentro |
+|---|---|---|
+| Una lista | `list` | Arreglo dinámico |
+| Una pila | `list` | Igual, por el final |
+| Una cola | `deque` | Bloques enlazados |
+| Sin repetidos | `set` | Tabla hash |
+| Llave y valor | `dict` | Tabla hash con orden de llegada |
+| El menor primero | `heapq` | Montículo sobre una lista |
+| Algo que no cambie | `tuple` | Arreglo fijo |
+
+Un **montículo** entrega siempre el menor en `O(log n)`. Lo construirás en la ruta 5; para usarlo basta saber que `heappush` mete y `heappop` saca el menor.
+
+## Cuánto cuesta
+
+| Operación | Costo |
+|---|---|
+| `lista[i]`, `len(lista)` | `O(1)` |
+| `lista.append(x)`, `lista.pop()` | `O(1)` amortizado |
+| `lista.insert(0, x)`, `lista.pop(0)` | `O(n)` |
+| `x in lista` | `O(n)` |
+| `lista[a:b]` | lo que mide el trozo: **copia** |
+| `lista.sort()` | `O(n log n)` |
+| `x in conjunto`, `d[k]` | `O(1)` de promedio |
+| `cola.append`, `cola.popleft` | `O(1)` |
+| `heappush`, `heappop` | `O(log n)` |
+
+## Un ejemplo con cuentas
+
+Tienes una lista de 10 000 correos y otra de 10 000 bajas. Quieres los que siguen activos:
+
+```
+[c for c in correos
+   if c not in bajas]
+```
+
+Si `bajas` es una lista, cada `not in` mira hasta 10 000: unos **100 millones** de comparaciones. Cambia una línea antes, `bajas = set(bajas)`, y son 10 000 consultas. El resto del código queda igual.
+
+## Atajos que conviene conocer
+
+- `Counter(palabras).most_common(3)`: las tres más repetidas.
+- `defaultdict(list)`: un diccionario que crea la lista la primera vez.
+- `bisect_left(lista, x)`: búsqueda binaria en una lista **ordenada**.
+- `deque(maxlen=100)`: guarda los últimos 100 y olvida los viejos solo.
+- `enumerate(lista)`: posición y valor a la vez.
+
+## Las trampas
+
+**Filas repetidas.** `[[0] * 3] * 2` parece una matriz, pero son dos referencias a **la misma** fila. Al hacer `m[0][0] = 7` queda `[[7, 0, 0], [7, 0, 0]]`. Escribe `[[0] * 3 for _ in range(2)]`.
+
+**El valor por defecto se comparte.** En `def f(x, lista=[])`, esa lista se crea una sola vez. Lo que agregas en una llamada sigue ahí en la siguiente. Usa `lista=None` y créala dentro.
+
+**Asignar no copia.** Tras `b = a`, agregar en `b` cambia `a`. Para copiar, `a.copy()` o `a[:]`.
+
+**`sort` devuelve `None`.** Si escribes `lista = lista.sort()`, la pierdes. Es `lista.sort()`, o `nueva = sorted(lista)`.
+
+## Inténtalo
+
+<Construyelo ejercicio="mas-frecuentes" pide="Prueba primero con un diccionario y sorted; después, con Counter en una línea. Cuidado con los empates." />
+
+## Dudas frecuentes
+
+**¿Una lista puede ser llave de un diccionario?** No, porque puede cambiar. Convierte a tupla: `d[tuple(lista)]`.
+
+**¿Uso listas para los números de una matriz grande?** Para cálculos pesados se usa NumPy, que guarda los números juntos y sin una referencia por dato.
+
+**¿`{}` es un conjunto vacío?** No: es un **diccionario** vacío. El conjunto es `set()`.
+
+<Ojo>
+
+**No quites elementos de una lista mientras la recorres.** No da error: se salta el siguiente. Crea otra con los que se quedan.
+
+</Ojo>
+
+## En resumen
+
+- `list` para casi todo, `deque` para colas, `set` y `dict` para **buscar**.
+- `in` es `O(n)` en listas y `O(1)` de promedio en conjuntos.
+- Cuidado con lo que **se comparte** sin querer.

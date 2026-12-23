@@ -1,0 +1,81 @@
+---
+titulo: "Reto: un turno para cada tarea"
+minutos: 18
+resumen: "Reparte el procesador por turnos entre varias tareas y elige la estructura correcta para cada situación."
+preguntas:
+  - pregunta: "Metes 1, 2, 3 en una cola, sacas uno, metes 4 y sacas uno. ¿Qué queda?"
+    opciones:
+      - texto: "1, 4"
+      - texto: "3, 4"
+        bien: true
+      - texto: "2, 3"
+    explica: "Salen el 1 y el 2, los más antiguos."
+  - pregunta: "Arreglo circular de 6 casillas: frente 4, cantidad 3. ¿En qué casilla está el último?"
+    opciones:
+      - texto: "En la 6"
+      - texto: "En la 0"
+        bien: true
+      - texto: "En la 1"
+    explica: "El último es el puesto 2: (4 + 2) mod 6 = 0. El próximo entraría en la 1."
+  - pregunta: "Una cola con lista enlazada se vacía y final sigue señalando al nodo viejo. ¿Qué pasa al meter otro dato?"
+    opciones:
+      - texto: "Se pierde"
+        bien: true
+      - texto: "Entra dos veces"
+      - texto: "El programa avisa del error"
+    explica: "Se cuelga del nodo viejo, y el frente sigue en nada."
+  - pregunta: "Cola con dos pilas: en salida hay 5 y 4, con el 4 en la cima, y en entrada hay 6. ¿Cuál sale?"
+    opciones:
+      - texto: "4"
+        bien: true
+      - texto: "5"
+      - texto: "6"
+    explica: "Mientras la salida tenga datos, se saca de ella."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Este reto junta las seis lecciones: elegir entre pila, cola y cola doble, usarlas sin costos escondidos y las preguntas de **Ponte a prueba**.
+
+## Primera parte
+
+<Clasifica titulo="¿Qué estructura usas?" pide="¿Sale el más nuevo, el más viejo o puede ser cualquiera de los dos?" opciones={["Pila", "Cola", "Cola doble"]} casos={[{ texto: "Pedidos de un restaurante que se cocinan por orden de llegada.", es: "Cola", porque: "Sale el más antiguo." }, { texto: "Volver sobre tus pasos en un laberinto.", es: "Pila", porque: "Se vuelve al último cruce visitado." }, { texto: "Un historial de deshacer que solo recuerda los últimos 100 cambios.", es: "Cola doble", porque: "Deshacer quita el más nuevo; el límite, el más viejo." }, { texto: "Mensajes que un servidor envía en el orden en que se escribieron.", es: "Cola", porque: "El orden se conserva." }, { texto: "Comprobar si una palabra es un palíndromo quitando una letra de cada lado.", es: "Cola doble", porque: "Se saca por los dos extremos a la vez." }, { texto: "Comprobar que cada llave de un código se cierra.", es: "Pila", porque: "La última que se abre se cierra primero." }]} />
+
+## Segunda parte
+
+Tu computadora tiene muchas tareas y pocos procesadores. Si atendiera cada tarea hasta el final, un programa largo congelaría a los demás. En vez de eso, reparte **turnos**: cada tarea recibe un rato, por ejemplo 2 segundos. Si no acaba, vuelve **al final de la fila**.
+
+Se llama **turno rotatorio** o *round robin*. Recibes cuánto tarda cada tarea y cuánto dura un turno. Devuelve las posiciones de las tareas **en el orden en que terminan**.
+
+**Pista 1.** ¿Qué guardas en la cola? No basta el tiempo que falta: al final te piden **qué** tarea era.
+
+**Pista 2.** Saca una. Si le falta igual o menos que un turno, terminó. Si no, réstale el turno y métela otra vez.
+
+**Pista 3.** Para cuando la cola quede vacía. Si tu lenguaje no trae cola, usa un arreglo y un índice.
+
+Con tiempos 5, 2 y 3, y turnos de 2 segundos:
+
+| Sale | Le faltaba | Qué pasa | Cola |
+|---|---|---|---|
+| tarea 0 | 5 | Le quedan 3 | 1, 2, 0 |
+| tarea 1 | 2 | **Termina** | 2, 0 |
+| tarea 2 | 3 | Le queda 1 | 0, 2 |
+| tarea 0 | 3 | Le queda 1 | 2, 0 |
+| tarea 2 | 1 | **Termina** | 0 |
+| tarea 0 | 1 | **Termina** | vacía |
+
+El resultado es 1, 2, 0.
+
+<Construyelo ejercicio="turnos-de-procesador" pide="Guarda en la cola la posición de la tarea y el tiempo que le falta." />
+
+El número de pasos es el total de turnos repartidos. Con turnos muy cortos, todas avanzan parejas, pero se gasta más tiempo cambiando de una a otra. Con turnos muy largos, vuelve a ser una cola normal.
+
+## Lo que te llevas
+
+- Una cola atiende **al más antiguo**; una pila, al más nuevo.
+- No quites del principio de un arreglo: usa el **arreglo circular** o la cola de tu lenguaje.
+- Al vaciar una cola con nodos, limpia **las dos marcas**.
+- Con dos pilas tienes una cola en `O(1)` **amortizado**.
+- Una cola absorbe picos, pero **no arregla la falta de capacidad**.
+
+Hasta ahora, buscar un dato ha costado `O(n)`, o `O(log n)` si estaba ordenado. La siguiente sección lo baja a `O(1)` de promedio con la estructura que más vas a usar en tu vida: la **tabla hash**.

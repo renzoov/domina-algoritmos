@@ -1,0 +1,138 @@
+---
+minutos: 11
+resumen: "Cuándo una tabla está demasiado llena, por qué al crecer hay que mover todos los datos y por qué aun así sale barato."
+preguntas:
+  - pregunta: "Hay 6 datos en 8 casillas. ¿Cuál es el factor de carga?"
+    opciones:
+      - texto: "0,75"
+        bien: true
+      - texto: "1,33"
+      - texto: "2"
+    explica: "6 ÷ 8."
+  - pregunta: "¿Por qué no basta con copiar los datos a las mismas posiciones del arreglo nuevo?"
+    opciones:
+      - texto: "Porque se perdería el orden"
+      - texto: "Porque la casilla depende del número de casillas"
+        bien: true
+      - texto: "Porque el arreglo nuevo es más pequeño"
+    explica: "13 mod 4 = 1, pero 13 mod 8 = 5. Lo buscarías donde no está."
+  - pregunta: "Crecer cuesta O(n). ¿Por qué agregar sigue siendo O(1) amortizado?"
+    opciones:
+      - texto: "Porque al duplicar, los crecimientos son cada vez más raros"
+        bien: true
+      - texto: "Porque no se copian los datos"
+      - texto: "Porque el procesador lo hace en bloque"
+    explica: "Es el mismo razonamiento que en el arreglo dinámico."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Creaste una tabla con 16 casillas y va muy rápida. Un mes después tiene un millón de datos: más de 60 000 por casilla. Ya no es una tabla hash, son 16 listas larguísimas. La tabla tiene que **crecer con sus datos**.
+
+## Míralo paso a paso
+
+<Dibujo id="crecer" />
+
+## El factor de carga
+
+Es la medida de lo llena que está:
+
+`carga = datos ÷ casillas`
+
+Con 3 datos en 4 casillas es 0,75. En una tabla encadenada puede pasar de 1; en una abierta, no.
+
+Hay que elegir un límite, y es un equilibrio:
+
+- **Bajo**, 0,25: pocos choques, pero tres de cada cuatro casillas vacías.
+- **Alto**, 0,95: se aprovecha la memoria, pero hay muchos choques.
+
+| Lenguaje | Crece al pasar, más o menos, de |
+|---|---|
+| Java | 0,75 |
+| Python | 0,67 |
+| Rust y Go | 0,88 |
+| C# | 1 |
+
+No tienes que memorizarlos: cambian con las versiones. Solo fíjate en que los que usan encadenamiento, como C#, aguantan más.
+
+## Crecer es volver a repartir
+
+Al superar el límite se crea un arreglo más grande, normalmente **del doble**. Pero no se puede copiar cada casilla en la misma posición, porque la cuenta incluye el número de casillas:
+
+| Dato | mod 4 | mod 8 |
+|---|---|---|
+| 5 | 1 | **5** |
+| 9 | 1 | 1 |
+| 2 | 2 | 2 |
+| 13 | 1 | **5** |
+
+Hay que **calcular de nuevo la casilla de cada dato**. En inglés se llama *rehash*:
+
+```
+crecer()
+    viejas ← casillas
+    casillas ← el doble, vacías
+    para cada dato en viejas
+        ponerlo en su casilla nueva
+```
+
+Mira el efecto en la tabla: el 5, el 9 y el 13 estaban juntos en la casilla 1. Al crecer, se separan en dos. No solo hay más sitio: **los choques se deshacen**.
+
+## ¿No es muy caro?
+
+Mover n datos cuesta `O(n)`. Si creciera en cada inserción sería terrible. Pero al duplicar, cada crecimiento está el doble de lejos que el anterior.
+
+Con un límite de 0,75, empezando en 4 casillas y metiendo 100 datos:
+
+| Pasa a | Al entrar el dato número | Datos que mueve |
+|---|---|---|
+| 8 | 4 | 4 |
+| 16 | 7 | 7 |
+| 32 | 13 | 13 |
+| 64 | 25 | 25 |
+| 128 | 49 | 49 |
+| 256 | 97 | 97 |
+
+En total, **195 movimientos para 100 datos**: menos de dos por dato. Es `O(1)` amortizado, igual que en [el arreglo dinámico](/fundamentos-y-analisis/analisis-amortizado/el-arreglo-dinamico).
+
+Lo que sí hay es **una inserción lenta** de vez en cuando. En un videojuego o en un servidor con mucho tráfico se nota como un tirón. Algunas tablas lo reparten: mueven unos pocos datos en cada operación.
+
+## Avisa si sabes cuántos serán
+
+Si vas a meter un millón de datos, dilo al crearla. Te ahorras todos los crecimientos:
+
+| Lenguaje | Cómo se reserva |
+|---|---|
+| Java | `HashMap.newHashMap(n)` |
+| C# | `new Dictionary<K, V>(n)` |
+| Go | `make(map[K]V, n)` |
+| Rust | `HashMap::with_capacity(n)` |
+
+Python, JavaScript y PHP no lo ofrecen para sus tablas normales.
+
+En Java, `new HashMap<>(1000)` **no** reserva para 1000 datos, sino unas 1000 casillas: crecerá al pasar del 75 %. Por eso existe `newHashMap`.
+
+## Inténtalo
+
+<Construyelo ejercicio="cuando-crece" pide="Simula las llegadas de una en una. Para no usar decimales, compara 4 × datos con 3 × casillas." />
+
+## Dudas frecuentes
+
+**¿Se encoge al borrar?** Casi nunca sola. Si tuvo un millón de datos y le quedan diez, sigue ocupando lo mismo. Rust tiene `shrink_to_fit` y C#, `TrimExcess`; en los demás, crea otra y copia.
+
+**¿Por qué al crecer cambia el orden de recorrido?** Porque los datos cambian de casilla. Es una de las razones para no confiar en el orden de una tabla hash.
+
+<Ojo>
+
+**No agregues ni quites mientras la recorres.** Si crece a mitad del recorrido, verías datos dos veces o ninguna. Python, Java y C# lo detectan y suelen dar un error. Junta los cambios en una lista y aplícalos al terminar.
+
+</Ojo>
+
+## En resumen
+
+- **Carga = datos ÷ casillas.** Al pasar del límite, la tabla crece.
+- Crecer obliga a **recalcular** la casilla de cada dato.
+- Al duplicar, agregar es `O(1)` **amortizado**.

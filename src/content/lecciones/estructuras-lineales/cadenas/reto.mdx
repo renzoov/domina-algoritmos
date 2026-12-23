@@ -1,0 +1,79 @@
+---
+titulo: "Reto: comprime el texto"
+minutos: 18
+resumen: "Decide cuánto cuesta cada operación con textos y comprime las letras repetidas."
+preguntas:
+  - pregunta: "¿Cuántas letras se copian al unir con + cinco textos de 2 letras, si cada unión copia todo?"
+    opciones:
+      - texto: "10"
+      - texto: "30"
+        bien: true
+      - texto: "32"
+    explica: "2 + 4 + 6 + 8 + 10 = 30."
+  - pregunta: "Un texto mide 5 en JavaScript y 4 en Python. ¿Qué puede contener?"
+    opciones:
+      - texto: "Una ñ"
+      - texto: "Un emoji"
+        bien: true
+      - texto: "Un espacio al final"
+    explica: "La ñ cuenta 1 en los dos. Un emoji cuenta 2 en UTF-16 y 1 en puntos de código."
+  - pregunta: "¿Qué texto va primero, por número de carácter?"
+    opciones:
+      - texto: "mar"
+      - texto: "Mar y mar son iguales"
+      - texto: "Mar"
+        bien: true
+    explica: "M es 77 y m es 109."
+  - pregunta: "s señala «gato» y t ← s. Después s ← «pato». ¿Qué ve t?"
+    opciones:
+      - texto: "gato"
+        bien: true
+      - texto: "pato"
+      - texto: "Nada"
+    explica: "El texto no cambió. Solo cambió la flecha de s."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Este reto junta las seis lecciones: costos, inmutabilidad, construir por piezas y las preguntas de **Ponte a prueba**.
+
+## Primera parte
+
+<Clasifica titulo="¿Cuánto cuesta?" pide="Los textos son inmutables y tienen n letras sencillas. Es el peor caso." opciones={["O(1)", "O(n)", "O(n²)"]} casos={[{ texto: "Copiar la variable: t ← s.", es: "O(1)", porque: "Solo se copia la flecha. Las letras no se tocan." }, { texto: "Poner en mayúscula solo la primera letra.", es: "O(n)", porque: "Hay que crear otro texto y copiar las demás letras." }, { texto: "Invertir el texto poniendo cada letra delante.", es: "O(n²)", porque: "Cada unión copia todo lo anterior: 1 + 2 + … + n.", codigo: "r ← \"\"\npara cada c en texto\n    r ← c + r" }, { texto: "Lo mismo, con piezas.", es: "O(n)", porque: "Guardar una pieza es O(1) amortizado, y al final se une una sola vez.", codigo: "piezas ← lista vacía\npara i de n − 1 a 0\n    agregar texto[i] a piezas\nunir piezas" }, { texto: "Saber si dos textos de distinto largo son iguales.", es: "O(1)", porque: "Con comparar los largos ya se sabe que no." }]} />
+
+## Segunda parte
+
+Un aparato envía textos con muchas letras seguidas repetidas. Para gastar menos, cambia cada **racha** por la letra y cuántas veces sale:
+
+`aaabccdddd → a3b1c2d4`
+
+Pero a veces sale peor: «abc» daría «a1b1c1», el doble de largo. Regla: si el resultado **no es más corto**, devuelve el original.
+
+Así avanza con «aaabcc»:
+
+| Racha | Empieza en | Termina antes de | Piezas |
+|---|---|---|---|
+| aaa | 0 | 3 | a, 3 |
+| b | 3 | 4 | a, 3, b, 1 |
+| cc | 4 | 6 | a, 3, b, 1, c, 2 |
+
+**Pista 1.** Usa dos posiciones: `i`, donde empieza la racha, y `j`, que avanza mientras la letra sea la misma.
+
+**Pista 2.** El largo de la racha es j − i. Después, la siguiente empieza en j.
+
+**Pista 3.** Al avanzar j, comprueba **primero** que no te pasaste del final. La última racha termina porque se acaba el texto, no porque cambie la letra.
+
+<Construyelo ejercicio="comprime" pide="Guarda las piezas en una lista y únelas al final. Una racha puede tener más de nueve letras." />
+
+Hay un ciclo dentro de otro, pero no es `O(n²)`: j **nunca retrocede**. Cada letra se mira una vez como parte de su racha, así que es `O(n)`. Es la misma razón que viste en la [pila con operación múltiple](/fundamentos-y-analisis/analisis-amortizado/la-pila-con-operacion-multiple).
+
+Este método existe de verdad y se llama **RLE**, por las siglas en inglés de *codificación por longitud de racha*. Va muy bien con imágenes de pocos colores y muy mal con textos normales.
+
+## Lo que te llevas
+
+- Un texto es un arreglo de letras que, en muchos lenguajes, **no se puede cambiar**.
+- Construye por **piezas** y une una sola vez.
+- «Cuánto mide» depende de si cuentas **bytes, unidades o puntos**.
+- Se compara hasta la **primera diferencia**.
+
+Los arreglos y los textos guardan los datos juntos. La siguiente sección hace lo contrario: cada dato vive donde encontró sitio y **señala al siguiente**. Son las listas enlazadas.

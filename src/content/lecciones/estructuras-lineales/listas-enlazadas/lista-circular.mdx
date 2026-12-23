@@ -1,0 +1,128 @@
+---
+minutos: 10
+resumen: "El último nodo señala al primero. Sirve para turnos que nunca se acaban, y exige otra forma de parar."
+preguntas:
+  - pregunta: "En una lista circular, ¿a quién señala el último?"
+    opciones:
+      - texto: "A nadie"
+      - texto: "Al primero"
+        bien: true
+      - texto: "A sí mismo, siempre"
+    explica: "Solo se señala a sí mismo si es el único."
+  - pregunta: "¿Cómo se para al recorrerla?"
+    opciones:
+      - texto: "Cuando el enlace es nada"
+      - texto: "Cuando vuelves al nodo donde empezaste"
+        bien: true
+      - texto: "Cuando el valor se repite"
+    explica: "Nunca hay un enlace vacío. Los valores se pueden repetir sin haber dado la vuelta."
+  - pregunta: "¿Por qué conviene guardar el último en vez del primero?"
+    opciones:
+      - texto: "Porque desde él se llega al primero con un paso, y agregas en los dos extremos en O(1)"
+        bien: true
+      - texto: "Porque ocupa menos"
+      - texto: "Porque así no hay ciclo"
+    explica: "El último da acceso a los dos extremos."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Cuatro personas juegan a las cartas. Después de la cuarta le toca **otra vez a la primera**. Con una lista normal, al llegar al final habría que acordarse de volver al principio. ¿Y si la propia lista supiera volver?
+
+## Míralo paso a paso
+
+<Dibujo id="ronda" />
+
+## La idea
+
+Es una lista enlazada con un cambio: el último nodo no señala a nadie, sino **al primero**. No tiene principio ni final. Se puede empezar en cualquier nodo y pasar por todos.
+
+Avanzar siempre es posible, sin preguntar nada: `nodo ← nodo.siguiente`. Eso es justo lo que quieres para repartir turnos.
+
+## Recorrerla una sola vez
+
+El ciclo de siempre, «mientras haya nodo», aquí **no termina nunca**. Hay que recordar dónde empezaste:
+
+```
+nodo ← inicio
+repetir
+    usar nodo.valor
+    nodo ← nodo.siguiente
+hasta que nodo sea inicio
+```
+
+La comprobación va **al final**. Si fuera al principio, nodo ya sería el inicio y no entraría ni una vez.
+
+Antes de eso hay que comprobar que la lista no esté vacía.
+
+## La ronda, resuelta
+
+Seis personas en círculo. Se cuenta de dos en dos, empezando por la 1, y sale la que toca:
+
+| Quedan | Sale | Se sigue contando desde |
+|---|---|---|
+| 1, 2, 3, 4, 5, 6 | 2 | 3 |
+| 1, 3, 4, 5, 6 | 4 | 5 |
+| 1, 3, 5, 6 | 6 | 1 |
+| 1, 3, 5 | 3 | 5 |
+| 1, 5 | 1 | 5 |
+| **5** | | |
+
+Mira el salto del 5 al 1 en la cuarta línea. No hubo que preguntar «¿se acabó la lista?»: el enlace ya llevaba ahí.
+
+Es un problema muy antiguo, conocido como el **problema de Josefo**. Para borrar hace falta el anterior, así que el código lleva la cuenta de **quién está justo antes** del que sale:
+
+```
+anterior ← el último
+mientras quede más de uno
+    avanzar anterior k − 1 veces
+    anterior.siguiente ← anterior.siguiente.siguiente
+```
+
+¿Por qué k − 1? Porque anterior ya está un puesto por detrás. Con k = 2 avanza uno, hasta el 1, y quita al siguiente: el 2.
+
+Cada persona que sale cuesta k pasos, y salen n − 1: `O(n × k)`.
+
+## Guarda el último, no el primero
+
+Desde el último se llega al primero con un solo paso: `ultimo.siguiente`. Con esa única variable puedes:
+
+- **Agregar al principio:** pones el nodo entre el último y el primero.
+- **Agregar al final:** haces lo mismo, y después el nuevo pasa a ser el último.
+
+Las dos en `O(1)`. Si guardas el primero, para agregar al final tienes que recorrerla entera.
+
+## Dónde se usa
+
+- **Turnos:** un sistema reparte el procesador entre los programas por turnos, un ratito a cada uno.
+- **Listas de música** que se repiten.
+- **Carruseles** de imágenes en una página.
+
+Si el número de elementos no cambia, basta un arreglo y el módulo: `(i + 1) mod n`, como viste en la [lección 3.3](/fundamentos-y-analisis/las-matematicas-que-necesitas/modulo-y-division-entera). La lista circular gana cuando entran y salen elementos por el camino.
+
+## Inténtalo
+
+<Construyelo ejercicio="ultimo-de-la-ronda" pide="Haz un arreglo de siguientes en el que el último señale al primero. Cuando k es mayor que los que quedan, se dan varias vueltas." />
+
+## Dudas frecuentes
+
+**¿Puede ser doble y circular a la vez?** Sí, y es muy cómoda: no hay ningún enlace vacío, así que desaparecen los casos especiales de los bordes.
+
+**¿Y con un solo nodo?** Se señala a sí mismo. Al quitarlo, la lista queda vacía: es el caso que hay que tratar aparte.
+
+<Ojo>
+
+**Un ciclo infinito está a un descuido.** Si usas una función pensada para listas normales, no terminará. Decide en el nombre o en la documentación que tu lista es circular.
+
+**No quites el nodo donde empezaste a recorrer.** La condición «hasta volver al inicio» no se cumpliría nunca: ese nodo ya no está en el círculo.
+
+</Ojo>
+
+## En resumen
+
+- El último señala **al primero**: avanzar siempre se puede.
+- Se para al **volver al nodo de partida**, no al encontrar un vacío.
+- Guardando el **último** tienes los dos extremos en `O(1)`.

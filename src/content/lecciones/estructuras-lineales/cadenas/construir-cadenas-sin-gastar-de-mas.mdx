@@ -1,0 +1,121 @@
+---
+minutos: 12
+resumen: "Unir textos con + dentro de un ciclo puede copiar millones de letras. La solución en 8 lenguajes."
+preguntas:
+  - pregunta: "Unes 4 palabras de 3 letras con +, en un lenguaje que copia todo cada vez. ¿Cuántas letras se copian?"
+    opciones:
+      - texto: "12"
+      - texto: "30"
+        bien: true
+      - texto: "81"
+    explica: "3 + 6 + 9 + 12 = 30. El resultado solo tiene 12."
+  - pregunta: "¿Por qué guardar piezas y unirlas al final es O(n)?"
+    opciones:
+      - texto: "Porque no copia ninguna letra"
+      - texto: "Porque cada letra se copia una sola vez, al unir"
+        bien: true
+      - texto: "Porque las piezas están ordenadas"
+    explica: "Al final se sabe el tamaño total: se reserva una vez y se copia una vez."
+  - pregunta: "¿Dónde es más peligroso usar + con textos?"
+    opciones:
+      - texto: "Para unir tres palabras"
+      - texto: "Dentro de un ciclo con miles de vueltas"
+        bien: true
+      - texto: "Al escribir un mensaje de error"
+    explica: "Con pocas uniones da igual. El problema es repetirlas sobre un texto que crece."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tienes que escribir un informe de 10 000 líneas. Lo haces de la forma natural: empiezas con un texto vacío y vas añadiendo cada línea con `+`. Con 100 líneas va perfecto. Con 10 000, el programa **se arrastra**. ¿Qué trabajo está escondido?
+
+## Míralo paso a paso
+
+Son las mismas cuatro palabras. Compara el contador final de las dos formas.
+
+<Dibujo id="copias" />
+
+## La idea
+
+Con textos inmutables, `texto + palabra` hace tres cosas: reserva sitio para el resultado, **copia todo lo que ya había** y añade lo nuevo. Lo del principio se vuelve a copiar en cada vuelta.
+
+Si las palabras miden 3 letras:
+
+| Vuelta | Letras que copia | En total |
+|---|---|---|
+| 1 | 3 | 3 |
+| 2 | 6 | 9 |
+| 3 | 9 | 18 |
+| 4 | 12 | **30** |
+
+Es la suma 1 + 2 + 3 + 4, multiplicada por 3. Ya la conoces: con n palabras del mismo tamaño crece como **n²**. Con 10 000 líneas de 50 letras se copiarían unos **2500 millones** de letras, para un texto de medio millón.
+
+## La solución: piezas
+
+No unas nada hasta el final. Guarda cada trozo en una lista; cuando los tengas todos, únelos de una vez. Entonces ya se sabe cuánto mide el resultado: se reserva **una vez** y cada letra se copia **una vez**.
+
+Muchos lenguajes traen algo parecido ya hecho, un **constructor de textos**. Es una lista dinámica de letras: cuando se llena, crece al doble, y añadir cuesta `O(1)` amortizado por letra.
+
+| Lenguaje | Usa |
+|---|---|
+| Python | Una lista y `"".join(lista)` |
+| JavaScript y TypeScript | Una lista y `join('')`, o `+=` |
+| Java | `StringBuilder` |
+| C# | `StringBuilder` |
+| Go | `strings.Builder` |
+| Rust | `String` con `push_str` |
+| PHP | `.=`, o `implode` con una lista |
+
+En Rust y en PHP el propio texto puede crecer, así que añadir al final ya funciona como un constructor.
+
+## El código
+
+Une palabras con un separador, sin que sobre uno al final.
+
+<ElCodigo algoritmo="unir-textos" />
+
+Léelo por partes:
+
+1. **Se crea** la lista de piezas, o el constructor.
+2. **Antes de cada palabra, menos la primera**, va el separador. Por eso se pregunta si `i > 0`.
+3. **Se añade** la palabra.
+4. **Al final** se convierte en un texto.
+
+Con sol, mar y luz, las piezas son: sol, -, mar, -, luz. Tres palabras y **dos** separadores: siempre uno menos.
+
+¿Y si pones el separador después de cada palabra? Te sobra uno al final, y hay que quitarlo. Ponerlo antes evita ese borde.
+
+## Mídelo con cabeza
+
+La regla no es «nunca uses +»:
+
+- **Tres o cuatro textos**, en una línea: usa `+` o una plantilla. Se lee mejor, y no hay nada que repetir.
+- **Un ciclo**, sobre todo si no sabes cuántas vueltas dará: piezas o constructor.
+
+## Inténtalo
+
+<Construyelo ejercicio="quita-espacios" pide="Recorre letra por letra y guarda cada palabra como una pieza. No uses split ni expresiones regulares." />
+
+## Dudas frecuentes
+
+**Probé `+=` en JavaScript y fue rápido. ¿Por qué?** El motor V8, el de Chrome y Node, no copia enseguida: apunta «este texto es aquel más este otro» y lo une cuando hace falta. Python también evita la copia algunas veces. Son atajos del lenguaje, no una promesa: si cambian las condiciones, vuelve el `O(n²)`.
+
+**¿La lista de piezas no gasta memoria?** Sí, `O(n)`, igual que el resultado. A cambio evitas crear miles de textos intermedios.
+
+<Ojo>
+
+**`+` dentro de `append` estropea la mejora.** `sb.append(a + ", " + b)` crea textos intermedios. Mejor añadir cada trozo por separado.
+
+**`concat` y las plantillas también copian.** Cambiar `+` por `${a}${b}` dentro del ciclo no arregla nada: el problema es rehacer el texto que crece.
+
+</Ojo>
+
+## En resumen
+
+- Unir con `+` en un ciclo puede copiar **n²** letras.
+- Guarda **piezas** y únelas una sola vez: `O(n)`.
+- Con pocas uniones, elige lo que se lea mejor.

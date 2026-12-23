@@ -1,0 +1,129 @@
+---
+minutos: 12
+resumen: "Los dos usos de cada día: «¿ya lo vi?» y «¿cuántos llevo?». Con ellos, muchos ciclos dobles se vuelven uno solo."
+preguntas:
+  - pregunta: "¿Qué diferencia hay entre un conjunto y un mapa?"
+    opciones:
+      - texto: "El conjunto guarda solo llaves; el mapa, llaves con su valor"
+        bien: true
+      - texto: "El conjunto está ordenado"
+      - texto: "El mapa admite llaves repetidas"
+    explica: "Por dentro son la misma tabla hash."
+  - pregunta: "Quieres saber cuántas veces aparece cada letra. ¿Qué usas?"
+    opciones:
+      - texto: "Un conjunto"
+      - texto: "Un mapa, de letra a cantidad"
+        bien: true
+      - texto: "Dos conjuntos"
+    explica: "Hace falta recordar un número por cada llave."
+  - pregunta: "Agregas a un conjunto un dato que ya estaba. ¿Qué pasa?"
+    opciones:
+      - texto: "Queda dos veces"
+      - texto: "No cambia nada"
+        bien: true
+      - texto: "Da un error"
+    explica: "Un conjunto no tiene repetidos."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tienes 100 000 correos y quieres quitar los repetidos. La forma directa compara cada uno con todos los anteriores: `O(n²)`, unos **5000 millones** de comparaciones. Con la herramienta adecuada son 100 000 pasos.
+
+## Míralo paso a paso
+
+<Dibujo id="mapas" />
+
+## Dos caras de la misma tabla
+
+- Un **conjunto** (*set*) guarda llaves y responde a una pregunta: **¿está?** Como la lista de invitados de una fiesta.
+- Un **mapa** o **diccionario** (*map*, *dict*) guarda llaves con un valor y responde: **¿qué le corresponde?** Como una agenda, de nombre a teléfono.
+
+En los dos, cada llave aparece **una sola vez**, y buscar, agregar y borrar son `O(1)` de promedio.
+
+## El código
+
+Son los dos patrones que más vas a repetir:
+
+<ElCodigo algoritmo="contar-y-quitar" />
+
+**Contar.** Para cada palabra, lee cuántas llevas y suma 1. El detalle es la primera vez, cuando todavía no está: hay que partir de **0**. Cada lenguaje tiene su forma de decir «y si no está, 0».
+
+| Palabra | Antes | Después |
+|---|---|---|
+| sol | no está | sol 1 |
+| mar | no está | sol 1, mar 1 |
+| sol | 1 | sol 2, mar 1 |
+| luz | no está | sol 2, mar 1, luz 1 |
+| mar | 1 | sol 2, mar 2, luz 1 |
+| sol | 2 | sol **3**, mar 2, luz 1 |
+
+**Quitar repetidos.** El conjunto responde «¿ya la vi?». La lista de resultado guarda el orden de llegada: sol, mar, luz.
+
+## Los cinco usos que debes reconocer
+
+| La pregunta | Qué guardas |
+|---|---|
+| ¿Hay repetidos? | Un conjunto de lo visto |
+| ¿Cuántas veces sale cada uno? | Mapa de dato a cantidad |
+| ¿Dónde lo vi? | Mapa de dato a posición |
+| ¿Quiénes van juntos? | Mapa de grupo a lista |
+| ¿Ya calculé esto? | Mapa de entrada a resultado |
+
+La señal es siempre la misma: **un ciclo dentro de otro para buscar algo**. El de dentro se cambia por una consulta a la tabla, y `O(n²)` baja a `O(n)`.
+
+### Un ejemplo: encontrar la pareja
+
+¿Hay dos números que sumen 10 en 3, 8, 1, 7? En vez de probar todas las parejas, pregunta al conjunto por **el que falta**:
+
+| Número | Falta | ¿Está? | Vistos después |
+|---|---|---|---|
+| 3 | 7 | No | 3 |
+| 8 | 2 | No | 3, 8 |
+| 1 | 9 | No | 3, 8, 1 |
+| 7 | 3 | **Sí** | |
+
+Es, probablemente, la pregunta de entrevista más repetida.
+
+## Operaciones entre conjuntos
+
+Con A = 1, 2, 3 y B = 2, 3, 4:
+
+- **Unión**, los que están en alguno: 1, 2, 3, 4.
+- **Intersección**, los que están en los dos: 2, 3.
+- **Diferencia**, los de A que no están en B: 1.
+
+La intersección recorre **el más pequeño** y pregunta en el otro. Con 10 y un millón, son 10 consultas.
+
+## Cuánto cuesta
+
+Contar y quitar repetidos: `O(n)` de tiempo de promedio y `O(n)` de memoria, si todos son distintos. Es otra vez **memoria a cambio de tiempo**.
+
+## Inténtalo
+
+<Construyelo ejercicio="primero-sin-repetir" pide="Dos pasadas: en la primera cuentas; en la segunda buscas el primero cuya cuenta sea 1." />
+
+## Dudas frecuentes
+
+**¿Y si las llaves son números pequeños?** Si van de 0 a 255, un arreglo de 256 casillas hace lo mismo y es más rápido: el número **es** la casilla. No hace falta hash.
+
+**¿Vale la pena con diez datos?** Para diez, recorrer una lista es igual de rápido. Usa el conjunto si el código se entiende mejor.
+
+**¿Puedo usar una lista como llave?** En muchos lenguajes, no, porque puede cambiar. La próxima lección explica por qué.
+
+<Ojo>
+
+**`x in lista` parece igual que `x in conjunto`, y no lo es.** La primera recorre la lista entera. Dentro de un ciclo es el `O(n²)` del que huías. Convierte la lista en conjunto **una vez, antes del ciclo**.
+
+**No cuentes con el orden** salvo que tu lenguaje lo prometa.
+
+</Ojo>
+
+## En resumen
+
+- **Conjunto:** ¿está? **Mapa:** ¿qué le corresponde?
+- Contar es leer, sumar 1 y guardar, empezando en **0**.
+- Un ciclo que busca dentro de otro ciclo se cambia por una **consulta**.

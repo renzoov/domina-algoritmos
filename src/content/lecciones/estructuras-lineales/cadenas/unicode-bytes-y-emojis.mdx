@@ -1,0 +1,122 @@
+---
+minutos: 13
+resumen: "Por qué «👍» mide 1, 2 o 4 según el lenguaje. Puntos de código, UTF-8 y lo que un usuario llama letra."
+preguntas:
+  - pregunta: "¿Cuántos bytes ocupa «ñ» en UTF-8?"
+    opciones:
+      - texto: "1"
+      - texto: "2"
+        bien: true
+      - texto: "4"
+    explica: "Su punto de código es 241. No cabe en 7 bits, así que usa dos bytes."
+  - pregunta: "En JavaScript, '👍'.length es…"
+    opciones:
+      - texto: "1"
+      - texto: "2"
+        bien: true
+      - texto: "4"
+    explica: "Cuenta unidades de UTF-16, y ese emoji necesita dos."
+  - pregunta: "¿Por qué invertir un texto byte por byte puede romperlo?"
+    opciones:
+      - texto: "Porque un carácter puede ocupar varios bytes que deben ir en orden"
+        bien: true
+      - texto: "Porque los bytes no se pueden leer al revés"
+      - texto: "Porque el texto queda más largo"
+    explica: "Los bytes de un mismo carácter quedarían al revés y ya no significarían nada."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Limitas un nombre a 10 caracteres. Con «Ana» va bien. Con «Begoña 👍» un lenguaje dice que mide 8, otro que 9 y otro que 12. **¿Quién se equivoca?** Ninguno: están contando cosas distintas.
+
+## Míralo paso a paso
+
+Empieza con la ñ y después prueba con los demás.
+
+<Dibujo id="utf8" />
+
+## La idea
+
+Hay tres niveles, y casi todos los problemas vienen de mezclarlos:
+
+1. **Lo que ve una persona:** una ñ, un pulgar.
+2. **El punto de código:** el número que **Unicode** le da a cada signo. La a es 97, la ñ es 241 y 👍 es 128 077.
+3. **Los bytes:** cómo se guarda ese número.
+
+Unicode es la lista de números. **UTF-8** es una forma de escribirlos en bytes, y es la que usa casi toda la web:
+
+| Punto de código | Bytes | Ejemplos |
+|---|---|---|
+| 0 a 127 | 1 | letras sin tilde, cifras, signos básicos |
+| 128 a 2047 | 2 | ñ, á, griego, árabe |
+| 2048 a 65 535 | 3 | €, chino, japonés |
+| 65 536 en adelante | 4 | la mayoría de los emojis |
+
+Los 128 primeros son los de **ASCII**, un código de los años sesenta. Por eso un texto antiguo en inglés ya es UTF-8 válido, sin cambiar nada.
+
+### ¿Cómo sabe dónde empieza cada uno?
+
+Por los primeros bits. Un byte que empieza por 0 va solo. Uno que empieza por 110 anuncia dos bytes; por 1110, tres; por 11110, cuatro. Los que siguen empiezan siempre por 10. Si caes en medio de un texto y ves un 10, sabes que tienes que **retroceder**. El detalle está en [la norma de UTF-8](https://www.rfc-editor.org/rfc/rfc3629), en inglés.
+
+## La ñ, a mano
+
+1. Su número es 241. En binario, 11110001: ocho cifras.
+2. En un byte de ASCII solo caben 7, así que usa la forma de dos: `110xxxxx 10xxxxxx`. Hay 11 huecos.
+3. Rellena con ceros por la izquierda hasta 11 cifras: 00011110001.
+4. Repártelas, cinco y seis: 00011 y 110001.
+5. Queda `11000011 10110001`, que son los bytes **195 y 177**.
+
+## Qué cuenta cada lenguaje
+
+| Lenguaje | `largo` cuenta | Con «año👍» |
+|---|---|---|
+| Python | Puntos de código | 4 |
+| JavaScript, TypeScript, Java y C# | Unidades de UTF-16, de 2 bytes | 5 |
+| Go, Rust y PHP | Bytes de UTF-8 | 8 |
+
+En **UTF-16** casi todos los signos ocupan una unidad, pero los de más de 65 535 necesitan dos. Por eso 👍 cuenta 2.
+
+## El código
+
+Las tres formas de medir el mismo texto, en cada lenguaje.
+
+<ElCodigo algoritmo="medir-texto" />
+
+## Ni siquiera el punto es una «letra»
+
+Algunos signos se forman con **varios** puntos de código:
+
+- La ñ puede ser un solo punto, el 241, o dos: una n y una tilde que se coloca encima. Se ven iguales y **no son iguales** al compararlas.
+- 👨‍👩‍👧 son tres emojis unidos por dos marcas invisibles: 5 puntos de código, 8 unidades de UTF-16 y 18 bytes. La persona ve **uno**.
+
+Para el primer caso existe la **normalización**, que deja siempre la misma forma: `normalize('NFC')` en JavaScript o `unicodedata.normalize` en Python. Para contar lo que ve una persona se necesitan herramientas especiales, como `Intl.Segmenter` en JavaScript.
+
+## Inténtalo
+
+<Construyelo ejercicio="bytes-utf8" pide="Usa la tabla de tamaños. Cuidado con los límites: 127 y 128 no ocupan lo mismo." />
+
+## Dudas frecuentes
+
+**¿Leer la letra i es `O(1)`?** La **unidad** i, sí. El carácter i, no siempre: si unos ocupan 1 byte y otros 4, no hay una cuenta que diga dónde empieza el quinto. Por eso Rust no deja escribir `texto[4]`.
+
+**¿Los ejercicios de esta web se complican con esto?** No. Usan letras sencillas, salvo que se diga otra cosa.
+
+<Ojo>
+
+**Cortar por bytes rompe letras.** Los primeros 3 bytes de «año» son la a y la ñ. Los 2 primeros son la a y **media ñ**, que no es nada.
+
+**Invertir por unidades rompe emojis.** En JavaScript, `split('')` separa las dos mitades de 👍. `[...texto]` va de punto en punto.
+
+**Un límite de 20 en una base de datos,** ¿son bytes o caracteres? Compruébalo antes de que alguien con tildes lo descubra.
+
+</Ojo>
+
+## En resumen
+
+- **Punto de código** es el número; **UTF-8** es cómo se guarda, en 1 a 4 bytes.
+- El largo de un texto depende de **qué cuenta tu lenguaje**.
+- Lo que una persona llama letra puede ser varios puntos de código.

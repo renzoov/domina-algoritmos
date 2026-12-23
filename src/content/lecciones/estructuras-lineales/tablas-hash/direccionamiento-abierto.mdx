@@ -1,0 +1,130 @@
+---
+minutos: 12
+resumen: "Sin listas: si la casilla está ocupada, prueba la siguiente. Más rápido para el procesador, y con una trampa al borrar."
+preguntas:
+  - pregunta: "En el sondeo lineal, ¿qué haces si la casilla está ocupada por otra llave?"
+    opciones:
+      - texto: "Pruebas la siguiente"
+        bien: true
+      - texto: "Creas una lista"
+      - texto: "Borras la que había"
+    explica: "Y así hasta encontrar un hueco, dando la vuelta al llegar al final."
+  - pregunta: "¿Cuándo puedes decir que una llave no está?"
+    opciones:
+      - texto: "Cuando su casilla tiene otra llave"
+      - texto: "Cuando llegas a una casilla que nunca se usó"
+        bien: true
+      - texto: "Cuando encuentras una borrada"
+    explica: "Si la llave estuviera, habría ocupado ese hueco."
+  - pregunta: "¿Por qué no se puede dejar vacía una casilla al borrar?"
+    opciones:
+      - texto: "Porque el arreglo se encoge"
+      - texto: "Porque cortaría el camino hacia las que se corrieron por ella"
+        bien: true
+      - texto: "Porque ocupa más"
+    explica: "La búsqueda se detiene en el primer vacío."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Las listas del encadenamiento están repartidas por la memoria, y cada una hay que reservarla aparte. ¿Se puede guardar todo **dentro del propio arreglo**, sin listas?
+
+## Míralo paso a paso
+
+Prueba las tres operaciones, en ese orden. Fíjate en la segunda.
+
+<Dibujo id="sondeo" />
+
+## La idea
+
+Vas al cine y tu butaca es la 3, pero hay alguien. Te sientas en la 4. Si también está ocupada, en la 5. Quien te busque irá a la 3, no te verá, y probará la 4 y la 5 **hasta encontrarte o ver un asiento libre**. Si hay un hueco antes de verte, no viniste: te habrías sentado ahí.
+
+Se llama **direccionamiento abierto** porque la dirección de un dato no está fijada del todo por su hash. La forma más sencilla de elegir la siguiente es ir de una en una: el **sondeo lineal**.
+
+```
+c ← llave mod casillas
+mientras c esté ocupada
+    c ← (c + 1) mod casillas
+```
+
+Al llegar al final, el módulo da la vuelta a la 0.
+
+## La trampa de borrar
+
+Con 7 casillas entran 10, 17 y 4:
+
+| Llave | Le toca | Queda en |
+|---|---|---|
+| 10 | 3 | 3 |
+| 17 | 3 | 4: la 3 estaba ocupada |
+| 4 | 4 | 5: la 4 estaba ocupada |
+
+Ahora borras el 17 dejando la 4 vacía. Buscas el 4: le toca la casilla 4, está vacía, y la búsqueda dice **«no está»**. Pero sí está, en la 5.
+
+La solución es dejar una **marca de borrado**, que también se llama lápida (*tombstone*). Quiere decir: «aquí hubo algo, sigue buscando». Hay tres clases de casilla:
+
+| Casilla | Al buscar | Al meter |
+|---|---|---|
+| Libre | Para: no está | Se puede usar |
+| Borrada | **Sigue** | Se puede usar |
+| Con otra llave | Sigue | Sigue |
+
+## El código
+
+<ElCodigo algoritmo="tabla-abierta" />
+
+Guarda solo llaves, sin valores: es un **conjunto**. Con el ejemplo, tras borrar el 17:
+
+- Buscar el **4**: la 4 está borrada, sigue; en la 5 está. **Sí.**
+- Buscar el **17**: la 3 tiene el 10, sigue; la 4 está borrada, sigue; la 5 tiene el 4, sigue; la 6 está libre. **No.**
+
+Fíjate en que `meter` busca primero. Si usara el primer hueco borrado sin comprobar, podría haber dos copias de la misma llave.
+
+## Los atascos
+
+Cuando varias llaves se corren, forman un **bloque seguido**. Cualquiera que caiga en él tiene que recorrerlo hasta el final, y lo hace todavía más largo. Por eso esta forma empeora deprisa al llenarse. En una búsqueda sin éxito, de media:
+
+| Llena al | Casillas que se miran |
+|---|---|
+| 50 % | unas 2,5 |
+| 75 % | unas 8,5 |
+| 90 % | unas 50 |
+
+Son los valores teóricos con una función que reparte bien. La conclusión: **no la dejes llenarse**. Para deshacer los bloques también se puede saltar de otra forma, con pasos cada vez mayores o con un segundo hash.
+
+## Cuál conviene
+
+| | Encadenamiento | Abierto |
+|---|---|---|
+| Datos juntos en la memoria | No | Sí |
+| Más datos que casillas | Se puede | Imposible |
+| Borrar | Fácil | Con marcas |
+| Casi llena | Va un poco peor | Va mucho peor |
+
+El abierto gana en velocidad si sobra sitio, porque la casilla siguiente ya está en la caché del procesador. Lo usan `dict` de Python, `HashMap` de Rust y `map` de Go. Los dos últimos miran **grupos de casillas a la vez**, una técnica conocida como tablas suizas.
+
+## Inténtalo
+
+<Construyelo ejercicio="sondeo-lineal" pide="Prueba como mucho tantas casillas como tenga la tabla. Si encuentras la misma llave o no hay hueco, no la agregues." />
+
+## Dudas frecuentes
+
+**¿Las marcas no llenan la tabla?** Sí, y las búsquedas se alargan aunque haya pocos datos. Cuando hay muchas, se reconstruye la tabla sin ellas.
+
+**¿Se puede borrar sin marcas?** Con sondeo lineal, sí: corriendo hacia atrás las que se habían desplazado. Es más delicado de escribir.
+
+<Ojo>
+
+**Una tabla llena puede dar un ciclo infinito.** Si no hay ninguna casilla libre y buscas algo que no está, «sigue hasta un hueco» no termina. Limita los intentos al número de casillas, como hace el código.
+
+</Ojo>
+
+## En resumen
+
+- Todo va **dentro del arreglo**: si está ocupada, la siguiente.
+- La búsqueda para en una casilla **libre**, no en una borrada.
+- Al borrar, deja una **marca**. Y no dejes que se llene.

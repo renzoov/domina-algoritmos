@@ -1,0 +1,129 @@
+---
+minutos: 10
+resumen: "Sale primero quien llegó primero. La estructura de las esperas justas, y por qué no se debe sacar del principio de un arreglo."
+preguntas:
+  - pregunta: "Entran 4, 8 y 6, en ese orden, y sacas uno. ¿Cuál sale?"
+    opciones:
+      - texto: "4"
+        bien: true
+      - texto: "8"
+      - texto: "6"
+    explica: "Sale el que lleva más tiempo esperando."
+  - pregunta: "¿Por dónde entra un dato nuevo en una cola?"
+    opciones:
+      - texto: "Por el frente"
+      - texto: "Por el final"
+        bien: true
+      - texto: "Por donde haya sitio"
+    explica: "Se entra por un extremo y se sale por el otro."
+  - pregunta: "¿Qué problema tiene quitar el primero de un arreglo normal?"
+    opciones:
+      - texto: "Que se borra el arreglo"
+      - texto: "Que todos los demás corren una casilla: O(n)"
+        bien: true
+      - texto: "Que no se puede"
+    explica: "Con muchos datos, sacar todos cuesta O(n²)."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tres personas mandan documentos a la impresora. ¿Cuál se imprime primero? Con una pila, el **último** en llegar pasaría delante, y el primero podría esperar para siempre. Aquí lo justo es al revés: el que llegó antes sale antes.
+
+## Míralo paso a paso
+
+<Dibujo id="cola-basica" />
+
+## La idea
+
+Es la fila de una panadería. Quien llega se pone **al final**. Atienden al que está **al frente**. Nadie se cuela.
+
+Una **cola** (*queue*) tiene dos extremos con papeles distintos:
+
+- **meter** (*enqueue*): agrega un dato al final.
+- **sacar** (*dequeue*): quita el del frente y te lo da.
+- **mirar el frente** (*peek*): te dice quién es, sin sacarlo.
+
+La regla se resume como **FIFO**, del inglés *first in, first out*: el primero en entrar es el primero en salir.
+
+## Un ejemplo con números
+
+| Operación | La cola (frente a la izquierda) | Devuelve |
+|---|---|---|
+| meter 7 | 7 | |
+| meter 3 | 7, 3 | |
+| meter 9 | 7, 3, 9 | |
+| sacar | 3, 9 | 7 |
+| sacar | 9 | 3 |
+| meter 5 | 9, 5 | |
+
+Mete 1, 2, 3 y sácalos: salen 1, 2, 3. **Una cola conserva el orden**; una pila lo invierte.
+
+| | Pila | Cola |
+|---|---|---|
+| Sale | El más reciente | El más antiguo |
+| Extremos que usa | Uno | Dos |
+| Pregunta que responde | ¿Qué estaba haciendo? | ¿A quién le toca? |
+
+## La trampa del arreglo
+
+Parece fácil: agregas al final del arreglo y quitas del principio. Funciona, pero al quitar el primero **todos los demás corren una casilla**.
+
+Con 100 000 datos, el primer «sacar» mueve 99 999. El segundo, 99 998. Sacarlos todos son casi **5000 millones** de movimientos: `O(n²)`.
+
+En la pila no pasaba porque se trabaja siempre por el final. La cola necesita tocar los dos extremos, y el principio de un arreglo es caro.
+
+Las dos próximas lecciones lo arreglan de dos maneras:
+
+1. **Arreglo circular:** en vez de mover los datos, mueve la marca del frente.
+2. **Lista enlazada:** recuerda dónde está el primero y dónde el último.
+
+## En tu lenguaje
+
+Mientras tanto, esto es lo que debes usar:
+
+| Lenguaje | Una cola |
+|---|---|
+| Python | `collections.deque`: `append` y `popleft` |
+| JavaScript y TypeScript | No traen. Un arreglo y un índice del frente |
+| Java | `ArrayDeque`: `offer` y `poll` |
+| C# | `Queue<T>`: `Enqueue` y `Dequeue` |
+| Go | Un *slice*: `append` y `cola[1:]`, o un canal |
+| Rust | `VecDeque`: `push_back` y `pop_front` |
+| PHP | `SplQueue`: `enqueue` y `dequeue` |
+
+En JavaScript, el truco del índice es sencillo. No quites nada: guarda en `i` la posición del que toca, lee `cola[i]` y suma 1. Los datos ya atendidos siguen ocupando sitio, pero en un ejercicio no suele importar.
+
+## Cómo reconocer que necesitas una
+
+- «Por orden de llegada», «el que más tiempo lleva esperando».
+- Alguien **produce** trabajo más rápido de lo que otro lo **atiende**, durante un rato.
+- «Primero los que están a un paso, después los que están a dos». Así se busca el camino más corto en un laberinto, en la ruta 6.
+
+## Inténtalo
+
+<Construyelo ejercicio="atendidos" pide="Un número llega y un 0 atiende. Guarda en orden los que van saliendo. ¿Qué pasa si no hay nadie?" />
+
+## Dudas frecuentes
+
+**¿Y si alguien es urgente?** Entonces no es una cola normal, sino una **cola de prioridad**: sale el más importante, no el más antiguo. Se hace con un montículo, en la ruta 5.
+
+**¿Puede alguien irse sin que lo atiendan?** En una cola pura, no. Si lo necesitas, una lista doble deja quitar del medio.
+
+**¿Sacar y «desencolar» es lo mismo?** Sí. También verás «encolar» por meter.
+
+<Ojo>
+
+**`lista.pop(0)` en Python, `shift()` en JavaScript y `array_shift` en PHP** parecen inocentes, y dentro de un ciclo largo pueden hacer que tu programa sea `O(n²)`.
+
+**Comprueba que no esté vacía antes de sacar.** Igual que en la pila.
+
+</Ojo>
+
+## En resumen
+
+- Se entra por el **final** y se sale por el **frente**.
+- **El primero en entrar es el primero en salir.**
+- Quitar del principio de un arreglo es `O(n)`: usa la cola de tu lenguaje.

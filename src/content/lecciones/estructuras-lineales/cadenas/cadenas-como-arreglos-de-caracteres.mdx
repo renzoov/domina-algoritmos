@@ -1,0 +1,129 @@
+---
+minutos: 11
+resumen: "Un texto es una fila de letras numeradas. Lo que sabes de arreglos sirve aquí: índices, recorridos y dos marcadores."
+preguntas:
+  - pregunta: "En «algoritmo», ¿qué letra está en la posición 2?"
+    opciones:
+      - texto: "l"
+      - texto: "g"
+        bien: true
+      - texto: "a"
+    explica: "Se cuenta desde 0: a es la 0, l la 1 y g la 2."
+  - pregunta: "Quieres comprobar si un texto de n letras es un palíndromo. ¿Cuántas parejas comparas como mucho?"
+    opciones:
+      - texto: "La mitad de n"
+        bien: true
+      - texto: "n"
+      - texto: "n × n"
+    explica: "Cada comparación resuelve dos letras, una de cada extremo."
+  - pregunta: "¿Cuánto cuesta sacar un trozo de k letras de un texto, si se copia?"
+    opciones:
+      - texto: "O(1)"
+      - texto: "O(k)"
+        bien: true
+      - texto: "O(log k)"
+    explica: "Hay que copiar las k letras. Algunos lenguajes comparten la memoria y se lo ahorran."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Quieres saber si una palabra se lee igual al revés, como «reconocer». Con los ojos es fácil. Pero la computadora no ve palabras: ve **una fila de casillas**. ¿Qué tiene que mirar, y en qué orden?
+
+## Míralo paso a paso
+
+<Dibujo id="palindromo" />
+
+## La idea
+
+Una **cadena**, o *string*, es una secuencia de caracteres. Un **carácter** es una letra, una cifra, un espacio o un signo: «hola 2» tiene seis, porque el espacio también cuenta.
+
+Por dentro se guarda como un arreglo, así que ya conoces casi todo:
+
+| Quieres… | Con «casa» | Costo |
+|---|---|---|
+| Leer la primera letra | posición 0: c | `O(1)` |
+| Leer la última | posición largo − 1: a | `O(1)` |
+| Recorrerla | de la 0 a la 3 | `O(n)` |
+| Saber si contiene una letra | mirar hasta encontrarla | `O(n)` |
+| Copiar un trozo de k letras | copiar k casillas | `O(k)` |
+
+El costo de leer una posición tiene una excepción importante, la de las tildes y los emojis. La verás en la [lección 12.4](/estructuras-lineales/cadenas/unicode-bytes-y-emojis). Hasta entonces usaremos letras sencillas.
+
+## El palíndromo, resuelto
+
+La primera idea suele ser darle la vuelta al texto y comparar. Funciona, pero crea **otro texto** del mismo tamaño. Con dos marcadores no hace falta:
+
+```
+esPalindromo(texto)
+    i ← 0
+    j ← largo de texto − 1
+    mientras i < j
+        si texto[i] ≠ texto[j]
+            devolver no
+        i ← i + 1
+        j ← j − 1
+    devolver sí
+```
+
+Con «casaca»:
+
+| i | j | Letras | Qué pasa |
+|---|---|---|---|
+| 0 | 5 | c y a | Distintas: devuelve **no** |
+
+Una sola comparación bastó. Con «anilina»:
+
+| i | j | Letras | Qué pasa |
+|---|---|---|---|
+| 0 | 6 | a y a | Iguales |
+| 1 | 5 | n y n | Iguales |
+| 2 | 4 | i y i | Iguales |
+| 3 | 3 | | i ya no es menor que j: devuelve **sí** |
+
+La letra del centro no se compara con nadie, y está bien: siempre es igual a sí misma.
+
+### Por qué es correcto
+
+En cada vuelta se cumple una frase: **todo lo que quedó fuera de los marcadores ya tiene su pareja igual**. Al empezar no hay nada fuera. Si las dos letras coinciden, al acercar los marcadores la frase sigue siendo cierta. Cuando se juntan, está comprobado el texto entero.
+
+En el peor caso compara n ÷ 2 parejas: tiempo `O(n)`. Solo usa dos números: memoria `O(1)`.
+
+## Buscar un texto dentro de otro
+
+¿Está «sol» en «el girasol»? La forma directa prueba cada comienzo posible y compara letra por letra:
+
+```
+para inicio de 0 a n − m
+    comparar las m letras desde inicio
+    si coinciden todas, devolver inicio
+devolver −1
+```
+
+Aquí n es el largo del texto y m, el de lo que buscas. En el peor caso son **n × m** comparaciones; por ejemplo, al buscar «aaab» en un texto lleno de aes. Con textos normales casi siempre falla en la primera letra y va rápido. En la ruta 8 verás algoritmos que nunca llegan a n × m.
+
+## Inténtalo
+
+<Construyelo ejercicio="es-palindromo" pide="Usa dos marcadores. Piensa qué debe pasar con una letra y con un texto vacío." />
+
+## Dudas frecuentes
+
+**¿Un texto vacío es un palíndromo?** Sí: no hay ninguna pareja que falle. El código lo resuelve sin un caso especial, porque i empieza siendo mayor que j.
+
+**¿Y las frases, como «Anita lava la tina»?** Primero hay que decidir las reglas: quitar espacios y pasar todo a minúsculas. Después, el algoritmo es el mismo.
+
+<Ojo>
+
+**La última posición es largo − 1.** `texto[largo]` está fuera. Es el error más común al recorrer desde el final.
+
+**No todos los lenguajes dejan escribir `texto[0]`.** Java usa `charAt(0)`. Rust no lo permite, y pronto verás por qué.
+
+</Ojo>
+
+## En resumen
+
+- Una cadena es una **fila de caracteres** numerada desde 0.
+- Las técnicas de arreglos, como los **dos marcadores**, sirven igual.
+- Copiar un trozo cuesta lo que mide; buscar un texto en otro puede costar n × m.

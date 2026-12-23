@@ -1,0 +1,112 @@
+---
+minutos: 10
+resumen: "Con la misma O, casi siempre gana el arreglo. Cuándo sí conviene una lista enlazada y cómo decidirlo."
+preguntas:
+  - pregunta: "Tienes que leer muchas veces «el elemento k». ¿Qué usas?"
+    opciones:
+      - texto: "Un arreglo"
+        bien: true
+      - texto: "Una lista simple"
+      - texto: "Una lista doble"
+    explica: "Ir a una posición es O(1) en el arreglo y O(n) en las listas."
+  - pregunta: "¿Cuándo es de verdad O(1) quitar del medio en una lista doble?"
+    opciones:
+      - texto: "Siempre"
+      - texto: "Cuando ya tienes el nodo"
+        bien: true
+      - texto: "Cuando está ordenada"
+    explica: "Si primero hay que buscarlo, el total es O(n)."
+  - pregunta: "Las dos recorren n datos en O(n). ¿Por qué el arreglo tarda menos?"
+    opciones:
+      - texto: "Porque hace menos sumas"
+      - texto: "Porque los datos están juntos y llegan a la caché en bloque"
+        bien: true
+      - texto: "Porque no usa memoria"
+    explica: "Los nodos repartidos obligan a esperar a la memoria en cada salto."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Cronometro from '../../../../components/graficos/Cronometro.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Ya tienes las dos formas de guardar una secuencia. En una entrevista o en tu trabajo, tarde o temprano te preguntarán: **¿por qué elegiste esta?** «Porque insertar es `O(1)`» no es una respuesta completa.
+
+## Mídelo
+
+Los dos recorren los mismos números, una vez. En la lista, los nodos están repartidos, como quedan después de muchos cambios.
+
+<Cronometro duelo="lista" />
+
+La explicación completa está en la [lección 7.4](/fundamentos-y-analisis/medir-de-verdad/por-que-un-arreglo-gana). En corto: el procesador trae los datos de la memoria **en bloques de vecinos**. En el arreglo, los vecinos son los siguientes; en la lista, no.
+
+## La tabla completa
+
+| Operación | Arreglo | Simple | Doble |
+|---|---|---|---|
+| Leer la posición k | `O(1)` | `O(k)` | `O(k)` |
+| Buscar un valor | `O(n)` | `O(n)` | `O(n)` |
+| Agregar al principio | `O(n)` | `O(1)` | `O(1)` |
+| Agregar al final | `O(1)` \* | `O(1)` † | `O(1)` |
+| Quitar el primero | `O(n)` | `O(1)` | `O(1)` |
+| Quitar el último | `O(1)` \* | `O(n)` | `O(1)` |
+| Quitar un nodo que tienes | `O(n)` | `O(n)` | `O(1)` |
+| Enlaces por dato | 0 | 1 | 2 |
+
+El asterisco quiere decir amortizado: de vez en cuando se muda. La cruz, que hay que guardar también el último nodo.
+
+¿Por qué quitar el último es `O(n)` en la simple, aunque sepas cuál es? Porque el **penúltimo** tiene que pasar a ser el último, y para encontrarlo hay que recorrerla.
+
+## Un ejemplo con cuentas
+
+Una lista de 10 000 números de 4 bytes en la que insertas 1000 veces en el medio:
+
+- **Arreglo:** cada inserción mueve unos 5000 números vecinos, 20 000 bytes. En total, 5 millones de movimientos, que el procesador hace **en bloque**.
+- **Lista enlazada:** cada inserción cambia dos enlaces, pero antes salta 5000 nodos para llegar. Son 5 millones de **saltos**, y muchos esperan a la memoria.
+
+El mismo número de pasos, y el arreglo suele ganar. La memoria también lo dice: 40 000 bytes frente a unos 160 000, si cada nodo ocupa 16.
+
+Ahora cambia una cosa: **ya tienes los nodos** en la mano, porque otra estructura te dice dónde están. Entonces la lista hace 1000 cambios de `O(1)` y gana por mucho.
+
+## Cuándo elegir la lista
+
+Hazte estas preguntas:
+
+1. ¿Necesito ir a una posición o recorrer mucho? **Arreglo.**
+2. ¿Trabajo solo por el final? **Arreglo.**
+3. ¿Quito y muevo elementos del medio **que ya tengo localizados**? Lista doble.
+4. ¿Ningún paso puede tardar mucho, ni siquiera de vez en cuando? Lista: no se muda nunca.
+5. ¿Meto y saco por los dos extremos? Una cola doble, en la sección 15. Suele hacerse con un arreglo circular.
+
+Si dudas, **arreglo**. Y si el programa va lento, mide antes de cambiarlo.
+
+## Practica
+
+<Clasifica titulo="¿Qué usarías?" pide="Piensa en la operación que más se repite." opciones={["Arreglo dinámico", "Lista doble"]} casos={[{ texto: "Las notas de un curso: se agregan al final y se leen por número de alumno.", es: "Arreglo dinámico", porque: "Se trabaja por el final y se salta a posiciones." }, { texto: "Una caché que mueve al principio la página usada. Una tabla hash dice dónde está su nodo.", es: "Lista doble", porque: "El nodo ya está localizado: moverlo es O(1)." }, { texto: "Los píxeles de una imagen.", es: "Arreglo dinámico", porque: "Se recorren enteros y se llega a cada uno por su posición." }, { texto: "Una lista ordenada en la que se busca miles de veces.", es: "Arreglo dinámico", porque: "La búsqueda binaria necesita saltar al medio en O(1)." }, { texto: "Tareas que se cancelan en cualquier momento; cada una guarda su propio nodo.", es: "Lista doble", porque: "Cancelar es quitar un nodo que ya tienes." }, { texto: "Mensajes de un chat, que se agregan al final y se muestran en orden.", es: "Arreglo dinámico", porque: "Agregar al final es O(1) amortizado y recorrer es lo que mejor hace." }]} />
+
+## En tu lenguaje
+
+| Lenguaje | Lista enlazada que ya trae |
+|---|---|
+| Java | `LinkedList`, doble |
+| C# | `LinkedList<T>`, doble. Te da los nodos |
+| Go | `container/list`, doble |
+| Rust | `LinkedList`, doble. Su documentación recomienda casi siempre `Vec` o `VecDeque` |
+| PHP | `SplDoublyLinkedList` |
+| Python, JavaScript y TypeScript | Ninguna. `collections.deque` de Python usa bloques enlazados por dentro |
+
+Que casi nadie las use directamente **no las hace inútiles**. Los nodos y enlaces son la base de los árboles y los grafos, que llenan dos rutas enteras de esta web.
+
+<Ojo>
+
+**`LinkedList.get(i)` dentro de un ciclo es `O(n²)`.** En Java compila y funciona, y con muchos datos se arrastra.
+
+**No elijas por la tabla sin mirar «llegar».** Casi todas las `O(1)` de las listas suponen que ya estás en el sitio.
+
+</Ojo>
+
+## En resumen
+
+- **Arreglo por defecto**: ocupa menos, se recorre rápido y salta a cualquier posición.
+- **Lista doble** si quitas o mueves nodos que ya tienes localizados.
+- Con la misma O, los datos **juntos** ganan a los repartidos.

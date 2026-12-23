@@ -1,0 +1,84 @@
+---
+titulo: "Reto: palabras con las mismas letras"
+minutos: 20
+resumen: "Agrupa las palabras que tienen las mismas letras y decide cuándo una tabla hash es la respuesta."
+preguntas:
+  - pregunta: "Tabla abierta de 5 casillas con sondeo lineal. Entran 7, 12 y 3. ¿Dónde queda el 3?"
+    opciones:
+      - texto: "En la 3"
+      - texto: "En la 4"
+        bien: true
+      - texto: "En la 0"
+    explica: "El 7 va a la 2. El 12 también, y pasa a la 3. El 3 encuentra la 3 ocupada y se queda en la 4."
+  - pregunta: "Con encadenamiento hay 40 datos en 16 casillas. ¿Cuál es el factor de carga?"
+    opciones:
+      - texto: "2,5"
+        bien: true
+      - texto: "0,4"
+      - texto: "24"
+    explica: "40 ÷ 16. En una tabla encadenada puede pasar de 1."
+  - pregunta: "Escribes la igualdad de tu clase, pero no el hash. ¿Qué pasa?"
+    opciones:
+      - texto: "No compila en ningún lenguaje"
+      - texto: "Casi nunca encuentra la llave"
+        bien: true
+      - texto: "Funciona, pero más lento"
+    explica: "Se busca en otra casilla. En Rust y Python, además, el lenguaje te avisa."
+  - pregunta: "¿Qué cambia al pasar de O(n²) con dos ciclos a O(n) con un conjunto?"
+    opciones:
+      - texto: "Se gasta menos memoria"
+      - texto: "Se gastan O(n) de memoria a cambio"
+        bien: true
+      - texto: "Nada"
+    explica: "Es memoria a cambio de tiempo."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Este reto junta las diez lecciones: cuándo usar una tabla hash, qué guardar como llave y las preguntas de **Ponte a prueba**.
+
+## Primera parte
+
+<Clasifica titulo="¿Qué usarías?" pide="Piensa en qué preguntas al dato y en si te importa el orden." opciones={["Conjunto", "Mapa", "Otra cosa"]} casos={[{ texto: "Saber si un correo ya está registrado.", es: "Conjunto", porque: "Solo preguntas si está." }, { texto: "Cuántos pedidos hizo cada cliente.", es: "Mapa", porque: "De cliente a cantidad." }, { texto: "Los precios de menor a mayor, y los que hay entre 10 y 20.", es: "Otra cosa", porque: "Hace falta orden: un arreglo ordenado o un árbol." }, { texto: "Recordar el resultado de una cuenta que ya hiciste.", es: "Mapa", porque: "De la entrada al resultado." }, { texto: "Atender los pedidos por orden de llegada.", es: "Otra cosa", porque: "Es una cola." }, { texto: "Qué números están en dos listas largas.", es: "Conjunto", porque: "Conviertes una en conjunto y recorres la otra." }]} />
+
+## Segunda parte
+
+«amor», «roma» y «ramo» tienen las **mismas letras** en otro orden: son **anagramas**. Recibes una lista de palabras y tienes que juntar las que son anagramas entre sí. Los grupos, y las palabras dentro de cada uno, van en orden de aparición.
+
+Con amor, sol, roma, ramo y mar, el resultado son tres grupos:
+
+- amor, roma, ramo
+- sol
+- mar
+
+Comparar cada palabra con todas las demás es `O(n²)`. Con una tabla hash basta una pasada, si encuentras la llave adecuada.
+
+**Pista 1.** Busca algo que sea **igual** para todas las palabras de un grupo y **distinto** para las de otro. Eso será la llave.
+
+**Pista 2.** Si ordenas las letras de «amor» sale «amor»; las de «roma», también. ¿Y las de «mar»? «amr».
+
+**Pista 3.** Usa un mapa de «letras ordenadas» a «lista de palabras». Si la llave no está, crea la lista vacía.
+
+| Palabra | Llave | El mapa después |
+|---|---|---|
+| amor | amor | amor: 1 palabra |
+| sol | los | amor: 1, los: 1 |
+| roma | amor | amor: 2, los: 1 |
+| ramo | amor | amor: 3, los: 1 |
+| mar | amr | amor: 3, los: 1, amr: 1 |
+
+<Construyelo ejercicio="agrupa-anagramas" pide="Elige la llave, agrupa con un mapa y cuida el orden de aparición de los grupos." />
+
+Con n palabras de k letras, ordenar cada una cuesta `O(k log k)`: en total, `O(n × k log k)`. ¿Se te ocurre otra llave que no obligue a ordenar? Cuenta cuántas veces sale cada letra y usa esas 26 cantidades: `O(n × k)`.
+
+Ojo con atajos como «la suma de las letras»: es igual para todos los anagramas, pero **también** para palabras que no lo son. «ad» y «bc» suman 5.
+
+## Lo que te llevas
+
+- La tabla **calcula** dónde está el dato en vez de buscarlo: `O(1)` de promedio.
+- Las colisiones son normales. Se resuelven con **listas** o con **la siguiente casilla**.
+- Una tabla demasiado llena **crece y reparte de nuevo**.
+- Llaves iguales, mismo hash; y una llave **no cambia**.
+- Muchos problemas se resuelven al encontrar **la llave correcta**.
+
+Con esto tienes todas las estructuras lineales. La última sección de la ruta es de consulta: qué trae ya hecho **tu lenguaje** y cuánto cuesta cada operación.

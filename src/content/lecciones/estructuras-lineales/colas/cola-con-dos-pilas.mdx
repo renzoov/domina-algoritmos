@@ -1,0 +1,128 @@
+---
+minutos: 11
+resumen: "Dos pilas invierten el orden dos veces, y eso es no invertirlo. Un clásico de entrevista y un buen ejemplo de costo amortizado."
+preguntas:
+  - pregunta: "¿Por qué dos pilas dan el orden de una cola?"
+    opciones:
+      - texto: "Porque tienen el doble de memoria"
+      - texto: "Porque el orden se invierte dos veces y vuelve a ser el original"
+        bien: true
+      - texto: "Porque una guarda los pares"
+    explica: "Pasar de una pila a la otra da la vuelta a los datos."
+  - pregunta: "¿Cuándo se pasan los datos de la entrada a la salida?"
+    opciones:
+      - texto: "En cada «meter»"
+      - texto: "En cada «sacar»"
+      - texto: "Al sacar, solo si la salida está vacía"
+        bien: true
+    explica: "Si aún quedan datos, los nuevos caerían encima de los más antiguos."
+  - pregunta: "¿Cuántos movimientos hace cada dato como mucho?"
+    opciones:
+      - texto: "3"
+        bien: true
+      - texto: "n"
+      - texto: "log n"
+    explica: "Entra en la primera, pasa a la segunda y sale."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Solo tienes pilas y necesitas una cola. Suena a acertijo, y es una pregunta clásica de entrevista. Pero no es solo eso: enseña a **analizar** un costo que a primera vista engaña.
+
+## Míralo paso a paso
+
+<Dibujo id="dos-pilas" />
+
+## La idea
+
+Una pila devuelve los datos al revés. Si metes 1, 2, 3, salen 3, 2, 1. ¿Y si esos los metes en **otra** pila? Saldrán al revés del revés: 1, 2, 3.
+
+Piensa en un montón de platos. Si los pasas de uno en uno a otro montón, el que estaba debajo queda arriba.
+
+Usa dos pilas con papeles fijos:
+
+- **entrada**: aquí se mete todo.
+- **salida**: de aquí se saca todo.
+
+Y una regla: cuando haya que sacar y la salida esté **vacía**, pasa **todos** los de la entrada, de uno en uno.
+
+## El código
+
+<ElCodigo algoritmo="cola-con-dos-pilas" />
+
+En las pilas, la cima es el dato de la derecha:
+
+| Operación | entrada | salida | Mueve |
+|---|---|---|---|
+| meter 1, 2, 3 | 1 2 3 | | 3 |
+| pasar los 3 | | 3 2 1 | 3 |
+| sale el **1** | | 3 2 | 1 |
+| meter 4 | 4 | 3 2 | 1 |
+| sale el **2** | 4 | 3 | 1 |
+| sale el **3** | 4 | | 1 |
+| pasar el 4 | | 4 | 1 |
+| sale el **4** | | | 1 |
+
+En total, 12 movimientos para 4 datos. Salieron 1, 2, 3, 4.
+
+### ¿Por qué esperar a que esté vacía?
+
+Mira el momento en que entra el 4: en la salida quedan 3 y 2. Si lo pasaras ya, quedaría **encima del 2** y saldría antes que él. El 4 tiene que esperar a que salgan todos los que llegaron antes.
+
+## Cuánto cuesta
+
+Una operación «sacar» puede ser cara: si hay 1000 datos en la entrada, mueve los 1000. ¿Entonces es `O(n)`?
+
+Es el **peor caso de una** operación. Pero sigue a un solo dato durante toda su vida:
+
+1. Se pone en la entrada: 1 movimiento.
+2. Pasa a la salida: 1 movimiento. Ocurre **una sola vez**; nunca vuelve atrás.
+3. Sale: 1 movimiento.
+
+Son **3 como mucho** por dato. Para n datos, 3n: el promedio por operación es constante. Es `O(1)` **amortizado**, el mismo razonamiento de la [pila con operación múltiple](/fundamentos-y-analisis/analisis-amortizado/la-pila-con-operacion-multiple).
+
+Con el ejemplo se comprueba: 4 datos × 3 = 12.
+
+| | Peor caso | Amortizado |
+|---|---|---|
+| Meter | `O(1)` | `O(1)` |
+| Sacar | `O(n)` | `O(1)` |
+| Memoria | `O(n)` | |
+
+(Si la pila es un arreglo dinámico, «meter» también es amortizado.)
+
+## ¿Se usa de verdad?
+
+Sí, sobre todo donde los datos **no se pueden modificar**. En los lenguajes funcionales, una lista solo es barata por un extremo, y dos listas forman una cola. También sirve cuando un programa escribe y otro lee: casi todo el tiempo cada uno usa su pila y no se estorban.
+
+Y hay una tercera utilidad. ¿Recuerdas la pila que sabe su mínimo? Con dos de ellas tienes una **cola que sabe su mínimo**: el menor de las dos cimas.
+
+## Inténtalo
+
+<Construyelo ejercicio="movimientos-dos-pilas" pide="No hacen falta las pilas: basta con saber cuántos hay en cada una. Sacar de una cola vacía no mueve nada." />
+
+## Dudas frecuentes
+
+**¿Y al revés, una pila con dos colas?** Se puede, pero sale peor: una de las dos operaciones cuesta `O(n)` siempre, no solo a veces. Una cola no da la vuelta al orden, así que no hay truco.
+
+**¿Puedo devolver los datos a la entrada después de sacar?** Funciona, pero cada «sacar» movería todo dos veces: `O(n)` cada uno. Es el error que en una entrevista convierte una buena respuesta en una regular.
+
+**¿Cómo miro el frente sin sacarlo?** Igual que sacar, hasta el último paso: si la salida está vacía, pasa los datos; después mira la cima.
+
+<Ojo>
+
+**No digas solo «es `O(1)`».** Di «`O(1)` amortizado, con un peor caso de `O(n)` en una operación». En un programa que no admite pausas, la diferencia importa.
+
+**Si las dos están vacías, la cola está vacía.** Mirar solo la salida no basta.
+
+</Ojo>
+
+## En resumen
+
+- **Invertir dos veces** devuelve el orden original.
+- Se pasan todos los datos, y **solo cuando la salida está vacía**.
+- Tres movimientos por dato: `O(1)` **amortizado**.

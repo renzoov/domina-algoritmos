@@ -1,0 +1,123 @@
+---
+minutos: 12
+resumen: "El arreglo que se muerde la cola: con una marca y un módulo, meter y sacar son O(1) y no se mueve ningún dato."
+preguntas:
+  - pregunta: "Capacidad 5, frente 3, cantidad 2. ¿Dónde entra el próximo?"
+    opciones:
+      - texto: "En la 5"
+      - texto: "En la 0"
+        bien: true
+      - texto: "En la 2"
+    explica: "(3 + 2) mod 5 = 0: da la vuelta."
+  - pregunta: "¿Qué se mueve al sacar un dato?"
+    opciones:
+      - texto: "Todos los datos, una casilla"
+      - texto: "Solo la marca del frente"
+        bien: true
+      - texto: "El último dato"
+    explica: "El frente avanza uno, con la vuelta incluida."
+  - pregunta: "¿Por qué se guarda la cantidad?"
+    opciones:
+      - texto: "Para distinguir la cola llena de la vacía"
+        bien: true
+      - texto: "Para ordenar los datos"
+      - texto: "Porque el módulo la necesita siempre"
+    explica: "Si solo guardas frente y final, en los dos casos señalan al mismo sitio."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Quieres una cola en un arreglo, porque los datos juntos son rápidos. Pero sacar del principio obliga a mover a todos. ¿Es necesario moverlos? En la panadería, no hace falta que la fila avance si **quien atiende va pasando** de una persona a la siguiente.
+
+## Míralo paso a paso
+
+<Dibujo id="cola-circular" />
+
+## La idea
+
+**Primera parte: no muevas los datos, mueve la marca.** Guarda en `frente` la posición del que toca. Sacar es leer esa casilla y sumar 1.
+
+Queda un problema. Tras sacar varios, hay huecos al principio, y el final llega al borde del arreglo. Hay sitio, pero está en el otro lado.
+
+**Segunda parte: da la vuelta.** Después de la última casilla viene la 0, como en un reloj después de las 12 viene la 1. El **módulo** hace ese salto:
+
+```
+libre ← (frente + cantidad) mod capacidad
+frente ← (frente + 1) mod capacidad
+```
+
+La primera línea dice dónde entra el nuevo. La segunda, a dónde pasa el frente al sacar. Es la cuenta de la [lección 3.3](/fundamentos-y-analisis/las-matematicas-que-necesitas/modulo-y-division-entera).
+
+Se llama **arreglo circular** o *ring buffer*. En la memoria sigue siendo un bloque recto: el círculo está en la cuenta.
+
+## El código
+
+<ElCodigo algoritmo="cola-circular" />
+
+Con 3 casillas:
+
+| Operación | Arreglo | frente | Hay |
+|---|---|---|---|
+| Al empezar | · · · | 0 | 0 |
+| meter 7 | 7 · · | 0 | 1 |
+| meter 3 | 7 3 · | 0 | 2 |
+| meter 9 | 7 3 9 | 0 | 3 |
+| sacar: 7 | · 3 9 | 1 | 2 |
+| meter 5 | **5** 3 9 | 1 | 3 |
+
+El 9 entró en la casilla (0 + 2) mod 3 = 2. El 5, en la (1 + 2) mod 3 = **0**: dio la vuelta.
+
+El arreglo dice 5, 3, 9, pero la cola es **3, 9, 5**: se lee desde el frente y dando la vuelta. Al sacar todo salen 3, 9 y 5, en el orden en que llegaron.
+
+## ¿Llena o vacía?
+
+Algunas versiones guardan `frente` y `final` en vez de la cantidad. Tienen una trampa: cuando la cola está vacía, los dos señalan a la misma casilla. Y cuando está llena, **también**. No se distinguen.
+
+Hay dos arreglos habituales: guardar la cantidad, como aquí, o dejar siempre una casilla sin usar. El primero es más fácil de leer.
+
+## Si se llena
+
+Tienes tres opciones, según para qué sea la cola:
+
+- **Rechazar**, como hace este código, que devuelve falso.
+- **Crecer.** Se crea un arreglo del doble y se copian los datos **empezando por el frente**, para que queden rectos otra vez. Meter pasa a ser `O(1)` amortizado. Es lo que hacen `ArrayDeque`, `Queue<T>` y `VecDeque`.
+- **Pisar el más viejo.** Va bien si solo interesan los últimos: los registros de un programa o los segundos recientes de una cámara de seguridad.
+
+## Cuánto cuesta
+
+| Operación | Tiempo |
+|---|---|
+| Meter | `O(1)`, amortizado si puede crecer |
+| Sacar | `O(1)` |
+| Leer el que está en el puesto k | `O(1)`: posición (frente + k) mod capacidad |
+| Memoria | `O(capacidad)`, reservada desde el principio |
+
+## Inténtalo
+
+<Construyelo ejercicio="casillas-de-cola" pide="Esta vez se ve el arreglo por dentro: devuelve sus casillas tal como quedan, con −1 en las libres." />
+
+## Dudas frecuentes
+
+**¿Hay que borrar el dato al sacarlo?** Para que la cola funcione, no: se escribirá encima. Pero si son objetos, déjalo en nada. Si no, el recolector de basura cree que lo sigues usando.
+
+**¿Por qué algunas usan tamaños como 16 o 32?** Con potencias de dos, el módulo se puede calcular con una operación de bits, que es muy rápida. Es un detalle de las librerías.
+
+**¿Cuándo no me conviene?** Si no sabes el tamaño y no quieres mudanzas, mira la lista enlazada de la próxima lección.
+
+<Ojo>
+
+**No recorras de 0 a cantidad − 1.** Los datos empiezan en `frente`. La posición del número i es `(frente + i) mod capacidad`.
+
+**Al crecer, no copies el arreglo tal cual.** Los datos que habían dado la vuelta quedarían en el lugar equivocado.
+
+</Ojo>
+
+## En resumen
+
+- No se mueven los datos: se mueve **la marca del frente**.
+- El **módulo** hace que después de la última casilla venga la 0.
+- Meter y sacar son `O(1)`. Guarda la **cantidad** para saber si está llena.

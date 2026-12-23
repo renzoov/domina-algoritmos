@@ -1,0 +1,106 @@
+---
+minutos: 10
+resumen: "Con las llaves justas, alguien puede volver lentísima tu tabla. Cómo funciona el problema y qué te protege."
+preguntas:
+  - pregunta: "¿Qué busca quien manda llaves elegidas?"
+    opciones:
+      - texto: "Leer los datos de la tabla"
+      - texto: "Que todas caigan en la misma casilla y el programa se ahogue"
+        bien: true
+      - texto: "Borrar llaves"
+    explica: "Convierte operaciones de O(1) en O(n)."
+  - pregunta: "¿Cómo ayuda mezclar un número secreto en el hash?"
+    opciones:
+      - texto: "Quien ataca ya no puede calcular qué llaves chocan"
+        bien: true
+      - texto: "Elimina todas las colisiones"
+      - texto: "Cifra los valores"
+    explica: "Sin conocer el secreto, no sabe a qué casilla va cada llave."
+  - pregunta: "¿Dónde hay más riesgo?"
+    opciones:
+      - texto: "En un programa que solo usa tus propios datos"
+      - texto: "En un servidor que guarda en una tabla lo que mandan los usuarios"
+        bien: true
+      - texto: "En una tabla pequeña y fija"
+    explica: "Hace falta que otra persona elija las llaves."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tu servidor recibe un formulario y guarda los campos en una tabla hash. Va perfecto con miles de personas. Un día, **una sola petición** de pocos megas deja el procesador al 100 % durante minutos. No hay ningún error en tu código. ¿Qué pasó?
+
+## Míralo paso a paso
+
+Los mismos seis datos, con dos elecciones distintas de llaves.
+
+<Dibujo id="ataque" />
+
+## La idea
+
+`O(1)` es el costo **de promedio**, y supone que las llaves se reparten. Si alguien conoce tu función hash, puede preparar llaves que caigan todas **en la misma casilla**. Entonces la tabla es una lista, y cada inserción la recorre entera.
+
+Las cuentas, para n llaves:
+
+| Llaves | Bien repartidas | Todas juntas |
+|---|---|---|
+| 6 | unos pocos pasos | 15 comparaciones |
+| 1000 | unos 1000 | unas 500 000 |
+| 100 000 | unos 100 000 | unos 5000 millones |
+
+La suma 0 + 1 + 2 + … + (n − 1) es n × (n − 1) ÷ 2: `O(n²)`. Poco esfuerzo para quien envía y muchísimo para quien recibe. Es una forma de **denegación de servicio**: no roba nada, pero impide que los demás usen la web.
+
+En 2011 se mostró en público que afectaba a la vez a muchos de los lenguajes usados en servidores. Desde entonces casi todos cambiaron algo.
+
+## Cómo se defienden los lenguajes
+
+**1. Un número secreto.** Al arrancar, el programa elige un número al azar, la **semilla**, y lo mezcla en cada hash. Las llaves preparadas en otra máquina ya no chocan en la tuya.
+
+Por eso en Python el hash de un texto cambia cada vez que lo ejecutas, y Go recorre sus mapas en un orden distinto cada vez.
+
+**2. Una función más fuerte.** Con una sencilla como la del 31 se pueden encontrar choques aunque haya semilla. Python y Rust usan de forma predeterminada funciones de la familia **SipHash**, pensadas para resistirlo. Son algo más lentas.
+
+**3. Que el peor caso no sea tan malo.** Java convierte las listas largas en árboles, y buscar baja de `O(n)` a `O(log n)`. Con 100 000 llaves en la misma casilla son unas 17 comparaciones, no 100 000.
+
+**4. Limitar lo que entra.** PHP acepta, si no lo cambias, 1000 campos por formulario. Aunque choquen todos, son como mucho 500 000 comparaciones: milisegundos.
+
+## Qué tienes que hacer tú
+
+1. **Usa la tabla de tu lenguaje** para datos que vienen de fuera. La que escribiste en la lección 16.4 es para aprender: su función es conocida por cualquiera.
+2. **Pon límites** al tamaño de lo que recibes y al número de campos.
+3. **Mantén actualizado** el lenguaje. Estas defensas mejoran con las versiones.
+4. No cambies la función por una «más rápida» si las llaves las eligen los usuarios. En un programa interno, con tus propios datos, sí es razonable.
+
+### ¿Y en los concursos de programación?
+
+Pasa lo mismo a otra escala. En algunas webs, los participantes ven el código de los demás y preparan casos que hacen chocar la función estándar. Quien compite suele mezclar la hora de inicio en el hash.
+
+## La lección de fondo
+
+Cuando alguien diga «`O(1)` de promedio», pregunta: **¿promedio sobre qué?** Si es sobre tus propios números al azar, nadie puede estropearlo. Si depende de que los datos sean normales, quien los elige manda. Volverás a verlo con *quicksort*, en la ruta 4.
+
+## Inténtalo
+
+<Construyelo ejercicio="comparaciones-al-guardar" pide="Cuenta las comparaciones. No necesitas guardar las llaves: basta con saber cuántas hay en cada casilla." />
+
+## Dudas frecuentes
+
+**¿Los números enteros también tienen el problema?** Sí, y es más fácil: con m casillas, los múltiplos de m caen todos en la 0. Varios lenguajes usan el propio número como hash, sin semilla.
+
+**¿Debería usar un hash de seguridad, como SHA-256?** Para una tabla, no: es demasiado lento. Esos sirven para comprobar que un archivo no cambió.
+
+**¿Sirve probar mi tabla con datos al azar?** Mide el caso normal, no este. Prueba también llaves que choquen: el peor caso existe aunque tú no lo busques.
+
+<Ojo>
+
+**No dependas del orden de una tabla hash en tus pruebas.** Con la semilla aleatoria, una prueba puede pasar hoy y fallar mañana. Ordena antes de comparar.
+
+</Ojo>
+
+## En resumen
+
+- Llaves elegidas para chocar: de `O(1)` a **`O(n)`** por operación.
+- Defensas: **semilla secreta**, función fuerte, árboles y límites.
+- Para datos de fuera, usa la tabla **de tu lenguaje**.

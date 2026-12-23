@@ -1,0 +1,13 @@
+---
+// El código de un solo lenguaje, sin importar cuál eligió el alumno: para las lecciones dedicadas a un lenguaje.
+import Lineas from './Lineas.astro';
+import { leerCodigo } from '../../lib/codigo';
+import type { Lenguaje } from '../../data/lenguajes';
+interface Props { algoritmo: string; lenguaje: Lenguaje }
+const c = (await leerCodigo(Astro.props.algoritmo)).find((x) => x.lenguaje === Astro.props.lenguaje)!;
+---
+<div class="solo"><Lineas codigo={c} siempre /><p>Verificado con {c.nombre} {c.version}</p></div>
+<style>
+  .solo { border: 1px solid var(--borde); background: var(--panel); }
+  p { padding: 0 18px 12px; font-size: .9rem; color: var(--texto2); }
+</style>

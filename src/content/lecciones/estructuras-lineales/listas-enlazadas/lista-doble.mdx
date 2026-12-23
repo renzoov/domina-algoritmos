@@ -1,0 +1,126 @@
+---
+minutos: 12
+resumen: "Con una flecha a cada lado se puede ir hacia atrás y quitar un nodo en O(1), sin buscar a su anterior."
+preguntas:
+  - pregunta: "¿Qué puede hacer una lista doble que una simple no puede en O(1)?"
+    opciones:
+      - texto: "Ir a la posición k"
+      - texto: "Quitar un nodo que ya tienes"
+        bien: true
+      - texto: "Buscar un valor"
+    explica: "El nodo conoce a su anterior, así que no hay que recorrer nada."
+  - pregunta: "Al quitar un nodo del medio, ¿cuántos enlaces de los vecinos cambian?"
+    opciones:
+      - texto: "1"
+      - texto: "2"
+        bien: true
+      - texto: "4"
+    explica: "El siguiente del de la izquierda y el anterior del de la derecha."
+  - pregunta: "¿Cuál es el precio de una lista doble?"
+    opciones:
+      - texto: "Un enlace más por nodo, y más cosas que mantener"
+        bien: true
+      - texto: "Buscar es más lento"
+      - texto: "No se puede recorrer hacia delante"
+    explica: "Más memoria, y cada cambio toca el doble de enlaces."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+En el navegador pulsas «Atrás» y después «Adelante». Vas y vienes por la misma lista de páginas. Con una lista simple solo se puede **avanzar**: para retroceder uno habría que empezar desde el principio.
+
+## Míralo paso a paso
+
+<Dibujo id="doble" />
+
+## La idea
+
+Cada nodo guarda **dos** enlaces: `anterior` y `siguiente`. La lista recuerda los dos extremos: `inicio` y `fin`. En los bordes, los enlaces señalan a nadie: el primero no tiene anterior y el último no tiene siguiente.
+
+Ganas dos cosas:
+
+1. **Ir en los dos sentidos.** Desde el fin también se recorre.
+2. **Quitar un nodo sin buscar.** En la lista simple necesitabas al anterior. Aquí, el propio nodo te lo dice.
+
+## Quitar un nodo
+
+Los dos vecinos se dan la mano por encima del que se va:
+
+```
+quitar(nodo)
+    si nodo.anterior es nada
+        inicio ← nodo.siguiente
+    si no
+        nodo.anterior.siguiente ← nodo.siguiente
+    si nodo.siguiente es nada
+        fin ← nodo.anterior
+    si no
+        nodo.siguiente.anterior ← nodo.anterior
+```
+
+Son dos preguntas independientes: ¿hay alguien a la izquierda? y ¿hay alguien a la derecha? Con eso quedan cubiertos los cuatro casos:
+
+| Nodo | A la izquierda | A la derecha | Qué cambia |
+|---|---|---|---|
+| Del medio | hay | hay | Los dos vecinos |
+| El primero | nadie | hay | `inicio` y su siguiente |
+| El último | hay | nadie | Su anterior y `fin` |
+| El único | nadie | nadie | `inicio` y `fin`: queda vacía |
+
+## El código
+
+<ElCodigo algoritmo="lista-doble" />
+
+`agregar` pone el nodo al final y **lo devuelve**. Quien lo guarde podrá quitarlo después en `O(1)`:
+
+| Operación | La lista | inicio | fin |
+|---|---|---|---|
+| Agregar 7 | 7 | 7 | 7 |
+| Agregar 3, y guardarlo como `medio` | 7 ⇄ 3 | 7 | 3 |
+| Agregar 9 | 7 ⇄ 3 ⇄ 9 | 7 | 9 |
+| Quitar `medio` | 7 ⇄ 9 | 7 | 9 |
+
+En Rust los nodos están en un `Vec` y los enlaces son posiciones. Una lista doble necesita que **dos** nodos señalen al mismo, y Rust solo permite un dueño por dato. Es la forma de «dos arreglos» que usas en los ejercicios. En este código, el hueco del nodo quitado no se reutiliza.
+
+## Dónde se usa
+
+- **El historial** del navegador o de un editor.
+- **Una caché que olvida lo menos usado**, llamada LRU. Una tabla hash dice dónde está el nodo, y la lista doble lo mueve al principio en `O(1)`. Es una pregunta clásica de entrevista, y la construirás en la ruta 11.
+- **Las listas de los lenguajes**: `LinkedList` de Java y de C#, y `list` de Go son dobles.
+
+## Cuánto cuesta
+
+| | Simple | Doble |
+|---|---|---|
+| Quitar un nodo que ya tienes | `O(n)`: buscar al anterior | `O(1)` |
+| Agregar o quitar en los extremos | El principio, `O(1)` | Los dos, `O(1)` |
+| Buscar | `O(n)` | `O(n)` |
+| Enlaces por nodo | 1 | 2 |
+
+## Inténtalo
+
+<Construyelo ejercicio="quita-de-doble" pide="Los enlaces son posiciones y −1 es nadie. Guarda los dos vecinos antes de cambiar nada." />
+
+## Dudas frecuentes
+
+**Si es mejor, ¿por qué existe la simple?** Porque gasta menos memoria y tiene menos enlaces que se puedan romper. Si solo avanzas y trabajas por el principio, la simple basta.
+
+**¿Cómo compruebo que está bien?** Con una frase que siempre debe cumplirse: **el anterior del siguiente de un nodo es él mismo**. Recórrela en los dos sentidos: deben salir los mismos valores, al revés.
+
+<Ojo>
+
+**Cambia los dos sentidos.** Si olvidas uno, la lista se ve bien hacia delante y mal hacia atrás. Es un fallo que puede pasar meses escondido.
+
+**Quitar el mismo nodo dos veces la rompe.** Sus enlaces siguen señalando a los antiguos vecinos. Dejarlos en «nadie» después de quitarlo ayuda a descubrirlo.
+
+</Ojo>
+
+## En resumen
+
+- Dos enlaces por nodo: **anterior** y **siguiente**.
+- Quitar un nodo que ya tienes es `O(1)`.
+- Más memoria y más cuidado: cada cambio afecta a **los dos sentidos**.

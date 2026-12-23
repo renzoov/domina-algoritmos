@@ -1,0 +1,141 @@
+---
+minutos: 11
+resumen: "Construye una pila de dos maneras, compara sus costos y descubre qué usa tu lenguaje."
+preguntas:
+  - pregunta: "En una pila hecha con un arreglo, ¿dónde conviene la cima?"
+    opciones:
+      - texto: "Al principio"
+      - texto: "Al final"
+        bien: true
+      - texto: "En el medio"
+    explica: "Al final no hay que mover a nadie. Al principio, a todos."
+  - pregunta: "¿Y en una lista enlazada simple?"
+    opciones:
+      - texto: "Al principio"
+        bien: true
+      - texto: "Al final"
+      - texto: "Da igual"
+    explica: "Poner y quitar al principio es O(1). Quitar el último obliga a buscar al penúltimo."
+  - pregunta: "¿Por qué poner en un arreglo dinámico es O(1) «amortizado»?"
+    opciones:
+      - texto: "Porque a veces falla"
+      - texto: "Porque de vez en cuando se muda a uno más grande"
+        bien: true
+      - texto: "Porque depende del valor"
+    explica: "La mudanza cuesta O(n), pero ocurre tan pocas veces que el promedio es constante."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Una pila es una promesa: poner, quitar y mirar, todo en `O(1)`. Ahora hay que cumplirla. Tienes dos materiales, el **arreglo** y la **lista enlazada**. ¿En qué extremo de cada uno pones la cima?
+
+## Míralo paso a paso
+
+Elige con qué está hecha. Las operaciones son las mismas.
+
+<Dibujo id="pila-por-dentro" />
+
+## Con un arreglo
+
+La cima es el **último** dato. Poner es agregar al final, y quitar es sacar el del final. Nadie más se mueve.
+
+Si la cima estuviera al principio, cada operación correría a todos los demás una casilla: `O(n)`. La misma estructura, por el lado equivocado, incumple la promesa.
+
+## Con una lista enlazada
+
+Aquí es al revés: la cima es el **primer** nodo.
+
+```
+poner(valor)
+    inicio ← Nodo(valor, inicio)
+
+quitar()
+    valor ← inicio.valor
+    inicio ← inicio.siguiente
+    devolver valor
+```
+
+Es «agregar al principio», que ya hiciste en la [lección 13.2](/estructuras-lineales/listas-enlazadas/lista-simple). Si la cima fuera el último, para quitarlo habría que buscar al penúltimo.
+
+La regla que sirve para los dos casos: **pon la cima donde agregar y quitar sea gratis.**
+
+## El código
+
+Esta es la versión con arreglo, la que se usa casi siempre:
+
+<ElCodigo algoritmo="pila" />
+
+Fíjate en que `datos` está escondido. Quien usa la pila solo ve sus operaciones, y por eso podrías cambiar el arreglo por una lista sin tocar el resto del programa.
+
+Con el ejemplo, así queda el arreglo por dentro:
+
+| Operación | datos | Devuelve |
+|---|---|---|
+| Al empezar | vacío | |
+| poner 7, 3 y 9 | 7, 3, 9 | |
+| quitar | 7, 3 | 9 |
+| cima | 7, 3 | 3 |
+
+## ¿Qué hacer si está vacía?
+
+Hay que decidirlo. Existen dos caminos, y en el código verás ambos:
+
+- **Lanzar un error.** Quitar de una pila vacía es un fallo de quien la usa, y conviene enterarse pronto.
+- **Devolver «nada».** Rust devuelve un `Option`, y el compilador obliga a mirar si hay algo dentro.
+
+Lo que no conviene es devolver un 0 o un −1: podrían ser datos de verdad.
+
+## Cuál conviene
+
+| | Con arreglo | Con lista enlazada |
+|---|---|---|
+| Poner | `O(1)` amortizado | `O(1)` siempre |
+| Quitar y mirar | `O(1)` | `O(1)` |
+| Memoria por dato | El dato, y algo de sitio libre | El dato y un enlace |
+| Datos juntos en la memoria | Sí | No |
+
+El arreglo gana casi siempre, porque sus datos están juntos. La lista tiene una ventaja: **ninguna** operación tarda más que las demás. Importa cuando no se admite ni una pausa, por ejemplo en el control de una máquina.
+
+## En tu lenguaje
+
+No hace falta que escribas la clase cada vez:
+
+| Lenguaje | Qué se usa |
+|---|---|
+| Python | Una lista: `append` y `pop` |
+| JavaScript y TypeScript | Un arreglo: `push` y `pop` |
+| Java | `ArrayDeque`: `push`, `pop` y `peek` |
+| C# | `Stack<T>`: `Push`, `Pop` y `Peek` |
+| Go | Un *slice*: `append` y recortar |
+| Rust | `Vec`: `push`, `pop` y `last` |
+| PHP | Un arreglo, o `SplStack` |
+
+Java también tiene una clase `Stack`, muy antigua. Su propia documentación recomienda usar `Deque` en su lugar.
+
+## Inténtalo
+
+Algunas pilas tienen un tamaño fijo. Si están llenas, no aceptan más. Cuando pasa, se habla de **desbordamiento de pila**, el *stack overflow* que da nombre a una web famosa.
+
+<Construyelo ejercicio="pila-con-limite" pide="No necesitas guardar los datos que entran. ¿Qué número basta con recordar?" />
+
+## Dudas frecuentes
+
+**¿Por qué escribir la clase si el arreglo ya lo hace?** Para aprender, y porque a veces quieres que nadie toque el medio. En un ejercicio corto, usa el arreglo directamente.
+
+**¿El sitio libre no es un desperdicio?** Un poco. Es el precio de no mudarse en cada operación, como viste en la [lección 11.4](/estructuras-lineales/arreglos/arreglos-dinamicos).
+
+<Ojo>
+
+**No uses el principio de un arreglo como cima.** `insert(0, x)` y `pop(0)` en Python, o `unshift` y `shift` en JavaScript, dan el resultado correcto, pero pueden costar `O(n)` cada vez.
+
+</Ojo>
+
+## En resumen
+
+- Arreglo: la cima va **al final**. Lista enlazada: **al principio**.
+- Las dos cumplen `O(1)`; el arreglo suele ser más rápido en la práctica.
+- Decide qué pasa al quitar de una pila **vacía**.

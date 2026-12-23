@@ -1,0 +1,82 @@
+---
+titulo: "Reto: elige tus herramientas"
+minutos: 20
+resumen: "El último reto de la ruta: las páginas visitadas recientemente, sin repetir, y la elección de estructura en casos reales."
+preguntas:
+  - pregunta: "Tienes una pila, una cola y metes 1, 2, 3 en las dos. Sacas uno de cada una. ¿Qué salen?"
+    opciones:
+      - texto: "3 de la pila y 1 de la cola"
+        bien: true
+      - texto: "1 de la pila y 3 de la cola"
+      - texto: "3 de las dos"
+    explica: "La pila entrega el más reciente; la cola, el más antiguo."
+  - pregunta: "Recorres una lista enlazada de n nodos pidiendo la posición 0, después la 1, después la 2… ¿Cuánto cuesta?"
+    opciones:
+      - texto: "O(n)"
+      - texto: "O(n log n)"
+      - texto: "O(n²)"
+        bien: true
+    explica: "Cada petición empieza desde el inicio."
+  - pregunta: "¿Qué estructura usarías para «los últimos 50 mensajes»?"
+    opciones:
+      - texto: "Una pila"
+      - texto: "Una cola doble con límite"
+        bien: true
+      - texto: "Un conjunto"
+    explica: "Entra el nuevo por un lado y se olvida el más viejo por el otro."
+  - pregunta: "Un ciclo de n vueltas pregunta «¿está en esta lista?». ¿Cómo lo mejoras?"
+    opciones:
+      - texto: "Ordenando la lista en cada vuelta"
+      - texto: "Convirtiéndola en un conjunto antes del ciclo"
+        bien: true
+      - texto: "Con una lista enlazada"
+    explica: "De O(n²) a O(n) de promedio."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Es el último reto de **Estructuras lineales**. Reúne la ruta entera: arreglos, cadenas, listas, pilas, colas y tablas hash.
+
+## Primera parte
+
+<Clasifica titulo="Elige una" pide="Busca la operación que más se repite y pregúntate qué estructura la hace barata." opciones={["Arreglo", "Pila", "Cola", "Tabla hash", "Lista doble"]} casos={[{ texto: "Las temperaturas de cada hora del año, para leer la hora número k.", es: "Arreglo", porque: "Leer una posición es O(1), y la cantidad no cambia." }, { texto: "Encontrar a un cliente por su número de documento.", es: "Tabla hash", porque: "Se busca por una llave." }, { texto: "Las funciones que se van llamando unas a otras.", es: "Pila", porque: "La última en empezar es la primera en acabar." }, { texto: "Clientes que esperan que se libere una mesa.", es: "Cola", porque: "Pasa primero quien llegó antes." }, { texto: "Pestañas abiertas: cada una conoce su nodo y se cierra o se mueve en cualquier momento.", es: "Lista doble", porque: "El nodo ya está localizado: quitarlo es O(1)." }, { texto: "Contar cuántas veces aparece cada palabra de un libro.", es: "Tabla hash", porque: "De palabra a cantidad." }]} />
+
+## Segunda parte
+
+Tu navegador tiene un menú con las **últimas páginas visitadas**. Si entras tres veces en la misma, sale **una** vez, en el puesto de la visita más reciente.
+
+Recibes las visitas, de la más antigua a la más nueva, y un número k. Devuelve las k páginas distintas más recientes, **de la más reciente a la más antigua**.
+
+Con a, b, c, b, d y k = 3 el resultado es **d, b, c**.
+
+**Pista 1.** ¿Por qué extremo conviene empezar? Si recorres desde el principio, no sabes si una página volverá a aparecer.
+
+**Pista 2.** Desde el final, la **primera** vez que ves una página es su visita más reciente. Las demás se saltan.
+
+**Pista 3.** Necesitas dos cosas: responder «¿ya la vi?» y recordar un orden. ¿Qué dos estructuras lo hacen?
+
+| Mira | ¿Vista? | Resultado |
+|---|---|---|
+| d | No | d |
+| b | No | d, b |
+| c | No | d, b, c: ya son 3, **para** |
+
+<Construyelo ejercicio="paginas-recientes" pide="Un conjunto para lo visto y una lista para el orden. No sigas mirando cuando ya tengas k." />
+
+En el peor caso se recorren todas las visitas: `O(n)`. La memoria extra es `O(k)`, porque nunca guardas más de k páginas.
+
+### ¿Y si las visitas no paran de llegar?
+
+Aquí las tienes todas de golpe. En un navegador de verdad llegan de una en una, y no quieres recorrer todo cada vez. Entonces, al visitar una página que ya estaba, hay que **sacarla del medio y ponerla delante** en `O(1)`. Es la pareja de tabla hash y lista doble. La construirás entera en la ruta 11.
+
+## Lo que te llevas de la ruta
+
+- **Arreglo:** datos juntos. Salta a cualquier posición; empieza siempre por él.
+- **Cadena:** un arreglo de caracteres que muchas veces no se puede cambiar.
+- **Lista enlazada:** cambia enlaces en vez de mover datos.
+- **Pila** y **cola:** menos permisos, a cambio de claridad y `O(1)`.
+- **Tabla hash:** calcula dónde está el dato en vez de buscarlo.
+
+Y una idea por encima de todas: elegir bien la estructura suele importar más que escribir un algoritmo ingenioso.
+
+Lo siguiente es la ruta 4, **Buscar y ordenar**. Usarás estos arreglos para responder dos preguntas: ¿dónde está? y ¿en qué orden van?

@@ -1,0 +1,112 @@
+---
+minutos: 11
+resumen: "Se compara letra por letra, hasta la primera diferencia. Por qué «10» va antes que «9» y «Zorro» antes que «ana»."
+preguntas:
+  - pregunta: "¿Cuál va primero al comparar por números de carácter?"
+    opciones:
+      - texto: "ana"
+      - texto: "Zorro"
+        bien: true
+      - texto: "Son iguales"
+    explica: "Z es 90 y a es 97. Las mayúsculas van antes que todas las minúsculas."
+  - pregunta: "¿Por qué «10» va antes que «9» si son textos?"
+    opciones:
+      - texto: "Porque tiene más letras"
+      - texto: "Porque el carácter 1 va antes que el 9"
+        bien: true
+      - texto: "Es un error del lenguaje"
+    explica: "Se decide en la primera letra distinta. Como números, 9 es menor."
+  - pregunta: "¿Cuánto cuesta ordenar n textos de largo L, en el peor caso?"
+    opciones:
+      - texto: "O(n log n)"
+      - texto: "O(L × n log n)"
+        bien: true
+      - texto: "O(L)"
+    explica: "Son n log n comparaciones y cada una puede mirar L letras."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Ordenas unos archivos y salen así: foto1, foto10, foto2. Ordenas unos nombres y «Zorro» aparece antes que «ana». La computadora no se equivoca: sigue una regla que **no es la tuya**.
+
+## Míralo paso a paso
+
+<Dibujo id="comparar" />
+
+## La idea
+
+Es el orden de un diccionario, llamado **lexicográfico**:
+
+1. Compara la primera letra de cada texto, después la segunda, y así.
+2. En la **primera diferencia** se decide. Lo que venga después no importa.
+3. Si uno se acaba antes, **el más corto va primero**: «sol» antes que «soldado».
+
+¿Y cómo se comparan dos letras? Por su punto de código: 0 a 9 son del 48 al 57; A a Z, del 65 al 90; a a z, del 97 al 122. De ahí salen las sorpresas:
+
+| Textos | Orden | Por qué |
+|---|---|---|
+| Zorro y ana | Zorro, ana | Z es 90 y a es 97 |
+| 10 y 9 | 10, 9 | 1 es 49 y 9 es 57 |
+| ñandú y zapato | zapato, ñandú | z es 122 y ñ, 241 |
+| foto10 y foto2 | foto10, foto2 | En la quinta posición, 1 va antes que 2 |
+
+## El código
+
+Devuelve −1 si va primero a, 1 si va primero b y 0 si son iguales.
+
+<ElCodigo algoritmo="comparar-textos" />
+
+Con «casa» y «casco», paso a paso:
+
+| Posición | a | b | Qué pasa |
+|---|---|---|---|
+| 0 | c | c | Iguales, sigue |
+| 1 | a | a | Iguales, sigue |
+| 2 | s | s | Iguales, sigue |
+| 3 | a | c | a es 97 y c es 99: devuelve **−1** |
+
+El ciclo solo llega hasta el largo del **más corto**, para no leer una letra que no existe. Si termina sin diferencias, uno es el comienzo del otro, o son iguales, y lo deciden los largos.
+
+¿Por qué −1, 0 y 1? Es la costumbre que esperan las funciones de ordenar: les das una comparación y ellas deciden el orden.
+
+## Cuánto cuesta
+
+En el peor caso se miran todas las letras del más corto: `O(L)`. Con textos al azar casi siempre se decide enseguida.
+
+Importa al ordenar. Ordenar n números cuesta `O(n log n)` comparaciones de un paso. Con textos, cada comparación puede costar L: `O(L × n log n)`. Si todos empiezan igual, como las direcciones `https://www.`, esas letras repetidas se comparan **una y otra vez**.
+
+Para saber si dos textos son **iguales** hay un atajo: si miden distinto, no lo son. Se responde sin mirar una letra.
+
+## Ordenar como espera una persona
+
+- **Sin distinguir mayúsculas:** compara las versiones en minúsculas.
+- **Con la ñ y las tildes en su sitio:** usa las reglas del idioma. En JavaScript, `a.localeCompare(b, 'es')`; en Java, `Collator`; en C#, `StringComparer` con la cultura.
+- **Números dentro del texto:** `localeCompare` acepta `{ numeric: true }`, y entonces foto2 va antes que foto10. Otra salida es escribir foto02.
+
+## Inténtalo
+
+<Construyelo ejercicio="prefijo-comun" pide="Avanza posición por posición mientras todas las palabras tengan la misma letra. ¿Quién marca hasta dónde se puede mirar?" />
+
+## Dudas frecuentes
+
+**¿Por qué en Java `==` a veces dice que dos textos iguales no lo son?** Porque pregunta si son **el mismo objeto**. Para comparar el contenido está `equals`. A veces `==` acierta, porque Java comparte los textos escritos en el código, y eso lo hace más traicionero.
+
+**¿Cómo ordeno números guardados como texto?** Conviértelos a números antes de comparar.
+
+<Ojo>
+
+**El orden por idioma no sirve para todo.** Para claves, códigos o búsqueda binaria usa siempre la misma regla, la simple. Si ordenas con una y buscas con otra, no encontrarás lo que sí está.
+
+**La ñ puede estar escrita de dos formas.** Normaliza antes de comparar, como viste en la lección anterior.
+
+</Ojo>
+
+## En resumen
+
+- Decide la **primera letra distinta**; si no hay, gana el más corto.
+- Las letras se comparan por su **número**: mayúsculas antes que minúsculas.
+- Para mostrar listas a personas, usa las **reglas del idioma**.

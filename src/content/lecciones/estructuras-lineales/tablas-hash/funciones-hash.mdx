@@ -1,0 +1,125 @@
+---
+minutos: 11
+resumen: "Qué convierte a una función hash en buena: ser rápida, repetir siempre el resultado y repartir bien. Y por qué aparece tanto el 31."
+preguntas:
+  - pregunta: "¿Qué pasa si el hash de una llave cambia de una vez a otra?"
+    opciones:
+      - texto: "No la encontrarías: buscarías en otra casilla"
+        bien: true
+      - texto: "La tabla se ordena"
+      - texto: "Nada"
+    explica: "Lo primero que se le pide es dar siempre lo mismo para la misma llave."
+  - pregunta: "¿Por qué sumar las letras es mala idea?"
+    opciones:
+      - texto: "Porque es lento"
+      - texto: "Porque las mismas letras en otro orden dan lo mismo"
+        bien: true
+      - texto: "Porque no funciona con la z"
+    explica: "«amor», «roma», «ramo» y «mora» van siempre a la misma casilla."
+  - pregunta: "¿Por qué se aplica el módulo en cada paso y no solo al final?"
+    opciones:
+      - texto: "Para que el número no se haga enorme"
+        bien: true
+      - texto: "Para que sea más lento y más seguro"
+      - texto: "Porque el resultado es distinto"
+    explica: "El resultado es el mismo, pero nunca hay números que no quepan."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Sumar las letras funcionó con tres frutas. Con un diccionario de 100 000 palabras sería un desastre: una palabra de diez letras suma como mucho 260. Aunque tengas un millón de casillas, **casi todas quedarían vacías** y las palabras se amontonarían en unas pocas.
+
+## Míralo paso a paso
+
+Compara las dos funciones con «amor» y «roma».
+
+<Dibujo id="hash-letras" />
+
+## Las tres condiciones
+
+Una función hash para una tabla tiene que ser:
+
+1. **Repetible.** La misma llave da siempre el mismo número. Sin esto no volverías a encontrar nada.
+2. **Rápida.** Se calcula en cada operación.
+3. **Repartidora.** Llaves distintas, incluso muy parecidas, deben caer en casillas distintas la mayoría de las veces.
+
+Las dos primeras las cumple cualquier suma. La difícil es la tercera.
+
+## Multiplicar antes de sumar
+
+El fallo de la suma es que no le importa el **orden**. Se arregla multiplicando lo acumulado antes de sumar cada letra:
+
+```
+h ← 0
+para cada letra
+    h ← h × 31 + letra
+```
+
+Con a = 1, b = 2…, «ab» es 1 × 31 + 2 = 33, y «ba» es 2 × 31 + 1 = 63. Cada posición pesa distinto, igual que en el número 12 el 1 vale diez y en el 21 vale uno. Es escribir la palabra como si fuera un número en base 31.
+
+¿Por qué 31? Es impar y primo, no comparte divisores con los tamaños más usados y es rápido de multiplicar. Lo usa Java para sus textos. No es mágico: hay otros que también sirven.
+
+## Que el número no explote
+
+Con una palabra larga, h se hace gigantesco. En Java o Go se desborda; en JavaScript pierde precisión. La salida es aplicar el módulo **en cada paso**:
+
+`h ← (h × 31 + letra) mod casillas`
+
+El resultado final es el mismo que si lo aplicaras solo al terminar. Con «amor» y 7 casillas:
+
+| Letra | Sin reducir | Reduciendo |
+|---|---|---|
+| a = 1 | 1 | 1 |
+| m = 13 | 44 | (1 × 31 + 13) mod 7 = 2 |
+| o = 15 | 1379 | (2 × 31 + 15) mod 7 = 0 |
+| r = 18 | 42 767 | (0 × 31 + 18) mod 7 = **4** |
+
+Y 42 767 mod 7 también es **4**.
+
+## El código
+
+En vez de a = 1, usa el número de cada carácter, que ya conoces de la sección de cadenas. Así sirve para cualquier texto:
+
+<ElCodigo algoritmo="funcion-hash" />
+
+Con 101 casillas, «amor» cae en la 48 y «roma», en la 5. La `a` es 97, así que el resultado no coincide con el de la tabla de arriba.
+
+## Otros tipos de llave
+
+- **Un número entero:** a menudo él mismo, `n mod casillas`.
+- **Varios campos**, como una fecha: se combinan igual que las letras, `(día × 31 + mes) × 31 + año`.
+- **Un decimal:** cuidado. 0,1 + 0,2 no es exactamente 0,3, así que serían llaves distintas. Evítalos.
+
+## Cuánto cuesta
+
+`O(k)`, con k el largo del texto: se mira cada carácter. Con llaves cortas se considera constante. Si usas textos de un millón de letras como llave, ya no lo es.
+
+## Inténtalo
+
+<Construyelo ejercicio="hash-de-texto" pide="Aquí a vale 1. Aplica el módulo dentro del ciclo: una de las pruebas tiene un texto largo." />
+
+## Dudas frecuentes
+
+**¿Tengo que escribir yo la función?** Casi nunca. Tu lenguaje trae una buena para textos y números. Entenderla sirve para saber qué puede salir mal, y para combinar los campos de tus propias llaves.
+
+**¿Cuántas casillas conviene tener?** Un número primo ayuda si la función es floja: con 10 casillas, los números terminados en 0 chocan todos. Muchas librerías usan potencias de dos, que son más rápidas, y lo compensan mezclando mejor los bits.
+
+**¿Existe una función sin colisiones?** Solo si conoces todas las llaves de antemano. Se llama hash perfecto. En general es imposible: hay infinitos textos y un número limitado de casillas.
+
+<Ojo>
+
+**No guardes en un archivo el hash que da tu lenguaje.** En Python, por ejemplo, el de un texto cambia cada vez que arrancas el programa. Es a propósito, y la razón está en la lección 16.9.
+
+**El módulo de un negativo puede ser negativo.** En Java, `−7 % 5` es −2, y no hay casilla −2. Usa `Math.floorMod`.
+
+</Ojo>
+
+## En resumen
+
+- **Repetible, rápida y que reparta bien.**
+- `h × 31 + letra` tiene en cuenta el orden; la suma, no.
+- El módulo **en cada paso** evita números enormes.

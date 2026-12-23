@@ -1,0 +1,130 @@
+---
+minutos: 12
+resumen: "Dos marcadores a distinta velocidad encuentran el medio y descubren un ciclo, sin memoria extra."
+preguntas:
+  - pregunta: "El rápido avanza de dos en dos. Cuando llega al final, ¿dónde está el lento?"
+    opciones:
+      - texto: "Al principio"
+      - texto: "En el medio"
+        bien: true
+      - texto: "En el penúltimo"
+    explica: "Recorrió la mitad de la distancia en el mismo tiempo."
+  - pregunta: "¿Qué significa que lento y rápido se encuentren después de empezar?"
+    opciones:
+      - texto: "Que la lista es impar"
+      - texto: "Que hay un ciclo"
+        bien: true
+      - texto: "Que la lista está ordenada"
+    explica: "En una lista con final, el rápido va siempre por delante y nunca se vuelven a cruzar."
+  - pregunta: "¿Qué ventaja tiene frente a recordar los nodos ya vistos en un conjunto?"
+    opciones:
+      - texto: "Es O(log n)"
+      - texto: "Usa O(1) de memoria extra"
+        bien: true
+      - texto: "Funciona con listas dobles"
+    explica: "Los dos son O(n) de tiempo. El conjunto guarda n nodos."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Dos preguntas sobre una lista que solo se puede recorrer hacia delante:
+
+1. ¿Cuál es el nodo del **medio**, si no sabes cuántos hay?
+2. ¿Tiene **final**, o alguien enlazó mal un nodo y da vueltas para siempre?
+
+La segunda da miedo: si la recorres para averiguarlo, tu programa no terminará.
+
+## Míralo paso a paso
+
+<Dibujo id="lento-rapido" />
+
+## La idea
+
+Dos marcadores salen juntos del inicio. **lento** avanza un nodo por vuelta y **rapido**, dos.
+
+**Para el medio.** Dos personas salen a la vez por el mismo camino, y una va al doble de velocidad. Cuando la rápida llega al final, la lenta va por la mitad.
+
+**Para el ciclo.** Las mismas dos personas, en una pista circular. La rápida acaba **alcanzando por detrás** a la lenta. En un camino recto, con final, nunca se volverían a cruzar.
+
+## El código
+
+<ElCodigo algoritmo="lento-rapido" />
+
+Las dos funciones son casi iguales. La condición del ciclo tiene dos partes, y las dos hacen falta:
+
+- **rapido no es nada**: si el número de nodos es par, el rápido se sale de la lista.
+- **rapido.siguiente no es nada**: si es impar, se queda en el último y no puede dar dos pasos.
+
+El medio, con 5 y con 6 nodos:
+
+| Vuelta | lento | rapido (5 nodos) | rapido (6 nodos) |
+|---|---|---|---|
+| 0 | 1 | 1 | 1 |
+| 1 | 2 | 3 | 3 |
+| 2 | **3** | 5: es el último, para | 5 |
+| 3 | **4** | | nadie, para |
+
+Con 5 nodos, el medio es el 3. Con 6 hay dos nodos en el centro, el 3 y el 4, y este código devuelve **el segundo**.
+
+## El ciclo, paso a paso
+
+Seis nodos, y el 6 vuelve a señalar al 3:
+
+| Vuelta | lento | rapido |
+|---|---|---|
+| 0 | 1 | 1 |
+| 1 | 2 | 3 |
+| 2 | 3 | 5 |
+| 3 | 4 | 3 |
+| 4 | **5** | **5** |
+
+En la vuelta 3, el rápido pasa del 5 al 6 y del 6 al 3. En la cuarta se encuentran.
+
+### ¿Y si se lo salta?
+
+Es la duda natural: el rápido va de dos en dos, ¿no podría pasar por encima? No. Cuando los dos están dentro del ciclo, mira la distancia que le falta al rápido para alcanzar al lento. En cada vuelta el lento se aleja 1 y el rápido se acerca 2: la distancia **baja justo 1**. 4, 3, 2, 1, 0. Pasa por todos los números, así que llega a 0 sin saltárselo.
+
+También se ve que termina pronto: una vez dentro, tarda como mucho lo que mide el ciclo. El total es `O(n)`.
+
+## Cuánto cuesta
+
+| Forma de buscar el ciclo | Tiempo | Memoria extra |
+|---|---|---|
+| Guardar los nodos vistos en un conjunto | `O(n)` de promedio | `O(n)` |
+| Lento y rápido | `O(n)` | `O(1)` |
+
+Este método se conoce como **la tortuga y la liebre**, y se atribuye a Robert Floyd.
+
+## Un marcador adelantado
+
+Hay una variante: los dos van a la misma velocidad, pero uno sale **antes**. Si le das 3 nodos de ventaja, cuando llegue al final el otro estará a 3 del final. Sirve para encontrar «el tercero desde el final» en una sola pasada. Lo usarás en el reto.
+
+## Inténtalo
+
+<Construyelo ejercicio="hay-ciclo" pide="Los enlaces son posiciones y −1 es el final. No uses un conjunto ni otra lista." />
+
+## Dudas frecuentes
+
+**¿Por qué comparar después de avanzar?** Porque al empezar los dos están en el mismo nodo. Si comparas antes, dirías que hay un ciclo en todas las listas.
+
+**¿Se comparan los valores?** No: los **nodos**. En 5 → 5 → 5 los valores coinciden y no hay ningún ciclo. En Python se usa `is`.
+
+**¿Puedo saber dónde empieza el ciclo?** Sí. Cuando se encuentren, lleva uno de los dos al inicio y avanza los dos **de uno en uno**: se cruzan justo donde empieza. En el ejemplo, uno sale del 1 y otro del 5: después 2 y 6; después **3 y 3**.
+
+<Ojo>
+
+**Comprueba `rapido` antes que `rapido.siguiente`.** Al revés, con un número par de nodos, el programa falla.
+
+**No llames a una función que recorra la lista** sin saber si tiene final. Contar los nodos de una lista con ciclo no acaba nunca.
+
+</Ojo>
+
+## En resumen
+
+- Lento de uno en uno y rápido de dos en dos: al acabar el rápido, el lento está **en el medio**.
+- Si se encuentran, hay un **ciclo**: la distancia baja de uno en uno y no se puede saltar.
+- `O(n)` de tiempo y `O(1)` de memoria.

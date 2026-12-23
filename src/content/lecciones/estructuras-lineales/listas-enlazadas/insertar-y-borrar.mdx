@@ -1,0 +1,128 @@
+---
+minutos: 12
+resumen: "Insertar es cambiar dos flechas y borrar, una. El orden importa: si te equivocas, pierdes media lista."
+preguntas:
+  - pregunta: "Vas a insertar un nodo nuevo después de A. ¿Qué haces primero?"
+    opciones:
+      - texto: "Que A señale al nuevo"
+      - texto: "Que el nuevo señale al siguiente de A"
+        bien: true
+      - texto: "Da igual el orden"
+    explica: "Si cambias A primero, nadie recuerda dónde estaba el resto de la lista."
+  - pregunta: "Para borrar un nodo en una lista simple necesitas…"
+    opciones:
+      - texto: "El nodo anterior"
+        bien: true
+      - texto: "El último nodo"
+      - texto: "El largo de la lista"
+    explica: "La flecha que cambia es la del anterior, y el nodo no sabe quién es."
+  - pregunta: "¿Cuánto cuesta borrar un valor si solo tienes el inicio?"
+    opciones:
+      - texto: "O(1)"
+      - texto: "O(n), porque hay que buscarlo"
+        bien: true
+      - texto: "O(n²)"
+    explica: "Cambiar la flecha es O(1); encontrar dónde, O(n)."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+En un arreglo, meter un dato en medio obliga a mover a todos los de la derecha. En una lista enlazada **nadie se mueve**: solo cambian flechas. Pero hay que cambiarlas en el orden correcto. Si no, la mitad de la lista desaparece.
+
+## Míralo paso a paso
+
+Prueba las cuatro operaciones. La última está mal hecha a propósito.
+
+<Dibujo id="cambios-enlazada" />
+
+## Insertar después de un nodo
+
+Quieres poner el 5 entre el 3 y el 9, y ya estás en el 3:
+
+1. El nuevo señala al que seguía: `nuevo.siguiente ← nodo.siguiente`.
+2. El nodo señala al nuevo: `nodo.siguiente ← nuevo`.
+
+Piensa en una cadena humana cruzando un río. Quien entra **primero agarra la mano del de delante**, y solo entonces el de atrás suelta. Si suelta antes, los de delante se van con la corriente.
+
+| Paso | El 3 señala a | El 5 señala a | ¿Quién llega al 9? |
+|---|---|---|---|
+| Al empezar | 9 | nadie | el 3 |
+| 1 | 9 | 9 | el 3 y el 5 |
+| 2 | 5 | 9 | el 5 |
+
+En la última columna **siempre hay alguien**. Al revés, habría un momento sin nadie, y ese 9 ya no se podría recuperar.
+
+En casi todos los lenguajes los dos pasos caben en una línea, `nodo.siguiente = nuevo Nodo(valor, nodo.siguiente)`, porque la parte derecha se calcula antes.
+
+## Borrar
+
+Para quitar el 3 de 7 → 3 → 9, el **7** tiene que señalar al 9:
+
+`anterior.siguiente ← anterior.siguiente.siguiente`
+
+Léelo despacio: «mi siguiente pasa a ser el siguiente de mi siguiente». El 3 queda fuera porque nadie lo señala.
+
+El detalle importante es que la flecha que cambia **no es la del nodo que se va**, sino la del anterior. Por eso, al buscar, hay que pararse **uno antes** y mirar hacia delante.
+
+### El primero es especial
+
+El primer nodo no tiene anterior. Para borrarlo se cambia el `inicio`: `inicio ← inicio.siguiente`. Ese caso aparte es fácil de olvidar. En la lección 13.6 verás cómo hacerlo desaparecer.
+
+## El código
+
+<ElCodigo algoritmo="cambios-enlazada" />
+
+La función `borrar` devuelve el inicio, porque **puede haber cambiado**. Por eso se usa así: `inicio ← borrar(inicio, 7)`.
+
+Borrar el 9 de 7 → 3 → 5 → 9:
+
+| anterior | anterior.siguiente | ¿Es 9? |
+|---|---|---|
+| 7 | 3 | No: avanza |
+| 3 | 5 | No: avanza |
+| 5 | 9 | Sí: el 5 señala a lo que señalaba el 9, **nadie** |
+
+El 5 es ahora el último, y no hizo falta ningún caso especial para el final.
+
+La versión de Rust no lleva «anterior»: camina por las **flechas** en vez de por los nodos. La primera flecha es la propia variable `inicio`, así que borrar el primero es igual que borrar cualquiera.
+
+## Cuánto cuesta
+
+| Operación | Tiempo |
+|---|---|
+| Insertar después de un nodo que ya tienes | `O(1)` |
+| Borrar el siguiente a un nodo que ya tienes | `O(1)` |
+| Borrar por valor, desde el inicio | `O(n)`: hay que buscarlo |
+| Memoria extra | `O(1)` |
+
+«Insertar en una lista enlazada es `O(1)`» es verdad **cuando ya estás ahí**. Si primero tienes que llegar, el total es `O(n)`, como en el arreglo.
+
+## Inténtalo
+
+<Construyelo ejercicio="borra-primero-igual" pide="Los enlaces son posiciones y −1 es el final. Lleva dos variables: el nodo que miras y su anterior." />
+
+## Dudas frecuentes
+
+**¿Y si el valor no está?** El recorrido llega al final sin cambiar nada y devuelve el mismo inicio. No es un error.
+
+**¿Qué pasa con el nodo quitado?** Sigue existiendo hasta que se limpie, y su flecha todavía señala a la lista. Si lo guardas para usarlo después, bórrale el enlace.
+
+**¿Cómo inserto antes de un nodo?** En una lista simple necesitas el anterior. Hay un truco: insertar después e **intercambiar los valores**. Con una lista doble no hace falta.
+
+<Ojo>
+
+**Al borrar varios, no avances después de borrar.** En 3 → 3 → 9, si quitas el primer 3 y avanzas, te saltas el segundo. Avanza solo si **no** borraste.
+
+**Dibújalo.** Con tres cajas y unas flechas en papel, el orden se ve solo. Nadie lo hace bien de memoria las primeras veces.
+
+</Ojo>
+
+## En resumen
+
+- Insertar: **primero** la flecha del nuevo; **después**, la del anterior.
+- Borrar: cambia la flecha del **anterior**.
+- El cambio es `O(1)`; llegar hasta el sitio, `O(n)`.

@@ -10,3 +10,5 @@ copia[0] = 0;                     // lista no cambia
 // @fin
 console.log(ultimo);
 for (const x of [tramo, lista, copia]) console.log(x.join(' '));
+
+export {};

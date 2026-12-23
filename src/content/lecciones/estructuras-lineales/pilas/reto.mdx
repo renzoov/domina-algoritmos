@@ -1,0 +1,84 @@
+---
+titulo: "Reto: el camino más corto a una carpeta"
+minutos: 18
+resumen: "Simplifica la ruta de una carpeta con una pila y decide qué problemas la necesitan."
+preguntas:
+  - pregunta: "Pones 1, 2 y 3, quitas dos y pones 4. ¿Qué hay, del fondo a la cima?"
+    opciones:
+      - texto: "1, 4"
+        bien: true
+      - texto: "3, 4"
+      - texto: "1, 2, 4"
+    explica: "Salen el 3 y el 2. El 4 queda sobre el 1."
+  - pregunta: "¿Cuánto vale 6 2 1 + ÷ en posfija?"
+    opciones:
+      - texto: "4"
+      - texto: "2"
+        bien: true
+      - texto: "3"
+    explica: "2 + 1 = 3, y 6 ÷ 3 = 2."
+  - pregunta: "Una pila hecha con lista enlazada simple tiene la cima en el último nodo. ¿Qué operación sale cara?"
+    opciones:
+      - texto: "Mirar"
+      - texto: "Quitar"
+        bien: true
+      - texto: "Preguntar si está vacía"
+    explica: "Hay que encontrar al penúltimo: O(n)."
+  - pregunta: "En la pila de mínimos hay 8, 4, 4, 2. ¿Cuál es el mínimo después de quitar una vez?"
+    opciones:
+      - texto: "2"
+      - texto: "4"
+        bien: true
+      - texto: "8"
+    explica: "Se quita el 2, y la nueva cima es 4."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Este reto junta las siete lecciones: reconocer cuándo hace falta una pila, usarla con cuidado cuando está vacía y las preguntas de **Ponte a prueba**.
+
+## Primera parte
+
+<Clasifica titulo="¿Hace falta una pila?" pide="Pregúntate si lo más reciente se atiende primero." opciones={["Sí, una pila", "No hace falta"]} casos={[{ texto: "Comprobar que las etiquetas de un HTML se cierran en orden.", es: "Sí, una pila", porque: "La última que se abre es la primera que se cierra." }, { texto: "Atender a los pacientes por orden de llegada.", es: "No hace falta", porque: "Va primero el más antiguo: eso es una cola, la próxima sección." }, { texto: "Volver a la página anterior del navegador.", es: "Sí, una pila", porque: "Se vuelve a la última visitada." }, { texto: "Sumar todos los números de un arreglo.", es: "No hace falta", porque: "Basta una variable: no queda nada pendiente." }, { texto: "Comprobar paréntesis, si solo hay de un tipo.", es: "No hace falta", porque: "Todos los pendientes son iguales: con contarlos es suficiente." }, { texto: "Recorrer carpetas dentro de carpetas sin usar recursión.", es: "Sí, una pila", porque: "Guarda las carpetas que faltan por mirar." }]} />
+
+## Segunda parte
+
+En una ruta como `/fotos/viaje/../casa`, dos puntos significan «**sube a la carpeta de arriba**», y un punto, «quédate aquí». Esa ruta se puede escribir más corta: `/fotos/casa`.
+
+Los sistemas operativos y los servidores web lo hacen todo el tiempo. No es solo por orden: si un servidor no simplifica la ruta, alguien puede pedir `/fotos/../../claves` y salir de la carpeta permitida.
+
+Escribe una función que devuelva la ruta más corta. Las reglas:
+
+- Las barras repetidas cuentan como una.
+- Desde la raíz, `/`, no se puede subir más: `..` no hace nada.
+- El resultado empieza por `/` y no termina en `/`, salvo que sea la raíz.
+- Tres puntos, `...`, es un nombre normal.
+
+**Pista 1.** Parte el texto por las barras. ¿Qué piezas salen de `/a//b/`? Habrá algunas vacías: sáltalas.
+
+**Pista 2.** `..` borra **la última** carpeta que sigue en pie. «La última» te dice qué estructura usar.
+
+**Pista 3.** Al final, la pila tiene la respuesta del fondo a la cima. Une las piezas con `/`.
+
+Con `/fotos/viaje/../casa`:
+
+| Pieza | Qué hace | Pila |
+|---|---|---|
+| fotos | Poner | fotos |
+| viaje | Poner | fotos, viaje |
+| .. | Quitar | fotos |
+| casa | Poner | fotos, casa |
+
+<Construyelo ejercicio="simplifica-ruta" pide="Cada pieza cae en uno de tres casos: se salta, quita o pone. Cuidado con la pila vacía." />
+
+Se mira cada pieza una vez: `O(n)` de tiempo y `O(n)` de memoria.
+
+## Lo que te llevas
+
+- Una pila sirve cuando **lo más reciente se atiende primero**.
+- Pon la cima donde agregar y quitar sea `O(1)`: el final del arreglo.
+- Pregunta siempre si está **vacía** antes de quitar.
+- La recursión es una pila que lleva el lenguaje; puedes llevarla **tú**.
+- Al lado de cada dato puedes guardar **la respuesta hasta ahí**.
+
+En la siguiente sección cambia una sola regla, y con ella todo lo demás: sale primero **el que llegó antes**. Es la cola.
