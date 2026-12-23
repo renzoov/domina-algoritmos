@@ -1,0 +1,116 @@
+---
+minutos: 10
+resumen: "Cambiar sin destruir. Cada cambio crea una versión nueva que comparte casi todo con la anterior."
+preguntas:
+  - pregunta: "¿Qué pasa con la versión vieja al insertar?"
+    opciones:
+      - texto: "Se borra"
+      - texto: "Sigue existiendo, intacta"
+        bien: true
+      - texto: "Se copia entera"
+    explica: "Nadie ha tocado sus nodos."
+  - pregunta: "¿Qué nodos se copian?"
+    opciones:
+      - texto: "Todos"
+      - texto: "Los del camino de la raíz al cambio"
+        bien: true
+      - texto: "Solo la hoja"
+    explica: "Los demás se comparten entre las dos versiones."
+  - pregunta: "¿Por qué es seguro compartir nodos?"
+    opciones:
+      - texto: "Porque ninguno cambia nunca"
+        bien: true
+      - texto: "Porque son pequeños"
+      - texto: "No es seguro"
+    explica: "Si uno pudiera cambiar, cambiaría en todas las versiones."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un editor con «deshacer». Un juego que vuelve a una partida guardada. Una base de datos que saca un informe de cómo estaba todo a medianoche, mientras siguen llegando ventas.
+
+Necesitas **versiones antiguas**. Copiarlo todo en cada cambio es muy lento: con un millón de datos y mil cambios, mil millones de copias.
+
+## Míralo paso a paso
+
+<Dibujo id="mas-versiones" />
+
+## La idea
+
+**Nunca cambies un nodo.** Si algo tiene que ser distinto, crea otro.
+
+Para insertar el 8 en el árbol, el 7 tendría que apuntar a él. Como no se puede cambiar, se hace **una copia** del 7. Pero el 6 apunta al 7 viejo: otra copia. Y la raíz, otra. Se copia **el camino**, y nada más.
+
+Todo lo que cuelga a los lados **se comparte**. La raíz nueva apunta al 2 de siempre, con sus hijos.
+
+Al final hay dos raíces. Si empiezas por la vieja, ves la versión 1. Si empiezas por la nueva, la 2. A esto se le llama estructura **persistente**. No tiene que ver con guardar en disco: quiere decir que las versiones **permanecen**.
+
+## El código
+
+`con` no modifica: **devuelve otro árbol**. Fíjate en que es más corto que el [insertar normal](/arboles/arboles-binarios-de-busqueda/insertar):
+
+<ElCodigo algoritmo="arbol-persistente" />
+
+Insertando 4, 2, 6 y 8:
+
+| Versión | Tiene | Nodos nuevos |
+|---|---|---|
+| 1 | 4 | 1 |
+| 2 | 2 4 | 2 |
+| 3 | 2 4 6 | 2 |
+| 4 | 2 4 6 8 | 3 |
+
+En total, **8 nodos** para cuatro versiones completas. Copiándolo todo habrían sido 1 + 2 + 3 + 4 = 10. Con mil elementos, la diferencia es de unos diez mil contra medio millón.
+
+## Cuánto cuesta
+
+| Operación | Normal | Persistente |
+|---|---|---|
+| Buscar | altura | altura |
+| Insertar | altura | altura, copiando |
+| Volver a una versión | copiar todo | **1** |
+| Memoria por cambio | 1 nodo | altura |
+
+Con un árbol balanceado, cada versión cuesta unos 20 nodos para un millón de datos. Volver atrás es, literalmente, usar otra raíz.
+
+## Lo que se gana sin pedirlo
+
+**Hilos sin miedo.** Si nada cambia, varios hilos pueden leer a la vez sin ninguna protección.
+
+**Comparar es rápido.** Si dos versiones comparten un subárbol, es **el mismo nodo**: no hace falta mirar dentro. Así sabe React, en una web, qué parte de la pantalla no ha cambiado.
+
+**Menos sorpresas.** Le pasas tu lista a una función y sabes que no te la va a estropear.
+
+## Ya lo usas
+
+**Git** funciona así. Cada *commit* es una raíz que apunta a carpetas y archivos. Si cambias un archivo, se crean uno nuevo, su carpeta y la raíz. Todo lo demás se comparte con el *commit* anterior.
+
+También los lenguajes **funcionales**, como Clojure, Scala o Haskell: sus listas y mapas normales son persistentes. Usan nodos de hasta 32 hijos, para que el camino que se copia sea muy corto.
+
+## Inténtalo
+
+<Construyelo ejercicio="nodos-que-se-copian" pide="El camino desde la raíz hasta donde se cuelga, más el nuevo." />
+
+## Dudas frecuentes
+
+**¿Quién borra las versiones que ya no quiero?** El recolector de basura: al soltar una raíz, desaparecen los nodos que solo usaba ella. En Rust, `Rc` cuenta cuántos dueños tiene cada nodo.
+
+**¿Se puede con un arreglo?** Copiándolo entero, sí. Para hacerlo bien, se parte en trozos y se guarda como un árbol.
+
+**¿Es más lento?** Sí, unas cuantas veces, porque crea muchos nodos. Si no necesitas versiones ni hilos, usa la estructura normal.
+
+<Ojo>
+
+**Un solo cambio «rapidito» lo rompe todo.** Si modificas un nodo compartido, modificas **todas** las versiones que lo usan. Marca los campos como de solo lectura, y que el lenguaje te proteja.
+
+</Ojo>
+
+## En resumen
+
+- Los nodos **no cambian**: se copian los del **camino**.
+- Lo demás **se comparte** entre versiones.
+- Volver atrás es **cambiar de raíz**.

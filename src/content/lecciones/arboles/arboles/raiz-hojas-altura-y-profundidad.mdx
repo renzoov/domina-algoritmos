@@ -1,0 +1,117 @@
+---
+minutos: 9
+resumen: "Medir un árbol: cuánto hay que bajar para llegar a un nodo y cuánto queda debajo. De la altura depende casi todo."
+preguntas:
+  - pregunta: "¿Qué profundidad tiene la raíz?"
+    opciones:
+      - texto: "0"
+        bien: true
+      - texto: "1"
+      - texto: "La altura del árbol"
+    explica: "Está a cero ramas de sí misma."
+  - pregunta: "¿Desde dónde se mide la altura de un nodo?"
+    opciones:
+      - texto: "Desde la raíz"
+      - texto: "Desde la hoja más lejana que tiene debajo"
+        bien: true
+      - texto: "Desde cualquier hoja"
+    explica: "Es el camino más largo hacia abajo."
+  - pregunta: "¿Cuántos nodos caben en el nivel 3 de un árbol donde cada uno tiene dos hijos?"
+    opciones:
+      - texto: "3"
+      - texto: "6"
+      - texto: "8"
+        bien: true
+    explica: "Se duplican en cada nivel: 1, 2, 4, 8."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Dos árboles tienen los mismos mil nodos. En uno llegas a cualquiera en 9 pasos; en el otro, a veces hacen falta 999. No es la cantidad lo que importa, sino **la forma**. Necesitas palabras para medirla.
+
+## Míralo paso a paso
+
+<Dibujo id="arbol-medidas" />
+
+## La idea
+
+Son dos medidas, y van en sentidos contrarios:
+
+- **Profundidad** de un nodo: cuántas ramas hay **desde la raíz hasta él**. La raíz tiene 0.
+- **Altura** de un nodo: cuántas ramas hay **hasta su hoja más lejana**, hacia abajo. Una hoja tiene 0.
+
+Piensa en un edificio. La profundidad es «cuántos pisos he bajado desde la azotea». La altura, «cuántos pisos quedan debajo de mí».
+
+La **altura del árbol** es la de su raíz. Coincide con la profundidad del nodo más hondo. Y un **nivel** son todos los nodos de la misma profundidad.
+
+En el dibujo, el 6:
+
+| Medida | Camino | Vale |
+|---|---|---|
+| Profundidad | 8 → 3 → 6 | 2 |
+| Altura | 6 → 4 | 1 |
+
+## Cómo se calcula cada una
+
+La **profundidad** se hereda de arriba: la de un hijo es la de su padre **más 1**.
+
+La **altura** viene de abajo: la de un nodo es 1 más la de su hijo **más alto**.
+
+```
+altura(árbol)
+    si está vacío, devolver −1
+    h ← la mayor altura de sus hijos
+    devolver h + 1
+```
+
+¿Por qué −1 para el vacío? Para que una hoja dé 0: sus hijos son vacíos, y −1 + 1 = 0.
+
+En el dibujo, la altura del 3 se calcula así: el 1 es una hoja, 0; el 6 tiene altura 1. El mayor es 1, y 1 + 1 = **2**.
+
+## Por qué importa tanto
+
+En la mayoría de los árboles de esta ruta, buscar o insertar es **bajar un camino** desde la raíz. Lo que cuesta es, como mucho, la altura.
+
+Si cada nodo tiene hasta dos hijos, el árbol más bajo posible va llenando niveles:
+
+| Nivel | Nodos ahí | En total |
+|---|---|---|
+| 0 | 1 | 1 |
+| 1 | 2 | 3 |
+| 2 | 4 | 7 |
+| 3 | 8 | 15 |
+| 9 | 512 | 1023 |
+| 19 | 524 288 | 1 048 575 |
+
+Con altura h caben 2 elevado a (h + 1), menos 1. Dicho al revés: **un millón de nodos caben en altura 19**. Es el logaritmo de siempre.
+
+Y el más alto posible, con un solo hijo cada uno, tiene altura n − 1. Con un millón, 999 999.
+
+Entre `O(log n)` y `O(n)` está la diferencia entre un buen árbol y uno inútil. Toda la sección 26 trata de quedarse en el lado bueno.
+
+## Inténtalo
+
+<Construyelo ejercicio="profundidad-de-un-nodo" pide="Sube de padre en padre hasta la raíz, contando." />
+
+## Dudas frecuentes
+
+**En otro sitio la altura de una hoja es 1. ¿Quién tiene razón?** Las dos se usan. Unos cuentan **ramas** (hoja 0) y otros **nodos** (hoja 1). Aquí contamos ramas. Antes de comparar con un libro, mira qué cuenta.
+
+**¿El grado qué es?** Cuántos hijos tiene un nodo. Una hoja tiene grado 0.
+
+**¿Cuánto cuesta calcular la altura?** `O(n)`: hay que mirar todos los nodos, porque la hoja más lejana puede estar en cualquier rama. Por eso algunos árboles la **guardan** en cada nodo.
+
+<Ojo>
+
+**La altura no es el nivel.** El 14 del dibujo tiene profundidad 2 y altura 0. Si te lías, recuerda: profundidad, desde la raíz; altura, desde las hojas.
+
+</Ojo>
+
+## En resumen
+
+- **Profundidad**: ramas desde la raíz. **Altura**: ramas hasta la hoja más lejana.
+- Con dos hijos por nodo, un millón de nodos cabe en **altura 19**.
+- Bajar por un árbol cuesta **su altura**: interesa que sea bajo.

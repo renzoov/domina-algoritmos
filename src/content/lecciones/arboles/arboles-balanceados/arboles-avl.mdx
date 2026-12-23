@@ -1,0 +1,128 @@
+---
+minutos: 12
+resumen: "El primero que se balanceó solo, en 1962. Después de cada inserción mira las alturas y, si hace falta, rota."
+preguntas:
+  - pregunta: "Un nodo pesa a la izquierda y su hijo izquierdo pesa a la derecha. ¿Qué toca?"
+    opciones:
+      - texto: "Una rotación a la derecha"
+      - texto: "Rotar el hijo a la izquierda y después el nodo a la derecha"
+        bien: true
+      - texto: "Nada"
+    explica: "Es un zigzag: primero se endereza."
+  - pregunta: "Al insertar, ¿cuántos nodos hay que corregir como mucho?"
+    opciones:
+      - texto: "Uno, con una o dos rotaciones"
+        bien: true
+      - texto: "Todos los del camino"
+      - texto: "La mitad"
+    explica: "La corrección devuelve al subárbol la altura que tenía."
+  - pregunta: "¿Para qué se guarda la altura en cada nodo?"
+    opciones:
+      - texto: "Para mostrarla"
+      - texto: "Para no recorrer el subárbol cada vez"
+        bien: true
+      - texto: "Para buscar más rápido"
+    explica: "Así el equilibrio se comprueba en O(1)."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Ya sabes medir el equilibrio y ya tienes un movimiento para corregirlo. Falta juntarlos: ¿**cuándo** se rota, **dónde** y hacia qué lado?
+
+La respuesta la dieron Gueorgui Adelson-Velski y Yevgueni Landis en 1962, y de sus iniciales sale el nombre.
+
+## Míralo paso a paso
+
+<Dibujo id="avl" />
+
+Prueba las cuatro opciones: las tres últimas son casos cortos.
+
+## La idea
+
+1. Inserta como en un árbol simple.
+2. **Al volver** de la recursión, en cada antepasado, actualiza su altura.
+3. Si sus lados difieren en 2, corrígelo ahí mismo.
+
+Solo pueden desequilibrarse los nodos **del camino** por el que has bajado. Los demás no han cambiado.
+
+## Los cuatro casos
+
+Mira dónde pesa el nodo y dónde pesa su hijo de ese lado:
+
+| Nodo pesa a | Hijo pesa a | Arreglo |
+|---|---|---|
+| izquierda | izquierda | nodo → derecha |
+| izquierda | derecha | hijo → izquierda, nodo → derecha |
+| derecha | derecha | nodo → izquierda |
+| derecha | izquierda | hijo → derecha, nodo → izquierda |
+
+Dos son **en línea**: una rotación. Dos son **en zigzag**: primero se rota el hijo para enderezarlo, y queda en línea.
+
+¿Por qué el zigzag necesita dos? Porque lo que sobra está **en el medio**, y viste que una rotación deja el del medio en el mismo nivel.
+
+## El código
+
+<ElCodigo algoritmo="arbol-avl" />
+
+`insertar` es la de siempre, con una llamada más al final. Como es recursiva, esa llamada se ejecuta en todos los nodos del camino, **de abajo arriba**.
+
+Insertando 1, 2, 3, 4, 5, 6 y 7:
+
+| Llega | Se desequilibra | Arreglo |
+|---|---|---|
+| 1, 2 | nadie | |
+| 3 | el 1 | rota: sube el 2 |
+| 4 | nadie | |
+| 5 | el 3 | rota: sube el 4 |
+| 6 | el 2, la raíz | rota: sube el 4 |
+| 7 | el 5 | rota: sube el 6 |
+
+Con cuatro rotaciones queda un árbol **perfecto**, con los datos que daban el peor árbol simple.
+
+## Dos detalles del código
+
+**Se mide primero al que baja.** Tras rotar, el que baja es hijo del que sube. Si mides primero al de arriba, usa una altura vieja.
+
+**La altura se guarda.** Calcularla recorriendo costaría `O(n)`. Guardada, se actualiza mirando a dos hijos: `O(1)`.
+
+## Borrar
+
+Igual: borra como en la [25.4](/arboles/arboles-binarios-de-busqueda/borrar) y llama a `equilibrar` al volver. Hay una diferencia: al insertar basta corregir **un** nodo. Al borrar, la corrección puede dejar el subárbol más bajo y desequilibrar al de arriba, y así hasta la raíz. Son `O(log n)` rotaciones como mucho.
+
+## Cuánto cuesta
+
+| Operación | Tiempo | Rotaciones |
+|---|---|---|
+| Buscar | `O(log n)` | 0 |
+| Insertar | `O(log n)` | 2 como mucho |
+| Borrar | `O(log n)` | `O(log n)` |
+
+**Siempre**, no «de media». Es el más bajo de los que verás, así que es muy bueno si **buscas** mucho más de lo que insertas.
+
+## Inténtalo
+
+<Construyelo ejercicio="que-rotacion-toca" pide="Traduce la tabla de los cuatro casos. Cuidado con el hijo que está igualado: pasa al borrar." />
+
+## Dudas frecuentes
+
+**¿Tengo que guardar la altura entera?** Basta con el factor: −1, 0 o +1, que cabe en dos bits. Se escribe con más casos. Con la altura es más fácil de leer.
+
+**¿Por qué se compara con `<` al decidir el zigzag?** Si el hijo está igualado, basta con una rotación simple. Con `<=` harías una doble que no arregla nada en ese caso.
+
+<Ojo>
+
+**Actualiza la altura antes de mirar el equilibrio.** Es el error más común: comparar con la altura de antes de insertar.
+
+**No olvides usar lo que devuelve.** Al rotar cambia la raíz del subárbol: `n.izq = insertar(n.izq, x)`, siempre con asignación.
+
+</Ojo>
+
+## En resumen
+
+- Inserta, **vuelve midiendo** y rota donde la diferencia sea 2.
+- En línea, **una** rotación; en zigzag, **dos**.
+- `O(log n)` garantizado, y el árbol más bajo de la familia.

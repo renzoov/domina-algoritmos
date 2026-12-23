@@ -1,0 +1,113 @@
+---
+minutos: 8
+resumen: "Es la estructura de los prefijos. Para todo lo demás, casi siempre hay otra más simple y más ligera."
+preguntas:
+  - pregunta: "Solo necesitas saber si una palabra está. ¿Qué usas?"
+    opciones:
+      - texto: "Un trie"
+      - texto: "Una tabla hash"
+        bien: true
+      - texto: "Un montículo"
+    explica: "Más simple y ocupa menos."
+  - pregunta: "¿Cuál es el gran defecto de un trie?"
+    opciones:
+      - texto: "Es lento"
+      - texto: "Gasta mucha memoria"
+        bien: true
+      - texto: "No admite borrar"
+    explica: "Un objeto y un diccionario por letra."
+  - pregunta: "¿Qué señal en un problema apunta a un trie?"
+    opciones:
+      - texto: "«Empieza por…» repetido con muchas palabras"
+        bien: true
+      - texto: "«El mayor de…»"
+      - texto: "«Ordena…»"
+    explica: "Los prefijos son lo suyo."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un trie busca en `O(L)` y no depende de cuántas palabras hay. Suena imbatible. Pero una tabla hash también es `O(L)`, y ya viene en tu lenguaje. ¿Cuándo merece la pena escribir uno?
+
+## La comparación
+
+Con n palabras de largo L:
+
+| | Tabla hash | Trie |
+|---|---|---|
+| ¿Está? | `O(L)` | `O(L)` |
+| ¿Empieza por…? | Mirar todas | `O(L)` |
+| En orden | Ordenar | Recorrer |
+| Memoria | Moderada | Alta |
+| Viene hecha | Sí | No |
+
+Las dos primeras filas lo deciden todo. Si solo haces la primera pregunta, **tabla hash**. Si haces la segunda, el trie.
+
+Y para un «¿está?» de una palabra que no existe, el trie puede acabar antes: en cuanto falla una letra, para. La tabla hash lee la palabra entera para calcular su hash.
+
+## La memoria, con números
+
+Cien mil palabras de 8 letras, sin contar lo que comparten:
+
+| Estructura | Memoria aproximada |
+|---|---|
+| Un texto seguido | 0,8 MB |
+| Arreglo ordenado de textos | Unos pocos MB |
+| Tabla hash | Unos 10 MB |
+| Trie con un diccionario por nodo | Decenas o cientos de MB |
+
+Son órdenes de magnitud, no medidas exactas: dependen del lenguaje. Pero la conclusión se mantiene. Cada letra es un objeto, y un objeto pesa mucho más que una letra.
+
+Además, los nodos están repartidos por la memoria: cada letra puede ser un fallo de caché.
+
+## Úsalo cuando
+
+- Haya que **autocompletar** o contar por prefijo muchas veces.
+- Haya que encontrar **el prefijo más largo** que encaja, como en las rutas de internet.
+- Explores combinaciones de letras y quieras **abandonar pronto**: sopas de letras, crucigramas, anagramas.
+- Busques **muchas palabras a la vez** en un texto. Es el algoritmo de Aho-Corasick, en la ruta 8.
+
+## No lo uses cuando
+
+- Solo preguntes si una palabra **está**: tabla hash.
+- Las palabras **no cambien** y no sean millones: un arreglo ordenado con dos búsquedas binarias también responde por prefijos, y ocupa poquísimo.
+- Las llaves no compartan nada, como identificadores al azar: no hay principios que aprovechar.
+- La memoria sea escasa, salvo que lo **comprimas**.
+
+## Un ejemplo de la decisión
+
+Tienes 500 comandos y quieres completar lo que escribe el usuario. ¿Un trie?
+
+No hace falta. Recorrer 500 textos con «empieza por» son unos **microsegundos**. La persona tarda cien mil veces más en pulsar la siguiente tecla. Una línea de código, y listo.
+
+Con cinco millones de productos y miles de personas escribiendo a la vez, la respuesta cambia.
+
+Antes de elegir la estructura, haz la cuenta: **cuántos datos, cuántas preguntas**.
+
+## Tries que no son de letras
+
+Un número escrito en binario también es una secuencia. Guardando los bits de cada número, del más alto al más bajo, un trie de ceros y unos responde a preguntas como «¿qué número guardado se diferencia **más** de este?», bajando siempre por el bit contrario. Es un truco clásico de concursos.
+
+## Inténtalo
+
+<Construyelo ejercicio="prefijo-unico" pide="Con contadores en el trie, baja por la palabra hasta el primer nodo por el que solo pasa una." />
+
+## Dudas frecuentes
+
+**¿Algún lenguaje lo trae?** Ninguno de los ocho en su biblioteca estándar. Hay paquetes en todos.
+
+**¿Un trie puede sustituir a un diccionario ordenado?** Con textos, sí: insertar, buscar, borrar y recorrer en orden. Los comprimidos lo hacen muy bien.
+
+<Ojo>
+
+**No lo elijas porque suena avanzado.** En una entrevista, explica primero la solución con una tabla hash o un arreglo ordenado, y di por qué los prefijos hacen que el trie sea mejor. Eso vale más que el código.
+
+</Ojo>
+
+## En resumen
+
+- El trie es para **prefijos**. Si no los hay, tabla hash.
+- Su punto débil es la **memoria**; comprimido, mejora mucho.
+- Con pocos datos, **recorrerlos todos** es suficiente.

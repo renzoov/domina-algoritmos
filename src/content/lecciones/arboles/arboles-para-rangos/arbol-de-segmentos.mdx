@@ -1,0 +1,131 @@
+---
+minutos: 12
+resumen: "Un árbol donde cada nodo resume un tramo. Preguntar y cambiar cuestan los dos un logaritmo."
+preguntas:
+  - pregunta: "¿Qué guarda cada nodo?"
+    opciones:
+      - texto: "Un dato"
+      - texto: "El resumen de un tramo"
+        bien: true
+      - texto: "La posición"
+    explica: "La raíz resume todo, y las hojas, una posición."
+  - pregunta: "Un nodo está entero dentro de lo que preguntas. ¿Qué haces?"
+    opciones:
+      - texto: "Tomar su valor sin bajar"
+        bien: true
+      - texto: "Bajar a los dos hijos"
+      - texto: "Ignorarlo"
+    explica: "Ya tiene hecho el trabajo de todo su tramo."
+  - pregunta: "¿Cuántos nodos cambian al modificar un dato?"
+    opciones:
+      - texto: "Todos"
+      - texto: "Uno por nivel"
+        bien: true
+      - texto: "Solo la hoja"
+    explica: "Los que contienen esa posición: de la hoja a la raíz."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Las ventas cambian: hoy corrigen un día, mañana otro. Con [sumas de prefijos](/arboles/arboles-para-rangos/sumas-de-prefijos), preguntar es inmediato, pero cada corrección rehace la tabla. Con el arreglo tal cual, corregir es inmediato y preguntar es lento.
+
+| | Preguntar | Cambiar |
+|---|---|---|
+| Arreglo | `O(n)` | `O(1)` |
+| Prefijos | `O(1)` | `O(n)` |
+
+¿Hay algo en medio, donde **las dos** sean rápidas?
+
+## Míralo paso a paso
+
+<Dibujo id="rango-consulta" />
+
+## La idea
+
+Guarda sumas de tramos **de varios tamaños**. La raíz tiene la suma de todo; sus hijos, la de cada mitad; los suyos, la de cada cuarto… y las hojas son los datos. Es un **árbol de segmentos**.
+
+Es como una empresa: el director sabe el total, cada jefe el de su departamento y cada persona el suyo. Para el total de dos departamentos no preguntas a todo el mundo.
+
+**Preguntar** es bajar desde la raíz. En cada nodo hay tres casos:
+
+1. **Fuera** del todo: aporta 0. No bajes.
+2. **Dentro** del todo: aporta su suma. **No bajes.**
+3. **A medias**: pregunta a los dos hijos y suma.
+
+**Cambiar** es ir a la hoja y rehacer las sumas al volver:
+
+<Dibujo id="rango-cambia" />
+
+## El código
+
+El árbol vive en un arreglo, como un [montículo](/arboles/monticulos-y-colas-de-prioridad/guardarlo-en-un-arreglo): los hijos de i son 2i y 2i + 1.
+
+<ElCodigo algoritmo="arbol-segmentos" />
+
+Sumando de la 2 a la 6 en 3 1 4 1 5 9 2 6:
+
+| Nodo | Está | Aporta |
+|---|---|---|
+| 0-7 | a medias | |
+| 0-3 | a medias | |
+| 0-1 | fuera | 0 |
+| 2-3 | dentro | 5 |
+| 4-7 | a medias | |
+| 4-5 | dentro | 14 |
+| 6-7 | a medias | |
+| 6 | dentro | 2 |
+| 7 | fuera | 0 |
+
+Total: 5 + 14 + 2 = **21**.
+
+## Por qué son pocos nodos
+
+En cada nivel, solo pueden quedar a medias los **dos** que contienen los extremos del tramo. Los de en medio están dentro, y los de más allá, fuera. Así que se visitan **cuatro nodos por nivel**, como mucho.
+
+| Operación | Costo |
+|---|---|
+| Construir | `O(n)` |
+| Preguntar | `O(log n)` |
+| Cambiar | `O(log n)` |
+
+Con un millón de datos, unos 20 niveles.
+
+## Cambia la operación
+
+Todo lo anterior vale para cualquier operación que **junte dos tramos en uno**: mínimo, máximo, producto, máximo común divisor. Solo cambia la línea que combina y lo que devuelve «fuera»:
+
+| Operación | Combinar | Fuera |
+|---|---|---|
+| Suma | a + b | 0 |
+| Mínimo | el menor | infinito |
+| Máximo | el mayor | −infinito |
+
+El valor de «fuera» es el **neutro**: el que no cambia nada al combinarlo.
+
+## Inténtalo
+
+<Construyelo ejercicio="trozos-del-tramo" pide="Es la función que pregunta, pero en vez de sumar apunta qué nodos usa enteros." />
+
+## Dudas frecuentes
+
+**¿Por qué 4n casillas?** Si n no es potencia de 2, el último nivel queda incompleto y con huecos. Con 4n siempre cabe. Para el tamaño exacto harían falta más cuentas y se ahorra poco.
+
+**¿Hay una versión sin recursión?** Sí, con 2n casillas y dos bucles muy cortos. Es más rápida, pero esta se entiende mejor y se amplía con facilidad, como verás en la siguiente.
+
+**¿Se pueden insertar posiciones nuevas?** No: el tamaño es fijo. Para eso, un [treap](/arboles/arboles-balanceados/treaps) con sumas en cada nodo.
+
+<Ojo>
+
+**El neutro equivocado da resultados absurdos.** Si haces mínimos y «fuera» devuelve 0, casi todas las respuestas serán 0.
+
+</Ojo>
+
+## En resumen
+
+- Cada nodo **resume un tramo**; la raíz, todo.
+- Fuera, dentro o a medias: solo se baja **a medias**.
+- Preguntar y cambiar: **`O(log n)`** los dos.

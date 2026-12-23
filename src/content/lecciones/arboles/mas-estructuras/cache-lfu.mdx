@@ -1,0 +1,119 @@
+---
+minutos: 10
+resumen: "Fuera lo que menos veces se ha pedido. Es mejor con datos populares, y peor cuando las modas cambian."
+preguntas:
+  - pregunta: "¿A quién expulsa una LFU?"
+    opciones:
+      - texto: "Al más antiguo"
+      - texto: "Al que menos veces se ha usado"
+        bien: true
+      - texto: "Al más grande"
+    explica: "*Least frequently used*."
+  - pregunta: "Dos tienen los mismos usos. ¿Cuál sale?"
+    opciones:
+      - texto: "El que lleva más tiempo sin usarse"
+        bien: true
+      - texto: "Los dos"
+      - texto: "Ninguno"
+    explica: "En el empate se decide como en una LRU."
+  - pregunta: "Entra un dato nuevo. ¿Cuánto vale el menor número de usos?"
+    opciones:
+      - texto: "1"
+        bien: true
+      - texto: "Lo que valía"
+      - texto: "0"
+    explica: "El recién llegado tiene un uso, y nadie puede tener menos."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Una web de noticias. La portada se pide mil veces por minuto. Un robot recorre diez mil artículos viejos, uno detrás de otro. Con una [LRU](/arboles/mas-estructuras/cache-lru) pequeña, en cuanto el robot pide unos cuantos seguidos, la portada puede quedarse fuera.
+
+Pero la portada se ha pedido **un millón de veces**, y cada artículo viejo, **una**. Está claro cuál hay que conservar.
+
+## Míralo paso a paso
+
+<Dibujo id="mas-lfu" />
+
+## La idea
+
+**LFU** expulsa al **menos usado**. Cada dato lleva un contador. Si varios empatan, sale el que lleva más tiempo sin pedirse.
+
+¿Cómo se encuentra el menor deprisa? Con un [montículo](/arboles/monticulos-y-colas-de-prioridad/que-es-un-monticulo) sería `O(log n)`. Pero hay un detalle que permite hacerlo mejor: los contadores **suben de uno en uno**.
+
+Así que haz **grupos**: todos los de 1 uso, todos los de 2, todos los de 3… Cada grupo, en orden de antigüedad.
+
+- **Usar** un dato: pasa del grupo u al **u + 1**, al final.
+- **Expulsar**: el primero del grupo **más bajo** que no esté vacío.
+
+## Saber cuál es el grupo más bajo
+
+Parece que habría que buscarlo, pero basta con un número, `menos`:
+
+- Si **entra** alguien nuevo, vale **1**. Seguro.
+- Si el grupo más bajo se queda **vacío** porque su último ha subido, ese mismo está ahora en el siguiente: **suma 1**.
+
+No hay más casos. Por eso todo es `O(1)`.
+
+## El código
+
+<ElCodigo algoritmo="cache-lfu" />
+
+La versión de Rust hace otra cosa: un conjunto ordenado por usos y antigüedad. Es `O(log n)`, y mucho más corta.
+
+Con sitio para dos:
+
+| Operación | 1 uso | 2 usos | Pasa |
+|---|---|---|---|
+| guarda 1 y 2 | 1, 2 | | |
+| lee 1 | 2 | 1 | |
+| guarda 3 | 3 | 1 | sale el 2 |
+| lee 3 | | 1, 3 | |
+| guarda 4 | 4 | 3 | sale el 1 |
+
+En el último paso empatan el 1 y el 3, con dos usos. Sale el 1, que lleva más tiempo.
+
+## LRU o LFU
+
+| | LRU | LFU |
+|---|---|---|
+| Mira | Cuándo | Cuántas veces |
+| Un recorrido entero | La vacía | Aguanta |
+| Cambia la moda | Se adapta | Tarda mucho |
+| Código | Corto | Más largo |
+
+El defecto de LFU es la **memoria larga**. La noticia de ayer tuvo un millón de visitas. Hoy no la lee nadie, pero su contador es tan alto que **no se irá nunca**. Y los nuevos, con un uso, son siempre los primeros en salir, aunque estén empezando a ser populares.
+
+## Lo que se hace de verdad
+
+**Envejecer** los contadores: cada cierto tiempo, divídelos todos entre 2. Lo de ayer pesa menos que lo de hoy. **Redis** hace algo así con su opción LFU.
+
+**Mezclar las dos**: un trozo pequeño de LRU para los recién llegados, y solo pasan a la parte grande si demuestran ser más pedidos que el que van a echar. Con esa idea funciona **Caffeine**, la caché más usada en Java.
+
+Y si no sabes cuál elegir: **LRU**. Es más simple y casi siempre es suficiente. Cambia si mides y ves un problema.
+
+## Inténtalo
+
+<Construyelo ejercicio="expulsados-por-lfu" pide="Con pocos datos, buscar el mínimo en cada paso es suficiente. Compara primero los usos y después el momento." />
+
+## Dudas frecuentes
+
+**¿Se recuerdan los usos de uno que ha salido?** Aquí no: si vuelve, empieza en 1. Las cachés modernas sí guardan una cuenta aproximada, en muy poca memoria.
+
+**¿Guardar de nuevo la misma llave cuenta como un uso?** Normalmente, sí.
+
+<Ojo>
+
+**Actualiza `menos` solo si el grupo vacío era el más bajo.** Si se vacía otro grupo de más arriba, el menor sigue siendo el mismo.
+
+</Ojo>
+
+## En resumen
+
+- Sale el **menos usado**; si empatan, el más antiguo.
+- **Grupos por número de usos** y un `menos`: todo `O(1)`.
+- Aguanta los recorridos, pero **le cuesta olvidar**.

@@ -1,0 +1,119 @@
+---
+minutos: 10
+resumen: "Sale primero lo más importante, no lo que llegó antes. Qué es, en qué se diferencia de un montículo y cómo desempatar."
+preguntas:
+  - pregunta: "¿Qué diferencia hay entre una cola de prioridad y un montículo?"
+    opciones:
+      - texto: "Ninguna"
+      - texto: "La cola de prioridad es lo que quieres hacer; el montículo, una forma de hacerlo"
+        bien: true
+      - texto: "El montículo es más lento"
+    explica: "También se podría hacer con un árbol balanceado."
+  - pregunta: "Dos tareas tienen la misma prioridad. ¿Cuál sale primero de un montículo?"
+    opciones:
+      - texto: "La que llegó antes"
+      - texto: "No se sabe: hay que añadir un desempate"
+        bien: true
+      - texto: "La más corta"
+    explica: "Un montículo no recuerda el orden de llegada."
+  - pregunta: "Con la urgencia 1 como la más alta, ¿qué montículo usas?"
+    opciones:
+      - texto: "De mínimos"
+        bien: true
+      - texto: "De máximos"
+      - texto: "Da igual"
+    explica: "El número más pequeño tiene que quedar arriba."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+En una [cola](/estructuras-lineales/colas/que-es-una-cola) normal sale el que lleva más tiempo. Pero un sistema de avisos no puede poner «se quema el servidor» detrás de cuarenta correos. Hace falta una cola donde cada cosa entre con **su importancia**.
+
+## Míralo paso a paso
+
+<Dibujo id="cola-prioridad" />
+
+## La idea
+
+Una **cola de prioridad** tiene tres operaciones:
+
+- **Meter** algo, con su prioridad.
+- **Mirar** lo más prioritario.
+- **Sacar** lo más prioritario.
+
+Fíjate en que no dice **cómo** se hace por dentro. Es un contrato, como la pila o la cola. Se puede cumplir de varias maneras:
+
+| Por dentro | Meter | Sacar |
+|---|---|---|
+| Lista sin orden | `O(1)` | `O(n)` |
+| Lista ordenada | `O(n)` | `O(1)` |
+| Árbol balanceado | `O(log n)` | `O(log n)` |
+| **Montículo** | `O(log n)` | `O(log n)` |
+
+El montículo gana al árbol porque es más simple, va en un arreglo y mirar es `O(1)`. Por eso casi todas las bibliotecas lo usan, y mucha gente llama igual a las dos cosas.
+
+## El problema de los empates
+
+«correo» y «foto» tienen urgencia 3. ¿Quién va primero? Lo justo es quien llegó antes. Pero un montículo **no lo sabe**: puede sacar cualquiera.
+
+La solución es dar a cada tarea un **turno**, un número que siempre crece, y comparar por parejas:
+
+1. Primero, la urgencia.
+2. Si empatan, el turno más bajo.
+
+## El código
+
+Con los montículos de cada lenguaje. Fíjate en cómo entra el turno:
+
+<ElCodigo algoritmo="cola-de-prioridad" />
+
+| Entra | Se guarda como |
+|---|---|
+| correo, 3 | (3, 0) |
+| fuego, 1 | (1, 1) |
+| foto, 3 | (3, 2) |
+
+Al sacar: (1, 1) es la menor. Después (3, 0) gana a (3, 2), porque empatan en el 3 y 0 es menor que 2. Sale fuego, correo, foto.
+
+## ¿El 1 es lo más o lo menos importante?
+
+Depende de cada sistema, y es fuente de muchos errores. En un hospital, «nivel 1» es lo más grave. En un juego, prioridad 100 puede ganar a la 1.
+
+- Gana el número **bajo**: montículo de mínimos.
+- Gana el número **alto**: de máximos, o cambia el signo al guardar.
+
+Escríbelo en un comentario. Quien venga después te lo agradecerá.
+
+## Dónde aparece
+
+- El **sistema operativo**, para repartir el procesador.
+- Las **simulaciones**: el próximo suceso es el de hora más baja.
+- El camino más corto, con **Dijkstra**, en la ruta 6.
+- La compresión de **Huffman**, en la ruta 7.
+- Mezclar k listas ordenadas, que ya hiciste en la [23.8](/buscar-y-ordenar/ordenar-en-el-mundo-real/ordenamiento-externo): el montículo guarda el primero de cada una.
+
+## Inténtalo
+
+<Construyelo ejercicio="sala-de-urgencias" pide="Aquí gana la gravedad más alta, y en los empates, quien llegó antes. ¿Qué guardas en cada elemento?" />
+
+## Dudas frecuentes
+
+**¿Y si una tarea poco importante nunca sale?** Se llama **inanición**. Si siempre llegan urgentes, la de urgencia 5 espera para siempre. Se arregla subiendo su prioridad con el tiempo.
+
+**¿Puedo tener solo tres prioridades?** Entonces quizá sea mejor **tres colas** normales: `O(1)` todo, y el orden de llegada sale gratis.
+
+<Ojo>
+
+**Cuidado al comparar los datos.** En Python, si dos tareas empatan en urgencia y no hay turno, compara las tareas mismas. Si no se pueden comparar, da un error, y solo pasará el día que haya un empate.
+
+</Ojo>
+
+## En resumen
+
+- **Meter, mirar y sacar** lo más importante. El montículo es una forma de hacerlo.
+- Añade un **turno** si importa el orden de llegada.
+- Deja claro si gana el número **alto o el bajo**.

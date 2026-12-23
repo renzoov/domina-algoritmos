@@ -1,0 +1,76 @@
+---
+titulo: "Reto: cuenta las rotaciones"
+minutos: 25
+resumen: "Reconoce cada árbol por lo que vigila y cuenta las rotaciones de un AVL escrito por ti."
+preguntas:
+  - pregunta: "¿Qué árbol cambia de forma también al buscar?"
+    opciones:
+      - texto: "AVL"
+      - texto: "Rojinegro"
+      - texto: "Splay"
+        bien: true
+    explica: "Sube a la raíz lo que encuentra."
+  - pregunta: "Un nodo pesa a la derecha y su hijo derecho pesa a la izquierda. ¿Cuántas rotaciones?"
+    opciones:
+      - texto: "Una"
+      - texto: "Dos"
+        bien: true
+      - texto: "Ninguna"
+    explica: "Es un zigzag: primero el hijo, después el nodo."
+  - pregunta: "¿Qué se conserva siempre al rotar?"
+    opciones:
+      - texto: "El inorden"
+        bien: true
+      - texto: "La altura"
+      - texto: "La raíz"
+    explica: "Por eso sigue siendo un árbol de búsqueda."
+  - pregunta: "Un nodo rojo, ¿de qué color es su padre?"
+    opciones:
+      - texto: "Negro"
+        bien: true
+      - texto: "Rojo"
+      - texto: "Cualquiera"
+    explica: "No puede haber dos rojos seguidos."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Este reto junta la sección: medir el equilibrio, rotar y saber qué ofrece cada árbol.
+
+## Primera parte
+
+<Clasifica titulo="¿Qué árbol es?" pide="Fíjate en qué vigila cada uno para no crecer demasiado." opciones={["AVL", "Rojinegro", "2-3", "Treap", "Splay"]} casos={[{ texto: "Guarda la altura en cada nodo y no deja que los lados difieran en más de 1.", es: "AVL", porque: "Es la norma más estricta, y el árbol más bajo." }, { texto: "Sortea un número para cada nodo, y quien más tiene va más arriba.", es: "Treap", porque: "Árbol por valores y montículo por prioridades." }, { texto: "Un nodo lleno se divide, y el del medio sube.", es: "2-3", porque: "Crece por la raíz, y las hojas quedan a la misma altura." }, { texto: "Lo último que has buscado está en la raíz.", es: "Splay", porque: "Se adapta a lo que más usas." }, { texto: "Todos los caminos pasan por los mismos nodos de un color.", es: "Rojinegro", porque: "Contando solo los negros, el árbol es perfecto." }, { texto: "Es el que llevan dentro TreeMap de Java y SortedSet de C#.", es: "Rojinegro", porque: "Pocos arreglos al insertar y al borrar." }]} />
+
+## Segunda parte
+
+Escribe un **AVL** y haz que cuente sus rotaciones. Recibes los valores en el orden en que llegan. Una corrección simple es una rotación; una de zigzag, dos.
+
+Con 1, 2, 3, 4, 5, 6 y 7 son 4. Con 3, 1, 2, son 2.
+
+**Pista 1.** Empieza por el árbol simple de la [25.3](/arboles/arboles-binarios-de-busqueda/insertar) y comprueba que funciona. Después, añade la altura.
+
+**Pista 2.** Escribe las dos rotaciones y suma 1 al contador **dentro** de cada una. Así el zigzag cuenta dos sin hacer nada especial.
+
+**Pista 3.** Si el resultado es mayor de lo esperado, mira si actualizas la altura antes de comparar, y en qué orden mides tras rotar.
+
+<Construyelo ejercicio="cuenta-rotaciones" pide="Insertar, medir, equilibrar. La última prueba tiene dos zigzags: dibújala si no te sale." />
+
+La última prueba, 10, 20, 15, 5 y 7:
+
+| Llega | Se desequilibra | Rotaciones |
+|---|---|---|
+| 10, 20 | nadie | 0 |
+| 15 | el 10, en zigzag | 2 |
+| 5 | nadie | 0 |
+| 7 | el 10, en zigzag | 2 |
+
+Si lo has conseguido, has escrito una de las estructuras más conocidas de la informática.
+
+## Lo que te llevas
+
+- Un árbol **casi** equilibrado basta: `O(log n)` garantizado.
+- La **rotación** cambia la forma sin cambiar el orden.
+- AVL para buscar mucho; rojinegro para cambiar mucho; treap para escribirlo rápido.
+- En el trabajo, **usa el de tu lenguaje**, o un arreglo ordenado.
+
+A veces no necesitas todo el orden, sino solo **el primero**. Para eso hay algo más simple y rápido: los montículos, en la siguiente sección.

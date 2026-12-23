@@ -1,0 +1,109 @@
+---
+minutos: 9
+resumen: "Una pasada para preparar la tabla y, después, la suma de cualquier tramo con una sola resta."
+preguntas:
+  - pregunta: "¿Qué guarda la suma número 4 de la tabla?"
+    opciones:
+      - texto: "La suma de los 4 primeros datos"
+        bien: true
+      - texto: "El dato 4"
+      - texto: "La suma de los 4 últimos"
+    explica: "Por eso la tabla tiene una casilla más que los datos."
+  - pregunta: "La tabla es 0, 3, 4, 8, 9. ¿Cuánto suman las posiciones 1 y 2?"
+    opciones:
+      - texto: "12"
+      - texto: "5"
+        bien: true
+      - texto: "8"
+    explica: "Suma 3 menos suma 1: 8 − 3."
+  - pregunta: "Cambia un dato del principio. ¿Qué hay que rehacer?"
+    opciones:
+      - texto: "Nada"
+      - texto: "Una casilla"
+      - texto: "Casi toda la tabla"
+        bien: true
+    explica: "Todas las sumas que lo incluyen, que son las de después."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Una tienda guarda lo que vendió cada día. El jefe pregunta: ¿cuánto se vendió del día 200 al 500? Y después, del 10 al 900. Y otra, y otra más. Sumar cada tramo desde cero es `O(n)` por pregunta: con mil preguntas sobre un millón de días, mil millones de sumas.
+
+Y se repite trabajo: los dos tramos de antes comparten trescientos días.
+
+## Míralo paso a paso
+
+<Dibujo id="rango-prefijos" />
+
+## La idea
+
+Prepara una tabla con la **suma acumulada**: cuánto llevas sumado hasta cada punto. Es como el cuentakilómetros de un coche. Para saber cuánto mide un viaje no cuentas metro a metro: **restas** el número de la salida al de la llegada.
+
+suma(a, b) = lo acumulado hasta b − lo acumulado antes de a
+
+Cada casilla sale de la anterior, así que preparar la tabla es **una sola pasada**.
+
+## El código
+
+<ElCodigo algoritmo="sumas-prefijo" />
+
+Para sumar de la 2 a la 5 en 3 1 4 1 5 9 2 6:
+
+| Paso | Valor |
+|---|---|
+| La tabla | 0 3 4 8 9 14 23 25 31 |
+| Hasta la 5: `p[6]` | 23 |
+| Antes de la 2: `p[2]` | 4 |
+| Resta | **19** = 4 + 1 + 5 + 9 |
+
+## Por qué hay un cero al principio
+
+`p[i]` es la suma de **los i primeros**. Los cero primeros suman 0. Gracias a esa casilla, un tramo que empieza en la posición 0 no es un caso especial: `p[4] − p[0]` funciona igual que los demás.
+
+Por eso sale `b + 1`: hasta la posición 5 incluida hay **seis** datos.
+
+## Cuánto cuesta
+
+| | Sin tabla | Con tabla |
+|---|---|---|
+| Preparar | nada | `O(n)` |
+| Cada suma | `O(n)` | `O(1)` |
+| Cambiar un dato | `O(1)` | `O(n)` |
+
+Mira la última fila: es su punto débil. Si cambias el primer dato, **todas** las sumas de después están mal. El resto de la sección consiste en arreglar eso.
+
+## No solo sumas
+
+Funciona con cualquier operación que se pueda **deshacer**. La suma se deshace restando. El producto, dividiendo, si no hay ceros. El mínimo **no** se puede: si sabes que el mínimo de los diez primeros es 2 y el de los cuatro primeros también es 2, no sabes nada de los otros seis. Para mínimos hará falta la 30.5.
+
+## Combinado con una tabla hash
+
+Un clásico: ¿cuántos tramos suman exactamente k? Un tramo suma k si lo acumulado hasta su final, menos lo acumulado antes de su principio, es k. Así que recorres una vez, y en cada punto preguntas cuántas veces ha salido antes `acumulado − k`. De `O(n²)` a `O(n)`.
+
+## Inténtalo
+
+<Construyelo ejercicio="punto-de-equilibrio" pide="Con la suma total y lo que llevas a la izquierda, lo de la derecha sale con una resta. No hace falta ni guardar la tabla." />
+
+## Dudas frecuentes
+
+**¿Y si los números son muy grandes?** La suma acumulada crece mucho más que los datos. Usa enteros de 64 bits: un millón de datos de hasta mil millones no caben en 32.
+
+**¿Sirve con decimales?** Sí, pero cada resta arrastra un pequeño error de redondeo. Con dinero, guarda céntimos enteros.
+
+**¿Se puede en una tabla de dos dimensiones?** Sí, y es muy bonito. Está en la [30.8](/arboles/arboles-para-rangos/cual-elegir).
+
+<Ojo>
+
+**El error por uno.** Decide si `p[i]` incluye la posición i o no, y no lo mezcles. Con el cero al principio, `p[i]` **no** la incluye.
+
+</Ojo>
+
+## En resumen
+
+- **Acumula** una vez; cada tramo es **una resta**.
+- Un cero delante evita los casos especiales.
+- Perfecto si los datos **no cambian**.

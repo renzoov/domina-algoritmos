@@ -1,0 +1,119 @@
+---
+minutos: 10
+resumen: "Escribir una letra en medio de un libro no puede mover el libro entero. Así lo resuelven los editores de texto."
+preguntas:
+  - pregunta: "¿Dónde está el hueco en un texto con hueco?"
+    opciones:
+      - texto: "Al final"
+      - texto: "En el cursor"
+        bien: true
+      - texto: "Al principio"
+    explica: "Es donde vas a escribir."
+  - pregunta: "En una cuerda (rope), ¿qué hay en las hojas?"
+    opciones:
+      - texto: "Trozos de texto"
+        bien: true
+      - texto: "Letras sueltas"
+      - texto: "Números"
+    explica: "Y arriba, cuánto texto hay en cada lado."
+  - pregunta: "En una tabla de piezas, ¿qué pasa con el texto original?"
+    opciones:
+      - texto: "Se modifica"
+      - texto: "No se toca nunca"
+        bien: true
+      - texto: "Se borra"
+    explica: "Lo que escribes va a otro sitio, y las piezas dicen el orden."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un libro de un millón de letras, en un arreglo. Pones el cursor en la primera página y escribes una «a». Hay que mover **un millón** de letras un sitio a la derecha. Y otra vez con la siguiente tecla.
+
+Y las [cadenas](/estructuras-lineales/cadenas/inmutabilidad) de casi todos los lenguajes ni siquiera se pueden cambiar: cada tecla crearía un libro nuevo.
+
+## Míralo paso a paso
+
+<Dibujo id="mas-hueco" />
+
+## Un texto con hueco
+
+La idea parte de cómo escribimos: **varias letras seguidas, en el mismo sitio**. Deja un **hueco** en medio del arreglo, justo donde está el cursor.
+
+- **Escribir**: la letra entra en el hueco. Un paso.
+- **Borrar**: el hueco se hace más grande. Un paso.
+- **Mover el cursor**: las letras saltan de un lado al otro del hueco, una por cada posición.
+
+En inglés, *gap buffer*. Es lo que usa **Emacs** desde hace décadas. Es sorprendentemente simple, y muy rápido. Solo sufre si saltas de una punta a otra de un archivo enorme.
+
+## Una cuerda
+
+Otra idea: guardar el texto en **un árbol**. Las hojas tienen trozos, y cada nodo sabe **cuántas letras hay a su izquierda**. Se llama *rope*, «cuerda».
+
+```
+          [9]
+         /   \
+  "Hola a "   …
+```
+
+Para encontrar la letra 500 bajas comparando: si es menor que el número del nodo, a la izquierda; si no, réstalo y ve a la derecha. Es el truco de los tamaños que has visto en los árboles de esta ruta.
+
+Insertar en medio es **partir** un trozo y colgar uno nuevo: `O(log n)`, esté donde esté el cursor. Y juntar dos textos gigantes es crear **un nodo**.
+
+## Una tabla de piezas
+
+La tercera es la más ingeniosa. Hay dos textos:
+
+- El **original**, como estaba en el archivo. No se toca **nunca**.
+- Los **añadidos**: todo lo que has escrito, siempre al final.
+
+Y una lista de **piezas** que dice en qué orden se leen. Si el archivo decía «Hola mundo» y escribes «gran » en medio:
+
+| Pieza | De | Texto |
+|---|---|---|
+| 1 | original | «Hola » |
+| 2 | añadidos | «gran » |
+| 3 | original | «mundo» |
+
+Abrir un archivo es inmediato: **una sola pieza**. Y deshacer es recuperar la lista de piezas anterior, porque **no se ha borrado ninguna letra**. Es la [persistencia](/arboles/mas-estructuras/estructuras-persistentes) otra vez.
+
+**Visual Studio Code** guarda así los textos, con las piezas en un árbol rojinegro para encontrarlas deprisa.
+
+## Comparadas
+
+| | Escribir | Saltar lejos |
+|---|---|---|
+| Arreglo | `O(n)` | 1 |
+| Con hueco | 1 | lo que saltes |
+| Cuerda | log n | log n |
+| Piezas en árbol | log n | log n |
+
+## Para buscar dentro
+
+Otra familia de estructuras no sirve para escribir, sino para **encontrar** cualquier trozo en un texto que no cambia. Los **arreglos de sufijos** ordenan todos los finales posibles del texto. Con ellos, buscar una palabra es una búsqueda binaria, por largo que sea. Los verás en la ruta 8, dedicada a los textos.
+
+## Inténtalo
+
+Un editor con dos pilas: lo que hay a la izquierda del cursor y lo que hay a la derecha. Es un texto con hueco, disfrazado:
+
+<Construyelo ejercicio="editor-con-cursor" pide="Mover el cursor es pasar una letra de una pila a la otra." />
+
+## Dudas frecuentes
+
+**¿Necesito algo de esto en mi programa?** Casi nunca. Para construir un texto por partes, junta los trozos en una lista y únelos al final, como en la [sección de cadenas](/estructuras-lineales/cadenas/construir-cadenas-sin-gastar-de-mas). Esto es para textos enormes que **se editan** sin parar.
+
+**¿Y los emojis y las tildes?** Complican las tres. «La letra 500» puede no ser el byte 500. Los editores guardan también, en cada nodo, cuántas letras y cuántas líneas hay.
+
+<Ojo>
+
+**El hueco se llena.** Entonces hay que pasar todo a un arreglo mayor, como en los [arreglos dinámicos](/estructuras-lineales/arreglos/arreglos-dinamicos). Dobla el tamaño, y saldrá barato en promedio.
+
+</Ojo>
+
+## En resumen
+
+- **Hueco** en el cursor: simple y rápido.
+- **Cuerda**: un árbol de trozos, igual de rápida en todas partes.
+- **Piezas**: el original no se toca, y deshacer sale gratis.

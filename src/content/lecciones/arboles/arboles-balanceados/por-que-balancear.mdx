@@ -1,0 +1,111 @@
+---
+minutos: 9
+resumen: "Un árbol casi equilibrado busca en O(log n) siempre, llegue como llegue la información. Qué significa «casi» y cómo se mide."
+preguntas:
+  - pregunta: "¿Qué garantiza un árbol balanceado?"
+    opciones:
+      - texto: "Que es perfecto"
+      - texto: "Que su altura es proporcional a log n"
+        bien: true
+      - texto: "Que no tiene hojas"
+    explica: "No hace falta que sea el más bajo posible."
+  - pregunta: "Un nodo tiene altura 2 a la izquierda y altura 0 a la derecha. ¿Está equilibrado?"
+    opciones:
+      - texto: "Sí"
+      - texto: "No: la diferencia pasa de 1"
+        bien: true
+      - texto: "Solo si es la raíz"
+    explica: "La norma más común permite una diferencia de 1."
+  - pregunta: "¿Por qué no mantenerlo siempre perfecto?"
+    opciones:
+      - texto: "Habría que mover demasiados nodos en cada inserción"
+        bien: true
+      - texto: "No se puede"
+      - texto: "Ocuparía más memoria"
+    explica: "«Casi» da la misma ventaja y cuesta mucho menos."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+El [árbol simple](/arboles/arboles-binarios-de-busqueda/el-problema-de-los-arboles-desbalanceados) funciona bien o mal según el orden en que llegan los datos. Y ese orden no lo eliges tú. Un programa no puede depender de la suerte: hace falta un árbol que **garantice** ser bajo.
+
+## Míralo paso a paso
+
+<Dibujo id="equilibrio" />
+
+## La idea
+
+¿Cuándo está equilibrado un árbol? La norma más conocida:
+
+> En **todos** los nodos, las alturas de los dos lados se diferencian en **1 como mucho**.
+
+La resta se llama **factor de equilibrio**: altura izquierda menos altura derecha. Puede valer +1, 0 o −1. Con +2 o −2, hay que corregir. Recuerda que un lado vacío tiene altura −1.
+
+Un nodo con 0 no es «mejor» que uno con +1. Los dos están bien.
+
+## Por qué no perfecto
+
+Imagina que exiges la menor altura posible. Tienes el árbol 1 2 3 4 5 6 7, perfecto, y quitas el 1 y añades el 8. Para que vuelva a ser perfecto, **todos** tienen que cambiar de sitio: el 5 pasaría a ser la raíz. Eso es `O(n)` por inserción, lo mismo que un arreglo.
+
+Permitir un poco de desorden sale muy barato. ¿Cuánto más alto puede ser?
+
+| Nodos | Perfecto | Con diferencia de 1 |
+|---|---|---|
+| 7 | 2 | 3 |
+| 1000 | 9 | 13 |
+| 1 000 000 | 19 | 27 |
+
+Son las alturas máximas. En el peor caso, un 44 % más. Un millón de datos y **28 miradas**, siempre. Frente al millón de miradas del árbol degenerado, da igual que no sean 20.
+
+## De dónde sale ese límite
+
+¿Cuántos nodos necesita, **como mínimo**, un árbol equilibrado de altura h? La raíz, un lado de altura h − 1 y el otro de h − 2, que es lo más vacío que se permite:
+
+mínimo(h) = 1 + mínimo(h − 1) + mínimo(h − 2)
+
+| Altura | 0 | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|---|
+| Mínimo de nodos | 1 | 2 | 4 | 7 | 12 | 20 |
+
+Es casi la sucesión de Fibonacci, que crece **multiplicándose**. Si para ganar un nivel hay que multiplicar los nodos, la altura crece como el logaritmo.
+
+## Las familias
+
+Todos hacen lo mismo: insertan como un árbol simple y después **corrigen un poco**. Se diferencian en la norma:
+
+| Árbol | Qué vigila |
+|---|---|
+| AVL | Las alturas |
+| Rojinegro | Colores |
+| 2-3 y árboles B | Cuántos valores hay por nodo |
+| Treap | Una prioridad al azar |
+| Splay | Nada: sube lo que usas |
+
+Los verás en esta sección. La buena noticia: **buscar no cambia**. Todo lo aprendido en la 25 sirve igual.
+
+## Inténtalo
+
+<Construyelo ejercicio="esta-equilibrado" pide="Un postorden: cada llamada devuelve su altura. ¿Y si devuelve algo especial cuando ya hay un fallo debajo?" />
+
+## Dudas frecuentes
+
+**¿Basta con mirar la raíz?** No. La raíz puede tener los dos lados igual de altos, y cada uno ser una lista. Hay que mirar **todos**.
+
+**¿Y contar los nodos en vez de las alturas?** También existe: son los árboles equilibrados **por peso**. La idea es la misma.
+
+**¿Tendré que programar esto en el trabajo?** Casi nunca: usarás el de tu lenguaje. Pero así sabrás qué te da y qué te cuesta.
+
+<Ojo>
+
+**Calcular la altura desde cero en cada nodo sale caro.** Si en cada uno llamas a una función que recorre todo su subárbol, puede llegar a `O(n²)`. Hazlo en una sola pasada, o guarda la altura en el nodo.
+
+</Ojo>
+
+## En resumen
+
+- Equilibrado: en cada nodo, los lados difieren en **1 como mucho**.
+- La altura no pasa de **1,44 veces** el logaritmo.
+- Buscar es igual; solo cambian **insertar y borrar**.

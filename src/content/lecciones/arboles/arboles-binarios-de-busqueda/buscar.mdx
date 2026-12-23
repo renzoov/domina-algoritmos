@@ -1,0 +1,123 @@
+---
+minutos: 8
+resumen: "Baja desde la raíz eligiendo un lado cada vez. Es la búsqueda binaria, con enlaces en lugar de posiciones."
+preguntas:
+  - pregunta: "Buscas el 12 y estás en el 10. ¿A dónde vas?"
+    opciones:
+      - texto: "A la izquierda"
+      - texto: "A la derecha"
+        bien: true
+      - texto: "A los dos lados"
+    explica: "Es mayor: si está, está a la derecha."
+  - pregunta: "¿Cuándo sabes que un valor no está?"
+    opciones:
+      - texto: "Cuando has mirado todos los nodos"
+      - texto: "Cuando el camino llega a un hueco"
+        bien: true
+      - texto: "Cuando llegas a una hoja"
+    explica: "Ese hueco era el único sitio donde podía estar."
+  - pregunta: "¿Cuánto cuesta buscar?"
+    opciones:
+      - texto: "Como mucho la altura más 1 miradas"
+        bien: true
+      - texto: "Siempre n miradas"
+      - texto: "Una mirada"
+    explica: "Se mira un nodo en cada nivel."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+En un árbol cualquiera, para encontrar el 7 tendrías que recorrerlo entero: puede estar en cualquier parte. Aquí cada nodo tiene una **señal**: los menores, por allí; los mayores, por allá. Solo hay que seguirlas.
+
+## Míralo paso a paso
+
+<Dibujo id="abb-buscar" />
+
+## La idea
+
+Compara lo que buscas con el nodo en el que estás:
+
+1. ¿Es igual? **Encontrado.**
+2. ¿Es menor? Baja a la **izquierda**.
+3. ¿Es mayor? Baja a la **derecha**.
+4. ¿No hay nadie ahí? **No está.**
+
+Cada decisión descarta un lado entero, sin mirarlo.
+
+## El código
+
+Con un ciclo basta, porque nunca hay que volver atrás. La versión recursiva hace lo mismo:
+
+<ElCodigo algoritmo="arbol-buscar" />
+
+Buscando el 7:
+
+| Nodo | Comparación | Va a |
+|---|---|---|
+| 8 | 7 es menor | izquierda |
+| 3 | 7 es mayor | derecha |
+| 6 | 7 es mayor | derecha |
+| 7 | igual | encontrado |
+
+Y el 5:
+
+| Nodo | Comparación | Va a |
+|---|---|---|
+| 8 | 5 es menor | izquierda |
+| 3 | 5 es mayor | derecha |
+| 6 | 5 es menor | izquierda |
+| 4 | 5 es mayor | derecha: no hay nadie |
+
+## Por qué basta con un camino
+
+¿Y si el 5 estuviera en el otro lado, debajo del 10? **No puede**: la regla dice que a la derecha del 8 todos son mayores que 8. Y no puede estar debajo del 1, porque esos son menores que 3.
+
+Cada «no puede» elimina un subárbol. Al llegar al hueco, se han eliminado todos los sitios menos ese, y ese está vacío. Es una demostración completa de que el 5 no está.
+
+## Cuánto cuesta
+
+Se mira **un nodo por nivel**: como mucho, la altura más 1.
+
+| Nodos | Árbol bajo | Árbol degenerado |
+|---|---|---|
+| 7 | 3 miradas | 7 |
+| 1000 | 10 | 1000 |
+| 1 000 000 | 20 | 1 000 000 |
+
+`O(log n)` en el buen caso y `O(n)` en el malo. La memoria es `O(1)` con el ciclo, y `O(altura)` con recursión.
+
+Si los valores llegaron en un orden al azar, la altura es unas pocas veces el logaritmo: con mil valores, alrededor de 20. Es más que 10, pero sirve.
+
+## Frente a la búsqueda binaria
+
+Hacen las mismas preguntas. En el arreglo, «el medio» **se calcula**; en el árbol, **está guardado** en la raíz de cada parte. El arreglo es más rápido en la práctica, porque sus datos están juntos en memoria. El árbol gana cuando además **insertas y borras** a menudo.
+
+## Inténtalo
+
+<Construyelo ejercicio="camino-de-busqueda" pide="Empieza en la posición 0. En cada paso apunta el valor y calcula la posición siguiente." />
+
+## Dudas frecuentes
+
+**¿Qué devuelvo: sí o no, o el nodo?** Lo que te haga falta. Con un diccionario, el dato que acompaña a la llave.
+
+**¿En qué orden pongo las comparaciones?** Da igual para el resultado. Lo normal es comprobar primero si es igual, porque es lo que da por terminada la búsqueda.
+
+**¿Con textos es igual?** Sí, pero comparar dos textos cuesta su largo. Para muchos textos hay algo mejor: los tries, en la sección 28.
+
+<Ojo>
+
+**Comprueba el vacío antes de leer el valor.** `n.valor` con `n` vacío es el error más común de esta sección.
+
+**Si el árbol no cumple la regla, la búsqueda miente.** Dirá que no está algo que sí está. No falla: contesta mal, que es peor.
+
+</Ojo>
+
+## En resumen
+
+- Igual, fin; menor, **izquierda**; mayor, **derecha**; hueco, **no está**.
+- Un nodo por nivel: cuesta **la altura**.
+- Con un **ciclo** basta: nunca se vuelve atrás.

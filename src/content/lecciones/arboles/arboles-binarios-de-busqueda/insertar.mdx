@@ -1,0 +1,123 @@
+---
+minutos: 9
+resumen: "Busca el valor. Donde el camino se acaba, ese hueco es su sitio. Nadie más se mueve."
+preguntas:
+  - pregunta: "¿Dónde se cuelga siempre un valor nuevo?"
+    opciones:
+      - texto: "En la raíz"
+      - texto: "En un hueco, como hoja"
+        bien: true
+      - texto: "En medio del árbol"
+    explica: "El camino de búsqueda acaba en el único sitio que le corresponde."
+  - pregunta: "¿De qué depende la forma del árbol?"
+    opciones:
+      - texto: "Solo de los valores"
+      - texto: "Del orden en que llegan los valores"
+        bien: true
+      - texto: "Del lenguaje"
+    explica: "Los mismos números en otro orden dan otro árbol."
+  - pregunta: "¿Por qué la función devuelve el nodo?"
+    opciones:
+      - texto: "Para que el padre guarde el enlace al nuevo"
+        bien: true
+      - texto: "Para mostrarlo"
+      - texto: "Por costumbre"
+    explica: "Al insertar en un hueco, alguien tiene que apuntar al nodo recién creado."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Llega un 5 y hay que guardarlo sin romper la regla. En un arreglo ordenado tocaría hacer sitio, moviendo a otros. ¿Cuántos nodos hay que mover aquí? **Ninguno.**
+
+## Míralo paso a paso
+
+<Dibujo id="abb-insertar" />
+
+## La idea
+
+Haz como si lo **buscaras**. Si lo encuentras, ya está: no hay nada que hacer. Si no, la búsqueda termina en un **hueco**, y ese hueco es justo donde debería haber estado. Cuélgalo ahí.
+
+1. Baja comparando, igual que al buscar.
+2. Al llegar a un hueco, crea el nodo.
+3. Haz que su padre lo apunte.
+
+Un valor nuevo entra siempre como **hoja**.
+
+## El código
+
+<ElCodigo algoritmo="arbol-insertar" />
+
+Insertando 8, 3, 10, 1 y 6:
+
+| Llega | Camino | Se cuelga |
+|---|---|---|
+| 8 | ninguno | raíz |
+| 3 | 8 | izquierda del 8 |
+| 10 | 8 | derecha del 8 |
+| 1 | 8, 3 | izquierda del 3 |
+| 6 | 8, 3 | derecha del 3 |
+
+El segundo 3 llega al nodo 3, ve que es igual y no cambia nada.
+
+## La línea que extraña a todos
+
+```
+n.izq ← insertar(n.izq, x)
+```
+
+¿Por qué guardar el resultado? La función devuelve **la raíz del subárbol después de insertar**. Hay dos casos:
+
+- Había un nodo: devuelve **el mismo**, y la línea lo deja como estaba.
+- Había un hueco: devuelve **el nodo nuevo**, y esa línea es la que lo une a su padre.
+
+Así el vacío no necesita un caso especial en el padre. Y lo mismo arriba del todo: `raiz = insertar(raiz, 8)` funciona hasta con el árbol vacío. Usarás este estilo en el borrado y en los árboles balanceados.
+
+Sin recursión también se puede: baja con un ciclo recordando **el padre**, y al final cuelga el nodo del lado que toque.
+
+## El orden de llegada hace la forma
+
+Cambia la opción del dibujo. Son los mismos siete números:
+
+| Llegan | Altura |
+|---|---|
+| 8 3 10 1 6 14 4 | 3 |
+| 6 3 10 1 4 8 14 | 2 |
+| 1 3 4 6 8 10 14 | 6 |
+
+El primero que llega es la raíz **para siempre**. Si es un valor del medio, reparte bien. Si es el menor, todos los demás van a su derecha.
+
+## Cuánto cuesta
+
+Lo mismo que buscar: `O(altura)`. Insertar n valores en orden al azar cuesta `O(n log n)` de media.
+
+Y si después lees el inorden, los tienes **ordenados**. Se llama *tree sort*, y hace las mismas comparaciones que un [quicksort](/buscar-y-ordenar/quicksort/la-idea) con el primero de pivote: la raíz es el pivote, y los lados, las dos partes. Gasta más memoria, así que se usa poco.
+
+## Inténtalo
+
+<Construyelo ejercicio="inserta-y-recorre" pide="Necesitas un nodo con un valor y dos enlaces. Escribe insertar, úsala con cada valor y recorre al final." />
+
+## Dudas frecuentes
+
+**¿No se podría insertar en medio?** Sí, pero habría que recolocar subárboles. En una hoja es más simple y siempre es correcto.
+
+**¿Y si quiero admitir repetidos?** Pon un contador en el nodo y súmale 1. Es más limpio que colgar otro nodo igual.
+
+**¿Puedo construirlo ya equilibrado?** Si tienes todos los valores ordenados desde el principio, sí: pon el del medio de raíz y repite con cada mitad. Cuesta `O(n)`.
+
+<Ojo>
+
+**No olvides guardar la raíz.** Si escribes `insertar(raiz, 8)` sin asignar el resultado, con el árbol vacío el 8 se pierde.
+
+**Cuidado con los datos ya ordenados.** Son muy frecuentes (fechas, números de pedido) y dan el **peor** árbol posible.
+
+</Ojo>
+
+## En resumen
+
+- **Busca y cuelga** en el hueco. Nadie se mueve.
+- La función **devuelve la raíz** del subárbol: así se une el nuevo.
+- La **forma** depende del orden de llegada.

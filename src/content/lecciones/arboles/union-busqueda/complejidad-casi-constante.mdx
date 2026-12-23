@@ -1,0 +1,122 @@
+---
+minutos: 9
+resumen: "No es constante, pero no lo notarás jamás: una función que no pasa de 4 ni con todos los átomos del universo."
+preguntas:
+  - pregunta: "¿Cuánto vale α(n) para un millón de elementos?"
+    opciones:
+      - texto: "20"
+      - texto: "1000"
+      - texto: "4 como mucho"
+        bien: true
+    explica: "Crece tan despacio que no pasa de 4 en ningún caso real."
+  - pregunta: "¿Qué hace falta para llegar a ese costo?"
+    opciones:
+      - texto: "Solo comprimir caminos"
+      - texto: "Unir por rango o tamaño, y comprimir"
+        bien: true
+      - texto: "Ordenar los elementos"
+    explica: "Con una sola de las dos es un logaritmo."
+  - pregunta: "¿Es O(1) de verdad?"
+    opciones:
+      - texto: "Sí"
+      - texto: "No, aunque en la práctica lo parezca"
+        bien: true
+      - texto: "Solo con pocos datos"
+    explica: "Está demostrado que ninguna estructura así puede ser O(1)."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Unión por tamaño y compresión de caminos. Cada una da un logaritmo. ¿Y las dos juntas? Durante años nadie supo decirlo con exactitud. La respuesta, de Robert Tarjan en 1975, es una de las más raras de toda la informática.
+
+## La idea
+
+Haciendo m operaciones con n elementos, el costo total es
+
+O(m × α(n))
+
+donde α (alfa) es la **inversa de la función de Ackermann**. Suena terrible. Significa algo muy simple: un número que **crece increíblemente despacio**.
+
+## Funciones que crecen despacio
+
+Para entenderlo, sube una escalera. Cada función deshace una operación más fuerte que la anterior:
+
+- **n ÷ 2** crece como n.
+- **log n** es cuántas veces divides entre 2 hasta llegar a 1.
+- **log\* n** («logaritmo estrella») es cuántas veces haces **el logaritmo** hasta llegar a 1.
+
+| n | log₂ n | log\* n |
+|---|---|---|
+| 16 | 4 | 3 |
+| 65 536 | 16 | 4 |
+| 2 elevado a 65 536 | 65 536 | 5 |
+
+Haz la cuenta con 65 536: su logaritmo es 16; el de 16, 4; el de 4, 2; el de 2, 1. Cuatro veces.
+
+El último número de la tabla tiene casi **veinte mil cifras**. Los átomos del universo se escriben con unas ochenta. Y su log\* es 5.
+
+Pues **α crece todavía más despacio** que log\*. Para cualquier n que puedas escribir, vale **4 o menos**.
+
+## Entonces, ¿es constante?
+
+En la práctica, sí. En teoría, **no**. Michael Fredman y Michael Saks demostraron en 1989 que ninguna estructura para este problema puede ser constante de verdad. Así que esta no solo es rapidísima: **es imposible mejorarla**, salvo en detalles.
+
+Escribirás `O(α(n))`, dirás «casi constante», y todo el mundo te entenderá.
+
+## Comparado
+
+| Versión | Por operación |
+|---|---|
+| Etiquetas | unir, `O(n)` |
+| Bosque sin cuidar | `O(n)` |
+| Por rango o tamaño | `O(log n)` |
+| Solo comprimiendo | `O(log n)`\* |
+| Las dos | `O(α(n))`\* |
+
+El asterisco significa **amortizado**: en promedio, a lo largo de muchas operaciones. Una suelta puede costar un logaritmo.
+
+Con un millón de uniones y un millón de preguntas:
+
+| Versión | Pasos, como mucho |
+|---|---|
+| Etiquetas | un billón |
+| Por tamaño | 40 millones |
+| Las dos | unos 8 millones |
+
+## Por qué funciona, sin demostrarlo
+
+Una búsqueda cara sube por un camino largo. Pero al terminar, ese camino **ya no existe**: todos cuelgan más cerca de la raíz. Para volver a pagar lo mismo haría falta construir otro camino largo, y la unión por tamaño lo hace muy difícil: hay que **doblar** el grupo por cada nivel.
+
+Una mejora destruye los caminos largos. La otra impide que nazcan.
+
+## En la práctica
+
+Lo que decide ya no es α, sino la **memoria**. Cada salto a un padre puede ser un fallo de caché. Por eso conviene usar **arreglos** de números y no objetos con enlaces: todo queda junto.
+
+Y si los elementos son textos, la tabla hash que los convierte en números será **lo más lento** de todo.
+
+## Inténtalo
+
+<Construyelo ejercicio="grupos-tras-cada-union" pide="Empieza en n y resta 1 solo cuando la unión junta dos grupos distintos." />
+
+## Dudas frecuentes
+
+**¿Qué es la función de Ackermann?** Una función de 1928 que crece más rápido que cualquier torre de potencias. Con entradas de 4 ya da números que no se pueden escribir. Su inversa, claro, casi no crece.
+
+**¿Tengo que saber demostrarlo?** No. Es una demostración difícil hasta para especialistas. Basta con saber qué dos cosas hacen falta y qué se obtiene.
+
+**En una entrevista, ¿qué digo?** «Casi constante amortizado, la inversa de Ackermann, con unión por tamaño y compresión». Con eso sobra.
+
+<Ojo>
+
+**«Casi constante» no es para una operación suelta.** Si tu programa necesita que **cada** operación sea rápida, sin excepción, cuenta con un logaritmo.
+
+</Ojo>
+
+## En resumen
+
+- Con las dos mejoras: **α(n) por operación**, que nunca pasa de 4.
+- No es constante, y **no se puede mejorar**.
+- En la práctica, manda la **memoria**.

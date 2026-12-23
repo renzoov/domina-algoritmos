@@ -1,0 +1,136 @@
+---
+minutos: 10
+resumen: "Nodos con uno o dos valores que se dividen al llenarse. El árbol crece por arriba y todas las hojas quedan al mismo nivel."
+preguntas:
+  - pregunta: "Un nodo con dos valores, ¿cuántos hijos tiene si no es hoja?"
+    opciones:
+      - texto: "2"
+      - texto: "3"
+        bien: true
+      - texto: "4"
+    explica: "Menores que el primero, entre los dos y mayores que el segundo."
+  - pregunta: "¿Qué pasa cuando un nodo llega a tres valores?"
+    opciones:
+      - texto: "Se le cuelga un hijo"
+      - texto: "Se divide y el del medio sube"
+        bien: true
+      - texto: "Se borra el menor"
+    explica: "Los otros dos quedan en nodos separados."
+  - pregunta: "¿Cómo crece en altura?"
+    opciones:
+      - texto: "Por arriba, cuando se divide la raíz"
+        bien: true
+      - texto: "Por abajo, al añadir hojas"
+      - texto: "No crece"
+    explica: "Por eso todas las hojas siguen al mismo nivel."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+El árbol simple crece **por abajo**, y cada hoja nueva puede hacer más largo un camino y no los otros. ¿Y si pudiera crecer **por arriba**, haciendo más largos todos los caminos a la vez? Entonces nunca se desequilibraría.
+
+## Míralo paso a paso
+
+<Dibujo id="dos-tres" />
+
+## La idea
+
+Un **árbol 2-3** deja que los nodos tengan uno o **dos** valores:
+
+- Con **un** valor, dos hijos: menores y mayores. Como siempre.
+- Con **dos** valores, tres hijos: los menores que el primero, los que están **entre** los dos y los mayores que el segundo.
+
+De ahí el nombre: 2 o 3 hijos.
+
+Y dos reglas: **todas las hojas están al mismo nivel**, y ningún nodo se queda a medias (si tiene hijos, los tiene todos).
+
+## Insertar
+
+1. Baja hasta la **hoja** que le toca, comparando.
+2. Mételo ahí, en orden.
+3. Si ahora hay **tres** valores, no caben: **divide**. El del medio sube al padre y los otros dos quedan en dos nodos.
+4. Si el padre pasa a tener tres, repite con él.
+5. Si se divide **la raíz**, el que sube es la nueva raíz. El árbol gana un nivel.
+
+El paso 5 es el único que aumenta la altura, y la aumenta para **todas** las hojas.
+
+Con 1, 2, 3, 4 y 5:
+
+| Llega | Qué pasa | Queda |
+|---|---|---|
+| 1, 2 | Caben en la raíz | [1 2] |
+| 3 | Son tres: sube el 2 | 2, con [1] y [3] |
+| 4 | Cabe con el 3 | 2, con [1] y [3 4] |
+| 5 | Son tres: sube el 4 | [2 4], con [1] [3] [5] |
+
+Cuando lleguen el 6 y el 7, el 6 subirá, la raíz tendrá 2, 4 y 6, y se dividirá: el 4 arriba. Es el mismo árbol perfecto del AVL.
+
+```
+insertar(x)
+    hoja ← bajar buscando x
+    meter x en la hoja, en orden
+    n ← hoja
+    mientras n tenga tres valores
+        dividir n; el del medio sube
+        si n era la raíz
+            crear una raíz con él
+            terminar
+        n ← su padre
+```
+
+No hay rotaciones, ni alturas, ni casos raros.
+
+## Buscar
+
+Como mucho **dos comparaciones** por nodo, y baja por uno de los tres caminos. En `[3 8]`, el 5 va por el del medio.
+
+## Cuánto cuesta
+
+| Todos los nodos con | Altura con n valores |
+|---|---|
+| Un valor | log₂ n |
+| Dos valores | log₃ n |
+
+Con un millón de valores, la altura está entre 12 y 19. Buscar, insertar y borrar: `O(log n)`, siempre.
+
+## El secreto de los rojinegros
+
+Toma un nodo con dos valores, `[3 8]`, y escríbelo como **dos nodos normales**: el 8 arriba y el 3 colgando de él, con un enlace especial que diga «estos dos van juntos». Pinta el 3 de **rojo**.
+
+Ya tienes un rojinegro. Mira cómo encaja todo:
+
+| Rojinegro | Árbol 2-3 |
+|---|---|
+| Rojo con su padre | Un nodo de dos valores |
+| Dos rojos seguidos | Un nodo de tres: no cabe |
+| Cambiar los colores | Dividir, y sube el del medio |
+| Los mismos negros | Las hojas al mismo nivel |
+
+Los colores no eran un capricho: son un árbol 2-3 escrito con nodos de dos hijos.
+
+## Inténtalo
+
+<Construyelo ejercicio="mete-en-un-nodo" pide="Es el paso 3 suelto. Ordena los valores con el nuevo y decide si caben." />
+
+## Dudas frecuentes
+
+**¿Se usan tal cual?** Poco: manejar nodos de dos tamaños es incómodo. Su versión grande, con **cientos** de valores por nodo, está en todas las bases de datos: los árboles B, en la sección 29.
+
+**¿Quién los inventó?** John Hopcroft, en 1970.
+
+**¿Cómo se borra?** Al revés: si un nodo se queda sin valores, pide uno a un hermano, y si el hermano no tiene de sobra, se **fusionan**. Lo verás con los árboles B.
+
+<Ojo>
+
+**El nuevo no siempre es el que sube.** Sube el **del medio** de los tres. Si metes el 12 en `[3 9]`, sube el 9.
+
+</Ojo>
+
+## En resumen
+
+- Nodos de **uno o dos** valores, con dos o tres hijos.
+- Si se llena, **se divide** y sube el del medio: crece por la raíz.
+- Un rojinegro es un árbol 2-3 **disfrazado**.

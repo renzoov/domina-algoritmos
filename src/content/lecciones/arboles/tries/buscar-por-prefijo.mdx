@@ -1,0 +1,116 @@
+---
+minutos: 9
+resumen: "¿Cuántas palabras empiezan por «ca»? Con un número en cada nodo, la respuesta está al final del camino."
+preguntas:
+  - pregunta: "¿Cuánto cuesta saber si alguna palabra empieza por «ca» en un trie?"
+    opciones:
+      - texto: "Mirar todas las palabras"
+      - texto: "Dos pasos"
+        bien: true
+      - texto: "Ordenarlas"
+    explica: "Un paso por letra del prefijo."
+  - pregunta: "Cada nodo guarda cuántas palabras pasan por él. ¿Qué hay en la raíz?"
+    opciones:
+      - texto: "0"
+      - texto: "1"
+      - texto: "El total de palabras"
+        bien: true
+    explica: "Todas pasan por la raíz."
+  - pregunta: "¿Puede una tabla hash contestar cuántas empiezan por «ca»?"
+    opciones:
+      - texto: "Solo mirando todas las llaves"
+        bien: true
+      - texto: "Sí, en un paso"
+      - texto: "No, de ninguna manera"
+    explica: "El hash de «casa» no dice nada de su principio."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Escribes «ca» en un buscador. Antes de ofrecer nada, el programa quiere saber: ¿hay **alguna** palabra que empiece así?, ¿**cuántas**?
+
+Con una lista hay que mirarlas todas. Con una tabla hash, también: el hash de «casa» y el de «caso» no se parecen en nada.
+
+## Míralo paso a paso
+
+<Dibujo id="trie-prefijo" />
+
+## ¿Hay alguna?
+
+Es buscar, pero **sin mirar la marca**. Si puedes bajar por todas las letras del prefijo, alguna palabra pasa por ahí. Si no, ninguna.
+
+¿Seguro que pasa alguna? Sí: los nodos solo se crean al insertar palabras, así que todo nodo pertenece al menos a una.
+
+## ¿Cuántas?
+
+Podrías bajar hasta el prefijo y contar las marcas de todo lo que cuelga. Funciona, pero si cuelgan un millón, son un millón de pasos.
+
+Mejor: **apúntalo mientras insertas**. Cada nodo lleva un número, cuántas palabras **pasan por él**. Al insertar, súmale 1 a cada nodo del camino. Después, la respuesta está escrita en el nodo del prefijo.
+
+## El código
+
+<ElCodigo algoritmo="trie-prefijo" />
+
+Insertando casa, caso, cama y sol:
+
+| Nodo | Pasan | Queda |
+|---|---|---|
+| raíz | las cuatro | **4** |
+| c | casa, caso, cama | **3** |
+| ca | casa, caso, cama | **3** |
+| cas | casa, caso | **2** |
+| s | sol | **1** |
+
+`cuantas("cas")` baja tres letras y lee un 2.
+
+Es una idea que se repite en toda la ruta: guardar en cada nodo **un resumen de su subárbol**. La altura del AVL era eso mismo.
+
+## Comparado con lo que ya sabes
+
+Hay otra forma de contar por prefijo, sin trie: un **arreglo ordenado**. Las que empiezan por «ca» están todas seguidas, y dos búsquedas binarias dan dónde empiezan y dónde acaban.
+
+| | Trie | Arreglo ordenado |
+|---|---|---|
+| ¿Cuántas? | `O(L)` | `O(L log n)` |
+| Insertar | `O(L)` | `O(n)` |
+| Memoria | Mucha | Poca |
+
+Si las palabras no cambian nunca, el arreglo es una opción muy buena.
+
+## Dónde se usa
+
+**Internet.** Un *router* decide a dónde enviar cada paquete mirando el principio de la dirección. Entre los prefijos que encajan, gana **el más largo**. Es un trie de bits.
+
+**Los teléfonos.** Los primeros números dicen el país: +34, España; +51, Perú; +598, Uruguay.
+
+**Los correctores.** Si el camino se corta en «zq», no hay ninguna palabra así, y no hace falta seguir probando.
+
+Ese último uso es muy potente: en juegos de palabras como la sopa de letras, el trie permite **abandonar** un camino en cuanto el prefijo no existe.
+
+## Inténtalo
+
+<Construyelo ejercicio="prefijo-mas-corto" pide="Mete los prefijos en el trie. Con cada palabra, baja hasta la primera marca." />
+
+## Dudas frecuentes
+
+**¿Una palabra cuenta como su propio prefijo?** Sí. «sol» empieza por «sol».
+
+**¿Y si inserto dos veces la misma?** El número subirá dos veces. Si no lo quieres, busca primero si está.
+
+**¿Y las que terminan por algo?** Guarda las palabras **al revés**. «-ando» se convierte en el prefijo «odna».
+
+<Ojo>
+
+**Los contadores hay que mantenerlos al borrar.** Resta 1 a todo el camino, pero solo **si la palabra estaba**. Compruébalo antes de empezar a restar.
+
+</Ojo>
+
+## En resumen
+
+- ¿Hay alguna? Baja el prefijo **sin mirar la marca**.
+- ¿Cuántas? Un **contador** en cada nodo, sumado al insertar.
+- Cuesta el largo del prefijo, no el número de palabras.

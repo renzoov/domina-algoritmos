@@ -1,0 +1,125 @@
+---
+minutos: 10
+resumen: "Primero todo lo de la izquierda, después el nodo, después la derecha. En un árbol de búsqueda, los valores salen ordenados."
+preguntas:
+  - pregunta: "¿Qué nodo sale primero en inorden?"
+    opciones:
+      - texto: "La raíz"
+      - texto: "El de más a la izquierda"
+        bien: true
+      - texto: "El más profundo"
+    explica: "Se baja por la izquierda hasta que no hay más."
+  - pregunta: "¿Cuándo salen los valores de menor a mayor?"
+    opciones:
+      - texto: "Siempre"
+      - texto: "Cuando es un árbol de búsqueda"
+        bien: true
+      - texto: "Cuando es completo"
+    explica: "El recorrido no ordena nada: respeta la posición."
+  - pregunta: "En inorden, ¿qué hay antes de la raíz?"
+    opciones:
+      - texto: "Exactamente su subárbol izquierdo"
+        bien: true
+      - texto: "Todas las hojas"
+      - texto: "Nada"
+    explica: "Y después, exactamente el derecho."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Mira el dibujo de un árbol y lee los números **de izquierda a derecha**, sin fijarte en la altura, como si los dejaras caer todos al suelo. ¿Cómo se consigue eso con código?
+
+## Míralo paso a paso
+
+<Dibujo id="inorden" />
+
+## La idea
+
+Los mismos tres pasos de antes, con el nodo **en medio**:
+
+1. Recorre todo su subárbol izquierdo.
+2. Atiende el nodo.
+3. Recorre todo su subárbol derecho.
+
+El nodo espera a que salgan **todos** los de su izquierda. Por eso el primero en salir no es la raíz, sino el que está más a la izquierda.
+
+## El código
+
+<ElCodigo algoritmo="inorden" />
+
+Con el árbol de raíz 4:
+
+| Paso | Qué pasa | Sale |
+|---|---|---|
+| 1 | El 4 espera, el 2 espera | |
+| 2 | El 1 no tiene izquierda | 1 |
+| 3 | Vuelve al 2 | 2 |
+| 4 | Derecha del 2 | 3 |
+| 5 | Vuelve al 4 | 4 |
+| 6 | El 6 espera, el 5 no tiene izquierda | 5 |
+| 7 | Vuelve al 6 | 6 |
+| 8 | Derecha del 6 | 7 |
+
+Sale 1 2 3 4 5 6 7.
+
+## Por qué ha salido en orden
+
+No es magia del recorrido. Este árbol tiene algo especial: a la izquierda de cada nodo **todos son menores**, y a la derecha, **mayores**. Es un [árbol de búsqueda](/arboles/arboles-binarios-de-busqueda/la-propiedad-del-arbol-de-busqueda), la próxima sección.
+
+Entonces, «izquierda, nodo, derecha» quiere decir «los menores, él, los mayores». Y lo mismo dentro de cada subárbol. Sale ordenado sin comparar nada.
+
+Con otro árbol, por ejemplo un 1 con hijos 9 y 2, el inorden da 9, 1, 2.
+
+## La versión con pila
+
+Es algo más difícil que en preorden, porque un nodo se encuentra **dos veces**: al bajar, cuando todavía no le toca, y al volver.
+
+```
+mientras haya nodo o pila
+    bajar por la izquierda, apilando
+    sacar uno de la pila y atenderlo
+    seguir por su derecha
+```
+
+Al principio se apilan 4, 2 y 1. Sale el 1. No tiene derecha, así que sale el 2, y se pasa a su derecha: el 3.
+
+Tiene una ventaja: puede **pararse**. Si solo quieres los tres primeros, saca tres y termina, sin recorrer el resto. Muchos iteradores de conjuntos ordenados funcionan así.
+
+## Cuánto cuesta
+
+`O(n)` de tiempo y `O(altura)` de memoria, como el preorden. Existe un truco, el recorrido de Morris, que lo hace con `O(1)` de memoria: cambia enlaces mientras baja y los deja como estaban. Es curioso, y rara vez necesario.
+
+## Para qué sirve
+
+- Sacar los datos **en orden** de un árbol de búsqueda.
+- **Comprobar** que un árbol es de búsqueda: cada valor debe ser mayor que el anterior.
+- Encontrar **el k-ésimo menor**, parando en el k.
+- Escribir una cuenta como la leemos: 2 + 3, con el signo en medio.
+
+## Inténtalo
+
+<Construyelo ejercicio="recorre-inorden" pide="Una función que recibe una posición. ¿Cuáles son sus dos casos base?" />
+
+## Dudas frecuentes
+
+**¿Existe con más de dos hijos?** No de forma clara: ¿dónde está «el medio» con tres? Es propio de los binarios.
+
+**Tengo el inorden. ¿Puedo reconstruir el árbol?** Con él solo, no: árboles distintos dan el mismo. Con el inorden **y** el preorden, sí. Es el reto.
+
+**¿Y de mayor a menor?** Cambia los lados: derecha, nodo, izquierda.
+
+<Ojo>
+
+**El inorden no ordena.** Si el árbol no es de búsqueda, los valores salen como estén. Si necesitas orden y no sabes qué árbol tienes, ordénalos después.
+
+</Ojo>
+
+## En resumen
+
+- **Izquierda, nodo, derecha.** Lee el árbol de izquierda a derecha.
+- En un árbol de búsqueda, los valores salen **ordenados**.
+- Con pila puedes **parar** cuando quieras.

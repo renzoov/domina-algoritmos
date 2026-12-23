@@ -1,0 +1,122 @@
+---
+minutos: 10
+resumen: "Dice «no está» con total seguridad, o «quizá está». A cambio de esa duda, ocupa muchísimo menos."
+preguntas:
+  - pregunta: "El filtro dice «no está». ¿Es seguro?"
+    opciones:
+      - texto: "Sí, siempre"
+        bien: true
+      - texto: "Casi siempre"
+      - texto: "No"
+    explica: "Si lo hubieras guardado, sus bits estarían a 1."
+  - pregunta: "El filtro dice «quizá». ¿Qué puede pasar?"
+    opciones:
+      - texto: "Que esté, seguro"
+      - texto: "Que otros hayan puesto a 1 esos bits"
+        bien: true
+      - texto: "Que esté lleno"
+    explica: "Es un falso positivo."
+  - pregunta: "¿Por qué no se puede borrar?"
+    opciones:
+      - texto: "Porque es lento"
+      - texto: "Porque un bit puede ser de varios a la vez"
+        bien: true
+      - texto: "Sí se puede"
+    explica: "Al ponerlo a 0 harías desaparecer a otros."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un navegador quiere avisarte si entras en una página peligrosa. La lista tiene un millón de direcciones: unos 50 MB. Demasiado para llevarla en cada teléfono, y preguntar a un servidor en cada clic es lento.
+
+Pero casi todas las páginas que visitas **no** están en la lista. ¿Y si algo diminuto pudiera decir «esta seguro que no», y solo se preguntara al servidor en los casos dudosos?
+
+## Míralo paso a paso
+
+<Dibujo id="mas-bloom" />
+
+## La idea
+
+Burton Bloom lo inventó en 1970. Es una fila de **bits**, todos a 0, y unas cuantas funciones [hash](/estructuras-lineales/tablas-hash/funciones-hash).
+
+- **Guardar**: cada función da una casilla. Pon todas a **1**.
+- **Preguntar**: mira esas casillas.
+  - Si **alguna está a 0**, no está. **Seguro**: al guardarlo se habría puesto a 1.
+  - Si **todas están a 1**, **quizá** está. O puede que otros las hayan puesto.
+
+La palabra **no se guarda** en ninguna parte. Por eso ocupa tan poco.
+
+Cuando dice «quizá» y no era cierto, es un **falso positivo**. Al revés no pasa nunca: jamás dirá «no» de algo que está.
+
+## El código
+
+<ElCodigo algoritmo="filtro-bloom" />
+
+Con 16 bits, después de guardar sol y mar:
+
+| Pregunta | Casillas | Bits | Dice |
+|---|---|---|---|
+| sol | 0, 2, 6 | 1 1 1 | quizá |
+| luz | 1, 15, 3 | 0 | **no** |
+| rio | 8, 14, 2 | 1 1 1 | quizá |
+
+Nadie ha guardado «rio». Sus tres casillas están a 1 por culpa de las otras dos palabras.
+
+## Cuánto se equivoca
+
+Depende de cuántos bits le des a cada elemento, y de cuántas funciones uses:
+
+| Bits por elemento | Funciones | Se equivoca |
+|---|---|---|
+| 5 | 3 | 9 % |
+| 10 | 7 | 1 % |
+| 15 | 10 | 0,1 % |
+| 20 | 14 | 0,01 % |
+
+Con **10 bits** por elemento falla una de cada cien veces. **Da igual lo que midan** los elementos: una letra o un libro entero, 10 bits.
+
+El millón de direcciones: de 50 MB a **1,25 MB**.
+
+¿Por qué no poner cien funciones? Porque cada elemento llenaría cien bits, y pronto estaría todo a 1. El mejor número de funciones es unas 0,7 × los bits por elemento.
+
+## Dónde se usa
+
+- **Bases de datos** como Cassandra o RocksDB: antes de abrir un archivo del disco, preguntan a su filtro si la llave puede estar ahí. Se ahorran casi todas las lecturas inútiles.
+- **Cachés**: no guardar algo hasta que lo pidan **por segunda vez**. Muchas cosas se piden una sola.
+- **Buscadores**: ¿he visitado ya esta dirección?
+
+El patrón es siempre el mismo: un filtro barato **delante** de una comprobación cara. Un falso positivo solo cuesta una comprobación de más.
+
+## Lo que no puede hacer
+
+- **Borrar.** Un bit a 1 puede pertenecer a varios.
+- **Decir qué hay dentro.** No guarda los elementos.
+- **Crecer.** Si metes más de lo previsto, falla cada vez más. Hay que hacer otro.
+
+Hay versiones con contadores en vez de bits que sí permiten borrar. Ocupan unas cuatro veces más.
+
+## Inténtalo
+
+<Construyelo ejercicio="quiza-esta" pide="Dos funciones muy simples, para seguirlo a mano. Busca un falso positivo distinto del de las pruebas." />
+
+## Dudas frecuentes
+
+**¿De dónde saco siete funciones hash?** Con dos basta: la función número i es h1 + i × h2. Es lo que hacen casi todas las bibliotecas.
+
+**¿Y si un falso positivo es grave?** Comprueba siempre los «quizá» con la lista de verdad. Si no puedes, no uses un filtro.
+
+<Ojo>
+
+**Los ejemplos usan una casilla entera por bit.** En la mayoría de lenguajes, un «sí o no» ocupa un byte, ocho veces más. Un filtro de verdad guarda ocho bits en cada byte, con operaciones de bits.
+
+</Ojo>
+
+## En resumen
+
+- **«No» es seguro; «quizá» es quizá.**
+- **10 bits** por elemento, un 1 % de fallos.
+- Va delante de algo **caro**, para evitarlo casi siempre.

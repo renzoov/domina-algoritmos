@@ -1,0 +1,114 @@
+---
+minutos: 8
+resumen: "Sin nodos ni enlaces: el árbol completo se lee por niveles y las posiciones de padres e hijos salen de una cuenta."
+preguntas:
+  - pregunta: "¿Cuáles son los hijos de la posición 4?"
+    opciones:
+      - texto: "5 y 6"
+      - texto: "8 y 9"
+      - texto: "9 y 10"
+        bien: true
+    explica: "2 × 4 + 1 y 2 × 4 + 2."
+  - pregunta: "¿Y el padre de la posición 10?"
+    opciones:
+      - texto: "4"
+        bien: true
+      - texto: "5"
+      - texto: "9"
+    explica: "(10 − 1) ÷ 2 = 4,5; sin decimales, 4."
+  - pregunta: "En un montículo de 10 datos, ¿cuál es la última posición con hijos?"
+    opciones:
+      - texto: "4"
+        bien: true
+      - texto: "5"
+      - texto: "9"
+    explica: "Es n ÷ 2 − 1. El hijo de la 4 es la 9, que es la última."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un nodo con enlaces gasta más en direcciones que en datos: para guardar un número de 4 bytes, dos enlaces de 8. Y los nodos quedan repartidos por la memoria. Pero un montículo es **completo**, sin huecos. ¿Hacen falta los enlaces?
+
+## Míralo paso a paso
+
+<Dibujo id="monticulo-arreglo" />
+
+## La idea
+
+Lee el árbol por niveles, de izquierda a derecha, y escribe los valores seguidos. Eso es todo. El arreglo **es** el montículo; el árbol solo está en tu cabeza.
+
+| Desde la posición i | Está en |
+|---|---|
+| Hijo izquierdo | 2i + 1 |
+| Hijo derecho | 2i + 2 |
+| Padre | (i − 1) ÷ 2, sin decimales |
+
+Con 1 4 2 9 5 7 3:
+
+| Posición | Valor | Padre | Hijos |
+|---|---|---|---|
+| 0 | 1 | no tiene | 1 y 2 |
+| 1 | 4 | 0 | 3 y 4 |
+| 2 | 2 | 0 | 5 y 6 |
+| 3 | 9 | 1 | 7 y 8: no hay |
+| 6 | 3 | 2 | 13 y 14: no hay |
+
+## De dónde sale la cuenta
+
+El nivel 0 ocupa 1 puesto; el 1, dos; el 2, cuatro. Antes de los hijos de la posición i van: la raíz, y los dos hijos de cada una de las i posiciones anteriores. En total, 1 + 2i puestos: del 0 al 2i. El siguiente libre es el **2i + 1**.
+
+Para el padre, dale la vuelta. Si h = 2i + 1, entonces i = (h − 1) ÷ 2. Y si h = 2i + 2, (h − 1) ÷ 2 da i y medio, que sin decimales también es i. **La misma cuenta sirve para los dos hijos.**
+
+## Saber si existe
+
+Una posición existe si es **menor que n**. No hay `null`:
+
+- 2i + 1 ≥ n: no tiene hijos, es una hoja.
+- 2i + 2 ≥ n: como mucho tiene el izquierdo.
+
+Por ser completo, nunca hay hijo derecho sin izquierdo. Y solo un nodo, como mucho, puede tener un hijo solo.
+
+La última posición con hijos es **n ÷ 2 − 1**. Desde n ÷ 2 en adelante, todo son hojas: la mitad del arreglo. Lo usarás para construirlo.
+
+## Qué se puede tocar
+
+Para que siga sin huecos, solo hay **un sitio donde añadir**, el final, y **uno que se pueda quitar**, el último. Es justo lo que un [arreglo dinámico](/estructuras-lineales/arreglos/arreglos-dinamicos) hace en `O(1)`.
+
+Las dos próximas lecciones salen de ahí: pones o quitas al final y después arreglas el orden.
+
+## Qué se gana
+
+| | Con nodos | En un arreglo |
+|---|---|---|
+| Enlaces por dato | 2 | 0 |
+| Subir al padre | Otro enlace | Una cuenta |
+| Datos juntos | No | Sí |
+
+Los primeros niveles, que son los que más se visitan, caben enteros en una línea de caché.
+
+## Inténtalo
+
+<Construyelo ejercicio="familia-en-el-arreglo" pide="Tres cuentas, cada una con su comprobación. Cuidado con la raíz: (0 − 1) ÷ 2 no da lo mismo en todos los lenguajes." />
+
+## Dudas frecuentes
+
+**¿Y si empiezo a contar en 1?** Las cuentas quedan más bonitas: hijos 2i y 2i + 1, padre i ÷ 2. Se deja vacía la posición 0. Lo verás en muchos libros.
+
+**¿Por qué no se guardan así todos los árboles?** Porque los otros tienen huecos. Uno de 20 niveles y un solo camino necesitaría un millón de casillas para 20 datos.
+
+**¿Puede tener más de dos hijos por nodo?** Sí. Con cuatro, los hijos están entre 4i + 1 y 4i + 4. El árbol es más bajo, y en la práctica suele ir algo más rápido. C# lo hace así.
+
+<Ojo>
+
+**La división debe ser entera.** En JavaScript, `(i - 1) / 2` da 2,5 para la posición 6, y `d[2.5]` no existe. Usa `>> 1` o `Math.floor`. En PHP, `intdiv`.
+
+</Ojo>
+
+## En resumen
+
+- Hijos en **2i + 1** y **2i + 2**; padre en **(i − 1) ÷ 2**.
+- Existe si es **menor que n**. La segunda mitad son **hojas**.
+- Solo se añade y se quita **al final**.

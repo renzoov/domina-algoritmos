@@ -1,0 +1,124 @@
+---
+titulo: "Árboles B+"
+minutos: 10
+resumen: "Los datos, solo en las hojas, y las hojas enlazadas en fila. Es la versión que hace rápidas las consultas por rango."
+preguntas:
+  - pregunta: "¿Dónde están los datos en un árbol B+?"
+    opciones:
+      - texto: "En todos los nodos"
+      - texto: "Solo en las hojas"
+        bien: true
+      - texto: "En la raíz"
+    explica: "Arriba solo hay copias de claves que sirven para guiar."
+  - pregunta: "¿Qué une a las hojas entre sí?"
+    opciones:
+      - texto: "Un enlace a la siguiente"
+        bien: true
+      - texto: "Nada"
+      - texto: "La raíz"
+    explica: "Permite recorrer un rango sin volver a subir."
+  - pregunta: "¿Por qué suele ser más bajo que un árbol B?"
+    opciones:
+      - texto: "Tiene menos datos"
+      - texto: "Los nodos de arriba no llevan datos, y caben más claves"
+        bien: true
+      - texto: "Se balancea mejor"
+    explica: "Más claves por nodo son más caminos y menos niveles."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+«Dame los pedidos del 1 al 15 de marzo.» En un árbol B, los datos están repartidos por **todos los niveles**. Para leerlos en orden hay que hacer un inorden: bajar a una hoja, subir al padre, bajar a la siguiente… Saltos y más saltos por el disco.
+
+## Míralo paso a paso
+
+<Dibujo id="b-mas" />
+
+## La idea
+
+Un **árbol B+** cambia dos cosas:
+
+1. **Los datos van solo en las hojas.** Los nodos de arriba tienen copias de algunas claves, que solo sirven de **señales**.
+2. **Cada hoja apunta a la siguiente.** Juntas forman una lista enlazada, en orden.
+
+Es como un libro con índice: el índice te lleva a la página, pero el texto está en las páginas. Y una vez en la página, para seguir leyendo **pasas a la siguiente**, no vuelves al índice.
+
+## Qué se gana
+
+**Rangos rapidísimos.** Baja una vez hasta el principio y avanza por las hojas. Ni un salto hacia arriba.
+
+**Más claves por nodo.** Sin datos, en un bloque caben muchas más señales. Con un pedido de 200 bytes, en 8 KB caben unos 40 datos, pero más de **400 claves** con su enlace. Más caminos, menos niveles.
+
+**Siempre cuesta lo mismo.** Toda búsqueda llega hasta una hoja. Ni mejor ni peor: previsible.
+
+## Lo que se paga
+
+Algunas claves están **repetidas**: el 30 es señal arriba y dato abajo. Y aunque lo veas en la raíz, hay que seguir bajando.
+
+| | Árbol B | Árbol B+ |
+|---|---|---|
+| Datos | En todos los nodos | Solo en hojas |
+| Claves repetidas | No | Sí |
+| Buscar uno | Puede acabar antes | Siempre hasta el fondo |
+| Un rango | Subir y bajar | Seguir la fila |
+| Recorrer todo | Inorden | Leer las hojas |
+
+## Leer un rango
+
+```
+rango(a, b)
+    hoja ← bajar buscando a
+    mientras haya hoja
+        para cada dato x de la hoja
+            si x > b, terminar
+            si x ≥ a, entregar x
+        hoja ← la siguiente
+```
+
+Del 25 al 40, con las hojas del dibujo:
+
+| Hoja | Datos | Salen |
+|---|---|---|
+| 2 | 20 25 | 25 |
+| 3 | 30 35 | 30 35 |
+| 4 | 40 45 | 40, y el 45 para |
+
+El costo es bajar **una** vez y leer las hojas del rango: `O(log n + k)`, con k resultados. Mil pedidos seguidos, a 40 por hoja, son 25 lecturas. Si estuvieran sueltos, podrían ser mil.
+
+## Dividir una hoja
+
+Hay una pequeña diferencia con el árbol B. Al dividir una **hoja**, la clave del medio **se copia** arriba, pero **se queda** también abajo, porque es un dato. Al dividir un nodo de arriba, **sube** de verdad, sin copia: allí solo era una señal.
+
+Con `[10 20 30 40]` y máximo 3:
+
+| | Izquierda | Arriba | Derecha |
+|---|---|---|---|
+| Árbol B | 10 20 | 30 | 40 |
+| Árbol B+ | 10 20 | 30 | 30 40 |
+
+## Inténtalo
+
+<Construyelo ejercicio="hojas-que-se-leen" pide="Fíjate en el detalle: si la última hoja leída acaba justo en b, hay que asomarse a la siguiente para saber si queda algo." />
+
+## Dudas frecuentes
+
+**¿Cuando alguien dice «árbol B» en una base de datos, es este?** Casi siempre. En la documentación pone *B-tree* y por dentro es un B+.
+
+**¿Las señales de arriba tienen que existir como datos?** No. Si borras el 30 de su hoja, puede quedarse arriba como señal: sigue separando bien.
+
+**¿Las hojas se enlazan también hacia atrás?** A menudo, sí. Sirve para pedir los datos de mayor a menor.
+
+<Ojo>
+
+**Un rango muy grande puede no merecer el árbol.** Si vas a leer la mitad de la tabla, es más rápido leerla entera, seguida. Las bases de datos hacen esa cuenta por ti.
+
+</Ojo>
+
+## En resumen
+
+- **Datos en las hojas**, señales arriba.
+- Hojas **enlazadas**: un rango es bajar una vez y seguir la fila.
+- Es lo que hay dentro de casi todas las **bases de datos**.

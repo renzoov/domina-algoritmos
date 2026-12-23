@@ -1,0 +1,123 @@
+---
+minutos: 9
+resumen: "Comprobar que un árbol cumple la regla. La solución que se le ocurre a todo el mundo falla, y es una pregunta clásica de entrevista."
+preguntas:
+  - pregunta: "¿Por qué no basta con comparar cada nodo con sus hijos?"
+    opciones:
+      - texto: "Es muy lento"
+      - texto: "Un valor puede estar bien con su padre y mal con un antepasado"
+        bien: true
+      - texto: "Los hijos pueden estar vacíos"
+    explica: "La regla habla de subárboles enteros."
+  - pregunta: "Al bajar a la derecha del 3, con límites (nada, 8), ¿cuáles son los nuevos?"
+    opciones:
+      - texto: "(nada, 3)"
+      - texto: "(3, 8)"
+        bien: true
+      - texto: "(3, nada)"
+    explica: "Se añade el suelo y se conserva el techo."
+  - pregunta: "¿Qué otra forma hay de validarlo?"
+    opciones:
+      - texto: "Que el inorden salga siempre creciendo"
+        bien: true
+      - texto: "Que el preorden empiece por el menor"
+      - texto: "Contar los nodos"
+    explica: "Si hay un par en mal orden, no es de búsqueda."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Alguien te da un árbol y dice que es de búsqueda. Si no lo es, buscar en él dará respuestas falsas sin avisar. ¿Cómo lo compruebas?
+
+Lo primero que se piensa: en cada nodo, mirar que el hijo izquierdo sea menor y el derecho, mayor. Suena bien. **Está mal.**
+
+## Míralo paso a paso
+
+<Dibujo id="abb-validar" />
+
+## Dónde falla la primera idea
+
+En el dibujo, el 9 es hijo derecho del 3. 9 es mayor que 3: correcto. El 3 es hijo izquierdo del 8, y es menor: correcto. **Cada pareja está bien**, y aun así el árbol está mal. El 9 está en el lado izquierdo del 8.
+
+Si buscas el 9, irás a la derecha del 8, y no lo encontrarás.
+
+## La idea
+
+Cada nodo tiene un **intervalo permitido**, que depende de todos sus antepasados. Lo viste en la [lección 25.1](/arboles/arboles-binarios-de-busqueda/la-propiedad-del-arbol-de-busqueda). Pásalo hacia abajo:
+
+- En la raíz, vale cualquier número.
+- Al ir a la **izquierda**, el valor del nodo pasa a ser el **techo**.
+- Al ir a la **derecha**, pasa a ser el **suelo**.
+
+La información baja desde la raíz: es un preorden con dos parámetros.
+
+## El código
+
+Las dos versiones, con el árbol del 9. La primera dice que sí; la segunda, que no:
+
+<ElCodigo algoritmo="arbol-validar" />
+
+| Nodo | Suelo | Techo | ¿Cumple? |
+|---|---|---|---|
+| 8 | ninguno | ninguno | sí |
+| 3 | ninguno | 8 | sí |
+| 1 | ninguno | 3 | sí |
+| 9 | 3 | 8 | **no** |
+
+Al llegar al 9 ya hay respuesta, y no se mira el resto. El 10 y el 14 no se visitan.
+
+## La segunda manera
+
+En un árbol de búsqueda, el inorden sale **en orden**. Y al revés: si sale en orden, y sin repetidos, el árbol es de búsqueda.
+
+```
+anterior ← ninguno
+recorrer en inorden, con cada nodo
+    si hay anterior y nodo ≤ anterior
+        devolver no
+    anterior ← nodo
+devolver sí
+```
+
+Con el árbol del 9, el inorden es 1 3 9 **8** 10 14. Después del 9 viene el 8: no es válido.
+
+No hace falta guardar la lista entera, solo **el último valor**.
+
+## Cuánto cuesta
+
+| | Tiempo | Memoria |
+|---|---|---|
+| Con límites | `O(n)` | `O(altura)` |
+| Con inorden | `O(n)` | `O(altura)` |
+
+No se puede bajar de `O(n)` cuando el árbol es correcto: si dejas un nodo sin mirar, ese podría ser el malo.
+
+## Inténtalo
+
+<Construyelo ejercicio="es-de-busqueda" pide="Una función con tres parámetros: la posición, el suelo y el techo. ¿Con qué valores empieza?" />
+
+## Dudas frecuentes
+
+**¿Qué pongo como límite al principio?** Algo que signifique «sin límite»: infinito en Python, JavaScript y PHP; un tipo más grande en Java, C# y Rust; un enlace vacío en Go.
+
+**¿Y si calculo el máximo de la izquierda y el mínimo de la derecha?** También es correcto. Si lo haces en cada nodo volviendo a recorrer, es `O(n²)`. Hazlo en postorden, devolviendo el mínimo y el máximo, y vuelve a ser `O(n)`.
+
+**¿Esto se usa fuera de las entrevistas?** Sí: en las **pruebas** de tu propio árbol. Después de cada inserción y borrado al azar, comprueba que la regla se mantiene. Es una [prueba basada en propiedades](/fundamentos-y-analisis/demostrar-que-un-algoritmo-funciona/pruebas-basadas-en-propiedades).
+
+<Ojo>
+
+**No uses el menor entero como «sin límite».** Si el árbol contiene justo ese número, dirá que está mal. Es un caso borde que las pruebas de entrevista incluyen casi siempre.
+
+**Menor, no menor o igual.** Si no admites repetidos, dos valores iguales son un error.
+
+</Ojo>
+
+## En resumen
+
+- Mirar solo a los hijos **no basta**.
+- Baja un **intervalo**: a la izquierda cambia el techo; a la derecha, el suelo.
+- O comprueba que el **inorden** siempre crece.

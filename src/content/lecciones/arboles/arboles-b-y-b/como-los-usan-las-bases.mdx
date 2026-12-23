@@ -1,0 +1,121 @@
+---
+minutos: 10
+resumen: "Un índice es un árbol B+. Saber cómo funciona explica por qué una consulta tarda un milisegundo y otra, un minuto."
+preguntas:
+  - pregunta: "¿Qué es un índice en una base de datos?"
+    opciones:
+      - texto: "Un árbol B+ aparte, ordenado por una columna"
+        bien: true
+      - texto: "Una copia de la tabla entera"
+      - texto: "Una tabla hash siempre"
+    explica: "Lleva de cada valor a la fila donde está."
+  - pregunta: "El índice es por país y ciudad. ¿Ayuda a buscar solo por ciudad?"
+    opciones:
+      - texto: "Sí"
+      - texto: "No"
+        bien: true
+      - texto: "Solo si hay pocas ciudades"
+    explica: "Está ordenado primero por país: una ciudad aparece repartida por todas partes."
+  - pregunta: "¿Qué desventaja tiene añadir muchos índices?"
+    opciones:
+      - texto: "Las búsquedas son más lentas"
+      - texto: "Cada inserción tiene que actualizar todos los árboles"
+        bien: true
+      - texto: "No se pueden borrar"
+    explica: "Un índice acelera leer y encarece escribir."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Una tabla de diez millones de usuarios. Buscas uno por su correo y tarda **varios segundos**. Alguien escribe una línea, y la misma búsqueda tarda **un milisegundo**:
+
+```
+CREATE INDEX ON usuarios (correo);
+```
+
+¿Qué ha hecho esa línea? Ha construido un árbol B+.
+
+## La idea
+
+Sin índice, la base de datos lee la tabla **entera**, fila por fila. Es una búsqueda lineal: `O(n)`.
+
+Un **índice** es un árbol B+ aparte, donde la clave es la columna (el correo) y el dato, **dónde está la fila**. Buscar es bajar por el árbol, tres o cuatro bloques, y después leer la fila.
+
+| Diez millones de filas | Bloques leídos |
+|---|---|
+| Sin índice | Unos 200 000 |
+| Con índice | 4 o 5 |
+
+## Dos maneras de guardar la fila
+
+**La tabla va aparte.** El índice guarda una dirección, y hay que dar un salto más. Así lo hace PostgreSQL.
+
+**La tabla es el árbol.** Las filas enteras están en las hojas del índice de la **llave primaria**. Así lo hace InnoDB, el motor de MySQL. Los demás índices guardan la llave primaria, y hay que bajar por **dos** árboles.
+
+En el segundo caso conviene una llave primaria **corta** y que **crezca siempre**. Con llaves al azar, cada inserción cae en una hoja distinta y se dividen por todas partes.
+
+## Qué consultas ayuda un índice
+
+El árbol está **ordenado**, y eso lo decide todo. Con un índice por `edad`:
+
+| Consulta | ¿Ayuda? |
+|---|---|
+| edad = 30 | Sí |
+| edad entre 20 y 30 | Sí: un rango |
+| Ordenar por edad | Sí: ya está en orden |
+| La mayor edad | Sí: la última hoja |
+| edad × 2 = 60 | No: el árbol no guarda eso |
+
+Y con textos, un índice por `nombre` ayuda a «empieza por Ana», que es un rango, pero **no** a «contiene Ana» ni a «termina por Ana».
+
+## El orden de las columnas
+
+Un índice puede tener varias columnas: `(pais, ciudad, edad)`. Funciona como la guía de teléfonos, ordenada por apellido y después por nombre. Puedes buscar por apellido, o por apellido y nombre. ¿Solo por nombre? No sirve: los «Juan» están repartidos por todo el libro.
+
+| Buscas por | Columnas que ayudan |
+|---|---|
+| pais | 1 |
+| pais y ciudad | 2 |
+| pais y edad | 1: falta la ciudad en medio |
+| ciudad | 0 |
+
+Se usan las columnas **de izquierda a derecha, sin saltos**. Es el orden por [varias llaves](/buscar-y-ordenar/ordenar-en-el-mundo-real/ordenar-por-varias-llaves).
+
+## Lo que cuesta
+
+Un índice no es gratis:
+
+- **Ocupa** disco, a veces tanto como la tabla.
+- **Cada inserción** tiene que meter una clave en **todos** los índices. Con diez, son diez árboles.
+
+Por eso no se crea uno por columna. Se crean para las consultas que **de verdad** se hacen.
+
+## Míralo tú
+
+Todas las bases de datos te dicen qué van a hacer. Escribe `EXPLAIN` delante de tu consulta. Busca si dice que usará un índice (*Index Scan*) o que leerá la tabla entera (*Seq Scan*).
+
+Si lee la tabla entera, no siempre es un error: con una tabla pequeña, o si va a devolver casi todas las filas, es lo más rápido.
+
+## Inténtalo
+
+<Construyelo ejercicio="columnas-que-ayudan" pide="Recorre las columnas del índice y para en la primera que no esté en los filtros." />
+
+## Dudas frecuentes
+
+**¿Todas las bases de datos usan árboles B+?** Las clásicas, sí: PostgreSQL, MySQL, SQLite, Oracle, SQL Server. Otras, pensadas para escribir muchísimo, usan **árboles LSM**: apuntan los cambios en memoria y los mezclan en el disco por tandas, como en el [ordenamiento externo](/buscar-y-ordenar/ordenar-en-el-mundo-real/ordenamiento-externo).
+
+**¿La llave primaria ya tiene índice?** Sí, siempre. Las columnas que apuntan a otra tabla, depende: en PostgreSQL hay que crearlo a mano.
+
+<Ojo>
+
+**Una función sobre la columna desactiva el índice.** `WHERE minusculas(correo) = …` no usa el índice de `correo`, porque el árbol está ordenado por el valor original. Se puede crear un índice **sobre esa expresión**.
+
+</Ojo>
+
+## En resumen
+
+- Un índice es un **árbol B+** de la columna a la fila.
+- Sirve para **igual, rango y orden**, y de izquierda a derecha.
+- Acelera **leer** y encarece **escribir**.

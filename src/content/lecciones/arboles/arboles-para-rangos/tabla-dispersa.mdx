@@ -1,0 +1,132 @@
+---
+minutos: 10
+resumen: "Si los datos no cambian, el mínimo de cualquier tramo sale mirando solo dos casillas."
+preguntas:
+  - pregunta: "¿Qué guarda cada fila de la tabla?"
+    opciones:
+      - texto: "Mínimos de tramos de 1, 2, 4, 8…"
+        bien: true
+      - texto: "Los datos ordenados"
+      - texto: "Sumas acumuladas"
+    explica: "Cada fila se hace juntando dos tramos de la anterior."
+  - pregunta: "Los dos bloques se pisan. ¿Por qué no importa?"
+    opciones:
+      - texto: "Porque se restan"
+      - texto: "Porque contar dos veces un dato no cambia el mínimo"
+        bien: true
+      - texto: "Sí importa"
+    explica: "El menor de 3, 5 y 3 sigue siendo 3."
+  - pregunta: "¿Sirve para sumas con el mismo truco?"
+    opciones:
+      - texto: "Sí"
+      - texto: "No"
+        bien: true
+      - texto: "Solo con positivos"
+    explica: "Lo que se pisa se sumaría dos veces."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un termómetro ha guardado un millón de temperaturas. Te hacen diez millones de preguntas: ¿cuál fue **la mínima** entre este minuto y este otro?
+
+Los prefijos no valen: un mínimo no se puede restar. Un árbol de segmentos responde en 20 pasos. Pero aquí **los datos no cambian nunca**. ¿Se puede hacer mejor?
+
+## Míralo paso a paso
+
+<Dibujo id="rango-dispersa" />
+
+## La idea
+
+Prepara el mínimo de todos los tramos que miden **1, 2, 4, 8…** No los de cualquier tamaño, que serían `O(n²)`, sino solo los de potencias de 2.
+
+Para un tramo cualquiera, toma la potencia más grande que quepa y pon **dos bloques**: uno pegado al principio y otro pegado al final. Entre los dos lo cubren entero. En el centro se pisan, y da igual: **el mínimo no cambia por mirar un dato dos veces**.
+
+¿Seguro que lo cubren? La potencia más grande que cabe mide **más de la mitad** del tramo. Dos de más de la mitad lo tapan todo.
+
+## Construir la tabla
+
+La fila k sale de la anterior. El mínimo de 8 seguidos es el menor entre los 4 primeros y los 4 últimos:
+
+```
+t[k][i] ← menor(t[k−1][i],
+                t[k−1][i + 2^(k−1)])
+```
+
+Con 5 2 4 7 1 3 6:
+
+| Fila | Mide | Valores |
+|---|---|---|
+| 0 | 1 | 5 2 4 7 1 3 6 |
+| 1 | 2 | 2 2 4 1 1 3 |
+| 2 | 4 | 2 1 1 1 |
+
+Cada fila es más corta: un tramo de 4 no puede empezar en la penúltima posición.
+
+## El código
+
+<ElCodigo algoritmo="tabla-dispersa" />
+
+El mínimo de la 1 a la 6:
+
+| Paso | Resultado |
+|---|---|
+| El tramo mide | 6 |
+| La mayor potencia que cabe | 4, la fila 2 |
+| Bloque que empieza en 1 | 1 |
+| Bloque que acaba en 6: empieza en 3 | 1 |
+| El menor | **1** |
+
+## Cuánto cuesta
+
+| | Árbol de segmentos | Tabla dispersa |
+|---|---|---|
+| Preparar | `O(n)` | `O(n log n)` |
+| Preguntar | `O(log n)` | **`O(1)`** |
+| Cambiar | `O(log n)` | Rehacerla |
+| Memoria | 4n | n log n |
+
+Con un millón de datos son 20 filas: unos 80 MB con enteros de 4 bytes. Es el precio.
+
+¿Merece la pena? Con diez millones de preguntas, sí. Con mil, el árbol de segmentos es más que suficiente, y ni siquiera hay que justificarlo.
+
+## Para qué operaciones sirve
+
+Para las que no cambian al repetir un dato. En matemáticas se llaman **idempotentes**:
+
+- Mínimo y máximo.
+- Máximo común divisor.
+- «¿Alguno cumple esto?» y «¿todos lo cumplen?».
+
+No sirve para sumas, productos ni conteos. Para las sumas sin cambios ya tienes algo mejor: los prefijos.
+
+## Dónde aparece
+
+Sobre todo **dentro** de otros algoritmos: el prefijo común más largo entre dos trozos de un texto, en la ruta 8, o el ancestro común de dos nodos, que también se puede convertir en un mínimo de un tramo. Y en programas de concursos, por ser corta y rapidísima.
+
+## Inténtalo
+
+<Construyelo ejercicio="minimo-de-tramos" pide="Construye la tabla una vez y contesta cada tramo con dos casillas. Con pocos datos pasaría hasta la versión lenta: hazlo por aprender." />
+
+## Dudas frecuentes
+
+**¿Cómo calculo la mayor potencia que cabe?** Con la cantidad de bits del número, menos uno. Todos los lenguajes tienen una operación para eso, y es más segura que un logaritmo con decimales.
+
+**¿Por qué «dispersa»?** Porque solo guarda algunos tramos, los de potencias de 2, y no todos.
+
+**¿Puedo saber dónde está el mínimo?** Sí: guarda **posiciones** en vez de valores, y compara lo que hay en ellas.
+
+<Ojo>
+
+**El segundo bloque acaba en b, no empieza en b.** Empieza en b − 2^k + 1. Es la cuenta que más se falla.
+
+</Ojo>
+
+## En resumen
+
+- Mínimos de todos los tramos de **potencias de 2**.
+- **Dos bloques** que se pueden pisar cubren cualquier tramo: `O(1)`.
+- Solo si los datos **no cambian** y repetir **no molesta**.

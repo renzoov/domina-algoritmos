@@ -1,0 +1,108 @@
+---
+minutos: 10
+resumen: "Los 10 mejores de un millón sin ordenar el millón. Un montículo pequeño que guarda solo a los elegidos."
+preguntas:
+  - pregunta: "Para quedarte con los k mayores, ¿qué montículo usas?"
+    opciones:
+      - texto: "De mínimos, de tamaño k"
+        bien: true
+      - texto: "De máximos, con todos"
+      - texto: "De mínimos, con todos"
+    explica: "Arriba está el peor de los elegidos: el que hay que superar."
+  - pregunta: "Llega un número menor que la raíz. ¿Qué haces?"
+    opciones:
+      - texto: "Lo metes"
+      - texto: "Lo ignoras"
+        bien: true
+      - texto: "Vacías el montículo"
+    explica: "Ya hay k mejores que él."
+  - pregunta: "¿Cuánta memoria hace falta para los 10 mayores de mil millones?"
+    opciones:
+      - texto: "La de 10 números"
+        bien: true
+      - texto: "La de mil millones"
+      - texto: "La de la mitad"
+    explica: "Los demás se miran y se olvidan."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Una web tiene un millón de vídeos y quieres **los 10 más vistos**. Ordenarlos todos cuesta `O(n log n)` y te da 999 990 posiciones que no te interesan. Y si los datos llegan sin parar, ni siquiera puedes esperar a tenerlos todos.
+
+## Míralo paso a paso
+
+<Dibujo id="k-mayores" />
+
+## La idea
+
+Imagina un podio con k puestos. Llega alguien nuevo. ¿Con quién tiene que compararse? Solo con **el peor del podio**. Si no le gana, fuera. Si le gana, ocupa su sitio, y hay que volver a ver quién es el peor.
+
+«El peor del podio» es **el menor de los elegidos**. Un montículo de **mínimos** lo tiene siempre arriba.
+
+1. Pon los primeros k en un montículo de mínimos.
+2. Con cada uno de los demás: si es mayor que la raíz, **ponlo en la raíz** y hunde.
+3. Al final, el montículo tiene los k mayores.
+
+Parece al revés, y es lo que más confunde: **para los mayores, un montículo de mínimos**. Porque lo que hay que encontrar rápido es a quién echar.
+
+## El código
+
+<ElCodigo algoritmo="k-mayores" />
+
+Con 5 2 9 4 7 1 8 y k = 3:
+
+| Llega | Raíz | Decisión | Elegidos |
+|---|---|---|---|
+| 5 2 9 | | Entran | 2 5 9 |
+| 4 | 2 | Entra; sale el 2 | 4 5 9 |
+| 7 | 4 | Entra; sale el 4 | 5 7 9 |
+| 1 | 5 | No entra | 5 7 9 |
+| 8 | 5 | Entra; sale el 5 | 7 8 9 |
+
+## Un regalo: el k-ésimo
+
+La raíz, al final, es el menor de los k mayores. Es decir, **el k-ésimo mayor**. Con k = 3, el 7. Y lo tienes en todo momento, no solo al acabar.
+
+## Cuánto cuesta
+
+Construir, `O(k)`. Después, n − k comparaciones, y hundir solo cuando alguien entra: `O(n log k)` como mucho.
+
+| Manera | Tiempo | Memoria |
+|---|---|---|
+| Ordenar todo | n log n | n |
+| [Quickselect](/buscar-y-ordenar/quicksort/quickselect) | n de media | n |
+| Montículo de k | n log k | **k** |
+
+En la práctica es mejor de lo que parece. Con datos al azar, casi nadie entra: a medida que avanzas, el podio es más difícil. Con un millón y k = 10, entran unos 125. El resto cuesta **una comparación**.
+
+Quickselect es algo más rápido, pero necesita todos los datos en memoria y los cambia de sitio. El montículo sirve con un **flujo** que no acaba.
+
+## Inténtalo
+
+<Construyelo ejercicio="k-esimo-de-un-flujo" pide="Mientras haya menos de k, solo mete. Después, compara con la raíz. La respuesta es siempre la raíz." />
+
+## Dudas frecuentes
+
+**¿Y para los k menores?** Al revés: un montículo de **máximos** de tamaño k, y entra quien sea menor que la raíz.
+
+**¿Salen ordenados?** Aquí sí, por casualidad. Están en el orden del montículo, que solo asegura el primero. Si los quieres en orden, ordena esos k al final.
+
+**¿Lo trae mi lenguaje?** Python tiene `heapq.nlargest(k, xs)`, que hace justo esto. Go, Java, Rust, C# y PHP traen el montículo. En JavaScript, para una lista normal, `toSorted` y cortar suele bastar.
+
+**¿Y si k es casi n?** Entonces ordena. O busca los n − k menores y quítalos.
+
+<Ojo>
+
+**Si k es mayor que la cantidad de datos**, el código de arriba falla al leer lo que no hay. Decide qué hacer: lo normal es devolverlos todos.
+
+</Ojo>
+
+## En resumen
+
+- **k mayores**: montículo de **mínimos** de tamaño k.
+- Solo se compara con la raíz, **el peor de los elegidos**.
+- `O(n log k)` y memoria para **k**, aunque lleguen millones.

@@ -1,0 +1,114 @@
+---
+minutos: 10
+resumen: "Construye un montículo de máximos y ve sacando. Ordena en el lugar y siempre en O(n log n), sin malos casos."
+preguntas:
+  - pregunta: "Para ordenar de menor a mayor en el lugar, ¿qué montículo se usa?"
+    opciones:
+      - texto: "De mínimos"
+      - texto: "De máximos"
+        bien: true
+      - texto: "Cualquiera"
+    explica: "El mayor va al final, y ahí está el sitio que deja libre el montículo al encoger."
+  - pregunta: "¿Cuánta memoria extra necesita?"
+    opciones:
+      - texto: "O(1)"
+        bien: true
+      - texto: "O(n)"
+      - texto: "O(log n)"
+    explica: "El montículo y la parte ordenada comparten el arreglo."
+  - pregunta: "¿Por qué suele perder contra quicksort?"
+    opciones:
+      - texto: "Tiene un peor caso O(n²)"
+      - texto: "Salta de un lado a otro del arreglo y falla más en la caché"
+        bien: true
+      - texto: "Usa recursión"
+    explica: "Los hijos de la posición i están en 2i, muy lejos."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Ya conoces los dos grandes ordenamientos, y los dos tienen un pero. Mezcla necesita **otro arreglo**. Quicksort puede caer en `O(n²)`. ¿Hay uno que no gaste memoria **y** no tenga un mal caso?
+
+## Míralo paso a paso
+
+<Dibujo id="heapsort" />
+
+## La idea
+
+Es una versión lista del ordenamiento por [selección](/buscar-y-ordenar/ordenamientos-basicos/seleccion): buscar el mayor, ponerlo al final y repetir. Selección tarda `O(n)` en encontrar cada mayor. Un montículo, `O(log n)`.
+
+1. Convierte el arreglo en un montículo **de máximos**.
+2. El mayor está en la 0. Cámbialo con **el último**: ya está en su sitio definitivo.
+3. El montículo tiene ahora uno menos. **Hunde** la raíz, sin tocar el final.
+4. Repite hasta que quede uno.
+
+El arreglo tiene dos zonas: a la izquierda, un montículo que **encoge**; a la derecha, lo ordenado, que **crece**. Nunca falta sitio.
+
+## El código
+
+`hundir` recibe `n`, el tamaño actual del montículo:
+
+<ElCodigo algoritmo="heapsort" />
+
+Con 5 9 3 7 1 8:
+
+| Momento | Montículo | Ordenado |
+|---|---|---|
+| Construido | 9 7 8 5 1 3 | |
+| Tras el 1.º | 8 7 3 5 1 | 9 |
+| Tras el 2.º | 7 5 3 1 | 8 9 |
+| Tras el 3.º | 5 1 3 | 7 8 9 |
+| Tras el 4.º | 3 1 | 5 7 8 9 |
+| Tras el 5.º | 1 | 3 5 7 8 9 |
+
+## Por qué de máximos
+
+Con uno de mínimos, el menor está en la 0, que ya es su sitio. Pero entonces el montículo tendría que empezar en la 1, y todas las cuentas de padres e hijos cambiarían. Poniendo el mayor al final, **la raíz sigue en la 0**.
+
+## Cuánto cuesta
+
+Construir, `O(n)`. Después, n veces hundir: `O(n log n)`. Lleguen como lleguen los datos.
+
+| | Quick | Mezcla | Heap |
+|---|---|---|---|
+| Peor caso | n² | n log n | n log n |
+| Memoria | log n | n | 1 |
+| Estable | No | Sí | No |
+| Práctica | Rápido | Rápido | Menos |
+
+Sobre el papel gana. Entonces, ¿por qué no lo usa todo el mundo?
+
+- **Salta por todo el arreglo.** De la posición 1000 a la 2001, a la 4003… cada salto puede fallar en la [caché](/fundamentos-y-analisis/medir-de-verdad/la-cache-del-procesador).
+- **Trabaja de más.** El que sube a la raíz viene de abajo, y casi siempre vuelve a bajar.
+
+## Dónde se usa de verdad
+
+Como **red de seguridad**. [Introsort](/buscar-y-ordenar/ordenar-en-el-mundo-real/introsort) y [pdqsort](/buscar-y-ordenar/ordenar-en-el-mundo-real/pdqsort) empiezan con quicksort y, si ven que va mal, terminan ese trozo con heapsort. Así tienen la velocidad de uno y la garantía del otro.
+
+También en aparatos pequeños con poca memoria. Lo publicó J. W. J. Williams en 1964, y con él presentó el montículo.
+
+## Inténtalo
+
+<Construyelo ejercicio="un-paso-de-heapsort" pide="Una sola vuelta: cambia la raíz con la posición n − 1 y hunde, sin mirar más allá del nuevo tamaño." />
+
+## Dudas frecuentes
+
+**¿Por qué no es estable?** Al llevar el último a la raíz, un dato salta por encima de otros iguales.
+
+**¿Puedo parar a la mitad?** Sí, y es una ventaja: después de k vueltas tienes los **k mayores** ordenados, en `O(n + k log n)`.
+
+<Ojo>
+
+**Hunde solo hasta el tamaño nuevo.** Si pasas el tamaño de antes, el mayor que acabas de colocar vuelve a entrar en el montículo.
+
+</Ojo>
+
+## En resumen
+
+- Montículo de **máximos**, el mayor **al final**, y hundir.
+- `O(n log n)` siempre y `O(1)` de memoria. No es estable.
+- Más lento en la práctica: es la **red de seguridad** de los demás.

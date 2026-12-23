@@ -1,0 +1,119 @@
+---
+minutos: 11
+resumen: "Dos hilos que tocan los mismos datos pueden perder cambios sin que nadie se entere. Hay tres maneras de evitarlo."
+preguntas:
+  - pregunta: "¿Por qué «contador + 1» no es seguro con dos hilos?"
+    opciones:
+      - texto: "Porque son tres pasos: leer, sumar y escribir"
+        bien: true
+      - texto: "Porque suma mal"
+      - texto: "Porque es lento"
+    explica: "Otro hilo puede colarse en medio."
+  - pregunta: "¿Qué hace un cerrojo?"
+    opciones:
+      - texto: "Acelera los hilos"
+      - texto: "Deja pasar a uno, y los demás esperan"
+        bien: true
+      - texto: "Copia los datos"
+    explica: "Así los pasos de uno no se mezclan con los del otro."
+  - pregunta: "¿Qué es un interbloqueo?"
+    opciones:
+      - texto: "Dos hilos esperándose el uno al otro para siempre"
+        bien: true
+      - texto: "Un hilo muy lento"
+      - texto: "Un cerrojo roto"
+    explica: "Cada uno tiene lo que el otro necesita."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un **hilo** es una parte del programa que avanza a la vez que otras. Un servidor atiende cada petición en uno. Todos comparten la memoria, y ahí empiezan los líos.
+
+Dos hilos suman 1 al mismo contador. ¿Qué puede salir mal?
+
+## Míralo paso a paso
+
+<Dibujo id="mas-hilos" />
+
+## Por qué se pierde
+
+`contador ← contador + 1` parece un paso, y son **tres**: leer, sumar, escribir. Si otro hilo lee entre medias, los dos parten del mismo valor, y una de las sumas se pierde.
+
+Se llama **condición de carrera**: el resultado depende de quién llegue antes. Es de los errores más traicioneros. Pasa una vez de cada mil, nunca cuando lo buscas, y deja de pasar en cuanto añades un mensaje para ver qué ocurre.
+
+Con una estructura es peor. Dos hilos insertando a la vez en una tabla hash pueden **perder datos** o dejar enlaces rotos.
+
+## Primera manera: un cerrojo
+
+Antes de tocar los datos, **toma el cerrojo**. Al acabar, suéltalo. Mientras tú lo tienes, los demás esperan.
+
+```
+tomar cerrojo
+    contador ← contador + 1
+soltar cerrojo
+```
+
+Es simple y siempre funciona. Su problema: con muchos hilos, todos hacen cola.
+
+## Segunda manera: muchos cerrojos
+
+En una tabla hash, dos hilos que tocan **cubetas distintas** no se molestan. ¿Por qué hacerlos esperar? Pon un cerrojo **por cubeta**, o por grupo de ellas. Con esa idea se hizo el `ConcurrentHashMap` de Java.
+
+Y si casi todos **leen**, hay cerrojos de lectura y escritura: pasan muchos lectores a la vez, o un solo escritor.
+
+## Tercera manera: sin cerrojos
+
+Los procesadores tienen una instrucción que hace en **un solo paso**: «si aquí sigue habiendo 5, pon 6; si no, dime que ha cambiado». Se llama **comparar y cambiar**, CAS.
+
+```
+repetir
+    v ← leer contador
+hasta que cambiar(de v a v + 1) funcione
+```
+
+Si otro se ha colado, se vuelve a intentar. Nadie espera a nadie. Es muy rápido, y **muy difícil** de hacer bien con algo más complicado que un contador.
+
+## Lo que más vas a usar: una cola
+
+Lo más sano es **no compartir**. Unos hilos dejan trabajo en una cola y otros lo recogen. Solo la cola tiene que ser segura, y ya viene hecha. Si está vacía, quien recoge espera; si está llena, espera quien deja.
+
+## En tu lenguaje
+
+| Lenguaje | Mapa o cola seguros |
+|---|---|
+| Java | `ConcurrentHashMap` |
+| C# | `ConcurrentDictionary` |
+| Go | canales, `sync.Mutex` |
+| Rust | `Mutex`, `mpsc` |
+| Python | `queue.Queue` |
+
+En **JavaScript** y TypeScript, tu código corre en un solo hilo, y este problema casi no existe: los *workers* no comparten variables. **PHP** normalmente atiende cada petición por separado, sin memoria común.
+
+**Rust** es especial: si compartes algo sin protegerlo, el programa **ni compila**.
+
+## Inténtalo
+
+Simula dos hilos paso a paso, sin hilos de verdad:
+
+<Construyelo ejercicio="contador-de-dos-hilos" pide="Guarda qué leyó cada hilo. Al escribir usa ese valor, aunque ya sea viejo." />
+
+## Dudas frecuentes
+
+**Dos operaciones seguras, ¿son seguras juntas?** **No.** «Si no está, añádelo» son dos pasos, aunque el mapa sea seguro: otro puede añadirlo entre medias. Usa la operación que hace las dos a la vez, como `putIfAbsent`.
+
+**¿Y Python con su cerrojo global?** Tampoco te salva: `x += 1` son varios pasos, y otro hilo puede entrar en medio. Además, ya hay versiones de Python sin ese cerrojo.
+
+<Ojo>
+
+**Dos cerrojos, siempre en el mismo orden.** Si un hilo toma A y espera B, y el otro tiene B y espera A, se quedan así **para siempre**. Es un **interbloqueo**. Si todos toman primero A, no puede pasar.
+
+</Ojo>
+
+## En resumen
+
+- Leer, sumar y escribir son **tres pasos**: otro puede colarse.
+- **Un cerrojo**, muchos cerrojos o comparar y cambiar.
+- Mejor aún: **no compartas**; usa una cola. Y usa las que ya vienen hechas.

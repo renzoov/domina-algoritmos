@@ -1,0 +1,123 @@
+---
+minutos: 12
+resumen: "Sumar algo a mil posiciones de golpe, sin tocarlas. Se apunta arriba, y solo se reparte cuando alguien pasa por ahí."
+preguntas:
+  - pregunta: "¿Qué se hace con un nodo que está entero dentro del cambio?"
+    opciones:
+      - texto: "Actualizar su suma, apuntar lo pendiente y parar"
+        bien: true
+      - texto: "Bajar hasta las hojas"
+      - texto: "Borrarlo"
+    explica: "Sus hijos se enterarán cuando haga falta."
+  - pregunta: "¿Cuándo se reparte lo pendiente a los hijos?"
+    opciones:
+      - texto: "Al final del día"
+      - texto: "Antes de bajar por ese nodo"
+        bien: true
+      - texto: "Nunca"
+    explica: "Si vas a mirar a los hijos, tienen que estar al día."
+  - pregunta: "Un nodo resume 4 posiciones y se suma 10 a cada una. ¿Cuánto crece su suma?"
+    opciones:
+      - texto: "10"
+      - texto: "40"
+        bien: true
+      - texto: "4"
+    explica: "10 por cada posición de su tramo."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+«Sube 10 euros el precio de los productos del 1000 al 90 000.» Con el [árbol de segmentos](/arboles/arboles-para-rangos/arbol-de-segmentos), cambiar **uno** cuesta `O(log n)`. Cambiar 89 001, uno a uno, es peor que un arreglo normal.
+
+## Míralo paso a paso
+
+<Dibujo id="rango-perezoso" />
+
+## La idea
+
+Al preguntar, un nodo que está entero dentro responde sin bajar. ¿Y si al **cambiar** hiciéramos lo mismo?
+
+Un nodo que resume 4 posiciones, y todas suben 10, crece **4 × 10**. Eso se sabe sin mirar a sus hijos. Así que:
+
+1. Actualiza **su** suma.
+2. **Apunta** en él: «a mis hijos les falta sumar 10».
+3. Para.
+
+Los hijos se quedan con un valor viejo. No importa mientras nadie los mire. Y si alguien va a mirarlos, **antes de bajar** se reparte lo pendiente.
+
+Es como el correo de un edificio: el portero recibe un aviso para todos los pisos y no sube a repartirlo. Cuando tiene que ir a la tercera planta por otra cosa, lo lleva.
+
+Por eso se llama **perezosa** (*lazy*): deja el trabajo para cuando sea imprescindible. Y muchas veces, no lo es nunca.
+
+## El código
+
+Hay dos arreglos: las sumas y lo pendiente. `aplica` cambia un nodo, y `baja` reparte:
+
+<ElCodigo algoritmo="segmentos-perezosos" />
+
+Sumando 10 de la 0 a la 3, y después pidiendo la suma de la 2 a la 5:
+
+| Paso | Nodo | Suma | Pendiente |
+|---|---|---|---|
+| Sumar | 0-3 | 9 → 49 | +10 |
+| Sumar | raíz | 31 → 71 | |
+| Pedir: repartir | 0-1 | 4 → 24 | +10 |
+| Pedir: repartir | 2-3 | 5 → 25 | +10 |
+| Pedir: tomar | 2-3 | 25 | |
+| Pedir: tomar | 4-5 | 14 | |
+
+25 + 14 = **39**. Y el 0-1 todavía guarda su +10 sin repartir.
+
+## La regla que no se puede romper
+
+**La suma de un nodo siempre está al día.** Lo pendiente se refiere a **sus hijos**, no a él.
+
+Si piensas que es al revés, sumarás dos veces o ninguna. Escríbelo en un comentario, porque es el fallo más común.
+
+## Cuánto cuesta
+
+Cambiar un tramo visita los mismos nodos que preguntarlo, como mucho cuatro por nivel. Repartir es trabajo constante en cada uno.
+
+| Operación | Costo |
+|---|---|
+| Cambiar un tramo | `O(log n)` |
+| Preguntar un tramo | `O(log n)` |
+| Memoria | El doble |
+
+## Otros cambios
+
+**Poner un valor** a todo un tramo, en vez de sumarlo. La suma pasa a ser valor × largo, y lo pendiente nuevo **sustituye** al anterior, no se suma.
+
+**Sumar, y preguntar el mínimo.** Si todos suben 10, el mínimo sube 10, sin multiplicar por el largo.
+
+Para cada pareja de operaciones hay que contestar tres preguntas: ¿cómo cambia el resumen?, ¿cómo se juntan dos pendientes?, ¿cuál es el pendiente vacío?
+
+## Cuando es mucho más fácil
+
+Si **primero** haces todos los cambios y **solo al final** miras el resultado, no necesitas árbol. Basta con apuntar dónde empieza y dónde acaba cada cambio: `+d` en a, `−d` en b + 1. Al acumular, cada posición recibe lo suyo. Se llama **arreglo de diferencias**, y es lo contrario de las sumas de prefijos.
+
+## Inténtalo
+
+<Construyelo ejercicio="suma-a-tramos" pide="Con un arreglo de diferencias: dos casillas por cambio, y una pasada acumulando al final." />
+
+## Dudas frecuentes
+
+**¿Repartir en una consulta no cambia el árbol?** Cambia lo guardado, pero no lo que representa. Por eso en Rust `suma` pide `&mut self`.
+
+**¿Y las hojas?** No tienen hijos, así que su pendiente no se usa nunca. No estorba.
+
+<Ojo>
+
+**Reparte también al cambiar, no solo al preguntar.** Si bajas a cambiar un trozo sin repartir antes, al volver recalculas la suma con hijos viejos y **pierdes** lo pendiente.
+
+</Ojo>
+
+## En resumen
+
+- Nodo entero dentro: **actualiza, apunta y para**.
+- Antes de bajar, **reparte**.
+- La suma del nodo, siempre al día; lo pendiente es **de sus hijos**.

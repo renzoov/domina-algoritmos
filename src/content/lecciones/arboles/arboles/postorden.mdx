@@ -1,0 +1,131 @@
+---
+minutos: 10
+resumen: "Los hijos antes que el padre. Es el recorrido de todo lo que se calcula de abajo hacia arriba."
+preguntas:
+  - pregunta: "¿Qué nodo sale el último?"
+    opciones:
+      - texto: "La raíz"
+        bien: true
+      - texto: "El mayor"
+      - texto: "La hoja de la derecha"
+    explica: "Tiene que esperar a los dos subárboles."
+  - pregunta: "¿Por qué se borra un árbol en postorden?"
+    opciones:
+      - texto: "Es más rápido"
+      - texto: "Para no perder el camino a los hijos"
+        bien: true
+      - texto: "Por costumbre"
+    explica: "Si borras el padre primero, ya no sabes dónde están."
+  - pregunta: "¿Cuál de estos se calcula en postorden?"
+    opciones:
+      - texto: "La profundidad de cada nodo"
+      - texto: "La altura de cada nodo"
+        bien: true
+      - texto: "El camino desde la raíz"
+    explica: "La altura necesita las de los hijos."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+¿Cuánto ocupa una carpeta? No puedes contestar mirándola solo a ella: depende de lo que haya **dentro**. Y lo de dentro, de lo que tenga dentro. Hay que empezar por el fondo y **subir sumando**.
+
+## Míralo paso a paso
+
+<Dibujo id="postorden" />
+
+## La idea
+
+El nodo va **al final**:
+
+1. Recorre todo su subárbol izquierdo.
+2. Recorre todo su subárbol derecho.
+3. Atiende el nodo.
+
+Cuando le toca a un nodo, **todo lo que tiene debajo ya está resuelto**. Es el orden de una mudanza: primero se vacían las cajas pequeñas, después la grande que las contenía.
+
+## El código
+
+La segunda función, `suma`, es lo que vas a escribir de verdad con esta idea: no guarda una lista, **devuelve un resultado hacia arriba**.
+
+<ElCodigo algoritmo="postorden" />
+
+La suma del árbol de raíz 4, de abajo arriba:
+
+| Nodo | Izquierda | Derecha | Con él |
+|---|---|---|---|
+| 1 | 0 | 0 | 1 |
+| 3 | 0 | 0 | 3 |
+| 2 | 1 | 3 | 6 |
+| 5 | 0 | 0 | 5 |
+| 7 | 0 | 0 | 7 |
+| 6 | 5 | 7 | 18 |
+| 4 | 6 | 18 | **28** |
+
+Los nodos de la primera columna están en postorden: 1 3 2 5 7 6 4.
+
+## El molde que sirve para casi todo
+
+Muchísimos problemas de árboles tienen esta forma:
+
+```
+resolver(nodo)
+    si está vacío, devolver su valor
+    a ← resolver(izquierda)
+    b ← resolver(derecha)
+    devolver combinar(a, b, nodo)
+```
+
+Solo cambian dos cosas:
+
+| Quieres | Vacío | Combinar |
+|---|---|---|
+| Cuántos nodos | 0 | a + b + 1 |
+| La suma | 0 | a + b + valor |
+| La altura | −1 | el mayor de a y b, más 1 |
+| ¿Está el 5? | no | a, o b, o soy el 5 |
+
+La regla para escribirlo es **confiar**: supón que las dos llamadas ya devuelven lo correcto y piensa solo en cómo juntarlas.
+
+## Bajar o subir
+
+Es la diferencia con el preorden, y ayuda a elegir:
+
+- La información viene **de arriba** (profundidad, camino): preorden, y la pasas como **parámetro**.
+- La información viene **de abajo** (altura, tamaño, suma): postorden, y la **devuelves**.
+
+## Cuánto cuesta
+
+`O(n)` de tiempo y `O(altura)` de memoria. La versión con pila es la más incómoda de las tres: al volver a un nodo hay que saber si vienes de su izquierda o de su derecha. Un truco sencillo: haz «nodo, derecha, izquierda» con una pila y **dale la vuelta** al resultado.
+
+## Para qué sirve
+
+- Tamaños de carpetas, alturas y recuentos.
+- **Borrar** un árbol en los lenguajes donde liberas tú la memoria.
+- **Calcular expresiones**, en la 24.9.
+- Saber en qué orden construir algo que depende de otras piezas.
+
+## Inténtalo
+
+<Construyelo ejercicio="suma-de-cada-rama" pide="La función devuelve la suma de su subárbol y, de paso, la escribe en su sitio." />
+
+## Dudas frecuentes
+
+**¿Hay que hacer la izquierda antes que la derecha?** Para una suma, da igual. Para que el orden de salida sea el postorden, sí.
+
+**¿Puedo devolver dos cosas?** Sí, y es muy útil: por ejemplo, la altura y si está equilibrado. Evita recorrer el árbol dos veces.
+
+<Ojo>
+
+**No recalcules.** Si en cada nodo llamas a `altura` de sus hijos y aparte recorres el árbol, estás bajando una y otra vez: `O(n²)` en el peor caso. Calcula y devuelve **en la misma pasada**.
+
+</Ojo>
+
+## En resumen
+
+- **Izquierda, derecha, nodo.** La raíz, la última.
+- Úsalo cuando el resultado **sube** desde los hijos.
+- Vacío, izquierda, derecha y **combinar**: un molde para casi todo.

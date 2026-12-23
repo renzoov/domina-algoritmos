@@ -1,0 +1,106 @@
+---
+minutos: 9
+resumen: "Un árbol que solo promete una cosa: el menor está arriba. Prometer menos sale mucho más barato."
+preguntas:
+  - pregunta: "En un montículo de mínimos, ¿dónde está el menor?"
+    opciones:
+      - texto: "En la raíz"
+        bien: true
+      - texto: "En la hoja de la izquierda"
+      - texto: "En cualquier parte"
+    explica: "Nadie puede tener un hijo menor que él, así que el menor no tiene a nadie encima."
+  - pregunta: "¿Qué relación hay entre dos hermanos?"
+    opciones:
+      - texto: "El izquierdo es menor"
+      - texto: "Ninguna"
+        bien: true
+      - texto: "Son iguales"
+    explica: "La regla solo habla de padres e hijos."
+  - pregunta: "¿Qué forma tiene siempre?"
+    opciones:
+      - texto: "Degenerada"
+      - texto: "Perfecta"
+      - texto: "Completa: sin huecos y llena de izquierda a derecha"
+        bien: true
+    explica: "Por eso cabe en un arreglo sin enlaces."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+En urgencias no atienden por orden de llegada, sino **al más grave**. Entra gente sin parar, y cada vez que un médico queda libre hay una sola pregunta: ¿quién va ahora?
+
+Un [árbol balanceado](/arboles/arboles-balanceados/por-que-balancear) sabe contestarla, pero mantiene **todos** los datos en orden, y aquí el orden del resto no importa. Solo interesa el primero. ¿Se puede pagar menos por pedir menos?
+
+## Míralo paso a paso
+
+<Dibujo id="monticulo-regla" />
+
+## La idea
+
+Un **montículo** (*heap*) es un árbol binario con dos condiciones:
+
+1. **La forma**: es [completo](/arboles/arboles/arboles-binarios). Todos los niveles llenos, y el último, de izquierda a derecha.
+2. **El orden**: ningún hijo es menor que su padre.
+
+Con esas dos, se llama montículo **de mínimos**. Si cambias «menor» por «mayor», es **de máximos**, y arriba está el más grande. Todo lo demás es igual.
+
+Piensa en una empresa donde cada jefe tiene más años que sus empleados directos. La persona de más edad está arriba, seguro. Pero entre dos empleados de distintos equipos no sabes nada.
+
+## Por qué el menor está arriba
+
+Toma cualquier nodo y sube: su padre es menor o igual, el padre de su padre también… hasta la raíz. Así que la raíz es menor o igual que **cualquiera**.
+
+## Lo que no promete
+
+| Pregunta | Árbol de búsqueda | Montículo |
+|---|---|---|
+| ¿Cuál es el menor? | Bajar a la izquierda | Es la raíz |
+| ¿Está el 7? | Bajar un camino | Mirar todos |
+| ¿Cuál es el segundo? | El siguiente | Un hijo de la raíz |
+| Sacarlos en orden | Inorden | Sacar uno a uno |
+
+El **segundo** menor es uno de los dos hijos de la raíz, sin duda: si tuviera otro encima, ese también sería menor. Pero el tercero ya puede estar en varios sitios.
+
+El **mayor** es alguna de las hojas, y son la mitad de los nodos.
+
+## A cambio, qué gana
+
+| Operación | Costo |
+|---|---|
+| Mirar el menor | `O(1)` |
+| Meter uno | `O(log n)` |
+| Sacar el menor | `O(log n)` |
+| Construirlo con n datos | `O(n)` |
+
+- **Nunca se desequilibra.** Como es completo, la altura siempre es la mínima. No hay rotaciones, ni colores.
+- **No necesita enlaces.** Se guarda en un arreglo.
+- **El código es corto**: dos funciones de seis líneas.
+
+Compáralo con un arreglo ordenado: también da el menor al momento, pero meter cuesta `O(n)`. Y con uno desordenado: meter es `O(1)`, pero encontrar el menor, `O(n)`. El montículo está **en medio**: ordena solo lo justo.
+
+## Inténtalo
+
+<Construyelo ejercicio="es-un-monticulo" pide="Cada posición, menos la 0, tiene un padre en (i − 1) ÷ 2. Basta con comparar cada una con el suyo." />
+
+## Dudas frecuentes
+
+**¿Tiene algo que ver con el «montón» de la memoria?** Nada. En inglés los dos se llaman *heap*, y es una coincidencia de nombre. El de la memoria lo viste en la [lección 8.5](/fundamentos-y-analisis/como-se-guardan-los-datos/pila-y-monton).
+
+**¿Puede haber repetidos?** Sí, sin problema. La regla admite que un hijo sea **igual** a su padre.
+
+**¿Hay un solo montículo para unos datos?** No. Con 1, 2 y 3 hay dos: el 1 arriba, y el 2 y el 3 en cualquier orden.
+
+<Ojo>
+
+**Un montículo no está ordenado.** Si lees el arreglo de principio a fin, no sale en orden. Es el error más repetido con `heapq` o `PriorityQueue`: solo te garantizan el primero.
+
+</Ojo>
+
+## En resumen
+
+- Árbol **completo** donde ningún hijo gana a su padre.
+- **La raíz es la menor** (o la mayor). Del resto no sabes casi nada.
+- Da el primero en `O(1)`, y mete y saca en `O(log n)`.

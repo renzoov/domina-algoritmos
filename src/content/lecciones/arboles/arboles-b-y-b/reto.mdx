@@ -1,0 +1,76 @@
+---
+titulo: "Reto: el árbol B, nivel a nivel"
+minutos: 25
+resumen: "Elige el índice que hace falta y escribe un árbol B que cuente sus nodos por nivel."
+preguntas:
+  - pregunta: "Un árbol B tiene un máximo de 4 claves por nodo. ¿Cuántos hijos como mucho?"
+    opciones:
+      - texto: "4"
+      - texto: "5"
+        bien: true
+      - texto: "8"
+    explica: "Uno más que claves."
+  - pregunta: "¿Qué se intenta minimizar?"
+    opciones:
+      - texto: "Las lecturas del disco"
+        bien: true
+      - texto: "Las comparaciones"
+      - texto: "Las claves"
+    explica: "Por eso los nodos ocupan un bloque entero."
+  - pregunta: "Al dividir un nodo, ¿a dónde va la clave del medio?"
+    opciones:
+      - texto: "A la izquierda"
+      - texto: "Al padre"
+        bien: true
+      - texto: "Se borra"
+    explica: "Separa a las dos mitades."
+  - pregunta: "¿Qué tiene un B+ que no tiene un B?"
+    opciones:
+      - texto: "Las hojas enlazadas entre sí"
+        bien: true
+      - texto: "Las hojas al mismo nivel"
+      - texto: "Un mínimo de claves"
+    explica: "Así los rangos se leen seguidos."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Este reto junta la sección: por qué los nodos son grandes, cómo crece el árbol y qué hace un índice.
+
+## Primera parte
+
+<Clasifica titulo="¿Sirve el índice?" pide="Hay un único índice, por apellido y después por nombre. ¿Ayuda a cada consulta?" opciones={["Sí, entero", "Solo la primera columna", "No ayuda"]} casos={[{ texto: "Apellido = Rojas y nombre = Ana.", es: "Sí, entero", porque: "Baja por las dos columnas." }, { texto: "Apellido = Rojas.", es: "Solo la primera columna", porque: "Todos los Rojas están seguidos." }, { texto: "Nombre = Ana.", es: "No ayuda", porque: "Las Ana están repartidas entre todos los apellidos." }, { texto: "Apellido que empieza por «Ro».", es: "Solo la primera columna", porque: "Un prefijo es un rango." }, { texto: "Apellido que termina en «ez».", es: "No ayuda", porque: "El orden es por el principio, no por el final." }, { texto: "Ordenar por apellido y después por nombre.", es: "Sí, entero", porque: "Las hojas ya están en ese orden." }]} />
+
+## Segunda parte
+
+Inserta los valores, de uno en uno, en un **árbol B** con un máximo de claves por nodo. Cuando un nodo se pasa, sube la clave de la posición **largo ÷ 2**. Devuelve cuántos nodos hay en cada nivel.
+
+Del 1 al 10, con máximo 3, la respuesta es `[1, 4]`.
+
+**Pista 1.** Un nodo son dos listas: claves e hijos. Si la de hijos está vacía, es una hoja.
+
+**Pista 2.** Haz que la función de insertar **devuelva** lo que sube: la clave y el nodo derecho, o nada. Quien la llamó lo coloca en sus listas.
+
+**Pista 3.** La raíz también puede devolver algo. Entonces crea una nueva, con esa clave y dos hijos. Es el único sitio donde crece la altura.
+
+<Construyelo ejercicio="nodos-por-nivel" pide="Al final, un recorrido por niveles: ¿cuántos nodos hay en la cola al empezar cada uno?" />
+
+Con 1, 2, 3, 4, 5, 6 y 7 y un máximo de 2:
+
+| Llega | Sube | Nodos por nivel |
+|---|---|---|
+| 1, 2 | | 1 |
+| 3 | el 2 | 1, 2 |
+| 5 | el 4 | 1, 3 |
+| 7 | el 6 y, desde la raíz, el 4 | 1, 2, 4 |
+
+Con máximo 2 es exactamente el árbol 2-3 de la sección 26.
+
+## Lo que te llevas
+
+- El disco se lee por **bloques**: haz que cada nodo llene uno.
+- Un árbol B crece **por la raíz** y mantiene las hojas al mismo nivel.
+- El **B+** pone los datos en las hojas y las enlaza: rangos seguidos.
+- Un **índice** es eso, y sirve de izquierda a derecha.
+
+Hasta aquí, los rangos eran para **encontrar** datos. ¿Y si quieres **resumirlos**: la suma entre dos posiciones, el mínimo de un tramo, con los datos cambiando? Es la siguiente sección.

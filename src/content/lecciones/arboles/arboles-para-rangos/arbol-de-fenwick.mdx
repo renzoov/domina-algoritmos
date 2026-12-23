@@ -1,0 +1,134 @@
+---
+minutos: 11
+resumen: "La misma velocidad que un árbol de segmentos con diez líneas de código, gracias al último 1 de cada número en binario."
+preguntas:
+  - pregunta: "¿Cuántas posiciones resume la casilla 12, que es 1100 en binario?"
+    opciones:
+      - texto: "12"
+      - texto: "4"
+        bien: true
+      - texto: "1"
+    explica: "Las que diga su último 1: 100, que es 4."
+  - pregunta: "Para sumar los 7 primeros, ¿qué casillas se usan?"
+    opciones:
+      - texto: "7, 6 y 4"
+        bien: true
+      - texto: "De la 1 a la 7"
+      - texto: "Solo la 7"
+    explica: "111, 110 y 100: se quita el último 1 cada vez."
+  - pregunta: "¿Para qué operación NO sirve bien?"
+    opciones:
+      - texto: "Sumar"
+      - texto: "Contar"
+      - texto: "El mínimo de un tramo cualquiera"
+        bien: true
+    explica: "Un tramo sale restando, y el mínimo no se puede restar."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+El [árbol de segmentos](/arboles/arboles-para-rangos/arbol-de-segmentos) funciona, pero son cuarenta líneas y cuatro veces la memoria. Si solo necesitas **sumar y cambiar**, hay algo mucho más pequeño. Lo publicó Peter Fenwick en 1994. También se llama **árbol binario indexado**, o BIT.
+
+## Míralo paso a paso
+
+Las posiciones empiezan en **1**:
+
+<Dibujo id="rango-fenwick" />
+
+## La idea
+
+Cualquier número es una suma de potencias de 2: 7 = 4 + 2 + 1. Entonces, los 7 primeros datos son un grupo de 4, uno de 2 y uno de 1. Si tienes esas sumas ya hechas, bastan **tres**.
+
+Cada casilla i guarda la suma de un tramo que **acaba en i** y que mide lo que vale el **último 1** de i en binario:
+
+| Casilla | En binario | Mide | Resume |
+|---|---|---|---|
+| 5 | 101 | 1 | 5 |
+| 6 | 110 | 2 | 5-6 |
+| 7 | 111 | 1 | 7 |
+| 8 | 1000 | 8 | 1-8 |
+
+**Sumar los i primeros**: toma la casilla i, **quita su último 1** y repite hasta llegar a 0.
+
+**Cambiar la posición i**: suma en la casilla i, **añádele su último 1** y repite hasta salirte. Esas son las casillas que contienen la posición.
+
+## El truco del último 1
+
+`i & -i` deja solo el último 1. Funciona por cómo se guardan los negativos, invirtiendo los bits y sumando 1:
+
+```
+  6 = 0110
+ -6 = 1010
+  &   ----
+      0010   = 2
+```
+
+Esa forma de guardar los negativos se llama **complemento a dos**, y la usan todas las computadoras de hoy.
+
+## El código
+
+<ElCodigo algoritmo="fenwick" />
+
+Sumar los 6 primeros de 3 1 4 1 5 9 2 6:
+
+| i | Casilla | Suma |
+|---|---|---|
+| 110 = 6 | 5 + 9 = 14 | 14 |
+| 100 = 4 | 3 + 1 + 4 + 1 = 9 | **23** |
+| 0 | fin | |
+
+Y para un tramo de a hasta b, como en las sumas de prefijos: `primeros(b) − primeros(a − 1)`.
+
+## Cuánto cuesta
+
+Un paso por cada 1 del número: `O(log n)`, y a menudo la mitad. La memoria es **un solo arreglo**, del tamaño de los datos.
+
+| | Segmentos | Fenwick |
+|---|---|---|
+| Código | Unas 40 líneas | Unas 10 |
+| Memoria | 4n | n |
+| Sumas | Sí | Sí |
+| Mínimos | Sí | No de cualquier tramo |
+
+## Contar inversiones con él
+
+En la [20.5](/buscar-y-ordenar/ordenamiento-por-mezcla/contar-inversiones) contaste parejas desordenadas con mezcla. Aquí hay otra forma. Usa un Fenwick donde la casilla v cuenta **cuántas veces ha salido el valor v**. Recorre de derecha a izquierda y pregunta: ¿cuántos menores he visto ya?
+
+Con 3 1 4 2:
+
+| Llega | Ya vistos | Menores vistos |
+|---|---|---|
+| 2 | | 0 |
+| 4 | 2 | 1 |
+| 1 | 2 4 | 0 |
+| 3 | 1 2 4 | 2 |
+
+Total: **3** inversiones, en `O(n log n)`. Si los valores son enormes o negativos, cámbialos antes por su puesto: el menor es 1, el siguiente 2… Se llama **comprimir** los valores.
+
+## Inténtalo
+
+<Construyelo ejercicio="casillas-de-fenwick" pide="Un bucle de una línea. Compruébalo antes a mano con el 13, que es 1101." />
+
+## Dudas frecuentes
+
+**¿Por qué empieza en 1?** Porque el 0 no tiene ningún 1 que quitar. En `agrega`, 0 más su último 1 es 0: un bucle infinito.
+
+**¿Cómo pongo un valor, en vez de sumarlo?** Suma la diferencia: nuevo − viejo. Necesitas guardar también los datos.
+
+**¿Se puede construir en `O(n)`?** Sí: pon cada dato en su casilla y, en orden, suma cada una en la siguiente que la contiene. Con el bucle del código es `O(n log n)`, y casi nunca importa.
+
+<Ojo>
+
+**No le pases una posición 0.** Si tus datos empiezan en 0, suma 1 al entrar. Olvidarlo deja el programa colgado, sin ningún error.
+
+</Ojo>
+
+## En resumen
+
+- La casilla i resume tantas posiciones como vale su **último 1**.
+- Sumar: **quitar** ese 1. Cambiar: **añadirlo**.
+- Mínimo de código y de memoria, para **sumas y conteos**.

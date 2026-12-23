@@ -1,0 +1,133 @@
+---
+minutos: 10
+resumen: "Cada nodo tiene muchas claves y muchos hijos, y todas las hojas están a la misma altura. Es el árbol 2-3, a lo grande."
+preguntas:
+  - pregunta: "Un nodo con 5 claves que no es hoja, ¿cuántos hijos tiene?"
+    opciones:
+      - texto: "5"
+      - texto: "6"
+        bien: true
+      - texto: "10"
+    explica: "Uno antes de cada clave y otro después de la última."
+  - pregunta: "¿Por qué se exige un mínimo de claves por nodo?"
+    opciones:
+      - texto: "Para que el árbol no se llene de nodos casi vacíos y crezca"
+        bien: true
+      - texto: "Para buscar en orden"
+      - texto: "Porque lo pide el disco"
+    explica: "Con nodos medio llenos como poco, la altura está garantizada."
+  - pregunta: "¿Dónde están las hojas?"
+    opciones:
+      - texto: "A alturas distintas"
+      - texto: "Todas al mismo nivel"
+        bien: true
+      - texto: "Solo a la izquierda"
+    explica: "Como en el 2-3: crece por la raíz."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Quieres nodos del tamaño de un bloque, con cientos de claves. ¿Cómo se organiza eso? ¿Y cómo se consigue que siga equilibrado cuando los datos entran y salen?
+
+Rudolf Bayer y Edward McCreight lo resolvieron en 1970, trabajando en Boeing. Nunca explicaron qué significa la «B».
+
+## Míralo paso a paso
+
+Con pocas claves por nodo, para que se vea:
+
+<Dibujo id="b-buscar" />
+
+## La idea
+
+Es un [árbol 2-3](/arboles/arboles-balanceados/arboles-2-3) con nodos mucho más grandes. Las reglas de un **árbol B**:
+
+1. Cada nodo tiene **muchas claves**, en orden, hasta un máximo.
+2. Con k claves, un nodo tiene **k + 1 hijos** (o ninguno, si es una hoja).
+3. El hijo de entre dos claves guarda los valores que están **entre ellas**.
+4. Todos los nodos, menos la raíz, están llenos **al menos hasta la mitad**.
+5. Todas las hojas están **al mismo nivel**.
+
+La 4 y la 5 son las que lo mantienen bajo.
+
+## Leer un nodo
+
+Este nodo tiene tres claves y cuatro caminos:
+
+```
+      [ 20 | 50 | 80 ]
+      /    |    |    \
+  <20   20-50 50-80   >80
+```
+
+| Buscas | Camino |
+|---|---|
+| 7 | El primero |
+| 35 | El segundo, entre 20 y 50 |
+| 50 | Ninguno: está aquí |
+| 99 | El último |
+
+El número del camino es **cuántas claves son menores** que lo que buscas.
+
+## Buscar
+
+```
+buscar(nodo, x)
+    i ← cuántas claves son menores que x
+    si claves[i] = x, devolver sí
+    si es una hoja, devolver no
+    leer del disco el hijo i
+    devolver buscar(hijo i, x)
+```
+
+Cada vuelta es una lectura. Dentro del nodo, búsqueda binaria.
+
+## Cuánto cuesta
+
+Con un máximo de 200 claves, un nodo tiene entre 100 y 200, y al menos 101 hijos:
+
+| Nivel | Nodos, como poco | Claves, como poco |
+|---|---|---|
+| Raíz | 1 | 1 |
+| 1 | 2 | 200 |
+| 2 | 202 | 20 200 |
+| 3 | 20 402 | 2 040 200 |
+| 4 | 2 060 602 | 206 millones |
+
+Eso es el **peor** caso, con todos los nodos medio vacíos. Cinco niveles, contando la raíz, para más de doscientos millones de claves. Con los nodos llenos, en cinco niveles caben cientos de miles de millones.
+
+| Operación | Lecturas |
+|---|---|
+| Buscar | `O(log n)`, 3 o 4 en la práctica |
+| Insertar | Lo mismo, y alguna escritura |
+| Borrar | Lo mismo |
+
+## Qué guarda cada clave
+
+Una clave sola no sirve: quieres **el pedido**, no su número. Junto a cada clave va el dato, o una dirección que dice en qué parte del disco está. Los dos sistemas se usan, y es un tema de la 29.6.
+
+## Inténtalo
+
+<Construyelo ejercicio="hijo-que-toca" pide="Una búsqueda binaria que devuelve dónde debería estar x. Esa posición es justo el hijo que toca." />
+
+## Dudas frecuentes
+
+**¿Qué es el «orden» de un árbol B?** El número máximo de hijos, para la mayoría. Otros llaman así al mínimo de claves. Comprueba siempre qué significa en cada libro.
+
+**¿Por qué la mitad y no otra parte?** Porque cuando un nodo lleno se divide, salen dos **medio llenos**. Es lo que sale de forma natural.
+
+**¿La raíz se salta la regla?** Sí. Puede tener una sola clave, porque cuando nace, al dividirse la anterior, solo tiene una.
+
+<Ojo>
+
+**Un árbol B no es un árbol binario.** La «B» no significa eso. Es la confusión más común con el nombre.
+
+</Ojo>
+
+## En resumen
+
+- Nodos con **muchas claves**: k claves, k + 1 hijos.
+- Llenos al menos **a la mitad** y hojas **al mismo nivel**.
+- Tres o cuatro lecturas para **cientos de millones** de datos.

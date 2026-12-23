@@ -1,0 +1,123 @@
+---
+minutos: 9
+resumen: "Si un nodo no decide nada, sobra. Uniendo las cadenas de un solo hijo se ahorra casi toda la memoria."
+preguntas:
+  - pregunta: "¿Qué nodos se unen con su hijo?"
+    opciones:
+      - texto: "Todos"
+      - texto: "Los que tienen un solo hijo y no terminan palabra"
+        bien: true
+      - texto: "Las hojas"
+    explica: "Son los que no deciden nada ni marcan nada."
+  - pregunta: "Un trie comprimido con n palabras, ¿cuántos nodos tiene como mucho?"
+    opciones:
+      - texto: "Uno por letra"
+      - texto: "Menos de 2n, sin contar la raíz"
+        bien: true
+      - texto: "n al cuadrado"
+    explica: "Ya no depende del largo de las palabras."
+  - pregunta: "Está «soldado» e insertas «sol». ¿Qué pasa?"
+    opciones:
+      - texto: "El trozo «soldado» se parte en «sol» y «dado»"
+        bien: true
+      - texto: "Se añade otra rama"
+      - texto: "Nada"
+    explica: "Hace falta un nodo justo donde termina «sol»."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Guarda una sola palabra, «murciélago», en un trie: diez nodos en fila, cada uno con su diccionario para **un** hijo. Es una lista enlazada carísima. En los tries de verdad pasa lo mismo: después de las primeras letras, casi todas las palabras van **solas** hasta el final.
+
+## Míralo paso a paso
+
+<Dibujo id="trie-comprimido" />
+
+## La idea
+
+Un nodo con **un solo hijo** no decide nada: si has llegado, solo se puede seguir por un sitio. Si además no termina una palabra, está de más. **Únelo con su hijo**, juntando sus letras.
+
+Queda un trie donde cada nodo lleva **un trozo de texto**, no una letra. Se llama **trie comprimido** o *radix tree*. También verás el nombre *Patricia*, de una versión de Donald Morrison de 1968.
+
+Los que quedan son los que hacen algo: una marca o un cruce.
+
+## Cuánto se ahorra
+
+Con casa, casados, camino, sol y soldado:
+
+| Trie normal | Comprimido |
+|---|---|
+| 18 nodos | 6 nodos |
+
+Y hay una garantía. Cada hoja es una palabra, y cada cruce tiene dos hijos o más. En un árbol así hay menos cruces que hojas. Con n palabras, **menos de 2n nodos**, midan lo que midan.
+
+En un trie normal, los nodos dependen del **total de letras**. En el comprimido, solo del **número de palabras**.
+
+## Buscar
+
+Igual, pero comparando **trozos**. Buscando «soldado»:
+
+| Nodo | Quedaba | Coincide | Queda |
+|---|---|---|---|
+| raíz | soldado | | soldado |
+| sol | soldado | sol | dado |
+| dado | dado | dado | nada: sí está |
+
+Los hijos se siguen eligiendo por **su primera letra**: no puede haber dos que empiecen igual, porque se habrían unido.
+
+Si el trozo no coincide entero, la palabra no está. «sola» llega al nodo «sol», queda «a», y ningún hijo empieza por «a».
+
+## Insertar: partir un trozo
+
+Es lo único difícil. Está «soldado» y llega «solo»:
+
+```
+antes:    soldado
+
+después:  sol
+          ├── dado
+          └── o
+```
+
+1. Busca hasta dónde coinciden: «sol».
+2. **Parte** el nodo por ahí: uno con «sol» y otro, debajo, con «dado», que se queda con los hijos y la marca del original.
+3. Cuelga el resto de la nueva, «o».
+
+Si la nueva es «sol», el paso 3 no hace falta: se pone la marca en el nodo partido.
+
+## Guardar los trozos sin copiarlos
+
+Un trozo puede ser **dos números**: dónde empieza y dónde acaba dentro de un texto que ya tienes. Así cada nodo ocupa siempre lo mismo, tenga una letra o mil. Con esa idea se construyen los **árboles de sufijos**, en la ruta 8.
+
+## Dónde se usan
+
+- El núcleo de **Linux** los usa para encontrar páginas de memoria y rutas de red.
+- Muchos **servidores web** guardan así sus direcciones: `/usuarios`, `/usuarios/nuevo`, `/usuarios/borrar` comparten el principio.
+- **Redis** los usa por dentro en varias de sus estructuras.
+
+## Inténtalo
+
+<Construyelo ejercicio="nodos-comprimidos" pide="Construye el trie normal y cuenta solo los que se quedan: los que tienen marca, o un número de hijos distinto de uno." />
+
+## Dudas frecuentes
+
+**¿Es más rápido?** Normalmente sí: menos saltos por la memoria, y comparar un trozo seguido es muy barato. El costo sigue siendo `O(L)`.
+
+**¿Hay algo todavía más pequeño?** Sí. Un **DAWG** comparte también los **finales**: «casados» y «cansados» usan los mismos nodos para «ados». Ya no es un árbol, porque un nodo puede tener dos padres. Sirve para diccionarios que no cambian.
+
+**¿Lo escribo siempre así?** No. Empieza por el normal. Comprime si la memoria es un problema de verdad.
+
+<Ojo>
+
+**La raíz no se une.** Aunque tenga un solo hijo, se deja como está: es el texto vacío, y todo empieza ahí.
+
+</Ojo>
+
+## En resumen
+
+- Los nodos con **un hijo y sin marca** se unen.
+- Menos de **2n nodos** para n palabras.
+- Insertar puede obligar a **partir** un trozo en dos.

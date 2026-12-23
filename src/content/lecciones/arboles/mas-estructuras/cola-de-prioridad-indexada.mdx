@@ -1,0 +1,120 @@
+---
+minutos: 11
+resumen: "Un montículo que sabe dónde está cada elemento. Cambiar una prioridad deja de ser una búsqueda."
+preguntas:
+  - pregunta: "¿Qué añade la tabla de posiciones?"
+    opciones:
+      - texto: "El orden"
+      - texto: "Saber dónde está cada elemento sin buscarlo"
+        bien: true
+      - texto: "Más prioridad"
+    explica: "Sin ella habría que recorrer el montículo."
+  - pregunta: "¿Cuándo hay que actualizar esa tabla?"
+    opciones:
+      - texto: "En cada intercambio"
+        bien: true
+      - texto: "Al sacar"
+      - texto: "Al final"
+    explica: "Cada vez que algo se mueve, su posición cambia."
+  - pregunta: "Bajas el número de prioridad de una tarea. ¿Hacia dónde se mueve en un montículo de mínimos?"
+    opciones:
+      - texto: "Hacia arriba"
+        bien: true
+      - texto: "Hacia abajo"
+      - texto: "No se mueve"
+    explica: "Ahora es menor que antes, y los menores van arriba."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un [montículo](/arboles/monticulos-y-colas-de-prioridad/cola-de-prioridad) saca siempre lo más urgente. Pero la urgencia **cambia**: el paciente que esperaba con un dolor leve empeora. Hay que cambiar su prioridad.
+
+Recolocarlo es fácil: subirlo o bajarlo, `O(log n)`. Lo difícil es **encontrarlo**. Un montículo no está ordenado por dentro, así que hay que mirarlo entero: `O(n)`.
+
+En la [27.8](/arboles/monticulos-y-colas-de-prioridad/cambiar-la-prioridad-de-un-elemento) viste el truco de meterlo otra vez y descartar el viejo cuando salga. Aquí está la otra solución.
+
+## Míralo paso a paso
+
+<Dibujo id="mas-indexada" />
+
+## La idea
+
+Lleva una **tabla de posiciones**: para cada tarea, en qué casilla del montículo está.
+
+Si las tareas son números de 0 a n − 1, basta un arreglo. Si son nombres, una tabla hash.
+
+- **Encontrar**: mirar la tabla. `O(1)`.
+- **Cambiar**: poner la prioridad nueva, y **subir o bajar**.
+
+Solo hay una regla: **cada vez que dos elementos se intercambian, se corrigen sus dos casillas** de la tabla. Si todos los intercambios pasan por **una sola función**, es imposible olvidarlo.
+
+## El código
+
+El montículo no guarda prioridades, sino **números de tarea**. Las prioridades están aparte:
+
+<ElCodigo algoritmo="cola-indexada" />
+
+`pon` sirve para añadir y para cambiar. Al terminar llama a `sube` y a `baja`, sin pensar cuál hace falta: como mucho, **una** hará algo.
+
+| Operación | Montículo | Tabla |
+|---|---|---|
+| pon(0, 50) | 0 | 0 – – |
+| pon(1, 20) | 1 0 | 1 0 – |
+| pon(2, 30) | 1 0 2 | 1 0 2 |
+| pon(0, 10) | 0 1 2 | 0 1 2 |
+| saca | 1 2 | – 0 1 |
+
+En la cuarta fila, la tabla dice que la 0 está en la posición 1. Su prioridad baja de 50 a 10, es menor que la de su padre, y sube.
+
+## Cuánto cuesta
+
+| Operación | Montículo | Indexado |
+|---|---|---|
+| Añadir | log n | log n |
+| Sacar | log n | log n |
+| Cambiar | n | **log n** |
+| ¿Está? | n | **1** |
+
+A cambio, un arreglo más, y un poco de trabajo en cada intercambio.
+
+## ¿Este o descartar los viejos?
+
+Las dos formas son buenas:
+
+| | Descartar viejos | Indexado |
+|---|---|---|
+| Código | Muy corto | Más largo |
+| Tamaño | Crece con cada cambio | Nunca pasa de n |
+| Sirve el de tu lenguaje | Sí | Casi nunca |
+
+En la práctica, **descartar** suele ganar, porque puedes usar el montículo que ya viene hecho. El indexado compensa si hay **muchísimos** cambios por elemento, si la memoria es justa o si necesitas preguntar «¿está fulano y con qué prioridad?».
+
+## Para qué sirve
+
+El uso más famoso está en la ruta 6: el algoritmo de **Dijkstra**, para caminos más cortos. Cada vez que encuentra un atajo hacia una ciudad, **baja** su distancia. Es justo esta operación. Y también está en los planificadores de los sistemas operativos y en los juegos, para ordenar sucesos que se adelantan o se cancelan.
+
+## Inténtalo
+
+<Construyelo ejercicio="tareas-que-cambian" pide="Puedes empezar con una tabla hash y buscar el menor cada vez. Después hazlo con el montículo indexado: cuidado con el empate." />
+
+## Dudas frecuentes
+
+**¿Cómo se borra una tarea que no es la primera?** Mira su posición, intercámbiala con la última, quita la última y recoloca la que ha ocupado su sitio: subir **y** bajar, porque puede hacer falta cualquiera de las dos.
+
+**¿Algún lenguaje lo trae hecho?** De los ocho, el más cercano es Go: su paquete `container/heap` te deja llevar las posiciones y tiene `heap.Fix` para recolocar.
+
+<Ojo>
+
+**No cambies una prioridad por fuera.** Si tocas el arreglo de prioridades sin recolocar la tarea, el montículo queda roto. Y no falla en ese momento, sino mucho después, sacando cosas en mal orden.
+
+</Ojo>
+
+## En resumen
+
+- Montículo + **tabla de posiciones**.
+- **Un solo sitio** hace los intercambios y corrige la tabla.
+- Cambiar una prioridad: `O(log n)`.

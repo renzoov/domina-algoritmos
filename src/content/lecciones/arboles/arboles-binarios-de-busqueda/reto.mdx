@@ -1,0 +1,76 @@
+---
+titulo: "Reto: una agenda sin choques"
+minutos: 20
+resumen: "Decide si te conviene un árbol, una tabla o un arreglo, y construye una agenda que no acepta choques."
+preguntas:
+  - pregunta: "¿Cuál es el inorden de cualquier árbol de búsqueda con 5, 2, 9 y 7?"
+    opciones:
+      - texto: "2 5 7 9"
+        bien: true
+      - texto: "5 2 9 7"
+      - texto: "Depende de la forma"
+    explica: "Sea cual sea la forma, sale en orden."
+  - pregunta: "Borras un nodo con dos hijos. ¿Quién sube?"
+    opciones:
+      - texto: "Su hijo derecho"
+      - texto: "El menor de su subárbol derecho"
+        bien: true
+      - texto: "La hoja más profunda"
+    explica: "O el mayor del izquierdo."
+  - pregunta: "Buscas algo que no está en un árbol de altura 5. ¿Cuántos nodos miras como mucho?"
+    opciones:
+      - texto: "5"
+      - texto: "6"
+        bien: true
+      - texto: "32"
+    explica: "Uno por nivel, y hay seis niveles: del 0 al 5."
+  - pregunta: "¿Qué entrada produce el árbol más alto?"
+    opciones:
+      - texto: "Los valores al azar"
+      - texto: "Los valores ya ordenados"
+        bien: true
+      - texto: "Los valores repetidos"
+    explica: "Cada uno va a la derecha del anterior."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Este reto junta la sección: la regla, las operaciones, los vecinos y el peligro de los datos ordenados.
+
+## Primera parte
+
+<Clasifica titulo="¿Qué estructura conviene?" pide="Fíjate en si importa el orden y en si los datos cambian." opciones={["Árbol de búsqueda", "Tabla hash", "Arreglo ordenado"]} casos={[{ texto: "Una agenda donde se añaden citas y se pregunta por la siguiente a una hora.", es: "Árbol de búsqueda", porque: "Cambia a menudo y hace falta el siguiente." }, { texto: "Saber si un correo ya está registrado.", es: "Tabla hash", porque: "Solo se pregunta por un valor exacto." }, { texto: "Un diccionario de palabras que nunca cambia.", es: "Arreglo ordenado", porque: "Búsqueda binaria, sin enlaces y con los datos juntos." }, { texto: "Ofertas de compra y venta que entran y salen, y siempre se quiere la más barata.", es: "Árbol de búsqueda", porque: "Insertar, borrar y mínimo, los tres rápidos." }, { texto: "Contar cuántas veces aparece cada palabra.", es: "Tabla hash", porque: "No importa el orden." }, { texto: "Productos entre dos precios, en un catálogo que cambia todo el día.", es: "Árbol de búsqueda", porque: "Es una consulta por rango con cambios." }]} />
+
+## Segunda parte
+
+Llegan peticiones de cita, una a una. Cada una es un inicio y un fin, y termina **justo antes** del fin: de 10 a 20 y de 20 a 30 no chocan. Acéptala si no pisa a ninguna de las **ya aceptadas**.
+
+Con (10, 20), (15, 25) y (20, 30), la respuesta es: sí, no, sí.
+
+**Pista 1.** Comparar con todas las aceptadas funciona, y cuesta `O(n)` por petición. ¿De verdad puede chocar con todas?
+
+**Pista 2.** Las aceptadas no se pisan, así que tienen un **orden** claro. Guárdalas en un árbol de búsqueda.
+
+**Pista 3.** Frente a un nodo hay tres casos: la nueva termina antes de que empiece (izquierda), empieza después de que termine (derecha), o **choca**.
+
+<Construyelo ejercicio="agenda-sin-choques" pide="El nodo guarda dos números, inicio y fin. Al llegar a un hueco, acéptala y cuélgala ahí." />
+
+La tercera petición del ejemplo:
+
+| Nodo | Nueva | Decisión |
+|---|---|---|
+| 10 a 20 | 20 a 30 | empieza en 20: derecha |
+| hueco | | aceptada |
+
+La (15, 25) no se colgó, porque chocaba. Por eso no molesta a la (20, 30).
+
+Con un árbol bajo, cada petición cuesta `O(log n)`. Pero si las citas llegan por orden de hora, el árbol será una lista. Es lo habitual en una agenda.
+
+## Lo que te llevas
+
+- **Menores a la izquierda, mayores a la derecha**, para el subárbol entero.
+- Buscar, insertar, borrar y el siguiente: todo es **bajar un camino**.
+- Elige un árbol cuando importa el **orden** y los datos **cambian**.
+- Todo depende de la **altura**, y un árbol simple no la cuida.
+
+En la siguiente sección, «Árboles balanceados», el árbol aprende a corregirse solo.

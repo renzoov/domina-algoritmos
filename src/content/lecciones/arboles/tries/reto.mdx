@@ -1,0 +1,77 @@
+---
+titulo: "Reto: el teclado de nueve teclas"
+minutos: 20
+resumen: "Decide cuándo un trie merece la pena y programa el teclado de un teléfono antiguo."
+preguntas:
+  - pregunta: "Un trie tiene «casa» y «casado». ¿Cuántas marcas de final hay?"
+    opciones:
+      - texto: "1"
+      - texto: "2"
+        bien: true
+      - texto: "6"
+    explica: "Una en la segunda «a» y otra en la «o»."
+  - pregunta: "¿Cuántos nodos tiene, sin la raíz?"
+    opciones:
+      - texto: "6"
+        bien: true
+      - texto: "10"
+      - texto: "4"
+    explica: "«casa» está entera dentro de «casado»."
+  - pregunta: "¿Qué pasa con «casad» si la buscas?"
+    opciones:
+      - texto: "Está"
+      - texto: "No está: es solo un prefijo"
+        bien: true
+      - texto: "Da un error"
+    explica: "El camino existe, pero sin marca."
+  - pregunta: "Comprimido, ¿cuántos nodos quedan?"
+    opciones:
+      - texto: "2"
+        bien: true
+      - texto: "1"
+      - texto: "6"
+    explica: "«casa», con marca, y debajo «do»."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Este reto junta la sección: caminos de letras, marcas, prefijos y saber cuándo no hace falta un trie.
+
+## Primera parte
+
+<Clasifica titulo="¿Qué estructura usas?" pide="Mira si se pregunta por prefijos, y cuántos datos hay." opciones={["Trie", "Tabla hash", "Arreglo y ya está"]} casos={[{ texto: "Autocompletar entre cinco millones de productos, para miles de personas.", es: "Trie", porque: "Muchos datos y muchas preguntas por prefijo." }, { texto: "Saber si una contraseña está en una lista de las más usadas.", es: "Tabla hash", porque: "Solo se pregunta si está." }, { texto: "Completar entre los 40 comandos de un programa.", es: "Arreglo y ya está", porque: "Mirar 40 textos es instantáneo." }, { texto: "Buscar palabras en una sopa de letras enorme.", es: "Trie", porque: "Permite abandonar en cuanto el prefijo no existe." }, { texto: "Contar cuántas veces sale cada palabra en un libro.", es: "Tabla hash", porque: "Llaves exactas, sin prefijos." }, { texto: "Encontrar la ruta con el prefijo más largo que encaja.", es: "Trie", porque: "Se baja y se recuerda la última marca." }]} />
+
+## Segunda parte
+
+En los teléfonos antiguos, cada tecla tenía varias letras: 2 abc, 3 def, 4 ghi, 5 jkl, 6 mno, 7 pqrs, 8 tuv y 9 wxyz. Pulsabas **una vez** por letra, y el teléfono adivinaba la palabra.
+
+Te dan las palabras y las teclas pulsadas. Devuelve las palabras que **empiezan** por esas teclas, en orden alfabético.
+
+Con casa, capa, sol y cara, las teclas 227 dan capa, cara y casa: p, r y s están en la 7.
+
+**Pista 1.** Traduce una palabra a teclas. ¿Qué pregunta te queda? Una de prefijos.
+
+**Pista 2.** Puedes meter en un trie **las teclas** en vez de las letras. En cada nodo final, guarda la lista de palabras que se escriben así.
+
+**Pista 3.** Baja por las teclas pulsadas y recorre lo que cuelga. Ordena al final.
+
+<Construyelo ejercicio="teclado-de-nueve" pide="Con pocas palabras basta con traducirlas y mirar cómo empiezan. Hazlo primero así y después con el trie." />
+
+Para «sol», «sola» y «pol», con las teclas 765:
+
+| Palabra | Teclas | ¿Empieza por 765? |
+|---|---|---|
+| sol | 765 | sí |
+| sola | 7652 | sí |
+| pol | 765 | sí |
+
+«sol» y «pol» son la misma secuencia: por eso el nodo final necesita **una lista**, y por eso aquellos teléfonos ofrecían varias opciones.
+
+## Lo que te llevas
+
+- En un trie, **el camino es la palabra**, y la marca dice dónde termina.
+- Cuesta **el largo de la palabra**, no la cantidad.
+- Un resumen en cada nodo (contador, mejores palabras) hace las preguntas **inmediatas**.
+- Si no hay prefijos, usa una **tabla hash**.
+
+Todo lo visto hasta ahora vive en la memoria. Pero ¿y si los datos no caben y están en un **disco**, mil veces más lento? Entonces el árbol cambia de forma. Es la siguiente sección.

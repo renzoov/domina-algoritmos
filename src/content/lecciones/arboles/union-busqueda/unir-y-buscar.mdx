@@ -1,0 +1,106 @@
+---
+minutos: 9
+resumen: "Cada elemento apunta a otro, y siguiendo los enlaces se llega al representante del grupo. Unir es cambiar un solo enlace."
+preguntas:
+  - pregunta: "¿Quién es el representante de un grupo?"
+    opciones:
+      - texto: "El más pequeño"
+      - texto: "La raíz de su árbol"
+        bien: true
+      - texto: "El último en llegar"
+    explica: "Se llega a él siguiendo los padres."
+  - pregunta: "Al unir a y b, ¿qué se cambia?"
+    opciones:
+      - texto: "El padre de a"
+      - texto: "El padre de la raíz de a"
+        bien: true
+      - texto: "Todos los del grupo"
+    explica: "Si solo cambiaras el de a, el resto de su grupo se quedaría atrás."
+  - pregunta: "¿Cómo se sabe que alguien es raíz?"
+    opciones:
+      - texto: "Es su propio padre"
+        bien: true
+      - texto: "No tiene hijos"
+      - texto: "Es el 0"
+    explica: "Es la manera de decir «aquí se acaba»."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Con [etiquetas](/arboles/union-busqueda/conjuntos-disjuntos), unir dos grupos obliga a cambiar a todos los miembros de uno. ¿Y si bastara con avisar **a uno solo**?
+
+## Míralo paso a paso
+
+Las raíces tienen el borde azul:
+
+<Dibujo id="union-unir" />
+
+## La idea
+
+Cada grupo es un **árbol**. Pero uno raro: los nodos no saben quiénes son sus hijos, solo **quién es su padre**. La raíz hace de **representante** del grupo, y es su propio padre.
+
+- **Buscar** x: sube de padre en padre hasta la raíz.
+- **¿Juntos?** Si suben hasta la misma raíz, sí.
+- **Unir**: cuelga **una raíz de la otra**. Un solo cambio.
+
+Es como preguntar en una empresa: «¿quién es tu jefe? ¿Y el tuyo?», hasta llegar a alguien que no tiene. Si dos personas llegan a la misma, trabajan en la misma empresa. Y si una empresa compra otra, basta con que un jefe pase a responder ante el otro. Nadie más se entera.
+
+Un conjunto de árboles se llama **bosque**. Y cabe en un solo arreglo: `padre[x]`.
+
+## El código
+
+<ElCodigo algoritmo="unir-y-buscar" />
+
+Con las uniones 0-1, 2-3 y 1-3:
+
+| Unión | Raíces | Lista de padres |
+|---|---|---|
+| al empezar | | 0 1 2 3 4 5 |
+| 0-1 | 0 y 1 | **1** 1 2 3 4 5 |
+| 2-3 | 2 y 3 | 1 1 **3** 3 4 5 |
+| 1-3 | 1 y 3 | 1 **3** 3 3 4 5 |
+
+¿Están juntos 0 y 2? El 0 sube a 1 y a 3. El 2 sube a 3. **Sí**. ¿Y 0 y 5? El 5 es su propia raíz: **no**.
+
+## Cuánto cuesta
+
+Unir es un cambio, pero antes hay que **encontrar las dos raíces**. Todo depende de lo alto que sea el árbol:
+
+| | Etiquetas | Bosque |
+|---|---|---|
+| Preguntar | `O(1)` | `O(altura)` |
+| Unir | `O(n)` | `O(altura)` |
+
+¿Y cuánto mide? Si hay mala suerte, es una **fila**: altura n − 1. Todavía no hemos ganado nada seguro. Pero es fácil de arreglar, y las dos lecciones siguientes lo hacen.
+
+## De dónde viene
+
+Bernard Galler y Michael Fischer publicaron esta idea en 1964. En inglés se llama *union-find* o *disjoint set union*, DSU. Lo que viene después, por qué es **tan** rápida, tardó más de diez años en demostrarse.
+
+## Inténtalo
+
+<Construyelo ejercicio="raiz-del-grupo" pide="Para cada uno, sube hasta que el padre sea él mismo." />
+
+## Dudas frecuentes
+
+**¿Importa qué raíz cuelga de cuál?** Para que funcione, no. Para que sea rápido, muchísimo. Es la 31.3.
+
+**¿Cómo saco la lista de miembros de un grupo?** Los padres no conocen a sus hijos. Recorre todos los elementos y agrúpalos por su raíz, con una tabla hash. Es una sola pasada.
+
+**¿Por qué la raíz es su propio padre y no −1?** Las dos formas valen. Así, el bucle no necesita un caso especial. Otros usan un negativo para guardar ahí el tamaño del grupo.
+
+<Ojo>
+
+**Une las raíces, no los elementos.** Escribir `padre[a] = b` parece funcionar con dos elementos. Pero si a tenía ya un padre, lo pierdes, y **separas** a parte de su grupo.
+
+</Ojo>
+
+## En resumen
+
+- Un grupo es un árbol; su **raíz** lo representa.
+- **Buscar** es subir; **unir** es colgar una raíz de la otra.
+- El costo es la **altura**, y hay que cuidarla.

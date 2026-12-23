@@ -1,0 +1,76 @@
+---
+titulo: "Reto: un árbol a partir de dos listas"
+minutos: 20
+resumen: "Elige el recorrido adecuado y reconstruye un árbol a partir de dos listas."
+preguntas:
+  - pregunta: "Un árbol binario perfecto tiene altura 4. ¿Cuántos nodos tiene?"
+    opciones:
+      - texto: "15"
+      - texto: "31"
+        bien: true
+      - texto: "16"
+    explica: "2 elevado a 5, menos 1."
+  - pregunta: "¿Qué recorrido necesita una cola?"
+    opciones:
+      - texto: "Por niveles"
+        bien: true
+      - texto: "Preorden"
+      - texto: "Inorden"
+    explica: "Los otros se apoyan en una pila, aunque sea la de llamadas."
+  - pregunta: "El preorden empieza por 7. ¿Qué sabes?"
+    opciones:
+      - texto: "Que el 7 es el menor"
+      - texto: "Que el 7 es la raíz"
+        bien: true
+      - texto: "Que el 7 es una hoja"
+    explica: "El nodo sale antes que sus hijos."
+  - pregunta: "Un árbol de 100 nodos. ¿Cuál es la menor altura posible si es binario?"
+    opciones:
+      - texto: "6"
+        bien: true
+      - texto: "7"
+      - texto: "50"
+    explica: "Con altura 5 caben 63; con altura 6, 127."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Este reto junta la sección: las partes del árbol, sus medidas, los cuatro recorridos y las preguntas de **Ponte a prueba**.
+
+## Primera parte
+
+<Clasifica titulo="¿Qué recorrido usas?" pide="Piensa si la información baja, sube, o si importa la distancia a la raíz." opciones={["Preorden", "Inorden", "Postorden", "Por niveles"]} casos={[{ texto: "Calcular cuánto ocupa cada carpeta.", es: "Postorden", porque: "Hace falta lo que ocupan las de dentro." }, { texto: "Mostrar el índice de un libro con sangría.", es: "Preorden", porque: "Primero el título y después sus apartados." }, { texto: "Encontrar la hoja más cercana a la raíz.", es: "Por niveles", porque: "La primera que aparece es la menos profunda." }, { texto: "Sacar en orden los datos de un árbol de búsqueda.", es: "Inorden", porque: "Los menores, él, los mayores." }, { texto: "Copiar un árbol, creando cada padre antes que sus hijos.", es: "Preorden", porque: "Al crear un hijo ya tienes de dónde colgarlo." }, { texto: "Saber si algún nodo tiene un lado mucho más alto que el otro.", es: "Postorden", porque: "Las alturas suben desde los hijos." }]} />
+
+## Segunda parte
+
+Alguien guardó un árbol, pero solo apuntó dos recorridos: el **preorden** y el **inorden**. No hay valores repetidos. Devuelve su **postorden**.
+
+Con preorden 4 2 1 3 6 5 7 e inorden 1 2 3 4 5 6 7, la respuesta es 1 3 2 5 7 6 4.
+
+**Pista 1.** ¿Quién es la raíz? El preorden te lo dice directamente.
+
+**Pista 2.** Busca la raíz en el inorden. Lo que está a su izquierda es **su subárbol izquierdo**, entero. ¿Cuántos nodos son?
+
+**Pista 3.** Con ese número puedes cortar también el preorden: después de la raíz van los de la izquierda y, detrás, los de la derecha. Tienes dos problemas iguales, más pequeños.
+
+<Construyelo ejercicio="postorden-desde-dos" pide="Resuelve la izquierda, resuelve la derecha y pon la raíz al final. No hace falta construir los nodos." />
+
+El primer corte, paso a paso:
+
+| | Izq. | Raíz | Der. |
+|---|---|---|---|
+| Inorden | 1 2 3 | 4 | 5 6 7 |
+| Preorden | 2 1 3 | 4 | 6 5 7 |
+
+En el preorden, el 4 va delante. La izquierda tiene 3 nodos, así que son los 3 que van justo después de él.
+
+Buscar la raíz en el inorden cuesta `O(n)` cada vez, y en un árbol degenerado el total es `O(n²)`. Si guardas antes la posición de cada valor en un diccionario, y pasas límites en vez de copiar trozos, baja a `O(n)`.
+
+## Lo que te llevas
+
+- Un árbol es una raíz con **árboles más pequeños** debajo: piensa siempre en recursión.
+- **Pre**: baja información. **Post**: sube resultados. **In**: respeta el orden. **Niveles**: distancia.
+- La **altura** decide cuánto cuesta bajar.
+- Vacío, izquierda, derecha, combinar.
+
+El inorden sacaba los números ordenados porque el árbol estaba **colocado con una regla**. Esa regla permite buscar en `O(log n)`, y es la siguiente sección.

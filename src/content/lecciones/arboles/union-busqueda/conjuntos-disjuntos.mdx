@@ -1,0 +1,124 @@
+---
+minutos: 9
+resumen: "Grupos que no comparten a nadie, que se van uniendo. La pregunta es siempre la misma: ¿están estos dos juntos?"
+preguntas:
+  - pregunta: "¿Qué significa que dos conjuntos sean disjuntos?"
+    opciones:
+      - texto: "Que no tienen ningún elemento en común"
+        bien: true
+      - texto: "Que tienen el mismo tamaño"
+      - texto: "Que están ordenados"
+    explica: "Cada elemento está en un grupo, y solo en uno."
+  - pregunta: "Con etiquetas, ¿cuánto cuesta saber si dos están juntos?"
+    opciones:
+      - texto: "Comparar dos números"
+        bien: true
+      - texto: "Recorrer el grupo"
+      - texto: "Recorrer todo"
+    explica: "Si tienen la misma etiqueta, están juntos."
+  - pregunta: "Con etiquetas, ¿cuánto cuesta unir dos grupos?"
+    opciones:
+      - texto: "Un paso"
+      - texto: "Recorrer toda la lista"
+        bien: true
+      - texto: "Un logaritmo"
+    explica: "Hay que cambiar la etiqueta de todos los de un grupo."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+En una red social, Ana es amiga de Luis; Luis, de Eva; y Eva, de Juan. ¿Están Ana y Juan en el mismo grupo de conocidos? Sí, aunque no se conozcan.
+
+Ahora imagina un millón de personas y amistades que llegan **sin parar**. Después de cada una pueden preguntarte por cualquier pareja. Buscar un camino de amigos cada vez es lentísimo.
+
+Fíjate en que no te piden **cuál** es el camino. Solo si **existe**.
+
+## Conjuntos disjuntos
+
+Un **conjunto** es una colección sin repetidos. Varios conjuntos son **disjuntos** si no comparten a nadie. Cada persona está en un grupo, y **solo en uno**.
+
+Solo hay dos operaciones:
+
+- **Unir** los grupos de a y de b.
+- **Preguntar** si a y b están en el mismo.
+
+Los grupos solo **crecen**: nunca se separan. Es una limitación importante, y también lo que permite que sea tan rápido.
+
+## Míralo paso a paso
+
+La primera idea: que cada uno lleve apuntado el número de su grupo.
+
+<Dibujo id="union-etiquetas" />
+
+## La idea
+
+Con etiquetas, preguntar es comparar dos casillas. Pero para unir hay que recorrer la lista y cambiar todas las de un grupo:
+
+```
+unir(a, b)
+    viejo ← grupo[b]
+    nuevo ← grupo[a]
+    para cada i de 0 a n − 1
+        si grupo[i] = viejo
+            grupo[i] ← nuevo
+```
+
+Fíjate en las dos primeras líneas: hay que **guardar** las etiquetas antes de empezar. Si escribes `grupo[b]` dentro del bucle, en cuanto cambie la de b dejarás de encontrar a los demás.
+
+Con las uniones 0-1, 2-3 y 1-3:
+
+| Unión | Grupos |
+|---|---|
+| al empezar | 0 1 2 3 4 5 |
+| 0-1 | 0 0 2 3 4 5 |
+| 2-3 | 0 0 2 2 4 5 |
+| 1-3 | 0 0 0 0 4 5 |
+
+## Cuánto cuesta
+
+| Operación | Con etiquetas |
+|---|---|
+| Preguntar | `O(1)` |
+| Unir | `O(n)` |
+| Unir todos | `O(n²)` |
+
+Para juntar un millón de elementos hacen falta 999 999 uniones: un billón de pasos. No sirve.
+
+## Mejorarlo un poco
+
+¿Y si guardas la lista de miembros de cada grupo y cambias **solo los del pequeño**? Cada vez que a alguien le cambian la etiqueta, su grupo mide **al menos el doble** que antes. Eso solo puede pasar log n veces: de 1 a un millón se dobla 20 veces.
+
+Todas las uniones juntas pasan a `O(n log n)`. Ya es útil. Pero se puede hacer mejor, si en vez de una lista de etiquetas se usa **un bosque**. Es la lección siguiente.
+
+## ¿Y un recorrido?
+
+Si **todas** las amistades se conocen desde el principio, y las preguntas vienen después, basta con un recorrido que ponga a cada uno su grupo. Lo verás en la ruta 6, con los grafos.
+
+Lo de esta sección es para cuando las uniones y las preguntas llegan **mezcladas**.
+
+## Inténtalo
+
+<Construyelo ejercicio="mismo-grupo" pide="Con etiquetas es suficiente. Guarda las dos antes de empezar a cambiar." />
+
+## Dudas frecuentes
+
+**¿Y si mis elementos no son números?** Pon a cada uno un número con una tabla hash: Ana, 0; Luis, 1. Es lo habitual.
+
+**¿Qué número tiene cada grupo?** Da igual. Solo importa que sea **el mismo** para los que están juntos y distinto para los demás.
+
+**¿Se puede sacar a alguien de un grupo?** Con esto, no. Si las amistades se rompen, hacen falta estructuras mucho más complicadas.
+
+<Ojo>
+
+**No unas etiquetas de a y b sin mirar si ya son iguales.** No falla, pero recorre la lista entera para nada. Y si cuentas grupos, restarías uno de más.
+
+</Ojo>
+
+## En resumen
+
+- Cada elemento está en **un solo grupo**, y los grupos solo se **unen**.
+- Con etiquetas, preguntar es inmediato y unir es **lento**.
+- Sirve cuando uniones y preguntas llegan **mezcladas**.

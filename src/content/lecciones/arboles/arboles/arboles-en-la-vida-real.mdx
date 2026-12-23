@@ -1,0 +1,115 @@
+---
+minutos: 9
+resumen: "La página que estás leyendo es un árbol. También el código, las carpetas y cada decisión de «si pasa esto, entonces…»."
+preguntas:
+  - pregunta: "¿Qué recorrido calcula una expresión como (2 + 3) × 4?"
+    opciones:
+      - texto: "Preorden"
+      - texto: "Por niveles"
+      - texto: "Postorden"
+        bien: true
+    explica: "Hay que saber lo que valen las dos partes antes de operar."
+  - pregunta: "¿Qué es el DOM de una página web?"
+    opciones:
+      - texto: "El árbol de sus etiquetas"
+        bien: true
+      - texto: "Una lista de enlaces"
+      - texto: "El archivo de estilos"
+    explica: "Cada etiqueta contiene a otras."
+  - pregunta: "En el árbol de 2 + 3 × 4, ¿qué hay en la raíz?"
+    opciones:
+      - texto: "La suma"
+        bien: true
+      - texto: "La multiplicación"
+      - texto: "El 2"
+    explica: "La última operación que se hace va arriba."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Los árboles parecen un invento de los libros. Pero en este momento tu ordenador está manejando decenas de ellos. Vamos a buscarlos, y a usar uno para calcular.
+
+## Dónde están
+
+**La página web.** Una etiqueta contiene a otras, que contienen a otras. El navegador guarda ese árbol y lo llama **DOM**. Cuando pulsas un botón, el aviso **sube** de hijo a padre hasta que alguien lo atiende.
+
+**Las carpetas.** Calcular lo que ocupa una es un postorden. Listarlas con sangría, un preorden.
+
+**Un archivo JSON.** Objetos dentro de objetos y listas dentro de listas.
+
+**Tu código.** Antes de ejecutarlo, el lenguaje lo convierte en un árbol: una función contiene sentencias, un `si` contiene una condición y dos ramas. Los editores lo usan para colorear, ordenar y renombrar.
+
+**Las decisiones.** Un programa de ajedrez explora un árbol: tu jugada, mi respuesta, tu respuesta. Y un **árbol de decisión** clasifica con preguntas de sí o no: ¿tiene fiebre?, ¿desde cuándo?
+
+**La compresión.** Un archivo ZIP guarda las letras más usadas con códigos cortos, sacados de un árbol. Es el algoritmo de Huffman, en la ruta 7.
+
+**Las bases de datos.** Encuentran una fila entre millones bajando por un árbol muy ancho. Es la sección 29.
+
+## Míralo paso a paso
+
+Vamos con uno pequeño y completo. ¿Cómo calcula un ordenador (2 + 3) × (9 − 5)?
+
+<Dibujo id="expresion" />
+
+## La idea
+
+En un **árbol de expresión**, las hojas son números y los demás nodos, operaciones. Cada operación tiene debajo sus dos partes.
+
+Los paréntesis **desaparecen**: ya no hacen falta, porque la forma del árbol dice qué va primero. Lo más hondo se calcula antes; la raíz es la última operación.
+
+```
+calcular(nodo)
+    si es un número, devolverlo
+    a ← calcular(izquierda)
+    b ← calcular(derecha)
+    devolver a operado con b
+```
+
+Es el molde del [postorden](/arboles/arboles/postorden). Con el dibujo:
+
+| Nodo | a | b | Resultado |
+|---|---|---|---|
+| + | 2 | 3 | 5 |
+| − | 9 | 5 | 4 |
+| × | 5 | 4 | **20** |
+
+## Un árbol, tres maneras de escribirlo
+
+Recorre el mismo árbol de las tres formas:
+
+| Recorrido | Queda |
+|---|---|
+| Preorden | × + 2 3 − 9 5 |
+| Inorden | 2 + 3 × 9 − 5 |
+| Postorden | 2 3 + 9 5 − × |
+
+El inorden es como escribimos, pero **sin paréntesis se lee mal**: parece que primero va 3 × 9. Las otras dos no los necesitan.
+
+La última te sonará: es la [notación posfija](/estructuras-lineales/pilas/evaluar-expresiones) que calculaste con una pila. No era un truco raro: era el postorden de este árbol.
+
+## Inténtalo
+
+<Construyelo ejercicio="calcula-la-expresion" pide="El árbol viene por niveles y todo son textos. ¿Cómo sabes si un nodo es una hoja?" />
+
+## Dudas frecuentes
+
+**¿Quién construye el árbol a partir del texto?** Un **analizador** (*parser*). Lee «2 + 3 × 4», sabe que la multiplicación va antes y la cuelga más abajo.
+
+**¿Un árbol genealógico es un árbol?** Si apuntas tus antepasados, sí: cada persona con sus dos progenitores. Si apuntas a toda la familia, dos primos pueden tener hijos en común, y aparece un nodo al que se llega por dos caminos: ya es un grafo.
+
+**¿Y las categorías de una tienda?** Lo son mientras cada categoría tenga una sola madre. En cuanto «zapatillas» esté en «calzado» y en «deporte», dejan de serlo.
+
+<Ojo>
+
+**El orden de los hijos importa al restar y dividir.** 9 − 5 no es 5 − 9. Si cambias los lados, el árbol calcula otra cosa.
+
+</Ojo>
+
+## En resumen
+
+- El DOM, las carpetas, el JSON y tu código **son árboles**.
+- Una expresión es un árbol: las **hojas** son números y se calcula en **postorden**.
+- En un árbol no hacen falta **paréntesis**.

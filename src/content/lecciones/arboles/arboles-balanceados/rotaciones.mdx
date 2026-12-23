@@ -1,0 +1,112 @@
+---
+minutos: 9
+resumen: "Subir un nodo y bajar a su padre cambiando tres enlaces, sin estropear el orden. Con ese único movimiento se balancea todo."
+preguntas:
+  - pregunta: "¿Qué cambia una rotación?"
+    opciones:
+      - texto: "El orden de los valores"
+      - texto: "La forma, pero no el orden"
+        bien: true
+      - texto: "La cantidad de nodos"
+    explica: "El inorden es idéntico antes y después."
+  - pregunta: "¿Cuánto cuesta una rotación?"
+    opciones:
+      - texto: "O(1)"
+        bien: true
+      - texto: "O(log n)"
+      - texto: "O(n)"
+    explica: "Son tres enlaces, tenga lo que tenga debajo."
+  - pregunta: "Al rotar a la derecha, ¿qué pasa con el hijo derecho del que sube?"
+    opciones:
+      - texto: "Se pierde"
+      - texto: "Pasa a ser hijo izquierdo del que baja"
+        bien: true
+      - texto: "Sube también"
+    explica: "Su valor está justo entre los dos."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+El árbol pesa demasiado a la izquierda. Quieres subir un nodo y bajar otro, pero sin romper la regla de búsqueda, y sin tocar los miles de nodos que cuelgan de ellos. ¿Existe un movimiento así?
+
+## Míralo paso a paso
+
+<Dibujo id="rotacion" />
+
+## La idea
+
+Una **rotación** toma un nodo y uno de sus hijos, y **los cambia de nivel**. El hijo sube y el padre baja al otro lado.
+
+- **A la derecha**: sube el hijo izquierdo. El padre baja a la derecha.
+- **A la izquierda**: sube el hijo derecho. El padre baja a la izquierda.
+
+El nombre dice hacia dónde **cae el padre**.
+
+El único problema es el **del medio**. En el dibujo, el 4 ya tenía al 5 a su derecha, y ahora ahí va el 6. ¿Dónde ponemos el 5? Está entre el 4 y el 6: es menor que 6, y el 6 acaba de quedarse sin hijo izquierdo. **Ahí encaja.**
+
+## El código
+
+Tres líneas y devolver la nueva raíz:
+
+<ElCodigo algoritmo="rotaciones" />
+
+La rotación a la derecha del 6, enlace a enlace:
+
+| Línea | Qué cambia |
+|---|---|
+| `sube ← n.izq` | Es el 4 |
+| `n.izq ← sube.der` | El 6 se queda con el 5 |
+| `sube.der ← n` | El 4 se queda con el 6 |
+| devolver `sube` | El padre del 6 apuntará al 4 |
+
+El orden de las líneas importa. Si escribes primero `sube.der ← n`, el 5 se pierde: nadie lo apunta.
+
+Rotar a la izquierda **deshace** la rotación a la derecha. En el programa, el preorden vuelve al del principio.
+
+## Por qué no rompe nada
+
+Escribe el inorden de antes: lo de la izquierda del 4, el **4**, el 5 y lo suyo, el **6**, lo de la derecha del 6.
+
+Escribe el de después: exactamente **lo mismo**. Cada subárbol sigue entre los mismos dos valores. Y si el inorden no cambia, sigue siendo un [árbol de búsqueda](/arboles/arboles-binarios-de-busqueda/validar-un-arbol).
+
+Fíjate en que da igual si el 2, el 5 y el 7 son nodos sueltos o árboles de un millón de nodos. Se mueven **enteros**, cambiando un enlace.
+
+## Qué gana y qué pierde
+
+| Subárbol | Al rotar a la derecha |
+|---|---|
+| El de la izquierda (2) | Sube un nivel |
+| El del medio (5) | Se queda en el mismo nivel |
+| El de la derecha (7) | Baja un nivel |
+
+Esa segunda línea es la clave de algo que verás en la próxima lección: si lo que pesa es **el del medio**, una rotación no arregla nada. Hacen falta dos.
+
+## Inténtalo
+
+<Construyelo ejercicio="rota-la-raiz" pide="Aquí los nodos son números y sus hijos están en dos arreglos. Son las mismas tres líneas." />
+
+## Dudas frecuentes
+
+**¿Se puede llegar a cualquier forma con rotaciones?** Sí. Cualquier árbol de búsqueda se puede convertir en cualquier otro con los mismos valores solo con rotaciones.
+
+**¿Y si los nodos tienen enlace al padre?** También hay que actualizarlos: el del que sube, el del que baja y el del que está en medio.
+
+**¿Quién apunta a la nueva raíz?** Quien llamó. Por eso la función devuelve el nodo y se usa como `n.izq = rotar(n.izq)`.
+
+<Ojo>
+
+**Comprueba que hay alguien que subir.** Para rotar a la derecha hace falta un hijo **izquierdo**. Si no existe, el código falla o se pierde el árbol.
+
+**No te guíes por el dibujo de otra web.** Algunas llaman a las rotaciones por el lado del que sube. Mira qué hijo se mueve.
+
+</Ojo>
+
+## En resumen
+
+- El hijo **sube**, el padre **baja** y el del medio **cambia de padre**.
+- El orden **no cambia**; cuesta `O(1)`.
+- Es la única herramienta que usan los AVL, los rojinegros, los treaps y los splay.

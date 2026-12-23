@@ -1,0 +1,112 @@
+---
+minutos: 9
+resumen: "Redes, mapas, imágenes y cuentas duplicadas: siempre que algo se junte y nunca se separe."
+preguntas:
+  - pregunta: "Un cable une dos computadoras que ya estaban conectadas. ¿Qué significa?"
+    opciones:
+      - texto: "Que falta otro cable"
+      - texto: "Que cierra un círculo"
+        bien: true
+      - texto: "Que la red está rota"
+    explica: "Ya había un camino: ahora hay dos."
+  - pregunta: "¿Cómo se convierte la casilla (fila, columna) en un solo número?"
+    opciones:
+      - texto: "fila × columnas + columna"
+        bien: true
+      - texto: "fila + columna"
+      - texto: "fila × columna"
+    explica: "Así cada casilla tiene un número distinto."
+  - pregunta: "Las conexiones se van cortando con el tiempo. ¿Qué truco hay?"
+    opciones:
+      - texto: "Recorrerlo del final al principio"
+        bien: true
+      - texto: "Comprimir más"
+      - texto: "Ninguno, nunca"
+    explica: "Al revés, cortar es unir."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Unir y preguntar. Parece poca cosa. La gracia está en **reconocer** cuándo un problema es eso, disfrazado.
+
+La señal: hay cosas que se van **conectando**, nunca se desconectan, y te preguntan **si** están conectadas, no por dónde.
+
+## Míralo paso a paso
+
+¿Qué cables sobran en una red?
+
+<Dibujo id="union-cables" />
+
+## Cables que sobran
+
+Si los dos extremos ya están en el mismo grupo, el cable no conecta nada nuevo: **cierra un círculo**. Basta con mirar si `une` devuelve «no».
+
+| Cable | ¿Une? | Grupos |
+|---|---|---|
+| 0-1 | sí | 5 |
+| 2-3 | sí | 4 |
+| 1-2 | sí | 3 |
+| 0-3 | **no**: sobra | 3 |
+| 4-5 | sí | 2 |
+| 3-4 | sí | 1 |
+
+Para conectar n computadoras hacen falta exactamente **n − 1** cables útiles: cada uno quita un grupo, y hay que pasar de n a 1.
+
+## La red más barata
+
+¿Y si cada cable tiene un precio? Ordénalos de barato a caro y pon cada uno **solo si une algo nuevo**. Al final tienes la red más barata posible. Es el algoritmo de **Kruskal**, uno de los más bonitos que hay, y lo verás en la ruta 6. Sin unión-búsqueda sería lento.
+
+## Mapas e imágenes
+
+Las casillas de tierra que se tocan forman una isla. Los píxeles vecinos del mismo color forman una mancha. Cada casilla es un elemento, y se une con sus vecinas del mismo tipo.
+
+Las casillas tienen dos números, y la lista de padres quiere uno:
+
+número = fila × columnas + columna
+
+En un mapa de 4 columnas, la fila 2, columna 1 es la casilla 2 × 4 + 1 = **9**.
+
+## Cuentas duplicadas
+
+Una persona se ha registrado tres veces. Dos cuentas con **el mismo correo** son de la misma persona. Y si la primera comparte correo con la segunda, y la segunda comparte teléfono con la tercera, las tres lo son.
+
+Para cada correo, guarda en una tabla hash la primera cuenta que lo usó. Si aparece otra vez, **une** las dos cuentas.
+
+## Los laberintos
+
+Empieza con todas las paredes puestas. Elige una al azar: si separa dos casillas **de grupos distintos**, quítala y únelas. Si no, déjala. Cuando quede un solo grupo, tienes un laberinto perfecto: entre dos puntos cualesquiera hay **un camino, y solo uno**.
+
+## Cuando las cosas se separan
+
+¿Y si las conexiones **se cortan**? Unión-búsqueda no sabe separar. Pero si conoces toda la historia de antemano, hay un truco precioso: recórrela **al revés**. Visto desde el final, cortar un cable es **ponerlo**. Contesta las preguntas en ese orden y, al terminar, dales la vuelta.
+
+## Cuándo no usarla
+
+- Necesitas **el camino**, no solo saber si existe: un recorrido de grafo.
+- Todo se sabe desde el principio y no cambia: un recorrido es igual de rápido y más simple.
+- Las conexiones tienen **dirección**: que A lleve a B no significa que B lleve a A.
+
+## Inténtalo
+
+<Construyelo ejercicio="cable-que-sobra" pide="El primero cuyos dos extremos ya tengan la misma raíz." />
+
+## Dudas frecuentes
+
+**¿Viene en mi lenguaje?** En ninguno de los ocho. En Python está en paquetes como SciPy o NetworkX. Pero son veinte líneas: se escribe y ya está.
+
+**¿Puedo guardar más cosas de cada grupo?** Sí: el mínimo, la suma, un nombre. Se guarda **en la raíz** y se combina al unir, igual que el tamaño.
+
+<Ojo>
+
+**Cuidado con los bordes del mapa.** La última casilla de una fila y la primera de la siguiente tienen números seguidos, pero **no son vecinas**. Comprueba fila y columna, no solo el número.
+
+</Ojo>
+
+## En resumen
+
+- Busca la señal: **se conecta, no se separa y preguntan si**.
+- Si `une` dice «no», hay un **círculo**.
+- Si se corta, prueba a mirar la historia **al revés**.

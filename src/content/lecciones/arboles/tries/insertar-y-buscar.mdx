@@ -1,0 +1,119 @@
+---
+minutos: 10
+resumen: "Bajar letra a letra, creando los nodos que falten. Buscar es lo mismo sin crear, y con una comprobación al final."
+preguntas:
+  - pregunta: "Al insertar, llegas a una letra que ya tiene nodo. ¿Qué haces?"
+    opciones:
+      - texto: "Crear otro"
+      - texto: "Bajar por él"
+        bien: true
+      - texto: "Terminar"
+    explica: "Así se comparten los principios."
+  - pregunta: "Buscas «cas» y solo está «casa». ¿Qué devuelve?"
+    opciones:
+      - texto: "Sí"
+      - texto: "No"
+        bien: true
+      - texto: "Un error"
+    explica: "El camino existe, pero ahí no termina ninguna palabra."
+  - pregunta: "¿Cuánto cuesta insertar una palabra de 5 letras en un trie con un millón?"
+    opciones:
+      - texto: "5 pasos"
+        bien: true
+      - texto: "20 pasos"
+      - texto: "Un millón"
+    explica: "Un nivel por letra."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Ya sabes cómo es un trie. Ahora hay que construirlo: ¿qué guarda cada nodo y qué pasa cuando la palabra se acaba a mitad de otra?
+
+## Míralo paso a paso
+
+<Dibujo id="trie-buscar" />
+
+## La idea
+
+Cada **nodo** necesita dos cosas:
+
+- **Sus hijos**: un diccionario que va de una letra a otro nodo.
+- **La marca**: si ahí termina una palabra.
+
+Fíjate en que **no guarda su letra**. Está en el padre: es la llave con la que se llega a él.
+
+**Insertar**: baja letra a letra. Si falta un hijo, créalo. En el último, pon la marca.
+
+**Buscar**: baja letra a letra. Si falta un hijo, no está. Si llegas al final, **mira la marca**.
+
+## El código
+
+<ElCodigo algoritmo="trie" />
+
+Buscando en un trie con casa, caso y sol:
+
+| Buscas | Camino | Al final | Resultado |
+|---|---|---|---|
+| caso | c a s o | con marca | sí |
+| cas | c a s | sin marca | no |
+| sola | s o l | falta la a | no |
+
+Los dos «no» son distintos. En el segundo, el camino existe pero nadie guardó esa palabra. En el tercero, el camino se corta. Para la 28.3, esa diferencia será importante.
+
+## Diccionario o arreglo de 26
+
+Hay dos maneras de guardar los hijos:
+
+**Un diccionario por nodo.** Solo ocupa lo que hay. Sirve para cualquier alfabeto. Es la del código.
+
+**Un arreglo de 26 enlaces**, uno por letra. La «c» está siempre en la posición 2:
+
+```
+posición ← código de letra − código de 'a'
+```
+
+Es más rápido, sin calcular ningún hash. Pero cada nodo ocupa 26 enlaces de 8 bytes, **208 bytes**, aunque tenga un solo hijo. Y solo sirve de la «a» a la «z»: ni «ñ», ni tildes, ni espacios.
+
+| | Diccionario | Arreglo |
+|---|---|---|
+| Memoria | La justa | Mucha |
+| Velocidad | Buena | Mejor |
+| Alfabeto | Cualquiera | Fijo |
+
+Para ejercicios con solo minúsculas, los dos valen. Para textos de verdad, el diccionario.
+
+## Cuánto cuesta
+
+Un paso por letra: `O(L)`. En memoria, un nodo por prefijo distinto. En el peor caso, sin nada en común, tantos nodos como letras.
+
+Y cuidado: cada nodo es un objeto con su diccionario. Un trie puede ocupar **mucho más** que la lista de palabras, aunque comparta letras. Para eso está la 28.6.
+
+## Inténtalo
+
+Un buscador con comodines, como en los crucigramas:
+
+<Construyelo ejercicio="busca-con-comodin" pide="Con una letra, un solo camino. Con un punto, hay que probar todos los hijos: la recursión te ayuda a volver." />
+
+## Dudas frecuentes
+
+**¿Y las mayúsculas y las tildes?** Para el trie, «Sol» y «sol» son caminos distintos. Lo normal es pasar todo a minúsculas antes de insertar **y** antes de buscar.
+
+**¿Puedo guardar algo más que una marca?** Sí: en vez de «sí o no», guarda un dato. La traducción de la palabra, o cuántas veces aparece. Ya tienes un diccionario completo.
+
+**¿Se puede insertar la palabra vacía?** Sí: la marca queda en la raíz. Funciona sin hacer nada especial.
+
+<Ojo>
+
+**No recorras bytes si hay tildes.** En PHP, `str_split` parte la «ñ» en dos trozos. Funciona, porque se parte igual al insertar y al buscar, pero no sirve para mostrar sugerencias a medias. Lo viste en [Unicode, bytes y emojis](/estructuras-lineales/cadenas/unicode-bytes-y-emojis).
+
+</Ojo>
+
+## En resumen
+
+- Nodo: **hijos** en un diccionario y **marca** de final.
+- Insertar **crea** lo que falta; buscar se **para** si falta.
+- Al terminar, **mira la marca**.

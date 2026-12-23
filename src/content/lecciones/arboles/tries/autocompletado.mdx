@@ -1,0 +1,114 @@
+---
+minutos: 10
+resumen: "Bajar hasta lo que has escrito y recorrer lo que cuelga. Y después, el problema de verdad: cuáles mostrar."
+preguntas:
+  - pregunta: "¿Cuáles son las dos partes de autocompletar?"
+    opciones:
+      - texto: "Bajar hasta el prefijo y recorrer su subárbol"
+        bien: true
+      - texto: "Ordenar y cortar"
+      - texto: "Buscar y borrar"
+    explica: "Todo lo que cuelga del prefijo empieza por él."
+  - pregunta: "¿Cómo salen por orden alfabético?"
+    opciones:
+      - texto: "Hay que ordenarlas al final"
+      - texto: "Visitando los hijos en orden"
+        bien: true
+      - texto: "Salen siempre así"
+    explica: "Es un preorden con los hijos ordenados."
+  - pregunta: "Mil palabras empiezan por «a». ¿Por qué pones un límite?"
+    opciones:
+      - texto: "Para no recorrerlas todas si solo se muestran unas pocas"
+        bien: true
+      - texto: "Para gastar más memoria"
+      - texto: "Porque el trie no puede más"
+    explica: "En cuanto tienes las que quieres, paras."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Escribes «ca» y aparecen «cama», «casa», «caso». Escribes una letra más y la lista cambia, al instante. ¿Cómo se hace sin repasar todo el diccionario con cada tecla?
+
+## Míralo paso a paso
+
+<Dibujo id="trie-completar" />
+
+## La idea
+
+1. **Baja** hasta el nodo del prefijo. Si no existe, no hay sugerencias.
+2. **Recorre** todo lo que cuelga de ese nodo, llevando la palabra formada hasta el momento. En cada marca, apúntala.
+
+El recorrido es un [preorden](/arboles/arboles/recorrido-preorden): primero el nodo, después sus hijos. Si visitas los hijos **por orden alfabético**, las palabras salen ordenadas. Y las cortas salen antes que las largas que empiezan igual: «sol» antes que «sola».
+
+## El código
+
+Con un límite, para parar en cuanto haya suficientes:
+
+<ElCodigo algoritmo="trie-completar" />
+
+Completando «ca» con un límite de 2:
+
+| Nodo | ¿Marca? | Sugerencias |
+|---|---|---|
+| ca | no | |
+| cam | no | |
+| cama | sí | cama |
+| cas | no | cama |
+| casa | sí | cama, casa |
+| caso | | ya hay 2: para |
+
+## Cuánto cuesta
+
+Bajar, `O(L)`. Recorrer, los nodos que cuelgan, o menos si hay límite. Sin límite, con una sola letra puedes recorrer una parte enorme del trie.
+
+## Seguir donde estabas
+
+Al escribir «c», «ca», «cas», no hace falta empezar cada vez desde la raíz. **Guarda el nodo** en el que estás, y con cada tecla baja **un paso**. Para borrar una letra, guarda los nodos en una pila y vuelve al anterior.
+
+## El orden alfabético no basta
+
+Nadie quiere que al escribir «ca» le ofrezcan «cabal» antes que «casa». Los buscadores ordenan por **lo más usado**. Hay varias maneras:
+
+**Recorrer y elegir.** Recoge todas con su frecuencia y quédate con las k mejores, con un [montículo](/arboles/monticulos-y-colas-de-prioridad/los-k-mayores). Fácil, y lento con prefijos cortos.
+
+**Guardar las mejores en cada nodo.** Cada nodo lleva ya hecha su lista de 5. Contestar es bajar y leerla: `O(L)`.
+
+| | Recorrer | Lista en el nodo |
+|---|---|---|
+| Responder | Lento si cuelga mucho | Inmediato |
+| Memoria | La normal | 5 enlaces más por nodo |
+| Cambiar una frecuencia | Inmediato | Repasar el camino |
+
+Se escribe **muchísimas** más veces de las que cambia el diccionario, así que la segunda suele ganar. Es otra vez el [cambio de tiempo por memoria](/fundamentos-y-analisis/complejidad-en-memoria/intercambiar-tiempo-por-memoria).
+
+## En la práctica
+
+Los buscadores grandes añaden más: tu historial, el lugar, errores de escritura. Y a menudo no usan un trie, sino un índice en una base de datos. Pero la idea de fondo es la misma: tener agrupado de antemano **lo que empieza igual**.
+
+## Inténtalo
+
+<Construyelo ejercicio="sugerencias" pide="Una lista por cada letra escrita. Si el camino se corta, las siguientes también están vacías." />
+
+## Dudas frecuentes
+
+**¿Por qué la palabra se pasa como parámetro?** Porque los nodos no guardan su letra ni su palabra. Se va formando al bajar. Otra opción es guardar la palabra entera en el nodo final.
+
+**¿Y si el usuario se equivoca de letra?** Hay que buscar palabras **parecidas**. Se puede recorrer el trie permitiendo uno o dos cambios. Medir ese parecido se ve en la ruta 7.
+
+<Ojo>
+
+**Los hijos de un diccionario no están ordenados.** Ordena las letras al recorrer, o usa un mapa ordenado, como `TreeMap` o `BTreeMap`.
+
+**No sugieras con cada tecla si hay que preguntar a un servidor.** Espera unas décimas de segundo a que se deje de escribir.
+
+</Ojo>
+
+## En resumen
+
+- **Baja** al prefijo y **recorre** lo que cuelga.
+- Hijos en orden, palabras en orden. Un **límite** para parar.
+- Para las más usadas, guarda **las mejores en cada nodo**.

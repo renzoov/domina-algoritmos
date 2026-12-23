@@ -1,0 +1,114 @@
+---
+minutos: 10
+resumen: "El último tapa el hueco de la raíz y se hunde cambiándose con su hijo menor. La otra mitad del montículo."
+preguntas:
+  - pregunta: "Al sacar la raíz, ¿quién ocupa su lugar primero?"
+    opciones:
+      - texto: "Su hijo menor"
+      - texto: "El último del arreglo"
+        bien: true
+      - texto: "El segundo menor"
+    explica: "Es el único que se puede quitar sin dejar un hueco."
+  - pregunta: "Al hundir, ¿con qué hijo se cambia?"
+    opciones:
+      - texto: "Con el menor de los dos"
+        bien: true
+      - texto: "Con el izquierdo"
+      - texto: "Con el mayor"
+    explica: "El que suba tiene que ser menor que su hermano."
+  - pregunta: "¿Cuántas comparaciones hace por nivel?"
+    opciones:
+      - texto: "1"
+      - texto: "2"
+        bien: true
+      - texto: "4"
+    explica: "Una entre los dos hijos y otra con el menor."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+El menor está en la raíz. Tomarlo es fácil, pero deja un **hueco arriba del todo**. Si subes al hijo menor, el hueco baja; repites… y acaba en una hoja cualquiera, en medio de la última fila. El árbol deja de ser completo.
+
+## Míralo paso a paso
+
+<Dibujo id="monticulo-sacar" />
+
+## La idea
+
+Otra vez, primero la forma y después el orden:
+
+1. Guarda la raíz: es la respuesta.
+2. Lleva **el último** a la raíz y acorta el arreglo. La forma ya está bien.
+3. **Húndelo**: compáralo con el **menor de sus hijos** y, si ese es menor, cámbialos.
+4. Repite hasta que ningún hijo sea menor, o no haya hijos.
+
+El que llega a la raíz venía de una hoja, así que suele ser grande y bajar mucho.
+
+## El código
+
+<ElCodigo algoritmo="monticulo-sacar" />
+
+Sacando el menor de 1 4 2 9 5 7 3:
+
+| Paso | Arreglo |
+|---|---|
+| Sale el 1 y sube el 3 | 3 4 2 9 5 7 |
+| Hijos 4 y 2: cambia con el 2 | 2 4 3 9 5 7 |
+| Su único hijo, el 7, no es menor | fin |
+
+## Por qué el menor de los dos
+
+Si cambiaras el 3 con el 4, el 4 quedaría arriba con el 2 debajo. **Mal**: 2 es menor que 4.
+
+El que sube se convierte en padre de su hermano, y tiene que ganarle. Solo el menor de los dos puede.
+
+Después del cambio, arriba está todo bien, y el único posible problema es el que ha bajado, con sus nuevos hijos. Igual que al subir, pero al revés.
+
+## Cuánto cuesta
+
+Un cambio por nivel y **dos comparaciones**: `O(log n)`.
+
+| | Meter | Sacar |
+|---|---|---|
+| Comparaciones por nivel | 1 | 2 |
+| Cuánto se mueve | Poco, de media | Casi hasta el fondo |
+
+Por eso sacar es más lento que meter en la práctica.
+
+## Una consecuencia bonita
+
+Saca todos, uno tras otro. Salen **de menor a mayor**. Has ordenado con n operaciones de `O(log n)`: es un ordenamiento `O(n log n)`, y lo verás bien hecho en la 27.6.
+
+## Los tres casos borde
+
+- **Vacío**: no hay nada que sacar. Decide si das un error o un valor especial.
+- **Un solo dato**: el último **es** la raíz. Si lo quitas y después escribes en la posición 0, lo vuelves a meter. Mira en el código cómo se comprueba si queda algo.
+- **Un solo hijo**: antes de comparar con el derecho hay que ver si existe.
+
+## Inténtalo
+
+<Construyelo ejercicio="saca-el-menor" pide="Quita el último, ponlo en la raíz y húndelo. Prueba primero con un solo dato." />
+
+## Dudas frecuentes
+
+**¿Y si quiero meter uno y sacar otro a la vez?** Es más barato hacerlo junto: escribe el nuevo en la raíz y húndelo una vez. En Python es `heapreplace`. Lo usarás en la 27.9.
+
+**¿Se puede sacar uno que no sea la raíz?** Sí, si sabes su **posición**: pon el último ahí y luego súbelo o húndelo, según haga falta. El problema es saber dónde está.
+
+**¿Por qué se hunde y no se rota?** Aquí el orden de izquierda a derecha no importa, así que basta con cambiar valores.
+
+<Ojo>
+
+**Comprueba los límites con el tamaño nuevo.** Si acortas el arreglo después de hundir, el último puede compararse consigo mismo.
+
+</Ojo>
+
+## En resumen
+
+- Sale la raíz, **el último** sube y se **hunde**.
+- Siempre se cambia con el **menor** de los hijos.
+- Subir y hundir: con esas dos funciones se hace todo lo demás.

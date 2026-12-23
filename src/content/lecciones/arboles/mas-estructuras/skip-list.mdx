@@ -1,0 +1,118 @@
+---
+minutos: 11
+resumen: "Una lista enlazada con atajos. Se equilibra lanzando monedas y busca tan rápido como un árbol."
+preguntas:
+  - pregunta: "¿Qué hay en el nivel de abajo?"
+    opciones:
+      - texto: "Todos los elementos"
+        bien: true
+      - texto: "Solo los atajos"
+      - texto: "La mitad"
+    explica: "Los de arriba son cada vez menos."
+  - pregunta: "¿Cómo se decide la altura de un elemento nuevo?"
+    opciones:
+      - texto: "Por su valor"
+      - texto: "Lanzando una moneda"
+        bien: true
+      - texto: "Según el orden de llegada"
+    explica: "Mientras salga cara, sube un nivel más."
+  - pregunta: "Al buscar, el siguiente se pasa. ¿Qué haces?"
+    opciones:
+      - texto: "Volver al principio"
+      - texto: "Bajar un nivel"
+        bien: true
+      - texto: "Terminar"
+    explica: "Abajo los pasos son más cortos."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Una [lista enlazada](/estructuras-lineales/listas-enlazadas/lista-simple) ordenada inserta con dos enlaces, pero para encontrar el sitio hay que recorrerla entera. No se puede saltar al medio, como en un arreglo.
+
+Los árboles balanceados lo arreglan, a cambio de rotaciones, colores y muchos casos. ¿Hay algo más simple?
+
+## Míralo paso a paso
+
+<Dibujo id="mas-skip" />
+
+## La idea
+
+Piensa en el metro. Una línea para en **todas** las estaciones. Otra, rápida, solo en algunas. Para ir lejos tomas la rápida, te bajas cerca y haces el final en la lenta.
+
+Una **skip list** («lista con saltos») es eso: varias listas, una encima de otra. La de abajo tiene **todos** los elementos. La siguiente, la mitad, más o menos. La siguiente, la cuarta parte…
+
+**Buscar**: empieza arriba. Avanza mientras el siguiente sea **menor** que lo que buscas. Cuando se pase, **baja un nivel** y sigue.
+
+## Quién sube: una moneda
+
+¿Qué elementos van en la línea rápida? Si eligieras uno de cada dos, cada inserción obligaría a recolocarlos todos. William Pugh propuso en 1990 algo mejor: **al azar**.
+
+Al insertar, lanza una moneda. Cara: sube un nivel, y vuelve a lanzar. Cruz: se queda ahí. La mitad se queda abajo, un cuarto llega al segundo nivel, un octavo al tercero…
+
+No hay que reorganizar nada, **nunca**. Es el truco de los [treaps](/arboles/arboles-balanceados/treaps): el azar hace el trabajo de las rotaciones.
+
+## El código
+
+`anteriores` baja apuntando, en cada nivel, el último nodo menor que x. Con eso, insertar es enlazar en cada nivel, como en una lista normal:
+
+<ElCodigo algoritmo="skip-list" />
+
+Buscando el 26 en el dibujo:
+
+| Nivel | Se mira | Qué pasa |
+|---|---|---|
+| 3 | 19 | Avanza |
+| 3 | nada más | Baja |
+| 2 | 31 | Se pasa: baja |
+| 1 | 26 | Está |
+
+Tres valores mirados. Desde abajo habrían sido cinco.
+
+## Cuánto cuesta
+
+| Operación | En promedio | Peor caso |
+|---|---|---|
+| Buscar | `O(log n)` | `O(n)` |
+| Insertar | `O(log n)` | `O(n)` |
+| Borrar | `O(log n)` | `O(n)` |
+| Recorrer un rango | log n + k | |
+
+El peor caso exige una suerte increíblemente mala, y **no depende de tus datos**: nadie puede provocarlo eligiendo qué insertar.
+
+En memoria, cada elemento tiene de media **2 enlaces**: 1 + ½ + ¼ + … = 2. Los mismos que un árbol binario.
+
+## Dónde se usa
+
+- **Redis** guarda así sus conjuntos ordenados, los de las tablas de puntuaciones.
+- **Java** la trae hecha: `ConcurrentSkipListMap`.
+- Bases de datos como **LevelDB** y **RocksDB**, para los datos recientes que aún están en memoria.
+
+La razón se repite: con **varios hilos** a la vez es mucho más fácil que un árbol. Insertar toca unos pocos enlaces cercanos; una rotación mueve nodos por los que otros pueden estar pasando.
+
+## Inténtalo
+
+<Construyelo ejercicio="camino-en-skip-list" pide="Al bajar de nivel no se vuelve atrás: se sigue desde el último valor en el que te has parado." />
+
+## Dudas frecuentes
+
+**¿Cuántos niveles pongo?** Con 16 vas bien hasta unos 65 000 elementos, y sigue funcionando con más. Con 32, hasta miles de millones. Los que no se usan casi no cuestan.
+
+**¿Y para borrar?** Busca los anteriores y, en cada nivel donde aparezca el elemento, sáltatelo.
+
+**¿Es más rápida que un árbol?** Con un solo hilo, normalmente no: salta mucho por la memoria. Un [árbol B](/arboles/arboles-b-y-b/arboles-b) suele ganar. Su fuerza es la sencillez y los hilos.
+
+<Ojo>
+
+**La altura se decide una vez, al insertar.** No la cambies después. Y usa un azar decente: si la moneda sale siempre cruz, tienes una lista normal.
+
+</Ojo>
+
+## En resumen
+
+- Listas **apiladas**: abajo todos, arriba los atajos.
+- Avanza mientras sea menor; si se pasa, **baja**.
+- Una **moneda** decide la altura, y no hay que equilibrar.

@@ -1,0 +1,124 @@
+---
+minutos: 9
+resumen: "El más pequeño, el más grande, el que va después y el que va antes. Lo que un árbol sabe hacer y una tabla hash no."
+preguntas:
+  - pregunta: "¿Dónde está el mínimo?"
+    opciones:
+      - texto: "Bajando siempre a la izquierda hasta que no se pueda más"
+        bien: true
+      - texto: "En la hoja más profunda"
+      - texto: "En la raíz"
+    explica: "Cada paso a la izquierda lleva a uno menor."
+  - pregunta: "Buscas el siguiente del 7 y estás en el 8. ¿Qué haces?"
+    opciones:
+      - texto: "Terminar: es el 8"
+      - texto: "Apuntarlo y seguir por la izquierda"
+        bien: true
+      - texto: "Ir a la derecha"
+    explica: "Puede haber uno más cercano, entre 7 y 8."
+  - pregunta: "¿Puede el siguiente de un nodo estar más arriba que él?"
+    opciones:
+      - texto: "Sí"
+        bien: true
+      - texto: "No, siempre está debajo"
+      - texto: "Solo en la raíz"
+    explica: "El siguiente del 7, en el dibujo, es el 8, que es la raíz."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+«¿Cuál es la próxima cita después de las 10:30?», «¿qué producto cuesta justo menos de 50?». No preguntas por un valor exacto, sino por **el más cercano**. Puede que a las 10:30 no haya ninguna cita, y aun así la pregunta tiene respuesta.
+
+## Míralo paso a paso
+
+<Dibujo id="abb-vecinos" />
+
+## La idea
+
+**Mínimo y máximo.** Baja siempre hacia el mismo lado. El que ya no tiene hijo izquierdo es el menor: si hubiera otro menor, estaría ahí.
+
+**Siguiente** (o sucesor) de x: el menor de los que son mayores que x. Baja desde la raíz con un **mejor candidato** en la mano:
+
+- El nodo es **mayor** que x: sirve. Apúntalo, y ve a la izquierda por si hay uno más cercano.
+- El nodo es **menor o igual**: no sirve, ni él ni nadie de su izquierda. Ve a la derecha.
+
+Al acabarse el camino, el candidato apuntado es la respuesta.
+
+**Anterior** (o predecesor): lo mismo, cambiando los lados.
+
+## El código
+
+<ElCodigo algoritmo="arbol-vecinos" />
+
+El siguiente del 7 en el árbol del dibujo:
+
+| Nodo | ¿Mayor que 7? | Mejor | Va a |
+|---|---|---|---|
+| 8 | sí | 8 | izquierda |
+| 3 | no | 8 | derecha |
+| 6 | no | 8 | derecha |
+| 7 | no | 8 | derecha: fin |
+
+Es el 8. Y el siguiente del 8:
+
+| Nodo | ¿Mayor que 8? | Mejor | Va a |
+|---|---|---|---|
+| 8 | no | | derecha |
+| 10 | sí | 10 | izquierda: fin |
+
+## Por qué el último apuntado es el mejor
+
+Cuando apuntas un nodo y vas a su izquierda, todo lo que veas después es **menor que él**. Así que, si aparece otro que sirva, estará más cerca de x. Cada candidato mejora al anterior, y no hace falta compararlos.
+
+Es la misma idea que «la primera posición que cumple» en la [búsqueda binaria](/buscar-y-ordenar/busqueda/primera-y-ultima-aparicion).
+
+Fíjate en que **x no tiene que estar** en el árbol. El siguiente del 11 es el 13, sin problema.
+
+## La otra manera de verlo
+
+Hay una explicación con dos casos que verás en muchos libros:
+
+- Si el nodo **tiene hijo derecho**, su siguiente es el mínimo de ese lado.
+- Si **no**, es el primer antepasado del que cuelga **por la izquierda**.
+
+El siguiente del 3 es el mínimo de su derecha, el 4. El 7 no tiene derecha; subiendo, es hijo derecho del 6, que es hijo derecho del 3, que es hijo **izquierdo** del 8. Es el 8.
+
+Es lo mismo, contado desde el nodo. Necesita un enlace al padre. La de bajar con candidato, no.
+
+## Cuánto cuesta
+
+| Operación | Árbol | Tabla hash |
+|---|---|---|
+| Mínimo o máximo | `O(altura)` | `O(n)` |
+| Siguiente o anterior | `O(altura)` | `O(n)` |
+| Los k entre a y b | `O(altura + k)` | `O(n)` |
+
+La última es la **consulta por rango**: un inorden que no entra en los lados que se salen. Si el nodo es menor que a, su izquierda no interesa. Si es mayor que b, su derecha tampoco.
+
+## Inténtalo
+
+<Construyelo ejercicio="el-siguiente-mayor" pide="Guarda el mejor candidato en una variable que empieza en null. Solo cambia cuando encuentras uno mayor que x." />
+
+## Dudas frecuentes
+
+**¿Cómo se llaman en los lenguajes?** En Java, `TreeSet` tiene `higher` (el siguiente), `ceiling` (el siguiente o él mismo), `lower` y `floor`. En Rust, `BTreeSet` tiene `range`.
+
+**¿Y si quiero «mayor o igual»?** Cambia la comparación: si es igual, también sirve, y ya no puede haber otro mejor.
+
+**¿Recorrer con «siguiente» todo el árbol cuesta `O(n log n)`?** Empezando cada vez desde la raíz, sí. Con el inorden cuesta `O(n)`.
+
+<Ojo>
+
+**Decide qué devuelves cuando no hay.** El máximo no tiene siguiente. En el código devolvemos −1 porque los valores son positivos. Con negativos sería un error: usa `null`, `None` u `Option`.
+
+</Ojo>
+
+## En resumen
+
+- **Mínimo**: todo a la izquierda. **Máximo**: todo a la derecha.
+- **Siguiente**: baja apuntando el mejor; el último apuntado gana.
+- Son las preguntas de **orden** que una tabla hash no contesta.

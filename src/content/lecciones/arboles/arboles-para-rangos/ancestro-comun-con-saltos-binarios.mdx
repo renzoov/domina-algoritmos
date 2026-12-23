@@ -1,0 +1,121 @@
+---
+minutos: 11
+resumen: "Subir mil niveles de uno en uno son mil pasos. A saltos de 512, 256, 128…, son diez."
+preguntas:
+  - pregunta: "¿Qué es el ancestro común más bajo de dos nodos?"
+    opciones:
+      - texto: "El punto donde se juntan sus caminos hacia la raíz"
+        bien: true
+      - texto: "Siempre la raíz"
+      - texto: "El padre del más profundo"
+    explica: "El más profundo de los que son ancestros de los dos."
+  - pregunta: "Quieres subir 13 niveles. ¿Qué saltos haces?"
+    opciones:
+      - texto: "Trece de 1"
+      - texto: "8, 4 y 1"
+        bien: true
+      - texto: "Dos de 8"
+    explica: "13 es 1101 en binario."
+  - pregunta: "¿Cómo se calcula el salto de 8 desde un nodo?"
+    opciones:
+      - texto: "Dos saltos de 4 seguidos"
+        bien: true
+      - texto: "Ocho padres"
+      - texto: "Con la profundidad"
+    explica: "Cada fila de la tabla sale de la anterior."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+En el organigrama de una empresa, ¿quién es el jefe **más cercano** que comparten Ana y Luis? En una familia, ¿cuál es el antepasado común más próximo?
+
+Es el **ancestro común más bajo**, LCA en inglés. Lo fácil es subir de padre en padre hasta que se junten. En un árbol muy alto con millones de preguntas, es demasiado lento.
+
+## Míralo paso a paso
+
+<Dibujo id="rango-saltos" />
+
+## La idea
+
+Apunta, para cada nodo, no solo su padre, sino a dónde llegas subiendo **1, 2, 4, 8…** niveles.
+
+Es la misma idea de la [tabla dispersa](/arboles/arboles-para-rangos/tabla-dispersa): solo potencias de 2. Cualquier altura se forma sumando algunas: 13 = 8 + 4 + 1. Tres saltos en vez de trece pasos.
+
+Y llenar la tabla es muy fácil: saltar 8 es **saltar 4 dos veces**.
+
+```
+salto[k][v] ← salto[k−1][ salto[k−1][v] ]
+```
+
+## Encontrar el ancestro común
+
+1. **Iguala.** Sube el más profundo hasta que los dos estén al mismo nivel. Si ahora son el mismo, ese es.
+2. **Sube los dos a la vez, sin juntarlos.** Prueba los saltos de mayor a menor. Si llevan a nodos **distintos**, salta. Si llevan al **mismo**, no: puede ser demasiado arriba.
+3. Al acabar, están **justo debajo** del punto donde se juntan. La respuesta es su **padre**.
+
+El paso 2 es una búsqueda binaria: busca lo más alto que se puede subir **sin** coincidir.
+
+## El código
+
+<ElCodigo algoritmo="ancestro-comun" />
+
+Para 5 y 8, con el 5 a profundidad 5 y el 8 a profundidad 4:
+
+| Paso | a | b |
+|---|---|---|
+| Igualar: el 5 sube 1 | 4 | 8 |
+| ¿Saltar 4? Los dos al 0: no | 4 | 8 |
+| ¿Saltar 2? Al 2 y al 6: sí | 2 | 6 |
+| ¿Saltar 1? Los dos al 1: no | 2 | 6 |
+| El padre | **1** | |
+
+## Cuánto cuesta
+
+| | De uno en uno | A saltos |
+|---|---|---|
+| Preparar | nada | `O(n log n)` |
+| Subir k | `O(k)` | `O(log k)` |
+| Ancestro común | `O(altura)` | `O(log n)` |
+| Memoria | n | n log n |
+
+Si el árbol está equilibrado, su altura ya es un logaritmo, y subir de uno en uno **es suficiente**. Los saltos brillan en árboles altos y torcidos.
+
+## Para qué sirve
+
+**La distancia entre dos nodos.** El camino sube desde uno hasta el ancestro común y baja hasta el otro:
+
+distancia = prof(a) + prof(b) − 2 × prof(común)
+
+Entre el 5 y el 8: 5 + 4 − 2 × 1 = **7** ramas.
+
+**Git.** Al fusionar dos ramas, busca su último punto en común. Ahí los nodos pueden tener dos padres, así que ya no es un árbol y el algoritmo es otro, pero la pregunta es la misma.
+
+**Cualquier cadena de «el siguiente».** Si cada cosa apunta a otra, ¿dónde estarás dentro de un billón de pasos? Con 40 filas de saltos, 40 pasos.
+
+## Inténtalo
+
+<Construyelo ejercicio="sube-k-padres" pide="De uno en uno pasa las pruebas. Después, prueba con la tabla: cuidado con lo que haces al pasarte de la raíz." />
+
+## Dudas frecuentes
+
+**¿A dónde apunta la raíz?** Aquí, a sí misma: así saltar de más te deja en la raíz y el código no necesita comprobar nada. En el ejercicio, en cambio, hay que notar si te has salido.
+
+**¿Un nodo es ancestro de sí mismo?** En esta pregunta, sí. El ancestro común de un jefe y su empleado es el jefe.
+
+**¿Cuántas filas hacen falta?** Las que cubran la mayor altura posible. Con un millón de nodos, 20.
+
+<Ojo>
+
+**Si los saltos llevan al mismo nodo, no saltes.** Parece que has encontrado la respuesta, pero puede haber otro ancestro común **más abajo**.
+
+</Ojo>
+
+## En resumen
+
+- Guarda saltos de **1, 2, 4, 8…**: cada fila, dos veces la anterior.
+- Iguala, sube **sin juntarlos** y toma el **padre**.
+- `O(log n)` aunque el árbol sea altísimo.

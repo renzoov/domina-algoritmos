@@ -1,0 +1,121 @@
+---
+minutos: 10
+resumen: "Java y C# llevan rojinegros; Rust, árboles B. Python, JavaScript, Go y PHP no traen ninguno, y conviene saber qué hacer."
+preguntas:
+  - pregunta: "¿Qué lleva por dentro el `TreeMap` de Java?"
+    opciones:
+      - texto: "Un rojinegro"
+        bien: true
+      - texto: "Un AVL"
+      - texto: "Una tabla hash"
+    explica: "Lo dice su documentación."
+  - pregunta: "¿En qué orden recorre un `Map` de JavaScript?"
+    opciones:
+      - texto: "De menor a mayor"
+      - texto: "En el orden en que se insertó"
+        bien: true
+      - texto: "Al azar"
+    explica: "No es un mapa ordenado por llave."
+  - pregunta: "Tu lenguaje no trae árbol ordenado y tienes 5000 datos. ¿Qué haces?"
+    opciones:
+      - texto: "Un arreglo ordenado con búsqueda binaria"
+        bien: true
+      - texto: "Escribir un rojinegro"
+      - texto: "Ordenar en cada búsqueda"
+    explica: "Mover unos miles de datos seguidos es rapidísimo."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import EnTuLenguaje from '../../../../components/leccion/EnTuLenguaje.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Necesitas datos **siempre en orden**, que entran y salen. Ya sabes que existe la estructura ideal. ¿Tu lenguaje la trae? ¿Cómo se llama? Y si no, ¿qué se hace?
+
+## Lo que trae cada uno
+
+| Lenguaje | Conjunto ordenado | Por dentro |
+|---|---|---|
+| Java | `TreeSet`, `TreeMap` | Rojinegro |
+| C# | `SortedSet`, `SortedDictionary` | Rojinegro |
+| Rust | `BTreeSet`, `BTreeMap` | Árbol B |
+| Python, JS, TS | No trae | |
+| Go, PHP | No trae | |
+
+Los que no lo traen no se han olvidado: sus tablas hash cubren casi todo, y para el resto hay bibliotecas.
+
+## El mismo trabajo en los ocho
+
+Guardar cinco números, verlos en orden, sacar el menor y buscar **el siguiente del 6**:
+
+<ElCodigo algoritmo="ordenados-de-tu-lenguaje" />
+
+<EnTuLenguaje algoritmo="ordenados-de-tu-lenguaje" />
+
+## Por qué Rust eligió otro
+
+Un rojinegro guarda **un dato por nodo**, y cada nodo está en un lugar distinto de la memoria. Bajar 20 niveles son 20 saltos, y cada uno puede fallar en la [caché](/fundamentos-y-analisis/medir-de-verdad/la-cache-del-procesador).
+
+Un árbol B guarda **hasta 11 juntos**. Compararlos seguidos es casi gratis, y el árbol es mucho más bajo. Con un millón de datos son entre 6 y 8 saltos.
+
+El rojinegro tiene otra ventaja: sus nodos **no se mueven**. Java y C# lo eligieron hace muchos años.
+
+## Si tu lenguaje no lo trae
+
+| Situación | Qué hacer |
+|---|---|
+| Los datos no cambian | Ordenar una vez y búsqueda binaria |
+| Hasta unas decenas de miles | Arreglo ordenado |
+| Solo quieres el menor | Un montículo, en la sección 27 |
+| Muchos datos y muchos cambios | Una biblioteca |
+
+La segunda sorprende. Insertar en un arreglo ordenado es `O(n)`, y sobre el papel pierde. Pero mover 10 000 números seguidos es una copia de memoria de **pocos microsegundos**. Muchas veces gana a un árbol lleno de enlaces.
+
+Un ejemplo: insertar n valores en un arreglo ordenado mueve, de media, n² ÷ 4.
+
+| n | Movimientos en total |
+|---|---|
+| 1000 | 250 000 |
+| 10 000 | 25 millones |
+| 1 000 000 | 250 000 millones |
+
+Con diez mil, ni lo notas. Con un millón, necesitas un árbol.
+
+## Las operaciones que debes buscar
+
+En la documentación tienen muchos nombres:
+
+| Pregunta | Java | Rust |
+|---|---|---|
+| El menor | `first` | `first` |
+| Mayor que x | `higher` | `range` |
+| Mayor o igual que x | `ceiling` | `range(x..)` |
+| Menor o igual que x | `floor` | `range(..=x)` |
+| Entre a y b | `subSet` | `range(a..b)` |
+
+**Piso** (*floor*) y **techo** (*ceiling*) son los más usados. Si el valor está, los dos son él mismo.
+
+## Inténtalo
+
+<Construyelo ejercicio="piso-y-techo" pide="Con una búsqueda binaria encuentras la primera posición con un valor mayor o igual que x. ¿Dónde está el piso?" />
+
+## Dudas frecuentes
+
+**¿`SortedList` de C# es un árbol?** No, son dos arreglos ordenados. Gasta menos memoria e inserta en `O(n)`. Es buena si los datos llegan ya en orden.
+
+**¿Un diccionario de Python no está ordenado?** Recuerda el orden **de llegada**, como el `Map` de JavaScript. No es lo mismo que ordenado por llave.
+
+**¿Puedo usar mis propios datos como llave?** Sí, diciendo cómo se comparan: `Comparator` en Java, `IComparer` en C#, `Ord` en Rust.
+
+<Ojo>
+
+**En un árbol ordenado, «iguales» lo decide la comparación.** Si comparas personas solo por edad, dos personas de 30 años son **la misma** para `TreeSet`, y la segunda no entra. Desempata con otro campo.
+
+</Ojo>
+
+## En resumen
+
+- **Java y C#**: rojinegros. **Rust**: árbol B. Los demás, **ninguno**.
+- Sin árbol y con pocos miles: **arreglo ordenado**.
+- Busca **piso, techo y rango**: son la razón de usarlos.

@@ -1,0 +1,75 @@
+---
+titulo: "Reto: las islas que aparecen"
+minutos: 25
+resumen: "Reconoce cuándo toca unir y buscar, y cuenta las islas de un mapa en el que va apareciendo tierra."
+preguntas:
+  - pregunta: "¿Qué se guarda para cada elemento?"
+    opciones:
+      - texto: "Sus hijos"
+      - texto: "Su padre"
+        bien: true
+      - texto: "Su grupo entero"
+    explica: "Y en las raíces, además, el tamaño o el rango."
+  - pregunta: "Seis elementos sueltos y cuatro uniones, una de ellas repetida. ¿Cuántos grupos quedan?"
+    opciones:
+      - texto: "2"
+      - texto: "3"
+        bien: true
+      - texto: "4"
+    explica: "Solo tres unen de verdad: 6 − 3."
+  - pregunta: "¿Qué hace la compresión por mitades?"
+    opciones:
+      - texto: "Colgar a cada uno de su abuelo"
+        bien: true
+      - texto: "Borrar la mitad de los nodos"
+      - texto: "Partir el grupo en dos"
+    explica: "Mientras se sube, en una sola pasada."
+  - pregunta: "¿Cuál es la altura máxima con 1000 elementos, uniendo por tamaño?"
+    opciones:
+      - texto: "999"
+      - texto: "9"
+        bien: true
+      - texto: "500"
+    explica: "Una altura de 10 necesitaría 1024."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Este reto junta la sección: grupos, raíces, tamaño, compresión y reconocer el problema.
+
+## Primera parte
+
+<Clasifica titulo="¿Es para unión-búsqueda?" pide="¿Se conecta sin separarse? ¿Solo preguntan si están juntos?" opciones={["Sí", "No"]} casos={[{ texto: "Llegan amistades y preguntan si dos personas acaban conectadas.", es: "Sí", porque: "Uniones y preguntas mezcladas." }, { texto: "El camino más corto entre dos estaciones.", es: "No", porque: "Se pide el camino, no solo si existe." }, { texto: "Juntar cuentas que comparten correo o teléfono.", es: "Sí", porque: "Cada dato compartido es una unión." }, { texto: "Saber si un cable nuevo cierra un círculo.", es: "Sí", porque: "Lo cierra si los extremos ya tenían la misma raíz." }, { texto: "Páginas que enlazan a otras: ¿se llega de A a B pulsando enlaces?", es: "No", porque: "Los enlaces tienen dirección." }, { texto: "Cables que se van cortando, con toda la historia conocida.", es: "Sí", porque: "Leída al revés, cortar es unir." }]} />
+
+## Segunda parte
+
+Un mapa empieza **todo de agua**. Van apareciendo casillas de tierra, una a una. Dos tierras forman la misma isla si se tocan **por un lado**, no en diagonal. Después de cada una, di cuántas islas hay.
+
+Con un mapa de 3 × 3 y las tierras (0,0), (0,2) y (0,1), la respuesta es 1, 2, 1: la última une las dos islas.
+
+**Pista 1.** Cada tierra nueva es una isla más. Después, por cada vecina con la que se une de verdad, una menos.
+
+**Pista 2.** Numera las casillas: fila × columnas + columna. Marca el agua con −1 en la lista de padres.
+
+**Pista 3.** Mira las cuatro vecinas. Comprueba que están **dentro del mapa** y que son tierra. Si la raíz es distinta, une y resta 1.
+
+<Construyelo ejercicio="islas-que-aparecen" pide="Y si una casilla ya era tierra, no cambia nada: devuelve lo mismo que antes." />
+
+El caso más interesante, una cruz a la que le falta el centro:
+
+| Aparece | Vecinas de tierra | Islas |
+|---|---|---|
+| arriba | ninguna | 1 |
+| izquierda | ninguna | 2 |
+| derecha | ninguna | 3 |
+| abajo | ninguna | 4 |
+| centro | las cuatro | 4 + 1 − 4 = **1** |
+
+## Lo que te llevas
+
+- Cada grupo es un árbol que solo conoce a **sus padres**.
+- El pequeño cuelga del **grande**, y al buscar se **aplana**.
+- Casi constante, y **no se puede mejorar**.
+- Sirve si algo **se une y no se separa**.
+
+Con esto tienes las grandes familias de árboles. Falta un cajón de estructuras curiosas, que combinan varias ideas y que usas todos los días sin saberlo: en las cachés, en las bases de datos y en los editores de texto. Es la última sección de la ruta.

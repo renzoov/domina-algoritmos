@@ -1,0 +1,130 @@
+---
+minutos: 9
+resumen: "Unos dan el menor, otros el mayor, y JavaScript no trae ninguno. Lo que hay que saber antes de usarlos."
+preguntas:
+  - pregunta: "¿Qué da el `BinaryHeap` de Rust?"
+    opciones:
+      - texto: "El menor"
+      - texto: "El mayor"
+        bien: true
+      - texto: "El que llegó antes"
+    explica: "Para el menor se usa `Reverse`."
+  - pregunta: "¿Qué pasa si recorres una `PriorityQueue` de Java con `for`?"
+    opciones:
+      - texto: "Sale en orden"
+      - texto: "Salen en el orden interno del montículo"
+        bien: true
+      - texto: "Se vacía"
+    explica: "Para sacarlos en orden hay que ir quitándolos."
+  - pregunta: "¿Qué lenguaje de esta web no trae ninguno?"
+    opciones:
+      - texto: "PHP"
+      - texto: "Go"
+      - texto: "JavaScript"
+        bien: true
+    explica: "Hay que escribirlo o usar un paquete."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import EnTuLenguaje from '../../../../components/leccion/EnTuLenguaje.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+En el trabajo no vas a escribir `hundir`: usarás el de tu lenguaje. Pero cada uno tiene **su propia idea** de qué sale primero, y equivocarse no da un error, sino resultados al revés.
+
+## Lo primero: ¿menor o mayor?
+
+| Lenguaje | Se llama | Da el |
+|---|---|---|
+| Python | `heapq` | menor |
+| JavaScript, TS | no trae | |
+| Java | `PriorityQueue` | menor |
+| C# | `PriorityQueue` | menor |
+| Go | `container/heap` | el que digas |
+| Rust | `BinaryHeap` | **mayor** |
+| PHP | `SplMinHeap`, `SplMaxHeap` | su nombre lo dice |
+
+## El mismo trabajo en los ocho
+
+Sacar los dos menores, y después el mayor de los mismos números:
+
+<ElCodigo algoritmo="monticulos-de-tu-lenguaje" />
+
+<EnTuLenguaje algoritmo="monticulos-de-tu-lenguaje" />
+
+## Tres maneras de darle la vuelta
+
+Tienes uno que da el menor y quieres el mayor:
+
+**Cambiar el signo.** Guarda −x y vuelve a cambiarlo al sacar. Corto, pero solo sirve con números.
+
+**Cambiar la comparación.** `Comparator.reverseOrder()` en Java, `Less` al revés en Go, una función propia en JavaScript. Sirve para todo.
+
+**Envolver el dato.** `Reverse` en Rust. El compilador te obliga a acordarte al sacarlo.
+
+Con el signo, sacando el mayor de 5, 2, 8 y 1:
+
+| Se guarda | El menor es | Sale |
+|---|---|---|
+| −5 −2 −8 −1 | −8 | 8 |
+
+## Guardar algo más que un número
+
+Lo normal es guardar una **prioridad** y **un dato**. Las formas más habituales:
+
+| Lenguaje | Cómo |
+|---|---|
+| Python, PHP | Una lista: prioridad, turno, dato |
+| Java | Un `record` y un `Comparator` |
+| C# | `Enqueue(dato, prioridad)` |
+| Rust | Una tupla dentro de `Reverse` |
+
+Las tuplas se comparan de izquierda a derecha: primero la prioridad y, si empata, lo siguiente. Por eso el [turno](/arboles/monticulos-y-colas-de-prioridad/cola-de-prioridad) va en segundo lugar.
+
+## ¿Y si solo tengo cuatro datos?
+
+En JavaScript, con unos cientos de elementos, esto es perfectamente razonable:
+
+```
+meter:  añadir y ordenar
+sacar:  quitar el primero
+```
+
+Ordenar un arreglo que **ya estaba casi ordenado** es rapidísimo, porque Timsort lo aprovecha. Pasa a un montículo cuando midas que hace falta.
+
+## Inténtalo
+
+Un clásico que se resuelve metiendo y sacando:
+
+<Construyelo ejercicio="une-las-cuerdas" pide="Une siempre las dos más cortas y vuelve a meter el resultado. ¿Por qué conviene dejar las largas para el final?" />
+
+Con 4, 3, 2 y 6:
+
+| Se unen | Costo | Quedan |
+|---|---|---|
+| 2 y 3 | 5 | 4 5 6 |
+| 4 y 5 | 9 | 6 9 |
+| 6 y 9 | 15 | 15 |
+
+En total, 29. Lo que unes primero se paga **otra vez** en cada unión posterior. Es la idea de la compresión de Huffman.
+
+## Dudas frecuentes
+
+**¿Puedo ver el montículo de Python?** Sí, es una lista normal. Precisamente por eso, no la toques a mano: un `append` sin `heappush` rompe el orden.
+
+**¿Sirven con varios hilos?** Los normales, no. Java tiene `PriorityBlockingQueue`.
+
+<Ojo>
+
+**En C#, los empates salen en cualquier orden.** Su documentación lo avisa. Si te importa la llegada, pon el turno en la prioridad.
+
+**En PHP, `foreach` sobre un montículo lo vacía.** Cada elemento que lees, sale.
+
+</Ojo>
+
+## En resumen
+
+- Comprueba si da el **menor o el mayor**: Rust da el mayor.
+- Para darle la vuelta: **signo**, **comparador** o `Reverse`.
+- **JavaScript no trae**; con pocos datos, un arreglo ordenado basta.

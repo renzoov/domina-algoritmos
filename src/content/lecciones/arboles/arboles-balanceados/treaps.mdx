@@ -1,0 +1,122 @@
+---
+minutos: 10
+resumen: "Dale a cada nodo un número al azar y ordena también por él. El azar evita los malos casos, con muy poco código."
+preguntas:
+  - pregunta: "¿Qué es un treap por sus valores y por sus prioridades?"
+    opciones:
+      - texto: "Árbol de búsqueda por valores y montículo por prioridades"
+        bien: true
+      - texto: "Montículo por valores y lista por prioridades"
+      - texto: "Las dos cosas a la vez por valores"
+    explica: "De ahí el nombre: *tree* y *heap*."
+  - pregunta: "¿Por qué no importa que los datos lleguen ordenados?"
+    opciones:
+      - texto: "Porque los ordena otra vez"
+      - texto: "Porque la forma la deciden las prioridades, que son al azar"
+        bien: true
+      - texto: "Porque mide las alturas"
+    explica: "Es como si hubieran llegado mezclados."
+  - pregunta: "¿Garantiza O(log n) siempre?"
+    opciones:
+      - texto: "Sí"
+      - texto: "No: es lo esperado, con una probabilidad altísima"
+        bien: true
+      - texto: "Solo con números"
+    explica: "Una racha imposible de mala suerte daría una lista."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Los datos al azar dan buenos árboles, pero los tuyos llegan ordenados. ¿Y si pudieras conseguir **el mismo árbol** que si hubieran llegado mezclados, sin tenerlos todos al principio?
+
+## Míralo paso a paso
+
+El número amarillo, debajo de cada nodo, es su prioridad:
+
+<Dibujo id="treap" />
+
+## La idea
+
+En un árbol simple, el que llegó primero está más arriba. Vamos a **fingir** otro orden de llegada: a cada nodo se le da una **prioridad al azar**, y quien más tiene va más arriba.
+
+Un **treap** cumple dos reglas a la vez:
+
+- Por **valor**, es un árbol de búsqueda: menores a la izquierda, mayores a la derecha.
+- Por **prioridad**, cada padre tiene más que sus hijos. Eso es un **montículo**, la próxima sección.
+
+El nombre junta *tree* (árbol) y *heap* (montículo).
+
+Si las prioridades son distintas, **solo hay un árbol posible**: la raíz es el de mayor prioridad, los menores van a su izquierda, los mayores a su derecha, y se repite. No importa en qué orden los insertes. Compruébalo en el dibujo con las dos opciones.
+
+## Insertar
+
+1. Inserta como en un árbol simple, en una hoja, y sortea su prioridad.
+2. Mientras tenga **más prioridad que su padre**, súbelo con una rotación.
+
+Las rotaciones no estropean el orden de los valores, así que solo arreglan las prioridades.
+
+## El código
+
+Para que el resultado sea siempre el mismo, aquí la prioridad sale de una cuenta. En un programa de verdad, usa el generador de números al azar:
+
+<ElCodigo algoritmo="treap" />
+
+Los tres primeros, 1, 2 y 3, con prioridades de 0 a 99 como en el dibujo:
+
+| Llega | Prioridad | Qué pasa |
+|---|---|---|
+| 1 | 61 | Es la raíz |
+| 2 | 23 | Derecha del 1; tiene menos: se queda |
+| 3 | 85 | Derecha del 2; 85 > 23: sube. 85 > 61: sube |
+
+El 3 acaba de raíz, aunque llegó el último.
+
+## Cuánto cuesta
+
+| | Esperado | Peor caso |
+|---|---|---|
+| Buscar | `O(log n)` | `O(n)` |
+| Insertar | `O(log n)` | `O(n)` |
+| Borrar | `O(log n)` | `O(n)` |
+
+El peor caso existe, pero **depende del sorteo**, no de tus datos. Nadie puede prepararte una entrada mala si no conoce las prioridades. Es la misma defensa que el [pivote al azar](/buscar-y-ordenar/quicksort/elegir-el-pivote) de quicksort. Con un millón de nodos, la altura ronda los 50.
+
+Las rotaciones por inserción son **menos de dos** de media.
+
+## Lo que tiene de especial
+
+**Es corto.** Compáralo con el AVL: sin alturas, sin cuatro casos.
+
+**Borrar es fácil.** Baja el nodo rotándolo con el hijo de más prioridad, hasta que sea una hoja, y quítalo.
+
+**Partir y unir.** Un treap se puede cortar en dos (los menores que x y los demás) y volver a pegar, en `O(log n)`. Con eso se hacen cosas muy difíciles con otros árboles, como mover un trozo entero de una lista. Por eso gusta tanto en concursos de programación.
+
+Los presentaron Cecilia Aragon y Raimund Seidel en 1989.
+
+## Inténtalo
+
+<Construyelo ejercicio="construye-el-treap" pide="No hace falta rotar: busca el de mayor prioridad, ponlo de raíz y reparte el resto." />
+
+## Dudas frecuentes
+
+**¿Y si dos prioridades empatan?** Da igual quién suba. Con números grandes casi nunca pasa.
+
+**¿Puedo usar como prioridad algo útil?** Sí: cuántas veces se busca cada valor. Los más buscados quedarán arriba. Pero pierdes la garantía del azar.
+
+**¿Cuándo elegirlo?** Si tienes que escribir **tú** un árbol balanceado, es la opción más corta.
+
+<Ojo>
+
+**No saques la prioridad del valor en un programa real.** Si alguien conoce la cuenta, puede preparar datos que formen una lista. Aquí lo hacemos solo para que la salida no cambie.
+
+</Ojo>
+
+## En resumen
+
+- **Valor**: árbol de búsqueda. **Prioridad al azar**: montículo.
+- Inserta y **sube rotando** mientras tenga más prioridad.
+- `O(log n)` esperado, lleguen como lleguen los datos.

@@ -1,0 +1,121 @@
+---
+minutos: 10
+resumen: "¿Qué reuniones chocan con esta? Un árbol ordenado por el inicio, donde cada nodo sabe lo más tarde que acaba algo debajo de él."
+preguntas:
+  - pregunta: "¿Cuándo chocan dos intervalos?"
+    opciones:
+      - texto: "Cuando empiezan a la vez"
+      - texto: "Cuando cada uno empieza antes de que acabe el otro"
+        bien: true
+      - texto: "Cuando uno contiene al otro"
+    explica: "Es la única condición, y cubre todos los casos."
+  - pregunta: "¿Qué dato extra guarda cada nodo?"
+    opciones:
+      - texto: "El final más tardío de su subárbol"
+        bien: true
+      - texto: "El número de hijos"
+      - texto: "La duración"
+    explica: "Permite descartar un subárbol entero."
+  - pregunta: "Buscas desde el 10, y un subárbol tiene tope 8. ¿Qué haces?"
+    opciones:
+      - texto: "Mirar solo la derecha"
+      - texto: "Descartarlo entero"
+        bien: true
+      - texto: "Mirarlo todo"
+    explica: "Todo lo que hay ahí ha acabado antes."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un hospital tiene cien mil citas apuntadas, cada una con su inicio y su fin. Llega una urgencia de 6 a 7. ¿Con cuáles choca?
+
+Ordenarlas por el inicio no es suficiente. Una cita que empezó **muy pronto** puede ser **muy larga** y seguir en marcha. Con solo el orden, habría que mirar todas las que empiezan antes de las 7.
+
+## Cuándo chocan dos
+
+Hay muchas posturas posibles: una dentro de otra, a medias por un lado, por el otro… Es más fácil pensar cuándo **no** chocan: una acaba antes de que empiece la otra. Dándole la vuelta:
+
+inicio₁ ≤ fin₂ **y** inicio₂ ≤ fin₁
+
+Una sola línea para todos los casos.
+
+## Míralo paso a paso
+
+<Dibujo id="rango-intervalos" />
+
+## La idea
+
+Un [árbol de búsqueda](/arboles/arboles-binarios-de-busqueda/la-propiedad-del-arbol-de-busqueda) ordenado por **el inicio**. Y en cada nodo, un dato más: el **final más tardío** de todo su subárbol, su **tope**.
+
+Con eso se puede descartar por los dos lados:
+
+- **Por el tope.** Si lo más tarde que acaba algo aquí es antes de lo que buscas, **nada** de este subárbol choca.
+- **Por el orden.** Si este nodo empieza después de que acabe lo que buscas, los de su derecha empiezan todavía más tarde: **tampoco**.
+
+Otra vez la misma idea: guardar en cada nodo **un resumen de lo que tiene debajo**.
+
+## El código
+
+Si las citas no cambian, no hacen falta nodos ni enlaces. Se ordenan en un arreglo, y la raíz de cada tramo es **el del medio**, como en una búsqueda binaria:
+
+<ElCodigo algoritmo="arbol-intervalos" />
+
+Buscando 6-7:
+
+| Nodo | Tope | Qué pasa |
+|---|---|---|
+| 1-3 | 8 | Acaba antes: no choca |
+| 2-8 | 8 | **Choca** |
+| 5-6 | 15 | **Choca** |
+| 7-12 | 12 | **Choca** |
+| 10-11 | 15 | Empieza después: no, y su derecha tampoco |
+
+El 14-15 ni se ha mirado.
+
+## Cuánto cuesta
+
+Con k citas que chocan, `O(log n + k)` para el árbol clásico, si se encuentra una y se avanza bien. La versión de aquí puede dar algún rodeo más: como mucho, `O(log n)` pasos por cada resultado. Si no choca ninguna, son unos pocos pasos.
+
+| | Lista | Árbol |
+|---|---|---|
+| Preparar | nada | `O(n log n)` |
+| ¿Quién choca? | `O(n)` | `O(log n)` por resultado |
+
+## Si las citas cambian
+
+Hace falta un árbol [balanceado](/arboles/arboles-balanceados/arboles-avl) de verdad, y mantener el tope al insertar, al borrar y **al rotar**. Después de una rotación solo cambian los topes de los dos nodos que se han movido, igual que las alturas en un AVL.
+
+## Dónde se usa
+
+- **Calendarios** y reservas: ¿está libre la sala?
+- **Biología**: qué genes hay en este trozo de ADN.
+- **Linux** los usa, sobre un árbol rojinegro, para saber qué partes de un archivo están cargadas en memoria.
+- **Editores de texto**: qué colores y avisos tocan la parte que se ve.
+
+## Inténtalo
+
+<Construyelo ejercicio="citas-que-chocan" pide="La condición en una línea. Pruébala con la cita que dura todo el día." />
+
+## Dudas frecuentes
+
+**¿Es lo mismo que un árbol de segmentos?** No. El de segmentos resume **posiciones fijas** de un arreglo. Este guarda **intervalos** que pueden ser cualquiera, y pregunta cuáles se tocan.
+
+**Si solo quiero saber si alguna choca, ¿es más rápido?** Sí: para en la primera. `O(log n)`.
+
+**¿Y si mis citas nunca se pisan entre sí?** Entonces basta un mapa ordenado: mira la anterior y la siguiente. Lo hiciste en [la sección 25](/arboles/arboles-binarios-de-busqueda/minimo-maximo-sucesor-y-predecesor).
+
+<Ojo>
+
+**Decide si los bordes cuentan.** ¿Una cita de 4 a 6 choca con otra de 6 a 7? Con ≤, sí. En un calendario, seguramente no: cambia a `<`.
+
+</Ojo>
+
+## En resumen
+
+- Chocan si **cada una empieza antes de que acabe la otra**.
+- Árbol por **inicio**, con el **final más tardío** en cada nodo.
+- Se descartan subárboles enteros **por los dos lados**.

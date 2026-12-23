@@ -1,0 +1,123 @@
+---
+minutos: 10
+resumen: "Primero el nodo, después la izquierda y después la derecha. El orden de quien explora una cueva y va apuntando lo que ve."
+preguntas:
+  - pregunta: "¿Quién sale siempre en primer lugar?"
+    opciones:
+      - texto: "La raíz"
+        bien: true
+      - texto: "La hoja de más a la izquierda"
+      - texto: "El menor"
+    explica: "Se visita cada nodo antes que a sus hijos."
+  - pregunta: "En la versión con pila, ¿qué hijo se mete antes?"
+    opciones:
+      - texto: "El izquierdo"
+      - texto: "El derecho"
+        bien: true
+      - texto: "Da igual"
+    explica: "Así el izquierdo queda arriba y sale primero."
+  - pregunta: "¿Para qué sirve?"
+    opciones:
+      - texto: "Para copiar un árbol o escribir su estructura"
+        bien: true
+      - texto: "Para sacar los valores en orden"
+      - texto: "Para borrar un árbol"
+    explica: "Al llegar a un hijo, su padre ya existe."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un arreglo se recorre de una sola manera sensata: del primero al último. ¿Y un árbol? Después de la raíz puedes ir a la izquierda o a la derecha, y al acabar una rama hay que **volver** a por la otra. Hacen falta reglas para no dejarse ninguno.
+
+## Míralo paso a paso
+
+<Dibujo id="preorden" />
+
+## La idea
+
+En cada nodo hay tres cosas que hacer: **atenderlo a él**, recorrer su **izquierda** y recorrer su **derecha**. Según cuándo atiendas al nodo, sale un recorrido distinto. En **preorden**, él va **primero**:
+
+1. Atiende el nodo.
+2. Recorre todo su subárbol izquierdo.
+3. Recorre todo su subárbol derecho.
+
+«Pre» significa antes: el nodo va antes que sus hijos.
+
+Es como leer el índice de un libro: «Capítulo 1», después sus apartados, después «Capítulo 2» y los suyos. Primero el título, después lo de dentro.
+
+## El código
+
+La versión recursiva es la definición, tal cual. La segunda hace lo mismo con una pila:
+
+<ElCodigo algoritmo="preorden" />
+
+Con el árbol 4, que tiene debajo 2 y 6:
+
+| Llamada | Sale | Sigue por |
+|---|---|---|
+| 4 | 4 | su izquierda, el 2 |
+| 2 | 2 | su izquierda, el 1 |
+| 1 | 1 | no tiene hijos: vuelve al 2 |
+| 3 | 3 | vuelve al 2, y al 4 |
+| 6 | 6 | su izquierda, el 5 |
+| 5 | 5 | vuelve al 6 |
+| 7 | 7 | fin |
+
+Sale 4 2 1 3 6 5 7. Todo lo de la izquierda del 4 sale **antes** que nada de su derecha.
+
+## Quién se acuerda de volver
+
+Cuando terminas con el 1, ¿cómo sabes que falta el 3? No lo guardas tú: lo hace la **pila de llamadas**. La llamada del 2 estaba esperando, y continúa donde se quedó.
+
+La segunda versión pone esa pila a la vista. Saca un nodo, lo atiende y mete a sus hijos. Como en una pila sale antes **lo último que entra**, hay que meter primero el derecho:
+
+| Sale | La pila queda (arriba, a la derecha) |
+|---|---|
+| 4 | 6 2 |
+| 2 | 6 3 1 |
+| 1 | 6 3 |
+| 3 | 6 |
+| 6 | 7 5 |
+
+## Cuánto cuesta
+
+Se pasa por cada nodo una vez: `O(n)`. La memoria es la de la pila, que llega como mucho a **la altura** (más 1): `O(h)`. En un árbol bajo son 20 llamadas para un millón de nodos. En uno degenerado, un millón, y puede [desbordar la pila](/fundamentos-y-analisis/recursion/desbordamiento-de-pila).
+
+## Para qué sirve
+
+- **Copiar** un árbol: creas el padre y después le cuelgas los hijos.
+- **Mostrar** carpetas con sangría: el nombre y, debajo, su contenido.
+- **Guardarlo** en un archivo y reconstruirlo.
+- Llevar algo **de la raíz hacia abajo**: la profundidad, o el camino recorrido.
+
+## Inténtalo
+
+Lleva contigo el camino mientras bajas.
+
+<Construyelo ejercicio="caminos-hasta-las-hojas" pide="Cada llamada recibe el camino hasta su padre y le añade su valor. Al llegar a una hoja, guárdalo." />
+
+## Dudas frecuentes
+
+**¿Es lo mismo que «en profundidad»?** Los tres (preorden, inorden y postorden) son recorridos **en profundidad**: bajan todo lo posible antes de probar otra rama. En inglés, DFS.
+
+**¿Funciona con más de dos hijos?** Sí: el nodo, y después cada hijo en orden.
+
+**¿Cuál uso, recursión o pila?** Recursión, casi siempre: es más clara. La pila, si el árbol puede ser altísimo.
+
+<Ojo>
+
+**Comprueba el vacío al entrar.** Si no, `n.izq` de un nodo que no existe da un error. Es más simple comprobarlo una vez al principio que antes de cada llamada.
+
+**Si guardas caminos, guarda copias.** Si añades al mismo arreglo en todas las ramas, al final todos los caminos serán el mismo.
+
+</Ojo>
+
+## En resumen
+
+- **Nodo, izquierda, derecha.** La raíz sale la primera.
+- La recursión recuerda a dónde volver; una **pila** hace lo mismo.
+- `O(n)` de tiempo y `O(altura)` de memoria.

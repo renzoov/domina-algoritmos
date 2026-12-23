@@ -1,0 +1,139 @@
+---
+minutos: 10
+resumen: "Una tarea se vuelve urgente cuando ya está dentro. Cambiar el valor es fácil; lo difícil es encontrarla."
+preguntas:
+  - pregunta: "En un montículo de mínimos, un valor baja de 9 a 2. ¿Qué hay que hacer?"
+    opciones:
+      - texto: "Subirlo"
+        bien: true
+      - texto: "Hundirlo"
+      - texto: "Reconstruir todo"
+    explica: "Ahora puede ser menor que su padre; con sus hijos sigue bien."
+  - pregunta: "¿Por qué cuesta O(n) encontrar un elemento en un montículo?"
+    opciones:
+      - texto: "El orden no dice en qué lado está"
+        bien: true
+      - texto: "Porque está en un arreglo"
+      - texto: "Porque se mueven"
+    explica: "Hay que mirar todos."
+  - pregunta: "¿En qué consiste el borrado perezoso?"
+    opciones:
+      - texto: "En borrar despacio"
+      - texto: "Dejar el dato viejo dentro e ignorarlo cuando salga"
+        bien: true
+      - texto: "En no borrar nunca"
+    explica: "Se mete el nuevo, y el viejo se descarta al salir."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+La tarea «copia» entró con urgencia 5. Una hora después, el disco falla, y la copia pasa a ser **lo primero**. Ya está dentro del montículo, en algún sitio. ¿Cómo se cambia?
+
+## Míralo paso a paso
+
+<Dibujo id="monticulo-cambiar" />
+
+## La idea
+
+Si sabes **en qué posición** está, es fácil. Escribe el nuevo valor y mira qué ha podido romperse:
+
+- **Ha bajado**: con sus hijos sigue bien. Puede ser menor que su padre: **súbelo**.
+- **Ha subido**: con su padre sigue bien. Puede ser mayor que un hijo: **húndelo**.
+
+```
+cambiar(i, nuevo)
+    viejo ← d[i]
+    d[i] ← nuevo
+    si nuevo < viejo
+        subir(i)
+    si no
+        hundir(i)
+```
+
+Son las dos funciones de siempre: `O(log n)`.
+
+## El problema de verdad: ¿dónde está?
+
+El orden del montículo no ayuda a buscar. Si el 9 no está en la raíz, puede estar en cualquiera de los dos lados. Hay que mirarlos todos: `O(n)`. Hay dos soluciones.
+
+## Solución 1: apuntar las posiciones
+
+Guarda, aparte, un [diccionario](/estructuras-lineales/tablas-hash/conjuntos-y-mapas) que diga en qué posición está cada tarea. Y **cada vez que el montículo mueva algo**, actualízalo:
+
+```
+intercambiar(i, j)
+    cambiar d[i] con d[j]
+    donde[d[i].nombre] ← i
+    donde[d[j].nombre] ← j
+```
+
+Si «copia» está en la 4 y sube a la 1 y a la 0:
+
+| Paso | Dónde está «copia» |
+|---|---|
+| Al principio | 4 |
+| Cambia con su padre | 1 |
+| Cambia con la raíz | 0 |
+
+Encontrar es `O(1)`, y cambiar, `O(log n)`. A cambio, hay que ocuparse de no olvidar ninguna actualización. Se llama **montículo indexado**, y lo escribirás en la sección 32.
+
+## Solución 2: no buscar
+
+Es más simple y la más usada. **No toques el viejo.** Mete la tarea **otra vez**, con la prioridad nueva, y apunta en un diccionario cuál es la buena:
+
+```
+cambiar(tarea, p)
+    vigente[tarea] ← p
+    meter (p, tarea)
+
+sacar()
+    repetir
+        (p, tarea) ← sacar del montículo
+    hasta que vigente[tarea] = p
+    devolver tarea
+```
+
+Cuando salga la copia vieja, no coincidirá con la vigente, y se tira. Es el **borrado perezoso**:
+
+| Dentro | Vigente | Al salir |
+|---|---|---|
+| (0, copia) | 0 | Buena |
+| (5, copia) | ya atendida | Se tira |
+
+Sirve también para **cancelar**: quítala de `vigente` y olvídate.
+
+## Comparadas
+
+| | Posiciones | Perezosa |
+|---|---|---|
+| Código | Montículo propio | El de tu lenguaje |
+| Tamaño | n | Todos los cambios hechos |
+| Cambiar | `O(log n)` | `O(log n)` |
+| Conviene si | Hay muchísimos cambios | Casi siempre |
+
+Con el algoritmo de Dijkstra, en la ruta 6, casi todo el mundo usa la segunda.
+
+## Inténtalo
+
+<Construyelo ejercicio="cambia-la-prioridad" pide="Aquí ya te dan la posición. Un detalle: puedes llamar a subir y después a hundir, sin preguntar; una de las dos no hará nada." />
+
+## Dudas frecuentes
+
+**¿Las bibliotecas permiten cambiar?** Pocas. En Go, `heap.Fix(h, i)` arregla la posición i. C# tiene `Remove`, que busca en `O(n)`. Java tiene `remove(objeto)`, también `O(n)`.
+
+**¿Existen montículos donde bajar un valor es `O(1)`?** Sí, los de **Fibonacci**, en teoría muy buenos. En la práctica son lentos y casi nadie los usa.
+
+<Ojo>
+
+**No cambies un objeto que ya está dentro.** Si guardas una tarea en la cola y modificas su urgencia desde fuera, el montículo **no se entera**. El orden queda roto, y saldrán cosas en mal orden sin ningún error.
+
+</Ojo>
+
+## En resumen
+
+- Si baja, **sube**; si sube, **húndelo**.
+- Para encontrarlo: guarda **las posiciones**, o mételo otra vez y **tira el viejo** al salir.
+- Nunca modifiques desde fuera un dato que está dentro.

@@ -1,0 +1,117 @@
+---
+minutos: 11
+resumen: "La clave entra en una hoja. Si no cabe, la hoja se parte en dos y la del medio sube. El árbol crece desde la raíz."
+preguntas:
+  - pregunta: "¿Dónde se mete siempre una clave nueva?"
+    opciones:
+      - texto: "En la raíz"
+      - texto: "En una hoja"
+        bien: true
+      - texto: "En el nodo más vacío"
+    explica: "Los nodos de arriba solo ganan claves cuando un hijo se divide."
+  - pregunta: "Un nodo se pasa del máximo. ¿Qué clave sube?"
+    opciones:
+      - texto: "La nueva"
+      - texto: "La mayor"
+      - texto: "La del medio"
+        bien: true
+    explica: "Así quedan dos mitades con parecida cantidad."
+  - pregunta: "¿Cuándo crece la altura?"
+    opciones:
+      - texto: "Cuando se divide la raíz"
+        bien: true
+      - texto: "En cada inserción"
+      - texto: "Cuando se divide una hoja"
+    explica: "Por eso todas las hojas siguen al mismo nivel."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un nodo es un bloque del disco: tiene un tamaño **fijo**. Cuando está lleno y llega una clave más, no se puede estirar. ¿Qué se hace sin desequilibrar el árbol?
+
+## Míralo paso a paso
+
+Tres claves por nodo, como mucho:
+
+<Dibujo id="b-insertar" />
+
+## La idea
+
+1. Baja hasta la **hoja** que le toca.
+2. Mete la clave **en orden**. Si cabe, has terminado.
+3. Si no cabe, **divide**: la mitad de abajo se queda, la de arriba va a un nodo nuevo, y **la del medio sube** al padre.
+4. El padre tiene ahora una clave y un hijo más. Si se pasa, divídelo también.
+5. Si se divide la raíz, la que sube forma una **raíz nueva**.
+
+Es lo mismo que en el 2-3, con otro máximo.
+
+## El código
+
+`mete` devuelve lo que sube, o nada si todo cupo:
+
+<ElCodigo algoritmo="arbol-b" />
+
+Del 1 al 10, con un máximo de 3:
+
+| Llega | Qué pasa | La raíz queda |
+|---|---|---|
+| 1, 2, 3 | Caben | 1 2 3 |
+| 4 | Se divide: sube el 3 | 3 |
+| 5, 6 | Caben en la última hoja | 3 |
+| 7 | Se divide: sube el 6 | 3 6 |
+| 8, 9 | Caben | 3 6 |
+| 10 | Se divide: sube el 9 | 3 6 9 |
+
+Quedan dos niveles: la raíz y cuatro hojas.
+
+## Por qué la del medio
+
+Tiene que separar a las otras dos mitades: ser mayor que todas las de la izquierda y menor que todas las de la derecha. **Solo la del medio** deja las dos mitades equilibradas.
+
+Cuando el número es par, hay dos «del medio», y se elige una siempre igual. Aquí, la posición largo ÷ 2.
+
+## Cuántas veces se divide
+
+Pocas. Al dividir quedan dos nodos medio vacíos, con sitio para muchas claves. Con 200 por nodo, hacen falta unas **100 inserciones** en el mismo nodo hasta que vuelva a llenarse.
+
+Es un costo [amortizado](/fundamentos-y-analisis/analisis-amortizado/que-es-el-costo-amortizado): la mayoría de las veces se escribe **un solo bloque**.
+
+| Caso | Escrituras |
+|---|---|
+| Cabe | 1 |
+| Se divide la hoja | 3: las dos mitades y el padre |
+| Se divide todo el camino | Unas 2 por nivel, más la raíz |
+
+## Si llegan en orden
+
+Los datos ordenados eran el peor caso del árbol simple. Aquí no pasa nada con la altura, pero sí algo curioso: siempre se divide **la última hoja**, y las que quedan atrás se quedan **a medias para siempre**. El árbol ocupa casi el doble.
+
+Las bases de datos lo saben. Si ven que insertas siempre al final, dividen de otra manera: dejan la izquierda casi llena y empiezan una hoja casi vacía.
+
+## Inténtalo
+
+<Construyelo ejercicio="divide-el-nodo" pide="Una hoja suelta: mete la clave y, si se pasa, córtala en tres partes. La del medio va sola." />
+
+## Dudas frecuentes
+
+**¿Se puede dividir al bajar, y no al subir?** Sí. Si divides por adelantado cada nodo **lleno** que encuentras, nunca tienes que volver. Es la versión de muchos libros. Obliga a un máximo impar de claves.
+
+**¿No sería mejor pasar claves a un hermano con sitio?** También se hace. Es un **árbol B***, que mantiene los nodos más llenos, a cambio de leer también al hermano.
+
+**¿El nuevo nodo dónde se guarda?** En cualquier bloque libre del disco. Por eso, con el tiempo, dos hojas vecinas pueden estar muy lejos.
+
+<Ojo>
+
+**Los hijos también se reparten.** Al dividir un nodo que no es hoja, la mitad derecha se lleva las claves **y los hijos** que le tocan. Si hay k claves a la derecha, son k + 1 hijos.
+
+</Ojo>
+
+## En resumen
+
+- Entra en una **hoja**; si no cabe, se **divide** y sube la del medio.
+- La división puede seguir hacia arriba, y el árbol **crece por la raíz**.
+- Casi siempre se escribe **un bloque**.

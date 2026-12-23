@@ -1,0 +1,115 @@
+---
+minutos: 9
+resumen: "El árbol bajo cuelga del alto, y no al revés. Con ese detalle, la altura nunca pasa de un logaritmo."
+preguntas:
+  - pregunta: "¿Qué árbol se cuelga de cuál?"
+    opciones:
+      - texto: "El más bajo del más alto"
+        bien: true
+      - texto: "El más alto del más bajo"
+      - texto: "Da igual"
+    explica: "Así la altura total no cambia."
+  - pregunta: "¿Cuándo crece la altura?"
+    opciones:
+      - texto: "En cada unión"
+      - texto: "Solo si los dos tienen el mismo rango"
+        bien: true
+      - texto: "Nunca"
+    explica: "Uno de los dos tiene que bajar un nivel."
+  - pregunta: "Un árbol de rango 4, ¿cuántos elementos tiene como poco?"
+    opciones:
+      - texto: "4"
+      - texto: "8"
+      - texto: "16"
+        bien: true
+    explica: "Cada subida de rango junta dos árboles iguales: se dobla."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Une el 0 con el 1; después el 0 con el 2; después con el 3… Con el código de antes, cada raíz cuelga de la siguiente, y sale una **fila**. Buscar cuesta `O(n)`.
+
+El bosque era para no recorrer a todos, y hemos vuelto a lo mismo.
+
+## Míralo paso a paso
+
+Las mismas uniones de las dos maneras:
+
+<Dibujo id="union-rango" />
+
+## La idea
+
+Al unir dos árboles, uno baja un nivel. Si baja **el más bajo**, la altura total no cambia. Si baja el más alto, crece.
+
+Así que apunta en cada raíz la altura de su árbol, su **rango**, y cuelga **la de menor rango de la de mayor**.
+
+- Rangos distintos: la altura **se queda igual**.
+- Rangos iguales: da igual cuál, y la que queda arriba **sube uno**.
+
+## El código
+
+<ElCodigo algoritmo="union-por-rango" />
+
+Uniendo el 0 con todos:
+
+| Unión | Rangos | Queda arriba | Altura |
+|---|---|---|---|
+| 0-1 | 0 y 0 | el 0, y sube a 1 | 1 |
+| 0-2 | 1 y 0 | el 0 | 1 |
+| 0-3 | 1 y 0 | el 0 | 1 |
+| 0-4 | 1 y 0 | el 0 | 1 |
+
+Con el código de antes, la altura habría sido 4.
+
+## Por qué nunca pasa de un logaritmo
+
+¿Cuántos elementos hacen falta para llegar a cada altura? La altura solo crece al juntar dos árboles **de la misma**. Para tener altura 1, dos de altura 0: 2 elementos. Para altura 2, dos de altura 1: 4. Para altura 3, 8.
+
+| Altura | Elementos, como poco |
+|---|---|
+| 0 | 1 |
+| 1 | 2 |
+| 2 | 4 |
+| 10 | 1024 |
+| 20 | 1 048 576 |
+
+Un árbol de altura h tiene al menos 2ʰ. Dado la vuelta: con n elementos, la altura es **log₂ n como mucho**. Un millón, 20.
+
+| Operación | Sin mirar | Por rango |
+|---|---|---|
+| Buscar | `O(n)` | `O(log n)` |
+| Unir | `O(n)` | `O(log n)` |
+
+## Por tamaño
+
+Otra opción igual de buena: cuelga **el que tiene menos elementos** del que tiene más. La garantía es la misma. Cuando alguien baja un nivel, su grupo se ha hecho al menos el doble, y eso no puede pasar más de log n veces.
+
+El tamaño tiene una ventaja: **sirve para algo**. «¿Cuántos hay en el grupo de Ana?» es una pregunta muy común. El rango solo sirve para decidir. Por eso verás más a menudo la versión por tamaño, y es la que usaremos en la siguiente.
+
+## Inténtalo
+
+<Construyelo ejercicio="grupo-mas-grande" pide="Une por tamaño y guarda el mayor que hayas visto. Actualiza el tamaño solo en la raíz que queda arriba." />
+
+## Dudas frecuentes
+
+**¿Y el rango de la que ha dejado de ser raíz?** Se queda con un valor viejo y no se vuelve a mirar nunca.
+
+**¿Por qué se llama rango y no altura?** Porque en la lección siguiente los árboles se van a aplanar, y el número apuntado será solo **un máximo**: la altura real puede ser menor. Nadie lo corrige, porque no hace falta.
+
+**¿Y si lo echo a suertes?** También funciona, en promedio. Como en los [treaps](/arboles/arboles-balanceados/treaps), el azar evita las filas.
+
+<Ojo>
+
+**Compara las raíces, no los elementos.** El rango o el tamaño de un nodo que no es raíz no significan nada. Primero busca las dos raíces, y después mira.
+
+</Ojo>
+
+## En resumen
+
+- El de **menor rango** cuelga del de mayor.
+- La altura solo crece **en los empates**.
+- Altura máxima: **log₂ n**. Por tamaño, lo mismo, y es más útil.

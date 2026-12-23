@@ -1,0 +1,130 @@
+---
+minutos: 9
+resumen: "Dos preguntas bastan: ¿cambian los datos?, ¿qué operación es? Y un truco para tablas de dos dimensiones."
+preguntas:
+  - pregunta: "Sumas de tramos, y los datos no cambian nunca. ¿Qué usas?"
+    opciones:
+      - texto: "Sumas de prefijos"
+        bien: true
+      - texto: "Un árbol de segmentos"
+      - texto: "Un Fenwick"
+    explica: "Una resta por pregunta. No hay nada mejor."
+  - pregunta: "Mínimos de tramos con datos que cambian. ¿Qué usas?"
+    opciones:
+      - texto: "Una tabla dispersa"
+      - texto: "Un árbol de segmentos"
+        bien: true
+      - texto: "Sumas de prefijos"
+    explica: "La tabla dispersa habría que rehacerla en cada cambio."
+  - pregunta: "Cinco preguntas sobre mil datos. ¿Qué usas?"
+    opciones:
+      - texto: "Un árbol con pendientes"
+      - texto: "Una tabla dispersa"
+      - texto: "Un bucle"
+        bien: true
+    explica: "Cinco mil pasos no se notan."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Cinco estructuras para preguntar por tramos. Todas parecen servir para todo. ¿Cómo se elige sin equivocarse ni complicarse?
+
+## Dos preguntas
+
+**1. ¿Cambian los datos?**
+
+**2. ¿Qué se pregunta: una suma o un mínimo?** Dicho de otra manera: ¿la operación se puede deshacer?
+
+| | No cambian | Cambian |
+|---|---|---|
+| Suma | Prefijos | Fenwick |
+| Mínimo | Tabla dispersa | Segmentos |
+
+Y si los cambios son de **tramos enteros**, árbol de segmentos con pendientes. Si se pregunta **qué intervalos se tocan**, árbol de intervalos.
+
+## Los costos, juntos
+
+| | Preguntar | Cambiar |
+|---|---|---|
+| Bucle | n | 1 |
+| Prefijos | 1 | n |
+| Dispersa | 1 | rehacerla |
+| Fenwick | log n | log n |
+| Segmentos | log n | log n |
+
+Preparar cuesta `O(n)` en todas, menos en la tabla dispersa, que es `O(n log n)`, y en el bucle, que no prepara nada.
+
+Ninguna gana en todo. Es siempre el mismo intercambio: trabajar **antes** para trabajar menos **después**.
+
+## Haz la cuenta
+
+Mil datos y cinco preguntas: un bucle, 5000 pasos. Hecho.
+
+Un millón de datos y cien mil preguntas:
+
+| | Pasos |
+|---|---|
+| Bucle | 100 000 000 000 |
+| Fenwick | 2 000 000 |
+| Prefijos | 1 100 000 |
+
+El bucle tarda más de un minuto. Los otros, un instante. Entre los otros dos casi no hay diferencia: elige **el más simple** que sirva.
+
+## Un camino intermedio: por bloques
+
+¿Y si no recuerdas cómo se escribe un árbol? Parte los datos en bloques de **√n** y guarda el resumen de cada uno. Con un millón, mil bloques de mil.
+
+Una pregunta usa los bloques enteros de en medio y mira a mano las dos puntas: unos 3000 pasos, como mucho. Un cambio toca un dato y un bloque. Es `O(√n)`: peor que un logaritmo, muchísimo mejor que un bucle, y se escribe en cinco minutos.
+
+## El truco de dos dimensiones
+
+Un mapa de lluvia por casillas que **no cambia**. ¿Cuánto ha llovido en este rectángulo? Son sumas de prefijos, en una tabla. Cada casilla guarda la suma de **todo el rectángulo desde la esquina** de arriba a la izquierda.
+
+```
+ A | B
+---+---
+ C | D    ← queremos D
+```
+
+La casilla de abajo a la derecha tiene A + B + C + D. Quita lo de arriba, A + B. Quita lo de la izquierda, A + C. Has quitado **A dos veces**: súmala una.
+
+D = todo − arriba − izquierda + esquina
+
+Cuatro casillas, `O(1)`, sea del tamaño que sea el rectángulo. Así se difuminan imágenes muy deprisa.
+
+Con este mapa y el rectángulo 5 6 / 8 9:
+
+```
+ 1 | 2  3
+---+------
+ 4 | 5  6
+ 7 | 8  9
+```
+
+todo = 45, arriba = 6, izquierda = 12, esquina = 1. Y 45 − 6 − 12 + 1 = **28**, que es 5 + 6 + 8 + 9.
+
+## Inténtalo
+
+<Construyelo ejercicio="suma-de-rectangulo" pide="Prepara la tabla con una fila y una columna de ceros de más. Como siempre, evitan los casos especiales." />
+
+## Dudas frecuentes
+
+**¿Alguna viene en mi lenguaje?** No como tal. Sí hay una función para acumular, que hace la tabla de prefijos: `itertools.accumulate` en Python, `Arrays.parallelPrefix` en Java o `scan` en Rust.
+
+**¿Y en una base de datos?** Para sumas por día o por mes, lo normal es guardar una tabla de **resúmenes** ya calculados. Es un árbol de segmentos de dos o tres niveles, hecho a mano.
+
+**¿Qué me conviene saber de memoria?** Prefijos, siempre. Fenwick, por corto. El de segmentos, entenderlo bien: se deduce.
+
+<Ojo>
+
+**No uses un árbol de segmentos «por si acaso».** Si los datos no cambian, los prefijos son una línea, y no hay dónde equivocarse.
+
+</Ojo>
+
+## En resumen
+
+- ¿Cambian? ¿Se puede deshacer? **Eso decide.**
+- Con pocas preguntas, **un bucle**.
+- En dos dimensiones: **todo − arriba − izquierda + esquina**.

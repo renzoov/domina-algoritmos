@@ -1,0 +1,123 @@
+---
+minutos: 11
+resumen: "Cuando no cabe todo, fuera lo que lleva más tiempo sin usarse. Una tabla hash y una lista doble, juntas, lo hacen en un paso."
+preguntas:
+  - pregunta: "¿Qué significa LRU?"
+    opciones:
+      - texto: "El que se usó hace más tiempo"
+        bien: true
+      - texto: "El más grande"
+      - texto: "El que se usa menos veces"
+    explica: "*Least recently used*: el menos recientemente usado."
+  - pregunta: "¿Para qué sirve la lista doble?"
+    opciones:
+      - texto: "Para buscar"
+      - texto: "Para saber el orden de uso y mover en un paso"
+        bien: true
+      - texto: "Para ordenar por llave"
+    explica: "Buscar es trabajo de la tabla hash."
+  - pregunta: "Lees un dato que está en la caché. ¿Qué más hay que hacer?"
+    opciones:
+      - texto: "Nada"
+      - texto: "Pasarlo al frente"
+        bien: true
+      - texto: "Borrarlo"
+    explica: "Leer también es usar."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tu programa pide datos a un servidor, y cada petición tarda 100 milisegundos. Guardas las respuestas en memoria para no repetirlas: eso es una **caché**. Pero la memoria se acaba. Con sitio para mil respuestas, llega la mil uno. **¿Cuál tiras?**
+
+La idea más natural: la que lleva **más tiempo sin usarse**. Si no la has necesitado en una hora, seguramente no la necesites ahora.
+
+## Míralo paso a paso
+
+<Dibujo id="mas-lru" />
+
+## La idea
+
+Hacen falta dos cosas a la vez, y las dos en `O(1)`:
+
+1. **Encontrar** un dato por su llave.
+2. Saber cuál es **el más antiguo**, y pasar cualquiera al frente.
+
+Una tabla hash hace muy bien la primera, y nada de la segunda. Una lista ordenada por uso hace la segunda, pero buscar en ella es lento.
+
+**Usa las dos.** La tabla lleva de la llave **al nodo de la lista**. La lista guarda el orden: delante lo reciente, al final lo antiguo.
+
+- **Leer**: la tabla da el nodo; se saca de su sitio y se pone delante.
+- **Guardar**: se pone delante. Si no cabía, sale el último, **y se borra también de la tabla**.
+
+## Por qué una lista doble
+
+Para sacar un nodo del medio hay que avisar a sus **dos** vecinos. En una lista simple no sabes quién es el anterior, y habría que recorrerla. En una doble, está apuntado: `O(1)`.
+
+## El código
+
+Un nodo [centinela](/estructuras-lineales/listas-enlazadas/nodo-centinela) une el principio y el final en un círculo. Así nunca hay enlaces vacíos ni casos especiales:
+
+<ElCodigo algoritmo="cache-lru" />
+
+En C# la lista doble ya viene hecha. En PHP no hace falta ninguna: sus arreglos son tabla y lista **a la vez**, y recuerdan el orden de llegada.
+
+Con sitio para dos:
+
+| Operación | Reciente → antigua | Devuelve |
+|---|---|---|
+| guarda 1 | 1 | |
+| guarda 2 | 2, 1 | |
+| lee 1 | 1, 2 | 10 |
+| guarda 3 | 3, 1 | sale el 2 |
+| lee 2 | 3, 1 | −1 |
+| lee 3 | 3, 1 | 30 |
+
+Sin leer el 1, habría salido él.
+
+## Cuánto cuesta
+
+| Operación | Costo |
+|---|---|
+| Leer | `O(1)` en promedio |
+| Guardar | `O(1)` en promedio |
+| Memoria | Los datos, más 2 enlaces y una casilla de tabla por cada uno |
+
+## Atajos en tu lenguaje
+
+- **Python**: `functools.lru_cache` encima de una función, y ya tiene caché.
+- **Java**: `LinkedHashMap` con orden de acceso.
+- **JavaScript**: un `Map` recuerda el orden de llegada. Borrar y volver a meter es pasar al final.
+
+En un proyecto de verdad, úsalos. Escríbela a mano una vez para entenderla: es de las preguntas más repetidas en entrevistas.
+
+## Dónde falla
+
+Alguien recorre **todo** el catálogo una vez, para hacer un informe. Cada producto entra en la caché y expulsa a uno útil. Al terminar, está llena de cosas que nadie volverá a pedir.
+
+LRU solo mira **cuándo**, no **cuántas veces**. La lección siguiente mira lo otro.
+
+## Inténtalo
+
+<Construyelo ejercicio="fallos-de-cache" pide="Fíjate en la segunda prueba: tres datos dando vueltas en una caché de dos fallan siempre." />
+
+## Dudas frecuentes
+
+**¿Por qué el nodo guarda también la llave?** Porque al expulsar el último hay que borrarlo de la tabla, y para eso necesitas saber su llave.
+
+**¿Qué tamaño le pongo?** Mide el **porcentaje de aciertos**. Si al doblarla casi no mejora, ya era bastante grande.
+
+<Ojo>
+
+**Las dos estructuras tienen que decir lo mismo.** Si sacas un nodo de la lista y no de la tabla, la caché crece sin parar y devuelve datos que ya no debería tener.
+
+</Ojo>
+
+## En resumen
+
+- **Tabla hash** para encontrar, **lista doble** para el orden.
+- Usar es **pasar al frente**; si no cabe, sale **el último**.
+- Todo en `O(1)`.

@@ -1,0 +1,126 @@
+---
+minutos: 10
+resumen: "De arriba abajo y de izquierda a derecha, con una cola en vez de una pila. El camino más corto sale primero."
+preguntas:
+  - pregunta: "¿Qué estructura necesita?"
+    opciones:
+      - texto: "Una pila"
+      - texto: "Una cola"
+        bien: true
+      - texto: "Un conjunto"
+    explica: "Los que llegaron antes, que son los de arriba, salen antes."
+  - pregunta: "¿Cuántos nodos puede haber en la cola con un árbol perfecto de n nodos?"
+    opciones:
+      - texto: "Como mucho la altura"
+      - texto: "Alrededor de n ÷ 2"
+        bien: true
+      - texto: "Siempre uno"
+    explica: "Todo el último nivel, que es la mitad del árbol."
+  - pregunta: "Buscas la hoja más cercana a la raíz. ¿Qué recorrido conviene?"
+    opciones:
+      - texto: "Por niveles"
+        bien: true
+      - texto: "Postorden"
+      - texto: "Inorden"
+    explica: "La primera hoja que sale es la más cercana."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Quieres mostrar un organigrama: primero la directora, después sus jefes de área, después los equipos. Los recorridos anteriores se meten **hasta el fondo** de una rama antes de mirar la otra. Aquí hace falta avanzar **fila por fila**.
+
+## Míralo paso a paso
+
+<Dibujo id="por-niveles" />
+
+## La idea
+
+Los del nivel 2 son los hijos de los del nivel 1. Si atiendes a los de un nivel en orden y vas **apuntando a sus hijos al final de una lista**, cuando acabes ese nivel, la lista tendrá el siguiente, también en orden.
+
+Eso es una [cola](/estructuras-lineales/colas/que-es-una-cola):
+
+1. Mete la raíz en la cola.
+2. Saca el primero y atiéndelo.
+3. Mete a sus hijos al final.
+4. Repite hasta que la cola se vacíe.
+
+## El código
+
+<ElCodigo algoritmo="por-niveles" />
+
+Con el árbol de raíz 4:
+
+| Sale | Entran | La cola |
+|---|---|---|
+| 4 | 2 y 6 | 2 6 |
+| 2 | 1 y 3 | 6 1 3 |
+| 6 | 5 y 7 | 1 3 5 7 |
+| 1 | | 3 5 7 |
+| 3 | | 5 7 |
+| 5 | | 7 |
+| 7 | | vacía |
+
+Sale 4 2 6 1 3 5 7. No es recursivo: aquí manda la cola.
+
+Cambia la cola por una pila y tendrás el preorden (con los lados al revés). **La estructura que guarda los pendientes decide el orden.** Es una idea que volverá con los grafos.
+
+## Separar los niveles
+
+A veces no basta con el orden: quieres saber **dónde acaba** cada nivel. El truco es mirar cuántos hay en la cola al empezar:
+
+```
+mientras la cola no esté vacía
+    n ← cuántos hay en la cola
+    repetir n veces
+        sacar uno, atenderlo
+        y meter a sus hijos
+    aquí acaba un nivel
+```
+
+En ese momento, los que hay en la cola son **exactamente** los de un nivel. Los hijos que entran mientras tanto son del siguiente, y no se cuentan.
+
+## Cuánto cuesta
+
+| | En profundidad | Por niveles |
+|---|---|---|
+| Tiempo | `O(n)` | `O(n)` |
+| Memoria | la altura | el nivel más ancho |
+
+En un árbol perfecto de un millón de nodos, la pila guarda unos 20. La cola, **medio millón**. En uno degenerado es al revés: la pila guarda un millón y la cola, uno.
+
+## Para qué sirve
+
+- **Lo más cercano a la raíz**: la primera hoja que sale es la menos profunda. En profundidad tendrías que mirarlas todas.
+- Mostrar o guardar el árbol **fila a fila**.
+- Lo que se ve desde un lado: el último de cada nivel.
+- En grafos, el camino con menos pasos. Allí se llama búsqueda **en anchura**, BFS.
+
+## Inténtalo
+
+En este ejercicio el árbol ya viene por niveles. ¿Necesitas una cola?
+
+<Construyelo ejercicio="un-nivel-por-lista" pide="El nivel 0 ocupa 1 puesto; el 1, dos; el 2, cuatro. ¿Dónde empieza cada uno?" />
+
+## Dudas frecuentes
+
+**¿Se puede hacer con recursión?** Sí, con trampa: recorre en preorden llevando el nivel, y mete cada nodo en la lista de su nivel. El resultado es el mismo, aunque el orden de visita no.
+
+**¿Meto en la cola los hijos vacíos?** Como prefieras. O los compruebas al meter, o al sacar. Lo importante es no olvidarlo.
+
+<Ojo>
+
+**Usa una cola de verdad.** En Python, `lista.pop(0)` mueve todos los demás: `O(n)` cada vez y `O(n²)` en total. Usa `deque`. En JavaScript, avanza un índice en vez de llamar a `shift`.
+
+**Apunta el tamaño antes del ciclo.** Si en cada vuelta miras cuántos hay en la cola, contarás también a los hijos que acaban de entrar.
+
+</Ojo>
+
+## En resumen
+
+- Una **cola**: sale uno, entran sus hijos.
+- Primero lo **más cercano** a la raíz.
+- Gasta memoria según lo **ancho** que sea el árbol.

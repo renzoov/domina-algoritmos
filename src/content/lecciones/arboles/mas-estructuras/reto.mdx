@@ -1,0 +1,77 @@
+---
+titulo: "Reto: una caché con caducidad"
+minutos: 25
+resumen: "Elige la estructura de cada situación y escribe una caché cuyos datos caducan."
+preguntas:
+  - pregunta: "¿Qué dos estructuras forman una LRU?"
+    opciones:
+      - texto: "Tabla hash y lista doble"
+        bien: true
+      - texto: "Montículo y pila"
+      - texto: "Dos colas"
+    explica: "Una encuentra, y la otra recuerda el orden."
+  - pregunta: "Un filtro de Bloom dice «no». ¿Qué sabes?"
+    opciones:
+      - texto: "Que quizá está"
+      - texto: "Que seguro no está"
+        bien: true
+      - texto: "Nada"
+    explica: "El «no» nunca falla."
+  - pregunta: "¿Cuántos nodos copia un árbol persistente al insertar?"
+    opciones:
+      - texto: "Todos"
+      - texto: "Los del camino"
+        bien: true
+      - texto: "Ninguno"
+    explica: "El resto se comparte."
+  - pregunta: "¿Qué decide la altura de un nodo en una skip list?"
+    opciones:
+      - texto: "El azar"
+        bien: true
+      - texto: "Su valor"
+      - texto: "El número de hijos"
+    explica: "Una moneda por nivel."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Este reto cierra la sección y la ruta. Todas estas estructuras son **combinaciones** de otras que ya conocías.
+
+## Primera parte
+
+<Clasifica titulo="¿Qué estructura usas?" pide="Piensa en qué operación tiene que ser rápida." opciones={["LRU", "Filtro de Bloom", "Cola indexada", "Persistente"]} casos={[{ texto: "Guardar las últimas 500 imágenes que se han visto.", es: "LRU", porque: "Sale la que lleva más tiempo sin verse." }, { texto: "Evitar abrir un archivo del disco si la llave seguro que no está.", es: "Filtro de Bloom", porque: "El «no» es seguro y ocupa muy poco." }, { texto: "Pacientes cuya urgencia cambia mientras esperan.", es: "Cola indexada", porque: "Cambiar una prioridad en un logaritmo." }, { texto: "Un programa de dibujo que vuelve a cualquier momento anterior.", es: "Persistente", porque: "Cada versión comparte casi todo con la anterior." }, { texto: "Saber si una dirección ya se visitó, entre miles de millones, y no importa algún error.", es: "Filtro de Bloom", porque: "Unos 10 bits por dirección." }, { texto: "Leer los datos de ayer mientras hoy siguen cambiando.", es: "Persistente", porque: "La raíz de ayer sigue intacta." }]} />
+
+## Segunda parte
+
+El pronóstico del tiempo se puede guardar un rato, pero no toda la tarde. Escribe una caché LRU cuyos datos **caducan**.
+
+Cada pedido trae un momento y una llave. Es un **acierto** si la llave está y hace **menos de «vida»** que se guardó. Leerla **no** la renueva. Si no está o ha caducado, se guarda ahora, y es un fallo. Si no cabe, sale la que lleva más tiempo **sin pedirse**.
+
+Con vida 10 y la misma llave en los momentos 0, 5, 12 y 13: fallo, acierto, fallo (han pasado 12) y acierto (se guardó en el 12).
+
+**Pista 1.** Hay **dos** tiempos distintos: cuándo se guardó, que decide si caduca, y cuándo se pidió, que decide quién sale.
+
+**Pista 2.** El orden de uso lo lleva la lista, o un mapa que recuerde el orden de llegada. En cada dato guarda solo el momento en que se guardó.
+
+**Pista 3.** Si la llave está pero ha caducado, **ya ocupa un sitio**: no expulses a nadie. Solo se expulsa cuando la llave no estaba.
+
+<Construyelo ejercicio="cache-con-caducidad" pide="La última prueba comprueba justo la pista 3." />
+
+Con sitio para 2 y vida 3:
+
+| Momento | Llave | Resultado |
+|---|---|---|
+| 0 | 1 | fallo: no estaba |
+| 1 | 2 | fallo: no estaba |
+| 4 | 1 | fallo: tiene 4 |
+| 4 | 2 | fallo: tiene 3 |
+| 5 | 1 | acierto: tiene 1 |
+
+## Lo que te llevas
+
+- Las grandes estructuras se hacen **juntando** otras: tabla y lista, montículo y tabla, lista y azar.
+- Aceptar **un poco de error** o **un poco de azar** ahorra muchísimo.
+- Si nada cambia, las **versiones** y los **hilos** dejan de dar miedo.
+- Antes de escribir una, mira si tu lenguaje **ya la trae**.
+
+Y con esto terminas la ruta de los árboles. En todos ellos, cada nodo tenía un solo padre. Quita esa regla, y deja que cualquiera se una con cualquiera: ciudades y carreteras, personas y amistades, páginas y enlaces. Eso es un **grafo**, y es la ruta siguiente.

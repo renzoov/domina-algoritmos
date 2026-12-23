@@ -1,0 +1,117 @@
+---
+minutos: 10
+resumen: "Ya que has subido hasta la raíz, cuelga de ella todo lo que has encontrado por el camino. La próxima vez será un paso."
+preguntas:
+  - pregunta: "¿Cuándo se comprime el camino?"
+    opciones:
+      - texto: "Al buscar"
+        bien: true
+      - texto: "Al terminar todas las uniones"
+      - texto: "Cuando falta memoria"
+    explica: "Se aprovecha el viaje que ya se estaba haciendo."
+  - pregunta: "¿Cambia los grupos la compresión?"
+    opciones:
+      - texto: "Sí"
+      - texto: "No"
+        bien: true
+      - texto: "Solo a veces"
+    explica: "Todos siguen teniendo la misma raíz, solo que más cerca."
+  - pregunta: "«Por mitades», ¿de quién pasa a colgar cada nodo?"
+    opciones:
+      - texto: "De la raíz"
+      - texto: "De su abuelo"
+        bien: true
+      - texto: "De su hijo"
+    explica: "Un salto de dos en dos, en una sola pasada."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Has subido 15 niveles para encontrar la raíz de Ana. Un segundo después vuelven a preguntar por Ana. Otros 15 niveles. Y lo mismo con todos los que estaban por el camino.
+
+Ya sabías la respuesta, y la has tirado.
+
+## Míralo paso a paso
+
+<Dibujo id="union-comprime" />
+
+## La idea
+
+En estos árboles, la **forma** no significa nada. Lo único que importa es qué raíz tiene cada uno. Así que puedes cambiarla cuando quieras, si las raíces siguen igual.
+
+**Compresión de caminos**: al buscar, cuelga **directamente de la raíz** a todos los que has pasado. El siguiente que pregunte por cualquiera de ellos sube **una** rama.
+
+Es como el camino a la oficina de correos. La primera vez preguntas en cinco sitios. Después, ya vas directo. Y si además se lo cuentas a los cinco, ellos también.
+
+## Dos maneras
+
+**Dos pasadas.** Sube hasta la raíz; después vuelve a recorrer el camino, colgando a cada uno de ella. En recursivo es una línea:
+
+```
+raíz(x)
+    si padre[x] ≠ x
+        padre[x] ← raíz(padre[x])
+    devolver padre[x]
+```
+
+Es corta, pero con un camino larguísimo puede [desbordar la pila](/fundamentos-y-analisis/recursion/desbordamiento-de-pila).
+
+**Por mitades.** Mientras subes, cuelga a cada uno **de su abuelo** y salta a él. El camino queda la mitad de largo. Una sola pasada, sin recursión, y con la misma garantía. Es la del código.
+
+## El código
+
+La versión completa, la que conviene recordar: por mitades y por tamaño. Además lleva la cuenta de los grupos:
+
+<ElCodigo algoritmo="union-busqueda" />
+
+`une` devuelve **si ha unido algo**. Es un detalle pequeño y muy útil: que diga «no» significa que ya había un camino entre los dos.
+
+| Llamada | Devuelve | Grupos |
+|---|---|---|
+| une(0, 1) | sí | 5 |
+| une(1, 2) | sí | 4 |
+| une(0, 2) | no | 4 |
+
+## Una fila que se deshace
+
+Una fila 6 → 4 → 3 → 2 → 1 → 0, buscando el 6:
+
+| | Ramas hasta la raíz |
+|---|---|
+| Antes | 5 |
+| Tras dos pasadas | 1 |
+| Tras hacerlo por mitades | 3 |
+
+Por mitades aplana menos cada vez, pero cuesta la mitad. Al cabo de unas cuantas búsquedas, el resultado es el mismo.
+
+## Cuánto cuesta
+
+Una búsqueda suelta puede subir `O(log n)`. Pero cada búsqueda cara **abarata las siguientes**. Es [costo amortizado](/fundamentos-y-analisis/analisis-amortizado/que-es-el-costo-amortizado): en promedio, casi un paso. ¿Cuánto es «casi»? Es tan curioso que tiene su propia lección, la que viene.
+
+## Inténtalo
+
+<Construyelo ejercicio="comprime-el-camino" pide="Dos pasadas: primero encuentra la raíz, después vuelve a empezar desde x. Guarda el siguiente antes de cambiar el padre." />
+
+## Dudas frecuentes
+
+**¿Hay que corregir el rango o el tamaño?** El tamaño de la raíz no cambia: siguen siendo los mismos. El rango puede quedar más alto que la altura real, y se deja así.
+
+**¿Necesito las dos mejoras?** Cada una por separado ya da `O(log n)` en promedio. Juntas son mejores, y son cuatro líneas.
+
+**¿Se puede deshacer una unión?** Con compresión, no: se ha perdido la forma anterior. Si necesitas deshacer, usa **solo** rango o tamaño, y guarda los cambios en una pila.
+
+<Ojo>
+
+**Preguntar modifica la estructura.** Si varios hilos preguntan a la vez, están **escribiendo** a la vez. No es seguro sin protección, aunque parezca solo una lectura.
+
+</Ojo>
+
+## En resumen
+
+- Al buscar, **acerca a la raíz** a los que encuentras.
+- Por mitades: cada uno cuelga **de su abuelo**, en una pasada.
+- Con unión por tamaño, cada operación cuesta **casi un paso**.

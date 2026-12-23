@@ -1,0 +1,123 @@
+---
+minutos: 9
+resumen: "Quitar la marca es lo fácil. Lo demás es decidir qué nodos ya no le sirven a nadie."
+preguntas:
+  - pregunta: "Borras «sol» y sigue «sola». ¿Qué nodos se quitan?"
+    opciones:
+      - texto: "Los tres"
+      - texto: "Ninguno: solo la marca"
+        bien: true
+      - texto: "La l"
+    explica: "Todos hacen falta para llegar a «sola»."
+  - pregunta: "¿Cuándo se puede quitar un nodo?"
+    opciones:
+      - texto: "Cuando no tiene hijos"
+      - texto: "Cuando no tiene hijos ni termina otra palabra"
+        bien: true
+      - texto: "Siempre"
+    explica: "Las dos condiciones: si es el final de otra, tiene que quedarse."
+  - pregunta: "¿En qué orden se quitan?"
+    opciones:
+      - texto: "De la última letra hacia la raíz"
+        bien: true
+      - texto: "De la raíz hacia abajo"
+      - texto: "Da igual"
+    explica: "Un padre solo puede sobrar cuando ya se ha quitado su hijo."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Hay que borrar «cama». Si quitas los cuatro nodos del camino, te llevas también «casa» y «caso», que comparten «ca». Si no quitas ninguno, quedan dos letras que no sirven para nada. ¿Dónde está el corte?
+
+## Míralo paso a paso
+
+<Dibujo id="trie-borrar" />
+
+## La idea
+
+1. Baja hasta el final de la palabra. Si no está, no hay nada que hacer.
+2. **Quita la marca.** La palabra ya no está: buscarla dirá que no.
+3. **Vuelve hacia arriba** quitando los nodos que sobran, y para en el primero que haga falta.
+
+Un nodo sobra si cumple **las dos** cosas:
+
+- No tiene hijos.
+- No es el final de otra palabra.
+
+En las tres opciones del dibujo se ven los tres casos:
+
+| Borras | Se quitan | Se para en |
+|---|---|---|
+| cama | a, m | la «a» de «ca»: tiene otro hijo |
+| sola | a | la «l»: termina «sol» |
+| sol | ninguno | la «l»: tiene un hijo |
+
+## El código
+
+La función contesta a una pregunta: **¿ya no hace falta este nodo?** Su padre la escucha y, si es que sí, lo quita:
+
+<ElCodigo algoritmo="trie-borrar" />
+
+Borrando «sola», con «sol» dentro:
+
+| Vuelve de | ¿Marca? | ¿Hijos? | ¿Sobra? |
+|---|---|---|---|
+| a | no | no | sí: se quita |
+| l | sí | no | no |
+| o | no | sí | no |
+| s | no | sí | no |
+
+Es un [postorden](/arboles/arboles/postorden): cada nodo decide **después** de que su hijo haya decidido.
+
+## Cuánto cuesta
+
+Bajar y volver: `O(L)`. La memoria de la recursión, también `O(L)`, y las palabras son cortas.
+
+## Otra manera: con contadores
+
+Si cada nodo guarda cuántas palabras **pasan** por él, como en la [28.3](/arboles/tries/buscar-por-prefijo), no hace falta volver. Resta 1 mientras bajas, y en cuanto un nodo llegue a **0**, corta ahí mismo: todo lo que cuelga era solo de esta palabra.
+
+```
+borrar(palabra)      (ya se sabe que está)
+    n ← raíz
+    para cada letra
+        h ← hijo de n por esa letra
+        restar 1 a h
+        si h quedó en 0
+            quitar h de n
+            terminar
+        n ← h
+    quitar la marca de n
+```
+
+Sin recursión y en una sola pasada.
+
+## ¿Merece la pena quitar los nodos?
+
+Muchas veces, no. Si solo quitas la marca, todo funciona igual. Los nodos sobrantes ocupan memoria y hacen que el autocompletado recorra caminos **que no llevan a nada**. Si borras poco, da lo mismo. Si borras mucho, reconstruir el trie de vez en cuando es más simple que limpiarlo cada vez.
+
+## Inténtalo
+
+<Construyelo ejercicio="nodos-que-se-liberan" pide="Empieza por la última letra. ¿Alguna otra palabra pasa por ese nodo? Si no, sobra, y se mira el anterior." />
+
+## Dudas frecuentes
+
+**¿Y en los lenguajes sin recolector de basura?** En Rust, al quitar un hijo del mapa se libera todo lo suyo, sin hacer nada más. Donde la memoria se gestiona a mano, hay que liberar cada nodo.
+
+**¿Se puede borrar todo un prefijo de golpe?** Sí, y es muy fácil: baja hasta el padre de su último nodo y quita ese hijo. Desaparecen todas a la vez. Si llevas contadores, réstalos en el camino.
+
+<Ojo>
+
+**No olvides la marca al decidir.** Si solo miras que no tenga hijos, al borrar «sola» quitarás también la «l», la «o» y la «s», y «sol» desaparecerá sin que nadie lo haya pedido.
+
+</Ojo>
+
+## En resumen
+
+- **Quita la marca** y vuelve limpiando.
+- Un nodo sobra si no tiene **ni hijos ni marca**.
+- Con contadores, basta con **cortar** donde lleguen a 0.

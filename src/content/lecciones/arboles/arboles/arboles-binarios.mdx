@@ -1,0 +1,102 @@
+---
+minutos: 10
+resumen: "Como mucho dos hijos: izquierdo y derecho. Las formas que puede tener y por qué son las que más verás."
+preguntas:
+  - pregunta: "¿Cuántos hijos puede tener un nodo de un árbol binario?"
+    opciones:
+      - texto: "Exactamente dos"
+      - texto: "Cero, uno o dos"
+        bien: true
+      - texto: "Dos o más"
+    explica: "«Binario» pone un máximo, no una obligación."
+  - pregunta: "¿Qué forma tiene los niveles llenos salvo el último, lleno de izquierda a derecha?"
+    opciones:
+      - texto: "Completo"
+        bien: true
+      - texto: "Perfecto"
+      - texto: "Degenerado"
+    explica: "Es la forma de los montículos, en la sección 27."
+  - pregunta: "Un árbol perfecto tiene 8 hojas. ¿Cuántos nodos en total?"
+    opciones:
+      - texto: "16"
+      - texto: "15"
+        bien: true
+      - texto: "8"
+    explica: "8 + 4 + 2 + 1."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un nodo con cualquier número de hijos es muy libre, y también incómodo: ¿cómo guardas sus hijos?, ¿cuántas preguntas haces en cada uno? Si pones un límite de **dos**, todo se simplifica. En cada nodo solo hay una decisión: **izquierda o derecha**.
+
+## Míralo paso a paso
+
+<Dibujo id="arbol-formas" />
+
+## La idea
+
+En un **árbol binario** cada nodo tiene como mucho dos hijos, y cada uno tiene su nombre: el **izquierdo** y el **derecho**. No son intercambiables. Un nodo con un solo hijo a la izquierda es distinto de uno con ese mismo hijo a la derecha.
+
+## Las formas que tienen nombre
+
+| Forma | Qué cumple |
+|---|---|
+| Perfecto | Todos los niveles llenos |
+| Completo | Llenos, menos el último, de izquierda a derecha |
+| Lleno | Cada nodo tiene 0 o 2 hijos |
+| Degenerado | Cada nodo tiene un solo hijo |
+
+Un árbol perfecto es también completo y lleno. Al revés, no.
+
+- El **perfecto** sirve para hacer cuentas.
+- El **completo** no deja huecos, y se guarda en un arreglo sin gastar en enlaces. Lo usan los montículos.
+- El **lleno** aparece en las expresiones: una suma tiene siempre dos partes.
+- El **degenerado** es el que hay que evitar: tiene la altura de una lista.
+
+## Dos cuentas que verás mucho
+
+**Las hojas son la mitad.** En un árbol perfecto, el último nivel tiene un nodo más que **todos los anteriores juntos**. Con altura 3: arriba 1 + 2 + 4 = 7, y abajo 8.
+
+**Los huecos son n + 1.** Un árbol binario de n nodos tiene 2n sitios para hijos, y n − 1 están ocupados. Quedan 2n − (n − 1) = **n + 1** vacíos. Con 7 nodos, 8 huecos. Son los sitios donde se puede colgar uno nuevo.
+
+## Cómo llega el árbol en los ejercicios
+
+Para poder escribir un árbol en una prueba, lo pasamos **por niveles** en un arreglo. Los hijos de la posición i están en **2i + 1** y **2i + 2**. Donde no hay nodo, hay un `null`.
+
+Por ejemplo, 8, 3, 10, 1, 6, null, 14:
+
+| Posición | Valor | Hijo izquierdo | Hijo derecho |
+|---|---|---|---|
+| 0 | 8 | la 1: 3 | la 2: 10 |
+| 1 | 3 | la 3: 1 | la 4: 6 |
+| 2 | 10 | la 5: no hay | la 6: 14 |
+| 3 | 1 | la 7: no hay | la 8: no hay |
+
+Una posición **no tiene nodo** si se sale del arreglo o si vale `null`. Con esas dos comprobaciones ya puedes recorrerlo entero. Por qué funciona esa cuenta lo verás en la 24.8.
+
+## Inténtalo
+
+<Construyelo ejercicio="cuenta-las-hojas" pide="Escribe primero una función pequeña que diga si en una posición hay nodo. Una hoja es la que no tiene ninguno de los dos." />
+
+## Dudas frecuentes
+
+**¿Un árbol binario está ordenado?** No tiene por qué. «Binario» solo habla del número de hijos. Los que además tienen orden son los **de búsqueda**, en la sección 25.
+
+**¿Y si necesito más de dos hijos?** Hay árboles con muchos: las carpetas, los tries o los árboles B. También se puede convertir cualquiera en binario: el izquierdo es «mi primer hijo» y el derecho, «mi siguiente hermano».
+
+**¿Los nombres son iguales en todas partes?** No del todo. En inglés son *perfect*, *complete* y *full*, y algún libro los usa cambiados. Mira la definición.
+
+<Ojo>
+
+**«Completo» no quiere decir «lleno del todo».** Al último nivel le puede faltar la parte derecha. Lo que no puede haber es un hueco **en medio**.
+
+</Ojo>
+
+## En resumen
+
+- Cada nodo tiene **0, 1 o 2 hijos**, y el lado importa.
+- Lo bueno es que sea **bajo**; el degenerado es una lista.
+- En un árbol perfecto, **la mitad** de los nodos son hojas.

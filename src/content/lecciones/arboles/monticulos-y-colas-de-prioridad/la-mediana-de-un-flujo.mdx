@@ -1,0 +1,120 @@
+---
+minutos: 11
+resumen: "Saber el valor del centro en todo momento, mientras no dejan de llegar datos. Dos montículos que se miran de frente."
+preguntas:
+  - pregunta: "¿Qué guarda cada montículo?"
+    opciones:
+      - texto: "Uno, la mitad baja; el otro, la mitad alta"
+        bien: true
+      - texto: "Uno, los pares; el otro, los impares"
+      - texto: "Los dos, todo"
+    explica: "La mediana está justo en la frontera."
+  - pregunta: "¿De qué tipo es el de la mitad baja?"
+    opciones:
+      - texto: "De mínimos"
+      - texto: "De máximos"
+        bien: true
+      - texto: "Da igual"
+    explica: "Interesa el mayor de los pequeños: el que está pegado al centro."
+  - pregunta: "¿Cuánto pueden diferir sus tamaños?"
+    opciones:
+      - texto: "En 1 como mucho"
+        bien: true
+      - texto: "En nada"
+      - texto: "En lo que sea"
+    explica: "Si no, la frontera ya no estaría en el centro."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un servidor mide cuánto tarda cada respuesta y quiere mostrar la **mediana**: el valor del centro, con la mitad por debajo y la mitad por encima. Es mejor que la media, porque un dato disparatado no la mueve.
+
+Pero llegan miles por segundo. ¿Ordenar todo otra vez con cada uno?
+
+## Míralo paso a paso
+
+<Dibujo id="mediana-flujo" />
+
+## La idea
+
+Para saber la mediana **no hace falta el orden completo**. Basta con conocer a los que están **pegados al centro**. Parte los datos en dos mitades:
+
+- La **mitad baja**. De ella solo interesa **el mayor**: montículo de máximos.
+- La **mitad alta**. De ella solo interesa **el menor**: montículo de mínimos.
+
+Las dos raíces se miran de frente, cada una a un lado del centro.
+
+La mediana sale al momento:
+
+- Si la baja tiene uno más, es **su raíz**.
+- Si tienen los mismos, es **la media** de las dos raíces.
+
+## Mantener el equilibrio
+
+Al meter un dato hay que cuidar dos cosas: que todo lo de la baja sea menor o igual que lo de la alta, y que los tamaños se diferencien en 1 como mucho. Un truco corto lo consigue sin preguntar nada:
+
+1. Mete x en la **baja**.
+2. Pasa la raíz de la baja a la **alta**.
+3. Si la alta tiene más, pasa **su** raíz a la baja.
+
+El paso 2 garantiza el orden: a la alta siempre llega el mayor de los bajos. El 3 garantiza los tamaños.
+
+## El código
+
+<ElCodigo algoritmo="mediana-de-flujo" />
+
+Con 5, 2, 8, 9 y 1:
+
+| Llega | Baja | Alta | Mediana |
+|---|---|---|---|
+| 5 | **5** | | 5 |
+| 2 | **2** | **5** | 3,5 |
+| 8 | 2 **5** | 8 | 5 |
+| 9 | 2 **5** | **8** 9 | 6,5 |
+| 1 | 1 2 **5** | 8 9 | 5 |
+
+En negrita, los que deciden.
+
+## Por qué el truco del signo
+
+Python, JavaScript y Go, en este ejemplo, solo tienen a mano un montículo de **mínimos**. Para que dé el mayor, se guardan los números **con el signo cambiado**: el menor de −5 y −2 es −5, que es el mayor de 5 y 2. Al sacarlo, se le devuelve el signo.
+
+Por eso la mediana con cantidad par se escribe `(altos[0] - bajos[0]) / 2`: el de abajo es negativo, y restar un negativo es sumar.
+
+## Cuánto cuesta
+
+| Manera | Meter | Mediana |
+|---|---|---|
+| Ordenar cada vez | `O(n log n)` | `O(1)` |
+| Arreglo ordenado | `O(n)` | `O(1)` |
+| Dos montículos | `O(log n)` | `O(1)` |
+
+La memoria es `O(n)`: hay que recordar todos, porque cualquiera puede acabar en el centro.
+
+## Inténtalo
+
+<Construyelo ejercicio="medianas-del-flujo" pide="Con dos montículos, o empieza con un arreglo ordenado y búsqueda binaria: también es una buena solución para pocos datos." />
+
+## Dudas frecuentes
+
+**¿Y si solo quiero la mediana de los últimos 100?** Hay que **quitar** el que sale. Con montículos, borrado perezoso. O un árbol ordenado, que borra bien.
+
+**¿Vale para otros porcentajes?** Sí. Para el valor que supera al 90 %, haz que la baja tenga el 90 % de los datos.
+
+**¿Y con miles de millones de datos?** No caben en memoria. Se usan estructuras **aproximadas**, que dan un valor muy cercano con unos pocos kilobytes.
+
+<Ojo>
+
+**No metas mirando solo los tamaños.** Si metes cada dato en la mitad más pequeña sin comparar, un 1 puede acabar en la alta, y la mediana será falsa.
+
+</Ojo>
+
+## En resumen
+
+- **Dos montículos**: máximos para la mitad baja, mínimos para la alta.
+- La mediana está en **las raíces**.
+- Meter, `O(log n)`; preguntar, `O(1)`.

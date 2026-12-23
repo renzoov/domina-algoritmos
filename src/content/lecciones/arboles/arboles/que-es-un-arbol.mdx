@@ -1,0 +1,114 @@
+---
+minutos: 9
+resumen: "Una estructura que se ramifica: carpetas dentro de carpetas, un organigrama, una web. Las palabras que necesitas para hablar de ella."
+preguntas:
+  - pregunta: "¿Cuántos padres tiene un nodo que no es la raíz?"
+    opciones:
+      - texto: "Exactamente uno"
+        bien: true
+      - texto: "Los que quiera"
+      - texto: "Dos"
+    explica: "Si tuviera dos, habría dos caminos hasta él, y dejaría de ser un árbol."
+  - pregunta: "Un árbol tiene 10 nodos. ¿Cuántas ramas tiene?"
+    opciones:
+      - texto: "10"
+      - texto: "9"
+        bien: true
+      - texto: "11"
+    explica: "Cada nodo tiene una rama hacia su padre, menos la raíz."
+  - pregunta: "¿Qué es una hoja?"
+    opciones:
+      - texto: "El nodo de arriba"
+      - texto: "Un nodo sin hijos"
+        bien: true
+      - texto: "Un nodo con un solo hijo"
+    explica: "Ahí se acaba el camino."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Hasta ahora todo iba **en fila**: arreglos, listas, pilas, colas. Pero mira las carpetas de tu ordenador. Dentro de «casa» hay tres, y dentro de una de ellas, dos más. No hay un «siguiente», sino **varios**. Para eso hace falta una estructura que se ramifique.
+
+## Míralo paso a paso
+
+<Dibujo id="arbol-partes" />
+
+## La idea
+
+Un **árbol** está hecho de **nodos**. Cada nodo guarda un dato y sabe cuáles son **sus hijos**. En informática se dibuja al revés que en el campo: la raíz, arriba.
+
+| Palabra | Significa | En el dibujo |
+|---|---|---|
+| Raíz | La única sin padre | casa |
+| Padre | El de justo encima | fotos, de gato |
+| Hijos | Los de justo debajo | playa y gato |
+| Hermanos | Con el mismo padre | fotos y notas |
+| Hoja | Sin hijos | rock |
+| Rama | La línea entre dos | |
+| Subárbol | Un nodo y todo lo suyo | fotos, playa y gato |
+
+Dos más, que salen solas: los **antepasados** de un nodo son su padre, el padre de su padre… hasta la raíz. Sus **descendientes**, todo lo que cuelga de él.
+
+## Las dos reglas
+
+1. **Una sola raíz**, y se llega desde ella a cualquier nodo.
+2. **Un solo padre** para cada uno de los demás.
+
+De ahí sale algo muy útil: entre la raíz y cualquier nodo hay **un único camino**. No se puede dar vueltas. Si una rama volviera hacia arriba, o un nodo tuviera dos padres, sería un **grafo**, que es la ruta 6.
+
+También sale una cuenta: con n nodos hay siempre **n − 1 ramas**, una por cada nodo que tiene padre. Las siete carpetas del dibujo tienen seis ramas.
+
+## Un árbol está hecho de árboles
+
+Es la idea más importante de toda la ruta. Fíjate en «fotos»: tiene debajo «playa» y «gato». Si tapas el resto, **es un árbol completo**, con su propia raíz.
+
+Así que un árbol es: una raíz y, colgando de ella, **otros árboles más pequeños**. Es una definición [recursiva](/fundamentos-y-analisis/recursion/que-es-la-recursion), y por eso casi todo el código de árboles también lo es:
+
+```
+hacer algo con un árbol
+    si está vacío, terminar
+    hacer algo con la raíz
+    para cada hijo
+        hacer lo mismo con su árbol
+```
+
+Con cinco líneas se recorre un árbol de cualquier tamaño y forma.
+
+## Cómo se guarda uno sencillo
+
+Una forma muy corta es anotar **el padre de cada nodo**. Numera las carpetas y usa −1 para la raíz:
+
+| Nodo | 0 casa | 1 fotos | 2 notas | 3 playa |
+|---|---|---|---|---|
+| Padre | −1 | 0 | 0 | 1 |
+
+Cabe en un arreglo de números: −1, 0, 0, 1. Subir es inmediato: el padre del 3 es el 1, y el de este, el 0. Bajar, en cambio, obliga a buscar quién tiene de padre al 1. En el ejercicio le darás la vuelta. Las otras formas de guardarlo están en la 24.8.
+
+## Inténtalo
+
+<Construyelo ejercicio="hijos-de-cada-nodo" pide="Empieza con una lista vacía por nodo. Con una sola pasada por los padres basta." />
+
+## Dudas frecuentes
+
+**¿Una lista enlazada es un árbol?** Sí, uno muy flaco: cada nodo tiene un solo hijo.
+
+**¿Puede estar vacío?** Sí. Un árbol sin nodos es válido, y casi siempre es el **caso base** de la recursión.
+
+**¿Importa el orden de los hijos?** Depende. En las carpetas, no. En un árbol binario, sí: el hijo izquierdo y el derecho no son lo mismo.
+
+**¿Por qué los dibujan al revés?** Por costumbre: se lee de arriba abajo, y el camino empieza en la raíz.
+
+<Ojo>
+
+**No confundas «hijo» con «descendiente».** «gato» es descendiente de «casa», pero no es su hijo: hay una carpeta en medio.
+
+</Ojo>
+
+## En resumen
+
+- Nodos con **un solo padre** y los hijos que quieran; arriba, la **raíz**.
+- n nodos, **n − 1 ramas** y un único camino hasta cada uno.
+- Cada nodo es la raíz de **otro árbol más pequeño**.

@@ -1,0 +1,128 @@
+---
+minutos: 12
+resumen: "Nodos de dos colores y unas pocas reglas que mantienen el árbol bajo. Es el que usan muchas bibliotecas."
+preguntas:
+  - pregunta: "¿De qué color entra un nodo nuevo?"
+    opciones:
+      - texto: "Negro"
+      - texto: "Rojo"
+        bien: true
+      - texto: "Depende del valor"
+    explica: "Así no cambia la cantidad de negros de ningún camino."
+  - pregunta: "¿Qué no puede haber nunca?"
+    opciones:
+      - texto: "Dos negros seguidos"
+      - texto: "Dos rojos seguidos"
+        bien: true
+      - texto: "Una hoja roja"
+    explica: "Un rojo siempre tiene el padre negro."
+  - pregunta: "Todos los caminos tienen 3 negros. ¿Cuántos nodos tiene el más largo, como mucho?"
+    opciones:
+      - texto: "3"
+      - texto: "6"
+        bien: true
+      - texto: "9"
+    explica: "Intercalando un rojo entre cada dos negros."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+El AVL es muy estricto y rota bastante. Si tu programa inserta y borra sin parar, quizá prefieras un árbol **algo más alto** que se corrija **con menos trabajo**. Ese equilibrio lo da el rojinegro.
+
+## Míralo paso a paso
+
+<Dibujo id="rojinegro" />
+
+## La idea
+
+Cada nodo tiene un **color**, rojo o negro. No significa nada para los datos: es una marca para controlar la altura. Las reglas:
+
+1. La raíz es **negra**.
+2. Un rojo no puede tener un hijo **rojo**.
+3. Desde la raíz hasta cualquier hueco se pasa por **los mismos negros**.
+
+La tercera dice que, contando solo los negros, el árbol es **perfecto**. Los rojos son los añadidos.
+
+## Por qué eso lo mantiene bajo
+
+El camino más corto posible es todo negro. El más largo alterna: negro, rojo, negro, rojo… Los dos tienen los mismos negros, así que el largo mide **como mucho el doble** que el corto.
+
+De ahí sale que la altura no pasa de unas 2 veces el logaritmo. Con un millón de datos, menos de 40 miradas.
+
+## Arreglar sin contar
+
+Un nodo nuevo entra en **rojo**. Así la regla 3 se cumple siempre, y solo puede fallar la 2: que su padre también sea rojo.
+
+La versión clásica tiene muchos casos. Aquí usamos una más corta, de Robert Sedgewick, que añade una norma: **los rojos, solo a la izquierda**. Al volver hacia arriba, en cada nodo:
+
+| Si… | Entonces |
+|---|---|
+| Rojo a la derecha y no a la izquierda | Rotar a la izquierda |
+| Dos rojos seguidos por la izquierda | Rotar a la derecha |
+| Los dos hijos son rojos | Pasarlos a negro, y él a rojo |
+
+La última empuja el rojo **hacia arriba**, donde quizá haya que seguir corrigiendo. Si llega a la raíz, se pinta de negro, y todos los caminos ganan un negro a la vez.
+
+## El código
+
+<ElCodigo algoritmo="arbol-rojinegro" />
+
+Los tres primeros números, 1, 2 y 3:
+
+| Llega | Qué pasa |
+|---|---|
+| 1 | Entra rojo; es la raíz: negro |
+| 2 | Rojo a la derecha: rota. Sube el 2, y el 1 queda rojo |
+| 3 | Rojo a la derecha; el 1 ya es rojo: los dos pasan a negro |
+
+Queda el 2 arriba, con el 1 y el 3, todos negros. Sin medir ninguna altura.
+
+Fíjate en las rotaciones: el que sube **hereda el color** del que baja, y el que baja se vuelve rojo. Desde fuera, nadie nota el cambio.
+
+## Frente al AVL
+
+| | AVL | Rojinegro |
+|---|---|---|
+| Altura máxima | 1,44 log n | 2 log n |
+| Extra por nodo | La altura | Un bit |
+| Rotaciones al insertar | 2 | 2 |
+| Rotaciones al borrar | `O(log n)` | 3 |
+| Destaca en | Buscar | Insertar y borrar |
+
+Las rotaciones del rojinegro son las de la versión **clásica**. La corta hace alguna más. En la práctica, la diferencia entre los dos es pequeña.
+
+## Dónde está
+
+En `TreeMap` y `TreeSet` de Java, en `SortedSet` de C# y dentro del núcleo de Linux, que lo usa, por ejemplo, para decidir qué programa pasa ahora por el procesador.
+
+La idea es de Rudolf Bayer, en 1972. El nombre y los colores los pusieron Leonidas Guibas y Robert Sedgewick en 1978.
+
+## Inténtalo
+
+<Construyelo ejercicio="reglas-del-rojinegro" pide="Que cada llamada devuelva cuántos negros hay hasta un hueco, o 0 si algo está mal. ¿Qué devuelve un hueco?" />
+
+## Dudas frecuentes
+
+**¿Me tengo que aprender los casos?** No. Aprende las reglas y por qué limitan la altura. Los casos se consultan.
+
+**¿Y borrar?** Es la parte más enredada: quitar un negro deja un camino con uno de menos. Hay que tomarlo prestado de un hermano. Si te interesa, es más fácil de entender con los árboles 2-3, en la siguiente lección.
+
+**¿Por qué dos colores y no una altura?** Porque un bit basta y casi nunca hay que tocarlo.
+
+<Ojo>
+
+**El hueco cuenta como negro.** Si tu función falla con un nodo vacío, es que has olvidado ese caso.
+
+**Un nodo negro con un solo hijo negro es ilegal.** Un lado tendría un negro más que el otro.
+
+</Ojo>
+
+## En resumen
+
+- Colores para limitar la altura: **sin rojos seguidos** y **mismos negros** en cada camino.
+- El camino largo mide **el doble** que el corto como mucho.
+- Algo más alto que el AVL, y con menos arreglos al borrar.

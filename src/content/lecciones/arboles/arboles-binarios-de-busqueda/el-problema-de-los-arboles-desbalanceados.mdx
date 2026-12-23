@@ -1,0 +1,121 @@
+---
+minutos: 9
+resumen: "Si los datos llegan ordenados, el árbol se convierte en una lista. Y los datos llegan ordenados muy a menudo."
+preguntas:
+  - pregunta: "Insertas 1, 2, 3, …, 1000 en un árbol de búsqueda. ¿Qué altura tiene?"
+    opciones:
+      - texto: "9"
+      - texto: "999"
+        bien: true
+      - texto: "500"
+    explica: "Cada uno se cuelga a la derecha del anterior."
+  - pregunta: "¿Cuánto cuesta en total construir ese árbol?"
+    opciones:
+      - texto: "O(n)"
+      - texto: "O(n log n)"
+      - texto: "O(n²)"
+        bien: true
+    explica: "0 + 1 + 2 + … + 999 pasos."
+  - pregunta: "¿Qué arregla el problema de verdad?"
+    opciones:
+      - texto: "Que el árbol se recoloque solo al insertar y al borrar"
+        bien: true
+      - texto: "Usar un ordenador más rápido"
+      - texto: "Recorrerlo en inorden"
+    explica: "Es lo que hacen los árboles balanceados."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tu programa guarda pedidos en un árbol de búsqueda, por número de pedido. En las pruebas vuela. En producción, con cien mil pedidos, cada búsqueda tarda una eternidad. No has cambiado nada. ¿Qué pasa?
+
+Los números de pedido llegan así: 1, 2, 3, 4…
+
+## Míralo paso a paso
+
+<Dibujo id="abb-desbalance" />
+
+## La idea
+
+Insertar nunca mueve a nadie, y esa era su gracia. También es su problema: **el árbol no corrige los errores**. Si cada valor es mayor que todos los anteriores, siempre va al final de la derecha, y queda una lista enlazada.
+
+No solo pasa con datos ordenados. Prueba «Alternando»: 1, 7, 2, 6, 3, 5, 4. Va en zigzag, y la altura también es 6. Cada nodo tiene un solo hijo.
+
+## Con números
+
+| Valores | Altura ideal | En orden |
+|---|---|---|
+| 7 | 2 | 6 |
+| 1000 | 9 | 999 |
+| 100 000 | 16 | 99 999 |
+
+Construirlo también es lento. Para insertar el número k hay que bajar por los k − 1 anteriores:
+
+0 + 1 + 2 + … + (n − 1) = n(n − 1) ÷ 2
+
+Con cien mil pedidos, unos **5000 millones** de pasos, en lugar de menos de dos millones. Es la misma [suma](/fundamentos-y-analisis/las-matematicas-que-necesitas/sumatorias) que hace lentos los ordenamientos básicos.
+
+Y hay otro riesgo: con altura 99 999, las funciones recursivas pueden desbordar la pila.
+
+## ¿Y si llegan al azar?
+
+Entonces va bien. La altura media, con n valores al azar, crece como el logaritmo: con mil, alrededor de 20, y con un millón, alrededor de 50. No es lo ideal, pero sirve.
+
+Es lo mismo que pasaba con el [peor caso de quicksort](/buscar-y-ordenar/quicksort/el-peor-caso): el que decide es quien queda «arriba». Un mal pivote y una mala raíz son la misma mala suerte.
+
+El problema es que no eliges el orden de tus datos. Y los datos reales **casi nunca** llegan al azar:
+
+- Fechas, que crecen siempre.
+- Números de factura o de usuario.
+- Listas de clientes, ordenadas por nombre.
+
+## Cuatro salidas
+
+| Salida | Cuándo sirve |
+|---|---|
+| Mezclar antes de insertar | Los tienes todos al principio |
+| Construirlo desde el medio | Ya están ordenados y no cambian |
+| Reconstruirlo cada cierto tiempo | Cambian poco |
+| Que se balancee solo | Siempre |
+
+La segunda es muy corta:
+
+```
+construir(lista ordenada)
+    si está vacía, devolver vacío
+    m ← el del medio
+    izq ← construir(los de antes)
+    der ← construir(los de después)
+    devolver nodo(m, izq, der)
+```
+
+Con 1 2 3 4 5 6 7, el 4 es la raíz; el 2 y el 6, sus hijos. Altura 2, la mejor posible, en `O(n)`.
+
+La cuarta es la que usan las bibliotecas de tu lenguaje, y la próxima sección entera.
+
+## Inténtalo
+
+<Construyelo ejercicio="altura-tras-insertar" pide="Puedes construir el árbol y medirlo. O pensar: el primero es la raíz; ¿qué valores van a cada lado, y en qué orden?" />
+
+## Dudas frecuentes
+
+**Entonces, ¿un árbol de búsqueda simple sirve para algo?** Para aprender, y como base de los demás. Buscar, el siguiente y los recorridos son **iguales** en los balanceados. Solo cambian insertar y borrar.
+
+**¿Cuándo está «desbalanceado»?** Cada tipo de árbol pone su propia norma. La idea común: la altura tiene que ser proporcional al logaritmo de n.
+
+**¿Un árbol perfecto es la meta?** No. Mantenerlo perfecto obligaría a mover demasiado en cada inserción. Basta con «casi».
+
+<Ojo>
+
+**Tus pruebas pueden esconderlo.** Con diez datos, o con datos al azar, todo va rápido. Prueba siempre con los datos **ya ordenados** y con muchos.
+
+</Ojo>
+
+## En resumen
+
+- Datos en orden dan una **lista**: buscar cuesta `O(n)` y construir, `O(n²)`.
+- Al azar va bien, pero **no lo eliges tú**.
+- La solución de verdad: que el árbol **se recoloque solo**.

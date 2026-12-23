@@ -1,0 +1,127 @@
+---
+minutos: 9
+resumen: "Sin alturas ni colores: cada vez que usas un nodo, sube hasta la raíz. Lo que más usas queda siempre a mano."
+preguntas:
+  - pregunta: "¿Qué hace un splay después de encontrar un valor?"
+    opciones:
+      - texto: "Nada"
+      - texto: "Lo sube hasta la raíz"
+        bien: true
+      - texto: "Lo borra"
+    explica: "Si lo vuelves a pedir, estará a la primera."
+  - pregunta: "¿Cuánto cuesta cada operación?"
+    opciones:
+      - texto: "O(log n) siempre"
+      - texto: "O(log n) amortizado"
+        bien: true
+      - texto: "O(1)"
+    explica: "Una suelta puede costar O(n), pero muchas seguidas, no."
+  - pregunta: "En línea (abuelo, padre y nodo al mismo lado), ¿quién rota primero?"
+    opciones:
+      - texto: "El padre"
+      - texto: "El abuelo"
+        bien: true
+      - texto: "El nodo"
+    explica: "Ese orden es el que acorta el camino a la mitad."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+En casi todos los programas, unos pocos datos se piden **muchísimo** y el resto casi nada. Un árbol equilibrado los trata a todos igual: el más pedido puede estar en una hoja, y cada vez pagas el camino entero.
+
+¿Y si el árbol se adaptara a lo que usas?
+
+## Míralo paso a paso
+
+Un árbol malísimo, todo hacia un lado:
+
+<Dibujo id="splay" />
+
+## La idea
+
+Un **splay** es un árbol de búsqueda con una costumbre: **el último nodo que tocas sube hasta la raíz**, con rotaciones. Al buscarlo, al insertarlo o al borrarlo.
+
+Es lo que haces con los papeles de tu mesa: el que acabas de usar lo dejas encima. Los que nunca usas se van al fondo.
+
+No guarda **nada** extra: ni altura, ni color, ni prioridad.
+
+## Subir de dos en dos
+
+No vale rotar siempre con el padre. Se mira también al **abuelo**:
+
+| Situación | Qué se hace |
+|---|---|
+| No hay abuelo | Una rotación |
+| Zigzag | Rota el padre y después el abuelo |
+| En línea | Rota el **abuelo** y después el padre |
+
+```
+subir(x)
+    mientras x tenga padre p
+        a ← el padre de p
+        si no hay a
+            rotar p
+        si no, si a, p y x van en línea
+            rotar a, después p
+        si no
+            rotar p, después a
+```
+
+El tercer caso es el importante. Si en una línea rotas primero el padre, el nodo sube igual, pero el árbol sigue siendo **otra línea**. Rotando primero el abuelo, además de subir, el camino se **dobla**: todo lo que estaba por debajo queda más o menos a la mitad de profundidad.
+
+Míralo en el dibujo, buscando el 1 en una fila de siete:
+
+| Momento | Altura |
+|---|---|
+| Al empezar | 6 |
+| Tras subir hasta la raíz | 4 |
+
+## Cuánto cuesta
+
+Una búsqueda suelta puede costar `O(n)`: la primera del dibujo miró los siete nodos. Pero al hacerlo **arregló** el árbol, y las siguientes salen baratas.
+
+En total, m operaciones cuestan `O(m log n)`. Es un costo [amortizado](/fundamentos-y-analisis/analisis-amortizado/que-es-el-costo-amortizado), como el arreglo que crece.
+
+| | AVL | Splay |
+|---|---|---|
+| Una operación | `O(log n)` | hasta `O(n)` |
+| Muchas seguidas | `O(log n)` cada una | `O(log n)` de media |
+| Pedir siempre lo mismo | `O(log n)` | `O(1)` |
+| Extra por nodo | La altura | Nada |
+
+## Lo malo
+
+**Buscar modifica el árbol.** Es raro, y tiene consecuencias: dos hilos no pueden buscar a la vez sin estorbarse, y ni siquiera puedes leer un árbol compartido sin cambiarlo.
+
+**Una operación puede tardar mucho.** En un programa que debe responder siempre en un tiempo fijo, no sirve.
+
+Por eso se usa menos que el rojinegro. Aparece en algún recolector de basura, en editores de texto y en compresión de datos. Lo publicaron Daniel Sleator y Robert Tarjan en 1985.
+
+## La misma idea en una lista
+
+Mover al frente lo que usas funciona también con una lista sencilla, y es la mejor forma de notar el efecto:
+
+<Construyelo ejercicio="mover-al-frente" pide="Busca, suma la posición y mueve ese elemento al principio. Después, el siguiente pedido." />
+
+## Dudas frecuentes
+
+**¿Y si busco algo que no está?** Sube el último nodo que miraste. Así tampoco se puede abusar del árbol pidiendo muchas veces algo que no existe y está muy hondo.
+
+**¿Cómo se borra?** Sube el nodo a la raíz, quítalo, y une los dos lados: sube el mayor de la izquierda, que no tendrá hijo derecho, y cuelga ahí la derecha.
+
+**¿No es lo mismo que una caché?** Se parece mucho: aprovecha que lo usado hace poco se volverá a usar. Una caché de verdad, la LRU, la verás en la sección 32.
+
+<Ojo>
+
+**No lo uses con recorridos en orden repetidos desde cero** ni con pedidos repartidos por igual: haces todas las rotaciones y no ganas nada frente a un AVL.
+
+</Ojo>
+
+## En resumen
+
+- Lo que usas **sube a la raíz**.
+- En línea, rota **primero el abuelo**: así se acorta el camino.
+- `O(log n)` **amortizado**; buscar también cambia el árbol.

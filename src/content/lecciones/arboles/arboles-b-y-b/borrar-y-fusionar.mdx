@@ -1,0 +1,117 @@
+---
+minutos: 10
+resumen: "Si un nodo se queda con pocas claves, le pide una a un hermano. Y si al hermano no le sobran, se juntan."
+preguntas:
+  - pregunta: "Un nodo se queda por debajo del mínimo. ¿Qué se intenta primero?"
+    opciones:
+      - texto: "Pedir prestada una clave a un hermano"
+        bien: true
+      - texto: "Borrar el nodo"
+      - texto: "Reconstruir el árbol"
+    explica: "No cambia el número de nodos, y el padre no pierde claves."
+  - pregunta: "¿Por qué el préstamo pasa por el padre?"
+    opciones:
+      - texto: "Por costumbre"
+      - texto: "Porque la clave del padre está entre los dos hermanos"
+        bien: true
+      - texto: "Porque es más rápido"
+    explica: "Si pasara directamente, el separador dejaría de separar."
+  - pregunta: "¿Cuándo pierde un nivel el árbol?"
+    opciones:
+      - texto: "Al borrar una hoja"
+      - texto: "Cuando la raíz se queda sin claves"
+        bien: true
+      - texto: "Nunca"
+    explica: "Su único hijo pasa a ser la raíz."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Borrar deja huecos. Con unos pocos no pasa nada, pero si borras mucho, el árbol se llena de nodos casi vacíos y vuelve a ser alto. La regla de la **mitad** hay que defenderla también al borrar.
+
+## Míralo paso a paso
+
+Aquí el mínimo es una clave por nodo. Mira los tres casos en orden:
+
+<Dibujo id="b-borrar" />
+
+## La idea
+
+Quita la clave de su hoja. Después:
+
+**1. Sigue llena hasta la mitad.** Has terminado. Es lo más frecuente.
+
+**2. Le falta una, y a un hermano le sobra.** Pide **prestado**, pasando por el padre: la clave que los separa **baja**, y una del hermano **sube** a su lugar.
+
+**3. Le falta una, y a ningún hermano le sobra.** **Fusiona**: el nodo, su hermano y la clave que los separa se juntan en uno. El padre pierde una clave y un hijo.
+
+El caso 3 es dividir, pero al revés. Y como el padre pierde una clave, puede que ahora sea **él** quien esté por debajo. Se repite hacia arriba.
+
+## Por qué el préstamo gira
+
+En el dibujo, la hoja vacía está a la izquierda del 30, y la hermana tiene 37 y 45. Si le dieras el 37 directamente:
+
+```
+      [30 | 60]
+      /    |
+   [37]   [45]      ← ¡mal!
+```
+
+El 37 estaría a la izquierda del 30. Quien lo busque irá a la derecha y no lo encontrará.
+
+En cambio, el 30 baja y el 37 sube. Ahora 30 < 37 < 45, y todo está en su sitio. Es una [rotación](/arboles/arboles-balanceados/rotaciones), con nodos grandes.
+
+## Por qué la fusión siempre cabe
+
+El mínimo es la mitad del máximo. El nodo tiene **una menos** que el mínimo; su hermano, justo el mínimo; y se añade la del padre:
+
+(mínimo − 1) + mínimo + 1 = 2 × mínimo ≤ máximo
+
+Con un máximo de 200 y un mínimo de 100: 99 + 100 + 1 = **200**. Justo.
+
+## Y si la clave no está en una hoja
+
+Es el mismo truco de la [25.4](/arboles/arboles-binarios-de-busqueda/borrar): cámbiala por la **menor de su derecha**, que siempre está en una hoja, y borra esa de la hoja.
+
+| Paso | Qué se hace |
+|---|---|
+| 1 | Borrar el 30, que está en la raíz |
+| 2 | La menor de su derecha es el 37 |
+| 3 | La raíz pasa a tener el 37 |
+| 4 | Se borra el 37 de su hoja |
+| 5 | Si esa hoja se queda corta, casos 2 o 3 |
+
+## Perder un nivel
+
+Si las fusiones llegan hasta la raíz y se queda **sin claves**, solo le queda un hijo. Ese hijo es la nueva raíz, y el árbol baja un nivel. Entra por la raíz y sale por la raíz: las hojas siguen al mismo nivel **siempre**.
+
+## Lo que hacen de verdad las bases de datos
+
+Muchas **no cumplen la regla al pie de la letra**. PostgreSQL, por ejemplo, no fusiona hojas medio vacías: espera a que una quede **vacía del todo** para reciclarla. ¿Por qué? Porque lo normal es que en un hueco pronto entre otra clave, y fusionar para volver a dividir es trabajo perdido.
+
+La teoría da la garantía. La práctica elige cuándo merece la pena.
+
+## Inténtalo
+
+<Construyelo ejercicio="presta-o-fusiona" pide="Mira cuántas tiene la hermana. Si pasan del mínimo, gira la última; si no, une las tres partes en orden." />
+
+## Dudas frecuentes
+
+**¿A qué hermano se le pide?** A cualquiera de los dos que tenga de sobra. Se suele mirar primero el izquierdo.
+
+**¿Y si presta más de una?** También se puede, repartiendo a partes iguales. Así se tarda más en volver a tener el problema.
+
+<Ojo>
+
+**Con el préstamo entre nodos que no son hojas, viaja también un hijo.** El que estaba en el borde del hermano pasa al borde del otro. Si lo olvidas, sobra un hijo en un lado y falta en el otro.
+
+</Ojo>
+
+## En resumen
+
+- Le sobra: **nada**. Hermano con de sobra: **préstamo** pasando por el padre. Si no: **fusión**.
+- La fusión puede **subir** hasta la raíz y quitar un nivel.
+- En la práctica se fusiona **menos** de lo que dice la teoría.

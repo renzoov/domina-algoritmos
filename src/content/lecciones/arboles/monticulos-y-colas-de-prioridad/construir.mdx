@@ -1,0 +1,120 @@
+---
+titulo: "Construir en O(n)"
+minutos: 10
+resumen: "Convertir un arreglo cualquiera en montículo cuesta O(n), no O(n log n). El truco es empezar por abajo."
+preguntas:
+  - pregunta: "¿Por dónde se empieza a hundir?"
+    opciones:
+      - texto: "Por la raíz"
+      - texto: "Por el último que tiene hijos"
+        bien: true
+      - texto: "Por la última hoja"
+    explica: "Las hojas ya son montículos de un solo nodo."
+  - pregunta: "¿Por qué cuesta O(n) y no O(n log n)?"
+    opciones:
+      - texto: "Casi todos los nodos están abajo y se hunden muy poco"
+        bien: true
+      - texto: "Porque no se compara"
+      - texto: "Porque los datos ya están ordenados"
+    explica: "La mitad no se mueve, y un cuarto baja un nivel como mucho."
+  - pregunta: "¿Hay algo más rápido para un montículo ya hecho?"
+    opciones:
+      - texto: "Sí, siempre"
+      - texto: "No: hay que mirar todos los datos al menos una vez"
+        bien: true
+      - texto: "Con recursión"
+    explica: "Si dejas uno sin mirar, podría ser el menor."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tienes un millón de datos y quieres un montículo. Puedes meterlos uno a uno: un millón de inserciones, `O(n log n)`. Funciona. Pero cada una puede subir hasta la raíz, 20 niveles. ¿No hay algo mejor si ya los tienes **todos**?
+
+## Míralo paso a paso
+
+<Dibujo id="monticulo-construir" />
+
+## La idea
+
+Mira el arreglo desordenado como si ya fuera el árbol. La forma está bien; falta el orden. Y ahora empieza **por abajo**:
+
+1. Las hojas no tienen hijos: ya son montículos de un nodo.
+2. Ve al **último padre**, en la posición n ÷ 2 − 1, y **húndelo**. Ahora él y sus hijos forman un montículo.
+3. Sigue hacia atrás, hasta la raíz.
+
+Cuando hundes un nodo, sus dos lados **ya son montículos**. Es la condición que necesita `hundir`, y por eso no se puede empezar por arriba.
+
+La idea es de Robert Floyd, en 1964.
+
+## El código
+
+<ElCodigo algoritmo="monticulo-construir" />
+
+Con 9 7 5 3 8 2 1:
+
+| Se hunde | Qué pasa | Queda |
+|---|---|---|
+| posición 2, el 5 | cambia con el 1 | 9 7 1 3 8 2 5 |
+| posición 1, el 7 | cambia con el 3 | 9 3 1 7 8 2 5 |
+| posición 0, el 9 | con el 1 y con el 2 | 1 3 2 7 8 9 5 |
+
+Cuatro cambios en total.
+
+## Por qué es O(n)
+
+Parece `O(n log n)`: n ÷ 2 nodos, y hundir cuesta `O(log n)`. Es cierto como **límite**, pero exagera, porque casi todos los nodos están **muy abajo**:
+
+| Nodos | Bajan como mucho |
+|---|---|
+| La mitad (hojas) | 0 |
+| Un cuarto | 1 |
+| Un octavo | 2 |
+| Un dieciseisavo | 3 |
+| … | … |
+| La raíz | log n |
+
+La suma es n × (1/4 + 2/8 + 3/16 + 4/32 + …). Lo de dentro del paréntesis, aunque no acabe nunca, **no pasa de 1**. En total, menos de n cambios.
+
+Con un millón de datos:
+
+| Manera | Cambios, como mucho |
+|---|---|
+| Meter uno a uno | unos 18 millones |
+| Construir desde abajo | 1 millón |
+
+¿Por qué la otra es peor? Porque meter **sube**, y la mitad de los nodos, los de abajo, tienen el camino **más largo** hacia arriba. Al hundir, esa mitad no tiene camino. Es la misma cuenta con los pesos al revés.
+
+## Cuándo usar cada una
+
+- Los tienes todos: **construye**.
+- Llegan poco a poco: **mete**.
+
+En las bibliotecas: `heapify` en Python, `heap.Init` en Go, `BinaryHeap::from` en Rust, y en Java y C#, pasando los datos al crear la cola.
+
+## Inténtalo
+
+<Construyelo ejercicio="cambios-al-construir" pide="Construye el montículo y cuenta los intercambios. Son siempre menos que datos." />
+
+## Dudas frecuentes
+
+**¿Sale el mismo montículo que metiendo uno a uno?** No tiene por qué. Los dos son válidos.
+
+**Si construir es `O(n)`, ¿puedo ordenar en `O(n)`?** No. Construir no ordena. Después hay que sacar n veces, y cada una cuesta `O(log n)`. El [límite de n log n](/buscar-y-ordenar/ordenar-sin-comparar/el-limite-de-n-log-n) sigue ahí.
+
+**¿Por qué no empiezo por la raíz?** Prueba con 2 3 1 0: hundes el 2, que cambia con el 1; después el 3, que cambia con el 0. Queda 1 0 2 3, y el 0 debajo del 1. Mal.
+
+<Ojo>
+
+**El ciclo va hacia atrás y llega al 0 incluido.** Si paras en 1, la raíz se queda sin hundir, que es la que más lo necesita.
+
+</Ojo>
+
+## En resumen
+
+- Hunde desde **n ÷ 2 − 1** hasta **0**.
+- Cuesta `O(n)`: casi todos los nodos están abajo y **bajan poco**.
+- Si tienes todos los datos, **construye**; no los metas uno a uno.

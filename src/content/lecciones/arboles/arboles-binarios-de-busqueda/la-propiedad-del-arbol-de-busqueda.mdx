@@ -1,0 +1,113 @@
+---
+minutos: 9
+resumen: "Los menores a la izquierda y los mayores a la derecha, en todos los nodos. Una regla corta que convierte un árbol en un buscador."
+preguntas:
+  - pregunta: "En un árbol de búsqueda con raíz 8, ¿qué hay en todo su lado izquierdo?"
+    opciones:
+      - texto: "Solo su hijo es menor que 8"
+      - texto: "Todos los valores son menores que 8"
+        bien: true
+      - texto: "Los que llegaron primero"
+    explica: "La regla habla del subárbol entero, no solo del hijo."
+  - pregunta: "¿Qué recorrido saca los valores en orden?"
+    opciones:
+      - texto: "Preorden"
+      - texto: "Inorden"
+        bien: true
+      - texto: "Por niveles"
+    explica: "Los menores, él, los mayores."
+  - pregunta: "El 6 es hijo derecho del 3, y el 3 es hijo izquierdo del 8. ¿Entre qué valores tiene que estar?"
+    opciones:
+      - texto: "Entre 3 y 8"
+        bien: true
+      - texto: "Es mayor que 3 y nada más"
+      - texto: "Entre 0 y 8"
+    explica: "Cada antepasado pone un límite."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+En un arreglo ordenado, la [búsqueda binaria](/buscar-y-ordenar/busqueda/busqueda-binaria) encuentra cualquier dato en `O(log n)`. Pero **insertar** uno obliga a mover los demás: `O(n)`. En una lista enlazada pasa al revés: insertar es fácil, y buscar, lento.
+
+¿Se puede tener las dos cosas? Hace falta algo que esté **ordenado** y que no obligue a **mover** nada.
+
+## Míralo paso a paso
+
+<Dibujo id="abb-propiedad" />
+
+## La idea
+
+Un **árbol binario de búsqueda** es un árbol binario con una regla, que se cumple en **todos** sus nodos:
+
+> A la izquierda, solo valores menores. A la derecha, solo valores mayores.
+
+En inglés se llama *binary search tree*, o BST.
+
+Piensa en lo que hace la búsqueda binaria: mira el del medio y descarta una mitad. En el árbol, **la raíz es ese «medio»**, y las dos mitades ya están separadas. La diferencia es que ahora van unidas con enlaces, y meter un valor nuevo es añadir un nodo.
+
+## Cada antepasado pone un límite
+
+Este es el detalle que más se olvida: la regla habla de **todo el subárbol**, no solo del hijo. Mira qué puede haber en el lugar del 4, bajando desde la raíz:
+
+| Se baja por | Lado | Debe estar |
+|---|---|---|
+| 8 | izquierda | por debajo de 8 |
+| 3 | derecha | entre 3 y 8 |
+| 6 | izquierda | entre 3 y 6 |
+
+Al empezar cabe cualquier número. Cada paso a la **izquierda** pone un techo, y cada paso a la **derecha**, un suelo. Al final queda un hueco pequeño, entre 3 y 6, donde solo caben el 4 y el 5 (si son enteros).
+
+Eso explica por qué buscar funciona: cada valor tiene **un único sitio posible**.
+
+## Lo que sale gratis
+
+Si la regla se cumple, sin guardar nada más tienes:
+
+- **El orden.** El [inorden](/arboles/arboles/inorden) da los valores de menor a mayor.
+- **El menor**, bajando siempre a la izquierda. **El mayor**, siempre a la derecha.
+- **El siguiente** de cualquier valor.
+- **Los que están entre dos números**, sin mirar los demás.
+
+Una [tabla hash](/estructuras-lineales/tablas-hash/que-es-una-tabla-hash) busca aún más rápido, pero **pierde el orden**. No sabe responder «¿cuál es la siguiente cita después de las 10?».
+
+| Costo | Arreglo | Hash | Árbol |
+|---|---|---|---|
+| Buscar | log n | 1 | altura |
+| Insertar | n | 1 | altura |
+| El siguiente | log n | n | altura |
+| En orden | n | ordenar | n |
+
+El arreglo es uno ordenado. Fíjate en que pone «altura», no `O(log n)`. Con buena forma son lo mismo. Con mala, no, y es el tema de la 25.7.
+
+## Un mismo conjunto, muchos árboles
+
+Los números 1, 2 y 3 caben de **cinco** maneras distintas, y todas cumplen la regla: con el 2 arriba, con el 1 arriba y todo a la derecha… La regla dice cómo se coloca, pero no **qué forma** tendrá. Eso depende del orden en que llegaron.
+
+## Inténtalo
+
+<Construyelo ejercicio="que-valores-caben" pide="Sube desde la posición hasta la raíz. Si venías de la izquierda, el padre es un techo; si venías de la derecha, un suelo. Quédate con el primero de cada uno." />
+
+## Dudas frecuentes
+
+**¿Y los repetidos?** Hay que decidirlo. Aquí **no se admiten**, como en un conjunto. Si los necesitas, guarda en cada nodo **cuántas veces** aparece.
+
+**¿Solo sirve con números?** Con cualquier cosa que se pueda comparar: textos, fechas, o tus propios datos si dices cómo.
+
+**¿Puede guardar algo más que el valor?** Sí. Lo normal es una **llave**, que decide el sitio, y un **dato** que va con ella. Así se hace un diccionario ordenado.
+
+<Ojo>
+
+**No basta con mirar a los hijos.** Un 9 como hijo derecho del 3 parece correcto: 9 es mayor que 3. Pero si el 3 está a la izquierda del 8, el 9 no puede estar ahí.
+
+**No cambies un valor que ya está en el árbol.** Si conviertes el 6 en un 20, se queda en un sitio donde nadie lo buscará. Bórralo e insértalo de nuevo.
+
+</Ojo>
+
+## En resumen
+
+- **Menores a la izquierda, mayores a la derecha**, en todos los nodos y para todo el subárbol.
+- Cada valor tiene un **único sitio** posible.
+- Busca, inserta y **mantiene el orden**.

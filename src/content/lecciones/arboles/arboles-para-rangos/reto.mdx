@@ -1,0 +1,76 @@
+---
+titulo: "Reto: los menores a la derecha"
+minutos: 25
+resumen: "Elige la estructura de cada caso y cuenta, para cada número, cuántos menores tiene a su derecha."
+preguntas:
+  - pregunta: "Los datos no cambian y quieres sumas. ¿Cuánto cuesta cada una con prefijos?"
+    opciones:
+      - texto: "Una resta"
+        bien: true
+      - texto: "Un logaritmo"
+      - texto: "Recorrer el tramo"
+    explica: "Lo acumulado hasta el final menos lo acumulado antes del principio."
+  - pregunta: "¿Qué devuelve un nodo que está fuera, si se piden mínimos?"
+    opciones:
+      - texto: "0"
+      - texto: "Infinito"
+        bien: true
+      - texto: "−1"
+    explica: "El neutro: no cambia el mínimo."
+  - pregunta: "¿Qué significa «pendiente» en un nodo perezoso?"
+    opciones:
+      - texto: "Que su suma está mal"
+      - texto: "Que a sus hijos les falta ese cambio"
+        bien: true
+      - texto: "Que hay que borrarlo"
+    explica: "Su propia suma siempre está al día."
+  - pregunta: "¿Qué casillas suma un Fenwick para los 12 primeros?"
+    opciones:
+      - texto: "12 y 8"
+        bien: true
+      - texto: "12, 11 y 10"
+      - texto: "12 y 6"
+    explica: "1100, y al quitar el último 1, 1000."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Este reto junta la sección: resumir tramos, elegir estructura y usar un Fenwick para contar.
+
+## Primera parte
+
+<Clasifica titulo="¿Con qué respondes?" pide="¿Cambian los datos? ¿La operación se puede deshacer?" opciones={["Prefijos", "Fenwick", "Tabla dispersa", "Segmentos"]} casos={[{ texto: "Lluvia total entre dos fechas de un registro histórico.", es: "Prefijos", porque: "Sumas, y el pasado no cambia." }, { texto: "Puntos totales de un tramo de jugadores, que ganan puntos sin parar.", es: "Fenwick", porque: "Sumas con cambios de uno en uno." }, { texto: "La temperatura mínima entre dos minutos de un registro cerrado.", es: "Tabla dispersa", porque: "Mínimo, y sin cambios." }, { texto: "El precio mínimo de un tramo de productos, con precios que cambian.", es: "Segmentos", porque: "El mínimo no se deshace, y hay cambios." }, { texto: "Sumar 5 a mil posiciones y pedir sumas, mezclado.", es: "Segmentos", porque: "Con actualizaciones perezosas." }, { texto: "Lluvia total en un rectángulo de un mapa fijo.", es: "Prefijos", porque: "En dos dimensiones: cuatro casillas." }]} />
+
+## Segunda parte
+
+Para cada número de una lista, cuenta cuántos de los que tiene **a su derecha** son **menores** que él.
+
+Con 5 2 6 1: el 5 tiene dos (2 y 1), el 2 tiene uno, el 6 tiene uno y el 1, ninguno. La respuesta es 2 1 1 0.
+
+Con dos bucles es `O(n²)`. Busca `O(n log n)`.
+
+**Pista 1.** Recorre **de derecha a izquierda**. Al llegar a un número, los de su derecha ya los has visto. Falta contar cuántos son menores.
+
+**Pista 2.** Un Fenwick donde la casilla v dice cuántas veces ha salido v. «¿Cuántos menores que v?» es la suma de las casillas anteriores a v.
+
+**Pista 3.** Los valores pueden ser negativos o enormes. Cámbialos por su **puesto**: ordena los distintos y numéralos desde 1.
+
+<Construyelo ejercicio="menores-a-la-derecha" pide="Primero pregunta y después apunta el número. Y cuidado: los iguales no cuentan como menores." />
+
+Con 5 2 6 1, los puestos son 1 → 1, 2 → 2, 5 → 3 y 6 → 4:
+
+| Llega | Puesto | Menores vistos |
+|---|---|---|
+| 1 | 1 | 0 |
+| 6 | 4 | 1 |
+| 2 | 2 | 1 |
+| 5 | 3 | 2 |
+
+## Lo que te llevas
+
+- Guardar **resúmenes de tramos** evita recorrerlos.
+- ¿Cambian los datos? ¿Se deshace la operación? Eso elige la estructura.
+- Las **potencias de 2** aparecen en todas: segmentos, Fenwick, tabla dispersa y saltos.
+- Lo **perezoso** retrasa el trabajo hasta que alguien lo necesita.
+
+En estos árboles, cada nodo conocía a sus hijos. ¿Y si solo conociera a **su padre**? Con esa idea tan simple se sabe si dos cosas están en el mismo grupo, casi al instante. Es la siguiente sección.

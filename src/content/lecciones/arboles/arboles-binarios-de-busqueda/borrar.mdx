@@ -1,0 +1,118 @@
+---
+titulo: "Borrar: los tres casos"
+minutos: 11
+resumen: "Sin hijos se quita, con uno se salta, con dos se sustituye. El único que da trabajo es el tercero."
+preguntas:
+  - pregunta: "El nodo que borras tiene un solo hijo. ¿Qué haces?"
+    opciones:
+      - texto: "Borrar también al hijo"
+      - texto: "Que el hijo ocupe su lugar"
+        bien: true
+      - texto: "Buscar el menor del árbol"
+    explica: "Todo lo que cuelga de él sigue estando en el lado correcto."
+  - pregunta: "Con dos hijos, ¿quién puede ocupar su sitio?"
+    opciones:
+      - texto: "El menor de la derecha o el mayor de la izquierda"
+        bien: true
+      - texto: "Cualquiera de los dos hijos"
+      - texto: "La raíz"
+    explica: "Son sus vecinos en el orden: ninguno más encaja."
+  - pregunta: "¿Por qué quitar después a ese sustituto es fácil?"
+    opciones:
+      - texto: "Porque tiene como mucho un hijo"
+        bien: true
+      - texto: "Porque es la raíz"
+      - texto: "Porque es el mayor"
+    explica: "El menor de un subárbol no tiene hijo izquierdo."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Insertar siempre pasa en el borde. Pero el que quieres borrar puede estar **en medio**, sujetando a otros. Si lo quitas sin más, todo lo que cuelga de él se pierde. ¿Cómo se cierra ese hueco sin romper la regla?
+
+## Míralo paso a paso
+
+<Dibujo id="abb-borrar" />
+
+## La idea
+
+Primero se busca. Después, depende de **cuántos hijos** tenga:
+
+**Cero hijos.** Es una hoja. El padre deja de apuntarlo.
+
+**Un hijo.** El hijo ocupa su lugar, con todo lo suyo. Si borras el 10, que estaba a la derecha del 8, su hijo 14 también es mayor que 8. Sigue estando bien.
+
+**Dos hijos.** No puedes subir a los dos. Así que no quitas el **nodo**: cambias su **valor** por otro que encaje ahí, y borras ese otro.
+
+## Quién encaja
+
+El sustituto tiene que ser mayor que toda la izquierda y menor que toda la derecha. Solo hay dos candidatos, que son los **vecinos** del borrado en el orden:
+
+- **El menor de la derecha**, su siguiente. Es el que usamos.
+- **El mayor de la izquierda**, su anterior. Vale igual.
+
+Con el 3 y los valores 1 **3** 4 6 7, los vecinos son el 1 y el 4.
+
+Y ahora la parte bonita: el menor de la derecha **no tiene hijo izquierdo**. Si lo tuviera, ese sería menor que él. Así que borrarlo es siempre uno de los casos fáciles.
+
+## El código
+
+<ElCodigo algoritmo="arbol-borrar" />
+
+Las dos líneas del principio se ocupan de **dos casos a la vez**: si no hay hijo izquierdo, devuelve el derecho. ¿Y si tampoco hay derecho? Devuelve el vacío, que es justo lo que hace falta con una hoja.
+
+El borrado del 3, en el árbol completo:
+
+| Paso | Qué pasa |
+|---|---|
+| 1 | El 3 es menor que 8: a la izquierda |
+| 2 | Encontrado, con dos hijos: 1 y 6 |
+| 3 | El menor de la derecha: del 6 al 4 |
+| 4 | El nodo del 3 pasa a valer 4 |
+| 5 | Se borra el 4 de la derecha: es una hoja |
+
+En el programa, el 4 ya se había borrado antes, así que ahí sube el 6.
+
+## Cuánto cuesta
+
+Bajar hasta el nodo y seguir bajando hasta su sustituto es **un solo camino** de arriba abajo: `O(altura)`. El código baja dos veces por el último trozo, una para encontrar el menor y otra para borrarlo. No cambia el orden.
+
+| Operación | Costo |
+|---|---|
+| Buscar | `O(altura)` |
+| Insertar | `O(altura)` |
+| Borrar | `O(altura)` |
+
+## Otra salida: no borrar
+
+A veces se pone una **marca** de «borrado» en el nodo y se deja en su sitio. Es muy simple y las búsquedas siguen funcionando. A cambio, los marcados ocupan memoria y alargan los caminos. Va bien si se borra poco. Es el mismo truco que en el [direccionamiento abierto](/estructuras-lineales/tablas-hash/direccionamiento-abierto).
+
+## Inténtalo
+
+<Construyelo ejercicio="borra-y-recorre" pide="Usa tu insertar de antes. Para el caso de dos hijos, sube el menor de la derecha: si eliges el otro, el árbol también es válido, pero las pruebas esperan este." />
+
+## Dudas frecuentes
+
+**¿Importa elegir siempre el mismo lado?** Un poco. Tras muchísimos borrados mezclados con inserciones, elegir siempre la derecha inclina el árbol. Alternar ayuda. Los árboles balanceados lo resuelven del todo.
+
+**¿Qué pasa si borro la raíz?** Nada especial, porque la función devuelve la nueva raíz. Por eso se escribe `raiz = borrar(raiz, x)`.
+
+**¿Y si el valor no está?** La búsqueda llega a un hueco, devuelve el vacío y el árbol queda igual.
+
+<Ojo>
+
+**No subas simplemente al hijo derecho.** El 6 tiene su propio hijo izquierdo, el 4, y ahí tendría que ir también el 1: serían tres hijos.
+
+**Si otra parte del programa guarda enlaces a nodos**, copiar el valor la confunde: el nodo que tenía el 4 desaparece y el que tenía el 3 ahora dice 4. En ese caso hay que mover nodos, no valores.
+
+</Ojo>
+
+## En resumen
+
+- **Cero**: se quita. **Uno**: sube el hijo. **Dos**: sube el menor de la derecha.
+- Ese sustituto tiene como mucho **un hijo**.
+- Un solo camino: `O(altura)`.

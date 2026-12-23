@@ -1,0 +1,77 @@
+---
+titulo: "Reto: salas de reuniones"
+minutos: 20
+resumen: "Elige el montículo adecuado y averigua cuántas salas de reuniones hacen falta."
+preguntas:
+  - pregunta: "Un montículo guarda n datos. ¿Cuánto cuesta encontrar el mayor si es de mínimos?"
+    opciones:
+      - texto: "O(1)"
+      - texto: "O(log n)"
+      - texto: "O(n)"
+        bien: true
+    explica: "Está en alguna hoja, y son la mitad."
+  - pregunta: "¿Cuánto cuesta convertir un arreglo en montículo?"
+    opciones:
+      - texto: "O(n)"
+        bien: true
+      - texto: "O(n log n)"
+      - texto: "O(log n)"
+    explica: "Hundiendo desde el último padre."
+  - pregunta: "¿Quién sustituye a la raíz al sacarla?"
+    opciones:
+      - texto: "Su hijo menor"
+      - texto: "El último del arreglo, que después se hunde"
+        bien: true
+      - texto: "El siguiente en llegar"
+    explica: "Así no quedan huecos."
+  - pregunta: "¿Qué ordenamiento garantiza O(n log n) sin memoria extra?"
+    opciones:
+      - texto: "Quicksort"
+      - texto: "Mezcla"
+      - texto: "Heapsort"
+        bien: true
+    explica: "Y por eso es la red de seguridad de introsort."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Este reto junta la sección: elegir qué debe quedar arriba, y meter y sacar sin ordenar de más.
+
+## Primera parte
+
+<Clasifica titulo="¿Qué necesitas arriba?" pide="Piensa qué dato te hace falta encontrar rápido." opciones={["Un montículo de mínimos", "Un montículo de máximos", "Los dos", "Otra estructura"]} casos={[{ texto: "Los 10 vídeos más vistos, de un flujo que no para.", es: "Un montículo de mínimos", porque: "Arriba, el peor de los 10: el que hay que superar." }, { texto: "Los 5 vuelos más baratos entre millones.", es: "Un montículo de máximos", porque: "Arriba, el más caro de los elegidos." }, { texto: "La mediana de los tiempos de respuesta.", es: "Los dos", porque: "Uno para cada mitad." }, { texto: "Saber si un usuario ya está en la lista.", es: "Otra estructura", porque: "Un montículo no sabe buscar: una tabla hash." }, { texto: "El próximo suceso de una simulación, por hora.", es: "Un montículo de mínimos", porque: "Sale el de hora más baja." }, { texto: "Ordenar en el lugar, de menor a mayor, sin peor caso.", es: "Un montículo de máximos", porque: "Heapsort lleva el mayor al final." }]} />
+
+## Segunda parte
+
+Cada reunión tiene un inicio y un fin. La sala queda libre **justo** en el fin: si una acaba en 10 y otra empieza en 10, les vale la misma. ¿Cuántas salas hacen falta como mínimo?
+
+Con (0, 30), (5, 10) y (15, 20) son 2.
+
+**Pista 1.** Ordena las reuniones por **inicio** y repártelas como si fueran llegando.
+
+**Pista 2.** Cuando llega una, ¿qué te interesa saber de las salas ocupadas? Solo **cuál se libera antes**.
+
+**Pista 3.** Guarda los finales en un montículo de mínimos. Si la raíz es menor o igual que el nuevo inicio, esa sala se reutiliza: **cambia** su final. Si no, abre otra.
+
+<Construyelo ejercicio="salas-de-reuniones" pide="Al terminar, las salas abiertas son el tamaño del montículo. Con pocas reuniones, un arreglo ordenado también sirve." />
+
+El ejemplo, paso a paso:
+
+| Llega | Se libera antes | Decisión | Finales |
+|---|---|---|---|
+| 0 a 30 | | Abre sala | 30 |
+| 5 a 10 | 30 | Abre sala | 10 30 |
+| 15 a 20 | 10 | Reutiliza | 20 30 |
+
+Si la que antes se libera no está lista, **ninguna** lo está. Por eso basta con mirar una.
+
+Ordenar cuesta `O(n log n)`, y las n vueltas del montículo, lo mismo.
+
+## Lo que te llevas
+
+- Un montículo solo promete **el primero**, y por eso es tan barato.
+- **Subir** y **hundir**: con dos funciones cortas se hace todo.
+- Para los k mayores, uno de **mínimos**. Para la mediana, **dos**.
+- Empates: pon un **turno**. Cambios: mete otra vez y **tira el viejo**.
+
+Hasta ahora los árboles guardaban números. ¿Y si lo que guardas son **palabras**? La siguiente sección tiene un árbol hecho a su medida: el trie.

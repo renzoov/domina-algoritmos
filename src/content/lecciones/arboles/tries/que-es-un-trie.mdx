@@ -1,0 +1,110 @@
+---
+minutos: 9
+resumen: "Un árbol donde el camino es la palabra. Las que empiezan igual comparten el principio, y buscar no depende de cuántas haya."
+preguntas:
+  - pregunta: "En un trie, ¿dónde está guardada la palabra «sol»?"
+    opciones:
+      - texto: "En un nodo llamado sol"
+      - texto: "En el camino s, o, l desde la raíz"
+        bien: true
+      - texto: "En la hoja más profunda"
+    explica: "Cada nodo aporta una letra."
+  - pregunta: "Guardas «casa» y «caso». ¿Cuántos nodos hacen falta, sin la raíz?"
+    opciones:
+      - texto: "8"
+      - texto: "5"
+        bien: true
+      - texto: "4"
+    explica: "Comparten c, a, s; después, una a y una o."
+  - pregunta: "¿De qué depende el costo de buscar?"
+    opciones:
+      - texto: "Del largo de la palabra"
+        bien: true
+      - texto: "De cuántas palabras hay"
+      - texto: "De la altura del trie"
+    explica: "Se baja una letra por nivel."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un diccionario con un millón de palabras. En un [árbol de búsqueda](/arboles/arboles-binarios-de-busqueda/buscar) harías 20 comparaciones, y **cada una** compara dos textos letra a letra. Además, «casa», «casado», «casados» y «casamiento» empiezan igual, y ese principio se guarda y se compara una y otra vez.
+
+¿Y si el principio común se guardara **una sola vez**?
+
+## Míralo paso a paso
+
+<Dibujo id="trie-construir" />
+
+## La idea
+
+Un **trie** es un árbol donde **cada nodo es una letra**, y cada palabra es **un camino** desde la raíz. Las palabras que empiezan igual comparten los primeros nodos.
+
+La raíz no tiene letra: es el texto vacío, el principio de todas.
+
+Es como el índice de un diccionario de papel: primero buscas la «c», dentro la «ca», dentro la «cas». Nunca lees la palabra entera de las demás.
+
+## La marca de final
+
+Si guardas «sola», ¿está también «sol»? El camino s-o-l existe, pero nadie la ha guardado. Hace falta distinguir. Cada nodo tiene una **marca** que dice si ahí **termina una palabra**.
+
+En el dibujo son los nodos azules. «sol» termina en un nodo que además sigue hacia «sola»: **un final no tiene por qué ser una hoja**.
+
+## Contar lo que se ahorra
+
+Con casa, caso, cama, sol, sola y sal:
+
+| Palabra | Ya estaba | Nodos nuevos |
+|---|---|---|
+| casa | | 4 |
+| caso | cas | 1 |
+| cama | ca | 2 |
+| sol | | 3 |
+| sola | sol | 1 |
+| sal | s | 2 |
+
+22 letras en 13 nodos. Hay un nodo por cada **prefijo distinto**. Un prefijo es cualquier comienzo de una palabra: los de «sol» son «s», «so» y «sol».
+
+## Cuánto cuesta
+
+Llamemos L al largo de la palabra:
+
+| Operación | Costo |
+|---|---|
+| Buscar | `O(L)` |
+| Insertar | `O(L)` |
+| ¿Hay alguna que empiece así? | `O(L)` |
+
+**No aparece n.** Con mil palabras o con mil millones, buscar «sol» son tres pasos.
+
+Una [tabla hash](/estructuras-lineales/tablas-hash/que-es-una-tabla-hash) también tarda `O(L)`, porque para calcular el hash lee la palabra entera. La diferencia es que la tabla no sabe nada de **prefijos**. El trie, sí, y es su razón de ser.
+
+## De dónde viene el nombre
+
+De *retrieval*, «recuperación». Edward Fredkin lo llamó así en 1960. Se pronuncia de dos maneras en inglés, como *tree* o como *try*; la segunda evita confundirlo con un árbol cualquiera. En español también se le llama **árbol de prefijos**.
+
+## Inténtalo
+
+<Construyelo ejercicio="nodos-del-trie" pide="Puedes construirlo, o pensar en los prefijos: hay un nodo por cada prefijo distinto." />
+
+## Dudas frecuentes
+
+**¿Cuántos hijos puede tener un nodo?** Tantos como letras distintas: 27 en español, más las tildes. Con textos en cualquier idioma, muchísimos. Por eso los hijos se suelen guardar en un diccionario.
+
+**¿Solo sirve para letras?** No. Para cualquier cosa que sea una **secuencia**: números de teléfono, direcciones de internet, jugadas de ajedrez, los bits de un número.
+
+**¿Un trie está ordenado?** Si recorres los hijos por orden alfabético, las palabras salen en orden. Lo usarás en la 28.4.
+
+<Ojo>
+
+**Llegar al último nodo no basta.** El error clásico es decir que «cas» está porque existe el camino. Está si ese nodo tiene **la marca**.
+
+</Ojo>
+
+## En resumen
+
+- **Una letra por nodo**; la palabra es el **camino**.
+- Los principios comunes se guardan **una vez**.
+- Buscar cuesta **el largo de la palabra**, haya las que haya.

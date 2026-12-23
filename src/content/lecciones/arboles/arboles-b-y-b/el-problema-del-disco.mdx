@@ -1,0 +1,110 @@
+---
+minutos: 9
+resumen: "Leer del disco es miles de veces más lento que leer de la memoria. Cuando los datos no caben en ella, lo que hay que ahorrar son lecturas."
+preguntas:
+  - pregunta: "¿Qué se cuenta al elegir una estructura para el disco?"
+    opciones:
+      - texto: "Las comparaciones"
+      - texto: "Las lecturas de bloques"
+        bien: true
+      - texto: "Los nodos creados"
+    explica: "Una lectura cuesta más que miles de comparaciones."
+  - pregunta: "Pides un byte al disco. ¿Cuánto lee?"
+    opciones:
+      - texto: "Un byte"
+      - texto: "Un bloque entero, de unos 4 KB"
+        bien: true
+      - texto: "Todo el archivo"
+    explica: "El disco no sabe leer menos. Lo que esté al lado llega gratis."
+  - pregunta: "Si cada nodo separa en 100 partes, ¿cuántas lecturas para un millón?"
+    opciones:
+      - texto: "20"
+      - texto: "100"
+      - texto: "3"
+        bien: true
+    explica: "100 × 100 × 100 es un millón."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Una tienda guarda cien millones de pedidos. No caben en la memoria del servidor, así que viven en el **disco**. Haces un árbol balanceado: altura 27. Perfecto, ¿no?
+
+No. Cada uno de esos 27 nodos está en un lugar distinto del disco, y hay que ir a buscarlos **uno por uno**.
+
+## Cuánto tarda cada cosa
+
+Son cifras redondas, para hacerse una idea:
+
+| De dónde | Tiempo | Si un segundo fuera la memoria |
+|---|---|---|
+| Memoria | 100 nanosegundos | 1 segundo |
+| Disco SSD | 100 microsegundos | 17 minutos |
+| Disco de platos | 10 milisegundos | 28 horas |
+
+Un disco de platos tiene que **mover un brazo** hasta el sitio y esperar a que el plato gire. Veintisiete viajes son casi tres décimas de segundo. Por **una** búsqueda.
+
+Mientras tanto, el procesador podría haber hecho millones de comparaciones. Así que cambia lo que hay que contar: las comparaciones son gratis, y **lo caro son las lecturas**.
+
+## El disco lee por bloques
+
+Aunque pidas un número, el disco entrega un **bloque** (o página) entero: normalmente **4 KB**, y en las bases de datos, a menudo 8 o 16.
+
+Un nodo binario ocupa unos 24 bytes. Lees 4096 y tiras 4072. Es como ir a la biblioteca de otra ciudad, traer una sola hoja y volver a por la siguiente.
+
+¿Y si el nodo ocupara **el bloque entero**?
+
+## Míralo paso a paso
+
+Un millón de datos, y cuántos candidatos quedan tras cada lectura:
+
+<Dibujo id="disco-lecturas" />
+
+## La idea
+
+En un bloque de 4 KB caben unas **200 claves** con sus enlaces. Un nodo así no separa en dos partes, sino en 200:
+
+| Partes por nodo | Lecturas para un millón | Para mil millones |
+|---|---|---|
+| 2 | 20 | 30 |
+| 100 | 3 | 5 |
+| 200 | 3 | 4 |
+| 500 | 3 | 4 |
+
+Es el mismo logaritmo, con **otra base**. En la notación O grande no se nota: log₂ y log₂₀₀ son los dos `O(log n)`. Aquí la constante lo es todo: 30 lecturas contra 4.
+
+Y dentro del nodo, encontrar por dónde seguir entre 200 claves es una búsqueda binaria de 8 comparaciones **en memoria**. Nada.
+
+Hay más: la raíz y el primer nivel se usan en todas las búsquedas, así que se quedan **siempre en memoria**. En la práctica, una o dos lecturas de disco.
+
+## Pasa también en la memoria
+
+Es la misma historia de la [caché del procesador](/fundamentos-y-analisis/medir-de-verdad/la-cache-del-procesador), a otra escala. La memoria también se lee por bloques, de 64 bytes, y también es mucho más lenta que la caché. Por eso Rust usa árboles B para sus mapas ordenados, aunque todo esté en memoria.
+
+La regla general: **trae juntos los datos que vas a usar juntos**.
+
+## Inténtalo
+
+<Construyelo ejercicio="lecturas-de-disco" pide="Con una lectura distingues entre porNodo candidatos; con dos, porNodo × porNodo. ¿Cuántas hacen falta para llegar a los datos? Mejor sin logaritmos: los decimales engañan." />
+
+## Dudas frecuentes
+
+**Con los SSD, ¿ya no importa?** Importa menos, pero sigue siendo mil veces más lento que la memoria. Y también leen por bloques.
+
+**¿Y no se puede usar una tabla hash en el disco?** Sí, y existe: una o dos lecturas. Pero no sirve para «los pedidos de marzo», porque no guarda el orden.
+
+**¿Por qué no hacer nodos de un millón de claves?** Porque leer un nodo enorme también tarda, y para meter una clave habría que reescribirlo entero.
+
+<Ojo>
+
+**No uses estas cifras como si fueran exactas.** Cambian con cada aparato. Lo que se mantiene es la **proporción**: miles de veces.
+
+</Ojo>
+
+## En resumen
+
+- En el disco se cuentan **lecturas**, no comparaciones.
+- Se lee por **bloques**: aprovéchalos enteros.
+- Nodos con cientos de claves dan árboles de **3 o 4 niveles**.

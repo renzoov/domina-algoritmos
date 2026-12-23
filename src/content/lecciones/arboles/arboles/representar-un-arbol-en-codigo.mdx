@@ -1,0 +1,113 @@
+---
+minutos: 11
+resumen: "Nodos con enlaces, un arreglo sin enlaces o una lista de padres. Tres maneras de guardar lo mismo y cuándo usar cada una."
+preguntas:
+  - pregunta: "En un arreglo por niveles, ¿dónde están los hijos de la posición 5?"
+    opciones:
+      - texto: "En la 6 y la 7"
+      - texto: "En la 11 y la 12"
+        bien: true
+      - texto: "En la 10 y la 11"
+    explica: "2 × 5 + 1 y 2 × 5 + 2."
+  - pregunta: "¿Cuándo es mala idea usar un arreglo?"
+    opciones:
+      - texto: "Cuando el árbol es completo"
+      - texto: "Cuando el árbol es alto y con pocos nodos"
+        bien: true
+      - texto: "Cuando hay muchos nodos"
+    explica: "Los huecos también ocupan sitio."
+  - pregunta: "¿Qué ventaja tiene la lista de padres?"
+    opciones:
+      - texto: "Subir es inmediato y ocupa muy poco"
+        bien: true
+      - texto: "Bajar es inmediato"
+      - texto: "Guarda el orden de los hijos"
+    explica: "Un solo número por nodo."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un árbol es un dibujo muy claro en la pizarra, pero la memoria es una fila de casillas. Hay varias maneras de meterlo ahí, y cada una hace fáciles unas cosas y difíciles otras.
+
+## Míralo paso a paso
+
+<Dibujo id="arbol-arreglo" />
+
+## Forma 1: nodos con enlaces
+
+La más común. Cada nodo tiene su valor y dos enlaces, como un nodo de [lista doble](/estructuras-lineales/listas-enlazadas/lista-doble), pero hacia abajo. El árbol entero es **un enlace a la raíz**.
+
+<ElCodigo algoritmo="nodo-de-arbol" />
+
+Contando los nodos de 8, con 3 y 10 debajo:
+
+| Nodo | Izq. | Der. | Devuelve |
+|---|---|---|---|
+| 3 | 1 | 2 | 4 |
+| 10 | 0 | 1 | 2 |
+| 8 | 4 | 2 | **7** |
+
+Si los nodos pueden tener muchos hijos, en vez de dos enlaces guardan **una lista**.
+
+A veces se añade un enlace **al padre**, para poder subir. Es cómodo, pero cada cambio debe arreglar un enlace más.
+
+## Forma 2: un arreglo, por niveles
+
+Numera los nodos por niveles, de izquierda a derecha, y pon cada uno en su número. No hacen falta enlaces, porque **se calculan**:
+
+| Desde la posición i | Está en |
+|---|---|
+| Hijo izquierdo | 2i + 1 |
+| Hijo derecho | 2i + 2 |
+| Padre | (i − 1) ÷ 2, sin decimales |
+
+¿Por qué funciona? Cada nodo que va antes que i reserva **dos** sitios para sus hijos, y la raíz ocupa uno. Los hijos de i empiezan después de 2i + 1 puestos ocupados: del 0 al 2i.
+
+Si el árbol es **completo**, no hay huecos, y es la forma más compacta. Pero uno degenerado de 20 nodos hacia la derecha necesita más de un millón de casillas, casi todas vacías.
+
+## Forma 3: la lista de padres
+
+La de la primera lección: un número por nodo. Va muy bien si solo necesitas **subir**. La sección 31, unión-búsqueda, se basa en ella.
+
+## Cuál elegir
+
+| | Nodos | Arreglo | Padres |
+|---|---|---|---|
+| Bajar | Fácil | Fácil | Difícil |
+| Subir | Con enlace extra | Fácil | Fácil |
+| Insertar | Fácil | Depende | Fácil |
+| Ideal para | Casi todo | Completos | Solo subir |
+
+La memoria también cuenta. Un nodo guarda el dato y dos direcciones de 8 bytes, más lo que añada el lenguaje. Y los nodos quedan repartidos, así que la caché ayuda poco. En el arreglo están todos juntos.
+
+## Una cuarta: arreglos paralelos
+
+Los nodos también pueden ser **posiciones** en tres arreglos: `valores`, `izq` y `der`. En vez de direcciones, los enlaces son números. Es lo que usa el ejercicio. Es muy común en Rust, donde los enlaces entre nodos son delicados, y donde importa la velocidad.
+
+## Inténtalo
+
+<Construyelo ejercicio="iguales-los-dos-arboles" pide="Baja por los dos a la vez. ¿Qué pasa si uno de los dos se acaba antes?" />
+
+## Dudas frecuentes
+
+**¿Mi lenguaje trae un árbol?** Uno general, no. Trae conjuntos y diccionarios que **por dentro** son árboles, como verás en la 26.8.
+
+**¿Por qué en Rust hay un `Option<Box<Nodo>>`?** `Option` dice que puede no haber hijo, y `Box` lo guarda aparte. Sin `Box`, un nodo contendría otro nodo entero, y ese otro… y su tamaño sería infinito.
+
+**¿Y si la raíz va en la posición 1?** Algunos libros lo hacen: los hijos quedan en 2i y 2i + 1. Las dos formas son buenas; no las mezcles.
+
+<Ojo>
+
+**El árbol vacío no es un nodo vacío.** Es la ausencia de nodo: `null`, `None` o `nil`. Un nodo sin valor sigue contando como nodo y estropea las cuentas.
+
+</Ojo>
+
+## En resumen
+
+- **Nodos con enlaces**: para casi todo.
+- **Arreglo por niveles**: sin enlaces, ideal si es completo.
+- **Lista de padres**: mínima, si solo hay que subir.

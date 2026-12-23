@@ -1,0 +1,121 @@
+---
+minutos: 9
+resumen: "Entra por el final y sube cambiándose con su padre mientras le gane. Como mucho, la altura del árbol."
+preguntas:
+  - pregunta: "¿Dónde se pone un dato nuevo?"
+    opciones:
+      - texto: "En la raíz"
+      - texto: "Al final del arreglo"
+        bien: true
+      - texto: "En orden"
+    explica: "Es el único sitio que mantiene la forma completa."
+  - pregunta: "¿Con quién se compara al subir?"
+    opciones:
+      - texto: "Solo con su padre"
+        bien: true
+      - texto: "Con su hermano"
+      - texto: "Con todos"
+    explica: "El hermano no puede quedar mal: el que sube es menor que el padre, que ya era menor que él."
+  - pregunta: "Metes n datos, uno a uno, ya de mayor a menor. ¿Cuánto cuesta en total?"
+    opciones:
+      - texto: "O(n)"
+      - texto: "O(n log n)"
+        bien: true
+      - texto: "O(1)"
+    explica: "Cada uno es el nuevo menor y sube hasta la raíz."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Hay que meter un dato. La **forma** solo deja un sitio: el final. Pero ahí puede que no se cumpla el **orden**. ¿Cómo se arregla sin deshacer el resto?
+
+## Míralo paso a paso
+
+<Dibujo id="monticulo-insertar" />
+
+## La idea
+
+1. Pon el dato **al final**.
+2. Compáralo con su padre. Si es menor, **cámbialos**.
+3. Repite desde la nueva posición, hasta que el padre no sea mayor o llegues a la raíz.
+
+Se llama **subir** (*sift up*). Es como un ascenso: entras en el último puesto y vas pasando a tu jefe mientras seas mejor que él.
+
+## El código
+
+<ElCodigo algoritmo="monticulo-insertar" />
+
+Metiendo 5, 9, 4, 1 y 2 en uno vacío:
+
+| Entra | Cambios | Queda |
+|---|---|---|
+| 5 | | 5 |
+| 9 | 5 es menor: se queda | 5 9 |
+| 4 | con el 5 | 4 9 5 |
+| 1 | con el 9 y con el 4 | 1 4 5 9 |
+| 2 | con el 4 | 1 2 5 9 4 |
+
+El 2 se para debajo del 1. No ha mirado ni al 5 ni al 9.
+
+## Por qué no estropea a nadie
+
+Cuando el nuevo x cambia de sitio con su padre p, hay que comprobar dos cosas.
+
+**El hermano.** Ahora está debajo de x. Antes estaba debajo de p, así que no es menor que p. Y como x es menor que p, tampoco es menor que x. **Bien.**
+
+**El que baja.** p pasa a la posición de x. Los que tenga debajo ya eran descendientes suyos, así que no son menores que él. **Bien.**
+
+Solo puede quedar mal **una pareja**: x con su nuevo padre. Es la que miras en la vuelta siguiente. Un problema que sube de uno en uno, hasta desaparecer.
+
+## Cuánto cuesta
+
+Un cambio por nivel, como mucho: `O(log n)`. Con un millón de datos, 20 comparaciones.
+
+| Caso | Cambios |
+|---|---|
+| Mejor: es mayor que su padre | 0 |
+| De media, con datos al azar | Menos de 3 |
+| Peor: es el nuevo menor | La altura |
+
+La media es tan baja porque **la mitad** de los nodos son hojas. Un dato cualquiera tiene muchas posibilidades de quedarse abajo.
+
+## Un ahorro pequeño
+
+En cada cambio se escriben dos casillas, pero el dato que sube se volverá a mover enseguida. Se puede **guardar aparte**, bajar los padres uno a uno y escribirlo solo al final:
+
+```
+mientras i > 0 y x < d[padre]
+    d[i] ← d[padre]
+    i ← padre
+d[i] ← x
+```
+
+Es el mismo truco que en el ordenamiento por [inserción](/buscar-y-ordenar/ordenamientos-basicos/insercion). Las bibliotecas lo hacen así.
+
+## Inténtalo
+
+<Construyelo ejercicio="sube-el-ultimo" pide="El dato ya está puesto al final. Escribe solo el ciclo que lo sube." />
+
+## Dudas frecuentes
+
+**¿Qué hago si es igual que su padre?** Nada: ya cumple la regla. Si lo cambiaras, funcionaría igual, pero harías trabajo de más.
+
+**¿Y en un montículo de máximos?** Solo cambia la comparación: sube si es **mayor** que su padre.
+
+**¿Puedo insertar en medio?** No. Aparecería un hueco o tendrías que mover a los demás.
+
+<Ojo>
+
+**Para en la raíz.** Sin la condición `i > 0`, el padre de la 0 se calcula como −1 o como 0, según el lenguaje. En uno da un error, y en otro, un ciclo que no acaba o no hace nada.
+
+</Ojo>
+
+## En resumen
+
+- **Al final y subir** mientras sea menor que su padre.
+- Solo se compara con **el padre**: el hermano nunca queda mal.
+- `O(log n)` en el peor caso, y casi nada de media.
