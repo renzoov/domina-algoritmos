@@ -91,7 +91,7 @@ Cada lección con algoritmo lleva uno o dos, además de las preguntas. El **Reto
 ## Páginas
 
 - **Primera entrega:** portada, diccionario (`/glosario`), tabla de costos (`/costos`), problemas (`/problemas`), Mi progreso (con exportar e importar), buscador y 404.
-- **Más adelante:** laboratorio (`/laboratorio`, comparar dos algoritmos con los mismos datos), «¿Qué estructura me conviene?», proyectos y creadores.
+- **Más adelante:** laboratorio (`/laboratorio`, comparar dos algoritmos con los mismos datos), «¿Qué estructura me conviene?» y proyectos.
 
 **Portada, en este orden:** barras que se ordenan solas con el motor real · mapa de las 12 rutas · «Míralo en tu lenguaje» con búsqueda binaria · «De dónde vienen» (Al-Juarismi y Dijkstra, y una línea de tiempo) · cómo moverte por la web. Los datos históricos se verifican antes de publicar.
 
@@ -135,7 +135,7 @@ Cada lección con algoritmo lleva uno o dos, además de las preguntas. El **Reto
 - [ ] **Ruta 10, Más allá:** escrita entera, secciones 68 a 73 (39 lecciones y 6 retos), el 2026-12-25. No cambia ninguna lección de las rutas 1 a 9. **Falta la revisión del autor.**
 - [ ] **Ruta 11, Proyectos:** escrita entera, secciones 74 a 83, los 10 proyectos (con un reto cada uno), el 2026-12-25. Cada proyecto vive en `src/proyectos/proyecto-N` (órdenes, pruebas, solución en Python, TypeScript y Java, y archivos de ejemplo) y se baja en `.zip` en los ocho lenguajes. `npm run proyectos` ejecuta las tres soluciones contra las pruebas. No cambia ninguna lección de las rutas 1 a 10. **Falta la revisión del autor.**
 - [ ] **Ruta 12, Entrevistas y siguiente paso:** escrita entera, secciones 84 a 88 (25 lecciones y 5 retos), el 2026-12-25. Trae 80 tarjetas (`src/tarjetas/`), simulacros con reloj, dos planes de estudio (`src/data/plan.ts`) y el banco de problemas. No cambia ninguna lección de las rutas 1 a 11. **Falta la revisión del autor.**
-- [ ] **Banco y páginas** (2026-12-25): 150 problemas en `src/problemas/` (50 fáciles, 70 medios y 30 difíciles), con repaso a los 1, 3, 7, 14 y 30 días. `npm run problemas` pasa las pruebas a las 150 soluciones en los 8 lenguajes (1200 programas). Hechas `/problemas`, `/glosario`, `/costos`, `/progreso`, `/buscar`, el buscador de la barra lateral (como en las otras webs, con la tecla `/`), la 404, los `.zip` por sección, `robots.txt` y la imagen para compartir. **Falta la revisión del autor.**
+- [ ] **Banco y páginas** (2026-12-25): 150 problemas en `src/problemas/` (50 fáciles, 70 medios y 30 difíciles), con repaso a los 1, 3, 7, 14 y 30 días. `npm run problemas` pasa las pruebas a las 150 soluciones en los 8 lenguajes (1200 programas). Hechas `/problemas`, `/glosario`, `/costos`, `/progreso`, `/buscar`, el recuadro «Quién lo creó» en cada lección con inventor conocido (datos en `src/data/creadores.txt`, siempre con fuente; el autor no quiso una página aparte), el buscador de la barra lateral (como en las otras webs, con la tecla `/`), la 404, los `.zip` por sección, `robots.txt` y la imagen para compartir. **Falta la revisión del autor.**
 - [ ] Primera entrega: secciones **4, 18, 25 y 34** (30 lecciones y 4 retos), con sus problemas y páginas.
 - [ ] Publicar y seguir con las rutas en orden, de la 1 a la 12. Lo que falte aparece como «próximamente».
 

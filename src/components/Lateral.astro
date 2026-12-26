@@ -1,14 +1,14 @@
 ---
-// Barra lateral: logo, buscador, avance de la ruta y sus secciones, con las lecciones de cada una.
+// Barra lateral: logo, buscador, avance de la ruta y sus secciones, con las lecciones de cada una, y accesos a las demás páginas.
+import Atajos from './Atajos.astro';
 import Buscador from './Buscador.astro';
 import Logo from './Logo.astro';
-import { LEMA, NOMBRE, PAGINAS } from '../data/sitio';
+import { LEMA, NOMBRE } from '../data/sitio';
 import { RETO, cuantas, direccion, direcciones, type Leccion, type Ruta, type Seccion } from '../data/temario';
 interface Props { ruta: Ruta; seccion?: Seccion; leccion?: Leccion }
 const { ruta, seccion, leccion } = Astro.props;
 const listas = await direcciones();
 const total = cuantas(ruta);
-const aqui = Astro.url.pathname.replace(/\/$/, '');
 ---
 <aside class="lateral">
   <a class="marca" href="/" aria-label={`${NOMBRE}: ir a la portada`}><Logo /><span>domina<b>.algoritmos</b><small>{LEMA}</small></span></a>
@@ -39,7 +39,7 @@ const aqui = Astro.url.pathname.replace(/\/$/, '');
         ))}
       </ol>
     </nav>
-    <nav class="mas" aria-label="Más páginas">{PAGINAS.filter((p) => p.url !== '/buscar').map((p) => <a href={p.url} aria-current={aqui === p.url ? 'page' : undefined}>{p.titulo}</a>)}</nav>
+    <Atajos />
     </div>
   </details>
 </aside>
@@ -104,7 +104,6 @@ const aqui = Astro.url.pathname.replace(/\/$/, '');
   .sec .reto { font-weight: 700; color: #ffd500; }
   .sec .actual { background: color-mix(in srgb, var(--lima) 17%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lima) 60%, transparent); font-weight: 700; }
   .hecha { color: var(--lima); }
-  .mas { display: grid; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--borde); } .mas a { padding: 6px 4px; font-weight: 600; font-size: .95rem; text-decoration: none; } .mas a:hover { color: var(--lima); } .mas [aria-current] { color: var(--lima); }
   @media (max-width: 920px) {
     .lateral { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--borde); padding: 14px 16px; }
     .marca { margin-bottom: 12px; }

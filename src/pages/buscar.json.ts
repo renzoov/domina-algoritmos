@@ -4,11 +4,12 @@ import glosario from '../data/glosario.txt?raw';
 import { DIFICULTADES, PATRONES } from '../data/problemas';
 import { PAGINAS } from '../data/sitio';
 import { direccion, escritas } from '../data/temario';
+import { aportesDe } from '../lib/creadores';
 import { PROBLEMAS, enunciado } from '../lib/problemas';
 import { palabrasDe, type Ficha } from '../scripts/busca';
 
 export const GET: APIRoute = async () => {
-  const todas = await escritas(), dentro = todas.map((e) => palabrasDe(e.entrada.body ?? '')), veces = new Map<string, number>();
+  const todas = await escritas(), dentro = todas.map((e) => palabrasDe([e.entrada.body, e.entrada.data.origen?.quien, ...aportesDe(direccion(e.ruta, e.seccion, e.leccion)).flatMap((a) => [...a.quienes, a.cuando, a.que])].join('\n\n'))), veces = new Map<string, number>();
   for (const ps of dentro) for (const p of ps) veces.set(p, (veces.get(p) ?? 0) + 1);
   // Lo que sale en más de un tercio de las lecciones no ayuda a encontrar ninguna
   const cuerpo = (i: number) => [...dentro[i]].filter((p) => veces.get(p)! <= todas.length / 3).join(' ');

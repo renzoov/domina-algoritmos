@@ -1,0 +1,32 @@
+---
+// Los accesos a las páginas que no son lecciones: cuatro botones con un icono de puntos, al final de la barra lateral.
+import { PAGINAS } from '../data/sitio';
+const aqui = Astro.url.pathname.replace(/\/$/, '');
+// Una marca de hecho, una letra, unas barras que crecen y una diana
+const ICONOS: Record<string, { c: string; d: string[] }> = {
+  '/problemas': { c: 'var(--lima)', d: ['....1', '...11', '1.11.', '111..', '.1...'] },
+  '/glosario': { c: 'var(--celeste)', d: ['.111.', '1...1', '11111', '1...1', '1...1'] },
+  '/costos': { c: '#ff7cc4', d: ['....1', '....1', '..1.1', '..1.1', '1.1.1'] },
+  '/progreso': { c: '#ffd500', d: ['.111.', '1...1', '1.1.1', '1...1', '.111.'] },
+};
+const atajos = PAGINAS.flatMap((p) => (ICONOS[p.url] ? [{ ...p, ...ICONOS[p.url] }] : []));
+---
+<nav class="atajos" aria-label="Más páginas">
+  {atajos.map((p) => (
+    <a href={p.url} title={p.que} style={`--c:${p.c}`} class:list={{ on: aqui === p.url || aqui.startsWith(`${p.url}/`) }} aria-current={aqui === p.url ? 'page' : undefined}>
+      <svg viewBox="0 0 5 5" aria-hidden="true">{p.d.flatMap((f, y) => [...f].map((v, x) => <circle cx={x + .5} cy={y + .5} r={v === '1' ? .43 : .2} class:list={{ si: v === '1' }} style={`--k:${x + 4 - y}`} />))}</svg>
+      <span>{p.titulo}</span>
+    </a>
+  ))}
+</nav>
+<style>
+  .atajos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--borde); }
+  a { display: grid; align-content: space-between; gap: 9px; min-height: 80px; padding: 10px 11px; border: 1px solid color-mix(in srgb, var(--c) 50%, transparent); background: linear-gradient(135deg, color-mix(in srgb, var(--c) 20%, var(--panel)), var(--panel) 80%); font-weight: 700; font-size: .92rem; line-height: 1.2; text-decoration: none; transition: background-color .2s, color .2s, box-shadow .2s; }
+  svg { width: 30px; height: 30px; fill: color-mix(in srgb, var(--c) 35%, transparent); overflow: visible; }
+  .si { fill: var(--c); }
+  a:is(:hover, :focus-visible) { border-color: var(--c); box-shadow: 0 0 20px color-mix(in srgb, var(--c) 35%, transparent); }
+  .on { background: var(--c); border-color: var(--c); color: var(--sobre-lima); } .on svg { fill: rgba(20, 31, 0, .25); } .on .si { fill: var(--sobre-lima); }
+  @media (prefers-reduced-motion: no-preference) { a:is(:hover, :focus-visible) .si { animation: enciende .9s calc(var(--k) * 60ms) infinite; } }
+  @keyframes enciende { 0%, 60%, 100% { opacity: 1; } 25% { opacity: .15; } }
+  @media (min-width: 480px) and (max-width: 920px) { .atajos { grid-template-columns: repeat(4, 1fr); } }
+</style>
