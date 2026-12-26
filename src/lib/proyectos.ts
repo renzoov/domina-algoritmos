@@ -1,6 +1,6 @@
 // Lee los proyectos de src/proyectos/<proyecto>: datos, pruebas y soluciones con sus partes «@parte nombre … @fin».
 import { LENGUAJES, type Lenguaje } from '../data/lenguajes';
-import type { Proyecto } from '../proyectos/base';
+import { PROGRAMA, type Proyecto } from '../proyectos/base';
 import { colorea, type Codigo } from './codigo';
 import registro from '../proyectos/verificados.json';
 
@@ -17,7 +17,7 @@ export const carpeta = (id: string, cual: 'pruebas' | 'solucion' | 'extra'): [st
 export async function parte(id: string, nombre: string): Promise<Codigo[]> {
   const sale: Codigo[] = [];
   for (const l of LENGUAJES) {
-    const s = carpeta(id, 'solucion').find(([f]) => f.endsWith(l.ext));
+    const s = carpeta(id, 'solucion').find(([f]) => f === PROGRAMA[l.id as Lenguaje].archivo);
     if (!s) continue;
     const m = s[1].match(new RegExp(`(?:#|//) @parte ${nombre}\\n([\\s\\S]+?)\\n[ \\t]*(?:#|//) @fin`));
     if (!m) throw new Error(`${id}/${s[0]}: falta «@parte ${nombre}»`);

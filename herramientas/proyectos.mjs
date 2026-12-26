@@ -9,7 +9,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync
 import { join, resolve } from 'node:path';
 import { PROGRAMA, base, entrada, salida } from '../src/proyectos/base.ts';
 
-const RAIZ = 'src/proyectos', REGISTRO = join(RAIZ, 'verificados.json'), CACHE = resolve('.cache/proyectos'), CON_SOLUCION = ['python', 'typescript', 'java'];
+const RAIZ = 'src/proyectos', REGISTRO = join(RAIZ, 'verificados.json'), CACHE = resolve('.cache/proyectos'), CON_SOLUCION = Object.keys(PROGRAMA);
 const args = process.argv.slice(2), comprobar = args.includes('--comprobar'), solo = args.filter((a) => !a.startsWith('--'));
 const leer = (f) => readFileSync(f, 'utf8').replace(/\r\n/g, '\n'), limpia = (t) => t.replace(/\r\n/g, '\n').trimEnd();
 const corre = (p, a, { dentro = '', cwd } = {}) => new Promise((bien, mal) => {
@@ -17,8 +17,8 @@ const corre = (p, a, { dentro = '', cwd } = {}) => new Promise((bien, mal) => {
   h.stdin.on('error', () => {}); h.stdin.end(dentro);
 });
 const exe = process.platform === 'win32' ? '.exe' : '';
-const COMO = { python: ['python'], javascript: ['node'], typescript: ['node'], java: ['java', '-Dstdout.encoding=UTF-8'], csharp: ['dotnet', 'run'], go: ['go', 'run'], php: ['php'] };
-const VERSION = { python: ['python', ['--version']], typescript: ['node', ['node_modules/typescript/bin/tsc', '--version']], java: ['java', ['--version']] };
+const COMO = { python: ['python'], javascript: ['node'], typescript: ['node'], java: ['java', '-Dstdout.encoding=UTF-8'], csharp: ['dotnet', 'run'], php: ['php'] };
+const VERSION = { python: ['python', ['--version']], javascript: ['node', ['--version']], csharp: ['dotnet', ['--version']], go: ['go', ['version']], rust: ['rustc', ['--version']], php: ['php', ['--version']], typescript: ['node', ['node_modules/typescript/bin/tsc', '--version']], java: ['java', ['--version']] };
 
 const registro = existsSync(REGISTRO) ? JSON.parse(leer(REGISTRO)) : { versiones: {}, programas: {} };
 const tareas = [], errores = [], existen = new Set();
@@ -48,6 +48,7 @@ await Promise.all(Array.from({ length: 3 }, async () => {
       mkdirSync(d, { recursive: true }); writeFileSync(f, t.codigo);
       if (existsSync(join(RAIZ, t.id, 'extra'))) cpSync(join(RAIZ, t.id, 'extra'), join(d, 'extra'), { recursive: true });
       let orden = COMO[t.l] && [...COMO[t.l], f];
+      if (t.l === 'go') { orden = [join(d, `principal${exe}`)]; await corre('go', ['build', '-o', orden[0], f]); }
       if (t.l === 'rust') { orden = [join(d, `principal${exe}`)]; await corre('rustc', ['--edition=2024', '-O', '-o', orden[0], f]); }
       for (const [caso, dentro, espera] of t.casos) {
         const real = limpia(await corre(orden[0], orden.slice(1), { dentro, cwd: d })).split('\n'), bien = limpia(espera).split('\n'), i = Array.from({ length: Math.max(real.length, bien.length) }, (_, k) => k).find((k) => real[k] !== bien[k]);
