@@ -11,6 +11,7 @@ import { palabrasDe, type Ficha } from '../scripts/busca';
 export const GET: APIRoute = async () => {
   const todas = await escritas(), dentro = todas.map((e) => palabrasDe([e.entrada.body, e.entrada.data.origen?.quien, ...aportesDe(direccion(e.ruta, e.seccion, e.leccion)).flatMap((a) => [...a.quienes, a.cuando, a.que])].join('\n\n'))), veces = new Map<string, number>();
   for (const ps of dentro) for (const p of ps) veces.set(p, (veces.get(p) ?? 0) + 1);
+  dentro.forEach((ps) => ps.delete('recurcion')); // mal escrita a propósito en una lección: fuera, para que el buscador la corrija
   // Lo que sale en más de un tercio de las lecciones no ayuda a encontrar ninguna
   const cuerpo = (i: number) => [...dentro[i]].filter((p) => veces.get(p)! <= todas.length / 3).join(' ');
   const fichas: Ficha[] = [

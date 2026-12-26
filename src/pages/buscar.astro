@@ -8,15 +8,15 @@ import Pagina from '../components/Pagina.astro';
   <ol data-sale></ol>
 </Pagina>
 <script>
-  import { busca, prepara, type Ficha } from '../scripts/busca';
+  import { corregido, encuentra, prepara, type Ficha } from '../scripts/busca';
   const caja = document.querySelector<HTMLInputElement>('#q')!, dice = document.querySelector('[data-dice]')!, sale = document.querySelector('[data-sale]')!;
   let listas: ReturnType<typeof prepara> | undefined;
   const pinta = () => {
     const q = caja.value.trim();
     history.replaceState(null, '', q ? `?q=${encodeURIComponent(q)}` : location.pathname);
     if (!listas) return;
-    const r = q ? busca(listas, q) : [];
-    dice.textContent = !q ? 'Escribe algo: un tema, un problema o su nombre en inglés.' : r.length === 0 ? `«${q}» no sale en la web. Prueba con otra palabra o con su comienzo.` : r.length === 30 ? 'Los 30 mejores resultados:' : `${r.length} ${r.length === 1 ? 'resultado' : 'resultados'}:`;
+    const { fichas: r, por }: ReturnType<typeof encuentra> = q ? encuentra(listas, q) : { fichas: [] };
+    dice.textContent = !q ? 'Escribe algo: un tema, un problema o su nombre en inglés.' : por ? corregido(q, por) : r.length === 0 ? `«${q}» no sale en la web. Prueba con otra palabra o con su comienzo.` : r.length === 30 ? 'Los 30 mejores resultados:' : `${r.length} ${r.length === 1 ? 'resultado' : 'resultados'}:`;
     sale.replaceChildren(...r.map((f) => { const li = document.createElement('li'), a = document.createElement('a'), k = document.createElement('span'), b = document.createElement('b'), s = document.createElement('small'); a.href = f.u; k.textContent = f.k; k.className = 'k'; b.textContent = f.o ? `${f.t} (${f.o})` : f.t; s.textContent = f.s; a.append(k, b, s); li.append(a); return li; }));
   };
   caja.value = new URLSearchParams(location.search).get('q') ?? '';

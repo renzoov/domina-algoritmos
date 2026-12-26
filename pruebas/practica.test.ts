@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { leeProblemas } from '../src/data/problemas.ts';
 import { PLANES, semanaActual } from '../src/data/plan.ts';
-import { busca, palabrasDe, prepara } from '../src/scripts/busca.ts';
+import { busca, encuentra, errores, palabrasDe, prepara } from '../src/scripts/busca.ts';
 import { copia, recupera, vacia } from '../src/scripts/copia.ts';
 import { mapa, siguiente } from '../src/graficos/siguiente.ts';
 import { DOMINADO, siguiente as proximo, type Repaso } from '../src/scripts/repaso.ts';
@@ -51,4 +51,13 @@ test('buscador: plurales, singulares y palabras del texto de la lección', () =>
   const da = (q: string) => busca(l, q).map((f) => f.u);
   assert.deepEqual(da('árboles'), ['/a', '/b']); assert.deepEqual(da('arbol'), ['/a', '/b']); assert.deepEqual(da('matrices'), ['/c']);
   assert.deepEqual(da('cafeterias'), ['/d']); assert.deepEqual(da('aviso'), ['/d']); assert.deepEqual(da('import'), []); assert.deepEqual(da('larga'), []);
+});
+
+test('buscador: perdona errores al escribir y dice qué buscó en su lugar', () => {
+  assert.deepEqual(errores('adatador', 'adaptador'), { comienzo: 1, entera: 1 }); assert.deepEqual(errores('dijsktra', 'dijkstra'), { comienzo: 1, entera: 1 }); assert.deepEqual(errores('adatad', 'adaptador'), { comienzo: 1, entera: 3 });
+  const l = prepara([{ t: 'Montículo', u: '/a', s: 'El menor arriba', k: 'Lección' }, { t: 'Dijkstra con montículo', u: '/b', s: 'Caminos', k: 'Lección' }, { t: 'Patrón adaptador', u: '/c', s: 'Une dos piezas', k: 'Lección' }]);
+  const da = (q: string) => { const { fichas, por } = encuentra(l, q); return [fichas.map((f) => f.u).join(' '), por]; };
+  assert.deepEqual(da('adatador'), ['/c', 'adaptador']); assert.deepEqual(da('adatad'), ['/c', 'adaptador']); assert.deepEqual(da('monticlo de dijsktra'), ['/b', 'montículo de dijkstra']);
+  assert.deepEqual(da('monticulo'), ['/a /b', undefined]); // bien escrita: no se toca
+  for (const q of ['zzz', 'xilofono', 'mxy', '', 'dijkstra adaptador']) assert.deepEqual(da(q), ['', undefined]);
 });

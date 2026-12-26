@@ -64,7 +64,7 @@ Profundidad (DFS) | Recorrer un grafo siguiendo un camino hasta el final antes d
 Programación dinámica | Resolver cada subproblema una sola vez y construir con ellos la respuesta. | /tecnicas-de-diseno/programacion-dinamica/subproblemas-que-se-repiten
 Puntero lento y rápido | Uno avanza de uno en uno y otro de dos en dos, para encontrar ciclos o el medio. | /estructuras-lineales/listas-enlazadas/puntero-lento-y-rapido
 Quickselect | Encontrar el k-ésimo sin ordenarlo todo. | /buscar-y-ordenar/quicksort/quickselect
-Recursión | Una función que se llama a sí misma con un caso más pequeño. | /fundamentos-y-analisis/recursion/que-es-la-recursion
+Recursión | Una función que se llama a sí misma con un caso más pequeño. También se dice recursividad. | /fundamentos-y-analisis/recursion/que-es-la-recursion
 Skip list | Lista ordenada con atajos por encima, elegidos al azar. | /arboles/mas-estructuras/skip-list
 Subsecuencia | Lo que queda al borrar elementos sin cambiar el orden. No tiene por qué ser seguido. | /cadenas/problemas-con-cadenas/subcadenas-y-subsecuencias
 Suma de prefijos | La suma desde el principio hasta cada posición. La de un tramo es una resta. | /arboles/arboles-para-rangos/sumas-de-prefijos

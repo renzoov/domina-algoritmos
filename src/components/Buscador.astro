@@ -11,7 +11,7 @@
 <div class="hallado" id="lat-res" data-hallado hidden><p role="status"></p><ol></ol><a class="todos" hidden></a></div>
 
 <script>
-  import { busca, prepara, type Ficha } from '../scripts/busca';
+  import { corregido, encuentra, prepara, type Ficha } from '../scripts/busca';
   const MAX = 12;
   const form = document.querySelector<HTMLFormElement>('[data-buscador]')!, caja = form.querySelector('input')!, menu = form.closest('details')!;
   const zona = document.querySelector<HTMLElement>('[data-hallado]')!, dice = zona.querySelector('p')!, lista = zona.querySelector('ol')!, todos = zona.querySelector<HTMLAnchorElement>('.todos')!;
@@ -24,9 +24,9 @@
     zona.hidden = !q; temario.hidden = !!q;
     if (!q) return;
     try {
-      const r = busca(await carga(), q, Infinity);
+      const { fichas: r, por } = encuentra(await carga(), q, Infinity);
       if (caja.value.trim() !== q) return; // se siguió escribiendo mientras cargaba
-      dice.textContent = r.length ? `${r.length} ${r.length === 1 ? 'resultado' : 'resultados'}` : `«${q}» no sale en la web. Prueba con otra palabra o con su comienzo.`;
+      dice.textContent = por ? corregido(q, por) : r.length ? `${r.length} ${r.length === 1 ? 'resultado' : 'resultados'}` : `«${q}» no sale en la web. Prueba con otra palabra o con su comienzo.`;
       lista.replaceChildren(...r.slice(0, MAX).map((f) => { const li = document.createElement('li'), a = document.createElement('a'); a.href = f.u; a.append(pon('small', f.o ? `${f.k} · ${f.o}` : f.k), pon('b', f.t)); li.append(a); return li; }));
       todos.hidden = r.length <= MAX; todos.href = `/buscar?q=${encodeURIComponent(q)}`; todos.textContent = 'Ver más resultados';
     } catch { indice = undefined; lista.replaceChildren(); todos.hidden = true; dice.textContent = 'No se pudo cargar el buscador. Revisa tu conexión.'; }
