@@ -2,10 +2,11 @@
 // Mi progreso: rutas, problemas y repasos de este navegador, con copia de seguridad.
 import Pagina from '../components/Pagina.astro';
 import { DIFICULTADES, PATRONES } from '../data/problemas';
-import { RUTAS, direccion, escritas } from '../data/temario';
+import { PROYECTOS, RUTAS, direccion, escritas } from '../data/temario';
 import { PROBLEMAS } from '../lib/problemas';
 const todas = await escritas();
 const rutas = RUTAS.map((r) => ({ r, ids: todas.filter((e) => e.ruta === r).map((e) => direccion(e.ruta, e.seccion, e.leccion)) }));
+const proyectos = PROYECTOS.secciones.map((s) => ({ s, ids: todas.filter((e) => e.seccion === s).map((e) => direccion(e.ruta, e.seccion, e.leccion)) }));
 const grupos = [...Object.entries(DIFICULTADES).map(([k, v]) => ({ v, ids: PROBLEMAS.filter((p) => p.dificultad === k).map((p) => `p:${p.id}`) })), ...Object.entries(PATRONES).map(([k, v]) => ({ v, ids: PROBLEMAS.filter((p) => p.patron === k).map((p) => `p:${p.id}`) }))];
 const nombres = Object.fromEntries(PROBLEMAS.map((p) => [`p:${p.id}`, p.titulo]));
 ---
@@ -15,6 +16,8 @@ const nombres = Object.fromEntries(PROBLEMAS.map((p) => [`p:${p.id}`, p.titulo])
   <div class="hoy" data-hoy data-nombres={JSON.stringify(nombres)}><p role="status" data-dice></p><ul data-toca></ul></div>
   <h2>Rutas</h2>
   <ul class="filas">{rutas.map(({ r, ids }) => <li data-ids={JSON.stringify(ids)} data-de="lecciones"><a href={`/${r.slug}`}>{r.n}. {r.titulo}</a><div class="barra"><i></i></div><span></span></li>)}</ul>
+  <h2>Proyectos</h2>
+  <ul class="filas">{proyectos.map(({ s, ids }) => <li data-ids={JSON.stringify(ids)} data-de="lecciones"><a href={ids[0]}>{s.titulo.replace('Proyecto ', '').replace(/: (.)/, (_, l) => `. ${l.toUpperCase()}`)}</a><div class="barra"><i></i></div><span></span></li>)}</ul>
   <h2>Problemas</h2>
   <p>Las tres primeras son por dificultad; las demás, por patrón. ¿Cuál tienes vacía?</p>
   <ul class="filas">{grupos.map(({ v, ids }) => <li data-ids={JSON.stringify(ids)} data-de="problemas"><b>{v}</b><div class="barra"><i></i></div><span></span></li>)}</ul>

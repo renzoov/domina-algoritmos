@@ -6,7 +6,6 @@ Las lecciones que implementan un algoritmo o una estructura llevan visualizador 
 
 | Ruta | Secciones | Lecciones |
 |---|---|---|
-| **Camino principal** | **74** | **498** |
 | Ruta 1 · Empezar bien | 3 | 25 |
 | Ruta 2 · Fundamentos y análisis | 8 | 51 |
 | Ruta 3 · Estructuras lineales | 7 | 54 |
@@ -17,10 +16,10 @@ Las lecciones que implementan un algoritmo o una estructura llevan visualizador 
 | Ruta 8 · Cadenas | 5 | 27 |
 | Ruta 9 · Patrones de entrevista | 12 | 69 |
 | Ruta 10 · Más allá | 6 | 39 |
-| **Práctica final** | **15** | **92** |
-| Ruta 11 · Proyectos | 10 | 67 |
-| Ruta 12 · Entrevistas y siguiente paso | 5 | 25 |
-| **Total** | **89** | **590** |
+| Ruta 11 · Entrevistas y siguiente paso | 5 | 25 |
+| **Total** | **79** | **523** |
+
+Aparte, 10 proyectos con 67 pasos en total.
 
 ### Ruta 1 · Empezar bien
 
@@ -984,191 +983,193 @@ Gráfico principal: Un problema con límite de tiempo y su veredicto.
 | 73.5 | Plantillas |
 | 73.6 | Cómo entrenar |
 
-### Ruta 11 · Proyectos
+### Ruta 11 · Entrevistas y siguiente paso
 
-**74. Proyecto 1: tu propia librería de estructuras** (8 lecciones y un reto)  
-Gráfico principal: Arreglo dinámico, lista, tabla hash y montículo hechos por ti.
-
-| # | Lección |
-|---|---|
-| 74.1 | Elegir tu lenguaje |
-| 74.2 | Arreglo dinámico |
-| 74.3 | Lista doble |
-| 74.4 | Tabla hash |
-| 74.5 | Montículo |
-| 74.6 | Árbol de búsqueda balanceado |
-| 74.7 | Pruebas |
-| 74.8 | Comparar con las del lenguaje |
-
-**75. Proyecto 2: visualizador de ordenamientos** (6 lecciones y un reto)  
-Gráfico principal: Tu propia página que anima siete ordenamientos.
-
-| # | Lección |
-|---|---|
-| 75.1 | Dibujar el arreglo |
-| 75.2 | Registrar cada paso |
-| 75.3 | Siete algoritmos |
-| 75.4 | Contar comparaciones e intercambios |
-| 75.5 | Comparar con datos casi ordenados |
-| 75.6 | Publicarlo |
-
-**76. Proyecto 3: buscador con autocompletado y corrector** (6 lecciones y un reto)  
-Gráfico principal: Escribes "algoritmso" y te sugiere "algoritmos".
-
-| # | Lección |
-|---|---|
-| 76.1 | Índice invertido |
-| 76.2 | Trie para autocompletar |
-| 76.3 | Distancia de edición |
-| 76.4 | Ordenar resultados |
-| 76.5 | Filtro de Bloom para palabras |
-| 76.6 | Pruebas y tiempos |
-
-**77. Proyecto 4: rutas en el mapa de tu ciudad** (7 lecciones y un reto)  
-Gráfico principal: Calles reales y el camino más corto entre dos puntos.
-
-| # | Lección |
-|---|---|
-| 77.1 | Cargar calles de OpenStreetMap |
-| 77.2 | Construir el grafo |
-| 77.3 | Dijkstra |
-| 77.4 | A* |
-| 77.5 | Comparar tiempos |
-| 77.6 | Dibujar la ruta en el mapa |
-| 77.7 | Pruebas |
-
-**78. Proyecto 5: compresor de archivos** (7 lecciones y un reto)  
-Gráfico principal: Un programa que comprime y descomprime sin perder un bit.
-
-| # | Lección |
-|---|---|
-| 78.1 | Leer bytes |
-| 78.2 | Huffman |
-| 78.3 | LZ77 |
-| 78.4 | Combinar ambos |
-| 78.5 | Medir la compresión |
-| 78.6 | Comparar con gzip |
-| 78.7 | Pruebas |
-
-**79. Proyecto 6: comparador de textos como el de Git** (6 lecciones y un reto)  
-Gráfico principal: Dos versiones de un archivo y sus diferencias en colores.
-
-| # | Lección |
-|---|---|
-| 79.1 | Subsecuencia común más larga |
-| 79.2 | El algoritmo de Myers |
-| 79.3 | Mostrar diferencias por líneas |
-| 79.4 | Por palabras |
-| 79.5 | Aplicar un parche |
-| 79.6 | Pruebas |
-
-**80. Proyecto 7: laberintos y sudokus** (6 lecciones y un reto)  
-Gráfico principal: Generar laberintos, resolverlos y resolver cualquier sudoku.
-
-| # | Lección |
-|---|---|
-| 80.1 | Generar laberintos con DFS |
-| 80.2 | Con Kruskal aleatorio |
-| 80.3 | Resolver con BFS y A* |
-| 80.4 | Sudoku con backtracking |
-| 80.5 | Poda para ir más rápido |
-| 80.6 | Animarlo |
-
-**81. Proyecto 8: tu propia base de datos de llaves y valores** (7 lecciones y un reto)  
-Gráfico principal: Guardar, buscar y recorrer por rangos, con datos en disco.
-
-| # | Lección |
-|---|---|
-| 81.1 | Tabla hash en memoria |
-| 81.2 | Skip list ordenada |
-| 81.3 | Árbol B en disco |
-| 81.4 | Consultas por rango |
-| 81.5 | Caché LRU |
-| 81.6 | Comparar estructuras |
-| 81.7 | Pruebas |
-
-**82. Proyecto 9: red social y sus grafos** (7 lecciones y un reto)  
-Gráfico principal: Amigos en común, sugerencias, grados de separación y comunidades.
-
-| # | Lección |
-|---|---|
-| 82.1 | Modelar la red |
-| 82.2 | Amigos en común |
-| 82.3 | Grados de separación con BFS |
-| 82.4 | Sugerencias de amistad |
-| 82.5 | Comunidades con unión-búsqueda |
-| 82.6 | Los más influyentes con PageRank |
-| 82.7 | Pruebas |
-
-**83. Proyecto 10: planificador de proyectos** (7 lecciones y un reto)  
-Gráfico principal: Tareas con dependencias, la ruta crítica y la agenda del equipo.
-
-| # | Lección |
-|---|---|
-| 83.1 | Tareas y dependencias |
-| 83.2 | Orden topológico |
-| 83.3 | Detectar ciclos |
-| 83.4 | Ruta crítica |
-| 83.5 | Repartir tareas con montículos |
-| 83.6 | Intervalos en el calendario |
-| 83.7 | Pruebas |
-
-### Ruta 12 · Entrevistas y siguiente paso
-
-**84. Preguntas de entrevista** (5 lecciones y un reto)  
+**74. Preguntas de entrevista** (5 lecciones y un reto)  
 Gráfico principal: Tarjetas que se voltean.
 
 | # | Lección |
 |---|---|
-| 84.1 | Complejidad y análisis: 15 preguntas |
-| 84.2 | Estructuras de datos: 25 |
-| 84.3 | Ordenar y buscar: 10 |
-| 84.4 | Grafos: 15 |
-| 84.5 | Programación dinámica y técnicas: 15 |
+| 74.1 | Complejidad y análisis: 15 preguntas |
+| 74.2 | Estructuras de datos: 25 |
+| 74.3 | Ordenar y buscar: 10 |
+| 74.4 | Grafos: 15 |
+| 74.5 | Programación dinámica y técnicas: 15 |
 
-**85. Banco de problemas** (5 lecciones y un reto)  
+**75. Banco de problemas** (5 lecciones y un reto)  
 Gráfico principal: 150 problemas ordenados por patrón y dificultad, con solución en cada lenguaje.
 
 | # | Lección |
 |---|---|
-| 85.1 | Cómo usar el banco |
-| 85.2 | Fáciles: 50 |
-| 85.3 | Medios: 70 |
-| 85.4 | Difíciles: 30 |
-| 85.5 | Repaso espaciado |
+| 75.1 | Cómo usar el banco |
+| 75.2 | Fáciles: 50 |
+| 75.3 | Medios: 70 |
+| 75.4 | Difíciles: 30 |
+| 75.5 | Repaso espaciado |
 
-**86. Entrevistas simuladas** (6 lecciones y un reto)  
+**76. Entrevistas simuladas** (6 lecciones y un reto)  
 Gráfico principal: Un problema con tiempo, tu solución y la comparación.
 
 | # | Lección |
 |---|---|
-| 86.1 | Un problema de arreglos |
-| 86.2 | Uno de árboles |
-| 86.3 | Uno de grafos |
-| 86.4 | Uno de programación dinámica |
-| 86.5 | Diseñar una estructura: caché LRU |
-| 86.6 | Explicar la complejidad |
+| 76.1 | Un problema de arreglos |
+| 76.2 | Uno de árboles |
+| 76.3 | Uno de grafos |
+| 76.4 | Uno de programación dinámica |
+| 76.5 | Diseñar una estructura: caché LRU |
+| 76.6 | Explicar la complejidad |
 
-**87. Plan de estudio** (4 lecciones y un reto)  
+**77. Plan de estudio** (4 lecciones y un reto)  
 Gráfico principal: Un calendario de 12 semanas que marca tu avance.
 
 | # | Lección |
 |---|---|
-| 87.1 | Plan de 12 semanas |
-| 87.2 | Plan corto de 4 semanas |
-| 87.3 | Repasar sin olvidar |
-| 87.4 | Medir tu avance |
+| 77.1 | Plan de 12 semanas |
+| 77.2 | Plan corto de 4 semanas |
+| 77.3 | Repasar sin olvidar |
+| 77.4 | Medir tu avance |
 
-**88. Siguiente paso** (5 lecciones y un reto)  
+**78. Siguiente paso** (5 lecciones y un reto)  
 Gráfico principal: Un mapa de lo que sigue.
 
 | # | Lección |
 |---|---|
-| 88.1 | Libros clásicos para seguir |
-| 88.2 | Cursos universitarios gratuitos |
-| 88.3 | Programación competitiva en serio |
-| 88.4 | Comunidad en español |
-| 88.5 | Mantenerte en forma |
+| 78.1 | Libros clásicos para seguir |
+| 78.2 | Cursos universitarios gratuitos |
+| 78.3 | Programación competitiva en serio |
+| 78.4 | Comunidad en español |
+| 78.5 | Mantenerte en forma |
+
+### Proyectos
+
+No son una ruta: tienen su propia página, `/proyectos`, y cada uno se hace por pasos.
+
+**Proyecto 1: tu propia librería de estructuras** (8 pasos y un reto)  
+Gráfico principal: Arreglo dinámico, lista, tabla hash y montículo hechos por ti.
+
+| # | Paso |
+|---|---|
+| 1.1 | Elegir tu lenguaje |
+| 1.2 | Arreglo dinámico |
+| 1.3 | Lista doble |
+| 1.4 | Tabla hash |
+| 1.5 | Montículo |
+| 1.6 | Árbol de búsqueda balanceado |
+| 1.7 | Pruebas |
+| 1.8 | Comparar con las del lenguaje |
+
+**Proyecto 2: visualizador de ordenamientos** (6 pasos y un reto)  
+Gráfico principal: Tu propia página que anima siete ordenamientos.
+
+| # | Paso |
+|---|---|
+| 2.1 | Dibujar el arreglo |
+| 2.2 | Registrar cada paso |
+| 2.3 | Siete algoritmos |
+| 2.4 | Contar comparaciones e intercambios |
+| 2.5 | Comparar con datos casi ordenados |
+| 2.6 | Publicarlo |
+
+**Proyecto 3: buscador con autocompletado y corrector** (6 pasos y un reto)  
+Gráfico principal: Escribes "algoritmso" y te sugiere "algoritmos".
+
+| # | Paso |
+|---|---|
+| 3.1 | Índice invertido |
+| 3.2 | Trie para autocompletar |
+| 3.3 | Distancia de edición |
+| 3.4 | Ordenar resultados |
+| 3.5 | Filtro de Bloom para palabras |
+| 3.6 | Pruebas y tiempos |
+
+**Proyecto 4: rutas en el mapa de tu ciudad** (7 pasos y un reto)  
+Gráfico principal: Calles reales y el camino más corto entre dos puntos.
+
+| # | Paso |
+|---|---|
+| 4.1 | Cargar calles de OpenStreetMap |
+| 4.2 | Construir el grafo |
+| 4.3 | Dijkstra |
+| 4.4 | A* |
+| 4.5 | Comparar tiempos |
+| 4.6 | Dibujar la ruta en el mapa |
+| 4.7 | Pruebas |
+
+**Proyecto 5: compresor de archivos** (7 pasos y un reto)  
+Gráfico principal: Un programa que comprime y descomprime sin perder un bit.
+
+| # | Paso |
+|---|---|
+| 5.1 | Leer bytes |
+| 5.2 | Huffman |
+| 5.3 | LZ77 |
+| 5.4 | Combinar ambos |
+| 5.5 | Medir la compresión |
+| 5.6 | Comparar con gzip |
+| 5.7 | Pruebas |
+
+**Proyecto 6: comparador de textos como el de Git** (6 pasos y un reto)  
+Gráfico principal: Dos versiones de un archivo y sus diferencias en colores.
+
+| # | Paso |
+|---|---|
+| 6.1 | Subsecuencia común más larga |
+| 6.2 | El algoritmo de Myers |
+| 6.3 | Mostrar diferencias por líneas |
+| 6.4 | Por palabras |
+| 6.5 | Aplicar un parche |
+| 6.6 | Pruebas |
+
+**Proyecto 7: laberintos y sudokus** (6 pasos y un reto)  
+Gráfico principal: Generar laberintos, resolverlos y resolver cualquier sudoku.
+
+| # | Paso |
+|---|---|
+| 7.1 | Generar laberintos con DFS |
+| 7.2 | Con Kruskal aleatorio |
+| 7.3 | Resolver con BFS y A* |
+| 7.4 | Sudoku con backtracking |
+| 7.5 | Poda para ir más rápido |
+| 7.6 | Animarlo |
+
+**Proyecto 8: tu propia base de datos de llaves y valores** (7 pasos y un reto)  
+Gráfico principal: Guardar, buscar y recorrer por rangos, con datos en disco.
+
+| # | Paso |
+|---|---|
+| 8.1 | Tabla hash en memoria |
+| 8.2 | Skip list ordenada |
+| 8.3 | Árbol B en disco |
+| 8.4 | Consultas por rango |
+| 8.5 | Caché LRU |
+| 8.6 | Comparar estructuras |
+| 8.7 | Pruebas |
+
+**Proyecto 9: red social y sus grafos** (7 pasos y un reto)  
+Gráfico principal: Amigos en común, sugerencias, grados de separación y comunidades.
+
+| # | Paso |
+|---|---|
+| 9.1 | Modelar la red |
+| 9.2 | Amigos en común |
+| 9.3 | Grados de separación con BFS |
+| 9.4 | Sugerencias de amistad |
+| 9.5 | Comunidades con unión-búsqueda |
+| 9.6 | Los más influyentes con PageRank |
+| 9.7 | Pruebas |
+
+**Proyecto 10: planificador de proyectos** (7 pasos y un reto)  
+Gráfico principal: Tareas con dependencias, la ruta crítica y la agenda del equipo.
+
+| # | Paso |
+|---|---|
+| 10.1 | Tareas y dependencias |
+| 10.2 | Orden topológico |
+| 10.3 | Detectar ciclos |
+| 10.4 | Ruta crítica |
+| 10.5 | Repartir tareas con montículos |
+| 10.6 | Intervalos en el calendario |
+| 10.7 | Pruebas |
 
 ## Proyectos (aprobados: 10)
 **En los diez:** el alumno elige su lenguaje entre los ocho, y cada proyecto trae pruebas y medición de tiempos.

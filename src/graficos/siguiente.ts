@@ -1,4 +1,4 @@
-// Sección 88: un mapa de lo que sigue, según lo que quieras hacer.
+// Sección 78: un mapa de lo que sigue, según lo que quieras hacer.
 import { AMARILLO, CELESTE, LIMA, VIOLETA, svg, type Lamina } from './base.ts';
 import type { Dibujo } from './lineales.ts';
 
@@ -16,6 +16,6 @@ export function mapa(meta: string): Lamina[] {
     const mio = n === meta, c = mio ? color : '#4a3d66';
     return CAMINOS[n].pasos.map((_, i) => `<path d="M${i ? X(i) : 78} ${i ? Y(f) : 132}L${X(i + 1)} ${Y(f)}" stroke="${mio && i < k ? color : c}" stroke-opacity="${mio ? (i < k ? 1 : .4) : .55}" stroke-width="${mio && i < k ? 5 : 2.5}" ${mio && i < k ? '' : 'stroke-dasharray="2 9" stroke-linecap="round"'}/>`).join('') + CAMINOS[n].pasos.map((_, i) => `<circle cx="${X(i + 1)}" cy="${Y(f)}" r="${mio ? 16 : 8}" fill="${mio && i < k ? color : '#1f1433'}" stroke="${c}" stroke-width="2.5"/>${mio ? `<text x="${X(i + 1)}" y="${Y(f)}" font-size="15" fill="${i < k ? '#0b0712' : '#fff'}">${i + 1}</text>` : ''}`).join('');
   }).join('') + `<circle cx="78" cy="132" r="26" fill="${VIOLETA}"/><text x="78" y="132" font-size="14" fill="#fff">Tú</text>`, 'mapa');
-  return [{ html: dibuja(0), frase: `Estás aquí, con las doce rutas detrás. Camino elegido: «${meta}».` }, ...pasos.map(([t, q], i) => ({ html: dibuja(i + 1), frase: `${i + 1}. ${t}. ${q}` }))];
+  return [{ html: dibuja(0), frase: `Estás aquí, con las once rutas detrás. Camino elegido: «${meta}».` }, ...pasos.map(([t, q], i) => ({ html: dibuja(i + 1), frase: `${i + 1}. ${t}. ${q}` }))];
 }
 export const siguiente: Record<string, Dibujo> = { 'mapa-siguiente': { nombre: 'Lo que sigue', etiqueta: 'Quiero', opciones: Object.keys(CAMINOS), hace: (o) => mapa(o) } };

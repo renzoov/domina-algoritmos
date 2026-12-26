@@ -21,6 +21,8 @@ const unico = (usados, slug, n) => { const s = usados.has(slug) ? `${slug}-${n}`
 
 const texto = readFileSync(FUENTE, 'utf8');
 const rutas = [];
+/** Los proyectos no son una ruta, pero se guardan con la misma forma: una sección por proyecto y una lección por paso */
+const proyectos = { n: 0, slug: 'proyectos', titulo: 'Proyectos', secciones: [] };
 let ruta = null;
 let seccion = null;
 
@@ -32,9 +34,11 @@ for (const linea of texto.split(/\r?\n/)) {
     seccion = null;
     continue;
   }
+  if (linea === '### Proyectos') { ruta = proyectos; seccion = null; continue; }
   if (/^#{2,3} /.test(linea)) { ruta = seccion = null; continue; }
   if (!ruta) continue;
-  const s = linea.match(/^\*\*(\d+)\. (.+?)\*\* \((\d+) lecciones/);
+  const p = ruta === proyectos && linea.match(/^\*\*(Proyecto (\d+): .+?)\*\* \((\d+) pasos/);
+  const s = p ? [p[0], p[2], p[1], p[3]] : linea.match(/^\*\*(\d+)\. (.+?)\*\* \((\d+) lecciones/);
   if (s) {
     seccion = { n: Number(s[1]), slug: slugCorto(s[2]), titulo: s[2].trim(), grafico: '', declaradas: Number(s[3]), lecciones: [] };
     ruta.secciones.push(seccion);
@@ -51,21 +55,21 @@ for (const linea of texto.split(/\r?\n/)) {
 }
 
 const secciones = rutas.flatMap((r) => r.secciones);
-for (const s of secciones) {
+for (const s of [...secciones, ...proyectos.secciones]) {
   if (s.lecciones.length !== s.declaradas) throw new Error(`La sección ${s.n} dice ${s.declaradas} lecciones y tiene ${s.lecciones.length}`);
   delete s.declaradas;
   const usados = new Set();
   s.lecciones.forEach((l, i) => { l.slug = unico(usados, l.slug, i + 1); });
 }
-for (const r of rutas) { const usados = new Set(); for (const s of r.secciones) s.slug = unico(usados, s.slug, s.n); }
+for (const r of [...rutas, proyectos]) { const usados = new Set(); for (const s of r.secciones) s.slug = unico(usados, s.slug, s.n); }
 
 // Los totales de la tabla del comienzo tienen que cuadrar con lo que hay debajo
 const total = texto.match(/\*\*Total\*\* \| \*\*(\d+)\*\* \| \*\*(\d+)\*\*/);
 const nLecciones = secciones.reduce((a, s) => a + s.lecciones.length, 0);
 if (!total || Number(total[1]) !== secciones.length || Number(total[2]) !== nLecciones) throw new Error(`Los totales no cuadran: hay ${secciones.length} secciones y ${nLecciones} lecciones`);
 
-const json = `${JSON.stringify({ secciones: secciones.length, lecciones: nLecciones, rutas }, null, 1)}\n`;
-const resumen = `${rutas.length} rutas, ${secciones.length} secciones y ${nLecciones} lecciones`;
+const json = `${JSON.stringify({ secciones: secciones.length, lecciones: nLecciones, rutas, proyectos }, null, 1)}\n`;
+const resumen = `${rutas.length} rutas, ${secciones.length} secciones y ${nLecciones} lecciones, más ${proyectos.secciones.length} proyectos`;
 if (process.argv.includes('--comprobar')) {
   if (!existsSync(DESTINO) || readFileSync(DESTINO, 'utf8').replace(/\r\n/g, '\n') !== json) {
     console.error(`✗ ${DESTINO} no está al día con ${FUENTE}: ejecuta «npm run temario»`);

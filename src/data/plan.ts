@@ -1,4 +1,4 @@
-// Los planes de estudio de la sección 87. Los números son secciones del temario; los minutos salen de las lecciones.
+// Los planes de estudio de la sección 77. Los números son secciones del temario; los minutos salen de las lecciones.
 export interface Semana { titulo: string; secciones: number[]; practica: string }
 export const PLANES: Record<'12' | '4', Semana[]> = {
   12: [
@@ -13,7 +13,7 @@ export const PLANES: Record<'12' | '4', Semana[]> = {
     { titulo: 'Caminos y orden', secciones: [31, 36, 37], practica: 'Otras 8 de «Grafos»' },
     { titulo: 'Probar y elegir', secciones: [44, 45, 60], practica: '12 de «Backtracking», «Voraces» e «Intervalos»' },
     { titulo: 'Programación dinámica', secciones: [46, 47, 65], practica: '10 de «Programación dinámica»' },
-    { titulo: 'La entrevista', secciones: [66, 67, 86], practica: '5 difíciles y todos los repasos' },
+    { titulo: 'La entrevista', secciones: [66, 67, 76], practica: '5 difíciles y todos los repasos' },
   ],
   4: [
     { titulo: 'Arreglos, hash y punteros', secciones: [11, 16, 56, 57], practica: '14 fáciles, de esos patrones' },

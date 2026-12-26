@@ -2,7 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import Visualizador from '../components/visualizador/Visualizador.astro';
 import { PAGINAS } from '../data/sitio';
-import { RUTAS, TOTALES, direccion, escritas } from '../data/temario';
+import { PROYECTOS, RUTAS, TOTALES, direccion, escritas } from '../data/temario';
 const listas = (await escritas()).filter((e) => !e.reto);
 const primera = listas[0];
 const H = '/empezar-bien/historia-de-los-algoritmos';
@@ -30,11 +30,16 @@ const HISTORIA = [
     </div>
   </section>
   <section class="blo" id="rutas">
-    <h2>Doce rutas, un solo camino</h2>
+    <h2>Once rutas, un solo camino</h2>
     <p>Del primer algoritmo a la entrevista técnica. Síguelas en orden o entra por la que necesites.</p>
     <div class="rutas">
       {RUTAS.map((r) => { const n = listas.filter((e) => e.ruta === r).length; return <a class="ru" href={`/${r.slug}`}><i>{r.n}</i><b>{r.titulo}</b><span>{r.secciones.length} secciones</span><span class="es">{n ? `${n} ${n === 1 ? 'lección lista' : 'lecciones listas'}` : 'Próximamente'}</span></a>; })}
     </div>
+  </section>
+  <section class="blo">
+    <h2>Y después, constrúyelo</h2>
+    <p>{PROYECTOS.secciones.length} proyectos aparte de las rutas: un buscador que perdona las faltas, un compresor de archivos, un mapa que encuentra el camino más corto… Cada uno se hace por pasos y con pruebas.</p>
+    <p class="acciones"><a class="boton" href="/proyectos">Ver los proyectos</a></p>
   </section>
   <section class="blo">
     <h2>Míralo en tu lenguaje</h2>
@@ -54,7 +59,7 @@ const HISTORIA = [
   </section>
   <section class="blo">
     <h2>Cómo moverte por la web</h2>
-    <p>Las lecciones van en orden y cada sección acaba en un reto. Además, tienes esto a mano en la barra lateral:</p>
+    <p>Las lecciones van en orden y cada sección acaba en un reto. Además, tienes esto a mano en la barra lateral o arriba del todo:</p>
     <ul class="sitios">{PAGINAS.map((p) => <li><a href={p.url}>{p.titulo}</a>{p.que}</li>)}</ul>
   </section>
 </Layout>

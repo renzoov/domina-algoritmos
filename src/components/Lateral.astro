@@ -2,8 +2,7 @@
 // Barra lateral: logo, buscador, avance de la ruta y sus secciones, con las lecciones de cada una, y accesos a las demás páginas.
 import Atajos from './Atajos.astro';
 import Buscador from './Buscador.astro';
-import Logo from './Logo.astro';
-import { LEMA, NOMBRE } from '../data/sitio';
+import Marca from './Marca.astro';
 import { RETO, cuantas, direccion, direcciones, type Leccion, type Ruta, type Seccion } from '../data/temario';
 interface Props { ruta: Ruta; seccion?: Seccion; leccion?: Leccion }
 const { ruta, seccion, leccion } = Astro.props;
@@ -11,7 +10,7 @@ const listas = await direcciones();
 const total = cuantas(ruta);
 ---
 <aside class="lateral">
-  <a class="marca" href="/" aria-label={`${NOMBRE}: ir a la portada`}><Logo /><span>domina<b>.algoritmos</b><small>{LEMA}</small></span></a>
+  <div class="cima"><Marca /></div>
   <details class="menu" open>
     <summary>Temario y buscador</summary>
     <Buscador />
@@ -73,10 +72,7 @@ const total = cuantas(ruta);
 
 <style>
   .lateral { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 20px 16px; background: color-mix(in srgb, var(--fondo) 86%, transparent); border-right: 1px solid var(--borde); scrollbar-width: thin; }
-  .marca { display: flex; align-items: center; gap: 12px; font: 700 1.14rem/1.1 var(--cuerpo); text-decoration: none; margin-bottom: 20px; }
-  .marca :global(svg) { width: 40px; height: 40px; flex: none; }
-  .marca b { color: var(--lima); }
-  .marca small { display: block; font: 500 .84rem/1.4 var(--cuerpo); color: var(--violeta-texto); }
+  .cima { margin-bottom: 20px; }
   summary { cursor: pointer; list-style: none; }
   summary::-webkit-details-marker { display: none; }
   .menu > summary { display: none; }
@@ -106,7 +102,7 @@ const total = cuantas(ruta);
   .hecha { color: var(--lima); }
   @media (max-width: 920px) {
     .lateral { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--borde); padding: 14px 16px; }
-    .marca { margin-bottom: 12px; }
+    .cima { margin-bottom: 12px; }
     .menu > summary { display: flex; justify-content: space-between; align-items: center; min-height: 44px; padding: 6px 14px; border: 1px solid var(--borde); font-weight: 700; }
     .menu > summary::after { content: '▾'; color: var(--lima); }
     .menu[open] > summary { margin-bottom: 14px; }

@@ -4,9 +4,10 @@ import { render } from 'astro:content';
 import Layout from '../../../layouts/Layout.astro';
 import Flecha from '../../../components/Flecha.astro';
 import QuienLoCreo from '../../../components/leccion/QuienLoCreo.astro';
+import PasosProyecto from '../../../components/leccion/PasosProyecto.astro';
 import Marcar from '../../../components/leccion/Marcar.astro';
 import PontePrueba from '../../../components/leccion/PontePrueba.astro';
-import { RETO, direccion, escritas, type Escrita } from '../../../data/temario';
+import { PROYECTOS, RETO, direccion, escritas, type Escrita } from '../../../data/temario';
 import { reportarLeccion } from '../../../data/sitio';
 
 export async function getStaticPaths() {
@@ -17,23 +18,27 @@ const { Content } = await render(entrada);
 const d = entrada.data;
 // La fecha entre paréntesis ya está en el recuadro del autor
 const tituloCorto = d.origen ? leccion.titulo.replace(/ \([^)]*\)$/, '') : leccion.titulo;
+// Los pasos de los proyectos usan esta misma página, sin barra lateral
+const proyecto = ruta === PROYECTOS;
 const aqui = direccion(ruta, seccion, leccion);
 const listas = new Set((await escritas()).map((e) => direccion(e.ruta, e.seccion, e.leccion)));
-const todas = ruta.secciones.flatMap((s) => [...s.lecciones, RETO].map((l) => ({ titulo: l === RETO ? `Reto: ${s.titulo}` : l.titulo, url: direccion(ruta, s, l), reto: l === RETO }))).filter((x) => !x.reto || listas.has(x.url));
+const todas = (proyecto ? [seccion] : ruta.secciones).flatMap((s) => [...s.lecciones, RETO].map((l) => ({ titulo: l === RETO ? `Reto: ${s.titulo}` : l.titulo, url: direccion(ruta, s, l), reto: l === RETO }))).filter((x) => !x.reto || listas.has(x.url));
+if (proyecto) { todas.push({ titulo: 'Todos los proyectos', url: '/proyectos', reto: false }); listas.add('/proyectos'); }
 const i = todas.findIndex((x) => x.url === aqui);
 const vecinas = [{ rotulo: 'Anterior', clase: 'ant', x: todas[i - 1] }, { rotulo: 'Siguiente', clase: 'sig', x: todas[i + 1] }];
 ---
-<Layout titulo={leccion.titulo} descripcion={d.resumen} ruta={ruta} seccion={seccion} leccion={leccion}>
+<Layout titulo={leccion.titulo} descripcion={d.resumen} ruta={proyecto ? undefined : ruta} seccion={seccion} leccion={leccion}>
+  {proyecto && <PasosProyecto proyecto={seccion} paso={leccion} />}
   <div class="lec">
     <article>
-      <p class="migas"><a href={`/${ruta.slug}#${seccion.slug}`}>Sección {seccion.n} · {seccion.titulo}</a><span class="pts" aria-hidden="true">{seccion.lecciones.map((_, j) => <i class:list={{ on: j === n - 1 }} />)}</span><span>{reto ? 'Reto de la sección' : `Lección ${n} de ${seccion.lecciones.length}`} · {d.minutos} min</span></p>
+      <p class="migas"><a href={`/${ruta.slug}#${seccion.slug}`}>{proyecto ? seccion.titulo : `Sección ${seccion.n} · ${seccion.titulo}`}</a><span class="pts" aria-hidden="true">{seccion.lecciones.map((_, j) => <i class:list={{ on: j === n - 1 }} />)}</span><span>{reto ? (proyecto ? 'Reto del proyecto' : 'Reto de la sección') : `${proyecto ? 'Paso' : 'Lección'} ${n} de ${seccion.lecciones.length}`} · {d.minutos} min</span></p>
       <h1 class:list={{ largo: tituloCorto.length > 36, palabra: /\S{13}/.test(tituloCorto) }}>{tituloCorto}</h1>
       {!reto && <QuienLoCreo url={aqui} origen={d.origen} />}
       <div class="cuerpo"><Content /></div>
     </article>
     <aside class="practica"><PontePrueba preguntas={d.preguntas} /></aside>
     <div class="cierre">
-      <Marcar id={aqui} reto={reto} />
+      <Marcar id={aqui} reto={reto} proyecto={proyecto} />
       <nav class="vecinas" aria-label="Otras lecciones">
         {vecinas.map(({ rotulo, clase, x }) => {
           if (!x) return;
@@ -46,7 +51,7 @@ const vecinas = [{ rotulo: 'Anterior', clase: 'ant', x: todas[i - 1] }, { rotulo
           );
         })}
       </nav>
-      <p class="reporte">¿Viste un error en esta lección? <a href={reportarLeccion(aqui, leccion.titulo)} target="_blank" rel="noopener noreferrer">Avísame en GitHub<span class="solo-lector"> (se abre en otra pestaña)</span></a> y lo corrijo.</p>
+      <p class="reporte">¿Viste un error en {proyecto ? 'este paso' : 'esta lección'}? <a href={reportarLeccion(aqui, leccion.titulo)} target="_blank" rel="noopener noreferrer">Avísame en GitHub<span class="solo-lector"> (se abre en otra pestaña)</span></a> y lo corrijo.</p>
     </div>
   </div>
 </Layout>

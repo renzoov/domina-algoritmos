@@ -1,5 +1,5 @@
 // El buscador: sin tildes ni mayúsculas, todas las palabras tienen que aparecer. El título pesa más; el texto de la lección, menos.
-export interface Ficha { t: string; u: string; s: string; k: 'Lección' | 'Reto' | 'Problema' | 'Diccionario' | 'Página'; /** Otros nombres */ o?: string; /** Las demás palabras de la lección */ c?: string }
+export interface Ficha { t: string; u: string; s: string; k: 'Lección' | 'Reto' | 'Problema' | 'Diccionario' | 'Proyecto' | 'Página'; /** Otros nombres */ o?: string; /** Las demás palabras de la lección */ c?: string }
 export const limpia = (x: string) => x.normalize('NFD').replace(/\p{Mn}/gu, '').toLowerCase().replace(/[^a-z0-9ñ*#+]+/g, ' ').trim();
 const VACIAS = new Set(['de', 'la', 'el', 'los', 'las', 'un', 'una', 'en', 'y', 'a', 'con', 'que', 'por', 'para', 'del']);
 

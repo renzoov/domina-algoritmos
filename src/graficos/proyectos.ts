@@ -1,11 +1,11 @@
-// Gráficos de la ruta 11: lo que se ve al acabar cada proyecto.
+// Gráficos de los proyectos: lo que se ve al acabar cada proyecto.
 import { operacion } from './arboles.ts';
 import { AMARILLO, CELESTE, LIMA, VIOLETA, svg, type Lamina } from './base.ts';
 import type { Dibujo } from './lineales.ts';
 
 const VERDE = '#00e676';
 
-/* 75: las barras que dibuja la página del proyecto 2 */
+/* Proyecto 2: las barras que dibuja la página del proyecto 2 */
 export function barras(cual: string, datos = [5, 2, 4, 1, 3]): Lamina[] {
   const xs = [...datos], l: Lamina[] = []; let c = 0, w = 0;
   const pinta = (frase: string, a: number[] = [], color = VIOLETA) => l.push({ html: svg('0 0 420 190', xs.map((x, i) => `<rect x="${24 + i * 76}" y="${165 - x * 28}" width="68" height="${x * 28}" fill="${a.includes(i) ? color : color === VERDE ? VERDE : VIOLETA}"/><text x="${58 + i * 76}" y="${180}" font-size="15" fill="#fff">${x}</text>`).join(''), 'mapa') + operacion(`comparaciones ${c} · cambios ${w}`), frase });
@@ -14,7 +14,7 @@ export function barras(cual: string, datos = [5, 2, 4, 1, 3]): Lamina[] {
   if (cual === 'insercion') { for (let i = 1; i < xs.length; i++) for (let j = i; j > 0 && menor(j, j - 1); j--) cambia(j - 1, j); } else for (let i = 0; i < xs.length - 1; i++) { let m = i; for (let j = i + 1; j < xs.length; j++) if (menor(j, m)) m = j; if (m !== i) cambia(i, m); }
   pinta(`Ordenado con ${c} comparaciones y ${w} cambios.`, [], VERDE); return l;
 }
-/* 77: el barrio inventado de extra/barrio.osm */
+/* Proyecto 4: el barrio inventado de extra/barrio.osm */
 const CRUCES = Object.fromEntries(Array.from({ length: 20 }, (_, k) => { const f = Math.floor(k / 5), c = k % 5; return [100 + f * 10 + c, [f * 0.0011 + ((f + c) % 3 === 1 ? 0.0002 : 0), c * 0.001 + (f % 2 ? 0.0001 : 0)]]; })) as Record<number, [number, number]>;
 const RECTAS: [number[], boolean][] = [[[100, 101, 102, 103, 104], false], [[110, 111, 112, 113, 114], true], [[120, 121, 122, 123], false], [[130, 131, 132, 133, 134], false], [[100, 110, 120, 130], false], [[132, 122, 112, 102], true], [[103, 113], false], [[104, 114, 124, 134], false], [[120, 111], false]];
 const recta = (a: number, b: number) => { const g = Math.PI / 180, [x, y] = CRUCES[a], [u, v] = CRUCES[b]; return 6371000 * g * Math.hypot(u - x, (v - y) * Math.cos(12.003 * g)); };
@@ -26,7 +26,7 @@ export function mapaRuta(cual: string, a = 114, b = 110): { metros: number; mira
   while (cola.length) { cola.sort((x, y) => x[0] - y[0] || x[1] - y[1]); const i = cola.shift()![1]; if (listos.includes(i)) continue; listos.push(i); if (i === b) break; for (const [j, m] of sal[i]) if (llevo[i] + m < (llevo[j] ?? Infinity)) { llevo[j] = llevo[i] + m; viene[j] = i; cola.push([llevo[j] + falta(j), j]); } if (listos.length > 1) dibuja(cual === 'A*' ? `Sale ${i}: lleva ${llevo[i]} m y le faltan al menos ${falta(i)}. Suman ${llevo[i] + falta(i)}.` : `Sale ${i}, el más cercano al origen: ${llevo[i]} m.`); }
   const ruta = [b]; while (ruta[0] !== a) ruta.unshift(viene[ruta[0]]); dibuja(`Llega: ${llevo[b]} metros, mirando ${listos.length} cruces.`, ruta); return { metros: llevo[b], mira: listos.length, laminas: l };
 }
-/* 79: la cuadrícula de Myers. Derecha = fuera, abajo = dentro, diagonal = igual */
+/* Proyecto 6: la cuadrícula de Myers. Derecha = fuera, abajo = dentro, diagonal = igual */
 export function cuadricula(a: string, b: string): { cambios: number; laminas: Lamina[] } {
   const n = a.length, m = b.length, w = 44, X = (x: number) => 50 + x * w, Y = (y: number) => 46 + y * w, l: Lamina[] = [], v: Record<number, number> = { 1: 0 }, hechos: string[] = [], de: Record<string, string> = {};
   const linea = (x: number, y: number, u: number, z: number, color: string, g: number) => `<line x1="${X(x)}" y1="${Y(y)}" x2="${X(u)}" y2="${Y(z)}" stroke="${color}" stroke-width="${g}"/>`;
@@ -46,7 +46,7 @@ export function cuadricula(a: string, b: string): { cambios: number; laminas: La
     if (fin) { let p = `${n},${m}`, camino = ''; while (de[p]) { const [x, y] = p.split(',').map(Number), [u, z] = de[p].split(',').map(Number); camino += linea(u, z, x, y, LIMA, 7); p = de[p]; } dibuja(`Hemos llegado a la esquina: ${d} cambios es el mínimo. Ese camino es el guion.`, [[n, m]], camino); return { cambios: d, laminas: l }; }
   }
 }
-/* 80: generar un laberinto. Cada color es una zona unida (Kruskal) o el camino abierto (DFS) */
+/* Proyecto 7: generar un laberinto. Cada color es una zona unida (Kruskal) o el camino abierto (DFS) */
 export function laberinto(cual: string, F = 4, C = 6, semilla = 2026): { abiertas: number; laminas: Lamina[] } {
   let s = semilla; const azar = (n: number) => (s = (s * 48271) % 2147483647) % n, N = F * C, w = 46, l: Lamina[] = [], abiertas = new Set<string>(), padre = [...Array(N).keys()], vistas = new Set([0]), pila = [0], TONOS = ['#4b2a7a', '#1d5a68', '#6a1e4f', '#5c5213', '#2d5c23', '#6b3a18', '#27406e', '#5a2a2a'];
   const vecinas = (i: number) => [i >= C ? i - C : -1, i % C < C - 1 ? i + 1 : -1, i < N - C ? i + C : -1, i % C ? i - 1 : -1].filter((j) => j >= 0), jefe = (i: number): number => (padre[i] === i ? i : jefe(padre[i])), linea = (x: number, y: number, u: number, z: number) => `<line x1="${8 + x * w}" y1="${8 + y * w}" x2="${8 + u * w}" y2="${8 + z * w}" stroke="${VIOLETA}" stroke-width="3.5"/>`;
@@ -65,7 +65,7 @@ export function laberinto(cual: string, F = 4, C = 6, semilla = 2026): { abierta
   }
   return { abiertas: abiertas.size, laminas: l };
 }
-/* 82: el barrio de extra/barrio.txt */
+/* Proyecto 9: el barrio de extra/barrio.txt */
 const GENTE: Record<string, [number, number]> = { ana: [45, 105], bruno: [115, 45], carla: [115, 165], diego: [185, 105], elena: [265, 105], fabio: [335, 45], gema: [335, 165], hugo: [405, 105], ivan: [60, 245], julia: [150, 245], kike: [105, 305], lola: [270, 270], mario: [370, 270] };
 const AMISTADES = ['ana bruno', 'ana carla', 'bruno carla', 'bruno diego', 'carla diego', 'diego elena', 'elena fabio', 'elena gema', 'fabio gema', 'fabio hugo', 'gema hugo', 'ivan julia', 'julia kike', 'ivan kike', 'lola mario'].map((x) => x.split(' '));
 export function redSocial(cual: string): Lamina[] {
@@ -88,7 +88,7 @@ export function redSocial(cual: string): Lamina[] {
   }
   return l;
 }
-/* 83: el reparto de extra/web.txt */
+/* Proyecto 10: el reparto de extra/web.txt */
 const WEB: [string, number, string[]][] = [['idea', 4, []], ['textos', 10, ['idea']], ['diseno', 16, ['idea']], ['fotos', 6, ['diseno']], ['maqueta', 20, ['diseno']], ['servidor', 8, ['idea']], ['datos', 12, ['servidor']], ['montar', 15, ['maqueta', 'datos', 'textos']], ['probar', 8, ['montar', 'fotos']], ['publicar', 2, ['probar']]];
 export function reparto(personas: number): { fin: number; laminas: Lamina[] } {
   const horas = Object.fromEntries(WEB.map(([t, h]) => [t, h])), antes = Object.fromEntries(WEB.map(([t, , a]) => [t, a])), tarde: Record<string, number> = {}, critica = ['idea', 'diseno', 'maqueta', 'montar', 'probar', 'publicar'], l: Lamina[] = [];

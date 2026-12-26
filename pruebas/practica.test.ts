@@ -30,7 +30,7 @@ test('planes: semanas, secciones sin repetir y semana en curso', () => {
   assert.deepEqual([PLANES[12].length, PLANES[4].length], [12, 4]); assert.equal(new Set(PLANES[12].flatMap((w) => w.secciones)).size, 38); assert.equal(new Set(PLANES[4].flatMap((w) => w.secciones)).size, 16);
   assert.deepEqual(['2026-03-01', '2026-03-02', '2026-03-08', '2026-03-09', '2026-08-01'].map((h) => semanaActual('2026-03-02', h, 12)), [0, 1, 1, 2, 13]);
 });
-test('mapa de la sección 88', () => { for (const o of siguiente['mapa-siguiente'].opciones!) { const l = mapa(o); assert.equal(l.length, 5); for (const x of l) assert.doesNotMatch(x.html + x.frase, /undefined|NaN|null/); } });
+test('mapa de la sección 78', () => { for (const o of siguiente['mapa-siguiente'].opciones!) { const l = mapa(o); assert.equal(l.length, 5); for (const x of l) assert.doesNotMatch(x.html + x.frase, /undefined|NaN|null/); } });
 test('buscador: sin tildes, por el comienzo de las palabras y con el nombre en inglés', () => {
   const l = prepara([{ t: 'Montículo', u: '/a', s: 'El menor arriba', k: 'Lección' }, { t: 'Dijkstra con montículo', u: '/b', s: 'Caminos', k: 'Lección' }, { t: 'Dos que suman', u: '/c', s: 'Una lista', k: 'Problema', o: 'Two Sum' }]);
   assert.deepEqual(busca(l, 'MONTIC').map((f) => f.u), ['/a', '/b']); assert.deepEqual(busca(l, 'two sum').map((f) => f.u), ['/c']);

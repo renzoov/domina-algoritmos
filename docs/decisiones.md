@@ -18,7 +18,7 @@ Acordadas el 2026-12-21 en una sesión de preguntas y respuestas (grill-me, una 
 - **Verificación en el PC del autor:** un comando ejecuta los ejemplos, comprueba que los 8 den el mismo resultado y guarda la salida. TypeScript es dependencia del proyecto. En Cloudflare solo se comprueba que todo esté verificado.
 - **Se ejecutan en la página JavaScript, TypeScript y Python** (Pyodide, que se descarga al pulsar «Ejecutar»). Los otros seis muestran su salida verificada y se corren con el `.zip` de la sección. Más lenguajes en WebAssembly: después de la primera versión.
 - **Rutas en la cabecera:** un letrero de puntos de la misma altura que el selector de lenguaje, con el nombre de la ruta (lleva al mapa de las 12), flechas a las vecinas y una luz por ruta. Elegido entre 11 bocetos: `docs/bocetos/rutas-arriba.html`, n.º 10 (2026-12-22).
-- **Selector de lenguaje:** se elige una vez y toda la web lo respeta (se guarda en el navegador). Python por defecto, con un aviso discreto para cambiarlo. En la cabecera es un desplegable violeta; sobre cada bloque de código, los 8 en una sola fila (JavaScript y TypeScript como JS y TS), con el elegido en violeta y su punto en lima. El celeste no gustó ahí (2026-12-22). La portada explica para qué sirve, después de las 12 rutas. En pantallas anchas se pueden comparar dos lenguajes. La dirección de la página no cambia con el lenguaje.
+- **Selector de lenguaje:** se elige una vez y toda la web lo respeta (se guarda en el navegador). Python por defecto, con un aviso discreto para cambiarlo. En la cabecera es un desplegable violeta; sobre cada bloque de código, los 8 en una sola fila (JavaScript y TypeScript como JS y TS), con el elegido en violeta y su punto en lima. El celeste no gustó ahí (2026-12-22). La portada explica para qué sirve, después de las 11 rutas. En pantallas anchas se pueden comparar dos lenguajes. La dirección de la página no cambia con el lenguaje.
 
 ## Visualizador
 
@@ -87,13 +87,14 @@ Cada lección con algoritmo lleva uno o dos, además de las preguntas. El **Reto
 - **Punto de partida en los 8** (un `.zip` por lenguaje) y **solución completa en Python, TypeScript y Java**; las otras cinco llegan después.
 - **La parte visual se entrega hecha** y lee la salida del programa. En el proyecto 2 los algoritmos van en cualquier lenguaje y la página que los anima, en TypeScript.
 - Cada proyecto sale cuando están publicadas las secciones que practica.
+- **No son una ruta** (2026-12-25, a petición del autor, como en domina-css): tienen su página, `/proyectos`, con una tarjeta por proyecto (dibujo de puntos, temas y «Prepárate: sección N», en `src/data/proyectos.ts`), y un botón arriba en toda la web. Dentro no hay barra lateral: los pasos van arriba, con «Volver a los proyectos»; en `/proyectos`, el botón es «Volver a las lecciones». El logo lleva siempre al inicio. Siguen en `docs/temario.md`, en su propio apartado.
 
 ## Páginas
 
 - **Primera entrega:** portada, diccionario (`/glosario`), tabla de costos (`/costos`), problemas (`/problemas`), Mi progreso (con exportar e importar), buscador y 404.
-- **Más adelante:** laboratorio (`/laboratorio`, comparar dos algoritmos con los mismos datos), «¿Qué estructura me conviene?» y proyectos.
+- **Más adelante:** laboratorio (`/laboratorio`, comparar dos algoritmos con los mismos datos) y «¿Qué estructura me conviene?».
 
-**Portada, en este orden:** barras que se ordenan solas con el motor real · mapa de las 12 rutas · «Míralo en tu lenguaje» con búsqueda binaria · «De dónde vienen» (Al-Juarismi y Dijkstra, y una línea de tiempo) · cómo moverte por la web. Los datos históricos se verifican antes de publicar.
+**Portada, en este orden:** barras que se ordenan solas con el motor real · mapa de las 11 rutas · «Míralo en tu lenguaje» con búsqueda binaria · «De dónde vienen» (Al-Juarismi y Dijkstra, y una línea de tiempo) · cómo moverte por la web. Los datos históricos se verifican antes de publicar.
 
 ## Diseño
 
@@ -133,11 +134,11 @@ Cada lección con algoritmo lleva uno o dos, además de las preguntas. El **Reto
 - [ ] **Ruta 8, Cadenas:** escrita entera, secciones 51 a 55 (27 lecciones y 5 retos), el 2026-12-25. No cambia ninguna lección de las rutas 1 a 7. **Falta la revisión del autor.**
 - [ ] **Ruta 9, Patrones de entrevista:** escrita entera, secciones 56 a 67 (69 lecciones y 12 retos), el 2026-12-25. No cambia ninguna lección de las rutas 1 a 8. **Falta la revisión del autor.**
 - [ ] **Ruta 10, Más allá:** escrita entera, secciones 68 a 73 (39 lecciones y 6 retos), el 2026-12-25. No cambia ninguna lección de las rutas 1 a 9. **Falta la revisión del autor.**
-- [ ] **Ruta 11, Proyectos:** escrita entera, secciones 74 a 83, los 10 proyectos (con un reto cada uno), el 2026-12-25. Cada proyecto vive en `src/proyectos/proyecto-N` (órdenes, pruebas, solución en Python, TypeScript y Java, y archivos de ejemplo) y se baja en `.zip` en los ocho lenguajes. `npm run proyectos` ejecuta las tres soluciones contra las pruebas. No cambia ninguna lección de las rutas 1 a 10. **Falta la revisión del autor.**
-- [ ] **Ruta 12, Entrevistas y siguiente paso:** escrita entera, secciones 84 a 88 (25 lecciones y 5 retos), el 2026-12-25. Trae 80 tarjetas (`src/tarjetas/`), simulacros con reloj, dos planes de estudio (`src/data/plan.ts`) y el banco de problemas. No cambia ninguna lección de las rutas 1 a 11. **Falta la revisión del autor.**
+- [ ] **Proyectos:** escritos los 10 (con un reto cada uno), el 2026-12-25. Cada proyecto vive en `src/proyectos/proyecto-N` (órdenes, pruebas, solución en Python, TypeScript y Java, y archivos de ejemplo) y se baja en `.zip` en los ocho lenguajes. `npm run proyectos` ejecuta las tres soluciones contra las pruebas. No cambia ninguna lección de las rutas 1 a 10. **Falta la revisión del autor.**
+- [ ] **Ruta 11, Entrevistas y siguiente paso:** escrita entera, secciones 74 a 78 (25 lecciones y 5 retos), el 2026-12-25. Trae 80 tarjetas (`src/tarjetas/`), simulacros con reloj, dos planes de estudio (`src/data/plan.ts`) y el banco de problemas. No cambia ninguna lección de las rutas 1 a 11. **Falta la revisión del autor.**
 - [ ] **Banco y páginas** (2026-12-25): 150 problemas en `src/problemas/` (50 fáciles, 70 medios y 30 difíciles), con repaso a los 1, 3, 7, 14 y 30 días. `npm run problemas` pasa las pruebas a las 150 soluciones en los 8 lenguajes (1200 programas). Hechas `/problemas`, `/glosario`, `/costos`, `/progreso`, `/buscar`, el recuadro «Quién lo creó» en cada lección con inventor conocido (datos en `src/data/creadores.txt`, siempre con fuente; el autor no quiso una página aparte), el buscador de la barra lateral (como en las otras webs, con la tecla `/`), la 404, los `.zip` por sección, `robots.txt` y la imagen para compartir. **Falta la revisión del autor.**
 - [ ] Primera entrega: secciones **4, 18, 25 y 34** (30 lecciones y 4 retos), con sus problemas y páginas.
-- [ ] Publicar y seguir con las rutas en orden, de la 1 a la 12. Lo que falte aparece como «próximamente».
+- [ ] Publicar y seguir con las rutas en orden, de la 1 a la 11. Lo que falte aparece como «próximamente».
 
 ## Por comprobar
 

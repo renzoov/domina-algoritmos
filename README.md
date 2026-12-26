@@ -19,11 +19,11 @@ Una web para entender de verdad los algoritmos y llegar preparado a una entrevis
 - **Ocho lenguajes:** Python, JavaScript, TypeScript, Java, C#, Go, Rust y PHP. Los ejemplos se ejecutan antes de publicarse y todos dan el mismo resultado.
 - **Práctica:** código que se ejecuta en la página, ejercicios y preguntas en cada lección.
 - **Banco de 150 problemas:** con pistas de una en una, pruebas, solución en los 8 lenguajes y repaso espaciado.
-- **Diez proyectos:** de una librería de estructuras a un buscador, con las mismas pruebas en los 8 lenguajes.
+- **Diez proyectos**, en su propia página (`/proyectos`) y por pasos: de una librería de estructuras a un buscador, con las mismas pruebas en los 8 lenguajes.
 - **Para entrevistas:** tarjetas, simulacros con reloj y planes de 12 y de 4 semanas.
 - **A mano:** diccionario, tabla de costos, buscador y tu progreso, que se guarda en tu navegador.
 
-**Estado:** las 12 rutas del [temario](docs/temario.md) están escritas: 590 lecciones y un reto por sección. Falta la revisión final antes de publicar.
+**Estado:** las 11 rutas del [temario](docs/temario.md) y los 10 proyectos están escritos: 523 lecciones y un reto por sección. Falta la revisión final antes de publicar.
 
 Es parte de la familia **domina-\***, con domina-arquitectura, domina-csharp y domina-web.
 

@@ -1,0 +1,14 @@
+---
+// El logo con el nombre de la web: siempre lleva a la portada.
+import Logo from './Logo.astro';
+import { LEMA, NOMBRE } from '../data/sitio';
+interface Props { lema?: string }
+const { lema = LEMA } = Astro.props;
+---
+<a class="marca" href="/" aria-label={`${NOMBRE}: ir a la portada`}><Logo /><span>domina<b>.algoritmos</b><small>{lema}</small></span></a>
+<style>
+  .marca { display: flex; align-items: center; gap: 12px; width: fit-content; font: 700 1.14rem/1.1 var(--cuerpo); text-decoration: none; }
+  .marca :global(svg) { width: 40px; height: 40px; flex: none; }
+  .marca b { color: var(--lima); }
+  .marca small { display: block; font: 500 .84rem/1.4 var(--cuerpo); color: var(--violeta-texto); }
+</style>

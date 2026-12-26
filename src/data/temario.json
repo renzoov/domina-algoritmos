@@ -1,6 +1,6 @@
 {
- "secciones": 89,
- "lecciones": 590,
+ "secciones": 79,
+ "lecciones": 523,
  "rutas": [
   {
    "n": 1,
@@ -2658,366 +2658,11 @@
   },
   {
    "n": 11,
-   "slug": "proyectos",
-   "titulo": "Proyectos",
-   "secciones": [
-    {
-     "n": 74,
-     "slug": "proyecto-1",
-     "titulo": "Proyecto 1: tu propia librería de estructuras",
-     "grafico": "Arreglo dinámico, lista, tabla hash y montículo hechos por ti.",
-     "lecciones": [
-      {
-       "slug": "elegir-tu-lenguaje",
-       "titulo": "Elegir tu lenguaje"
-      },
-      {
-       "slug": "arreglo-dinamico",
-       "titulo": "Arreglo dinámico"
-      },
-      {
-       "slug": "lista-doble",
-       "titulo": "Lista doble"
-      },
-      {
-       "slug": "tabla-hash",
-       "titulo": "Tabla hash"
-      },
-      {
-       "slug": "monticulo",
-       "titulo": "Montículo"
-      },
-      {
-       "slug": "arbol-de-busqueda-balanceado",
-       "titulo": "Árbol de búsqueda balanceado"
-      },
-      {
-       "slug": "pruebas",
-       "titulo": "Pruebas"
-      },
-      {
-       "slug": "comparar-con-las-del-lenguaje",
-       "titulo": "Comparar con las del lenguaje"
-      }
-     ]
-    },
-    {
-     "n": 75,
-     "slug": "proyecto-2",
-     "titulo": "Proyecto 2: visualizador de ordenamientos",
-     "grafico": "Tu propia página que anima siete ordenamientos.",
-     "lecciones": [
-      {
-       "slug": "dibujar-el-arreglo",
-       "titulo": "Dibujar el arreglo"
-      },
-      {
-       "slug": "registrar-cada-paso",
-       "titulo": "Registrar cada paso"
-      },
-      {
-       "slug": "siete-algoritmos",
-       "titulo": "Siete algoritmos"
-      },
-      {
-       "slug": "contar-comparaciones-e-intercambios",
-       "titulo": "Contar comparaciones e intercambios"
-      },
-      {
-       "slug": "comparar-con-datos-casi-ordenados",
-       "titulo": "Comparar con datos casi ordenados"
-      },
-      {
-       "slug": "publicarlo",
-       "titulo": "Publicarlo"
-      }
-     ]
-    },
-    {
-     "n": 76,
-     "slug": "proyecto-3",
-     "titulo": "Proyecto 3: buscador con autocompletado y corrector",
-     "grafico": "Escribes \"algoritmso\" y te sugiere \"algoritmos\".",
-     "lecciones": [
-      {
-       "slug": "indice-invertido",
-       "titulo": "Índice invertido"
-      },
-      {
-       "slug": "trie-para-autocompletar",
-       "titulo": "Trie para autocompletar"
-      },
-      {
-       "slug": "distancia-de-edicion",
-       "titulo": "Distancia de edición"
-      },
-      {
-       "slug": "ordenar-resultados",
-       "titulo": "Ordenar resultados"
-      },
-      {
-       "slug": "filtro-de-bloom-para-palabras",
-       "titulo": "Filtro de Bloom para palabras"
-      },
-      {
-       "slug": "pruebas-y-tiempos",
-       "titulo": "Pruebas y tiempos"
-      }
-     ]
-    },
-    {
-     "n": 77,
-     "slug": "proyecto-4",
-     "titulo": "Proyecto 4: rutas en el mapa de tu ciudad",
-     "grafico": "Calles reales y el camino más corto entre dos puntos.",
-     "lecciones": [
-      {
-       "slug": "cargar-calles-de-openstreetmap",
-       "titulo": "Cargar calles de OpenStreetMap"
-      },
-      {
-       "slug": "construir-el-grafo",
-       "titulo": "Construir el grafo"
-      },
-      {
-       "slug": "dijkstra",
-       "titulo": "Dijkstra"
-      },
-      {
-       "slug": "a",
-       "titulo": "A*"
-      },
-      {
-       "slug": "comparar-tiempos",
-       "titulo": "Comparar tiempos"
-      },
-      {
-       "slug": "dibujar-la-ruta-en-el-mapa",
-       "titulo": "Dibujar la ruta en el mapa"
-      },
-      {
-       "slug": "pruebas",
-       "titulo": "Pruebas"
-      }
-     ]
-    },
-    {
-     "n": 78,
-     "slug": "proyecto-5",
-     "titulo": "Proyecto 5: compresor de archivos",
-     "grafico": "Un programa que comprime y descomprime sin perder un bit.",
-     "lecciones": [
-      {
-       "slug": "leer-bytes",
-       "titulo": "Leer bytes"
-      },
-      {
-       "slug": "huffman",
-       "titulo": "Huffman"
-      },
-      {
-       "slug": "lz77",
-       "titulo": "LZ77"
-      },
-      {
-       "slug": "combinar-ambos",
-       "titulo": "Combinar ambos"
-      },
-      {
-       "slug": "medir-la-compresion",
-       "titulo": "Medir la compresión"
-      },
-      {
-       "slug": "comparar-con-gzip",
-       "titulo": "Comparar con gzip"
-      },
-      {
-       "slug": "pruebas",
-       "titulo": "Pruebas"
-      }
-     ]
-    },
-    {
-     "n": 79,
-     "slug": "proyecto-6",
-     "titulo": "Proyecto 6: comparador de textos como el de Git",
-     "grafico": "Dos versiones de un archivo y sus diferencias en colores.",
-     "lecciones": [
-      {
-       "slug": "subsecuencia-comun-mas-larga",
-       "titulo": "Subsecuencia común más larga"
-      },
-      {
-       "slug": "el-algoritmo-de-myers",
-       "titulo": "El algoritmo de Myers"
-      },
-      {
-       "slug": "mostrar-diferencias-por-lineas",
-       "titulo": "Mostrar diferencias por líneas"
-      },
-      {
-       "slug": "por-palabras",
-       "titulo": "Por palabras"
-      },
-      {
-       "slug": "aplicar-un-parche",
-       "titulo": "Aplicar un parche"
-      },
-      {
-       "slug": "pruebas",
-       "titulo": "Pruebas"
-      }
-     ]
-    },
-    {
-     "n": 80,
-     "slug": "proyecto-7",
-     "titulo": "Proyecto 7: laberintos y sudokus",
-     "grafico": "Generar laberintos, resolverlos y resolver cualquier sudoku.",
-     "lecciones": [
-      {
-       "slug": "generar-laberintos-con-dfs",
-       "titulo": "Generar laberintos con DFS"
-      },
-      {
-       "slug": "con-kruskal-aleatorio",
-       "titulo": "Con Kruskal aleatorio"
-      },
-      {
-       "slug": "resolver-con-bfs",
-       "titulo": "Resolver con BFS y A*"
-      },
-      {
-       "slug": "sudoku-con-backtracking",
-       "titulo": "Sudoku con backtracking"
-      },
-      {
-       "slug": "poda-para-ir-mas-rapido",
-       "titulo": "Poda para ir más rápido"
-      },
-      {
-       "slug": "animarlo",
-       "titulo": "Animarlo"
-      }
-     ]
-    },
-    {
-     "n": 81,
-     "slug": "proyecto-8",
-     "titulo": "Proyecto 8: tu propia base de datos de llaves y valores",
-     "grafico": "Guardar, buscar y recorrer por rangos, con datos en disco.",
-     "lecciones": [
-      {
-       "slug": "tabla-hash-en-memoria",
-       "titulo": "Tabla hash en memoria"
-      },
-      {
-       "slug": "skip-list-ordenada",
-       "titulo": "Skip list ordenada"
-      },
-      {
-       "slug": "arbol-b-en-disco",
-       "titulo": "Árbol B en disco"
-      },
-      {
-       "slug": "consultas-por-rango",
-       "titulo": "Consultas por rango"
-      },
-      {
-       "slug": "cache-lru",
-       "titulo": "Caché LRU"
-      },
-      {
-       "slug": "comparar-estructuras",
-       "titulo": "Comparar estructuras"
-      },
-      {
-       "slug": "pruebas",
-       "titulo": "Pruebas"
-      }
-     ]
-    },
-    {
-     "n": 82,
-     "slug": "proyecto-9",
-     "titulo": "Proyecto 9: red social y sus grafos",
-     "grafico": "Amigos en común, sugerencias, grados de separación y comunidades.",
-     "lecciones": [
-      {
-       "slug": "modelar-la-red",
-       "titulo": "Modelar la red"
-      },
-      {
-       "slug": "amigos-en-comun",
-       "titulo": "Amigos en común"
-      },
-      {
-       "slug": "grados-de-separacion-con-bfs",
-       "titulo": "Grados de separación con BFS"
-      },
-      {
-       "slug": "sugerencias-de-amistad",
-       "titulo": "Sugerencias de amistad"
-      },
-      {
-       "slug": "comunidades-con-union-busqueda",
-       "titulo": "Comunidades con unión-búsqueda"
-      },
-      {
-       "slug": "los-mas-influyentes-con-pagerank",
-       "titulo": "Los más influyentes con PageRank"
-      },
-      {
-       "slug": "pruebas",
-       "titulo": "Pruebas"
-      }
-     ]
-    },
-    {
-     "n": 83,
-     "slug": "proyecto-10",
-     "titulo": "Proyecto 10: planificador de proyectos",
-     "grafico": "Tareas con dependencias, la ruta crítica y la agenda del equipo.",
-     "lecciones": [
-      {
-       "slug": "tareas-y-dependencias",
-       "titulo": "Tareas y dependencias"
-      },
-      {
-       "slug": "orden-topologico",
-       "titulo": "Orden topológico"
-      },
-      {
-       "slug": "detectar-ciclos",
-       "titulo": "Detectar ciclos"
-      },
-      {
-       "slug": "ruta-critica",
-       "titulo": "Ruta crítica"
-      },
-      {
-       "slug": "repartir-tareas-con-monticulos",
-       "titulo": "Repartir tareas con montículos"
-      },
-      {
-       "slug": "intervalos-en-el-calendario",
-       "titulo": "Intervalos en el calendario"
-      },
-      {
-       "slug": "pruebas",
-       "titulo": "Pruebas"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "n": 12,
    "slug": "entrevistas-y-siguiente-paso",
    "titulo": "Entrevistas y siguiente paso",
    "secciones": [
     {
-     "n": 84,
+     "n": 74,
      "slug": "preguntas-de-entrevista",
      "titulo": "Preguntas de entrevista",
      "grafico": "Tarjetas que se voltean.",
@@ -3045,7 +2690,7 @@
      ]
     },
     {
-     "n": 85,
+     "n": 75,
      "slug": "banco-de-problemas",
      "titulo": "Banco de problemas",
      "grafico": "150 problemas ordenados por patrón y dificultad, con solución en cada lenguaje.",
@@ -3073,7 +2718,7 @@
      ]
     },
     {
-     "n": 86,
+     "n": 76,
      "slug": "entrevistas-simuladas",
      "titulo": "Entrevistas simuladas",
      "grafico": "Un problema con tiempo, tu solución y la comparación.",
@@ -3105,7 +2750,7 @@
      ]
     },
     {
-     "n": 87,
+     "n": 77,
      "slug": "plan-de-estudio",
      "titulo": "Plan de estudio",
      "grafico": "Un calendario de 12 semanas que marca tu avance.",
@@ -3129,7 +2774,7 @@
      ]
     },
     {
-     "n": 88,
+     "n": 78,
      "slug": "siguiente-paso",
      "titulo": "Siguiente paso",
      "grafico": "Un mapa de lo que sigue.",
@@ -3158,5 +2803,360 @@
     }
    ]
   }
- ]
+ ],
+ "proyectos": {
+  "n": 0,
+  "slug": "proyectos",
+  "titulo": "Proyectos",
+  "secciones": [
+   {
+    "n": 1,
+    "slug": "proyecto-1",
+    "titulo": "Proyecto 1: tu propia librería de estructuras",
+    "grafico": "Arreglo dinámico, lista, tabla hash y montículo hechos por ti.",
+    "lecciones": [
+     {
+      "slug": "elegir-tu-lenguaje",
+      "titulo": "Elegir tu lenguaje"
+     },
+     {
+      "slug": "arreglo-dinamico",
+      "titulo": "Arreglo dinámico"
+     },
+     {
+      "slug": "lista-doble",
+      "titulo": "Lista doble"
+     },
+     {
+      "slug": "tabla-hash",
+      "titulo": "Tabla hash"
+     },
+     {
+      "slug": "monticulo",
+      "titulo": "Montículo"
+     },
+     {
+      "slug": "arbol-de-busqueda-balanceado",
+      "titulo": "Árbol de búsqueda balanceado"
+     },
+     {
+      "slug": "pruebas",
+      "titulo": "Pruebas"
+     },
+     {
+      "slug": "comparar-con-las-del-lenguaje",
+      "titulo": "Comparar con las del lenguaje"
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "slug": "proyecto-2",
+    "titulo": "Proyecto 2: visualizador de ordenamientos",
+    "grafico": "Tu propia página que anima siete ordenamientos.",
+    "lecciones": [
+     {
+      "slug": "dibujar-el-arreglo",
+      "titulo": "Dibujar el arreglo"
+     },
+     {
+      "slug": "registrar-cada-paso",
+      "titulo": "Registrar cada paso"
+     },
+     {
+      "slug": "siete-algoritmos",
+      "titulo": "Siete algoritmos"
+     },
+     {
+      "slug": "contar-comparaciones-e-intercambios",
+      "titulo": "Contar comparaciones e intercambios"
+     },
+     {
+      "slug": "comparar-con-datos-casi-ordenados",
+      "titulo": "Comparar con datos casi ordenados"
+     },
+     {
+      "slug": "publicarlo",
+      "titulo": "Publicarlo"
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "slug": "proyecto-3",
+    "titulo": "Proyecto 3: buscador con autocompletado y corrector",
+    "grafico": "Escribes \"algoritmso\" y te sugiere \"algoritmos\".",
+    "lecciones": [
+     {
+      "slug": "indice-invertido",
+      "titulo": "Índice invertido"
+     },
+     {
+      "slug": "trie-para-autocompletar",
+      "titulo": "Trie para autocompletar"
+     },
+     {
+      "slug": "distancia-de-edicion",
+      "titulo": "Distancia de edición"
+     },
+     {
+      "slug": "ordenar-resultados",
+      "titulo": "Ordenar resultados"
+     },
+     {
+      "slug": "filtro-de-bloom-para-palabras",
+      "titulo": "Filtro de Bloom para palabras"
+     },
+     {
+      "slug": "pruebas-y-tiempos",
+      "titulo": "Pruebas y tiempos"
+     }
+    ]
+   },
+   {
+    "n": 4,
+    "slug": "proyecto-4",
+    "titulo": "Proyecto 4: rutas en el mapa de tu ciudad",
+    "grafico": "Calles reales y el camino más corto entre dos puntos.",
+    "lecciones": [
+     {
+      "slug": "cargar-calles-de-openstreetmap",
+      "titulo": "Cargar calles de OpenStreetMap"
+     },
+     {
+      "slug": "construir-el-grafo",
+      "titulo": "Construir el grafo"
+     },
+     {
+      "slug": "dijkstra",
+      "titulo": "Dijkstra"
+     },
+     {
+      "slug": "a",
+      "titulo": "A*"
+     },
+     {
+      "slug": "comparar-tiempos",
+      "titulo": "Comparar tiempos"
+     },
+     {
+      "slug": "dibujar-la-ruta-en-el-mapa",
+      "titulo": "Dibujar la ruta en el mapa"
+     },
+     {
+      "slug": "pruebas",
+      "titulo": "Pruebas"
+     }
+    ]
+   },
+   {
+    "n": 5,
+    "slug": "proyecto-5",
+    "titulo": "Proyecto 5: compresor de archivos",
+    "grafico": "Un programa que comprime y descomprime sin perder un bit.",
+    "lecciones": [
+     {
+      "slug": "leer-bytes",
+      "titulo": "Leer bytes"
+     },
+     {
+      "slug": "huffman",
+      "titulo": "Huffman"
+     },
+     {
+      "slug": "lz77",
+      "titulo": "LZ77"
+     },
+     {
+      "slug": "combinar-ambos",
+      "titulo": "Combinar ambos"
+     },
+     {
+      "slug": "medir-la-compresion",
+      "titulo": "Medir la compresión"
+     },
+     {
+      "slug": "comparar-con-gzip",
+      "titulo": "Comparar con gzip"
+     },
+     {
+      "slug": "pruebas",
+      "titulo": "Pruebas"
+     }
+    ]
+   },
+   {
+    "n": 6,
+    "slug": "proyecto-6",
+    "titulo": "Proyecto 6: comparador de textos como el de Git",
+    "grafico": "Dos versiones de un archivo y sus diferencias en colores.",
+    "lecciones": [
+     {
+      "slug": "subsecuencia-comun-mas-larga",
+      "titulo": "Subsecuencia común más larga"
+     },
+     {
+      "slug": "el-algoritmo-de-myers",
+      "titulo": "El algoritmo de Myers"
+     },
+     {
+      "slug": "mostrar-diferencias-por-lineas",
+      "titulo": "Mostrar diferencias por líneas"
+     },
+     {
+      "slug": "por-palabras",
+      "titulo": "Por palabras"
+     },
+     {
+      "slug": "aplicar-un-parche",
+      "titulo": "Aplicar un parche"
+     },
+     {
+      "slug": "pruebas",
+      "titulo": "Pruebas"
+     }
+    ]
+   },
+   {
+    "n": 7,
+    "slug": "proyecto-7",
+    "titulo": "Proyecto 7: laberintos y sudokus",
+    "grafico": "Generar laberintos, resolverlos y resolver cualquier sudoku.",
+    "lecciones": [
+     {
+      "slug": "generar-laberintos-con-dfs",
+      "titulo": "Generar laberintos con DFS"
+     },
+     {
+      "slug": "con-kruskal-aleatorio",
+      "titulo": "Con Kruskal aleatorio"
+     },
+     {
+      "slug": "resolver-con-bfs",
+      "titulo": "Resolver con BFS y A*"
+     },
+     {
+      "slug": "sudoku-con-backtracking",
+      "titulo": "Sudoku con backtracking"
+     },
+     {
+      "slug": "poda-para-ir-mas-rapido",
+      "titulo": "Poda para ir más rápido"
+     },
+     {
+      "slug": "animarlo",
+      "titulo": "Animarlo"
+     }
+    ]
+   },
+   {
+    "n": 8,
+    "slug": "proyecto-8",
+    "titulo": "Proyecto 8: tu propia base de datos de llaves y valores",
+    "grafico": "Guardar, buscar y recorrer por rangos, con datos en disco.",
+    "lecciones": [
+     {
+      "slug": "tabla-hash-en-memoria",
+      "titulo": "Tabla hash en memoria"
+     },
+     {
+      "slug": "skip-list-ordenada",
+      "titulo": "Skip list ordenada"
+     },
+     {
+      "slug": "arbol-b-en-disco",
+      "titulo": "Árbol B en disco"
+     },
+     {
+      "slug": "consultas-por-rango",
+      "titulo": "Consultas por rango"
+     },
+     {
+      "slug": "cache-lru",
+      "titulo": "Caché LRU"
+     },
+     {
+      "slug": "comparar-estructuras",
+      "titulo": "Comparar estructuras"
+     },
+     {
+      "slug": "pruebas",
+      "titulo": "Pruebas"
+     }
+    ]
+   },
+   {
+    "n": 9,
+    "slug": "proyecto-9",
+    "titulo": "Proyecto 9: red social y sus grafos",
+    "grafico": "Amigos en común, sugerencias, grados de separación y comunidades.",
+    "lecciones": [
+     {
+      "slug": "modelar-la-red",
+      "titulo": "Modelar la red"
+     },
+     {
+      "slug": "amigos-en-comun",
+      "titulo": "Amigos en común"
+     },
+     {
+      "slug": "grados-de-separacion-con-bfs",
+      "titulo": "Grados de separación con BFS"
+     },
+     {
+      "slug": "sugerencias-de-amistad",
+      "titulo": "Sugerencias de amistad"
+     },
+     {
+      "slug": "comunidades-con-union-busqueda",
+      "titulo": "Comunidades con unión-búsqueda"
+     },
+     {
+      "slug": "los-mas-influyentes-con-pagerank",
+      "titulo": "Los más influyentes con PageRank"
+     },
+     {
+      "slug": "pruebas",
+      "titulo": "Pruebas"
+     }
+    ]
+   },
+   {
+    "n": 10,
+    "slug": "proyecto-10",
+    "titulo": "Proyecto 10: planificador de proyectos",
+    "grafico": "Tareas con dependencias, la ruta crítica y la agenda del equipo.",
+    "lecciones": [
+     {
+      "slug": "tareas-y-dependencias",
+      "titulo": "Tareas y dependencias"
+     },
+     {
+      "slug": "orden-topologico",
+      "titulo": "Orden topológico"
+     },
+     {
+      "slug": "detectar-ciclos",
+      "titulo": "Detectar ciclos"
+     },
+     {
+      "slug": "ruta-critica",
+      "titulo": "Ruta crítica"
+     },
+     {
+      "slug": "repartir-tareas-con-monticulos",
+      "titulo": "Repartir tareas con montículos"
+     },
+     {
+      "slug": "intervalos-en-el-calendario",
+      "titulo": "Intervalos en el calendario"
+     },
+     {
+      "slug": "pruebas",
+      "titulo": "Pruebas"
+     }
+    ]
+   }
+  ]
+ }
 }

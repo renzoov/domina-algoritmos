@@ -16,6 +16,7 @@ export function reportarLeccion(ruta: string, titulo: string): string {
 /** Las páginas que no son lecciones. Salen en la barra lateral y en el buscador */
 export const PAGINAS = [
   { url: '/problemas', titulo: 'Problemas', que: 'Banco de 150 problemas con pistas, pruebas y repaso espaciado.' },
+  { url: '/proyectos', titulo: 'Proyectos', que: 'Diez programas para construir paso a paso, con pruebas y en 8 lenguajes.' },
   { url: '/glosario', titulo: 'Diccionario', que: 'Cada término en una frase, con su lección.' },
   { url: '/costos', titulo: 'Tabla de costos', que: 'Cuánto cuestan las estructuras, los ordenamientos y los algoritmos de grafos.' },
   { url: '/progreso', titulo: 'Mi progreso', que: 'Tus lecciones, problemas y repasos, con copia de seguridad.' },

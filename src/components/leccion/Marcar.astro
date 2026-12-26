@@ -1,15 +1,15 @@
 ---
 // Cierre de la lección: un tablero de puntos que enciende un visto cuando el alumno la marca como estudiada.
-interface Props { id: string; reto?: boolean }
-const { id, reto = false } = Astro.props;
+interface Props { id: string; reto?: boolean; /** Un paso de un proyecto, no una lección */ proyecto?: boolean }
+const { id, reto = false, proyecto = false } = Astro.props;
 const DIBUJO = ['......1', '.....1.', '1...1..', '.1.1...', '..1....'];
 const puntos = DIBUJO.flatMap((f, y) => [...f].map((v, x) => ({ x, y, on: v === '1' })));
 ---
 <button type="button" class="marcar" data-marcar={id} aria-pressed="false">
   <svg viewBox="-.4 -.4 7.8 5.8" aria-hidden="true">{puntos.map((p) => <circle cx={p.x + .5} cy={p.y + .5} r={p.on ? .42 : .17} class:list={{ on: p.on }} style={p.on ? `--k:${p.x}` : undefined} />)}</svg>
   <span class="textos">
-    <span class="no"><b>{reto ? 'Reto cumplido' : 'Ya la estudié'}</b><small>{reto ? 'Enciende el visto y cierra la sección' : 'Enciende el visto y suma un punto a tu ruta'}</small></span>
-    <span class="si"><b>{reto ? '¡Sección cerrada!' : '¡Lección estudiada!'}</b><small>Pulsa otra vez para {reto ? 'desmarcarlo' : 'desmarcarla'}</small></span>
+    <span class="no"><b>{reto ? 'Reto cumplido' : proyecto ? 'Paso terminado' : 'Ya la estudié'}</b><small>{reto ? `Enciende el visto y cierra ${proyecto ? 'el proyecto' : 'la sección'}` : proyecto ? 'Enciende el visto y pasa al siguiente' : 'Enciende el visto y suma un punto a tu ruta'}</small></span>
+    <span class="si"><b>{reto ? (proyecto ? '¡Proyecto terminado!' : '¡Sección cerrada!') : proyecto ? '¡Paso terminado!' : '¡Lección estudiada!'}</b><small>Pulsa otra vez para {reto || proyecto ? 'desmarcarlo' : 'desmarcarla'}</small></span>
   </span>
 </button>
 <script>

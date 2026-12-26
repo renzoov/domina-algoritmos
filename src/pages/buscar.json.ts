@@ -3,7 +3,7 @@ import type { APIRoute } from 'astro';
 import glosario from '../data/glosario.txt?raw';
 import { DIFICULTADES, PATRONES } from '../data/problemas';
 import { PAGINAS } from '../data/sitio';
-import { direccion, escritas } from '../data/temario';
+import { PROYECTOS, direccion, escritas } from '../data/temario';
 import { aportesDe } from '../lib/creadores';
 import { PROBLEMAS, enunciado } from '../lib/problemas';
 import { palabrasDe, type Ficha } from '../scripts/busca';
@@ -15,7 +15,7 @@ export const GET: APIRoute = async () => {
   const cuerpo = (i: number) => [...dentro[i]].filter((p) => veces.get(p)! <= todas.length / 3).join(' ');
   const fichas: Ficha[] = [
     ...PAGINAS.map((p): Ficha => ({ t: p.titulo, u: p.url, s: p.que, k: 'Página' })),
-    ...todas.map((e, i): Ficha => ({ t: e.leccion.titulo, u: direccion(e.ruta, e.seccion, e.leccion), s: `${e.seccion.n}. ${e.seccion.titulo} · ${e.entrada.data.resumen}`, k: e.reto ? 'Reto' : 'Lección', c: cuerpo(i) })),
+    ...todas.map((e, i): Ficha => ({ t: e.leccion.titulo, u: direccion(e.ruta, e.seccion, e.leccion), s: `${e.ruta === PROYECTOS ? '' : `${e.seccion.n}. `}${e.seccion.titulo} · ${e.entrada.data.resumen}`, k: e.ruta === PROYECTOS ? 'Proyecto' : e.reto ? 'Reto' : 'Lección', c: cuerpo(i) })),
     ...glosario.replace(/\r/g, '').trim().split('\n').map((l): Ficha => { const [t, s, u] = l.split(' | '); return { t, u, s, k: 'Diccionario' }; }),
     ...PROBLEMAS.map((p): Ficha => ({ t: p.titulo, u: `/problemas/${p.id}`, s: `${DIFICULTADES[p.dificultad]} · ${PATRONES[p.patron]} · ${enunciado(p)}`, k: 'Problema', ...(p.ingles ? { o: p.ingles } : {}) })),
   ];

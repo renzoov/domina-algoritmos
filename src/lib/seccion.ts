@@ -5,7 +5,7 @@ import { LENGUAJES } from '../data/lenguajes';
 const archivos = import.meta.glob<string>('../algoritmos/*/{entrada.txt,salida.txt,codigo/*,libreria/*}', { query: '?raw', import: 'default', eager: true });
 
 /** Los algoritmos que usa una sección, en el orden de sus lecciones */
-export const algoritmos = (escritas: Escrita[], n: number) => [...new Set(escritas.filter((e) => e.seccion.n === n).flatMap((e) => [...(e.entrada.body?.matchAll(/algoritmo="([\w-]+)"/g) ?? [])].map((m) => m[1])))];
+export const algoritmos = (escritas: Escrita[], n: number) => [...new Set(escritas.filter((e) => e.ruta.slug !== 'proyectos' && e.seccion.n === n).flatMap((e) => [...(e.entrada.body?.matchAll(/algoritmo="([\w-]+)"/g) ?? [])].map((m) => m[1])))];
 
 /** Quita las marcas que usa la web: @mostrar, @fin y @paso */
 export const limpia = (t: string) => t.replace(/\r\n/g, '\n').replace(/^[ \t]*(?:#|\/\/) @(?:mostrar|fin)[ \t]*\n/gm, '').replace(/[ \t]*(?:#|\/\/) @paso \w+$/gm, '');

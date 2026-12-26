@@ -1,0 +1,25 @@
+---
+// Los pasos de un proyecto, arriba de cada uno: hace de menú, porque los proyectos no llevan barra lateral.
+import { PROYECTOS, RETO, direccion, type Leccion, type Seccion } from '../../data/temario';
+interface Props { proyecto: Seccion; paso: Leccion }
+const { proyecto, paso } = Astro.props;
+const pasos = [...proyecto.lecciones, RETO];
+---
+<nav class="pasos" aria-label="Pasos del proyecto" style={`--n:${pasos.length}`}>
+  <ol>{pasos.map((l, i) => { const u = direccion(PROYECTOS, proyecto, l), on = l.slug === paso.slug; return <li><a href={u} data-paso={u} title={l.titulo} class:list={{ on, reto: l === RETO }} aria-current={on ? 'page' : undefined}><b>{l === RETO ? '★' : i + 1}</b><span>{l.titulo}</span><span class="solo-lector" data-hecho hidden> hecho</span></a></li>; })}</ol>
+</nav>
+<script>
+  import { AL_AVANZAR, leerProgreso } from '../../scripts/guardado';
+  const pinta = () => { const hechas = leerProgreso(); document.querySelectorAll<HTMLElement>('[data-paso]').forEach((a) => { const si = hechas.has(a.dataset.paso!); a.classList.toggle('hecho', si); a.querySelector<HTMLElement>('[data-hecho]')!.hidden = !si; }); };
+  document.addEventListener(AL_AVANZAR, pinta); pinta();
+</script>
+<style>
+  .pasos { padding: 4px var(--margen) 18px; max-width: 1840px; }
+  ol { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+  a { display: flex; flex-direction: column; gap: 5px; height: 100%; padding: 10px 12px; border: 1px solid var(--borde); border-top: 4px solid #55506a; background: var(--panel); font-size: .88rem; font-weight: 600; line-height: 1.25; text-decoration: none; }
+  b { font: 900 1.35rem/1 var(--titulo); color: var(--violeta-texto); } .reto b { font-family: var(--cuerpo); font-size: 1.1rem; color: #ffd500; }
+  a:hover { border-color: var(--lima); }
+  .hecho { border-top-color: var(--lima); } .hecho b { color: var(--lima); }
+  .on { border-color: var(--lima); background: color-mix(in srgb, var(--lima) 17%, var(--panel)); }
+  @media (max-width: 1000px) { a { align-items: center; padding: 9px 2px; } a > span:not(.solo-lector) { display: none; } }
+</style>
