@@ -1,0 +1,114 @@
+---
+minutos: 10
+resumen: "Dos paredes y el agua que cabe entre ellas. Mover siempre la baja parece arriesgado, y no lo es."
+preguntas:
+  - pregunta: "¿Hasta dónde llega el agua?"
+    opciones:
+      - texto: "Hasta la pared más alta"
+      - texto: "Hasta la pared más baja"
+        bien: true
+      - texto: "Hasta la media"
+    explica: "Por encima, se derrama."
+  - pregunta: "¿Qué pared se mueve?"
+    opciones:
+      - texto: "La más baja"
+        bien: true
+      - texto: "La más alta"
+      - texto: "Una al azar"
+    explica: "Con ella ya se tiene lo mejor que puede dar."
+  - pregunta: "¿Hace falta que las paredes estén ordenadas?"
+    opciones:
+      - texto: "Sí"
+      - texto: "No: se sabe cuál descartar por otra razón"
+        bien: true
+      - texto: "Solo si hay repetidas"
+    explica: "El patrón pide saber qué mover, no que haya orden."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Siete paredes de alturas `3 7 2 5 4 6 1`, a un metro una de otra. Elige dos y llena de agua el espacio entre ellas. ¿Cuánta cabe, como mucho? Las paredes de en medio no molestan: imagina que se quitan.
+
+El agua llega a la **más baja**. Entre dos paredes cabe:
+
+`altura de la baja × distancia`
+
+Todas las parejas son 21. Con cien mil paredes, casi cinco mil millones.
+
+## Míralo paso a paso
+
+<Dibujo id="dos-agua" />
+
+## La idea
+
+Empieza con las dos **de fuera**: el mayor ancho posible. A partir de ahí, solo se puede perder ancho. Para mejorar hay que ganar altura.
+
+¿Cuál mueves? Piensa en la **baja**. Si te la quedas y mueves la otra:
+
+- El ancho **baja**.
+- La altura **no puede subir**: sigue mandando la baja, o una aún más baja.
+
+Así que con esa pared ya has visto lo mejor que puede dar. **Se descarta.** Mover la alta, en cambio, no tiene sentido nunca.
+
+## El código
+
+<ElCodigo algoritmo="dos-agua" />
+
+| i | j | Baja | Ancho | Agua | Mejor | Se mueve |
+|---|---|---|---|---|---|---|
+| 0 (3) | 6 (1) | 1 | 6 | 6 | 6 | j |
+| 0 (3) | 5 (6) | 3 | 5 | 15 | 15 | i |
+| 1 (7) | 5 (6) | 6 | 4 | **24** | 24 | j |
+| 1 (7) | 4 (4) | 4 | 3 | 12 | 24 | j |
+| 1 (7) | 3 (5) | 5 | 2 | 10 | 24 | j |
+| 1 (7) | 2 (2) | 2 | 1 | 2 | 24 | j |
+
+Seis cuentas en vez de 21.
+
+## Por qué es correcto
+
+Supón que la mejor pareja es la 1 y la 5, y que un puntero llega primero a una de ellas. Digamos que `i` llega a la 1 mientras `j` sigue en la 6. ¿Podría irse de la 1 antes de que `j` llegue a la 5?
+
+Solo si la 1 fuera **más baja** que la 6. Pero entonces, la 1 con la 6 tendría la misma altura que manda la 1, y **más ancho**: daría más agua que la «mejor». Contradicción. Así que espera.
+
+Con otra pareja cualquiera el razonamiento es el mismo.
+
+## Cuánto cuesta
+
+**`O(n)`** de tiempo y **`O(1)`** de memoria.
+
+## Lo importante de esta lección
+
+Las paredes **no están ordenadas**, y aun así funciona. El patrón no pide orden. Pide poder decir: «este ya no puede dar nada mejor». En la lección de las parejas esa seguridad la daba el orden; aquí la da la geometría.
+
+## Inténtalo
+
+Otra decisión de este tipo. En una barca caben dos personas, con un peso máximo. ¿Cuántas barcas hacen falta?
+
+Piensa en la persona **que más pesa**. Si no cabe con la que menos pesa, no cabe con nadie: va sola.
+
+<Construyelo ejercicio="barcas-de-dos" pide="Ordena. En cada barca sube el de la derecha, y si cabe, también el de la izquierda." />
+
+Con 50, 50, 70, 80 y límite 100: el 80 va solo, el 70 solo, y los dos de 50 juntos. Tres barcas.
+
+## Dudas frecuentes
+
+**¿Y si las dos miden lo mismo?** Mueve cualquiera. Ninguna de las dos puede mejorar con las que quedan dentro.
+
+**¿Es el mismo problema que el del agua de lluvia?** No, y se confunden siempre. Aquí se eligen **dos** paredes y las demás no cuentan. En el de la lluvia cuentan **todas**, y cada una quita sitio. Ese es el reto.
+
+<Ojo>
+
+**El ancho es `j − i`, no `j − i + 1`.** Se mide la distancia entre paredes, no cuántas hay. Entre la 1 y la 5 hay 4 metros.
+
+</Ojo>
+
+## En resumen
+
+- Empieza con el **mayor ancho** y busca altura.
+- Se mueve la **baja**: ya dio lo mejor que podía.
+- No hace falta orden, sino **saber qué descartar**.

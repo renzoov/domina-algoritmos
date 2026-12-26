@@ -1,0 +1,111 @@
+---
+minutos: 12
+resumen: "Contar las palabras de internet con mil máquinas, y escribiendo solo dos funciones pequeñas."
+preguntas:
+  - pregunta: "¿Qué hace la fase de mapear?"
+    opciones:
+      - texto: "Convierte cada trozo en parejas de clave y valor, por separado"
+        bien: true
+      - texto: "Suma los resultados"
+      - texto: "Ordena los datos"
+    explica: "Sin hablar con las demás máquinas."
+  - pregunta: "¿Por qué la misma clave va siempre a la misma máquina?"
+    opciones:
+      - texto: "Para ir más rápido"
+      - texto: "Para que esa máquina tenga todos sus valores y pueda sumar"
+        bien: true
+      - texto: "Por orden alfabético"
+    explica: "Si no, habría dos cuentas a medias."
+  - pregunta: "¿Cuál suele ser la parte más lenta?"
+    opciones:
+      - texto: "Mapear"
+      - texto: "El reparto entre máquinas"
+        bien: true
+      - texto: "Reducir"
+    explica: "Es la única que usa la red."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Millones de páginas guardadas en mil máquinas. ¿Cuántas veces sale **cada palabra**?
+
+Traerlo todo a una sola tardaría semanas. Con mil trabajando a la vez se puede, pero ¿quién reparte?, ¿quién junta?, ¿qué pasa cuando una se apaga a mitad?
+
+## Míralo paso a paso
+
+<Dibujo id="dst-mapreduce" />
+
+## La idea
+
+Tú escribes **dos** funciones pequeñas. Un sistema se ocupa de lo demás.
+
+1. **Mapear.** Recibe un trozo y devuelve parejas `clave → valor`. Para contar palabras: cada palabra y un 1.
+2. **Repartir.** Lo hace el sistema: lleva todas las parejas con la **misma clave** a la **misma máquina**.
+3. **Reducir.** Recibe una clave con **todos** sus valores y los combina. Aquí, los suma.
+
+Las dos funciones no saben que hay mil máquinas. Por eso son tan fáciles de escribir y de probar.
+
+Lo publicaron **Jeffrey Dean** y **Sanjay Ghemawat**, de Google, en 2004. Los nombres vienen de `map` y `reduce`, que ya conoces de tu lenguaje.
+
+## El código
+
+<ElCodigo algoritmo="distri-mapreduce" />
+
+Todo ocurre en un solo programa, pero las piezas son las de verdad. Para elegir la máquina, el ejemplo suma las letras y toma el resto; en serio se usa un hash.
+
+| Fase | Máquina 1 | Máquina 2 | Máquina 3 |
+|---|---|---|---|
+| Texto | sol mar sol | mar luz | rio sol mar |
+| Mapear | sol 1, mar 1, sol 1 | mar 1, luz 1 | rio 1, sol 1, mar 1 |
+
+Después de repartir, los tres «sol» están juntos: 1 + 1 + 1 = **3**.
+
+## Si una máquina se apaga
+
+Las dos funciones **no guardan nada** entre llamadas: con la misma entrada dan la misma salida. Así que si una máquina muere, su trozo se da a otra y se repite. Nada más.
+
+El mismo truco sirve para las **lentas**. Al final, cuando quedan pocas tareas, se lanza una copia de cada una en otra máquina y se usa la que acabe primero.
+
+## La red es lo caro
+
+La máquina 1 envía «sol 1» y «sol 1». ¿Y si envía directamente «**sol 2**»? Menos viajes, mismo resultado. Es un **combinador**: una pequeña reducción antes de repartir.
+
+Solo vale si se puede combinar **por partes**. Sumar, sí. El máximo, sí. La **media**, no: la media de dos medias está mal. Arreglo: envía la **suma y la cuenta**, y divide al final.
+
+## Otras cosas que caben
+
+| Quiero | Mapear da | Reducir hace |
+|---|---|---|
+| Máxima por ciudad | ciudad → temperatura | el mayor |
+| En qué páginas sale cada palabra | palabra → página | juntar la lista |
+| Visitas por día | día → 1 | sumar |
+
+La segunda fila es el **índice** de un buscador. Volverás a verla en [buscadores y PageRank](/mas-alla/algoritmos-en-el-mundo-real/buscadores-y-pagerank).
+
+## Inténtalo
+
+Con combinador incluido.
+
+<Construyelo ejercicio="la-mas-calurosa-de-cada-ciudad" pide="Un mapa por trozo con la máxima de cada ciudad. Después, júntalos en otro mapa. Empieza en el primer valor, no en 0: hay ciudades bajo cero." />
+
+## Dudas frecuentes
+
+**¿Se sigue usando?** La idea, en todas partes. Los sistemas de hoy, como Spark, encadenan muchos pasos y guardan lo intermedio en memoria en vez de en disco. Pero por dentro siguen mapeando, repartiendo y reduciendo.
+
+**¿Y si una clave tiene muchísimos valores?** Una máquina se queda con casi todo y las demás esperan. Ayudan el combinador y partir esa clave en varias, como «sol-1» y «sol-2», para juntarlas en un segundo paso.
+
+<Ojo>
+
+**No lo uses para datos que caben en tu equipo.** Organizar mil máquinas tiene un coste. Para unos pocos gigas, un programa sencillo en un portátil suele ganar.
+
+</Ojo>
+
+## En resumen
+
+- **Mapear** por separado, **repartir** por clave, **reducir** cada clave.
+- Sin memoria entre llamadas, un fallo se arregla **repitiendo**.
+- Lo caro es la **red**: combina antes de enviar.

@@ -1,0 +1,19 @@
+> crea skip
+> pon lima Peru
+> pon quito Ecuador
+> pon bogota Colombia
+> pon madrid Espana
+> pon caracas Venezuela
+> pon la-paz Bolivia
+> pon santiago Chile
+> dame lima
+Peru
+> borra quito
+si
+> dame quito
+no esta
+> rango b l
+bogota Colombia
+caracas Venezuela
+> datos
+6 claves, 2 niveles

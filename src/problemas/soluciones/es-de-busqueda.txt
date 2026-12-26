@@ -1,0 +1,89 @@
+%% python
+def es_de_busqueda(arbol):
+    def vale(i, minimo, maximo):
+        if i >= len(arbol) or arbol[i] is None:
+            return True
+        x = arbol[i]
+        if (minimo is not None and x <= minimo) or (maximo is not None and x >= maximo):
+            return False
+        return vale(2 * i + 1, minimo, x) and vale(2 * i + 2, x, maximo)
+
+    return vale(0, None, None)
+%% javascript
+function esDeBusqueda(arbol) {
+  const vale = (i, minimo, maximo) => {
+    const x = arbol[i];
+    if (x == null) return true; // fuera del árbol o hueco
+    if (x <= minimo || x >= maximo) return false;
+    return vale(2 * i + 1, minimo, x) && vale(2 * i + 2, x, maximo);
+  };
+  return vale(0, -Infinity, Infinity);
+}
+%% typescript
+function esDeBusqueda(arbol: (number | null)[]): boolean {
+  const vale = (i: number, minimo: number, maximo: number): boolean => {
+    const x = arbol[i];
+    if (x == null) return true;               // fuera del árbol o hueco
+    if (x <= minimo || x >= maximo) return false;
+    return vale(2 * i + 1, minimo, x) && vale(2 * i + 2, x, maximo);
+  };
+  return vale(0, -Infinity, Infinity);
+}
+%% java
+static boolean esDeBusqueda(Integer[] arbol) {
+    return vale(arbol, 0, null, null);
+}
+
+static boolean vale(Integer[] arbol, int i, Integer minimo, Integer maximo) {
+    if (i >= arbol.length || arbol[i] == null) return true;
+    int x = arbol[i];
+    if (minimo != null && x <= minimo || maximo != null && x >= maximo) return false;
+    return vale(arbol, 2 * i + 1, minimo, x) && vale(arbol, 2 * i + 2, x, maximo);
+}
+%% csharp
+static bool EsDeBusqueda(int?[] arbol)
+{
+    bool Vale(int i, int? minimo, int? maximo)
+    {
+        if (i >= arbol.Length || arbol[i] is not int x) return true;
+        if (x <= minimo || x >= maximo) return false;   // con null, la comparación es falsa
+        return Vale(2 * i + 1, minimo, x) && Vale(2 * i + 2, x, maximo);
+    }
+    return Vale(0, null, null);
+}
+%% go
+func esDeBusqueda(arbol []*int) bool {
+	var vale func(i int, minimo, maximo *int) bool
+	vale = func(i int, minimo, maximo *int) bool {
+		if i >= len(arbol) || arbol[i] == nil {
+			return true
+		}
+		x := arbol[i]
+		if (minimo != nil && *x <= *minimo) || (maximo != nil && *x >= *maximo) {
+			return false
+		}
+		return vale(2*i+1, minimo, x) && vale(2*i+2, x, maximo)
+	}
+	return vale(0, nil, nil)
+}
+%% rust
+fn es_de_busqueda(arbol: &[Option<i32>]) -> bool {
+    fn vale(arbol: &[Option<i32>], i: usize, minimo: Option<i32>, maximo: Option<i32>) -> bool {
+        let Some(&Some(x)) = arbol.get(i) else { return true };
+        if minimo.is_some_and(|m| x <= m) || maximo.is_some_and(|m| x >= m) {
+            return false;
+        }
+        vale(arbol, 2 * i + 1, minimo, Some(x)) && vale(arbol, 2 * i + 2, Some(x), maximo)
+    }
+    vale(arbol, 0, None, None)
+}
+%% php
+function esDeBusqueda(array $arbol): bool {
+    $vale = function (int $i, float $minimo, float $maximo) use (&$vale, $arbol): bool {
+        $x = $arbol[$i] ?? null;
+        if ($x === null) return true;         // fuera del árbol o hueco
+        if ($x <= $minimo || $x >= $maximo) return false;
+        return $vale(2 * $i + 1, $minimo, $x) && $vale(2 * $i + 2, $x, $maximo);
+    };
+    return $vale(0, -INF, INF);
+}

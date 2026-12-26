@@ -1,0 +1,127 @@
+---
+minutos: 12
+resumen: "Filas y columnas en orden. El montículo funciona, pero buscar el valor por la respuesta es mejor."
+preguntas:
+  - pregunta: "¿Qué se busca con la búsqueda binaria?"
+    opciones:
+      - texto: "Un valor"
+        bien: true
+      - texto: "Una fila"
+      - texto: "Una posición"
+    explica: "Se pregunta: «¿cuántos hay hasta este número?»."
+  - pregunta: "¿Desde dónde se cuenta en O(n)?"
+    opciones:
+      - texto: "Desde el centro"
+      - texto: "Desde la esquina de arriba a la izquierda"
+      - texto: "Desde una esquina en que un lado sube y otro baja"
+        bien: true
+    explica: "Así cada comparación descarta una fila o una columna entera."
+  - pregunta: "El número medio puede no estar en la matriz. ¿Es un problema?"
+    opciones:
+      - texto: "Sí, hay que buscar otro"
+      - texto: "No: al terminar, el que queda sí está"
+        bien: true
+      - texto: "Solo si hay repetidos"
+    explica: "Es el primer valor en el que la cuenta llega a k."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Una matriz con cada **fila** y cada **columna** en orden:
+
+| | | |
+|---|---|---|
+| 1 | 5 | 9 |
+| 10 | 11 | 13 |
+| 12 | 13 | 15 |
+
+¿Cuál es el **8.º** número más pequeño? En orden: 1, 5, 9, 10, 11, 12, 13, **13**, 15. El 13.
+
+## Míralo paso a paso
+
+<Dibujo id="kme-matriz" />
+
+## Primera solución: mezclar filas
+
+Cada fila es una lista ordenada. Mezclar k listas, y parar en el k-ésimo. Es la lección anterior: montículo con la primera de cada fila, y sacar k veces.
+
+`O(k log n)`. Buena, y es la que se espera primero. Pero con k cercano a n² son muchos pasos. Y no usa que **las columnas** también están en orden.
+
+## Segunda: buscar por la respuesta
+
+En vez de «¿cuál es el 8.º?», pregunta: «¿**cuántos** hay menores o iguales que 12?». Hay 6. Faltan: la respuesta es mayor. «¿Y que 14?» 8. Llega: es 14 o menos.
+
+Es la [búsqueda por la respuesta](/buscar-y-ordenar/busqueda/busqueda-por-la-respuesta): cuando x crece, la cuenta solo puede crecer.
+
+## Contar en O(n)
+
+Contar mirando toda la matriz son n² pasos. Se puede en **2n**.
+
+Ponte en la esquina de **abajo a la izquierda**. Hacia arriba los números bajan; hacia la derecha suben.
+
+- Si el número es **menor o igual** que x, todos los de encima en esa columna también. Súmalos de golpe y ve a la derecha.
+- Si es **mayor**, todos los de su derecha en esa fila también. Sube.
+
+Cada paso descarta una fila o una columna.
+
+Con x = 12: el 12 vale (+3), derecha; el 13 no, arriba; el 11 vale (+2), derecha; el 13 no, arriba; el 9 vale (+1). Total **6**.
+
+## El código
+
+<ElCodigo algoritmo="mejores-matriz" />
+
+| desde | hasta | medio | Hay | |
+|---|---|---|---|---|
+| 1 | 15 | 8 | 2 | faltan |
+| 9 | 15 | 12 | 6 | faltan |
+| 13 | 15 | 14 | 8 | llega |
+| 13 | 14 | 13 | 8 | llega |
+| 13 | 13 | | | **13** |
+
+## ¿Y si el resultado no está en la matriz?
+
+El 14 no está, y aun así la cuenta daba 8. ¿Podría salir 14? No. La búsqueda se queda con el **primer** número en que la cuenta llega a k. Y la cuenta solo cambia en números que **sí están**. Entre 13 y 14 no cambia nada, así que gana el 13.
+
+## Cuánto cuesta
+
+**`O(n log V)`**, con V la diferencia entre el mayor y el menor. Memoria `O(1)`. Con números de 32 bits, son 32 vueltas como mucho.
+
+| Solución | Tiempo | Memoria |
+|---|---|---|
+| Juntar y ordenar | O(n² log n) | O(n²) |
+| Montículo | O(k log n) | O(n) |
+| Búsqueda por la respuesta | O(n log V) | O(1) |
+
+## La esquina sirve para más
+
+Buscar **un número** en una matriz así: misma esquina. Si es mayor que el que buscas, sube; si es menor, a la derecha. `O(n)`. Es otra pregunta clásica, y se resuelve en seis líneas.
+
+## Inténtalo
+
+Dos listas en orden. Suma un número de cada una. ¿Cuáles son las **k sumas más pequeñas**?
+
+Imagina la tabla de todas las sumas: filas y columnas en orden. No la construyas. Aquí quieres **los k valores**, no solo el último, así que el montículo es lo natural.
+
+<Construyelo ejercicio="sumas-mas-pequenas" pide="Mete (a[i] + b[0], i, 0) para cada i, y saca k veces. Al sacar (i, j), entra (i, j + 1). Con juntar todo y ordenar pasa las pruebas; intenta hacerlo sin eso." />
+
+## Dudas frecuentes
+
+**¿Vale con decimales?** La búsqueda binaria sobre enteros, no. Con decimales se hace un número fijo de vueltas, o se usa el montículo.
+
+**¿Los repetidos cuentan?** En este problema sí: el 13 sale dos veces y ocupa dos puestos. Si piden el k-ésimo **distinto**, cambia todo.
+
+<Ojo>
+
+**Al partir por la mitad con negativos, redondea hacia abajo.** En Java, C#, Go y Rust, `(−3 + 0) / 2` da −1, no −2. Con `desde + (hasta − desde) / 2` siempre va bien.
+
+</Ojo>
+
+## En resumen
+
+- Filas en orden: **montículo**, `O(k log n)`.
+- Filas y columnas: **contar hasta x** en `O(n)`.
+- La búsqueda es sobre el **valor**.

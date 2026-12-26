@@ -1,0 +1,105 @@
+---
+minutos: 13
+resumen: "Tres motores, las mismas órdenes. Ya puedes contestar con datos a «¿cuál uso?»."
+preguntas:
+  - pregunta: "¿Cuál mira menos claves para encontrar una?"
+    opciones:
+      - texto: "La tabla hash"
+        bien: true
+      - texto: "La skip list"
+      - texto: "Todas igual"
+    explica: "Poco más de una."
+  - pregunta: "¿Por qué el de disco se mide en páginas?"
+    opciones:
+      - texto: "Porque lo que cuesta es leer del disco, no comparar"
+        bien: true
+      - texto: "Porque no tiene claves"
+      - texto: "Para que gane"
+    explica: "Dentro de la página, comparar es casi gratis."
+  - pregunta: "Necesitas buscar por clave y también por rangos, sin guardar en disco. ¿Cuál?"
+    opciones:
+      - texto: "Hash"
+      - texto: "Skip list"
+        bien: true
+      - texto: "Ninguna"
+    explica: "O un árbol equilibrado."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+«¿Tabla hash o árbol?» es una de las preguntas más repetidas. Se suele contestar de memoria. Tú tienes las tres delante: **mide**.
+
+## El código
+
+<Parte proyecto="proyecto-8" parte="compara" />
+
+Las mismas claves, las mismas mil búsquedas y el mismo rango para todas. Lo único que cambia es el motor.
+
+<Consola proyecto="proyecto-8" prueba="6-compara" />
+
+## El trabajo
+
+Por búsqueda, y en un rango de 100 claves:
+
+| | 2.000 claves | 50.000 claves | Rango con 50.000 |
+|---|---|---|---|
+| Hash | 1,2 claves | 1,4 claves | 48.785 claves |
+| Skip list | 20 claves | 30 claves | 132 claves |
+| Disco, páginas de 4.096 | 0,8 páginas | 1,6 páginas | **3 páginas** |
+
+- La **hash** no se entera del tamaño. Pero en el rango lo mira todo.
+- La **skip list** crece muy despacio y borda los rangos.
+- El **disco** lee menos de una página por búsqueda en el pequeño, gracias a la caché de 8.
+
+## El reloj
+
+Guardar 50.000 claves y buscarlas todas, en milésimas:
+
+| | Python | TypeScript | Java |
+|---|---|---|---|
+| Hash | 207 y 69 | 89 y 32 | 55 y 20 |
+| Skip list | 434 y 387 | 94 y 117 | 100 y 79 |
+| Disco | 4.707 y 2.444 | 2.893 y 1.763 | 1.398 y 649 |
+
+El disco es entre diez y treinta veces más lento. Y aun así, 50.000 búsquedas en dos segundos son **veinte mil por segundo**, con datos que no se pierden al apagar. Para muchísimas webs sobra.
+
+¿En qué se le va el tiempo? No tanto en el disco, porque el sistema guarda en memoria lo que lees, sino en convertir cada página de bytes a claves. Las bases de datos serias **no la convierten**: buscan directamente dentro de los bytes.
+
+## Cuál elegir
+
+| Necesitas | Motor |
+|---|---|
+| Solo buscar por clave exacta, en memoria | hash |
+| Orden, rangos, el siguiente, el mayor | skip list o árbol equilibrado |
+| Que no se pierda al apagar | árbol B+ |
+| Más datos que memoria | árbol B+ |
+| Escribir muchísimo más que leer | un árbol LSM: skip list en memoria que se vuelca ordenada al disco |
+
+La última es la idea de LevelDB, RocksDB y Cassandra. Ya tienes las piezas para una.
+
+## Tu turno
+
+`compara semilla n`: con páginas de 4.096 y una caché de 8. Prueba 6. Primero se generan las n claves, después las mil que se buscan. El rango va de la clave central a la que está 99 puestos después.
+
+`mide` es lo mismo con el reloj y no tiene prueba.
+
+## Dudas frecuentes
+
+**¿Y si cambio el tamaño de página?** Pruébalo: 512, 4.096 y 16.384. Las grandes hacen el árbol más bajo y cada lectura más cara. Fíjate en que hay un punto medio.
+
+**¿Y meter las claves ya ordenadas?** En el árbol B+, cada hoja se parte y la de la izquierda queda a medias para siempre: el archivo ocupa casi el doble. Las bases de datos lo detectan y parten de otra forma.
+
+<Ojo>
+
+**No compares una estructura en memoria con una en disco y digas que la segunda es mala.** Hacen cosas distintas. La pregunta no es cuál es más rápida, sino cuál es la más rápida **de las que me sirven**.
+
+</Ojo>
+
+## En resumen
+
+- Hash para **una**, orden para **muchas**, disco para **siempre**.
+- En memoria se cuentan claves; en disco, **páginas**.
+- Primero qué necesitas; después, cuál gana.

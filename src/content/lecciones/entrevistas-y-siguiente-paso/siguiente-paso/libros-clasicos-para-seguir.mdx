@@ -1,0 +1,100 @@
+---
+minutos: 11
+resumen: "Ocho libros, para qué sirve cada uno y en qué orden. Tres son gratis y legales."
+preguntas:
+  - pregunta: "¿Cómo se usa un libro de mil páginas?"
+    opciones:
+      - texto: "Como consulta, por capítulos"
+        bien: true
+      - texto: "De la primera a la última página"
+      - texto: "No se usa"
+    explica: "Muy poca gente los lee enteros, y no pasa nada."
+  - pregunta: "Quieres un libro con historias de problemas reales y un catálogo. ¿Cuál?"
+    opciones:
+      - texto: "El de Knuth"
+      - texto: "El de Skiena"
+        bien: true
+      - texto: "Ninguno lo tiene"
+    explica: "La segunda mitad es un catálogo de problemas y qué hacer con cada uno."
+  - pregunta: "¿Cuántos libros conviene empezar a la vez?"
+    opciones:
+      - texto: "Todos"
+      - texto: "Uno"
+        bien: true
+      - texto: "Cinco"
+    explica: "Uno terminado vale más que cinco empezados."
+---
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Buscas «mejor libro de algoritmos» y salen listas de treinta. Compras tres, empiezas dos y no terminas ninguno. El fallo no es tuyo: son libros para cosas **distintas**.
+
+## Un mapa de lo que sigue
+
+Antes de elegir libro, elige camino:
+
+<Dibujo id="mapa-siguiente" />
+
+## Los libros
+
+**Para leer de verdad**
+
+- ***Grokking Algorithms***, de Aditya Bhargava. Corto y lleno de dibujos. Si quieres prestarle un libro a alguien que empieza, este.
+- ***Algorithms Illuminated***, de Tim Roughgarden. Cuatro volúmenes finos. Explica como un buen profesor, sin prisa. Es el siguiente paso natural después de esta web.
+
+**Para consultar**
+
+- ***Introduction to Algorithms***, de Cormen, Leiserson, Rivest y Stein. Lo llaman **CLRS**, por sus iniciales. Es el que se usa en media universidad. Preciso y completo; seco para aprender de cero. La cuarta edición es de 2022.
+- ***Algorithms***, de Sedgewick y Wayne. Código en Java, claro y probado, y muy buenas figuras. Su [web](https://algs4.cs.princeton.edu) resume cada capítulo gratis.
+- ***The Algorithm Design Manual***, de Steven Skiena. La mitad son historias de problemas reales; la otra mitad, un catálogo: «tengo este problema, ¿cómo se llama y qué uso?».
+
+**Gratis, puestos por sus autores**
+
+- ***Algorithms***, de Jeff Erickson. [En su página](https://jeffe.cs.illinois.edu/teaching/algorithms/). Muy buena explicación de la recursión y la programación dinámica.
+- ***Open Data Structures***, de Pat Morin. [opendatastructures.org](https://opendatastructures.org). Solo estructuras, con código y demostraciones.
+- ***Competitive Programmer's Handbook***, de Antti Laaksonen. [En PDF](https://cses.fi/book/book.pdf). Trescientas páginas sin una palabra de más.
+
+¿Y **Knuth**? *The Art of Computer Programming* es la obra de la que beben todos. Se abre por curiosidad o por respeto, un ejercicio cada vez. No hace falta para trabajar, y sigue creciendo.
+
+Casi todos están en inglés. CLRS y alguno más se han traducido, a veces en ediciones antiguas. El inglés técnico de estos libros es sencillo: con lo que ya sabes de algoritmos, se sigue mejor de lo que parece.
+
+## Cuál, según lo que quieras
+
+| Quiero… | Empieza por |
+|---|---|
+| entender mejor lo que ya vi | Roughgarden |
+| pasar entrevistas | ninguno: haz problemas |
+| competir | Laaksonen |
+| resolver cosas en el trabajo | Skiena |
+| demostrar y estudiar en serio | Erickson, y CLRS al lado |
+
+## Un ejemplo resuelto: cómo leer un capítulo
+
+Tomemos «Montículos» en cualquiera de ellos. Una hora y media:
+
+1. **Cinco minutos** con el libro cerrado: escribe lo que sabes. Qué es, tres operaciones, sus costos.
+2. **Treinta** leyendo **solo** lo que no estaba en tu hoja. ¿Por qué construirlo cuesta O(n)? Quizá ahí.
+3. **Treinta** con **dos ejercicios** del final. No diez.
+4. **Diez**: añade a tu hoja lo nuevo.
+
+Ya no eres principiante: no leas como si lo fueras. Usa el libro para los huecos.
+
+## Dudas frecuentes
+
+**¿Necesito matemáticas?** Para Bhargava, no. Para Roughgarden y Skiena, lo que viste en la [sección 3](/fundamentos-y-analisis/las-matematicas-que-necesitas/potencias-y-logaritmos). Para CLRS y Erickson, ganas de demostrar.
+
+**¿Edición vieja o nueva?** Una edición anterior de segunda mano sirve casi igual. Lo básico no cambia.
+
+<Ojo>
+
+**Comprar no es leer.** Elige uno, léele un capítulo gratis o en una biblioteca, y cómpralo solo si pides más.
+
+</Ojo>
+
+## En resumen
+
+- Primero el **camino**; después, el libro.
+- Los grandes son de **consulta**.
+- Uno cada vez, con la hoja delante y sus ejercicios.

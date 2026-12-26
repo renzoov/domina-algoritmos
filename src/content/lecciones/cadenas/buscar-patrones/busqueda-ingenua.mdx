@@ -1,0 +1,104 @@
+---
+minutos: 8
+resumen: "Probar todos los comienzos posibles. Sencilla, y muchas veces suficiente. Pero olvida todo lo que aprende."
+preguntas:
+  - pregunta: "En un texto de n letras, ¿cuántos comienzos posibles tiene un patrón de m?"
+    opciones:
+      - texto: "n"
+      - texto: "n − m + 1"
+        bien: true
+      - texto: "n × m"
+    explica: "Más a la derecha, el patrón ya no cabe."
+  - pregunta: "¿Cuál es un mal caso para ella?"
+    opciones:
+      - texto: "Muchas letras iguales, con la diferencia al final"
+        bien: true
+      - texto: "Un patrón de una letra"
+      - texto: "Un texto con todas las letras distintas"
+    explica: "En cada comienzo compara casi todo antes de fallar."
+  - pregunta: "¿Qué desperdicia?"
+    opciones:
+      - texto: "Memoria"
+      - texto: "Las letras del final"
+      - texto: "Lo que ya sabe del texto por las letras que coincidieron"
+        bien: true
+    explica: "Al correrse un puesto, vuelve a leerlas como si fueran nuevas."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Pulsas Ctrl+F y escribes «ana». El programa tiene que encontrar **todas** las veces que aparece en el documento. ¿Cómo lo hace?
+
+Desde ahora, el **texto** es donde se busca, con n letras, y el **patrón** es lo que se busca, con m.
+
+## Míralo paso a paso
+
+<Dibujo id="pat-ingenua" />
+
+## La idea
+
+Coloca el patrón al principio del texto y compara letra a letra. Si todas coinciden, apunta la posición. Si una falla, corre el patrón **un puesto** y empieza otra vez desde su primera letra.
+
+El patrón cabe en n − m + 1 sitios. En «banana», de 6 letras, un patrón de 3 cabe en 4: las posiciones 0, 1, 2 y 3.
+
+## El código
+
+<ElCodigo algoritmo="patron-ingenua" />
+
+| Comienzo | Compara | Resultado |
+|---|---|---|
+| 0 | b con a | Falla: 1 comparación |
+| 1 | a, n, a | **Encontrado**: 3 |
+| 2 | n con a | Falla: 1 |
+| 3 | a, n, a | **Encontrado**: 3 |
+
+En total, 8 comparaciones. Fíjate en que las dos apariciones **se pisan**: comparten la «a» de la posición 3. Por eso, después de encontrar una, se avanza un puesto y no tres.
+
+## Cuánto cuesta
+
+En el peor caso, **`O(n × m)`**. Pero el peor caso es raro. En un texto normal, la mayoría de los comienzos falla en la primera o la segunda letra, y el total se queda cerca de n.
+
+Mira el otro ejemplo del dibujo, «AAB» en «AAAAAB». Cada comienzo acierta dos letras antes de fallar en la tercera. Con un patrón de mil «A» y una «B», y un texto de un millón de «A», serían unos **mil millones** de comparaciones.
+
+¿Quién escribe un texto así? Un archivo con muchos ceros seguidos, una cadena de ADN, una imagen en blanco. O alguien que quiere **atascar** tu servidor a propósito.
+
+## Lo que se tira a la basura
+
+Vuelve a «AAAAAB». En el comienzo 0 ya leíste las tres primeras letras: A, A, A. Al correrte un puesto, vuelves a leer la segunda y la tercera. **Ya sabías** que eran A.
+
+Todos los algoritmos de esta sección salen de la misma pregunta: **¿qué sé ya, y cómo evito volver a mirarlo?** Cada uno contesta algo distinto:
+
+| Algoritmo | Qué aprovecha |
+|---|---|
+| KMP | Las letras que coincidieron antes de fallar |
+| Rabin-Karp | Un número que resume cada ventana |
+| Z | Los trozos iguales al principio |
+| Boyer-Moore | La letra que hizo fallar |
+
+## Inténtalo
+
+<Construyelo ejercicio="comparaciones-al-buscar" pide="No busques: cuenta. La comparación que falla también cuenta." />
+
+## Dudas frecuentes
+
+**¿Entonces no debo usarla nunca?** Al contrario. Con patrones cortos y textos normales es muy buena: no prepara nada y no gasta memoria. Muchas bibliotecas empiezan por algo parecido.
+
+**¿Y la función de mi lenguaje?** Úsala siempre que puedas. Suele ser una mezcla de estas ideas, muy afinada. Lo que vas a aprender aquí es a saber **qué te puede costar**, y a resolver los problemas que esa función no resuelve.
+
+**¿Y un patrón vacío?** Por costumbre está en todas partes, también al final: n + 1 posiciones.
+
+<Ojo>
+
+**El último comienzo es n − m, incluido.** Si paras uno antes, no encuentras el patrón cuando está justo al final. Y si te pasas, lees fuera del texto. Prueba siempre con el patrón al final y con un patrón más largo que el texto.
+
+</Ojo>
+
+## En resumen
+
+- n − m + 1 comienzos, y en cada uno **hasta m** comparaciones.
+- Casi siempre rápida. Con letras repetidas, **`O(n × m)`**.
+- Su defecto es **olvidar** lo que ya leyó.

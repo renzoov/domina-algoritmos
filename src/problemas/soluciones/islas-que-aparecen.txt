@@ -1,0 +1,206 @@
+%% python
+def islas(filas, columnas, tierras):
+    jefe, total, salida = {}, 0, []
+
+    def raiz(x):
+        while jefe[x] != x:
+            jefe[x] = jefe[jefe[x]]         # acorta el camino para la próxima vez
+            x = jefe[x]
+        return x
+
+    for f, c in tierras:
+        if (f, c) not in jefe:
+            jefe[f, c] = (f, c)
+            total += 1                      # una isla nueva…
+            for v in ((f + 1, c), (f - 1, c), (f, c + 1), (f, c - 1)):
+                if v in jefe and raiz(v) != raiz((f, c)):
+                    jefe[raiz(v)] = raiz((f, c))
+                    total -= 1              # …y una menos por cada una que toca
+        salida.append(total)
+    return salida
+%% javascript
+function islas(filas, columnas, tierras) {
+  const jefe = new Map();
+  const raiz = (x) => {
+    const j = jefe.get(x);
+    if (j === x) return x;
+    jefe.set(x, raiz(j)); // acorta el camino para la próxima vez
+    return jefe.get(x);
+  };
+  let total = 0;
+  return tierras.map(([f, c]) => {
+    const x = f * columnas + c;
+    if (jefe.has(x)) return total;
+    jefe.set(x, x);
+    total++; // una isla nueva…
+    for (const [a, b] of [[f + 1, c], [f - 1, c], [f, c + 1], [f, c - 1]]) {
+      const v = a * columnas + b;
+      if (a < 0 || b < 0 || a === filas || b === columnas || !jefe.has(v) || raiz(v) === raiz(x)) continue;
+      jefe.set(raiz(v), raiz(x));
+      total--; // …y una menos por cada una que toca
+    }
+    return total;
+  });
+}
+%% typescript
+function islas(filas: number, columnas: number, tierras: number[][]): number[] {
+  const jefe = new Map<number, number>();
+  const raiz = (x: number): number => {
+    const j = jefe.get(x)!;
+    if (j === x) return x;
+    jefe.set(x, raiz(j));                   // acorta el camino para la próxima vez
+    return jefe.get(x)!;
+  };
+  let total = 0;
+  return tierras.map(([f, c]) => {
+    const x = f * columnas + c;
+    if (jefe.has(x)) return total;
+    jefe.set(x, x);
+    total++;                                // una isla nueva…
+    for (const [a, b] of [[f + 1, c], [f - 1, c], [f, c + 1], [f, c - 1]]) {
+      const v = a * columnas + b;
+      if (a < 0 || b < 0 || a === filas || b === columnas || !jefe.has(v) || raiz(v) === raiz(x)) continue;
+      jefe.set(raiz(v), raiz(x));
+      total--;                              // …y una menos por cada una que toca
+    }
+    return total;
+  });
+}
+%% java
+import java.util.*;
+
+static int[] islas(int filas, int columnas, int[][] tierras) {
+    int[] jefe = new int[filas * columnas], salida = new int[tierras.length];
+    Arrays.fill(jefe, -1);                  // −1: agua
+    int total = 0;
+    for (int i = 0; i < tierras.length; i++) {
+        int f = tierras[i][0], c = tierras[i][1], x = f * columnas + c;
+        if (jefe[x] == -1) {
+            jefe[x] = x;
+            total++;                        // una isla nueva…
+            for (int[] v : new int[][]{{f + 1, c}, {f - 1, c}, {f, c + 1}, {f, c - 1}}) {
+                if (v[0] < 0 || v[1] < 0 || v[0] == filas || v[1] == columnas) continue;
+                int y = v[0] * columnas + v[1];
+                if (jefe[y] == -1 || raiz(jefe, y) == raiz(jefe, x)) continue;
+                jefe[raiz(jefe, y)] = raiz(jefe, x);
+                total--;                    // …y una menos por cada una que toca
+            }
+        }
+        salida[i] = total;
+    }
+    return salida;
+}
+
+static int raiz(int[] jefe, int x) {
+    if (jefe[x] != x) jefe[x] = raiz(jefe, jefe[x]);    // acorta el camino para la próxima vez
+    return jefe[x];
+}
+%% csharp
+static List<int> Islas(int filas, int columnas, int[][] tierras)
+{
+    var jefe = new Dictionary<(int, int), (int, int)>();
+    (int, int) Raiz((int, int) x) => jefe[x] == x ? x : jefe[x] = Raiz(jefe[x]);    // acorta el camino
+    int total = 0;
+    var salida = new List<int>();
+    foreach (var t in tierras)
+    {
+        var (f, c) = (t[0], t[1]);
+        if (jefe.TryAdd((f, c), (f, c)))
+        {
+            total++;                        // una isla nueva…
+            foreach (var v in new[] { (f + 1, c), (f - 1, c), (f, c + 1), (f, c - 1) })
+            {
+                if (!jefe.ContainsKey(v) || Raiz(v) == Raiz((f, c))) continue;
+                jefe[Raiz(v)] = Raiz((f, c));
+                total--;                    // …y una menos por cada una que toca
+            }
+        }
+        salida.Add(total);
+    }
+    return salida;
+}
+%% go
+func islas(filas, columnas int, tierras [][]int) []int {
+	jefe := map[[2]int][2]int{}
+	raiz := func(x [2]int) [2]int {
+		for jefe[x] != x {
+			jefe[x] = jefe[jefe[x]] // acorta el camino para la próxima vez
+			x = jefe[x]
+		}
+		return x
+	}
+	total, salida := 0, []int{}
+	for _, t := range tierras {
+		f, c := t[0], t[1]
+		x := [2]int{f, c}
+		if _, esta := jefe[x]; !esta {
+			jefe[x] = x
+			total++ // una isla nueva…
+			for _, v := range [][2]int{{f + 1, c}, {f - 1, c}, {f, c + 1}, {f, c - 1}} {
+				if _, tierra := jefe[v]; tierra && raiz(v) != raiz(x) {
+					jefe[raiz(v)] = raiz(x)
+					total-- // …y una menos por cada una que toca
+				}
+			}
+		}
+		salida = append(salida, total)
+	}
+	return salida
+}
+%% rust
+fn islas(filas: i32, columnas: i32, tierras: &[Vec<i32>]) -> Vec<i32> {
+    fn raiz(jefe: &mut [Option<usize>], x: usize) -> Option<usize> {
+        let j = jefe[x]?;                   // None: es agua
+        if j != x {
+            jefe[x] = raiz(jefe, j);        // acorta el camino para la próxima vez
+        }
+        jefe[x]
+    }
+    let mut jefe = vec![None; (filas * columnas) as usize];
+    let (mut total, mut salida) = (0, vec![]);
+    for t in tierras {
+        let (f, c) = (t[0], t[1]);
+        let x = (f * columnas + c) as usize;
+        if jefe[x].is_none() {
+            jefe[x] = Some(x);
+            total += 1;                     // una isla nueva…
+            for (a, b) in [(f + 1, c), (f - 1, c), (f, c + 1), (f, c - 1)] {
+                if !(0..filas).contains(&a) || !(0..columnas).contains(&b) {
+                    continue;
+                }
+                if let Some(r) = raiz(&mut jefe, (a * columnas + b) as usize) {
+                    if r != x {
+                        jefe[r] = Some(x);  // x sigue siendo el jefe de su isla
+                        total -= 1;         // …y una menos por cada una que toca
+                    }
+                }
+            }
+        }
+        salida.push(total);
+    }
+    salida
+}
+%% php
+function islas(int $filas, int $columnas, array $tierras): array {
+    $jefe = [];
+    $raiz = function (string $x) use (&$raiz, &$jefe): string {
+        return $jefe[$x] === $x ? $x : $jefe[$x] = $raiz($jefe[$x]); // acorta el camino
+    };
+    $total = 0;
+    $salida = [];
+    foreach ($tierras as [$f, $c]) {
+        $x = "$f,$c";
+        if (!isset($jefe[$x])) {
+            $jefe[$x] = $x;
+            $total++;                       // una isla nueva…
+            foreach ([[$f + 1, $c], [$f - 1, $c], [$f, $c + 1], [$f, $c - 1]] as [$a, $b]) {
+                $v = "$a,$b";
+                if (!isset($jefe[$v]) || $raiz($v) === $raiz($x)) continue;
+                $jefe[$raiz($v)] = $raiz($x);
+                $total--;                   // …y una menos por cada una que toca
+            }
+        }
+        $salida[] = $total;
+    }
+    return $salida;
+}

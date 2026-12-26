@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<osm version="0.6" generator="inventado">
+  <!-- Un barrio inventado, con la forma de los que exporta openstreetmap.org -->
+  <bounds minlat="-12.0060" minlon="-77.0060" maxlat="-12.0010" maxlon="-77.0010"/>
+  <node id="100" lat="-12.0050" lon="-77.0050"/>
+  <node id="101" lat="-12.0048" lon="-77.0040"/>
+  <node id="102" lat="-12.0050" lon="-77.0030"/>
+  <node id="103" lat="-12.0050" lon="-77.0020"/>
+  <node id="104" lat="-12.0048" lon="-77.0010"/>
+  <node id="110" lat="-12.0037" lon="-77.0049"/>
+  <node id="111" lat="-12.0039" lon="-77.0039"/>
+  <node id="112" lat="-12.0039" lon="-77.0029"/>
+  <node id="113" lat="-12.0037" lon="-77.0019"/>
+  <node id="114" lat="-12.0039" lon="-77.0009"/>
+  <node id="120" lat="-12.0028" lon="-77.0050"/>
+  <node id="121" lat="-12.0028" lon="-77.0040"/>
+  <node id="122" lat="-12.0026" lon="-77.0030"/>
+  <node id="123" lat="-12.0028" lon="-77.0020"/>
+  <node id="124" lat="-12.0028" lon="-77.0010"/>
+  <node id="130" lat="-12.0017" lon="-77.0049"/>
+  <node id="131" lat="-12.0015" lon="-77.0039"/>
+  <node id="132" lat="-12.0017" lon="-77.0029"/>
+  <node id="133" lat="-12.0017" lon="-77.0019"/>
+  <node id="134" lat="-12.0015" lon="-77.0009"/>
+  <node id="151" lat="-12.0035" lon="-77.0026"/>
+  <node id="200" lat="-12.0100" lon="-77.0100"/>
+  <way id="301">
+    <nd ref="100"/>
+    <nd ref="101"/>
+    <nd ref="102"/>
+    <nd ref="103"/>
+    <nd ref="104"/>
+    <tag k="highway" v="residential"/>
+    <tag k="name" v="Calle Los Pinos"/>
+  </way>
+  <way id="302">
+    <nd ref="110"/>
+    <nd ref="111"/>
+    <nd ref="112"/>
+    <nd ref="113"/>
+    <nd ref="114"/>
+    <tag k="highway" v="residential"/>
+    <tag k="name" v="Calle El Molino"/>
+    <tag k="oneway" v="yes"/>
+  </way>
+  <way id="303">
+    <nd ref="120"/>
+    <nd ref="121"/>
+    <nd ref="122"/>
+    <nd ref="123"/>
+    <tag k="highway" v="secondary"/>
+    <tag k="name" v="Avenida Central"/>
+  </way>
+  <way id="304">
+    <nd ref="130"/>
+    <nd ref="131"/>
+    <nd ref="132"/>
+    <nd ref="133"/>
+    <nd ref="134"/>
+    <tag k="highway" v="residential"/>
+    <tag k="name" v="Calle La Rueda"/>
+  </way>
+  <way id="305">
+    <nd ref="100"/>
+    <nd ref="110"/>
+    <nd ref="120"/>
+    <nd ref="130"/>
+    <tag k="highway" v="residential"/>
+    <tag k="name" v="Jirón Norte"/>
+  </way>
+  <way id="306">
+    <nd ref="132"/>
+    <nd ref="122"/>
+    <nd ref="112"/>
+    <nd ref="102"/>
+    <tag k="highway" v="residential"/>
+    <tag k="name" v="Jirón Luna"/>
+    <tag k="oneway" v="yes"/>
+  </way>
+  <way id="307">
+    <nd ref="103"/>
+    <nd ref="113"/>
+    <tag k="highway" v="residential"/>
+    <tag k="name" v="Pasaje Corto"/>
+  </way>
+  <way id="308">
+    <nd ref="104"/>
+    <nd ref="114"/>
+    <nd ref="124"/>
+    <nd ref="134"/>
+    <tag k="highway" v="primary"/>
+    <tag k="name" v="Avenida del Río"/>
+  </way>
+  <way id="309">
+    <nd ref="120"/>
+    <nd ref="111"/>
+    <tag k="highway" v="tertiary"/>
+    <tag k="name" v="Diagonal Sur"/>
+  </way>
+  <way id="310">
+    <nd ref="112"/>
+    <nd ref="151"/>
+    <nd ref="124"/>
+    <tag k="highway" v="footway"/>
+    <tag k="name" v="Sendero del parque"/>
+  </way>
+  <way id="311">
+    <nd ref="101"/>
+    <nd ref="102"/>
+    <nd ref="112"/>
+    <nd ref="111"/>
+    <nd ref="101"/>
+    <tag k="building" v="yes"/>
+  </way>
+</osm>

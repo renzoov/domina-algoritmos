@@ -1,0 +1,77 @@
+%% python
+from collections import Counter
+
+def letras_que_cambiar(a, b):
+    return (Counter(a) - Counter(b)).total()    # lo que tiene a y le falta a b
+%% javascript
+function letrasQueCambiar(a, b) {
+  const faltan = new Map();
+  for (const c of a) faltan.set(c, (faltan.get(c) ?? 0) + 1);
+  for (const c of b) faltan.set(c, (faltan.get(c) ?? 0) - 1);
+  // Las que están en positivo le faltan a b
+  return [...faltan.values()].reduce((t, n) => t + Math.max(n, 0), 0);
+}
+%% typescript
+function letrasQueCambiar(a: string, b: string): number {
+  const faltan = new Map<string, number>();
+  for (const c of a) faltan.set(c, (faltan.get(c) ?? 0) + 1);
+  for (const c of b) faltan.set(c, (faltan.get(c) ?? 0) - 1);
+  // Las que están en positivo le faltan a b
+  return [...faltan.values()].reduce((t, n) => t + Math.max(n, 0), 0);
+}
+%% java
+import java.util.*;
+
+static int letrasQueCambiar(String a, String b) {
+    var faltan = new HashMap<Character, Integer>();
+    for (char c : a.toCharArray()) faltan.merge(c, 1, Integer::sum);
+    for (char c : b.toCharArray()) faltan.merge(c, -1, Integer::sum);
+    int total = 0;
+    for (int n : faltan.values()) total += Math.max(n, 0);  // las positivas le faltan a b
+    return total;
+}
+%% csharp
+static int LetrasQueCambiar(string a, string b)
+{
+    var faltan = new Dictionary<char, int>();
+    foreach (char c in a) faltan[c] = faltan.GetValueOrDefault(c) + 1;
+    foreach (char c in b) faltan[c] = faltan.GetValueOrDefault(c) - 1;
+    return faltan.Values.Where(n => n > 0).Sum();   // las positivas le faltan a b
+}
+%% go
+func letrasQueCambiar(a, b string) int {
+	faltan := map[rune]int{}
+	for _, c := range a {
+		faltan[c]++
+	}
+	for _, c := range b {
+		faltan[c]--
+	}
+	total := 0
+	for _, n := range faltan {
+		total += max(n, 0) // las positivas le faltan a b
+	}
+	return total
+}
+%% rust
+use std::collections::HashMap;
+
+fn letras_que_cambiar(a: &str, b: &str) -> i32 {
+    let mut faltan = HashMap::new();
+    for c in a.chars() {
+        *faltan.entry(c).or_insert(0) += 1;
+    }
+    for c in b.chars() {
+        *faltan.entry(c).or_insert(0) -= 1;
+    }
+    faltan.values().filter(|&&n| n > 0).sum()   // las positivas le faltan a b
+}
+%% php
+function letrasQueCambiar(string $a, string $b): int {
+    $en = count_chars($b);                  // cuántas hay de cada código, de 0 a 255
+    $total = 0;
+    foreach (count_chars($a) as $codigo => $n) {
+        $total += max($n - $en[$codigo], 0); // las que le faltan a $b
+    }
+    return $total;
+}

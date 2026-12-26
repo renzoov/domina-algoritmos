@@ -1,0 +1,100 @@
+---
+minutos: 12
+resumen: "Contestar «esa palabra no la he visto nunca» sin guardar ninguna palabra. Con unos bits y sin mirar el índice."
+preguntas:
+  - pregunta: "El filtro contesta «no». ¿Qué significa?"
+    opciones:
+      - texto: "Que probablemente no está"
+      - texto: "Que seguro que no está"
+        bien: true
+      - texto: "Que hay que mirar"
+    explica: "Algún bit suyo sigue apagado."
+  - pregunta: "El filtro contesta «quizá». ¿Qué haces?"
+    opciones:
+      - texto: "Mirarlo en el índice de verdad"
+        bien: true
+      - texto: "Dar por hecho que está"
+      - texto: "Volver a preguntar"
+    explica: "Puede ser una falsa alarma."
+  - pregunta: "Metes demasiadas palabras. ¿Qué pasa?"
+    opciones:
+      - texto: "Se olvida de algunas"
+      - texto: "Contesta «quizá» casi siempre"
+        bien: true
+      - texto: "Falla"
+    explica: "Todos los bits acaban encendidos."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+Tu índice crece y pasa al **disco**. Ahora cada palabra que miras cuesta un viaje. Y mucha gente busca palabras que **no existen**: faltas, códigos, nombres raros. Viajes para nada.
+
+Quieres un portero que diga «esa ni la busques», que quepa en memoria y no se equivoque al decirlo.
+
+## Míralo paso a paso
+
+<Dibujo id="mas-bloom" />
+
+## La idea
+
+El [filtro de Bloom](/arboles/mas-estructuras/filtro-de-bloom): una fila de bits apagados.
+
+- **Agregar** una palabra: calcula tres sitios y enciende esos bits.
+- **Preguntar**: calcula los mismos tres. Si **alguno** está apagado, seguro que no se agregó. Si los tres están encendidos, **quizá**: puede que los encendieran otras.
+
+Se equivoca en una sola dirección. Nunca niega algo que está.
+
+## El código
+
+<Parte proyecto="proyecto-3" parte="bloom" />
+
+Hacen falta tres sitios, pero no tres funciones. Con dos números, `a` y `b`, salen los que quieras: `a`, `a + b`, `a + 2b`… Funciona igual de bien y es más corto.
+
+<Consola proyecto="proyecto-3" prueba="5-bloom" />
+
+`gat` contesta `no`, aunque sea el principio de «gato». El filtro no sabe de letras: para él son dos palabras sin relación.
+
+## De qué tamaño
+
+El nuestro tiene **1.024 bits**: 128 bytes. Lo probamos con 10.000 palabras que no estaban, según cuántas habíamos metido:
+
+| Palabras dentro | Falsas alarmas |
+|---|---|
+| 50 | 0,2 % |
+| 100 | 1,4 % |
+| 200 | 7 % |
+| 400 | 30 % |
+
+Con 100 palabras, unos diez bits por palabra, solo una de cada setenta se cuela. Con 400 ya no compensa. Una cuenta para llevar: **diez bits por palabra** dan alrededor de un 1 %. Para un millón de palabras, algo más de un megabyte.
+
+La explicación de esos números está en [Bloom y sus parientes](/mas-alla/algoritmos-aleatorios-y-probabilisticos/filtros-de-bloom).
+
+## Tu turno
+
+La orden `quiza palabra`: `no` o `quiza`. Prueba 5. `doc` tiene que agregar también al filtro.
+
+Tu función hash puede ser distinta de la nuestra. Las respuestas `quiza` de la prueba saldrán igual, porque esas palabras están. Las `no` podrían salir `quiza` por mala suerte, aunque con siete palabras en 1.024 bits es rarísimo.
+
+Después, ponlo a trabajar: en `con`, pregunta **primero** al filtro. Si alguna palabra es `no`, contesta `nada` sin tocar el índice.
+
+## Dudas frecuentes
+
+**¿Aquí sirve de algo, si el índice está en memoria?** No: mirar una tabla hash ya es rapidísimo. Lo ponemos para tenerlo listo cuando el índice viva en disco, como en el [proyecto 8](/proyectos/proyecto-8/arbol-b-en-disco).
+
+**¿Puedo quitar una palabra?** No. Apagar sus bits podría apagar los de otra, y entonces sí negaría algo que está. Se rehace de vez en cuando.
+
+<Ojo>
+
+**Usa siempre la misma función hash.** La que trae Python para textos cambia en **cada ejecución**, a propósito. Si guardas el filtro en un archivo y lo abres mañana, no reconocería nada. Por eso escribimos la nuestra.
+
+</Ojo>
+
+## En resumen
+
+- «No» es **seguro**; «quizá», hay que mirarlo.
+- Unos **diez bits por palabra** para un 1 % de falsas alarmas.
+- Vale la pena delante de algo **lento**: disco o red.

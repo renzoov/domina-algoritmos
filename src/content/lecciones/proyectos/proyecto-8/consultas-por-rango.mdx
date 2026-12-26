@@ -1,0 +1,108 @@
+---
+minutos: 11
+resumen: "«Todos los pedidos de marzo.» Encuentra el primero y sigue. Para eso se guardan las cosas en orden."
+preguntas:
+  - pregunta: "¿Qué hace el árbol B+ después de encontrar la primera?"
+    opciones:
+      - texto: "Volver a la raíz por cada una"
+      - texto: "Seguir por la hoja siguiente"
+        bien: true
+      - texto: "Ordenar"
+    explica: "Para eso están enlazadas."
+  - pregunta: "¿Cuántas páginas leyó un rango de 100 claves entre 50.000?"
+    opciones:
+      - texto: "100"
+      - texto: "3"
+        bien: true
+      - texto: "50.000"
+    explica: "Bajar y pasar de hoja una o dos veces."
+  - pregunta: "¿Cómo guardar fechas para que el rango funcione con texto?"
+    opciones:
+      - texto: "25-12-2026"
+      - texto: "2026-12-25"
+        bien: true
+      - texto: "Da igual"
+    explica: "De lo más grande a lo más pequeño, con ceros delante."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+Casi ninguna pregunta de verdad pide **una** clave. Piden «los pedidos de marzo», «los productos entre 10 y 20 euros», «los que empiezan por *ma*». Todo eso son **rangos**.
+
+## Míralo paso a paso
+
+<Consola proyecto="proyecto-8" prueba="4-rango" />
+
+Fíjate: `la-paz` entra en el rango de `b` a `la-z`, y `lima` no. Es orden de diccionario, letra a letra.
+
+## Tres formas de responder
+
+**Tabla hash.** Mira todas, separa y ordena. Con 50.000 claves, **48.785** miradas.
+
+**Skip list.** Busca la primera y sigue por el nivel de abajo:
+
+<Parte proyecto="proyecto-8" parte="rango" />
+
+Con 50.000 claves, **132** miradas: unas 30 para llegar y 100 para leer.
+
+**Árbol B+.** Baja una vez y sigue de hoja en hoja:
+
+<Parte proyecto="proyecto-8" parte="rango_disco" />
+
+**3 páginas**. En cada hoja llegan decenas de claves juntas y ya ordenadas. Es la razón de ser de las hojas enlazadas.
+
+## Una cuenta entera
+
+El coste es siempre **llegar + leer**. Si k es lo que devuelves:
+
+| | Una clave | Un rango de k |
+|---|---|---|
+| Hash | constante | **todas**, y ordenar las k |
+| Skip list | log n | log n + k |
+| Árbol B+ | altura, en páginas | altura + k entre las que caben por hoja |
+
+## Las claves hablan
+
+El almacén solo sabe ordenar **texto**. Tú decides qué texto. Con eso se hacen maravillas:
+
+| Quieres | Clave | Rango |
+|---|---|---|
+| Los pedidos de marzo | `2026-03-15/00042` | `2026-03` a `2026-04` |
+| Los mensajes de Ana | `ana/000317` | `ana/` a `ana0` |
+| Los que empiezan por ma | la palabra | `ma` a `mb` |
+
+El segundo tiene truco: el `0` es el carácter que va justo después de `/`. Así entran todas las que empiezan por `ana/` y ninguna más.
+
+## Los números, con cuidado
+
+Como texto, `10` va antes que `9`, porque 1 es menor que 9. Rellena con ceros: `000009`, `000010`. Por eso nuestras claves de prueba son `k000123`.
+
+## Tu turno
+
+La orden `rango desde hasta` en los tres motores, con las dos incluidas. Si no hay, `ninguna`. Prueba 4.
+
+Luego añade dos que salen casi solas:
+
+- `primeras n desde`: las n siguientes. Es lo que hace el botón «ver más» de una web.
+- `cuenta desde hasta`: solo cuántas.
+
+## Dudas frecuentes
+
+**¿Y de mayor a menor?** Haría falta que cada hoja supiera también cuál es la **anterior**. Un número más en la página, y cuidarlo al partir.
+
+**¿Y si busco por valor? Quién tiene «Chile».** Hay que mirarlo todo… salvo que hagas otro almacén al revés, con el valor de clave. Eso es un **índice**, y es lo que creas en SQL con `CREATE INDEX`.
+
+<Ojo>
+
+**Una hoja puede estar vacía.** Después de borrar mucho quedan páginas sin claves. No pares al encontrar una: puede haber más detrás. Se para cuando una clave **pasa** del final, o cuando no hay hoja siguiente.
+
+</Ojo>
+
+## En resumen
+
+- Un rango cuesta **llegar** y **leer**.
+- Hojas enlazadas: se baja **una** sola vez.
+- Diseña la clave para que lo que pides junto **esté** junto.

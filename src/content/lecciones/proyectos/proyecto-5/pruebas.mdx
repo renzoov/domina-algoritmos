@@ -1,0 +1,111 @@
+---
+minutos: 11
+resumen: "En un compresor solo hay una regla sagrada: lo que entra tiene que volver idéntico. Es perfecta para probarla miles de veces."
+preguntas:
+  - pregunta: "¿Qué propiedad debe cumplir siempre?"
+    opciones:
+      - texto: "descomprime(comprime(x)) es x"
+        bien: true
+      - texto: "comprime(x) ocupa menos que x"
+      - texto: "Tardar poco"
+    explica: "La segunda no se puede cumplir siempre."
+  - pregunta: "¿Por qué se prueba con ruido?"
+    opciones:
+      - texto: "Porque salen los 256 bytes y no hay copias: otros caminos del código"
+        bien: true
+      - texto: "Porque comprime muy bien"
+      - texto: "No hace falta"
+    explica: "Lo contrario del «todo igual»."
+  - pregunta: "Falla con un archivo de 5 megas. ¿Qué haces?"
+    opciones:
+      - texto: "Leer el código otra vez"
+      - texto: "Buscar el trozo más pequeño que falla"
+        bien: true
+      - texto: "Probar otro archivo"
+    explica: "Con diez bytes, el fallo se ve."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+Un compresor que se equivoca es peor que no tenerlo. Borras el original, y un año después descubres que la copia no se abre.
+
+Por suerte, es de los programas más **fáciles** de probar que existen.
+
+## Una sola regla
+
+> Comprime y descomprime. Tiene que salir **exactamente** lo mismo.
+
+No hace falta saber qué debe salir en medio. Da igual el dato: la regla vale para todos. Así que genera miles.
+
+## El código
+
+<Parte proyecto="proyecto-5" parte="azar" />
+
+<Consola proyecto="proyecto-5" prueba="6-azar" />
+
+Cuatro clases de datos, porque cada una pasa por un sitio distinto:
+
+| Datos | Qué prueba |
+|---|---|
+| Todo igual | copias que se pisan, un solo símbolo |
+| Dos valores | copias de todos los largos |
+| Cuatro valores | mezcla de sueltos y copias |
+| Ruido | los 256 símbolos, tabla llena, ninguna copia |
+
+Y los tamaños, de 0 a 299. El **0** saldrá alguna vez. Y el 1, y el 2, que no llegan a formar un trío.
+
+## Los tamaños traicioneros
+
+Los fallos se esconden donde cambia algo. Prueba esos números **a propósito**, y también uno más y uno menos:
+
+- **0, 1, 2 y 3** bytes: el primer trío aparece con 3.
+- **18 y 19** iguales: el tope de una copia.
+- **8 y 9** fichas: se acaba un grupo y empieza otro.
+- **4.096 y 4.097**: una copia que está justo dentro o justo fuera de la ventana.
+- **256** símbolos distintos: caben por los pelos en el byte que dice cuántos hay.
+
+El azar de la prueba 6 no llega a 4.096. Escribe tú esa: un trozo raro, 4.096 menos lo que mide de relleno, y el mismo trozo otra vez.
+
+## Cuando falla
+
+El programa contesta los datos que fallan, en hexadecimal. Si son 200 bytes, **encógelos**: quita la mitad, y si sigue fallando, quita otra mitad. Casi siempre se queda en menos de diez, y ahí el fallo se ve solo. La técnica completa está en [plantillas](/mas-alla/programacion-competitiva/plantillas).
+
+## Con archivos de verdad
+
+1. Comprime una foto, un PDF, un programa y un texto.
+2. Descomprímelos con **otro nombre**.
+3. Compara byte a byte con `iguales`.
+
+Nunca descomprimas encima del original, y no lo borres hasta haber comparado.
+
+## Datos malintencionados
+
+¿Qué pasa si alguien te da un archivo **trucado**? Una copia con distancia 4.000 cuando solo llevas 10 bytes. O una cabecera que promete cuatro mil millones.
+
+- Comprueba que la distancia **no pasa** de lo que ya tienes.
+- Pon un **límite** a lo que aceptas descomprimir.
+
+Hay archivos de unos pocos kilobytes que, al abrirse, ocupan gigas. Se llaman bombas de descompresión, y tiran servidores.
+
+## Tu turno
+
+La orden `azar`, y después todas: `sh probar.sh`. Añade las tuyas con los tamaños traicioneros.
+
+## Dudas frecuentes
+
+**¿Y probar que comprime bien?** Eso no es sí o no, es una medida. Guarda el tamaño de tus diez archivos y que una prueba avise si **sube**.
+
+<Ojo>
+
+**No pruebes solo con textos.** Los bytes de 128 para arriba y el 0 casi no salen en ellos. Es donde fallan los signos en Java y los textos que «acaban en cero».
+
+</Ojo>
+
+## En resumen
+
+- **Ida y vuelta** idéntica: una regla, miles de casos.
+- Prueba justo en los **límites**: 3, 18, 256, 4.096.
+- No te fíes de lo que viene **dentro** del archivo.

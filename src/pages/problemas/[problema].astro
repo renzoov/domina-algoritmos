@@ -1,0 +1,71 @@
+---
+// Un problema del banco: enunciado, ejemplos, pistas, editor, la idea y las soluciones.
+import Layout from '../../layouts/Layout.astro';
+import Editor from '../../components/leccion/Editor.astro';
+import Lineas from '../../components/leccion/Lineas.astro';
+import SelectorLenguaje from '../../components/SelectorLenguaje.astro';
+import { DIFICULTADES, PATRONES } from '../../data/problemas';
+import { LENGUAJES } from '../../data/lenguajes';
+import { RUTAS } from '../../data/temario';
+import { PROBLEMAS, enunciado, lecciones, parametros, solucion, type ProblemaListo } from '../../lib/problemas';
+export const getStaticPaths = () => PROBLEMAS.map((p) => ({ params: { problema: p.id }, props: { p } }));
+const { p } = Astro.props as { p: ProblemaListo };
+const leccion = (await lecciones())[p.id], codigos = await solucion(p.id), nombres = parametros(p);
+const faltan = LENGUAJES.filter((l) => !codigos.some((c) => c.lenguaje === l.id));
+const de = (k: 'plantilla' | 'funcion') => Object.fromEntries(Object.entries(p.ejercicio.enPagina).map(([l, x]) => [l, x[k]]));
+const O = (x: string) => `O(${x})`;
+const ant = PROBLEMAS[p.n - 2], sig = PROBLEMAS[p.n];
+---
+<Layout titulo={p.titulo} descripcion={`Problema ${p.n} del banco (${DIFICULTADES[p.dificultad].toLowerCase()}, ${PATRONES[p.patron].toLowerCase()}). ${enunciado(p)}`} ruta={RUTAS[11]}>
+  <article class="pag" data-problema={p.id}>
+    <p class="migas"><a href="/problemas">Banco de problemas</a><span>Problema {p.n} de {PROBLEMAS.length}</span><span class={p.dificultad}>{DIFICULTADES[p.dificultad]}</span><span>{PATRONES[p.patron]}</span></p>
+    <h1>{p.titulo}</h1>
+    {p.ingles && <p class="ingles">Se le conoce en inglés como <b lang="en">{p.ingles}</b> o algo muy parecido.</p>}
+    <p class="enunciado">{enunciado(p)}</p>
+    <h2>Ejemplos</h2>
+    {p.ejercicio.pruebas.slice(0, 2).map((x) => <div class="ejemplo"><b>{x.nombre}</b><pre tabindex="0">{x.argumentos.map((a, i) => `${nombres[i]} = ${JSON.stringify(a)}`).join('\n')}{'\n'}<span>→ {JSON.stringify(x.espera)}</span></pre></div>)}
+    <h2>Pistas</h2>
+    <p class="aviso">Inténtalo antes unos minutos. Ábrelas de una en una.</p>
+    {p.pistas.map((x, i) => <details><summary>Pista {i + 1}</summary><p>{x}</p></details>)}
+    <h2>Tu solución</h2>
+    <p>Hay {p.ejercicio.pruebas.length} pruebas, con casos borde incluidos.</p>
+    <Editor modo="reto" codigos={de('plantilla')} funciones={de('funcion')} pruebas={p.ejercicio.pruebas} />
+    <p data-l="java csharp go rust php" class="fuera">En la página se resuelve con Python, JavaScript o TypeScript. Con tu lenguaje, hazlo en tu editor con los ejemplos y apunta abajo cómo te fue.</p>
+    <div class="repaso">
+      <p role="status" data-dice>¿Cómo te fue? Lo apunto y te digo cuándo repasarlo.</p>
+      <button type="button" data-fue="1">Me salió</button><button type="button" data-fue="0">Me costó o vi la solución</button>
+    </div>
+    <h2>La idea</h2>
+    <details><summary>De la fuerza bruta a la mejor</summary><p>{p.idea}</p><p>Tiempo <b>{O(p.tiempo)}</b> · Memoria extra <b>{O(p.memoria)}</b></p></details>
+    {codigos.length > 0 && <details class="codigo"><summary>La solución en tu lenguaje</summary><div class="caja"><SelectorLenguaje tipo="pestanas" />{codigos.map((c) => <Lineas codigo={c} numeros />)}{codigos.map((c) => <p class="version" data-l={c.lenguaje}>Pasa todas las pruebas con {c.nombre} {c.version}</p>)}{faltan.length > 0 && <p class="version" data-l={faltan.map((l) => l.id).join(' ')}>Todavía no está en este lenguaje. Elige otro arriba.</p>}</div></details>}
+    {leccion && <p class="aprende">¿Se te resiste? La técnica se enseña en <a href={leccion.url}>{leccion.titulo}</a>.</p>}
+    <nav class="vecinos" aria-label="Otros problemas">{ant && <a href={`/problemas/${ant.id}`}>← {ant.titulo}</a>}{sig && <a class="sig" href={`/problemas/${sig.id}`}>{sig.titulo} →</a>}</nav>
+  </article>
+</Layout>
+<script>
+  import { DOMINADO, cuando, leerRepasos, repasa, type Repaso } from '../../scripts/repaso';
+  const pag = document.querySelector<HTMLElement>('[data-problema]')!, id = `p:${pag.dataset.problema}`, dice = pag.querySelector('[data-dice]')!;
+  const cuenta = (r: Repaso) => (r.n >= DOMINADO ? `★ Dominado: ${r.n} repasos bien. El próximo, ${cuando(r)}.` : `Apuntado. Vuelve a hacerlo ${cuando(r)}, sin mirar.`);
+  const antes = leerRepasos()[id];
+  if (antes) dice.textContent = `Ya lo hiciste. Toca repasarlo ${cuando(antes)}.`;
+  pag.querySelectorAll<HTMLButtonElement>('[data-fue]').forEach((b) => { b.onclick = () => { dice.textContent = cuenta(repasa(id, b.dataset.fue === '1')); pag.querySelectorAll<HTMLButtonElement>('[data-fue]').forEach((x) => { x.disabled = true; }); }; });
+</script>
+<style>
+  .pag { padding: 4px var(--margen) 50px; max-width: 980px; }
+  .migas { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .94rem; font-weight: 600; color: var(--violeta-texto); }
+  .facil { color: var(--lima); } .medio { color: #ffd500; } .dificil { color: #ff7cc4; }
+  h1 { font-size: clamp(2.3rem, 4.4vw, 3.8rem); line-height: 1; color: var(--lima); margin: 12px 0 14px; }
+  h2 { font-size: 1.8rem; color: var(--violeta-texto); margin: 34px 0 12px; }
+  .ingles, .aviso { color: var(--texto2); margin-bottom: 12px; }
+  .enunciado { font-size: 1.16rem; padding: 16px 18px; border-left: 4px solid var(--lima); background: var(--panel); }
+  .ejemplo + .ejemplo { margin-top: 12px; }
+  .ejemplo pre { margin-top: 4px; padding: 12px 16px; border: 1px solid var(--borde); background: var(--panel); font-size: .95rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; } .ejemplo span { color: var(--lima); font-weight: 700; }
+  details { border: 1px solid var(--borde); background: var(--panel); } details + details { margin-top: 10px; }
+  summary { min-height: 48px; padding: 11px 16px; font-weight: 700; cursor: pointer; } summary:hover { color: var(--lima); }
+  details > p { padding: 0 16px 14px; max-width: 74ch; }
+  .fuera { margin-top: 12px; color: var(--c-texto); }
+  .repaso { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 18px; padding: 16px 18px; border: 1px solid var(--violeta); background: var(--panel); } .repaso p { flex: 1 1 260px; font-weight: 700; }
+  .caja { border-top: 1px solid var(--borde); } .version { padding: 0 18px 12px; font-size: .9rem; color: var(--texto2); }
+  .aprende { margin-top: 24px; } a { color: var(--celeste); }
+  .vecinos { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; margin-top: 34px; padding-top: 18px; border-top: 1px solid var(--borde); font-weight: 700; } .sig { margin-left: auto; text-align: right; }
+</style>

@@ -1,0 +1,105 @@
+%% python
+def lado(mapa):
+    arriba, mejor = [0] * (len(mapa[0]) + 1), 0
+    for fila in mapa:
+        nueva = [0]                         # el lado del cuadrado que acaba en cada casilla
+        for c, x in enumerate(fila):
+            nueva.append(1 + min(arriba[c], arriba[c + 1], nueva[c]) if x == "1" else 0)
+        mejor = max(mejor, *nueva)
+        arriba = nueva
+    return mejor
+%% javascript
+function lado(mapa) {
+  let arriba = Array(mapa[0].length + 1).fill(0), mejor = 0;
+  for (const fila of mapa) {
+    const nueva = [0]; // el lado del cuadrado que acaba en cada casilla
+    for (let c = 0; c < fila.length; c++) {
+      nueva.push(fila[c] === "1" ? 1 + Math.min(arriba[c], arriba[c + 1], nueva[c]) : 0);
+    }
+    mejor = Math.max(mejor, ...nueva);
+    arriba = nueva;
+  }
+  return mejor;
+}
+%% typescript
+function lado(mapa: string[]): number {
+  let arriba: number[] = Array(mapa[0].length + 1).fill(0), mejor = 0;
+  for (const fila of mapa) {
+    const nueva = [0];                      // el lado del cuadrado que acaba en cada casilla
+    for (let c = 0; c < fila.length; c++) {
+      nueva.push(fila[c] === "1" ? 1 + Math.min(arriba[c], arriba[c + 1], nueva[c]) : 0);
+    }
+    mejor = Math.max(mejor, ...nueva);
+    arriba = nueva;
+  }
+  return mejor;
+}
+%% java
+static int lado(String[] mapa) {
+    int columnas = mapa[0].length(), mejor = 0;
+    int[][] t = new int[mapa.length + 1][columnas + 1];     // el cuadrado que acaba en cada casilla
+    for (int f = 1; f <= mapa.length; f++)
+        for (int c = 1; c <= columnas; c++)
+            if (mapa[f - 1].charAt(c - 1) == '1') {
+                t[f][c] = 1 + Math.min(t[f - 1][c - 1], Math.min(t[f - 1][c], t[f][c - 1]));
+                mejor = Math.max(mejor, t[f][c]);
+            }
+    return mejor;
+}
+%% csharp
+static int Lado(string[] mapa)
+{
+    int columnas = mapa[0].Length, mejor = 0;
+    var t = new int[mapa.Length + 1, columnas + 1];     // el cuadrado que acaba en cada casilla
+    for (int f = 1; f <= mapa.Length; f++)
+        for (int c = 1; c <= columnas; c++)
+            if (mapa[f - 1][c - 1] == '1')
+            {
+                t[f, c] = 1 + Math.Min(t[f - 1, c - 1], Math.Min(t[f - 1, c], t[f, c - 1]));
+                mejor = Math.Max(mejor, t[f, c]);
+            }
+    return mejor;
+}
+%% go
+func lado(mapa []string) int {
+	arriba, mejor := make([]int, len(mapa[0])+1), 0
+	for _, fila := range mapa {
+		nueva := make([]int, len(fila)+1) // el lado del cuadrado que acaba en cada casilla
+		for c := range len(fila) {
+			if fila[c] == '1' {
+				nueva[c+1] = 1 + min(arriba[c], arriba[c+1], nueva[c])
+				mejor = max(mejor, nueva[c+1])
+			}
+		}
+		arriba = nueva
+	}
+	return mejor
+}
+%% rust
+fn lado(mapa: &[&str]) -> i32 {
+    let mut arriba = vec![0; mapa[0].len() + 1];
+    let mut mejor = 0;
+    for fila in mapa {
+        let mut nueva = vec![0];            // el lado del cuadrado que acaba en cada casilla
+        for (c, x) in fila.chars().enumerate() {
+            nueva.push(if x == '1' { 1 + arriba[c].min(arriba[c + 1]).min(nueva[c]) } else { 0 });
+            mejor = mejor.max(nueva[c + 1]);
+        }
+        arriba = nueva;
+    }
+    mejor
+}
+%% php
+function lado(array $mapa): int {
+    $arriba = array_fill(0, strlen($mapa[0]) + 1, 0);
+    $mejor = 0;
+    foreach ($mapa as $fila) {
+        $nueva = [0];                       // el lado del cuadrado que acaba en cada casilla
+        for ($c = 0; $c < strlen($fila); $c++) {
+            $nueva[] = $fila[$c] === '1' ? 1 + min($arriba[$c], $arriba[$c + 1], $nueva[$c]) : 0;
+        }
+        $mejor = max($mejor, ...$nueva);
+        $arriba = $nueva;
+    }
+    return $mejor;
+}

@@ -1,0 +1,107 @@
+---
+minutos: 15
+resumen: "Guardar y encontrar por nombre. Empieza por la más rápida de todas, y descubre lo único que no sabe hacer."
+preguntas:
+  - pregunta: "¿Cuándo crece la tabla?"
+    opciones:
+      - texto: "Cuando se llena"
+      - texto: "Cuando hay más de 3 claves por cada 4 cubetas"
+        bien: true
+      - texto: "En cada pon"
+    explica: "Antes de que las listas se alarguen."
+  - pregunta: "Al crecer, ¿por qué hay que recolocar todas las claves?"
+    opciones:
+      - texto: "Porque la cubeta depende de cuántas hay"
+        bien: true
+      - texto: "Para ordenarlas"
+      - texto: "No hace falta"
+    explica: "El resto de dividir entre 8 no es el de dividir entre 16."
+  - pregunta: "¿Qué no sabe hacer bien una tabla hash?"
+    opciones:
+      - texto: "Buscar"
+      - texto: "Borrar"
+      - texto: "Darte las claves entre la b y la m"
+        bien: true
+    explica: "No guarda ningún orden."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Descarga from '../../../../components/leccion/Descarga.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## Qué vas a construir
+
+Una pequeña **base de datos**: guarda parejas de clave y valor, como `lima → Peru`. Con tres motores distintos debajo y las mismas órdenes para todos. El último escribe en **disco**: apagas el ordenador y mañana sigue ahí.
+
+<Descarga proyecto="proyecto-8" />
+
+## Las órdenes
+
+| Orden | Qué hace |
+|---|---|
+| `pon clave valor` | guarda, o cambia lo que hubiera |
+| `dame clave` | el valor |
+| `borra clave` | la quita |
+| `rango b m` | las que están entre esas dos, en orden |
+
+Es, en pequeño, lo que ofrecen Redis, RocksDB o LevelDB.
+
+## La idea
+
+El primer motor es una [tabla hash](/estructuras-lineales/tablas-hash/funciones-hash). Un número sale de la clave, y ese número dice en qué **cubeta** está. Buscar es mirar una cubeta con una o dos claves, haya diez o diez millones.
+
+## Una cuenta entera
+
+`lima` son los bytes 108, 105, 109 y 97. Se empieza en 0 y, con cada uno, se multiplica por 31 y se suma:
+
+- 108
+- 108 × 31 + 105 = 3.453
+- 3.453 × 31 + 109 = 107.152
+- 107.152 × 31 + 97 = 3.321.809, y el resto entre 1.000.003 es **321.800**
+
+Con 8 cubetas: 321.800 entre 8 da resto **0**. Cubeta 0.
+
+El 1.000.003 mantiene el número pequeño para que ningún lenguaje se desborde.
+
+## El código
+
+<Parte proyecto="proyecto-8" parte="hash" />
+
+Cuando pasan de tres claves por cada cuatro cubetas, se hace el **doble** de cubetas y se recoloca todo. Parece caro, pero ocurre cada vez menos: el [costo repartido](/fundamentos-y-analisis/analisis-amortizado/que-es-el-costo-amortizado) es constante.
+
+`miradas` cuenta comparaciones de claves. No hace falta para que funcione; es para medir después.
+
+## En el programa
+
+<Consola proyecto="proyecto-8" prueba="1-hash" />
+
+## El punto débil
+
+`rango l m` ha funcionado, pero mira **cómo**: recorre todas las claves, separa las buenas y las ordena. Para dos resultados ha mirado la base entera. La tabla hash desordena a propósito; por eso es rápida.
+
+## Tu turno
+
+1. Decide la **forma común** de los tres motores: `pon`, `dame`, `borra`, `rango`, `datos` y `cierra`. En lenguajes con interfaces, escribe una.
+2. El motor hash, con las órdenes de arriba. Prueba 1.
+
+Para que `datos` coincida: 8 cubetas al empezar, y crece **después** de meter la clave si `claves × 4 > cubetas × 3`.
+
+## Dudas frecuentes
+
+**¿Por qué no usar el diccionario de mi lenguaje?** En un trabajo, úsalo. Aquí queremos ver las tripas y contar. Y lo usarás en las pruebas, como **juez**.
+
+**¿Y si alguien elige claves que caen todas en la misma cubeta?** Es un [ataque real](/estructuras-lineales/tablas-hash/ataques-a-tablas-hash). Se evita empezando la cuenta en un número secreto distinto cada vez.
+
+**¿Se achica al borrar?** La nuestra no. Si sueles vaciarla, puedes hacerlo al bajar de una clave por cada ocho cubetas. No en la mitad justa, o estarías creciendo y achicando sin parar.
+
+<Ojo>
+
+**Cambiar no es añadir.** `pon` con una clave que ya existe debe cambiar su valor. Si la metes otra vez, tendrás dos `lima`, y `borra` quitará solo una.
+
+</Ojo>
+
+## En resumen
+
+- La cubeta sale de una **cuenta** con la clave.
+- Se dobla antes de que las listas **crezcan**.
+- Rapidísima para una clave; inútil para un **rango**.

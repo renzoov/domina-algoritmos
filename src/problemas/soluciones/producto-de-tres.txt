@@ -1,0 +1,59 @@
+%% python
+def producto_de_tres(numeros):
+    n = sorted(numeros)
+    # Los tres mayores, o el mayor con los dos más negativos
+    return max(n[-1] * n[-2] * n[-3], n[0] * n[1] * n[-1])
+%% javascript
+function productoDeTres(numeros) {
+  const n = numeros.toSorted((a, b) => a - b), k = n.length;
+  // Los tres mayores, o el mayor con los dos más negativos
+  return Math.max(n[k - 1] * n[k - 2] * n[k - 3], n[0] * n[1] * n[k - 1]);
+}
+%% typescript
+function productoDeTres(numeros: number[]): number {
+  const n = numeros.toSorted((a, b) => a - b), k = n.length;
+  // Los tres mayores, o el mayor con los dos más negativos
+  return Math.max(n[k - 1] * n[k - 2] * n[k - 3], n[0] * n[1] * n[k - 1]);
+}
+%% java
+import java.util.*;
+
+static int productoDeTres(int[] numeros) {
+    Arrays.sort(numeros);
+    int k = numeros.length, mayor = numeros[k - 1];
+    // Los tres mayores, o el mayor con los dos más negativos
+    return Math.max(mayor * numeros[k - 2] * numeros[k - 3], mayor * numeros[0] * numeros[1]);
+}
+%% csharp
+static int ProductoDeTres(int[] numeros)
+{
+    Array.Sort(numeros);
+    // Los tres mayores, o el mayor con los dos más negativos
+    return Math.Max(numeros[^1] * numeros[^2] * numeros[^3], numeros[^1] * numeros[0] * numeros[1]);
+}
+%% go
+import "slices"
+
+func productoDeTres(numeros []int) int {
+	slices.Sort(numeros)
+	k := len(numeros)
+	mayor := numeros[k-1]
+	// Los tres mayores, o el mayor con los dos más negativos
+	return max(mayor*numeros[k-2]*numeros[k-3], mayor*numeros[0]*numeros[1])
+}
+%% rust
+fn producto_de_tres(numeros: &[i32]) -> i32 {
+    let mut n = numeros.to_vec();
+    n.sort();
+    let k = n.len();
+    // Los tres mayores, o el mayor con los dos más negativos
+    (n[k - 1] * n[k - 2] * n[k - 3]).max(n[k - 1] * n[0] * n[1])
+}
+%% php
+function productoDeTres(array $numeros): int {
+    sort($numeros);
+    $k = count($numeros);
+    $mayor = $numeros[$k - 1];
+    // Los tres mayores, o el mayor con los dos más negativos
+    return max($mayor * $numeros[$k - 2] * $numeros[$k - 3], $mayor * $numeros[0] * $numeros[1]);
+}

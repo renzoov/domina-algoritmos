@@ -1,0 +1,84 @@
+%% python
+def ramas_entre(arbol, a, b):
+    i, j, ramas = arbol.index(a), arbol.index(b), 0
+    while i != j:                           # el de posición mayor está igual o más abajo
+        if i > j:
+            i = (i - 1) // 2
+        else:
+            j = (j - 1) // 2
+        ramas += 1
+    return ramas
+%% javascript
+function ramasEntre(arbol, a, b) {
+  let i = arbol.indexOf(a), j = arbol.indexOf(b), ramas = 0;
+  for (; i !== j; ramas++) { // el de posición mayor está igual o más abajo
+    if (i > j) i = (i - 1) >> 1;
+    else j = (j - 1) >> 1;
+  }
+  return ramas;
+}
+%% typescript
+function ramasEntre(arbol: (number | null)[], a: number, b: number): number {
+  let i = arbol.indexOf(a), j = arbol.indexOf(b), ramas = 0;
+  for (; i !== j; ramas++) {                // el de posición mayor está igual o más abajo
+    if (i > j) i = (i - 1) >> 1;
+    else j = (j - 1) >> 1;
+  }
+  return ramas;
+}
+%% java
+import java.util.*;
+
+static int ramasEntre(Integer[] arbol, int a, int b) {
+    int i = Arrays.asList(arbol).indexOf(a), j = Arrays.asList(arbol).indexOf(b), ramas = 0;
+    for (; i != j; ramas++)                 // el de posición mayor está igual o más abajo
+        if (i > j) i = (i - 1) / 2;
+        else j = (j - 1) / 2;
+    return ramas;
+}
+%% csharp
+static int RamasEntre(int?[] arbol, int a, int b)
+{
+    int i = Array.IndexOf(arbol, a), j = Array.IndexOf(arbol, b), ramas = 0;
+    for (; i != j; ramas++)                 // el de posición mayor está igual o más abajo
+        if (i > j) i = (i - 1) / 2;
+        else j = (j - 1) / 2;
+    return ramas;
+}
+%% go
+import "slices"
+
+func ramasEntre(arbol []*int, a, b int) int {
+	donde := func(x int) int {
+		return slices.IndexFunc(arbol, func(n *int) bool { return n != nil && *n == x })
+	}
+	i, j, ramas := donde(a), donde(b), 0
+	for ; i != j; ramas++ { // el de posición mayor está igual o más abajo
+		if i > j {
+			i = (i - 1) / 2
+		} else {
+			j = (j - 1) / 2
+		}
+	}
+	return ramas
+}
+%% rust
+fn ramas_entre(arbol: &[Option<i32>], a: i32, b: i32) -> i32 {
+    let donde = |x: i32| arbol.iter().position(|&n| n == Some(x)).unwrap();
+    let (mut i, mut j, mut ramas) = (donde(a), donde(b), 0);
+    while i != j {                          // el de posición mayor está igual o más abajo
+        if i > j { i = (i - 1) / 2 } else { j = (j - 1) / 2 }
+        ramas += 1;
+    }
+    ramas
+}
+%% php
+function ramasEntre(array $arbol, int $a, int $b): int {
+    $i = array_search($a, $arbol, true);
+    $j = array_search($b, $arbol, true);
+    for ($ramas = 0; $i !== $j; $ramas++) { // el de posición mayor está igual o más abajo
+        if ($i > $j) $i = intdiv($i - 1, 2);
+        else $j = intdiv($j - 1, 2);
+    }
+    return $ramas;
+}

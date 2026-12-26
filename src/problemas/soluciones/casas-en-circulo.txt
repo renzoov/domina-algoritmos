@@ -1,0 +1,100 @@
+%% python
+def circulo(monedas):
+    def fila(casas):
+        a = b = 0                           # lo mejor sin la última y con todas
+        for x in casas:
+            a, b = b, max(b, a + x)
+        return b
+
+    if len(monedas) == 1:
+        return monedas[0]
+    return max(fila(monedas[1:]), fila(monedas[:-1]))   # nunca la primera y la última a la vez
+%% javascript
+function circulo(monedas) {
+  const fila = (casas) => {
+    let a = 0, b = 0; // lo mejor sin la última y con todas
+    for (const x of casas) [a, b] = [b, Math.max(b, a + x)];
+    return b;
+  };
+  if (monedas.length === 1) return monedas[0];
+  return Math.max(fila(monedas.slice(1)), fila(monedas.slice(0, -1))); // nunca las dos puntas
+}
+%% typescript
+function circulo(monedas: number[]): number {
+  const fila = (casas: number[]) => {
+    let a = 0, b = 0;                       // lo mejor sin la última y con todas
+    for (const x of casas) [a, b] = [b, Math.max(b, a + x)];
+    return b;
+  };
+  if (monedas.length === 1) return monedas[0];
+  return Math.max(fila(monedas.slice(1)), fila(monedas.slice(0, -1))); // nunca las dos puntas
+}
+%% java
+static int circulo(int[] monedas) {
+    int n = monedas.length;
+    if (n == 1) return monedas[0];
+    return Math.max(fila(monedas, 0, n - 1), fila(monedas, 1, n));  // nunca las dos puntas
+}
+
+static int fila(int[] monedas, int desde, int hasta) {
+    int a = 0, b = 0;                       // lo mejor sin la última y con todas
+    for (int i = desde; i < hasta; i++) {
+        int c = Math.max(b, a + monedas[i]);
+        a = b;
+        b = c;
+    }
+    return b;
+}
+%% csharp
+static int Circulo(int[] monedas)
+{
+    int Fila(IEnumerable<int> casas)
+    {
+        int a = 0, b = 0;                   // lo mejor sin la última y con todas
+        foreach (int x in casas) (a, b) = (b, Math.Max(b, a + x));
+        return b;
+    }
+    if (monedas.Length == 1) return monedas[0];
+    return Math.Max(Fila(monedas.Skip(1)), Fila(monedas.SkipLast(1)));  // nunca las dos puntas
+}
+%% go
+func circulo(monedas []int) int {
+	fila := func(casas []int) int {
+		a, b := 0, 0 // lo mejor sin la última y con todas
+		for _, x := range casas {
+			a, b = b, max(b, a+x)
+		}
+		return b
+	}
+	switch n := len(monedas); n {
+	case 0:
+		return 0
+	case 1:
+		return monedas[0]
+	default:
+		return max(fila(monedas[1:]), fila(monedas[:n-1])) // nunca las dos puntas
+	}
+}
+%% rust
+fn circulo(monedas: &[i32]) -> i32 {
+    let fila = |casas: &[i32]| {
+        // Lo mejor sin la última y con todas
+        casas.iter().fold((0, 0), |(a, b), &x| (b, b.max(a + x))).1
+    };
+    match monedas {
+        [] => 0,
+        [una] => *una,
+        [_, sin_primera @ ..] => fila(sin_primera).max(fila(&monedas[..monedas.len() - 1])),
+    }
+}
+%% php
+function circulo(array $monedas): int {
+    $fila = function (array $casas): int {
+        $a = $b = 0;                        // lo mejor sin la última y con todas
+        foreach ($casas as $x) [$a, $b] = [$b, max($b, $a + $x)];
+        return $b;
+    };
+    if (count($monedas) === 1) return $monedas[0];
+    // Nunca la primera y la última a la vez
+    return max($fila(array_slice($monedas, 1)), $fila(array_slice($monedas, 0, -1)));
+}

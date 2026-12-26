@@ -1,0 +1,71 @@
+---
+titulo: "Reto: la mayoría, preguntando a unos pocos"
+minutos: 25
+resumen: "¿Hay alguien con más de la mitad de los votos? Se puede apostar, y se puede acertar siempre con una sola variable."
+preguntas:
+  - pregunta: "¿Qué cambia entre Las Vegas y Monte Carlo?"
+    opciones:
+      - texto: "Uno varía el tiempo; el otro puede fallar"
+        bien: true
+      - texto: "Uno usa dados y el otro no"
+      - texto: "Uno es más moderno"
+    explica: "Las Vegas siempre acierta."
+  - pregunta: "¿Cuál no puede decir nunca «de menos»?"
+    opciones:
+      - texto: "HyperLogLog"
+      - texto: "Count-min sketch"
+        bien: true
+      - texto: "Los dos"
+    explica: "Solo suma: puede pasarse, no quedarse corto."
+  - pregunta: "En la baraja justa, ¿entre cuáles se elige?"
+    opciones:
+      - texto: "Entre todos los puestos"
+      - texto: "Entre los que aún no están fijados"
+        bien: true
+      - texto: "Entre los ya fijados"
+    explica: "Así hay una suerte para cada orden."
+  - pregunta: "El número n de un flujo, ¿con qué probabilidad entra en un depósito de k?"
+    opciones:
+      - texto: "1 / n"
+      - texto: "k / (n + k)"
+      - texto: "k / n"
+        bien: true
+    explica: "Al final todos quedan con la misma."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Has visto el azar de tres formas: para que nadie te prepare un caso malo, para comprobar deprisa y para resumir lo enorme en unos pocos kilobytes.
+
+## Primera parte
+
+<Clasifica titulo="¿Qué usarías?" pide="Elige la herramienta que responde con menos memoria o menos tiempo." opciones={["Bloom", "HyperLogLog", "Count-min", "Reservorio"]} casos={[{ texto: "Cuántas canciones distintas se han oído hoy en todo el mundo.", es: "HyperLogLog", porque: "Cuenta distintos, y las cuentas de cada servidor se juntan." }, { texto: "Mil opiniones al azar de un flujo de comentarios.", es: "Reservorio", porque: "Una muestra justa sin saber cuántos habrá." }, { texto: "Si un nombre de usuario ya está cogido, antes de ir a la base de datos.", es: "Bloom", porque: "«No está» es seguro, y ahorra el viaje." }, { texto: "Qué palabras se buscan más en este momento.", es: "Count-min", porque: "Cuenta repeticiones, y las grandes salen bien." }, { texto: "Qué direcciones piden demasiado, para revisarlas después.", es: "Count-min", porque: "Da sospechosas; luego se cuentan con exactitud." }]} />
+
+## Segunda parte
+
+Una lista de votos. ¿Hay alguien con **más de la mitad**? Si no, `null`.
+
+**Pista 1.** Un mapa que cuente. Funciona, con memoria para todos los nombres.
+
+**Pista 2. Apostando.** Coge un voto **al azar**. Si hay mayoría, aciertas más de la mitad de las veces. Cuenta cuántos votos tiene. ¿Más de la mitad? Es él, **seguro**. ¿No? Prueba otra vez. Con 20 intentos, la duda es de una entre un millón. Monte Carlo en estado puro.
+
+**Pista 3. Sin apostar.** Empareja votos **distintos** y elimínalos de dos en dos. Quien tiene más de la mitad no se puede gastar entero: es el que queda. Basta un candidato y un contador. Igual que el candidato: suma 1. Distinto: resta 1. A cero: el siguiente es el nuevo candidato. Al final, **comprueba** contando.
+
+<Construyelo ejercicio="mayoria-absoluta" pide="Empieza por la pista 1. Después hazlo con un candidato y un contador. No olvides la comprobación del final." />
+
+La pista 3 es de **Robert Boyer** y **J Strother Moore**, los mismos de la búsqueda de texto.
+
+## ¿Y cuál es mejor?
+
+Con la 3, el azar sobra: una pasada, dos variables y siempre acierta. Es una buena lección: el azar es una herramienta, no una meta. A veces, al entender por qué funciona la apuesta, aparece una forma **sin** apuesta.
+
+Pero no siempre. Para muchos problemas de esta sección nadie conoce nada tan simple sin dados.
+
+## Lo que te llevas
+
+- El azar **quita el caso malo** de las manos de quien da los datos.
+- Una duda pequeña que se **divide** en cada repetición vale como certeza.
+- Aceptar un 1 % de error puede ahorrar el **99,9 %** de la memoria.
+- La semilla fija sirve para **probar**; en producción, que cambie.
+
+Siguiente sección: problemas para los que nadie conoce un camino rápido. [Los problemas difíciles](/mas-alla/problemas-dificiles/problemas-tratables-e-intratables).

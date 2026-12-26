@@ -1,0 +1,94 @@
+---
+minutos: 18
+resumen: "Muchos problemas de grafos llegan disfrazados. La mitad del trabajo es quitarles el disfraz."
+preguntas:
+  - pregunta: "¿Qué dos cosas dices al convertir un problema en un grafo?"
+    opciones:
+      - texto: "Qué es un nodo y qué es una arista"
+        bien: true
+      - texto: "Cuántos colores hace falta"
+      - texto: "El nombre del autor"
+    explica: "Con esas dos frases, el algoritmo casi se elige solo."
+  - pregunta: "Aristas que cuestan distinto, ninguna negativa. ¿Camino más corto?"
+    opciones:
+      - texto: "Búsqueda en anchura"
+      - texto: "Dijkstra"
+        bien: true
+      - texto: "Profundidad"
+    explica: "La anchura solo vale si todas cuestan lo mismo."
+  - pregunta: "«Instala cada paquete después de los que necesita.» ¿Qué es?"
+    opciones:
+      - texto: "Un árbol de expansión"
+      - texto: "Un orden topológico"
+        bien: true
+      - texto: "Un flujo máximo"
+    explica: "Dependencias: flechas y un orden."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Tarjetas from '../../../../components/leccion/Tarjetas.astro';
+
+## El problema
+
+Casi nunca te dirán «este es un grafo». Dirán: un mapa con casillas, unas palabras que se convierten en otras, unos cursos con requisitos, unas monedas que se cambian. Tú tienes que verlo.
+
+## La idea
+
+Dos frases en voz alta:
+
+> «Un **nodo** es… Hay una **arista** cuando…»
+
+Y después, una pregunta: ¿**qué me piden** del grafo?
+
+| Me piden | Pienso en |
+|---|---|
+| Menos pasos, menos cambios | anchura (BFS) |
+| Menos costo, sin negativos | Dijkstra |
+| Costos negativos, o un tope de pasos | Bellman-Ford |
+| Entre todas las parejas, con pocos nodos | Floyd-Warshall |
+| Cuántos grupos, cuál es el mayor | profundidad o unión-búsqueda |
+| Un orden con requisitos | topológico (Kahn) |
+| Unirlo todo gastando poco | Kruskal o Prim |
+| Separar en dos bandos | pintar con dos colores |
+
+## Un ejemplo resuelto
+
+> En un edificio, el ascensor solo tiene dos botones: subir 5 pisos y bajar 3. ¿Cuántas pulsaciones hacen falta para ir del piso 1 al 9?
+
+- **Nodo**: un piso. **Arista**: pulsar un botón, si el piso existe.
+- **Me piden**: menos pulsaciones. Todas cuestan lo mismo: **anchura**.
+- **Costo**: hay un nodo por piso y dos aristas por nodo: O(pisos).
+- **Caso raro**: puede ser imposible. Si la cola se vacía sin llegar, −1.
+
+La cuenta, si el edificio tiene pisos de sobra: 8 = 5a − 3b. Con a = 4 y b = 4 sale 20 − 12 = 8. Son **8** pulsaciones, y no hay forma con menos: a = 1 da −3 = 3b, imposible; a = 2 pide b = 2/3, y a = 3, b = 7/3. La búsqueda lo encuentra sin álgebra.
+
+## Las tarjetas
+
+<Tarjetas grupo="grafos" />
+
+## Lo que hay que saber escribir de memoria
+
+Tres piezas, y con ellas se monta casi todo:
+
+1. **BFS** con cola y conjunto de visitados. También en cuadrícula, con cuatro direcciones.
+2. **DFS** recursivo.
+3. **Kahn**: contar entradas, cola de las que tienen cero.
+
+Si tienes tiempo, unión-búsqueda, que son diez líneas, y Dijkstra con el montículo de tu lenguaje.
+
+## Dudas frecuentes
+
+**¿Construyo el grafo o lo calculo?** Si los vecinos salen de una regla, como en una cuadrícula o en el ascensor, no lo construyas. Una función `vecinos(nodo)` basta.
+
+**¿Recursivo o con pila?** El recursivo se escribe antes. Avisa de que con un camino muy largo puede desbordar la pila, y di cómo lo cambiarías.
+
+<Ojo>
+
+**Marca al meter en la cola, no al sacar.** Es el fallo más común en entrevistas de grafos. El resultado suele ser correcto, pero los nodos entran repetidos y el programa se arrastra.
+
+</Ojo>
+
+## En resumen
+
+- «Un nodo es…, hay arista cuando…»: dilo **siempre**.
+- Lo que te **piden** elige el algoritmo.
+- BFS, DFS y Kahn, de memoria.

@@ -1,0 +1,23 @@
+> crea disco datos.db 256
+> pon lima Peru
+> pon quito Ecuador
+> pon bogota Colombia
+> pon madrid Espana
+> pon caracas Venezuela
+> pon la-paz Bolivia
+> pon santiago Chile
+> rango b la-z
+bogota Colombia
+caracas Venezuela
+la-paz Bolivia
+> rango a z
+bogota Colombia
+caracas Venezuela
+la-paz Bolivia
+lima Peru
+madrid Espana
+quito Ecuador
+santiago Chile
+> rango x z
+ninguna
+> cierra

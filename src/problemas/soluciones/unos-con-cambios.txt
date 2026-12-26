@@ -1,0 +1,91 @@
+%% python
+def unos_seguidos(bits, cambios):
+    i = ceros = mejor = 0
+    for j, b in enumerate(bits):
+        ceros += b == 0
+        while ceros > cambios:              # demasiados ceros: se encoge
+            ceros -= bits[i] == 0
+            i += 1
+        mejor = max(mejor, j - i + 1)
+    return mejor
+%% javascript
+function unosSeguidos(bits, cambios) {
+  let i = 0, ceros = 0, mejor = 0;
+  for (let j = 0; j < bits.length; j++) {
+    if (bits[j] === 0) ceros++;
+    while (ceros > cambios) if (bits[i++] === 0) ceros--; // demasiados ceros: se encoge
+    mejor = Math.max(mejor, j - i + 1);
+  }
+  return mejor;
+}
+%% typescript
+function unosSeguidos(bits: number[], cambios: number): number {
+  let i = 0, ceros = 0, mejor = 0;
+  for (let j = 0; j < bits.length; j++) {
+    if (bits[j] === 0) ceros++;
+    while (ceros > cambios) if (bits[i++] === 0) ceros--; // demasiados ceros: se encoge
+    mejor = Math.max(mejor, j - i + 1);
+  }
+  return mejor;
+}
+%% java
+static int unosSeguidos(int[] bits, int cambios) {
+    int i = 0, ceros = 0, mejor = 0;
+    for (int j = 0; j < bits.length; j++) {
+        if (bits[j] == 0) ceros++;
+        while (ceros > cambios) if (bits[i++] == 0) ceros--;    // demasiados ceros: se encoge
+        mejor = Math.max(mejor, j - i + 1);
+    }
+    return mejor;
+}
+%% csharp
+static int UnosSeguidos(int[] bits, int cambios)
+{
+    int i = 0, ceros = 0, mejor = 0;
+    for (int j = 0; j < bits.Length; j++)
+    {
+        if (bits[j] == 0) ceros++;
+        while (ceros > cambios) if (bits[i++] == 0) ceros--;    // demasiados ceros: se encoge
+        mejor = Math.Max(mejor, j - i + 1);
+    }
+    return mejor;
+}
+%% go
+func unosSeguidos(bits []int, cambios int) int {
+	i, ceros, mejor := 0, 0, 0
+	for j, b := range bits {
+		if b == 0 {
+			ceros++
+		}
+		for ; ceros > cambios; i++ { // demasiados ceros: se encoge por la izquierda
+			if bits[i] == 0 {
+				ceros--
+			}
+		}
+		mejor = max(mejor, j-i+1)
+	}
+	return mejor
+}
+%% rust
+fn unos_seguidos(bits: &[i32], cambios: i32) -> usize {
+    let (mut i, mut ceros, mut mejor) = (0, 0, 0);
+    for (j, &b) in bits.iter().enumerate() {
+        ceros += 1 - b;                     // un 0 suma uno y un 1 no suma nada
+        while ceros > cambios {             // demasiados ceros: se encoge por la izquierda
+            ceros -= 1 - bits[i];
+            i += 1;
+        }
+        mejor = mejor.max(j + 1 - i);
+    }
+    mejor
+}
+%% php
+function unosSeguidos(array $bits, int $cambios): int {
+    $i = $ceros = $mejor = 0;
+    foreach ($bits as $j => $b) {
+        if ($b === 0) $ceros++;
+        while ($ceros > $cambios) if ($bits[$i++] === 0) $ceros--; // demasiados: se encoge
+        $mejor = max($mejor, $j - $i + 1);
+    }
+    return $mejor;
+}

@@ -1,0 +1,80 @@
+---
+titulo: "Reto: quita de las puntas"
+minutos: 30
+resumen: "Un problema que no parece de ventana, hasta que lo miras al revés."
+preguntas:
+  - pregunta: "¿Qué hace la ventana del más largo cuando deja de valer?"
+    opciones:
+      - texto: "Encoge por la izquierda hasta que valga"
+        bien: true
+      - texto: "Empieza de nuevo"
+      - texto: "Se para"
+    explica: "Solo lo necesario."
+  - pregunta: "¿Con qué datos falla la ventana de sumas?"
+    opciones:
+      - texto: "Con ceros"
+      - texto: "Con negativos"
+        bien: true
+      - texto: "Con repetidos"
+    explica: "Crecer podría bajar la suma."
+  - pregunta: "¿Cuántos tramos que valen acaban en der, si valen todos desde izq?"
+    opciones:
+      - texto: "der"
+      - texto: "1"
+      - texto: "der − izq + 1"
+        bien: true
+    explica: "Uno por cada comienzo posible."
+  - pregunta: "¿Qué texto prueba que la izquierda no retrocede?"
+    opciones:
+      - texto: "casa"
+      - texto: "abba"
+        bien: true
+      - texto: "abcabc"
+    explica: "La última a está fuera de la ventana."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Ya tienes la plantilla. Ahora toca reconocerla cuando está escondida.
+
+## Primera parte
+
+<Clasifica titulo="¿Qué usarías?" pide="¿Son elementos seguidos? ¿Te dan el largo? ¿Hay negativos?" opciones={["Ventana fija", "Ventana variable", "Otra cosa"]} casos={[{ texto: "La media de temperatura más alta en 7 días seguidos.", es: "Ventana fija", porque: "Te dan el largo: entra un día y sale otro." }, { texto: "El trozo más largo de una canción con tres notas distintas como mucho.", es: "Ventana variable", porque: "Si un trozo tiene cuatro notas, uno mayor también: se sabe cuándo encoger." }, { texto: "Los tres productos más caros de una lista.", es: "Otra cosa", porque: "No tienen que ser seguidos: un montículo o el quickselect." }, { texto: "En una lista de ingresos y gastos, cuántos tramos suman justo cero.", es: "Otra cosa", porque: "Hay negativos: sumas de prefijos." }, { texto: "¿Está dentro de este texto alguna mezcla de las letras de «roma»?", es: "Ventana fija", porque: "Todas las mezclas miden 4." }]} />
+
+## Segunda parte
+
+Tienes una fila de números positivos y un número **x**. En cada paso quitas el **primero** o el **último**, y restas su valor a x. ¿Cuál es el **menor número de pasos** para que x quede justo en 0?
+
+Con `1 5 2 4 3` y x = 4: quitas el 1 y el 3. Dos pasos.
+
+En cada paso hay dos opciones. Probarlas todas son `2ⁿ`. Y no se ve ninguna ventana… porque lo que quitas está **en las dos puntas**, no seguido.
+
+**Pista 1.** No mires lo que quitas. Mira **lo que queda**. ¿Qué forma tiene?
+
+**Pista 2.** Lo que queda es un tramo **seguido**. ¿Cuánto suma? Lo que sumaban todos, menos x.
+
+**Pista 3.** Quitar **pocos** es dejar **muchos**. Buscas el tramo **más largo** que suma justo `total − x`.
+
+<Construyelo ejercicio="quita-de-las-puntas" pide="La plantilla del más largo. Solo se apunta cuando la suma es exactamente la que buscas. Si total es menor que x, no hay solución." />
+
+| | |
+|---|---|
+| Total | 15 |
+| Tiene que quedar | 15 − 4 = 11 |
+| Tramo más largo que suma 11 | 5 2 4, mide 3 |
+| Pasos | 5 − 3 = **2** |
+
+De `2ⁿ` a **`O(n)`**, solo por cambiar la pregunta.
+
+## Dos casos que se olvidan
+
+- **Hay que quitarlos todos**: queda un tramo **vacío**, que suma 0 y mide 0. Vale, y los pasos son n. Por eso «no encontrado» no puede ser 0: usa −1.
+- **x es mayor que el total**: lo que queda sumaría negativo. Imposible. Compruébalo antes, o la izquierda se saldrá de la lista.
+
+## Lo que te llevas
+
+- **Fija**: entra uno, sale otro.
+- **Variable**: mete siempre, saca lo justo.
+- Si no ves la ventana, mira **lo contrario** de lo que te piden.
+
+Y si hay negativos, la ventana se rinde. La herramienta que la sustituye guarda **todas las sumas desde el principio**. Es la próxima sección.

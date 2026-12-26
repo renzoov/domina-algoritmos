@@ -1,0 +1,115 @@
+%% python
+def vocales_al_reves(texto):
+    letras = list(texto)
+    i, j = 0, len(letras) - 1
+    while i < j:
+        if letras[i] not in "aeiou":
+            i += 1
+        elif letras[j] not in "aeiou":
+            j -= 1
+        else:
+            letras[i], letras[j] = letras[j], letras[i]
+            i, j = i + 1, j - 1
+    return "".join(letras)
+%% javascript
+function vocalesAlReves(texto) {
+  const letras = [...texto], vocal = (c) => "aeiou".includes(c);
+  let i = 0, j = letras.length - 1;
+  while (i < j) {
+    if (!vocal(letras[i])) i++;
+    else if (!vocal(letras[j])) j--;
+    else {
+      [letras[i], letras[j]] = [letras[j], letras[i]];
+      i++; j--;
+    }
+  }
+  return letras.join("");
+}
+%% typescript
+function vocalesAlReves(texto: string): string {
+  const letras = [...texto], vocal = (c: string) => "aeiou".includes(c);
+  let i = 0, j = letras.length - 1;
+  while (i < j) {
+    if (!vocal(letras[i])) i++;
+    else if (!vocal(letras[j])) j--;
+    else {
+      [letras[i], letras[j]] = [letras[j], letras[i]];
+      i++; j--;
+    }
+  }
+  return letras.join("");
+}
+%% java
+static String vocalesAlReves(String texto) {
+    char[] letras = texto.toCharArray();
+    int i = 0, j = letras.length - 1;
+    while (i < j) {
+        if ("aeiou".indexOf(letras[i]) < 0) i++;
+        else if ("aeiou".indexOf(letras[j]) < 0) j--;
+        else {
+            char c = letras[i];
+            letras[i++] = letras[j];
+            letras[j--] = c;
+        }
+    }
+    return new String(letras);
+}
+%% csharp
+static string VocalesAlReves(string texto)
+{
+    char[] letras = texto.ToCharArray();
+    int i = 0, j = letras.Length - 1;
+    while (i < j)
+    {
+        if (!"aeiou".Contains(letras[i])) i++;
+        else if (!"aeiou".Contains(letras[j])) j--;
+        else
+        {
+            (letras[i], letras[j]) = (letras[j], letras[i]);
+            i++; j--;
+        }
+    }
+    return new string(letras);
+}
+%% go
+import "strings"
+
+func vocalesAlReves(texto string) string {
+	letras := []byte(texto)
+	vocal := func(c byte) bool { return strings.IndexByte("aeiou", c) >= 0 }
+	i, j := 0, len(letras)-1
+	for i < j {
+		if !vocal(letras[i]) {
+			i++
+		} else if !vocal(letras[j]) {
+			j--
+		} else {
+			letras[i], letras[j] = letras[j], letras[i]
+			i, j = i+1, j-1
+		}
+	}
+	return string(letras)
+}
+%% rust
+fn vocales_al_reves(texto: &str) -> String {
+    let vocal = |c: &char| "aeiou".contains(*c);
+    // Un iterador con las vocales, de atrás hacia delante
+    let mut atras = texto.chars().rev().filter(vocal);
+    texto.chars().map(|c| if vocal(&c) { atras.next().unwrap() } else { c }).collect()
+}
+%% php
+function vocalesAlReves(string $texto): string {
+    $vocal = fn (string $c): bool => str_contains('aeiou', $c);
+    $i = 0;
+    $j = strlen($texto) - 1;
+    while ($i < $j) {
+        if (!$vocal($texto[$i])) $i++;
+        elseif (!$vocal($texto[$j])) $j--;
+        else {
+            $c = $texto[$i];
+            $texto[$i++] = $texto[$j];
+            $texto[$j--] = $c;
+        }
+    }
+    return $texto;
+}

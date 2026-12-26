@@ -1,0 +1,119 @@
+---
+minutos: 13
+resumen: "Buscar sin volver nunca atrás en el texto. Una tabla del patrón dice cuánto se conserva al fallar."
+preguntas:
+  - pregunta: "¿Qué es un borde de un texto?"
+    opciones:
+      - texto: "Su primera letra"
+      - texto: "Un trozo que está a la vez al principio y al final"
+        bien: true
+      - texto: "El hueco entre dos palabras"
+    explica: "«AB» es un borde de «ABCAB»."
+  - pregunta: "Coincidieron 4 letras y falla la quinta. El borde de esas 4 es 2. ¿Qué se hace?"
+    opciones:
+      - texto: "Seguir comparando desde la tercera letra del patrón"
+        bien: true
+      - texto: "Volver a empezar en el puesto siguiente"
+      - texto: "Saltar 5 puestos"
+    explica: "Las 2 del borde ya coinciden: no se vuelven a mirar."
+  - pregunta: "¿Cuánto cuesta en el peor caso?"
+    opciones:
+      - texto: "O(n × m)"
+      - texto: "O(n log m)"
+      - texto: "O(n + m)"
+        bien: true
+    explica: "La posición del texto nunca retrocede."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Buscas «ABABC» en «ABABABC». Coinciden A, B, A, B… y falla la quinta. La búsqueda directa corre un puesto y **vuelve atrás** en el texto, a leer lo que acaba de leer.
+
+Pero si han coincidido «ABAB», sabes **exactamente** qué hay en el texto: «ABAB». ¿Hace falta mirarlo otra vez?
+
+## Míralo paso a paso
+
+Empieza con «Buscar». Después mira cómo se prepara la tabla.
+
+<Dibujo id="pat-kmp" />
+
+## La idea
+
+Un **borde** es un trozo que está a la vez al principio y al final, sin ser el texto entero. En «ABAB», «AB» es un borde.
+
+Cuando falla la quinta letra, las 4 últimas leídas del texto son «ABAB», y **acaban** en «AB». El patrón **empieza** por «AB». Así que puedes correr el patrón hasta que su principio encaje con ese final, y dar esas dos letras por buenas:
+
+```
+texto:    A B A B A B C
+patrón:   A B A B C          falla la C
+patrón:       A B A B C      «A B» ya coincide: se sigue desde la tercera
+```
+
+¿Y no nos saltamos nada? No. Si el patrón encajara en un sitio intermedio, su principio coincidiría con un final **más largo**. Pero hemos tomado el borde más largo que existe.
+
+Lo inventaron Knuth, Morris y Pratt, y lo publicaron juntos en 1977. De ahí el nombre.
+
+## La tabla
+
+Para cada posición del patrón se apunta el borde más largo de lo que hay **hasta ella**:
+
+| Hasta | A | AB | ABA | ABAB | ABABC |
+|---|---|---|---|---|---|
+| Borde | 0 | 0 | 1: A | 2: AB | 0 |
+
+Depende **solo del patrón**. Se calcula una vez, y sirve para cualquier texto.
+
+## El código
+
+<ElCodigo algoritmo="patron-kmp" />
+
+La búsqueda, con k letras ya coincididas:
+
+| Letra del texto | k antes | Qué pasa | k después |
+|---|---|---|---|
+| A, B, A, B | 0 a 3 | Coinciden | 4 |
+| A | 4 | No es C. Borde de 4: **2**. La tercera es A: coincide | 3 |
+| B | 3 | Coincide | 4 |
+| C | 4 | Coincide: **encontrado** en la 2 | 5 |
+
+La posición del texto solo avanza. Podrías leer el texto de una red, letra a letra, sin guardarlo.
+
+### Por qué la tabla se parece tanto a la búsqueda
+
+Mira las dos funciones: son casi la misma. Construir la tabla es **buscar el patrón dentro de sí mismo**, empezando un puesto más a la derecha. En cada momento, k dice cuántas letras del principio encajan con lo último leído. Eso es justo un borde.
+
+¿Y por qué al fallar se va a `b[k − 1]`, y no a 0? Porque el borde de un borde también es un borde. Es el **siguiente más largo**, y se prueban de mayor a menor hasta que uno pueda crecer.
+
+## Cuánto cuesta
+
+Hay un ciclo dentro de otro, y aun así es **`O(n + m)`**. Cuenta lo que le pasa a k: sube como mucho 1 por cada letra. Cada vuelta del ciclo interior la **baja**. No puede bajar más veces de las que subió. Así que, en total, el ciclo interior da como mucho n vueltas. Es [análisis amortizado](/fundamentos-y-analisis/analisis-amortizado/la-pila-con-operacion-multiple).
+
+Memoria: `O(m)`, la tabla.
+
+## Inténtalo
+
+La tabla sirve para más cosas que buscar. En «abcabcabc», de 9 letras, el borde más largo mide 6. Lo que falta, 9 − 6 = 3, es el tamaño del bloque que se repite.
+
+<Construyelo ejercicio="el-bloque-que-se-repite" pide="Calcula solo la tabla. Con el último borde sabes el tamaño del bloque; comprueba que divide al largo." />
+
+## Dudas frecuentes
+
+**¿Tengo que aprendérmelo de memoria?** Aprende la idea del borde. Con ella el código se reconstruye. En una entrevista casi nunca lo piden entero, pero sí problemas que se resuelven con la tabla.
+
+**¿Es el más rápido?** En el peor caso, es de los mejores. Con textos normales, otros saltan letras sin mirarlas. KMP las mira todas.
+
+<Ojo>
+
+**Después de encontrar uno, k no vuelve a 0.** Pasa al borde del patrón entero. Si lo pones a 0, en «banana» encuentras el primer «ana» y te pierdes el segundo.
+
+</Ojo>
+
+## En resumen
+
+- **Borde**: lo que está al principio y también al final.
+- Al fallar, se conserva el borde. El texto **nunca retrocede**.
+- Tabla `O(m)` y búsqueda `O(n)`, **siempre**.

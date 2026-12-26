@@ -1,0 +1,122 @@
+---
+minutos: 11
+resumen: "Cada intervalo son dos sucesos: entra y sale. Se ordenan y se recorren contando."
+preguntas:
+  - pregunta: "¿En qué se convierte cada intervalo?"
+    opciones:
+      - texto: "En un +1 al empezar y un −1 al acabar"
+        bien: true
+      - texto: "En una lista de horas"
+      - texto: "En su duración"
+    explica: "Solo importan los momentos en que algo cambia."
+  - pregunta: "A la misma hora sale uno y entra otro. ¿Qué se procesa antes, si el final no cuenta?"
+    opciones:
+      - texto: "La entrada"
+      - texto: "La salida"
+        bien: true
+      - texto: "Da igual"
+    explica: "Si no, contarías a los dos a la vez."
+  - pregunta: "¿Qué ventaja tiene frente a un contador por cada hora?"
+    opciones:
+      - texto: "Es más corto"
+      - texto: "No hay que ordenar"
+      - texto: "No depende de lo grandes que sean las horas"
+        bien: true
+    explica: "Solo se pasa por los 2n momentos en que cambia algo."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Visitas a un museo: `9-12`, `10-11`, `11-14`, `11-13` y `13-15`. ¿Cuánta gente llega a haber **a la vez**, y **desde qué hora**?
+
+## Míralo paso a paso
+
+<Dibujo id="int-barrido" />
+
+## La idea
+
+Imagina una línea vertical que recorre las horas de izquierda a derecha. Casi todo el rato **no pasa nada**. Solo cambia algo cuando alguien entra o sale.
+
+Olvida los intervalos. Quédate con los **sucesos**:
+
+- `9-12` se convierte en «a las 9, **+1**» y «a las 12, **−1**».
+
+Ordena todos los sucesos por hora y recórrelos sumando. El contador dice cuánta gente hay dentro.
+
+## El código
+
+<ElCodigo algoritmo="intervalo-barrido" />
+
+| Hora | Cambio | Dentro | Mejor |
+|---|---|---|---|
+| 9 | +1 | 1 | 1 |
+| 10 | +1 | 2 | 2 |
+| 11 | −1 | 1 | 2 |
+| 11 | +1 | 2 | 2 |
+| 11 | +1 | 3 | **3, a las 11** |
+| 12 | −1 | 2 | 3 |
+| 13 | −1, +1 | 2 | 3 |
+| 14, 15 | −1, −1 | 0 | 3 |
+
+## El orden de los empates
+
+A las 11 sale uno y entran dos. ¿Qué va primero?
+
+- Si el que sale a las 11 **ya no está** a las 11, primero las **salidas**. Es lo normal con reuniones.
+- Si a las 11 **aún está**, primero las **entradas**.
+
+Aquí el truco es que `−1` es menor que `+1`. Al ordenar por la pareja (hora, cambio), las salidas se ponen delante solas. Es cómodo, pero **dilo en voz alta**: quien lea el código no lo adivina.
+
+## Parecido a las diferencias
+
+Es la [lista de diferencias](/patrones-de-entrevista/sumas-de-prefijos-y-diferencias/arreglos-de-diferencias): +1 al empezar, −1 al acabar y suma acumulada. ¿Cuándo usar cada una?
+
+| | Diferencias | Barrido |
+|---|---|---|
+| Guarda | una casilla por cada hora | solo los momentos con cambios |
+| Coste | O(n + horas) | O(n log n) |
+| Mejor si | las horas son pocas | las horas son enormes o con decimales |
+
+Con marcas de tiempo en milisegundos, la primera es imposible. La segunda no se entera.
+
+## Más que contar
+
+El contador es solo lo más sencillo que puede llevar la línea. En cada suceso puede **actualizar** otra cosa:
+
+- Una **suma**: cuántos megas por segundo se están usando.
+- Un **conjunto**: quién está dentro ahora mismo.
+- Un **montículo**: cuál es el más alto. Es el reto de esta sección.
+
+En [geometría](/mas-alla/geometria-computacional/interseccion-de-segmentos) la misma línea encuentra segmentos que se cruzan.
+
+## Inténtalo
+
+Brochazos en una pared. ¿Cuántos **metros quedan pintados**? Lo pintado dos veces cuenta una.
+
+Entre un suceso y el siguiente hay un trozo. Si el contador es mayor que 0, ese trozo está pintado: suma su longitud.
+
+<Construyelo ejercicio="total-pintado" pide="Guarda la posición del suceso anterior. Antes de aplicar el cambio, si dentro > 0, suma posición − anterior." />
+
+Una de las pruebas llega a mil millones: una casilla por metro no cabe.
+
+## Dudas frecuentes
+
+**¿No sale más fácil fusionando?** Para este ejercicio, sí, también sirve. El barrido gana cuando importa **cuántos** hay encima, y no solo si hay alguno.
+
+**¿Qué pasa con un intervalo de duración cero?** Con las salidas primero, `5-5` haría −1 antes que +1. El contador bajaría un momento de más. Pregunta si pueden existir y, si no aportan nada, quítalos.
+
+<Ojo>
+
+**Si buscas el máximo, compara después de cada suceso, no solo al final de cada hora.** Con las salidas primero es correcto. Con las entradas primero y horas sin final, contarás como juntos a dos que no se vieron.
+
+</Ojo>
+
+## En resumen
+
+- Cada intervalo son **dos sucesos**.
+- Se ordenan y se recorren con un **contador**.
+- Decide el **orden de los empates** antes de escribir.

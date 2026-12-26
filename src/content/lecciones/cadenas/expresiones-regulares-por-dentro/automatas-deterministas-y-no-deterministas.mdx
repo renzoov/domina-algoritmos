@@ -1,0 +1,114 @@
+---
+minutos: 12
+resumen: "Con una misma letra se puede ir a dos sitios. En vez de elegir, se va a los dos a la vez."
+preguntas:
+  - pregunta: "¿Qué es un autómata no determinista?"
+    opciones:
+      - texto: "Uno que falla a veces"
+      - texto: "Uno que elige al azar"
+      - texto: "Uno en el que una letra puede llevar a varios estados"
+        bien: true
+    explica: "Se aceptan todos los caminos a la vez, sin azar."
+  - pregunta: "¿Cuándo acepta?"
+    opciones:
+      - texto: "Si algún camino acaba en un final"
+        bien: true
+      - texto: "Si todos los caminos acaban en un final"
+      - texto: "Si el primero acaba en un final"
+    explica: "Basta con uno."
+  - pregunta: "Al convertirlo, ¿qué es un estado del determinista?"
+    opciones:
+      - texto: "Una letra"
+      - texto: "Un conjunto de estados del otro"
+        bien: true
+      - texto: "Un camino completo"
+    explica: "Por eso puede haber hasta 2 elevado al número de estados."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+¿Acaba el texto en «ab»? Al leer una «a» no sabes si es **la última** o una más. Un autómata tendría que adivinarlo.
+
+El de la lección anterior tiene el mismo problema: con una letra, o con una flecha gratis, a veces hay **dos caminos**. ¿Cuál se sigue?
+
+## Míralo paso a paso
+
+<Dibujo id="aut-conjuntos" />
+
+## La idea
+
+No hay que elegir. **Se siguen todos a la vez.**
+
+Un autómata es **determinista** si con cada letra hay, como mucho, una flecha. Es **no determinista** si puede haber varias. No tiene nada que ver con el azar: acepta el texto si **existe algún camino** que acabe en un final.
+
+Para ejecutarlo se guarda el **conjunto** de estados donde se podría estar. Con cada letra, se calcula el conjunto siguiente. Es una [búsqueda en anchura](/grafos/busqueda-en-anchura/la-idea) por niveles, en la que cada letra es un nivel.
+
+Con «aab»:
+
+| Leído | Se puede estar en |
+|---|---|
+| nada | 0 |
+| a | 0 y 1 |
+| aa | 0 y 1 |
+| aab | 0 y **2** |
+
+El 2 es final: aceptado. La primera «a» también pasó por el 1, pero ese camino murió con la segunda «a». No importa: el otro seguía vivo.
+
+## El código
+
+<ElCodigo algoritmo="automata-conjuntos" />
+
+Fíjate en que es un **conjunto**, no una lista. Dos caminos que llegan al mismo estado se convierten en uno. Desde ahí les pasaría lo mismo a los dos, así que no hace falta seguirlos por separado. **Esa línea es la que evita el desastre** de la próxima lección.
+
+## Convertirlo en determinista
+
+¿Cuántos conjuntos distintos pueden salir? Con 3 estados, 8 como mucho. Son pocos, y se pueden calcular **antes** de leer ningún texto. A cada conjunto se le da un nombre, y ya es un estado:
+
+| Conjunto | Con a | Con b |
+|---|---|---|
+| {0} | {0, 1} | {0} |
+| {0, 1} | {0, 1} | {0, 2} |
+| {0, 2}, final | {0, 1} | {0} |
+
+De los 8 solo se llega a **3**. El resultado es determinista: una flecha por letra. Se llama **construcción por subconjuntos**, y la publicaron Michael Rabin y Dana Scott en 1959. Es la prueba de que los dos tipos reconocen **exactamente lo mismo**.
+
+## Cuánto cuesta
+
+Con m estados y n letras:
+
+| | No determinista | Determinista |
+|---|---|---|
+| Construir | O(m) | Hasta O(2ᵐ) |
+| Leer una letra | O(m) | **O(1)** |
+| Leer el texto | **O(n × m)** | O(n) |
+| Memoria | O(m) | Hasta 2ᵐ estados |
+
+El peor caso existe. «La décima letra desde el final es una a» necesita 11 estados sin determinar y **1024** determinista: tiene que recordar cuáles de las diez últimas eran una a.
+
+Los motores buenos hacen algo intermedio: construyen los estados deterministas **según van apareciendo**, y los guardan por si vuelven. Casi siempre son muy pocos.
+
+## Inténtalo
+
+<Construyelo ejercicio="todas-las-flechas" pide="Guarda un conjunto de estados. Con cada letra, crea el siguiente con las flechas que salen de alguno de ellos." />
+
+## Dudas frecuentes
+
+**¿Y las flechas gratis?** Después de cada letra se añaden al conjunto todos los estados a los que se llega sin gastar ninguna. Un recorrido pequeño, y listo.
+
+**¿Por qué existe el no determinista?** Porque es mucho más fácil de **construir**. Unir piezas con flechas gratis es trivial. Primero se construye fácil y después se ejecuta con conjuntos.
+
+<Ojo>
+
+**Si el conjunto se queda vacío, para.** Ningún camino sigue vivo y ninguno va a volver. Es la señal para rechazar sin leer el resto.
+
+</Ojo>
+
+## En resumen
+
+- **No determinista**: varias flechas con la misma letra.
+- Se ejecuta con un **conjunto** de estados: `O(n × m)`, siempre.
+- Cada conjunto puede ser **un estado** de uno determinista.

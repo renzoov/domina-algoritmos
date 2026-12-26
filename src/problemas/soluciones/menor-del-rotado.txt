@@ -1,0 +1,89 @@
+%% python
+def menor_rotado(lista):
+    i, j = 0, len(lista) - 1
+    while i < j:
+        m = (i + j) // 2
+        if lista[m] > lista[j]:
+            i = m + 1                       # el salto está a la derecha de m
+        else:
+            j = m                           # m puede ser el menor
+    return lista[i]
+%% javascript
+function menorRotado(lista) {
+  let i = 0, j = lista.length - 1;
+  while (i < j) {
+    const m = (i + j) >> 1;
+    if (lista[m] > lista[j]) i = m + 1; // el salto está a la derecha de m
+    else j = m; // m puede ser el menor
+  }
+  return lista[i];
+}
+%% typescript
+function menorRotado(lista: number[]): number {
+  let i = 0, j = lista.length - 1;
+  while (i < j) {
+    const m = (i + j) >> 1;
+    if (lista[m] > lista[j]) i = m + 1;     // el salto está a la derecha de m
+    else j = m;                             // m puede ser el menor
+  }
+  return lista[i];
+}
+%% java
+static int menorRotado(int[] lista) {
+    int i = 0, j = lista.length - 1;
+    while (i < j) {
+        int m = (i + j) >>> 1;
+        if (lista[m] > lista[j]) i = m + 1; // el salto está a la derecha de m
+        else j = m;                         // m puede ser el menor
+    }
+    return lista[i];
+}
+%% csharp
+static int MenorRotado(int[] lista)
+{
+    int i = 0, j = lista.Length - 1;
+    while (i < j)
+    {
+        int m = i + (j - i) / 2;
+        if (lista[m] > lista[j]) i = m + 1; // el salto está a la derecha de m
+        else j = m;                         // m puede ser el menor
+    }
+    return lista[i];
+}
+%% go
+func menorRotado(lista []int) int {
+	i, j := 0, len(lista)-1
+	for i < j {
+		m := (i + j) / 2
+		if lista[m] > lista[j] {
+			i = m + 1 // el salto está a la derecha de m
+		} else {
+			j = m // m puede ser el menor
+		}
+	}
+	return lista[i]
+}
+%% rust
+fn menor_rotado(lista: &[i32]) -> i32 {
+    let (mut i, mut j) = (0, lista.len() - 1);
+    while i < j {
+        let m = (i + j) / 2;
+        if lista[m] > lista[j] {
+            i = m + 1;                      // el salto está a la derecha de m
+        } else {
+            j = m;                          // m puede ser el menor
+        }
+    }
+    lista[i]
+}
+%% php
+function menorRotado(array $lista): int {
+    $i = 0;
+    $j = count($lista) - 1;
+    while ($i < $j) {
+        $m = intdiv($i + $j, 2);
+        if ($lista[$m] > $lista[$j]) $i = $m + 1; // el salto está a la derecha de $m
+        else $j = $m;                       // $m puede ser el menor
+    }
+    return $lista[$i];
+}

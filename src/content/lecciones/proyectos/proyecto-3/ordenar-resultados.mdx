@@ -1,0 +1,108 @@
+---
+minutos: 13
+resumen: "Encontrar mil documentos no ayuda si el bueno sale el último. Dos ideas sencillas y ya tienes un buen orden."
+preguntas:
+  - pregunta: "¿Qué palabra da más puntos?"
+    opciones:
+      - texto: "La que sale en pocos documentos"
+        bien: true
+      - texto: "La que sale en todos"
+      - texto: "La más larga"
+    explica: "Distingue más."
+  - pregunta: "Repetir una palabra cien veces en un documento…"
+    opciones:
+      - texto: "da cien veces más puntos"
+      - texto: "da poco más que repetirla cinco"
+        bien: true
+      - texto: "no da nada"
+    explica: "veces / (veces + 1) nunca pasa de 1."
+  - pregunta: "¿Por qué se comparan los puntos ya redondeados?"
+    opciones:
+      - texto: "Para que un empate sea un empate, y no dependa del último decimal"
+        bien: true
+      - texto: "Porque ocupa menos"
+      - texto: "Porque es más exacto"
+    explica: "Los decimales salen distintos según el orden de las sumas."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+`con gato` contesta `1 2 3`. ¿Cuál debería ir primero? La gente mira los tres primeros resultados y poco más. El **orden** es el producto.
+
+## Míralo paso a paso
+
+<Dibujo id="mun-buscador" />
+
+## La idea
+
+Cada palabra de la consulta da puntos a cada documento. Dos cosas cuentan:
+
+**Cuántas veces sale en él.** Más, mejor, pero **cada vez menos**. De 1 a 2 veces importa; de 50 a 51, nada. Usamos `veces / (veces + 1)`:
+
+| Veces | Vale |
+|---|---|
+| 1 | 0,50 |
+| 2 | 0,67 |
+| 10 | 0,91 |
+| 100 | 0,99 |
+
+Así nadie gana escribiendo «gato» mil veces.
+
+**Lo rara que es.** `ln(1 + documentos / documentos donde sale)`. Con 4 documentos:
+
+- «gato», en 3: ln(1 + 4/3) = 0,85
+- «negro», en 1: ln(1 + 4) = 1,61
+
+Los puntos de un documento son la suma de **veces × rareza** de cada palabra.
+
+## Una cuenta entera
+
+`busca gato`, en el documento 1, donde sale dos veces:
+
+0,67 × 0,85 = 0,565. En los otros, 0,5 × 0,85 = 0,424.
+
+En el programa se escriben multiplicados por mil: `565` y `424`.
+
+## El código
+
+<Parte proyecto="proyecto-3" parte="busca" />
+
+<Consola proyecto="proyecto-3" prueba="4-ordena" />
+
+Con `busca gato`, los documentos 2 y 3 **empatan** a 424. Gana el de número menor. Podría ser el más nuevo o el más visitado; lo importante es que la regla exista y el orden sea **siempre el mismo**.
+
+## Tu turno
+
+La orden `busca palabra…`: una línea por documento, con su número y sus puntos por mil redondeados. Prueba 4.
+
+Redondea con `suelo(x × 1000 + 0,5)` y ordena por el número **ya redondeado**. Sumar decimales en distinto orden puede cambiar la última cifra, y dos documentos iguales saldrían en un orden distinto en cada lenguaje.
+
+## Para mejorarlo
+
+- **Premia el título.** Una palabra en el título vale por cinco en el texto.
+- **Castiga lo largo.** En un texto enorme cualquier palabra sale por casualidad. La fórmula **BM25**, que es la que usan muchos buscadores, es la nuestra más este ajuste.
+- **Cerca, mejor.** Si «gato» y «negro» van seguidas, suma algo. Para eso hay que guardar las **posiciones**, no solo cuántas veces.
+
+Añade una cada vez y mira si **mejora** resultados que tú conoces. Es fácil añadir reglas que suenan bien y empeoran.
+
+## Dudas frecuentes
+
+**¿Por qué el logaritmo?** Porque entre salir en 10 y en 20 documentos hay mucha diferencia, y entre 10.010 y 10.020, ninguna. El logaritmo mira **cuántas veces más**, no cuántos más.
+
+**¿Ordeno todos los resultados para enseñar diez?** Con pocos, sí. Con un millón, un [montículo de tamaño diez](/arboles/monticulos-y-colas-de-prioridad/los-k-mayores).
+
+<Ojo>
+
+**No hay una fórmula correcta.** Hay una que gusta más con **tus** textos. Escribe veinte búsquedas y qué debería salir primero en cada una. Esa lista es tu verdadera prueba.
+
+</Ojo>
+
+## En resumen
+
+- Puntos = veces, **frenadas**, por **rareza**.
+- Redondea antes de comparar y pon una regla para los **empates**.
+- Decide con **ejemplos tuyos**, no con la intuición.

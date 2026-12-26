@@ -1,0 +1,86 @@
+%% python
+def barcas(pesos, limite):
+    pesos = sorted(pesos)
+    i, j, n = 0, len(pesos) - 1, 0
+    while i <= j:
+        if pesos[i] + pesos[j] <= limite:   # si cabe el más ligero, va con el más pesado
+            i += 1
+        j -= 1
+        n += 1
+    return n
+%% javascript
+function barcas(pesos, limite) {
+  pesos.sort((a, b) => a - b);
+  let i = 0, n = 0;
+  for (let j = pesos.length - 1; i <= j; j--, n++) {
+    if (pesos[i] + pesos[j] <= limite) i++; // si cabe el más ligero, va con el más pesado
+  }
+  return n;
+}
+%% typescript
+function barcas(pesos: number[], limite: number): number {
+  pesos.sort((a, b) => a - b);
+  let i = 0, n = 0;
+  for (let j = pesos.length - 1; i <= j; j--, n++) {
+    if (pesos[i] + pesos[j] <= limite) i++; // si cabe el más ligero, va con el más pesado
+  }
+  return n;
+}
+%% java
+import java.util.*;
+
+static int barcas(int[] pesos, int limite) {
+    Arrays.sort(pesos);
+    int i = 0, n = 0;
+    for (int j = pesos.length - 1; i <= j; j--, n++)
+        if (pesos[i] + pesos[j] <= limite) i++;     // si cabe el más ligero, va con el más pesado
+    return n;
+}
+%% csharp
+static int Barcas(int[] pesos, int limite)
+{
+    Array.Sort(pesos);
+    int i = 0, n = 0;
+    for (int j = pesos.Length - 1; i <= j; j--, n++)
+        if (pesos[i] + pesos[j] <= limite) i++;     // si cabe el más ligero, va con el más pesado
+    return n;
+}
+%% go
+import "slices"
+
+func barcas(pesos []int, limite int) int {
+	slices.Sort(pesos)
+	i, n := 0, 0
+	for j := len(pesos) - 1; i <= j; j-- {
+		if pesos[i]+pesos[j] <= limite { // si cabe el más ligero, va con el más pesado
+			i++
+		}
+		n++
+	}
+	return n
+}
+%% rust
+fn barcas(pesos: &[i32], limite: i32) -> i32 {
+    let mut pesos = pesos.to_vec();
+    pesos.sort();
+    let mut quedan = &pesos[..];
+    let mut n = 0;
+    while let [resto @ .., pesado] = quedan {
+        // Si cabe el más ligero, va con el más pesado
+        quedan = match resto {
+            [ligero, medio @ ..] if ligero + pesado <= limite => medio,
+            _ => resto,
+        };
+        n += 1;
+    }
+    n
+}
+%% php
+function barcas(array $pesos, int $limite): int {
+    sort($pesos);
+    $i = $n = 0;
+    for ($j = count($pesos) - 1; $i <= $j; $j--, $n++) {
+        if ($pesos[$i] + $pesos[$j] <= $limite) $i++; // si cabe el más ligero, va con él
+    }
+    return $n;
+}

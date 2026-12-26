@@ -1,0 +1,92 @@
+---
+minutos: 13
+resumen: "Treinta problemas que casi siempre son dos ideas conocidas, una encima de la otra."
+preguntas:
+  - pregunta: "¿Qué es casi siempre un problema difícil?"
+    opciones:
+      - texto: "Dos técnicas conocidas juntas, o una con un giro"
+        bien: true
+      - texto: "Uno con un truco que nadie sabe"
+      - texto: "Uno con mucho código"
+    explica: "Encuentra las dos piezas y deja de ser un muro."
+  - pregunta: "¿Cuándo tiene sentido empezar con ellos?"
+    opciones:
+      - texto: "El primer día"
+      - texto: "Cuando la mayoría de los medios te salen"
+        bien: true
+      - texto: "Nunca"
+    explica: "Antes solo desaniman, y se aprende menos."
+  - pregunta: "Te toca uno difícil en la entrevista. ¿Qué cuenta?"
+    opciones:
+      - texto: "Solo la solución perfecta"
+      - texto: "Avanzar con orden: una versión sencilla, sus costos y una mejora"
+        bien: true
+      - texto: "Escribir deprisa"
+    explica: "Muchas veces no esperan que lo acabes."
+---
+import Banco from '../../../../components/leccion/Banco.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+«Difícil» asusta. Pero abre uno por dentro y casi siempre hay dos piezas que ya tienes. Lo difícil es ver **cuáles**.
+
+## La idea
+
+Tres giros explican casi todos los de esta lista:
+
+1. **Fijar algo.** Dejas quieta una parte y lo que queda es un problema conocido.
+2. **Cambiar la pregunta.** En vez de «¿cuál es el mínimo de cada tramo?», «¿en cuántos tramos manda este número?».
+3. **Añadir un dato al estado.** No basta dónde estás: también si llevas la llave.
+
+| Problema | Giro | Queda |
+|---|---|---|
+| [Rectángulos que suman](/problemas/rectangulos-que-suman) | fijar dos filas | tramos que suman k |
+| [Más puntos en línea](/problemas/mas-puntos-en-linea) | fijar un punto | contar con un mapa |
+| [La suma de los mínimos](/problemas/suma-de-minimos) | cambiar la pregunta | pila monótona |
+| [Reventar globos](/problemas/globos-a-reventar) | pensar en el último, no en el primero | tabla por intervalos |
+| [Llave y puerta](/problemas/llave-y-puerta) | añadir al estado | anchura |
+| [Exactamente k impares](/problemas/justo-k-impares) | cambiar «justo» por «como mucho» | dos ventanas |
+
+## Un ejemplo resuelto
+
+[La suma de los mínimos](/problemas/suma-de-minimos): 3, 1, 2.
+
+**Fuerza bruta.** Los tramos: [3], [1], [2], [3, 1], [1, 2] y [3, 1, 2]. Sus mínimos: 3 + 1 + 2 + 1 + 1 + 1 = **9**. Hay n² tramos.
+
+**El giro.** ¿En cuántos tramos es el 1 el mínimo? Puede empezar en 2 sitios (el 3 o él) y acabar en 2 (él o el 2): 2 × 2 = 4 tramos. Aporta 1 × 4.
+
+- El 3 manda solo en [3]: 3 × 1 = 3.
+- El 1, en 4: 4.
+- El 2, solo en [2]: 2.
+- 3 + 4 + 2 = **9**. Igual.
+
+**La pieza conocida.** Hasta dónde manda cada número es «el menor anterior» y «el menor siguiente»: una [pila monótona](/patrones-de-entrevista/pila-y-cola-monotonas/pila-monotona). O(n).
+
+## Los 30
+
+<Banco dificultad="dificil" />
+
+## Cómo hacerlos
+
+- **Uno o dos por semana**, sin prisa. Una hora y media está bien.
+- Usa las pistas antes que en los medios. Aquí se viene a aprender giros.
+- Al acabar, escribe **el giro** en una frase. Es lo que te llevas.
+
+## Dudas frecuentes
+
+**¿Caen en las entrevistas?** En algunas empresas, sí; en la mayoría, no. Si preparas entrevistas con poco tiempo, haz antes los 70 medios dos veces.
+
+**He tenido que mirar la solución en todos.** Al principio es lo normal. Mira cuántos te salen **al repetirlos** a los siete días. Ese es tu número.
+
+<Ojo>
+
+**Cuidado con el orgullo.** Tres horas en un problema difícil son cuatro medios que no has hecho. Pon un límite antes de empezar.
+
+</Ojo>
+
+## En resumen
+
+- Dos piezas conocidas y **un giro**.
+- Fijar, cambiar la pregunta o ampliar el estado.
+- Apunta el giro, no el código.

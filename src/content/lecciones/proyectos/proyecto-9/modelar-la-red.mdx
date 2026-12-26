@@ -1,0 +1,117 @@
+---
+minutos: 13
+resumen: "Personas, amistades y seguimientos. Antes del primer algoritmo hay que decidir cómo se guardan, y ahí está medio proyecto."
+preguntas:
+  - pregunta: "¿Qué diferencia hay entre amistad y seguir?"
+    opciones:
+      - texto: "La amistad va en los dos sentidos; seguir, solo en uno"
+        bien: true
+      - texto: "Ninguna"
+      - texto: "Seguir pesa más"
+    explica: "Una es una arista sin dirección; la otra, una flecha."
+  - pregunta: "¿Por qué guardar conjuntos y no listas?"
+    opciones:
+      - texto: "Para preguntar rápido si dos son amigas y no repetir"
+        bien: true
+      - texto: "Porque ocupan menos"
+      - texto: "Para que salgan en orden"
+    explica: "«¿Está b entre las de a?» es la pregunta más frecuente."
+  - pregunta: "¿Por qué no una matriz de todas con todas?"
+    opciones:
+      - texto: "Porque es difícil"
+      - texto: "Porque casi todas las casillas estarían vacías"
+        bien: true
+      - texto: "Porque no caben nombres"
+    explica: "Con un millón de personas serían un billón de casillas."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Descarga from '../../../../components/leccion/Descarga.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## Qué vas a construir
+
+El motor de una red social: sin pantallas ni contraseñas, solo **lo que piensa**. A quién te sugiere, a cuántos pasos estás de alguien, qué grupos hay y quién influye.
+
+<Descarga proyecto="proyecto-9" />
+
+## El problema
+
+Tienes una lista de amistades: Ana y Bruno, Ana y Carla… Y otra de seguimientos: Ana **sigue** a Elena, pero Elena no la sigue a ella.
+
+Las dos son [grafos](/grafos/grafos/que-es-un-grafo). Las personas son los nodos. Pero no son el mismo:
+
+| | Amistad | Seguir |
+|---|---|---|
+| Sentido | los dos | uno |
+| Se parece a | una carretera | una calle de un solo sentido |
+| Sirve para | sugerir, grados, grupos | influencia |
+
+Mezclarlas es un error caro. Guarda **dos** grafos.
+
+## Míralo paso a paso
+
+<Dibujo id="pro-red" />
+
+## La idea
+
+Para cada persona, el **conjunto** de las demás a las que está unida:
+
+```text
+ana    → {bruno, carla}
+bruno  → {ana, carla, diego}
+```
+
+Con conjuntos:
+
+- «¿Son amigas Ana y Diego?» se contesta al instante, tenga Ana diez amistades o diez mil.
+- Decir dos veces la misma amistad no la **duplica**.
+
+Una amistad se guarda en las **dos** personas. Al contar amistades, se suman todos los conjuntos y se divide entre dos.
+
+## El código
+
+<Parte proyecto="proyecto-9" parte="red" />
+
+Tres decisiones pequeñas:
+
+- Una persona **existe** desde que alguien la nombra. No hay que darla de alta.
+- Nadie es su propia amistad. Sin esa comprobación, la red te sugeriría cosas muy raras.
+- Quien solo sigue a otros también está en el grafo de amistades, con el conjunto vacío. Así, preguntar por cualquiera nunca falla.
+
+## En el programa
+
+<Consola proyecto="proyecto-9" prueba="1-red" />
+
+El barrio de `extra/barrio.txt` tiene 13 personas inventadas, y es el que se usa en todas las lecciones.
+
+## Tu turno
+
+Las órdenes `amigos`, `fuera`, `sigue`, `de`, `datos` y `carga`. Prueba 1.
+
+`carga` lee un archivo donde cada línea es una orden `amigos` o `sigue`. **Reutiliza** la función que ya atiende las órdenes: no escribas otro lector. Empieza siempre con una red vacía.
+
+Si preguntan por alguien que no existe: `no conozco a pepe`.
+
+## Cuando la red es grande
+
+Con millones de personas, los nombres ocupan demasiado. Da un **número** a cada una, del 0 en adelante, y guarda números. Una tabla de nombre a número y un arreglo de número a nombre. Todos los algoritmos se aceleran, porque los conjuntos pasan a ser arreglos de enteros.
+
+## Dudas frecuentes
+
+**¿Y si dos personas se llaman igual?** Aquí el nombre es la clave. En una red de verdad se usa un código único, y el nombre es un dato más que se puede cambiar.
+
+**¿Dónde guardo la edad o la foto?** En otro diccionario, por persona. El grafo solo dice **quién con quién**.
+
+<Ojo>
+
+**Deshacer es en los dos lados.** Si quitas a Bruno de Ana y no a Ana de Bruno, tendrás media amistad. Los fallos que salen de ahí son rarísimos: «él me ve, yo a él no».
+
+</Ojo>
+
+## En resumen
+
+- **Dos grafos**: uno sin dirección y otro con flechas.
+- Un **conjunto** de vecinas por persona.
+- Cada amistad se guarda, y se borra, **dos** veces.

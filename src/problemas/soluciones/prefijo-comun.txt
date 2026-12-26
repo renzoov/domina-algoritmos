@@ -1,0 +1,82 @@
+%% python
+def prefijo_comun(palabras):
+    if not palabras:
+        return ""
+    primera = palabras[0]
+    for i, letra in enumerate(primera):
+        for p in palabras:
+            if i == len(p) or p[i] != letra:
+                return primera[:i]
+    return primera
+%% javascript
+function prefijoComun(palabras) {
+  const primera = palabras[0] ?? "";
+  for (let i = 0; i < primera.length; i++) {
+    // Pasado el final de una palabra, p[i] es undefined: tampoco coincide
+    if (palabras.some((p) => p[i] !== primera[i])) return primera.slice(0, i);
+  }
+  return primera;
+}
+%% typescript
+function prefijoComun(palabras: string[]): string {
+  const primera = palabras[0] ?? "";
+  for (let i = 0; i < primera.length; i++) {
+    // Pasado el final de una palabra, p[i] es undefined: tampoco coincide
+    if (palabras.some((p) => p[i] !== primera[i])) return primera.slice(0, i);
+  }
+  return primera;
+}
+%% java
+static String prefijoComun(String[] palabras) {
+    if (palabras.length == 0) return "";
+    String primera = palabras[0];
+    for (int i = 0; i < primera.length(); i++)
+        for (String p : palabras)
+            if (i == p.length() || p.charAt(i) != primera.charAt(i)) return primera.substring(0, i);
+    return primera;
+}
+%% csharp
+static string PrefijoComun(string[] palabras)
+{
+    if (palabras.Length == 0) return "";
+    string primera = palabras[0];
+    for (int i = 0; i < primera.Length; i++)
+        foreach (string p in palabras)
+            if (i == p.Length || p[i] != primera[i]) return primera[..i];
+    return primera;
+}
+%% go
+func prefijoComun(palabras []string) string {
+	if len(palabras) == 0 {
+		return ""
+	}
+	primera := palabras[0]
+	for i := range len(primera) {
+		for _, p := range palabras {
+			if i == len(p) || p[i] != primera[i] {
+				return primera[:i]
+			}
+		}
+	}
+	return primera
+}
+%% rust
+fn prefijo_comun(palabras: &[&str]) -> String {
+    let Some(primera) = palabras.first() else { return String::new() };
+    primera
+        .chars()
+        .enumerate()
+        .take_while(|&(i, c)| palabras.iter().all(|p| p.chars().nth(i) == Some(c)))
+        .map(|(_, c)| c)
+        .collect()
+}
+%% php
+function prefijoComun(array $palabras): string {
+    $primera = $palabras[0] ?? '';
+    for ($i = 0; $i < strlen($primera); $i++) {
+        foreach ($palabras as $p) {
+            if ($i === strlen($p) || $p[$i] !== $primera[$i]) return substr($primera, 0, $i);
+        }
+    }
+    return $primera;
+}

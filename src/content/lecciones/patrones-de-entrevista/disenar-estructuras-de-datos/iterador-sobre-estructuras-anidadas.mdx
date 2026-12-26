@@ -1,0 +1,121 @@
+---
+minutos: 12
+resumen: "Dar los elementos de uno en uno, sin preparar toda la lista antes. La recursión, en pausa."
+preguntas:
+  - pregunta: "¿Qué tiene de malo aplanar todo al principio?"
+    opciones:
+      - texto: "Gasta tiempo y memoria aunque solo pidan uno"
+        bien: true
+      - texto: "Da otro orden"
+      - texto: "No funciona con listas vacías"
+    explica: "Un iterador trabaja solo cuando le piden."
+  - pregunta: "¿Qué guarda la pila?"
+    opciones:
+      - texto: "Todos los números"
+      - texto: "Por dónde va en cada nivel"
+        bien: true
+      - texto: "Los que ya han salido"
+    explica: "Es lo que guardaría la pila de llamadas de una recursión."
+  - pregunta: "¿Por qué hay_mas tiene que buscar el siguiente número?"
+    opciones:
+      - texto: "Para ir más rápido"
+      - texto: "Porque puede quedar algo que solo son listas vacías"
+        bien: true
+      - texto: "No tiene que hacerlo"
+    explica: "Que quede una lista no quiere decir que quede un número."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Una lista con números y otras listas dentro, a cualquier profundidad: `[1, [2, [3]], [], 4]`. Haz una clase con dos métodos:
+
+- `hay_mas()`: ¿queda algún número?
+- `siguiente()`: dame el próximo.
+
+## Míralo paso a paso
+
+<Dibujo id="dis-iterador" />
+
+## La idea
+
+Lo directo: aplanar todo en el constructor con una recursión, y después ir dándolos. Funciona y son pocas líneas. Pero si hay un millón y solo piden tres, has trabajado para nada. El entrevistador preguntará por eso.
+
+Lo que se busca es una recursión que **se pueda parar**. Una recursión normal no puede: baja, recorre, y no suelta el control hasta el final.
+
+¿Qué recuerda la recursión en cada nivel? Por dónde iba. Pues **guárdalo tú**, en una [pila](/estructuras-lineales/pilas/que-es-una-pila). Es el mismo cambio que en [de recursivo a iterativo](/fundamentos-y-analisis/recursion/de-recursion-a-iteracion).
+
+- Lo siguiente es un **número**: dalo y para.
+- Es una **lista**: apílala y sigue buscando dentro.
+- El nivel **se ha acabado**: desapílalo.
+
+## El código
+
+<ElCodigo algoritmo="disena-iterador" />
+
+| Pila | Lo siguiente | |
+|---|---|---|
+| nivel 0 | 1 | sale |
+| nivel 0 | [2 [3]] | se entra |
+| nivel 0, nivel 1 | 2 | sale |
+| nivel 0, nivel 1 | [3] | se entra |
+| nivel 0, 1 y 2 | 3 | sale |
+| nivel 0, 1 y 2 | se acaban el 2 y el 1 | |
+| nivel 0 | [ ] | se entra, y se sale sin dar nada |
+| nivel 0 | 4 | sale |
+
+## Por qué el trabajo va en «hay más»
+
+Con `[[], []]` quedan dos listas y **ningún número**. Si `hay_mas` contestara «la pila no está vacía», mentiría.
+
+Así que `hay_mas` **busca** el siguiente número y lo deja preparado. `siguiente` lo llama primero, y así funciona aunque nadie haya preguntado antes. Y llamar a `hay_mas` diez veces seguidas no puede saltarse nada: hay que probarlo.
+
+## Lo que trae tu lenguaje
+
+Algunos lenguajes hacen la pausa por ti. En Python, JavaScript, C# y PHP existen los **generadores**: una función con `yield` que se queda parada en cada valor.
+
+```
+def aplana(cosas):
+    for c in cosas:
+        if isinstance(c, list): yield from aplana(c)
+        else: yield c
+```
+
+Es precioso y es lo que usarías en el trabajo. En una entrevista, dilo y pregunta. Lo que quieren ver suele ser la pila: es lo que el generador hace por dentro.
+
+## Cuánto cuesta
+
+En total, `O(n)` entre números y listas. Cada llamada suelta es `O(1)` amortizado. Memoria, `O(profundidad)`: nada más que un cursor por nivel.
+
+## Dónde aparece
+
+Recorrer carpetas con carpetas dentro, los comentarios de una página con sus respuestas, un árbol de menús, o las [entradas de un árbol en orden](/arboles/arboles/inorden), que es la pregunta hermana.
+
+## Inténtalo
+
+Uno más sencillo, para coger confianza: sacar **uno de cada lista**, por turnos, saltando las que se acaban.
+
+<Construyelo ejercicio="uno-de-cada-lista" pide="Una cola con (lista, posición). Saca la primera, da su elemento y, si le quedan, vuelve a meterla al final." />
+
+Con una cola, cada paso es `O(1)`, aunque haya mil listas y casi todas estén vacías.
+
+## Dudas frecuentes
+
+**¿Y si cambian la lista mientras se recorre?** Pregunta. Lo normal es decir que no se permite; varios lenguajes lanzan un error si lo detectan.
+
+**¿Qué hago si piden otro y no queda?** Un error claro. Devolver 0 o −1 se confunde con un número de verdad.
+
+<Ojo>
+
+**No aplanes en el constructor sin avisar.** Si lo haces por ir rápido, dilo: «esto lo prepara todo antes; lo mejoro después». Y mejóralo.
+
+</Ojo>
+
+## En resumen
+
+- Un iterador trabaja **cuando le piden**.
+- La **pila** guarda por dónde va en cada nivel.
+- `hay_mas` tiene que **encontrar** el siguiente, no suponerlo.

@@ -1,0 +1,101 @@
+---
+titulo: "Reto: la entrevista entera"
+minutos: 45
+resumen: "Un problema nuevo, con reloj y en voz alta. Lo que se practica aquí no es el algoritmo: es el orden."
+preguntas:
+  - pregunta: "¿Cuál es el orden?"
+    opciones:
+      - texto: "Preguntar, fuerza bruta, mejorar, acordar, escribir, probar"
+        bien: true
+      - texto: "Escribir, probar, preguntar"
+      - texto: "Mejorar, escribir, fuerza bruta"
+    explica: "Escribir va en quinto lugar."
+  - pregunta: "Un bucle dentro de otro da n vueltas en total. ¿Cuánto cuesta?"
+    opciones:
+      - texto: "O(n²)"
+      - texto: "O(n)"
+        bien: true
+      - texto: "O(log n)"
+    explica: "Se cuentan las vueltas de verdad."
+  - pregunta: "¿Qué casos pruebas a mano?"
+    opciones:
+      - texto: "El que sé que funciona"
+      - texto: "Uno normal y dos raros"
+        bien: true
+      - texto: "Diez normales"
+    explica: "Los fallos están en los bordes."
+  - pregunta: "Te dan una pista que no entiendes. ¿Qué haces?"
+    opciones:
+      - texto: "Seguir con lo mío"
+      - texto: "Decir cómo la entiendes y preguntar si es eso"
+        bien: true
+      - texto: "Decir que sí"
+    explica: "Una pista ignorada es peor que una pregunta de más."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ordena from '../../../../components/graficos/Ordena.astro';
+
+Prepara papel, un reloj con **35 minutos** y, si puedes, alguien que te escuche. Si no, habla en voz alta. En serio.
+
+## Primera parte
+
+Pon los pasos en orden antes de empezar.
+
+<Ordena titulo="Los seis pasos" pide="Pulsa los pasos en el orden en que conviene hacerlos." primera="¿Por dónde empiezas?" sigue="¿Qué sigue?" fallo="Hay algo que conviene hacer antes." fin="¡Los seis pasos en orden!" cosas={[{ titulo: "Preguntar", que: "Repetir el problema y aclarar dudas" }, { titulo: "Fuerza bruta", que: "Algo correcto, con su coste" }, { titulo: "Mejorar", que: "Buscar el trabajo que se repite" }, { titulo: "Acordar", que: "Decir la solución antes de escribirla" }, { titulo: "Escribir", que: "Contando la intención de cada parte" }, { titulo: "Probar a mano", que: "Uno normal y dos raros" }]} />
+
+## Segunda parte
+
+> Hay varias **gasolineras en círculo**. En cada una puedes cargar cierta cantidad, y llegar a la siguiente gasta otra. Sales con el tanque vacío. ¿Desde **cuál** puedes dar la vuelta entera?
+
+**Pon el reloj.** No leas más abajo hasta haberlo intentado al menos veinte minutos.
+
+<Construyelo ejercicio="donde-empezar-la-vuelta" pide="Si solo te sale la fuerza bruta, entrégala: pasa las pruebas. Después, busca la de una sola pasada." />
+
+## Repasa tu entrevista
+
+Compara con lo que habría sido una buena conversación. No hace falta haberlo hecho igual.
+
+**Preguntas** (5 minutos). ¿El tanque tiene límite? No. ¿Y si no se puede desde ninguna? −1. ¿Y si se puede desde varias? La primera. ¿Llegar con justo 0 vale? Sí.
+
+**Fuerza bruta** (2 minutos). Desde cada una, simular la vuelta. `O(n²)`. Correcta.
+
+**Mejorar** (8 minutos). ¿Qué se repite? Mira un ejemplo:
+
+<Dibujo id="ent-vuelta" />
+
+Sales de la 0 y te quedas sin gasolina al salir de la 3. ¿Vale la pena probar desde la 1? **No.** Llegaste a la 1 con algo en el tanque, o con cero. Sin ese algo te quedarías tirado igual, o antes. **Todas las de en medio quedan descartadas de golpe.** La siguiente candidata es la 4.
+
+Y si en total se carga al menos lo que se gasta, la última candidata funciona.
+
+**Acordar** (1 minuto). «Una pasada, llevando el tanque. Si baja de cero, empiezo de nuevo en la siguiente. Al final compruebo el total. Tiempo n, memoria constante.»
+
+**Escribir** (10 minutos). Un bucle, tres variables: tanque, total y salida.
+
+**Probar** (5 minutos). El ejemplo, una sola gasolinera, y uno imposible.
+
+## ¿Por qué funciona la última candidata?
+
+Es la pregunta que te harían. Las gasolineras quedan en trozos: cada uno, menos el último, acabó **en negativo**. Si el total no es negativo, el último trozo tiene gasolina de sobra para **pagar** lo que faltó en todos los anteriores. Así que sale de la candidata, llega al final con lo suficiente, y completa la vuelta.
+
+## Ponte nota
+
+| | Sí | A medias | No |
+|---|---|---|---|
+| Pregunté antes de escribir | | | |
+| Dije la fuerza bruta y su coste | | | |
+| Acordé la solución | | | |
+| Hablé casi todo el rato | | | |
+| Probé a mano antes de lanzar | | | |
+| Dije el coste final | | | |
+
+Quédate con **un solo** «no» y trabájalo la próxima vez. Uno cada vez.
+
+## Lo que te llevas
+
+- **Reconocer, preguntar, bruta, mejorar, acordar, escribir, probar.**
+- Hablar es parte de la solución.
+- Atascarse es normal. Tener un plan para salir, no tanto.
+- Se aprende **haciendo**, con reloj.
+
+Con esto acabas la ruta 9. La siguiente, [Más allá](/mas-alla/geometria-computacional/puntos-vectores-y-orientacion), sale de las entrevistas y va a sitios sorprendentes: geometría, azar, problemas que nadie sabe resolver rápido y lo que hay dentro de los mapas y los buscadores.

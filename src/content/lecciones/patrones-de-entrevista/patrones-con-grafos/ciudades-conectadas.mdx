@@ -1,0 +1,113 @@
+---
+minutos: 11
+resumen: "Contar grupos y saber cuántos cables sobran. La unión-búsqueda contesta a las dos cosas a la vez."
+preguntas:
+  - pregunta: "Hay n ciudades y todavía ningún cable. ¿Cuántos grupos hay?"
+    opciones:
+      - texto: "n"
+        bien: true
+      - texto: "1"
+      - texto: "0"
+    explica: "Cada ciudad es su propio grupo."
+  - pregunta: "¿Cuándo baja el número de grupos?"
+    opciones:
+      - texto: "Con cada cable"
+      - texto: "Cuando un cable une dos grupos distintos"
+        bien: true
+      - texto: "Cuando un cable sobra"
+    explica: "Si las dos ya estaban en el mismo, no cambia nada."
+  - pregunta: "Para conectar g grupos, ¿cuántos cables hacen falta?"
+    opciones:
+      - texto: "g"
+      - texto: "g − 1"
+        bien: true
+      - texto: "g + 1"
+    explica: "Cada uno junta dos y deja uno menos."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Cinco ciudades y cuatro cables: `0-1`, `1-2`, `0-2` y `3-4`. ¿Cuántos **grupos** de ciudades conectadas hay? Y puedes **mover** cables de sitio: ¿cuántos hay que mover para que queden todas unidas?
+
+## Míralo paso a paso
+
+<Dibujo id="con-ciudades" />
+
+## La idea
+
+Empieza con n grupos: cada ciudad, el suyo. Cada cable que une dos grupos **distintos** deja uno menos. Los que unen dos ciudades del **mismo** grupo no cambian nada: **sobran**.
+
+Eso es la [unión-búsqueda](/arboles/union-busqueda/unir-y-buscar). Cada grupo tiene un jefe; dos ciudades están juntas si tienen el mismo.
+
+## El código
+
+<ElCodigo algoritmo="grafo-ciudades" />
+
+| Cable | ¿Mismo jefe? | Grupos |
+|---|---|---|
+| | | 5 |
+| 0-1 | no | 4 |
+| 1-2 | no | 3 |
+| 0-2 | **sí**: sobra | 3 |
+| 3-4 | no | 2 |
+
+## ¿Cuántos hay que mover?
+
+Con `g` grupos hacen falta `g − 1` cables más. Aquí, 1. ¿Hay alguno de sobra para mover? Sí, el `0-2`.
+
+¿Y siempre los habrá? Hay una cuenta que ahorra mirarlo: para unir n ciudades hacen falta **al menos n − 1 cables**.
+
+- Si hay **menos** de n − 1 en total, es imposible.
+- Si hay n − 1 o **más**, siempre sobran los suficientes.
+
+Por qué: los cables útiles son `n − g`. Si en total hay al menos `n − 1`, sobran al menos `(n − 1) − (n − g) = g − 1`. Justo los que hacen falta.
+
+Por eso la función solo compara un número y devuelve `g − 1`.
+
+## Cuánto cuesta
+
+Casi **`O(n + cables)`**. Al buscar al jefe se acorta el camino, y en la práctica cada operación es de unos pocos pasos. Para el coste teórico completo conviene además [unir por tamaño](/arboles/union-busqueda/union-por-rango).
+
+## ¿Recorrido o unión-búsqueda?
+
+| | Recorrido | Unión-búsqueda |
+|---|---|---|
+| Contar grupos de un grafo fijo | sí | sí |
+| Los cables **llegan de uno en uno** | hay que repetir | **sí** |
+| Encontrar el **cable que sobra** | se puede | **es inmediato** |
+| Saber el **camino** entre dos | sí | no |
+| **Quitar** cables | hay que repetir | no |
+
+Si el grafo no cambia y ya tienes las listas de vecinos, un recorrido es lo más natural. Si las conexiones **van llegando**, unión-búsqueda.
+
+Y si se **quitan**, prueba a mirar la película al revés: quitar, visto desde el final, es añadir.
+
+## Inténtalo
+
+Una red social. Cada amistad tiene un día. ¿Qué **día** quedan todos en un solo grupo?
+
+Ordena por día y une. El día en que los grupos lleguen a **1**, esa es la respuesta.
+
+<Construyelo ejercicio="el-dia-en-que-se-conocen-todos" pide="Empieza con n grupos. Resta uno solo si las raíces eran distintas. Con una sola persona, el día es 0." />
+
+## Dudas frecuentes
+
+**¿Y si dan una matriz en vez de una lista?** Recorre la mitad de arriba y une donde haya un 1. Mirar la matriz ya cuesta `O(n²)`: no hay forma de bajar de ahí.
+
+**¿Y si los nodos son textos, como correos?** Usa un mapa de texto a jefe en vez de una lista. El problema de «juntar cuentas que comparten un correo» es exactamente esto.
+
+<Ojo>
+
+**Une las raíces, no los nodos.** `jefe[a] = b` con los nodos originales rompe los grupos: deja fuera a los que tenían a `a` por debajo de otro jefe. Siempre `jefe[raiz(a)] = raiz(b)`.
+
+</Ojo>
+
+## En resumen
+
+- **n grupos** al principio; uno menos por cada unión útil.
+- Hacen falta **n − 1 cables** para n ciudades.
+- Si las conexiones llegan poco a poco, **unión-búsqueda**.

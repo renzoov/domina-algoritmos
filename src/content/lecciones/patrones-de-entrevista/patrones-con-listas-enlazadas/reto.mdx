@@ -1,0 +1,83 @@
+---
+titulo: "Reto: dónde se juntan"
+minutos: 30
+resumen: "Dos listas de distinto largo que acaban en el mismo camino. Sin memoria y sin contar."
+preguntas:
+  - pregunta: "El lento y el rápido se encuentran. ¿Qué sabes?"
+    opciones:
+      - texto: "Que hay un ciclo"
+        bien: true
+      - texto: "Dónde empieza el ciclo"
+      - texto: "Cuánto mide la lista"
+    explica: "Para el inicio hace falta la segunda parte."
+  - pregunta: "Para cortar una lista por la mitad, ¿qué nodo necesitas?"
+    opciones:
+      - texto: "El primero de la segunda mitad"
+      - texto: "El último de la primera mitad"
+        bien: true
+      - texto: "El último de todos"
+    explica: "A ese hay que quitarle la flecha."
+  - pregunta: "¿Qué problema evita el centinela?"
+    opciones:
+      - texto: "Los ciclos"
+      - texto: "El uso de memoria"
+      - texto: "Tratar aparte el primer nodo"
+        bien: true
+    explica: "Siempre hay alguien delante."
+  - pregunta: "Para copiar nodos con flechas a cualquier parte, ¿qué hace falta?"
+    opciones:
+      - texto: "Un mapa de cada original a su copia"
+        bien: true
+      - texto: "Ordenarlos"
+      - texto: "Una pila"
+    explica: "Así todas las flechas al mismo nodo van a la misma copia."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+
+Lento y rápido, invertir, centinela, mapa. Con cuatro piezas se resuelve casi todo.
+
+## Primera parte
+
+<Clasifica titulo="¿Qué pieza hace falta?" pide="Elige la pieza principal." opciones={["Lento y rápido", "Centinela y último", "Mapa de copias"]} casos={[{ texto: "Separar una lista en dos: los pares por un lado y los impares por otro, en su orden.", es: "Centinela y último", porque: "Se construyen dos listas a la vez: dos centinelas." }, { texto: "Saber si una serie de páginas web que se redirigen unas a otras no acaba nunca.", es: "Lento y rápido", porque: "Cada página lleva a una sola: es una lista, quizá con un ciclo." }, { texto: "Duplicar un organigrama donde cada persona señala a su jefe y a su mentor.", es: "Mapa de copias", porque: "Las flechas nuevas tienen que ir a personas nuevas." }, { texto: "Cortar una lista en dos mitades iguales.", es: "Lento y rápido", porque: "El lento se queda en el medio." }, { texto: "Quitar de una lista todos los nodos con un valor, también si es el primero.", es: "Centinela y último", porque: "Con un nodo delante, borrar el primero no es especial." }]} />
+
+## Segunda parte
+
+Dos listas enlazadas. Una empieza en `a`: 1 → 2 → **8 → 9**. Otra empieza en `b`: 5 → **8 → 9**. El 8 y el 9 son **los mismos nodos**, no otros con el mismo valor.
+
+¿Cuál es el **primer nodo compartido**? Con `O(1)` de memoria extra.
+
+<Dibujo id="enl-juntan" />
+
+**Pista 1.** Si las dos midieran lo mismo, sería fácil: avanzas a la vez y miras cuándo coinciden. El problema es que una es más larga **por delante**.
+
+**Pista 2.** Puedes medir las dos y adelantar la larga lo que le sobre. Es correcto: `O(n + m)`. ¿Y sin medir?
+
+**Pista 3.** Haz que los dos caminen **lo mismo**. Uno recorre `a` y después `b`. El otro, `b` y después `a`. ¿Cuánto ha andado cada uno al llegar al nodo compartido por segunda vez?
+
+<Construyelo ejercicio="donde-se-juntan" pide="Cada marcador avanza; si está en −1, salta al principio de la otra lista. Para cuando sean iguales, y devuelve ese valor." />
+
+## Por qué coinciden
+
+Llama `a` a lo propio de la primera lista, `b` a lo propio de la segunda y `c` a lo compartido.
+
+- El primero, al volver a entrar en lo compartido, ha andado **a + c + b**.
+- El segundo, **b + c + a**.
+
+Lo mismo. Llegan **a la vez**.
+
+¿Y si no comparten nada? Entonces los dos llegan al final a la vez, y los dos valen −1. Son iguales, el ciclo acaba, y devuelves −1. **El caso difícil se resuelve solo.**
+
+## Fíjate en el paso de «nadie»
+
+El marcador tiene que **pararse un turno en −1** antes de saltar a la otra lista. Si saltas directamente del último nodo al principio de la otra, y no comparten nada, nunca coincidirán en −1: ciclo infinito. Es un fallo de una sola línea y no se ve con los ejemplos bonitos.
+
+## Lo que te llevas
+
+- Muchas preguntas de listas son **piezas conocidas** seguidas.
+- Dibuja las flechas y **guarda el siguiente** antes de cambiar una.
+- Si algo tiene distinto largo, busca cómo hacer que **ande lo mismo**.
+- «Cada cosa lleva a otra» es una lista, aunque no lo parezca.
+
+Siguiente sección: cada nodo tiene dos hijos. [Patrones con árboles](/patrones-de-entrevista/patrones-con-arboles/profundidad-y-diametro).

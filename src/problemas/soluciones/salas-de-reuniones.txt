@@ -1,0 +1,105 @@
+%% python
+def salas(reuniones):
+    empiezan = sorted(a for a, _ in reuniones)
+    acaban = sorted(b for _, b in reuniones)
+    libres = total = 0                      # libres: cuántas han acabado ya
+    for a in empiezan:
+        if acaban[libres] <= a:
+            libres += 1                     # se aprovecha la sala que quedó libre
+        else:
+            total += 1
+    return total
+%% javascript
+function salas(reuniones) {
+  const empiezan = reuniones.map((r) => r[0]).sort((a, b) => a - b);
+  const acaban = reuniones.map((r) => r[1]).sort((a, b) => a - b);
+  let i = 0, total = 0;
+  for (const a of empiezan) {
+    if (acaban[i] <= a) i++; // se aprovecha la sala que quedó libre
+    else total++;
+  }
+  return total;
+}
+%% typescript
+function salas(reuniones: number[][]): number {
+  const empiezan = reuniones.map((r) => r[0]).sort((a, b) => a - b);
+  const acaban = reuniones.map((r) => r[1]).sort((a, b) => a - b);
+  let i = 0, total = 0;
+  for (const a of empiezan) {
+    if (acaban[i] <= a) i++;                // se aprovecha la sala que quedó libre
+    else total++;
+  }
+  return total;
+}
+%% java
+import java.util.*;
+
+static int salas(int[][] reuniones) {
+    int[] empiezan = Arrays.stream(reuniones).mapToInt(r -> r[0]).sorted().toArray();
+    int[] acaban = Arrays.stream(reuniones).mapToInt(r -> r[1]).sorted().toArray();
+    int i = 0, total = 0;
+    for (int a : empiezan) {
+        if (acaban[i] <= a) i++;            // se aprovecha la sala que quedó libre
+        else total++;
+    }
+    return total;
+}
+%% csharp
+static int Salas(int[][] reuniones)
+{
+    int[] acaban = reuniones.Select(r => r[1]).Order().ToArray();
+    int i = 0, total = 0;
+    foreach (int a in reuniones.Select(r => r[0]).Order())
+    {
+        if (acaban[i] <= a) i++;            // se aprovecha la sala que quedó libre
+        else total++;
+    }
+    return total;
+}
+%% go
+import "slices"
+
+func salas(reuniones [][]int) int {
+	var empiezan, acaban []int
+	for _, r := range reuniones {
+		empiezan, acaban = append(empiezan, r[0]), append(acaban, r[1])
+	}
+	slices.Sort(empiezan)
+	slices.Sort(acaban)
+	i, total := 0, 0
+	for _, a := range empiezan {
+		if acaban[i] <= a {
+			i++ // se aprovecha la sala que quedó libre
+		} else {
+			total++
+		}
+	}
+	return total
+}
+%% rust
+fn salas(reuniones: &[Vec<i32>]) -> usize {
+    let mut empiezan: Vec<i32> = reuniones.iter().map(|r| r[0]).collect();
+    let mut acaban: Vec<i32> = reuniones.iter().map(|r| r[1]).collect();
+    empiezan.sort();
+    acaban.sort();
+    let mut i = 0;
+    for a in &empiezan {
+        if acaban[i] <= *a {
+            i += 1;                         // se aprovecha la sala que quedó libre
+        }
+    }
+    empiezan.len() - i                      // todas, menos las que aprovecharon una
+}
+%% php
+function salas(array $reuniones): int {
+    $empiezan = array_column($reuniones, 0);
+    $acaban = array_column($reuniones, 1);
+    sort($empiezan);
+    sort($acaban);
+    $i = $total = 0;
+    foreach ($empiezan as $a) {
+        if ($acaban[$i] <= $a) $i++;        // se aprovecha la sala que quedó libre
+        else $total++;
+    }
+    return $total;
+}

@@ -1,0 +1,129 @@
+---
+minutos: 12
+resumen: "Seguir el código con papel, haciendo de computadora. Y elegir los casos que de verdad encuentran fallos."
+preguntas:
+  - pregunta: "¿Qué se apunta en una traza?"
+    opciones:
+      - texto: "El valor de cada variable en cada vuelta"
+        bien: true
+      - texto: "Lo que el código debería hacer"
+      - texto: "Solo el resultado final"
+    explica: "Se lee lo que está escrito, no lo que querías escribir."
+  - pregunta: "Una función del mayor empieza en 0. ¿Qué caso descubre el fallo?"
+    opciones:
+      - texto: "3, 9, 2"
+      - texto: "−4, −2, −7"
+        bien: true
+      - texto: "1, 2, 3"
+    explica: "Con todos negativos, gana un 0 que no está en la lista."
+  - pregunta: "¿Qué casos se prueban siempre?"
+    opciones:
+      - texto: "Tres normales"
+      - texto: "Vacío, uno solo, todos iguales y uno normal"
+        bien: true
+      - texto: "Los más grandes"
+    explica: "Los fallos viven en los bordes."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+En una pizarra o en un documento compartido **no se ejecuta nada**. ¿Cómo sabes que tu código funciona? Y aunque se pueda ejecutar: lanzar el programa, ver que falla y cambiar cosas al azar da muy mala imagen.
+
+## Míralo paso a paso
+
+<Dibujo id="ent-traza" />
+
+Con `3, 9, 2` todo va bien. Con `-4, -2, -7` el fallo salta. **El mismo código.**
+
+## La idea
+
+Una **traza** es hacer de computadora. Se escribe una tabla con una columna por variable, y una fila por vuelta:
+
+1. Elige una entrada **pequeña**: tres o cuatro elementos.
+2. Lee **línea a línea** y apunta los cambios.
+3. Compara el final con lo que esperabas.
+
+La regla de oro: lee **lo que está escrito**, no lo que querías escribir. El cerebro corrige solo, y por eso no vemos nuestros fallos.
+
+## Un ejemplo resuelto
+
+Código para saber si una lista está en orden:
+
+```
+función en_orden(xs):
+    para i de 0 a largo(xs) - 1:
+        si xs[i] > xs[i + 1]: devolver falso
+    devolver verdadero
+```
+
+Traza con `2, 5, 9`:
+
+| i | xs[i] | xs[i + 1] | |
+|---|---|---|---|
+| 0 | 2 | 5 | bien |
+| 1 | 5 | 9 | bien |
+| 2 | 9 | **¡no existe!** | fallo |
+
+El bucle tenía que acabar una vuelta antes. En la cabeza parecía perfecto; en la tabla, el fallo se ve solo. Es el error de **uno de más**, el más común de todos.
+
+## Qué casos elegir
+
+| Caso | Fallo que encuentra |
+|---|---|
+| **Vacío** | pedir el primero de nada |
+| **Uno solo** | mirar al vecino que no existe |
+| **Dos** | bucles que no llegan a entrar |
+| **Todos iguales** | `<` donde iba `<=` |
+| **Negativos y cero** | valores iniciales mal puestos |
+| **La respuesta en la punta** | bucles que acaban antes de tiempo |
+| **No hay solución** | olvidar ese final |
+
+No los hagas todos en la entrevista. **Uno normal y dos raros**, elegidos mirando tu código: ¿dónde podría romperse?
+
+## Las cinco zonas de peligro
+
+Antes de la traza, mira directamente aquí:
+
+1. El **principio y final** de cada bucle.
+2. Los **valores iniciales**: ¿0, el primero, menos infinito?
+3. Cada `i + 1` y cada `i − 1`.
+4. Cada **división**: ¿puede ser entre cero? ¿Se pierden decimales?
+5. El **final de la función**: ¿se guarda la última racha, el último grupo?
+
+La quinta es traicionera. Al agrupar, muchos programas guardan un grupo cuando empieza el siguiente… y nunca guardan el último.
+
+## Inténtalo
+
+¿Qué caso encuentra cada fallo?
+
+<Clasifica titulo="¿Qué entrada lo descubre?" pide="Cada función tiene un fallo. Elige el caso más pequeño que lo enseña." opciones={["Lista vacía", "Un solo elemento", "Todos iguales", "Con negativos"]} casos={[{ texto: "La media: suma dividida entre cuántos hay.", es: "Lista vacía", porque: "Divide entre cero." }, { texto: "El segundo distinto más grande: devuelve ordenada[penúltima].", es: "Todos iguales", porque: "La penúltima es igual que la mayor: no hay segundo distinto." }, { texto: "El mayor tramo de suma, con la mejor suma empezando en 0.", es: "Con negativos", porque: "Si todos son negativos, da 0, y ningún tramo suma eso." }, { texto: "¿Hay dos vecinos iguales? Empieza comparando xs[0] con xs[1].", es: "Un solo elemento", porque: "No hay xs[1]." }]} />
+
+Y un problema lleno de casos raros. Dos textos con la tecla de **borrar**, `#`. ¿Queda escrito lo mismo?
+
+<Construyelo ejercicio="lo-que-queda-escrito" pide="Una pila: las letras entran y # saca. Antes de lanzar las pruebas, haz la traza con a##b." />
+
+Haz la traza de verdad. `a##b`: entra a, sale a, y el segundo # **no tiene nada que borrar**.
+
+## Dudas frecuentes
+
+**¿En voz alta?** Sí. «i vale 0, comparo 2 con 5, bien…» Quien escucha ve cómo trabajas, y a veces te avisa.
+
+**¿Y si encuentro un fallo?** Es una buena noticia: lo has encontrado tú. Di qué pasa y por qué, y corrige **la causa**. No añadas un `si` especial para tapar ese caso: el fallo seguirá ahí para el siguiente.
+
+**¿Y con código largo?** Traza solo la parte difícil, que suele ser un bucle. Lo que solo copia o imprime, basta con leerlo.
+
+<Ojo>
+
+**No digas «creo que funciona».** Di «voy a comprobarlo con un caso», y hazlo. Es una de las cosas que más se valoran y de las que menos gente hace.
+
+</Ojo>
+
+## En resumen
+
+- Una columna por **variable**, una fila por **vuelta**.
+- Lee **lo escrito**, no lo que querías.
+- Uno normal y dos **raros**.

@@ -1,0 +1,121 @@
+---
+minutos: 13
+resumen: "Hay dos formas de apostar. Una acierta siempre y a veces tarda; la otra siempre es rápida y a veces falla."
+preguntas:
+  - pregunta: "El quicksort aleatorio, ¿de qué tipo es?"
+    opciones:
+      - texto: "Las Vegas: siempre ordena bien, y varía el tiempo"
+        bien: true
+      - texto: "Monte Carlo: puede ordenar mal"
+      - texto: "Ninguno"
+    explica: "Lo que depende de la suerte es cuánto tarda."
+  - pregunta: "Una prueba falla como mucho 1 de cada 2 veces. Con 10 independientes, ¿cuántas veces fallan todas?"
+    opciones:
+      - texto: "1 de cada 20"
+      - texto: "1 de cada 100"
+      - texto: "1 de cada 1024 como mucho"
+        bien: true
+    explica: "Se multiplica: un medio, diez veces."
+  - pregunta: "Freivalds dice «no son iguales». ¿Puede equivocarse?"
+    opciones:
+      - texto: "No"
+        bien: true
+      - texto: "Sí, la mitad de las veces"
+      - texto: "Sí, pero poco"
+    explica: "Una diferencia es una prueba. Solo duda cuando dice que sí."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Alguien ha multiplicado dos matrices de 1000 × 1000 y te da el resultado. ¿Está bien? Rehacer la cuenta de la forma normal son **mil millones** de multiplicaciones.
+
+¿Y si pudieras comprobarlo con seis millones, con una duda más pequeña que la de que te caiga un rayo?
+
+## Míralo paso a paso
+
+<Dibujo id="aza-freivalds" />
+
+## Dos formas de apostar
+
+| | **Las Vegas** | **Monte Carlo** |
+|---|---|---|
+| El resultado | **siempre** correcto | **casi siempre** correcto |
+| El tiempo | depende de la suerte | siempre el mismo |
+| Ejemplo | [quicksort aleatorio](/mas-alla/algoritmos-aleatorios-y-probabilisticos/quicksort-aleatorio) | lo que vas a ver ahora |
+
+Los nombres son de casinos. «Monte Carlo» lo usaban en los años cuarenta quienes trabajaban con simulaciones en Los Álamos. «Las Vegas» lo propuso **László Babai** en 1979, para distinguir el otro tipo.
+
+## El método de Freivalds
+
+En 1977, **Rūsiņš Freivalds** tuvo esta idea. En lugar de comparar matrices, compara qué le hacen a un **vector**.
+
+1. Elige un vector `r` de ceros y unos, al azar.
+2. Calcula B × r, y después A × (B × r). Son dos cuentas de n × n.
+3. Calcula C × r. Otra de n × n.
+4. ¿Distintos? C está **mal, seguro**. ¿Iguales? **Quizá** está bien. Repite con otro r.
+
+Si C es correcta, siempre coinciden. Si no lo es, coinciden por casualidad **como mucho la mitad** de las veces.
+
+## Un ejemplo resuelto
+
+En el dibujo, el último número de C debería ser 9 y pone 8.
+
+- r = (1, 0, 1): la última fila da 11 por un lado y 10 por el otro. **Pillado**.
+- r = (1, 1, 0): el fallo se multiplica por **0** y desaparece. Coinciden. **Se escapa**.
+
+El fallo está en la columna 3. Que se vea depende solo de si r lleva un 1 en ese puesto: la mitad de las veces.
+
+## El código
+
+<ElCodigo algoritmo="azar-freivalds" />
+
+## Repetir hasta quedarse tranquilo
+
+Cada prueba es independiente. Que fallen todas:
+
+| Pruebas | Duda máxima |
+|---|---|
+| 1 | 1 de cada 2 |
+| 10 | 1 de cada 1.024 |
+| 20 | 1 de cada 1.048.576 |
+| 40 | 1 de cada billón |
+
+Es lo más bonito de Monte Carlo: **la duda baja muy deprisa** y el coste sube despacio. Eliges cuánta quieres.
+
+## ¿Por qué la mitad?
+
+Supón que C está mal en alguna fila, en una o más columnas. Fíjate en una de esas columnas y deja quietos todos los demás números de r. Ese puesto vale 0 o 1. Entre los dos casos, el resultado de la fila **cambia**, así que como mucho **uno** de los dos puede coincidir. Y cada uno sale la mitad de las veces.
+
+## Cuánto cuesta
+
+`O(k × n²)` con k pruebas, contra `O(n³)` de multiplicar. Con mil filas y dos pruebas, unos seis millones de multiplicaciones.
+
+## Inténtalo
+
+¿Cuántas pruebas hacen falta para llegar a la tranquilidad que quieres?
+
+<Construyelo ejercicio="cuantas-pruebas" pide="Empieza en 1 y multiplica por uno_de hasta llegar al objetivo. Cuenta las veces. Sin logaritmos: los decimales fallan justo en los casos exactos." />
+
+## Dudas frecuentes
+
+**¿De verdad se usan programas que pueden fallar?** Todos los días. Saber si un número enorme es **primo**, para crear claves, se hace con pruebas de Monte Carlo. Con una duda de 1 entre 2 elevado a 80, es más fácil que falle la memoria del equipo.
+
+**¿Se puede pasar de uno a otro?** De Las Vegas a Monte Carlo, sí: pon un límite de tiempo y, si no acaba, responde cualquier cosa. Al revés, solo si sabes **comprobar** la respuesta: repites hasta que sea buena.
+
+**¿Simular también es Monte Carlo?** Sí. Tirar puntos al azar para estimar un área es el mismo espíritu, con una respuesta aproximada en vez de un sí o un no.
+
+<Ojo>
+
+**Repetir solo sirve si las pruebas son independientes.** Usar veinte veces el mismo r no baja nada la duda. Y un generador malo puede dar pruebas que se parecen demasiado.
+
+</Ojo>
+
+## En resumen
+
+- **Las Vegas**: correcto siempre, tiempo variable.
+- **Monte Carlo**: tiempo fijo, una duda pequeña.
+- **Repetir** divide la duda cada vez.

@@ -1,0 +1,108 @@
+---
+minutos: 17
+resumen: "Burbuja, selección, inserción, Shell, mezcla, rápido y montículo. Los siete, usando solo menor, cambia y pon."
+preguntas:
+  - pregunta: "¿Cuál necesita la operación «pon»?"
+    opciones:
+      - texto: "La burbuja"
+      - texto: "La mezcla"
+        bien: true
+      - texto: "El montículo"
+    explica: "Escribe desde una lista aparte; no intercambia."
+  - pregunta: "¿Qué es Shell?"
+    opciones:
+      - texto: "Inserción con saltos cada vez más pequeños"
+        bien: true
+      - texto: "Una mezcla"
+      - texto: "Una burbuja al revés"
+    explica: "Con salto 1 es la inserción de siempre."
+  - pregunta: "En la mezcla, si dos valores empatan, ¿cuál va primero?"
+    opciones:
+      - texto: "El de la izquierda"
+        bien: true
+      - texto: "El de la derecha"
+      - texto: "Da igual"
+    explica: "Así es estable."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+Siete algoritmos. Los conoces todos de la [ruta 4](/buscar-y-ordenar/quicksort/la-idea). Aquí hay que escribirlos con una condición: solo pueden tocar los datos a través de **tres** operaciones.
+
+- `menor(i, j)`
+- `cambia(i, j)`
+- `pon(i, x)`
+
+## Los cuatro sencillos
+
+<Parte proyecto="proyecto-2" parte="sencillos" />
+
+**Burbuja.** El mayor sube hasta el final en cada pasada. Si en una no hay cambios, para.
+
+**Selección.** Busca el menor de lo que queda y lo trae delante.
+
+**Inserción.** Cada uno retrocede hasta su sitio, vecino a vecino.
+
+**Shell.** La misma inserción, pero primero con saltos grandes. Un número pequeño que esté al final llega al principio en dos o tres saltos, no en cien pasos. Cuando el salto es 1, ya casi todo está en su sitio, y ahí la inserción es rapidísima. Fíjate en que solo hacen falta **dos líneas** nuevas.
+
+## Los tres rápidos
+
+<Parte proyecto="proyecto-2" parte="rapidos" />
+
+**Mezcla.** Parte por la mitad, ordena cada lado y los junta. No puede hacerlo en el mismo sitio, así que monta una lista aparte y la copia con `pon`.
+
+**Rápido.** Lleva el pivote al final, reparte los menores a la izquierda y lo coloca en la frontera. Elige el del **medio**: con datos ya ordenados, elegir el primero o el último sería un desastre.
+
+**Montículo.** Convierte el arreglo en un montículo con el **mayor** arriba. Lo cambia con el último, baja al que ha quedado y repite con uno menos.
+
+## Míralo paso a paso
+
+Con cuatro números, los que no son vecinos:
+
+<Consola proyecto="proyecto-2" prueba="4-rapidos" />
+
+## Un ejemplo a mano
+
+Shell con 4, 1, 3, 2. El primer salto es 2:
+
+1. `compara 2 0`: 3 es menor que 4 → se cambian: 3, 1, 4, 2.
+2. `compara 3 1`: 2 no es menor que 1.
+
+Ahora salto 1, la inserción normal, sobre 3, 1, 4, 2. En total, 7 comparaciones y 4 cambios.
+
+## Tu turno
+
+Las pruebas 3 y 4. La 3 pide solo las cuentas de los siete, y la 4 enseña los pasos de los que no son vecinos.
+
+Hay muchas versiones correctas de cada algoritmo, y cada una da **cuentas distintas**. Para que coincidan, sigue estas reglas:
+
+- La burbuja se acorta por el final y para si no hubo cambios.
+- Selección solo cambia si hace falta.
+- Shell: empieza en la mitad de n y va dividiendo entre dos.
+- Rápido: pivote del medio, llevado al final. Los dos cambios del pivote se hacen **siempre**, aunque sea consigo mismo.
+- Montículo: compara primero los dos hijos y luego al padre con el mayor.
+
+Si tu versión es otra y ordena bien, no está mal. Solo es otra: cambia la salida esperada y listo.
+
+## Dudas frecuentes
+
+**¿Por qué rápido cambia una posición consigo misma?** Porque evitarlo pide una comparación más y complica el código. En la animación se ve como un parpadeo. Quítalo si te molesta.
+
+**¿Cuál es estable?** Burbuja, inserción y mezcla. Los otros cuatro pueden cambiar el orden entre iguales.
+
+**Me sale bien con ocho números y mal con mil.** Será la recursión. Rápido y mezcla se llaman a sí mismos; en Python hay un tope que se puede subir.
+
+<Ojo>
+
+**Rápido con muchos iguales.** Con todos los datos iguales, ninguno es menor que el pivote, la frontera no se mueve y cada reparto quita **un solo** número: vuelve a ser cuadrático. La solución son las [tres partes](/buscar-y-ordenar/quicksort/particion-en-tres-partes). Lo verás en los números muy pronto.
+
+</Ojo>
+
+## En resumen
+
+- Los siete se escriben con **tres operaciones**.
+- Shell es inserción **con saltos**; montículo, selección con memoria.
+- Versiones distintas dan **cuentas distintas**, y todas pueden estar bien.

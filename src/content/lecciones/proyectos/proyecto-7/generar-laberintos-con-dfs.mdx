@@ -1,0 +1,110 @@
+---
+minutos: 15
+resumen: "Un topo que cava al azar y vuelve atrás cuando se queda encerrado. Con eso salen laberintos perfectos."
+preguntas:
+  - pregunta: "Un laberinto de 5 por 6 celdas, ¿cuántas paredes se tiran?"
+    opciones:
+      - texto: "30"
+      - texto: "29"
+        bien: true
+      - texto: "25"
+    explica: "Una menos que celdas: es un árbol."
+  - pregunta: "¿Qué es un laberinto «perfecto»?"
+    opciones:
+      - texto: "Uno muy difícil"
+      - texto: "Uno donde entre dos celdas hay un camino, y solo uno"
+        bien: true
+      - texto: "Uno cuadrado"
+    explica: "Sin vueltas en círculo y sin zonas cerradas."
+  - pregunta: "¿Por qué se usa una pila y no una función que se llama a sí misma?"
+    opciones:
+      - texto: "Porque en un laberinto grande la recursión se pasa del límite"
+        bien: true
+      - texto: "Porque es más corto"
+      - texto: "Porque sale otro laberinto"
+    explica: "El topo puede bajar miles de celdas sin volver."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Descarga from '../../../../components/leccion/Descarga.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## Qué vas a construir
+
+Un programa que **genera** laberintos, los **resuelve**, resuelve también sudokus difíciles, y lo enseña todo en movimiento. Tres recorridos que ya conoces, puestos a jugar.
+
+<Descarga proyecto="proyecto-7" />
+
+## El problema
+
+Quieres un laberinto nuevo cada vez. Si tiras paredes al azar, sale mal: zonas a las que no se llega, o plazas enormes sin paredes.
+
+Un laberinto **perfecto** cumple dos cosas:
+
+- Se puede llegar de cualquier celda a cualquier otra.
+- Hay **un solo** camino entre ellas.
+
+Eso tiene nombre. Celdas unidas, sin ciclos: es un **árbol**. Y un árbol con 30 nodos tiene siempre 29 aristas. Por eso se tiran 29 paredes, ni una más.
+
+## Míralo paso a paso
+
+<Dibujo id="pro-laberinto" />
+
+## La idea
+
+1. Empieza en una celda, con todas las paredes en pie.
+2. Mira las vecinas **sin visitar**. Elige una al azar, tira la pared y entra.
+3. ¿No queda ninguna? **Retrocede** a la anterior y vuelve a mirar.
+4. Cuando has retrocedido hasta el principio, has pasado por todas.
+
+Es el [recorrido en profundidad](/grafos/busqueda-en-profundidad/la-idea) de siempre. Lo único nuevo es que la vecina se elige al azar.
+
+Nunca se crea un ciclo, porque solo se entra en celdas **sin visitar**. Y se llega a todas, porque antes de acabar se comprueba cada una.
+
+## El tablero
+
+<Parte proyecto="proyecto-7" parte="laberinto" />
+
+La celda de la fila f y la columna c es el número `f × columnas + c`. De cada una se guarda **a cuáles se puede pasar**. Es una lista de vecinos: el laberinto es un grafo.
+
+Para dibujarlo hacen falta solo dos paredes por celda: la **derecha** y la de **abajo**. Las otras dos son de sus vecinas.
+
+## El código
+
+<Parte proyecto="proyecto-7" parte="dfs" />
+
+## En el programa
+
+<Consola proyecto="proyecto-7" prueba="1-dfs" />
+
+Fíjate en el estilo: pasillos **largos y retorcidos**. El topo no para hasta que choca.
+
+## Tu turno
+
+Las órdenes `dfs semilla filas columnas` y `datos`. Prueba 1.
+
+Para que salga el mismo laberinto que el nuestro:
+
+- Las vecinas, en este orden: arriba, derecha, abajo, izquierda.
+- Si hay n libres, elige la número `azar(n)`. Pide el número también cuando solo hay **una**.
+
+Un **callejón** es una celda con una sola salida. La entrada y la meta también cuentan si es su caso.
+
+## Dudas frecuentes
+
+**¿Y la entrada y la salida?** Ponlas donde quieras: como hay camino entre todas, siempre funcionará. Aquí, la esquina de arriba a la izquierda y la de abajo a la derecha.
+
+**¿Y si quiero que tenga vueltas?** Genera uno perfecto y después tira unas cuantas paredes más al azar. Con un 5 % ya cambia mucho el juego.
+
+<Ojo>
+
+**No lo hagas recursivo.** Con un laberinto de 100 por 100, el topo puede encadenar miles de celdas sin retroceder. En Python la recursión se corta hacia las 1.000. La pila en un arreglo no tiene ese límite.
+
+</Ojo>
+
+## En resumen
+
+- Laberinto perfecto = **árbol**: n celdas, n − 1 pasillos.
+- DFS con la vecina **al azar** y una pila.
+- Salen pasillos **largos**.

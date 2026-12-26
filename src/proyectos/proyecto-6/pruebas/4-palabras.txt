@@ -1,0 +1,8 @@
+> palabras el gato negro duerme | el perro negro duerme poco
+el [-gato-] {+perro+} negro duerme {+poco+}
+> palabras a b c | c
+[-a b-] c
+> palabras hoy llueve | hoy llueve
+hoy llueve
+> palabras uno dos tres cuatro | uno 2 3 cuatro
+uno [-dos tres-] {+2 3+} cuatro

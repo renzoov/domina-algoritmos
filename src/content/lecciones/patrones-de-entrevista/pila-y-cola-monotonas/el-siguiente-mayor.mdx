@@ -1,0 +1,110 @@
+---
+minutos: 10
+resumen: "Los que esperan se apilan. Cuando llega uno grande, contesta a todos los que lo estaban esperando."
+preguntas:
+  - pregunta: "¿Qué hay en la pila?"
+    opciones:
+      - texto: "Los que aún no han encontrado su siguiente mayor"
+        bien: true
+      - texto: "Los mayores de la lista"
+      - texto: "Las respuestas"
+    explica: "Esperan, de mayor a menor."
+  - pregunta: "¿Quién recibe la respuesta cuando llega x?"
+    opciones:
+      - texto: "Todos los de la pila"
+      - texto: "Los de arriba, mientras sean menores que x"
+        bien: true
+      - texto: "Solo el primero que entró"
+    explica: "Al encontrar uno que no es menor, se para: los de debajo son aún mayores."
+  - pregunta: "¿Qué pasa con los que quedan al final?"
+    opciones:
+      - texto: "Se les pone el último número"
+      - texto: "Se vuelven a recorrer"
+      - texto: "No tienen siguiente mayor: −1"
+        bien: true
+    explica: "Nadie llegó a superarlos."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+En `2 1 5 3 4`, ¿cuál es, para cada número, el **primero mayor que él a su derecha**?
+
+El del 2 es 5. El del 1, también 5. El del 5 no existe. El del 3 es 4, y el del 4 no existe. Resultado: `5 5 −1 4 −1`.
+
+Buscar hacia delante desde cada uno es `O(n²)`. Con una lista que baja sin parar, se recorre entera desde cada sitio.
+
+## Míralo paso a paso
+
+<Dibujo id="mon-siguiente" />
+
+## La idea
+
+Cambia el punto de vista. En vez de que cada número **busque** su respuesta, que **espere** a que llegue.
+
+Los que esperan están en una pila. Llega el 5: mira al de arriba, el 1. Es menor, así que 5 es su respuesta. Sale. Ahora arriba está el 2: también. Sale. Pila vacía. El 5 se pone a esperar.
+
+¿Por qué basta con mirar arriba? Porque los que esperan están **de mayor a menor**. Si dos esperaran con el de debajo más pequeño, el de encima ya habría sido su respuesta.
+
+## El código
+
+<ElCodigo algoritmo="monotona-siguiente" />
+
+| Llega | Contesta a | Esperan |
+|---|---|---|
+| 2 | | 2 |
+| 1 | | 2 1 |
+| 5 | 1 y 2 | 5 |
+| 3 | | 5 3 |
+| 4 | 3 | 5 4 |
+| fin | | 5 y 4 se quedan con −1 |
+
+Fíjate en que las respuestas **no salen en orden**. Primero la del 1, después la del 2. Por eso hay que guardar posiciones: para saber en qué casilla escribir.
+
+## Los cuatro hermanos
+
+Con la misma pila salen cuatro problemas:
+
+| Se busca | Se saca mientras el de arriba sea | Se apunta al |
+|---|---|---|
+| Siguiente **mayor** | menor que el nuevo | sacar |
+| Siguiente **menor** | mayor que el nuevo | sacar |
+| Anterior **mayor** | menor o igual que el nuevo | meter |
+| Anterior **menor** | mayor o igual que el nuevo | meter |
+
+Y dos salen **a la vez**: en una sola pasada, al sacar tienes el siguiente, y al meter, el anterior.
+
+## Cuánto cuesta
+
+**`O(n)`** de tiempo. Memoria **`O(n)`**: si la lista baja, esperan todos.
+
+## En círculo
+
+Variante habitual: después del último viene el primero. ¿Cuál es el siguiente mayor, dando la vuelta?
+
+El truco: recorre la lista **dos veces**, con `i % n`. En la segunda vuelta no hace falta meter a nadie: solo se contesta a los que siguen esperando.
+
+<Construyelo ejercicio="siguiente-mayor-en-circulo" pide="Un ciclo de 0 a 2n − 1, y dentro x = numeros[i % n]. Mete en la pila solo durante la primera vuelta." />
+
+Con `1 2 1`: el primer 1 encuentra el 2. El 2 no tiene. El último 1 da la vuelta: el primero es 1, que no lo supera, y después el 2. Resultado, `2 −1 2`.
+
+## Dudas frecuentes
+
+**¿Por qué no recorrer de derecha a izquierda?** También se puede. Entonces la pila guarda **candidatos** en vez de los que esperan. Es la misma idea vista desde el otro lado. Elige una y practica esa.
+
+**¿Y si quiero el mayor más grande, no el siguiente?** Es más fácil: recorre desde el final con un máximo. No hace falta pila.
+
+<Ojo>
+
+**Con números repetidos, piensa en `<` y `<=`.** En `3 3`, ninguno supera al otro. Con `<`, los dos se quedan en −1, que es lo correcto. Con `<=`, el primero tendría como «mayor» a otro 3.
+
+</Ojo>
+
+## En resumen
+
+- Los que **esperan** van a la pila.
+- El que llega **contesta** a los menores de arriba.
+- Sacar da el **siguiente**; meter da el **anterior**.

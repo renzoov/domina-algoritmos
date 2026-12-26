@@ -1,0 +1,112 @@
+---
+minutos: 11
+resumen: "Dónde practicar, según lo que busques: aprender por temas, competir en directo o preparar entrevistas."
+preguntas:
+  - pregunta: "En un concurso por equipos, ¿cuándo castiga un envío fallido?"
+    opciones:
+      - texto: "Siempre"
+      - texto: "Solo si después resuelves ese problema"
+        bien: true
+      - texto: "Nunca"
+    explica: "Intentarlo y no conseguirlo no cuesta nada."
+  - pregunta: "Quieres repasar programación dinámica en orden, de fácil a difícil. ¿Qué buscas?"
+    opciones:
+      - texto: "Una colección ordenada por temas"
+        bien: true
+      - texto: "Un concurso de hoy"
+      - texto: "El problema más difícil"
+    explica: "En un concurso no eliges el tema."
+  - pregunta: "¿Qué se gana resolviendo un concurso ya pasado con el reloj puesto?"
+    opciones:
+      - texto: "Puntos en la clasificación"
+      - texto: "La práctica con presión, cuando te venga bien"
+        bien: true
+      - texto: "Nada"
+    explica: "Se llama participación virtual."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Hay decenas de sitios con miles de problemas. Si entras en uno al azar y abres un problema al azar, lo normal es salir con la sensación de no saber nada.
+
+Cada sitio sirve para **una cosa**.
+
+## Míralo paso a paso
+
+Antes, cómo se decide quién gana en un concurso por equipos:
+
+<Dibujo id="con-tabla" />
+
+## Cómo se puntúa
+
+En los concursos como el **ICPC**, el universitario por equipos:
+
+1. Gana quien **resuelve más** problemas.
+2. Si empatan, quien tiene **menos castigo**: la suma de los minutos en que resolvió cada uno.
+3. Cada envío fallido **de un problema que al final resuelves** suma 20 minutos.
+
+Con el dibujo: Lima resuelve A en el minuto 30 con un fallo antes, y B en el 55. Castigo: 30 + 20 + 55 = **105**. Quito: 25 + 70 = **95**. Los dos llevan 2; gana Quito.
+
+De ahí sale una estrategia: **lo fácil, primero**. Un problema resuelto en el minuto 10 castiga 10. El mismo, en el 200, castiga 200.
+
+Otros concursos puntúan distinto: cada problema vale unos puntos que bajan con el tiempo, o cuentan los casos que pasas aunque no sean todos.
+
+## Los sitios
+
+**Para aprender por temas**
+
+- **CSES Problem Set**: unos cientos de problemas ordenados por tema, con enunciados cortísimos. Es de Antti Laaksonen, autor de un libro muy bueno sobre esto.
+- **omegaUp**: nació en México, en **español**, con cursos y problemas para empezar.
+
+**Para competir en directo**
+
+- **Codeforces**: varios concursos al mes, divididos por nivel. El más activo.
+- **AtCoder**: japonés, con enunciados en inglés muy claros. Sus concursos para principiantes son un sitio estupendo para empezar.
+
+**Para entrevistas**
+
+- **LeetCode**: problemas parecidos a los de las empresas, por temas y dificultad. Escribes solo la función, sin leer la entrada.
+
+**Por gusto**
+
+- **Advent of Code**: un problema cada día de diciembre, con historia. Sin límite de tiempo por prueba: envías solo la respuesta.
+
+## Cuál elegir
+
+| Quieres | Empieza por |
+|---|---|
+| Aprender un tema | CSES |
+| En español | omegaUp |
+| Emoción y clasificación | AtCoder, luego Codeforces |
+| Una entrevista en dos meses | LeetCode |
+
+**Uno solo** durante un mes. Saltar de sitio en sitio es la forma más entretenida de no avanzar.
+
+## Inténtalo
+
+Programa la tabla de clasificación.
+
+<Construyelo ejercicio="la-tabla-del-concurso" pide="Guarda los fallos de cada equipo en cada problema. Al acertar por primera vez, suma el minuto más 20 por fallo. Lo que venga después no cuenta." />
+
+Fíjate en los empates: a igual número y castigo, por orden alfabético.
+
+## Dudas frecuentes
+
+**¿Y las olimpiadas?** La **Olimpiada Internacional de Informática** es para estudiantes de secundaria, y se celebra cada año desde 1989. Casi todos los países de habla hispana tienen una fase propia.
+
+**¿Me da vergüenza quedar en último lugar?** La primera vez casi todo el mundo resuelve uno o ninguno. Nadie mira tu puesto. Si prefieres, haz un concurso pasado en modo **virtual**: con reloj y sin público.
+
+<Ojo>
+
+**Contar problemas engaña.** Trescientos fáciles enseñan menos que cincuenta que te costaron. Apunta qué **idea nueva** sacaste de cada uno. Si no hay ninguna, sube el nivel.
+
+</Ojo>
+
+## En resumen
+
+- Cada sitio, para una cosa: **temas, concursos o entrevistas**.
+- Elige **uno** y dale un mes.
+- En equipo: primero los **fáciles**, y con cuidado.

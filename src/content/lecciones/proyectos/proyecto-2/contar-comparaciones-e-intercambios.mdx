@@ -1,0 +1,110 @@
+---
+minutos: 13
+resumen: "No todo es tiempo. Contar lo que hace cada algoritmo da el mismo número en cualquier ordenador, y explica quién gana."
+preguntas:
+  - pregunta: "¿Qué ventaja tiene contar frente a cronometrar?"
+    opciones:
+      - texto: "Da lo mismo en cualquier ordenador y lenguaje"
+        bien: true
+      - texto: "Es más exacto en segundos"
+      - texto: "Es más difícil"
+    explica: "Y se puede poner en una prueba."
+  - pregunta: "¿Quién cambia menos veces?"
+    opciones:
+      - texto: "Selección"
+        bien: true
+      - texto: "Burbuja"
+      - texto: "Mezcla"
+    explica: "Como mucho, uno por posición."
+  - pregunta: "Con 200 datos al azar, ¿cuántas comparaciones hace selección siempre?"
+    opciones:
+      - texto: "200"
+      - texto: "1.300"
+      - texto: "19.900"
+        bien: true
+    explica: "200 × 199 / 2, sean como sean los datos."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+Mides el tiempo de dos algoritmos. Gana uno. Lo repites y gana el otro. En el portátil de un amigo, otra cosa.
+
+El tiempo depende del ordenador, del lenguaje y de lo que esté pasando en ese momento. Las **operaciones**, no.
+
+## La idea
+
+Ya lo tienes hecho: el registro suma uno cada vez que alguien llama a `menor`, y uno cada vez que llama a `cambia` o a `pon`.
+
+Con ocho números, 5 2 8 1 9 3 7 4:
+
+<Consola proyecto="proyecto-2" prueba="3-siete" />
+
+| | Comparaciones | Cambios |
+|---|---|---|
+| Burbuja | 25 | 13 |
+| Selección | 28 | **5** |
+| Inserción | 18 | 13 |
+| Shell | 27 | 13 |
+| Mezcla | **17** | 24 |
+| Rápido | 22 | 13 |
+| Montículo | 26 | 19 |
+
+Con tan pocos datos, todos se parecen. Los «rápidos» ni siquiera destacan.
+
+## Datos para comparar en serio
+
+Hace falta generar muchos, y siempre los mismos:
+
+<Consola proyecto="proyecto-2" prueba="5-datos" />
+
+<Parte proyecto="proyecto-2" parte="datos" />
+
+Los datos salen de una **semilla**. Con 2026, siempre los mismos. Sin eso no podrías comparar los siete entre sí, ni con los de otra persona.
+
+## Con 200 al azar
+
+| | Comparaciones | Cambios |
+|---|---|---|
+| Burbuja | 19.809 | 9.704 |
+| Selección | 19.900 | **193** |
+| Inserción | 9.900 | 9.704 |
+| Shell | 2.064 | 967 |
+| Mezcla | **1.279** | 1.544 |
+| Rápido | 1.859 | 1.078 |
+| Montículo | 2.465 | 1.362 |
+
+Ahora sí. Se ven **dos mundos**: los cuadráticos rondan los veinte mil, y los otros, los dos mil.
+
+Cosas que se leen en la tabla:
+
+- **Selección** hace 19.900 comparaciones exactas: 200 × 199 / 2. No depende de los datos.
+- **Burbuja e inserción** hacen los **mismos** cambios, 9.704. No es casualidad: cada cambio entre vecinos arregla exactamente **una** pareja desordenada. Hay 9.704 parejas al revés y no se puede con menos.
+- **Mezcla** es la que menos compara: 1.279, cerca del mínimo posible, que con 200 datos ronda las 1.245.
+- **Selección** es la que menos mueve. Si mover fuera carísimo, ganaría.
+
+## Tu turno
+
+Las órdenes `cuenta`, `datos` y `compara`. Pruebas 3 y 5.
+
+En `datos`, el orden en que pides los números al azar importa. `azar` pide n números entre 1 y n. `casi` parte del orden perfecto y cambia unos pocos vecinos.
+
+## Dudas frecuentes
+
+**¿Un cambio cuesta lo mismo que un `pon`?** No exactamente. Intercambiar son dos escrituras; `pon`, una. Aquí cuentan igual por sencillez. Si quieres ser justo, cuenta escrituras: el cambio suma dos.
+
+**Entonces, ¿gana la mezcla?** En comparaciones. En tiempo suele ganar rápido: no necesita memoria aparte y recorre los datos seguidos, algo que le encanta al [procesador](/fundamentos-y-analisis/medir-de-verdad/por-que-un-arreglo-gana). Las cuentas explican mucho, pero no todo.
+
+<Ojo>
+
+**No cronometres el programa con el registro puesto.** Apuntar cada paso cuesta mucho más que ordenar. Para medir tiempos, usa una copia de cada algoritmo sin registro.
+
+</Ojo>
+
+## En resumen
+
+- Contar **no depende** del ordenador: se puede probar.
+- Cuadráticos y rápidos se separan **al crecer n**.
+- Cambios entre vecinos = **parejas al revés** que había.

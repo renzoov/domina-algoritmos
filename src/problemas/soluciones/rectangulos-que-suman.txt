@@ -1,0 +1,146 @@
+%% python
+from collections import Counter
+
+def rectangulos(matriz, meta):
+    total = 0
+    for arriba in range(len(matriz)):
+        columnas = [0] * len(matriz[0])     # la suma de cada columna entre las dos filas
+        for fila in matriz[arriba:]:
+            columnas = [a + b for a, b in zip(columnas, fila)]
+            veces, suma = Counter({0: 1}), 0
+            for x in columnas:              # y ahora es una sola fila: suma acumulada
+                suma += x
+                total += veces[suma - meta]
+                veces[suma] += 1
+    return total
+%% javascript
+function rectangulos(matriz, meta) {
+  let total = 0;
+  for (let arriba = 0; arriba < matriz.length; arriba++) {
+    const columnas = matriz[0].map(() => 0); // la suma de cada columna entre las dos filas
+    for (let abajo = arriba; abajo < matriz.length; abajo++) {
+      const veces = new Map([[0, 1]]);
+      let suma = 0;
+      matriz[abajo].forEach((x, c) => { // y ahora es una sola fila: suma acumulada
+        columnas[c] += x;
+        suma += columnas[c];
+        total += veces.get(suma - meta) ?? 0;
+        veces.set(suma, (veces.get(suma) ?? 0) + 1);
+      });
+    }
+  }
+  return total;
+}
+%% typescript
+function rectangulos(matriz: number[][], meta: number): number {
+  let total = 0;
+  for (let arriba = 0; arriba < matriz.length; arriba++) {
+    const columnas = matriz[0].map(() => 0); // la suma de cada columna entre las dos filas
+    for (let abajo = arriba; abajo < matriz.length; abajo++) {
+      const veces = new Map([[0, 1]]);
+      let suma = 0;
+      matriz[abajo].forEach((x, c) => {     // y ahora es una sola fila: suma acumulada
+        columnas[c] += x;
+        suma += columnas[c];
+        total += veces.get(suma - meta) ?? 0;
+        veces.set(suma, (veces.get(suma) ?? 0) + 1);
+      });
+    }
+  }
+  return total;
+}
+%% java
+import java.util.*;
+
+static int rectangulos(int[][] matriz, int meta) {
+    int total = 0;
+    for (int arriba = 0; arriba < matriz.length; arriba++) {
+        int[] columnas = new int[matriz[0].length];     // cada columna, entre las dos filas
+        for (int abajo = arriba; abajo < matriz.length; abajo++) {
+            var veces = new HashMap<>(Map.of(0, 1));
+            int suma = 0;
+            for (int c = 0; c < columnas.length; c++) { // y ahora es una sola fila
+                columnas[c] += matriz[abajo][c];
+                suma += columnas[c];
+                total += veces.getOrDefault(suma - meta, 0);
+                veces.merge(suma, 1, Integer::sum);
+            }
+        }
+    }
+    return total;
+}
+%% csharp
+static int Rectangulos(int[][] matriz, int meta)
+{
+    int total = 0;
+    for (int arriba = 0; arriba < matriz.Length; arriba++)
+    {
+        var columnas = new int[matriz[0].Length];       // cada columna, entre las dos filas
+        for (int abajo = arriba; abajo < matriz.Length; abajo++)
+        {
+            var veces = new Dictionary<int, int> { [0] = 1 };
+            int suma = 0;
+            for (int c = 0; c < columnas.Length; c++)   // y ahora es una sola fila
+            {
+                suma += columnas[c] += matriz[abajo][c];
+                total += veces.GetValueOrDefault(suma - meta);
+                veces[suma] = veces.GetValueOrDefault(suma) + 1;
+            }
+        }
+    }
+    return total;
+}
+%% go
+func rectangulos(matriz [][]int, meta int) int {
+	total := 0
+	for arriba := range matriz {
+		columnas := make([]int, len(matriz[0])) // la suma de cada columna entre las dos filas
+		for _, fila := range matriz[arriba:] {
+			veces, suma := map[int]int{0: 1}, 0
+			for c, x := range fila { // y ahora es una sola fila: suma acumulada
+				columnas[c] += x
+				suma += columnas[c]
+				total += veces[suma-meta]
+				veces[suma]++
+			}
+		}
+	}
+	return total
+}
+%% rust
+use std::collections::HashMap;
+
+fn rectangulos(matriz: &[Vec<i32>], meta: i32) -> i32 {
+    let mut total = 0;
+    for arriba in 0..matriz.len() {
+        let mut columnas = vec![0; matriz[0].len()]; // cada columna, entre las dos filas
+        for fila in &matriz[arriba..] {
+            let (mut veces, mut suma) = (HashMap::from([(0, 1)]), 0);
+            for (columna, x) in columnas.iter_mut().zip(fila) { // y ahora es una sola fila
+                *columna += x;
+                suma += *columna;
+                total += veces.get(&(suma - meta)).unwrap_or(&0);
+                *veces.entry(suma).or_insert(0) += 1;
+            }
+        }
+    }
+    total
+}
+%% php
+function rectangulos(array $matriz, int $meta): int {
+    $total = 0;
+    for ($arriba = 0; $arriba < count($matriz); $arriba++) {
+        $columnas = array_fill(0, count($matriz[0]), 0); // cada columna, entre las dos filas
+        for ($abajo = $arriba; $abajo < count($matriz); $abajo++) {
+            $veces = [0 => 1];
+            $suma = 0;
+            foreach ($matriz[$abajo] as $c => $x) { // y ahora es una sola fila
+                $columnas[$c] += $x;
+                $suma += $columnas[$c];
+                $total += $veces[$suma - $meta] ?? 0;
+                $veces[$suma] = ($veces[$suma] ?? 0) + 1;
+            }
+        }
+    }
+    return $total;
+}

@@ -1,0 +1,43 @@
+---
+// Tabla de costos, con una cuenta de cuánto crece cada uno.
+import Pagina from '../components/Pagina.astro';
+import { TABLAS } from '../data/costos';
+import { direcciones, RUTAS } from '../data/temario';
+const listas = await direcciones();
+for (const t of TABLAS) for (const [n, url] of t.filas) if (!listas.has(url)) throw new Error(`Costos, «${n}»: no existe ${url}`);
+// Verde lo barato, amarillo lo normal y rosa lo caro. Lo que no es un costo va sin color
+const tono = (c: string) => (/^(1|log n|α|altura|m$|sí)/.test(c) && !/hasta n\)/.test(c) ? 'bien' : /²|³|ⁿ|n!|n·m²/.test(c) ? 'caro' : /^\(?(n|m|d·)/.test(c) ? 'medio' : '');
+const costo = /^[\d(nmdkCα][^a-z]*|log|·/;
+---
+<Pagina titulo="Tabla de costos" descripcion="Cuánto cuestan las estructuras de datos, los ordenamientos, los algoritmos de grafos y las técnicas más usadas, con su lección." ruta={RUTAS[1]}>
+  <p>Todo son O( ), en el peor caso si no se dice otra cosa. Sirve para comparar de un vistazo. Para entender de dónde sale cada número, pulsa el nombre.</p>
+  <h2>¿Cuánto crece?</h2>
+  <p>Mueve la barra y mira cuántos pasos da cada costo, y cuánto tardaría a cien millones de pasos por segundo.</p>
+  <figure class="crece">
+    <label>Datos: <b data-datos></b><input type="range" min="1" max="7" step="1" value="3" data-cuanto /></label>
+    <div data-crece></div>
+  </figure>
+  {TABLAS.map((t) => (
+    <><h2>{t.titulo}</h2><p>{t.nota}</p>
+    <div class="ancho" tabindex="0" role="group" aria-label={t.titulo}><table><thead><tr><th scope="col">{t.titulo === 'Ordenar' ? 'Algoritmo' : 'Nombre'}</th>{t.columnas.map((c) => <th scope="col">{c}</th>)}</tr></thead>
+      <tbody>{t.filas.map(([n, url, ...cs]) => <tr><th scope="row"><a href={url}>{n}</a></th>{cs.map((c) => <td class={costo.test(c) || c === '1' ? tono(c) : ''}>{c}</td>)}</tr>)}</tbody></table></div></>
+  ))}
+</Pagina>
+<script>
+  import { CRECE } from '../data/costos';
+  const barra = document.querySelector<HTMLInputElement>('[data-cuanto]')!, filas = document.querySelector('[data-crece]')!;
+  const numero = (x: number) => (x < 1e15 ? Math.round(x).toLocaleString('es') : x < 1e300 ? `un número de ${Math.floor(Math.log10(x)) + 1} cifras` : 'más de lo que cabe escribir');
+  const tiempo = (p: number) => { const s = p / 1e8; return s < 1e-3 ? 'al instante' : s < 1 ? `${Math.ceil(s * 1000)} ms` : s < 60 ? `${Math.round(s)} s` : s < 3600 ? `${Math.round(s / 60)} min` : s < 86400 ? `${Math.round(s / 3600)} h` : s < 3.15e7 ? `${Math.round(s / 86400)} días` : s < 3.15e10 ? `${Math.round(s / 3.15e7).toLocaleString('es')} años` : 'nunca acabaría'; };
+  const pinta = () => {
+    const n = 10 ** Number(barra.value); document.querySelector('[data-datos]')!.textContent = n.toLocaleString('es');
+    filas.replaceChildren(...CRECE.map(([c, f]) => { const p = f(n), d = document.createElement('div'); d.className = 'cr'; const b = document.createElement('b'), caja = document.createElement('div'), i = document.createElement('i'), s = document.createElement('span'); b.textContent = `O(${c})`; i.style.width = `${Math.min(100, Math.max(1, (Math.log10(Math.min(p, 1e300)) / 14) * 100))}%`; caja.append(i); s.textContent = `${numero(p)} · ${tiempo(p)}`; d.append(b, caja, s); return d; }));
+  };
+  barra.oninput = pinta; pinta();
+</script>
+<style>
+  .crece { margin: 0 0 20px; padding: 18px; border: 1px solid color-mix(in srgb, var(--lima) 45%, transparent); background: var(--panel); } .crece label { display: grid; gap: 6px; max-width: 460px; margin-bottom: 14px; } .crece label b { color: var(--lima); font-size: 1.3rem; }
+  .crece :global(.cr) { display: grid; grid-template-columns: 96px minmax(0, 1fr) 260px; gap: 14px; align-items: center; padding: 6px 0; } .crece :global(.cr b) { font-family: var(--mono); } .crece :global(.cr i) { display: block; height: 16px; background: linear-gradient(90deg, var(--lima), #ffd500 45%, var(--fucsia)); background-size: 600px 100%; transition: width .3s; }
+  .ancho { overflow-x: auto; } table { border-collapse: collapse; min-width: 760px; width: 100%; background: var(--panel); } th, td { padding: 9px 12px; border: 1px solid var(--borde); text-align: left; line-height: 1.35; } thead th { color: var(--celeste); } tbody a { color: #fff; } tbody a:hover { color: var(--lima); }
+  .bien { color: var(--lima); } .medio { color: #ffd500; } .caro { color: #ff7cc4; }
+  @media (max-width: 760px) { .crece :global(.cr) { grid-template-columns: 84px minmax(0, 1fr); gap: 4px 10px; padding: 8px 0; } .crece :global(.cr span) { grid-column: 1 / -1; } }
+</style>

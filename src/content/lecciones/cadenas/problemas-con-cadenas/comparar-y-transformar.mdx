@@ -1,0 +1,107 @@
+---
+minutos: 10
+resumen: "¿Son casi iguales? ¿Una es la otra girada? Buscar la primera diferencia ahorra probarlo todo."
+preguntas:
+  - pregunta: "Al encontrar la primera diferencia, con palabras del mismo largo, ¿qué se comprueba?"
+    opciones:
+      - texto: "Que no haya más diferencias antes"
+      - texto: "Que el resto, saltando esa letra en las dos, sea igual"
+        bien: true
+      - texto: "Que tengan las mismas letras"
+    explica: "Solo se permite un cambio, y ya está gastado."
+  - pregunta: "¿Y si una tiene una letra más?"
+    opciones:
+      - texto: "Se salta solo la de la larga"
+        bien: true
+      - texto: "Se salta en las dos"
+      - texto: "No puede ser un solo cambio"
+    explica: "A la corta le falta esa letra, no hay nada que saltar en ella."
+  - pregunta: "¿Cómo se sabe si b es una rotación de a?"
+    opciones:
+      - texto: "Ordenando las dos"
+      - texto: "Comparando la primera letra"
+      - texto: "Buscando b dentro de a repetida dos veces"
+        bien: true
+    explica: "En a + a están todas las rotaciones, una al lado de otra."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Escribes «caza» y el programa pregunta: ¿querías decir «casa»? Sabe que están **a un solo cambio** de distancia: cambiar una letra, añadir una o quitar una.
+
+Ya conoces la [distancia de edición](/tecnicas-de-diseno/programacion-dinamica-clasica/distancia-de-edicion), que cuenta todos los cambios con una tabla de n × m. Pero aquí la pregunta es más pequeña: ¿basta **uno**? Llenar una tabla entera para eso es demasiado.
+
+## Míralo paso a paso
+
+<Dibujo id="tex-cambio" />
+
+## La idea
+
+Camina por las dos palabras a la vez. Mientras las letras coincidan, no hay nada que decidir. Todo ocurre en la **primera diferencia**:
+
+- **Miden igual.** Esa letra es la que cambió. Sáltala en las dos: el resto tiene que ser idéntico.
+- **Una mide una más.** Esa letra es la que sobra. Sáltala **solo en la larga**: el resto tiene que ser idéntico.
+- **Se llevan dos o más.** Imposible. Ni empieces.
+
+¿Y si no aparece ninguna diferencia? O son iguales, o a la larga le sobra la última. Las dos cosas valen.
+
+## El código
+
+<ElCodigo algoritmo="texto-un-cambio" />
+
+Con «plato» y «pato», la corta es «pato»:
+
+| Posición | pato | plato | Qué pasa |
+|---|---|---|---|
+| 0 | p | p | Iguales |
+| 1 | a | l | Diferencia. «plato» es más larga: sobra su «l» |
+| resto | ato | ato | Iguales: **sí** |
+
+Y con «gato» y «pata»: la g y la p difieren, así que el resto debería ser igual. «ato» y «ata» no lo son: **no**. Harían falta dos cambios.
+
+## Por qué no hay que probar más
+
+La diferencia hay que arreglarla **ahí**. Todo lo de antes coincide, así que un cambio en otro sitio dejaría esa pareja igual de mal. Y como solo hay un cambio, el resto no puede necesitar ninguno.
+
+Es el mismo razonamiento que en «quitar una letra» de los palíndromos: **el primer conflicto te dice dónde actuar**.
+
+Cuesta `O(n)`. Los trozos que se comparan se copian en algunos lenguajes. Para no gastar esa memoria, compara letra a letra desde esa posición.
+
+## Girar un texto
+
+«salro» es «rosal» con las dos primeras letras pasadas al final. Es una **rotación**. ¿Cómo lo compruebas?
+
+Podrías probar todos los giros: n giros por n letras, `O(n²)`. Pero mira lo que pasa al escribir la palabra dos veces:
+
+```
+rosal + rosal = rosalrosal
+                  salro
+```
+
+Al ponerla dos veces, **todas las rotaciones aparecen seguidas**, cada una empezando en una posición distinta. Así que b es una rotación de a si mide lo mismo y está dentro de a + a. Un problema nuevo convertido en uno conocido: buscar un texto dentro de otro.
+
+<Construyelo ejercicio="es-una-rotacion" pide="Dos comprobaciones: el largo y la búsqueda. Tu lenguaje ya sabe buscar un texto dentro de otro." />
+
+¿Cuesta `O(n)`? Depende de cómo busque. En la [próxima sección](/cadenas/buscar-patrones/busqueda-ingenua) verás por qué la búsqueda directa puede costar mucho más, y cómo se arregla.
+
+## Dudas frecuentes
+
+**¿Y si pregunto por dos cambios?** Ya no basta con mirar la primera diferencia: en cada una habría tres caminos posibles. Para pocos cambios se puede probar con recursión. Para una cantidad cualquiera, la tabla de la distancia de edición.
+
+**¿Por qué comprobar el largo en la rotación?** Porque «osa» está dentro de «rosalrosal», y no es una rotación de «rosal». Es solo un trozo.
+
+<Ojo>
+
+**Intercambia las palabras para que la corta sea siempre la misma.** Si no, tendrás que escribir el caso «sobra en la primera» y el caso «sobra en la segunda». Más código, y el doble de sitios para equivocarse.
+
+</Ojo>
+
+## En resumen
+
+- Avanza hasta la **primera diferencia**: ahí se decide todo.
+- Mismo largo, se salta en las dos. Distinto, **solo en la larga**.
+- Las rotaciones de a están todas dentro de **a + a**.

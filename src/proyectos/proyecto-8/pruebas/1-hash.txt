@@ -1,0 +1,26 @@
+> crea hash
+> pon lima Peru
+> pon quito Ecuador
+> pon bogota Colombia
+> pon madrid Espana
+> pon caracas Venezuela
+> pon la-paz Bolivia
+> pon santiago Chile
+> dame lima
+Peru
+> dame paris
+no esta
+> pon lima Peru, junto al mar
+> dame lima
+Peru, junto al mar
+> borra quito
+si
+> borra quito
+no
+> dame quito
+no esta
+> datos
+6 claves, 16 cubetas, la mas llena 2
+> rango l m
+la-paz Bolivia
+lima Peru, junto al mar

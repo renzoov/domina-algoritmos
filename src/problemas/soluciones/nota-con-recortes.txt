@@ -1,0 +1,86 @@
+%% python
+from collections import Counter
+
+def se_puede_escribir(nota, revista):
+    return Counter(nota) <= Counter(revista)    # ninguna letra se pide más de lo que hay
+%% javascript
+function sePuedeEscribir(nota, revista) {
+  const hay = new Map();
+  for (const c of revista) hay.set(c, (hay.get(c) ?? 0) + 1);
+  for (const c of nota) {
+    const n = hay.get(c) ?? 0;
+    if (n === 0) return false; // ya no quedan
+    hay.set(c, n - 1);
+  }
+  return true;
+}
+%% typescript
+function sePuedeEscribir(nota: string, revista: string): boolean {
+  const hay = new Map<string, number>();
+  for (const c of revista) hay.set(c, (hay.get(c) ?? 0) + 1);
+  for (const c of nota) {
+    const n = hay.get(c) ?? 0;
+    if (n === 0) return false;              // ya no quedan
+    hay.set(c, n - 1);
+  }
+  return true;
+}
+%% java
+import java.util.*;
+
+static boolean sePuedeEscribir(String nota, String revista) {
+    var hay = new HashMap<Character, Integer>();
+    for (char c : revista.toCharArray()) hay.merge(c, 1, Integer::sum);
+    for (char c : nota.toCharArray())
+        if (hay.merge(c, -1, Integer::sum) < 0) return false;   // ya no quedan
+    return true;
+}
+%% csharp
+static bool SePuedeEscribir(string nota, string revista)
+{
+    var hay = new Dictionary<char, int>();
+    foreach (char c in revista) hay[c] = hay.GetValueOrDefault(c) + 1;
+    foreach (char c in nota)
+    {
+        int n = hay.GetValueOrDefault(c);
+        if (n == 0) return false;           // ya no quedan
+        hay[c] = n - 1;
+    }
+    return true;
+}
+%% go
+func sePuedeEscribir(nota, revista string) bool {
+	hay := map[rune]int{}
+	for _, c := range revista {
+		hay[c]++
+	}
+	for _, c := range nota {
+		if hay[c] == 0 { // ya no quedan
+			return false
+		}
+		hay[c]--
+	}
+	return true
+}
+%% rust
+use std::collections::HashMap;
+
+fn se_puede_escribir(nota: &str, revista: &str) -> bool {
+    let mut hay = HashMap::new();
+    for c in revista.chars() {
+        *hay.entry(c).or_insert(0) += 1;
+    }
+    nota.chars().all(|c| {
+        let n = hay.entry(c).or_insert(0);
+        *n -= 1;
+        *n >= 0                             // en negativo, ya no quedaban
+    })
+}
+%% php
+function sePuedeEscribir(string $nota, string $revista): bool {
+    $hay = count_chars($revista);           // cuántas hay de cada código, de 0 a 255
+    foreach (count_chars($nota, 1) as $codigo => $n) {
+        if ($n > $hay[$codigo]) return false;
+    }
+    return true;
+}

@@ -1,0 +1,29 @@
+> carga extra/web.txt
+10 tareas, 101 horas
+> ocupado 8 24
+> ocupado 32 48
+> ocupado 56 72
+> ocupado 80 96
+> ocupado 104 120
+> ocupado 128 144
+> ocupado 152 168
+> ocupado 176 192
+> ocupado 200 216
+> ocupado 40 60
+> huecos 0 100
+0-8
+24-32
+72-80
+96-100
+> calendario 2
+0-4 persona 1: idea
+4-76 persona 1: diseno
+4-28 persona 2: servidor
+28-80 persona 2: datos
+76-128 persona 1: maqueta
+96-122 persona 2: textos
+122-128 persona 2: fotos
+144-175 persona 1: montar
+175-199 persona 1: probar
+199-217 persona 1: publicar
+acaba en 217

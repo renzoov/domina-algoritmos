@@ -1,0 +1,96 @@
+---
+minutos: 11
+resumen: "Con seis tareas hay 720 órdenes posibles. El ordenador los prueba todos en nada, y así sabes si el listo se equivoca."
+preguntas:
+  - pregunta: "¿Cuántos órdenes hay con 6 tareas?"
+    opciones:
+      - texto: "36"
+      - texto: "720"
+        bien: true
+      - texto: "64"
+    explica: "6 × 5 × 4 × 3 × 2 × 1."
+  - pregunta: "¿Con qué se comprueba la ruta crítica?"
+    opciones:
+      - texto: "Con repartir a tantas personas como tareas"
+        bien: true
+      - texto: "Con otra ruta crítica"
+      - texto: "A ojo"
+    explica: "Con gente de sobra, se tarda justo ese mínimo."
+  - pregunta: "¿Qué se comprueba si no se conoce el mejor reparto?"
+    opciones:
+      - texto: "Nada"
+      - texto: "Que cumple las reglas y no baja de lo imposible"
+        bien: true
+      - texto: "Que tarda poco"
+    explica: "Reglas y límites, en vez de una respuesta."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+Cinco cálculos encadenados. Si `orden` falla, fallan todos. Y un plan mal hecho no da error: da una fecha falsa, y te enteras el día de la entrega.
+
+## Cuatro clases de comprobación
+
+Cada parte pide la suya. Es un buen resumen de todo lo que has hecho en los diez proyectos:
+
+| Parte | Cómo se comprueba | Tipo |
+|---|---|---|
+| Orden y círculos | probando los 720 órdenes | **fuerza bruta** |
+| Ruta crítica | repartiendo con gente de sobra | **dos caminos** al mismo número |
+| Reparto | reglas y límites | **propiedades** |
+| Huecos y calendario | hora a hora, de 0 a 23 | **versión tonta** |
+
+## El código
+
+<Parte proyecto="proyecto-10" parte="azar" />
+
+<Consola proyecto="proyecto-10" prueba="7-azar" />
+
+## Detalles que valen oro
+
+**Casi siempre se mira atrás.** Cada tarea inventada depende de las **anteriores**, y así no hay círculos. Pero una de cada ocho veces, de cualquiera. Si todo fuera al azar, casi todos los planes tendrían un círculo y no se probaría lo demás.
+
+**Las reglas del reparto.** No sabemos cuál es el mejor, pero sí lo que ninguno puede hacer:
+
+- Nadie empieza algo sin que haya acabado lo que espera.
+- Con dos personas, nunca hay tres tareas a la vez.
+- No baja de la ruta crítica, ni de la mitad del trabajo.
+- No sube del trabajo total.
+
+**El calendario, hora a hora.** Se apuntan las 24 horas, se tachan las ocupadas y se mira qué queda. Un bucle que no puede estar mal comprueba uno que sí puede.
+
+## Los casos que nadie prueba
+
+1. Un plan **vacío**.
+2. **Una** tarea sola.
+3. Más personas que tareas.
+4. Todas en **fila**: con diez personas se tarda igual que con una.
+5. Ninguna flecha: es repartir y ya está.
+6. Una tarea de **cero** horas. Un hito, como «firma del contrato». ¿Se queda alguien ocupado cero horas? ¿Sale en la ruta crítica?
+
+El 6 es interesante. Nuestras pruebas no lo cubren, porque las horas van de 1 a 9. Mira qué hace tu programa y decide **tú** qué debería hacer.
+
+## Tu turno
+
+La orden `azar`, la prueba 7 y todas a la vez: `sh probar.sh`.
+
+Después, el examen final. Escribe en un archivo **un plan tuyo de verdad**: una mudanza, un viaje, este curso. Cárgalo. Lo primero que verás es que te faltaban tareas. Lo segundo, que la ruta crítica no era la que creías.
+
+## Dudas frecuentes
+
+**¿Por qué solo seis tareas?** Con diez hay 3.628.800 órdenes por plan. Con seis salen todas las formas raras y se prueban doscientos planes en un momento.
+
+<Ojo>
+
+**Una prueba que nunca falla puede no estar mirando nada.** Rompe algo a propósito, como quitar el «mayor» al juntar ratos, y comprueba que te pilla. Hazlo con cada comprobación, una vez.
+
+</Ojo>
+
+## En resumen
+
+- **Fuerza bruta** cuando es pequeño; **propiedades** cuando no se sabe la respuesta.
+- Los datos inventados, con casos buenos **y** malos.
+- Rompe el código a propósito para probar **la prueba**.

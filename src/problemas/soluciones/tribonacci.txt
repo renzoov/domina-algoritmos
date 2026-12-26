@@ -1,0 +1,60 @@
+%% python
+def tribonacci(n):
+    a, b, c = 0, 0, 1
+    for _ in range(n):
+        a, b, c = b, c, a + b + c           # solo hacen falta los tres últimos
+    return a
+%% javascript
+function tribonacci(n) {
+  let [a, b, c] = [0, 0, 1];
+  for (let i = 0; i < n; i++) [a, b, c] = [b, c, a + b + c]; // solo los tres últimos
+  return a;
+}
+%% typescript
+function tribonacci(n: number): number {
+  let [a, b, c] = [0, 0, 1];
+  for (let i = 0; i < n; i++) [a, b, c] = [b, c, a + b + c]; // solo los tres últimos
+  return a;
+}
+%% java
+static long tribonacci(int n) {
+    long a = 0, b = 0, c = 1;               // long: en el 38 ya no cabe en un int
+    for (int i = 0; i < n; i++) {
+        long d = a + b + c;
+        a = b;
+        b = c;
+        c = d;
+    }
+    return a;
+}
+%% csharp
+static long Tribonacci(int n)
+{
+    long a = 0, b = 0, c = 1;               // long: en el 38 ya no cabe en un int
+    for (int i = 0; i < n; i++) (a, b, c) = (b, c, a + b + c);
+    return a;
+}
+%% go
+func tribonacci(n int) int {
+	a, b, c := 0, 0, 1
+	for range n {
+		a, b, c = b, c, a+b+c // solo hacen falta los tres últimos
+	}
+	return a
+}
+%% rust
+fn tribonacci(n: i32) -> u64 {
+    let (mut a, mut b, mut c) = (0, 0, 1);
+    for _ in 0..n {
+        (a, b, c) = (b, c, a + b + c);      // solo hacen falta los tres últimos
+    }
+    a
+}
+%% php
+function tribonacci(int $n): int {
+    [$a, $b, $c] = [0, 0, 1];
+    for ($i = 0; $i < $n; $i++) {
+        [$a, $b, $c] = [$b, $c, $a + $b + $c]; // solo hacen falta los tres últimos
+    }
+    return $a;
+}

@@ -1,0 +1,10 @@
+---
+// Página no encontrada.
+import Pagina from '../components/Pagina.astro';
+---
+<Pagina titulo="404: aquí no hay nada" descripcion="Esta página no existe.">
+  <p>Has seguido un puntero que no lleva a ningún sitio. Le pasa a cualquiera.</p>
+  <svg viewBox="0 0 520 90" role="img" aria-label="Tres nodos enlazados; el último apunta a nada"><g fill="#1f1433" stroke="#a550ff" stroke-width="2.5"><rect x="10" y="24" width="96" height="42"/><rect x="150" y="24" width="96" height="42"/><rect x="290" y="24" width="96" height="42" stroke="#ff2fa0"/></g><g stroke="#b6ff00" stroke-width="3" fill="none"><path d="M108 45h34m-9-7 9 7-9 7M248 45h34m-9-7 9 7-9 7"/><path d="M388 45h34m-9-7 9 7-9 7" stroke="#ff2fa0" stroke-dasharray="6 5"/></g><g fill="#fff" font-size="16" text-anchor="middle" font-family="monospace"><text x="58" y="51">inicio</text><text x="198" y="51">enlace</text><text x="338" y="51">tú</text><text x="462" y="51" fill="#ff7cc4">null</text></g></svg>
+  <div class="ir"><a class="boton" href="/">Ir a la portada</a><a class="boton dos" href="/buscar">Buscar</a><a class="boton dos" href="/problemas">Problemas</a></div>
+</Pagina>
+<style>svg { width: 100%; max-width: 620px; margin: 10px 0 22px; } .ir { display: flex; flex-wrap: wrap; gap: 10px; }</style>

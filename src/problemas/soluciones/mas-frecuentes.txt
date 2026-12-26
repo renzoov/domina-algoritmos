@@ -1,0 +1,78 @@
+%% python
+from collections import Counter
+
+def mas_frecuentes(palabras, k):
+    # most_common deja los empates en orden de llegada
+    return [p for p, _ in Counter(palabras).most_common(k)]
+%% javascript
+function masFrecuentes(palabras, k) {
+  const veces = new Map();
+  for (const p of palabras) veces.set(p, (veces.get(p) ?? 0) + 1);
+  // sort es estable: los empates se quedan en orden de llegada
+  return [...veces].sort((a, b) => b[1] - a[1]).slice(0, k).map(([p]) => p);
+}
+%% typescript
+function masFrecuentes(palabras: string[], k: number): string[] {
+  const veces = new Map<string, number>();
+  for (const p of palabras) veces.set(p, (veces.get(p) ?? 0) + 1);
+  // sort es estable: los empates se quedan en orden de llegada
+  return [...veces].sort((a, b) => b[1] - a[1]).slice(0, k).map(([p]) => p);
+}
+%% java
+import java.util.*;
+
+static List<String> masFrecuentes(String[] palabras, int k) {
+    var veces = new LinkedHashMap<String, Integer>();   // recuerda el orden de llegada
+    for (String p : palabras) veces.merge(p, 1, Integer::sum);
+    // sorted es estable: los empates se quedan como estaban
+    return veces.entrySet().stream()
+        .sorted((a, b) -> b.getValue() - a.getValue())
+        .limit(k).map(Map.Entry::getKey).toList();
+}
+%% csharp
+static string[] MasFrecuentes(string[] palabras, int k) =>
+    palabras
+        .GroupBy(p => p)                    // en orden de llegada
+        .OrderByDescending(g => g.Count())  // estable: los empates se quedan como estaban
+        .Take(k)
+        .Select(g => g.Key)
+        .ToArray();
+%% go
+import "slices"
+
+func masFrecuentes(palabras []string, k int) []string {
+	veces, distintas := map[string]int{}, []string{}
+	for _, p := range palabras {
+		if veces[p] == 0 {
+			distintas = append(distintas, p) // en orden de llegada
+		}
+		veces[p]++
+	}
+	// Estable: los empates se quedan como estaban
+	slices.SortStableFunc(distintas, func(a, b string) int { return veces[b] - veces[a] })
+	return distintas[:min(k, len(distintas))]
+}
+%% rust
+use std::cmp::Reverse;
+use std::collections::HashMap;
+
+fn mas_frecuentes(palabras: &[&str], k: i32) -> Vec<String> {
+    let (mut veces, mut distintas) = (HashMap::new(), vec![]);
+    for p in palabras {
+        let n = veces.entry(p).or_insert(0);
+        if *n == 0 {
+            distintas.push(p.to_string());  // en orden de llegada
+        }
+        *n += 1;
+    }
+    // sort_by_key es estable: los empates se quedan como estaban
+    distintas.sort_by_key(|p| Reverse(veces[&p.as_str()]));
+    distintas.truncate(k as usize);
+    distintas
+}
+%% php
+function masFrecuentes(array $palabras, int $k): array {
+    $veces = array_count_values($palabras); // en orden de llegada
+    arsort($veces);                         // estable desde PHP 8
+    return array_map('strval', array_keys(array_slice($veces, 0, $k, true)));
+}

@@ -1,0 +1,159 @@
+%% python
+def semestres(n, flechas):
+    espera, siguen = [0] * n, [[] for _ in range(n)]
+    for a, b in flechas:
+        siguen[a].append(b)
+        espera[b] += 1
+    capa = [i for i in range(n) if espera[i] == 0]
+    hechas = t = 0
+    while capa:                             # cada capa es un semestre
+        t += 1
+        hechas += len(capa)
+        nueva = []
+        for x in capa:
+            for v in siguen[x]:
+                espera[v] -= 1
+                if espera[v] == 0:
+                    nueva.append(v)
+        capa = nueva
+    return t if hechas == n else -1
+%% javascript
+function semestres(n, flechas) {
+  const espera = Array(n).fill(0), siguen = espera.map(() => []);
+  for (const [a, b] of flechas) {
+    siguen[a].push(b);
+    espera[b]++;
+  }
+  let capa = espera.flatMap((e, i) => (e === 0 ? [i] : [])), hechas = 0, t = 0;
+  while (capa.length > 0) { // cada capa es un semestre
+    t++;
+    hechas += capa.length;
+    capa = capa.flatMap((x) => siguen[x].filter((v) => --espera[v] === 0));
+  }
+  return hechas === n ? t : -1;
+}
+%% typescript
+function semestres(n: number, flechas: number[][]): number {
+  const espera: number[] = Array(n).fill(0), siguen: number[][] = espera.map(() => []);
+  for (const [a, b] of flechas) {
+    siguen[a].push(b);
+    espera[b]++;
+  }
+  let capa = espera.flatMap((e, i) => (e === 0 ? [i] : [])), hechas = 0, t = 0;
+  while (capa.length > 0) {                 // cada capa es un semestre
+    t++;
+    hechas += capa.length;
+    capa = capa.flatMap((x) => siguen[x].filter((v) => --espera[v] === 0));
+  }
+  return hechas === n ? t : -1;
+}
+%% java
+import java.util.*;
+
+static int semestres(int n, int[][] flechas) {
+    int[] espera = new int[n];
+    var siguen = new ArrayList<List<Integer>>();
+    for (int i = 0; i < n; i++) siguen.add(new ArrayList<>());
+    for (int[] f : flechas) {
+        siguen.get(f[0]).add(f[1]);
+        espera[f[1]]++;
+    }
+    var cola = new ArrayDeque<Integer>();
+    for (int i = 0; i < n; i++) if (espera[i] == 0) cola.add(i);
+    int hechas = 0, t = 0;
+    for (; !cola.isEmpty(); t++)
+        for (int k = cola.size(); k > 0; k--, hechas++)     // cada vuelta es un semestre
+            for (int v : siguen.get(cola.poll()))
+                if (--espera[v] == 0) cola.add(v);
+    return hechas == n ? t : -1;
+}
+%% csharp
+static int Semestres(int n, int[][] flechas)
+{
+    var espera = new int[n];
+    foreach (var f in flechas) espera[f[1]]++;
+    var siguen = flechas.ToLookup(f => f[0], f => f[1]);
+    var capa = Enumerable.Range(0, n).Where(i => espera[i] == 0).ToList();
+    int hechas = 0, t = 0;
+    while (capa.Count > 0)                  // cada capa es un semestre
+    {
+        t++;
+        hechas += capa.Count;
+        capa = capa.SelectMany(x => siguen[x]).Where(v => --espera[v] == 0).ToList();
+    }
+    return hechas == n ? t : -1;
+}
+%% go
+func semestres(n int, flechas [][]int) int {
+	espera, siguen := make([]int, n), make([][]int, n)
+	for _, f := range flechas {
+		siguen[f[0]] = append(siguen[f[0]], f[1])
+		espera[f[1]]++
+	}
+	capa, hechas, t := []int{}, 0, 0
+	for i, e := range espera {
+		if e == 0 {
+			capa = append(capa, i)
+		}
+	}
+	for ; len(capa) > 0; t++ { // cada capa es un semestre
+		hechas += len(capa)
+		nueva := []int{}
+		for _, x := range capa {
+			for _, v := range siguen[x] {
+				if espera[v]--; espera[v] == 0 {
+					nueva = append(nueva, v)
+				}
+			}
+		}
+		capa = nueva
+	}
+	if hechas < n {
+		return -1
+	}
+	return t
+}
+%% rust
+fn semestres(n: i32, flechas: &[Vec<i32>]) -> i32 {
+    let n = n as usize;
+    let (mut espera, mut siguen) = (vec![0; n], vec![vec![]; n]);
+    for f in flechas {
+        siguen[f[0] as usize].push(f[1] as usize);
+        espera[f[1] as usize] += 1;
+    }
+    let mut capa: Vec<usize> = (0..n).filter(|&i| espera[i] == 0).collect();
+    let (mut hechas, mut t) = (0, 0);
+    while !capa.is_empty() {                // cada capa es un semestre
+        t += 1;
+        hechas += capa.len();
+        for x in std::mem::take(&mut capa) {
+            for &v in &siguen[x] {
+                espera[v] -= 1;
+                if espera[v] == 0 {
+                    capa.push(v);
+                }
+            }
+        }
+    }
+    if hechas == n { t } else { -1 }
+}
+%% php
+function semestres(int $n, array $flechas): int {
+    $espera = array_fill(0, $n, 0);
+    $siguen = array_fill(0, $n, []);
+    foreach ($flechas as [$a, $b]) {
+        $siguen[$a][] = $b;
+        $espera[$b]++;
+    }
+    $capa = array_keys($espera, 0, true);
+    $hechas = 0;
+    for ($t = 0; $capa; $t++) {             // cada capa es un semestre
+        $hechas += count($capa);
+        $nueva = [];
+        foreach ($capa as $x) {
+            foreach ($siguen[$x] as $v) if (--$espera[$v] === 0) $nueva[] = $v;
+        }
+        $capa = $nueva;
+    }
+    return $hechas === $n ? $t : -1;
+}

@@ -1,0 +1,68 @@
+%% python
+def ceros_al_final(n):
+    ceros = 0
+    while n:
+        n //= 5                             # múltiplos de 5, de 25, de 125…
+        ceros += n
+    return ceros
+%% javascript
+function cerosAlFinal(n) {
+  let ceros = 0;
+  while (n > 0) {
+    n = Math.floor(n / 5); // múltiplos de 5, de 25, de 125…
+    ceros += n;
+  }
+  return ceros;
+}
+%% typescript
+function cerosAlFinal(n: number): number {
+  let ceros = 0;
+  while (n > 0) {
+    n = Math.floor(n / 5);                  // múltiplos de 5, de 25, de 125…
+    ceros += n;
+  }
+  return ceros;
+}
+%% java
+static int cerosAlFinal(int n) {
+    int ceros = 0;
+    while (n > 0) {
+        n /= 5;                             // múltiplos de 5, de 25, de 125…
+        ceros += n;
+    }
+    return ceros;
+}
+%% csharp
+static int CerosAlFinal(int n)
+{
+    int ceros = 0;
+    while (n > 0) ceros += n /= 5;          // múltiplos de 5, de 25, de 125…
+    return ceros;
+}
+%% go
+func cerosAlFinal(n int) int {
+	ceros := 0
+	for n > 0 {
+		n /= 5 // múltiplos de 5, de 25, de 125…
+		ceros += n
+	}
+	return ceros
+}
+%% rust
+fn ceros_al_final(mut n: i32) -> i32 {
+    let mut ceros = 0;
+    while n > 0 {
+        n /= 5;                             // múltiplos de 5, de 25, de 125…
+        ceros += n;
+    }
+    ceros
+}
+%% php
+function cerosAlFinal(int $n): int {
+    $ceros = 0;
+    while ($n > 0) {
+        $n = intdiv($n, 5);                 // múltiplos de 5, de 25, de 125…
+        $ceros += $n;
+    }
+    return $ceros;
+}

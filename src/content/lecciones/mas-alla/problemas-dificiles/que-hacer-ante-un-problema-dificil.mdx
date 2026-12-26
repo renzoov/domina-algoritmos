@@ -1,0 +1,110 @@
+---
+minutos: 12
+resumen: "Has descubierto que tu problema es difícil. No es el final: es el momento de elegir a qué renuncias."
+preguntas:
+  - pregunta: "¿Qué es lo primero que hay que mirar?"
+    opciones:
+      - texto: "De qué tamaño son los datos de verdad"
+        bien: true
+      - texto: "Qué heurística está de moda"
+      - texto: "Si se puede usar una computadora cuántica"
+    explica: "Con n = 15, un 2ⁿ sobra."
+  - pregunta: "El árbol de cámaras con k = 3, ¿cuántos finales tiene como mucho?"
+    opciones:
+      - texto: "3"
+      - texto: "8"
+        bien: true
+      - texto: "Depende del número de cruces"
+    explica: "Dos opciones por cámara: 2 × 2 × 2."
+  - pregunta: "¿A qué renuncia una aproximación?"
+    opciones:
+      - texto: "A ser rápida"
+      - texto: "A ser la mejor"
+        bien: true
+      - texto: "A servir para todos los casos"
+    explica: "Es rápida y tiene un límite de error."
+---
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Ordena from '../../../../components/graficos/Ordena.astro';
+
+## El problema
+
+Reconoces tu problema: es NP-completo. ¿Le dices a tu jefe que no se puede?
+
+No. Lo que no se puede es tener **las tres** cosas a la vez:
+
+1. La **mejor** solución.
+2. **Rápido**.
+3. En **todos** los casos.
+
+Elige **a cuál renuncias**, y tienes un plan.
+
+## Un caso: pocas cámaras
+
+Las mismas calles de antes. Pero sabes algo más: solo hay dinero para **3 cámaras**. ¿Bastan?
+
+<Dibujo id="dur-pocos" />
+
+Probar todos los grupos de 3 cruces, con mil cruces, son 166 millones. Hay una pregunta mejor: mira una calle sin vigilar. La cámara tiene que ir **en una punta o en la otra**. No hay más.
+
+Dos opciones, y cada una gasta una cámara. Con k cámaras, **2ᵏ** finales. El número de cruces **no aparece** en el exponente.
+
+<ElCodigo algoritmo="dificil-pocos" />
+
+Con k = 3 son 8 ramas, haya diez calles o un millón. Lo exponencial se ha quedado en algo que es **pequeño**. El tiempo es `O(2ᵏ × calles)`.
+
+## Las preguntas, en orden
+
+**1. ¿De verdad es difícil?** Quizá tu caso es especial. En un **árbol**, casi todo lo difícil se vuelve fácil. Con intervalos también. El camino más largo es difícil en un grafo cualquiera, y fácil si [no tiene ciclos](/grafos/orden-topologico/caminos-mas-largos-en-un-dag).
+
+**2. ¿Cómo de grandes son los datos?** Con 20 elementos, 2²⁰ es un millón: nada. Con 40, parte por la mitad: cada mitad son otra vez 2²⁰. El viajante con 20 ciudades sale con [máscaras de bits](/tecnicas-de-diseno/programacion-dinamica-avanzada/con-mascaras-de-bits).
+
+**3. ¿Hay algún número pequeño?** Las cámaras (k). La capacidad de la [mochila](/tecnicas-de-diseno/programacion-dinamica-clasica/mochila-0-1): `O(n × capacidad)` va genial si la capacidad es 1.000, y fatal si es un billón.
+
+**4. ¿Se puede podar?** [Backtracking](/tecnicas-de-diseno/backtracking/la-plantilla) cortando las ramas que ya no pueden ganar. Sin garantía de tiempo, pero a menudo va muy bien.
+
+**5. ¿Alguien ya lo resolvió?** Traduce tu problema a **SAT** o a **programación entera** y usa un programa especializado. Llevan décadas de mejoras. Con ellos se han resuelto exactamente viajantes de decenas de miles de ciudades.
+
+**6. ¿Vale una solución buena?** Una [aproximación](/mas-alla/problemas-dificiles/algoritmos-de-aproximacion), si necesitas una garantía. Una [búsqueda local](/mas-alla/problemas-dificiles/heuristicas-y-busqueda-local), si no.
+
+| Renuncias a… | Usas… |
+|---|---|
+| la mejor | aproximación, heurística |
+| rápido siempre | poda, SAT, programación entera |
+| todos los casos | casos especiales, un número pequeño |
+
+## Un ejemplo de conversación
+
+> —Quiero el reparto perfecto para 200 paquetes.
+>
+> —¿Cuánto cuesta un kilómetro de más?
+>
+> —Casi nada. Pero hay que salir a las ocho.
+
+Ahí está la respuesta: lo importante es **rápido**. Heurística, cinco segundos de mejoras y a la calle. Muchas veces la solución está en **preguntar**, no en programar.
+
+## Inténtalo
+
+Esto lo has visto en el dibujo. Escríbelo tú en el reto de la sección, con emisoras. Antes, ordena los pasos:
+
+<Ordena titulo="Ante un problema difícil" pide="Elige qué harías primero." primera="Empieza por aquí." sigue="Bien. ¿Y después?" fallo="Hay algo más barato que mirar antes." fin="De lo más barato a lo más caro. Muchos problemas se acaban en los dos primeros pasos." cosas={[{titulo: "Mirar si tu caso es especial", que: "Un árbol, intervalos, sin ciclos."}, {titulo: "Mirar el tamaño de los datos", que: "Con 15 vale la fuerza bruta."}, {titulo: "Probar un programa que resuelve SAT o programación entera", que: "Trabajo ya hecho por otros."}, {titulo: "Escribir una heurística propia", que: "Cuando basta con algo bueno."}]} />
+
+## Dudas frecuentes
+
+**¿Las computadoras cuánticas resolverán esto?** No se conoce ninguna forma de que resuelvan rápido los NP-completos. Ayudan en problemas concretos, como descomponer números en factores.
+
+**¿Y una IA?** Puede proponer buenas heurísticas, y de hecho se usa así. No se salta la frontera.
+
+<Ojo>
+
+**No digas «es NP-completo» para no pensar.** Con 30 elementos y una buena poda, puede salir en milésimas. Primero mide.
+
+</Ojo>
+
+## En resumen
+
+- La mejor, rápida y para todos los casos: elige **dos**.
+- Busca qué es **pequeño** en tu caso y mete ahí lo exponencial.
+- Primero preguntar y medir; la heurística propia, al final.

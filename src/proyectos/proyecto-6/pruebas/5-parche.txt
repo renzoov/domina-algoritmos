@@ -1,0 +1,15 @@
+> crea extra/receta-1.txt extra/receta-2.txt cambio.txt
+trozos: 1
+> aplica extra/receta-1.txt cambio.txt sale.txt
+trozos aplicados: 1
+> iguales sale.txt extra/receta-2.txt
+si
+> deshace sale.txt cambio.txt vuelta.txt
+trozos aplicados: 1
+> iguales vuelta.txt extra/receta-1.txt
+si
+> aplica extra/receta-3.txt cambio.txt otra.txt
+trozos aplicados: 1
+trozo 1 movido 2
+> aplica extra/receta-4.txt cambio.txt nada.txt
+el trozo 1 no encaja

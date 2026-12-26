@@ -1,0 +1,22 @@
+> monticulo saca
+vacio
+> monticulo mete 9 4 7 1 8 2
+> monticulo muestra
+1 4 2 9 8 7
+> monticulo mira
+1
+> monticulo saca
+1
+> monticulo muestra
+2 4 7 9 8
+> monticulo saca
+2
+> monticulo saca
+4
+> monticulo mete 4 4
+> monticulo saca
+4
+> monticulo saca
+4
+> monticulo saca
+7

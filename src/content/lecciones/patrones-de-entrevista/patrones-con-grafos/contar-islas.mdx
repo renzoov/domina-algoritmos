@@ -1,0 +1,107 @@
+---
+minutos: 11
+resumen: "La pregunta de grafos más repetida. Y sus variantes, que casi siempre se resuelven cambiando por dónde se empieza."
+preguntas:
+  - pregunta: "¿Qué es un nodo en un mapa de unos y ceros?"
+    opciones:
+      - texto: "Cada casilla de tierra"
+        bien: true
+      - texto: "Cada isla"
+      - texto: "Cada fila"
+    explica: "Dos casillas de tierra que se tocan están unidas."
+  - pregunta: "¿Cuándo se suma una isla?"
+    opciones:
+      - texto: "En cada casilla de tierra"
+      - texto: "Al encontrar tierra que aún no se había visitado"
+        bien: true
+      - texto: "Al llegar al borde"
+    explica: "Después se visita entera, para no contarla otra vez."
+  - pregunta: "¿Cómo se quitan de en medio las islas que tocan el borde?"
+    opciones:
+      - texto: "Se comprueba cada una al final"
+      - texto: "Se hunden primero, empezando desde el borde"
+        bien: true
+      - texto: "No se puede"
+    explica: "Lo que quede son las interiores."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un mapa con unos, tierra, y ceros, agua. Las casillas se tocan por los cuatro lados, no en diagonal. ¿Cuántas **islas** hay? Y la variante: ¿cuántas **no tocan el borde** del mapa?
+
+## Míralo paso a paso
+
+<Dibujo id="con-islas" />
+
+## La idea
+
+No hay ningún grafo en el enunciado, pero está: cada casilla de tierra es un nodo, unido a las de al lado. Una isla es un [componente conexo](/grafos/busqueda-en-profundidad/componentes-conexas).
+
+Recorre el mapa. Al pisar tierra **sin visitar**, has descubierto una isla: suma 1. Y ahora **húndela entera**: visita todo lo que se alcanza desde ahí y márcalo. Así el resto de sus casillas no volverán a contar.
+
+## El código
+
+<ElCodigo algoritmo="grafo-cerradas" />
+
+| Se descubre en | Casillas | Islas |
+|---|---|---|
+| fila 0, columna 5 | 3 | 1 |
+| fila 1, columna 1 | 3 | 2 |
+| fila 2, columna 4 | 2 | 3 |
+| fila 4, columna 0 | 1 | **4** |
+
+## La variante: empezar por el borde
+
+«¿Cuántas no tocan el borde?» Lo directo es recorrer cada isla y comprobar si alguna de sus casillas está en la orilla. Funciona, pero hay que llevar una marca durante todo el recorrido.
+
+Mejor dale la vuelta: **hunde primero** todas las que tocan el borde, empezando desde el borde. Lo que quede son las interiores, y se cuentan como siempre.
+
+Este giro sirve para mucho:
+
+| Pregunta | Se empieza por |
+|---|---|
+| Zonas **encerradas**, que no tocan el borde | el borde |
+| Casillas desde las que el agua llega al mar | el **mar**, subiendo |
+| Lo más lejos que está algo de la tierra | **toda** la tierra a la vez |
+
+Cuando «desde cada casilla, ¿se llega a…?» sale caro, pregunta al revés: «desde el destino, ¿a quién se llega?».
+
+## Cuánto cuesta
+
+Cada casilla se hunde una vez y se mira desde sus cuatro vecinas: **`O(filas × columnas)`**. No es `O(n²)` de nada: es lineal en el tamaño del mapa.
+
+Memoria: el mapa copiado y la pila de llamadas. Si todo es tierra, la recursión puede llegar a **una llamada por casilla**. En un mapa de 1000 × 1000 eso revienta la pila: ahí, usa una cola o una pila tuya.
+
+## ¿Se puede borrar el mapa?
+
+Hundir es cómodo porque no hace falta otra estructura para los visitados. Pero **modifica lo que te dieron**. El código hace una copia antes. Pregunta: «¿puedo modificar la entrada?». Es una pregunta corta y deja muy buena impresión.
+
+## Inténtalo
+
+¿Cuántas **formas** de isla distintas hay? Dos son iguales si una se puede mover, sin girarla, hasta quedar encima de la otra.
+
+Al recorrer cada isla, apunta sus casillas **respecto a la primera** que encontraste. Dos islas iguales dan la misma lista.
+
+<Construyelo ejercicio="islas-distintas" pide="Guarda (f − f0, c − c0) de cada casilla, ordénalas, conviértelas en un texto y mételo en un conjunto. La respuesta es su tamaño." />
+
+## Dudas frecuentes
+
+**¿Profundidad o anchura?** Para contar da igual. Profundidad se escribe en menos líneas. Anchura no agota la pila.
+
+**¿Y con unión-búsqueda?** También: cada tierra es un grupo y se une con sus vecinas. Merece la pena si las casillas de tierra **van apareciendo** y te preguntan después de cada una. Para un mapa fijo, es más trabajo.
+
+<Ojo>
+
+**Marca la casilla al entrar, no al salir.** Si primero visitas a los vecinos y después marcas, dos casillas vecinas se llaman la una a la otra para siempre.
+
+</Ojo>
+
+## En resumen
+
+- Tierra **sin visitar** = una isla más; y se hunde.
+- Si la pregunta es sobre el borde, **empieza por el borde**.
+- Lineal en el tamaño del mapa.

@@ -1,0 +1,113 @@
+---
+minutos: 13
+resumen: "Seis preguntas en orden que llevan de un enunciado nuevo a una técnica conocida."
+preguntas:
+  - pregunta: "¿En qué te fijas primero?"
+    opciones:
+      - texto: "En qué piden y qué forma tienen los datos"
+        bien: true
+      - texto: "En la historia que cuenta el enunciado"
+      - texto: "En el ejemplo más largo"
+    explica: "Aviones, amigos o tuberías pueden ser el mismo grafo."
+  - pregunta: "Dice «los datos no pasan de 20». ¿Qué sugiere?"
+    opciones:
+      - texto: "Una fórmula"
+      - texto: "Que se pueden probar todas las combinaciones"
+        bien: true
+      - texto: "Que hay que ordenar"
+    explica: "2²⁰ es un millón: cabe en un segundo."
+  - pregunta: "La primera idea no funciona. ¿Qué haces?"
+    opciones:
+      - texto: "Rendirte"
+      - texto: "Forzarla hasta que funcione"
+      - texto: "Pasar a la siguiente pregunta de la lista"
+        bien: true
+    explica: "Un patrón es una sospecha, no una promesa."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Has estudiado once familias de patrones. Pero en la entrevista el problema no viene con etiqueta. Dice: «Una empresa de reparto quiere…». ¿Cómo se llega de ahí a «ventana deslizante»?
+
+## Míralo paso a paso
+
+<Dibujo id="ent-pistas" />
+
+## La idea
+
+Quita la historia y quédate con **dos cosas**: qué **datos** hay y qué **piden**. Después, pregunta en orden:
+
+1. ¿Está **ordenado**, o se puede ordenar sin perder nada?
+2. ¿Piden un **tramo seguido**?
+3. ¿Hay **relaciones** entre las cosas?
+4. ¿Piden los **k** mejores?
+5. ¿Hay que **elegir** en cada paso, contando formas o buscando lo mejor?
+6. ¿Piden **todas** las soluciones, escritas una a una?
+
+El orden no es casual: van de lo más barato a lo más caro.
+
+## De la pista a la técnica
+
+| Pista | Prueba con | Sección |
+|---|---|---|
+| Ordenado, y buscas una pareja | dos punteros | [56](/patrones-de-entrevista/dos-punteros/reto) |
+| Ordenado, y buscas uno | búsqueda binaria | [18](/buscar-y-ordenar/busqueda/busqueda-binaria) |
+| Tramo seguido, el más largo o el más corto | ventana deslizante | [57](/patrones-de-entrevista/ventana-deslizante/reto) |
+| Sumas de muchos tramos | sumas acumuladas | [58](/patrones-de-entrevista/sumas-de-prefijos-y-diferencias/reto) |
+| «El siguiente mayor» | pila monótona | [59](/patrones-de-entrevista/pila-y-cola-monotonas/reto) |
+| Principio y final de algo | ordenar intervalos | [60](/patrones-de-entrevista/intervalos/reto) |
+| Conectado, camino, depende de | grafo | [63](/patrones-de-entrevista/patrones-con-grafos/reto) |
+| Los k más… | montículo | [64](/patrones-de-entrevista/los-k-mejores-con-monticulos/reto) |
+| Cuántas formas, el mínimo, ¿se puede? | programación dinámica | [65](/patrones-de-entrevista/patrones-de-programacion-dinamica/reto) |
+| Todas las combinaciones | backtracking | [45](/tecnicas-de-diseno/backtracking/la-plantilla) |
+| «¿Ya lo he visto?» | un conjunto o un mapa | [16](/estructuras-lineales/tablas-hash/reto) |
+
+La última es la más olvidada y la que más veces funciona.
+
+## El tamaño también habla
+
+| n hasta | Coste que cabe | Suele ser |
+|---|---|---|
+| 20 | O(2ⁿ) | probar todo |
+| 500 | O(n³) | programación dinámica con tramos |
+| 5000 | O(n²) | dos bucles, tabla de dos lados |
+| 1 000 000 | O(n log n) | ordenar, montículo, búsqueda binaria |
+| 100 000 000 | O(n) | una pasada |
+| más | O(log n) | fórmula o búsqueda por la respuesta |
+
+Si el enunciado dice «hasta 100 000», una solución de dos bucles **no** es la que buscan.
+
+## Un ejemplo resuelto
+
+> «Una tienda abre 24 horas. Tienes la hora de entrada y salida de cada cliente. ¿Cuál fue el máximo de gente a la vez?»
+
+- **Datos**: parejas principio-final. **Piden**: un máximo de cosas a la vez.
+- ¿Se puede ordenar? Sí: por hora. ¿Se pierde algo? No.
+- Principio y final: **intervalos**. Es el [barrido](/patrones-de-entrevista/intervalos/reto): cada entrada suma 1 y cada salida resta 1.
+
+Treinta segundos, y sabes por dónde ir.
+
+## Inténtalo
+
+<Clasifica titulo="¿Qué probarías primero?" pide="Quita la historia y busca la pista." opciones={["Dos punteros o ventana", "Grafo", "Programación dinámica", "Mapa o conjunto"]} casos={[{ texto: "Una serie de sensores guarda la temperatura cada minuto. ¿Cuál es el rato más largo en que no varió más de 2 grados?", es: "Dos punteros o ventana", porque: "Es un tramo seguido, el más largo." }, { texto: "En una oficina, un rumor pasa cada día de cada persona a sus amistades. ¿Cuándo lo saben todos?", es: "Grafo", porque: "Personas y relaciones: anchura." }, { texto: "Dos huellas en una lista de un millón. ¿Alguna está repetida?", es: "Mapa o conjunto", porque: "«¿Ya la he visto?»." }, { texto: "Tienes 100 euros y platos con precio y gusto. ¿Cuál es el mayor gusto posible?", es: "Programación dinámica", porque: "Es una mochila: elegir con un límite." }, { texto: "¿Qué dos productos ordenados por precio suman justo el vale?", es: "Dos punteros o ventana", porque: "Ordenado y una pareja." }]} />
+
+## Dudas frecuentes
+
+**¿Y si encajan dos patrones?** Es normal: hay problemas con varias soluciones. Empieza por la que sepas escribir mejor.
+
+**¿Y si no encaja ninguno?** Haz la fuerza bruta y mira **qué trabajo se repite**. Es la lección 67.4.
+
+<Ojo>
+
+**No digas «esto es ventana deslizante» y te pongas a escribir.** Di **por qué**: «piden un tramo seguido, y al alargarlo la condición solo puede empeorar». Si no sabes el porqué, puede que no lo sea. Con números negativos, por ejemplo, la suma de una ventana no funciona.
+
+</Ojo>
+
+## En resumen
+
+- **Qué datos hay y qué piden.** Lo demás es historia.
+- Seis preguntas, **en orden**.
+- El **tamaño** dice qué coste esperan.

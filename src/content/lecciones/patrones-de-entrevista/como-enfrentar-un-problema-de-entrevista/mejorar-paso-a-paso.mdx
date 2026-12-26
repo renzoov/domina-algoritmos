@@ -1,0 +1,122 @@
+---
+minutos: 13
+resumen: "De n³ a n en tres pasos. Las mejoras no aparecen por inspiración: se busca qué trabajo sobra."
+preguntas:
+  - pregunta: "¿Qué te preguntas al mirar la fuerza bruta?"
+    opciones:
+      - texto: "¿Qué trabajo se repite o sobra?"
+        bien: true
+      - texto: "¿Qué lenguaje es más rápido?"
+      - texto: "¿Cómo la escribo más corta?"
+    explica: "Código más corto no es más rápido."
+  - pregunta: "¿Por qué se salta un número si el anterior está?"
+    opciones:
+      - texto: "Porque está repetido"
+      - texto: "Porque ya se contará desde un comienzo mejor"
+        bien: true
+      - texto: "Porque es impar"
+    explica: "Una racha solo hay que contarla desde su principio."
+  - pregunta: "Hay un bucle dentro de otro. ¿Es siempre O(n²)?"
+    opciones:
+      - texto: "Sí"
+      - texto: "No: hay que contar cuántas vueltas da en total"
+        bien: true
+      - texto: "Solo con listas"
+    explica: "Aquí el de dentro da n vueltas en total, no n por cada una."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Seguimos con los números seguidos más largos. La fuerza bruta cuesta `O(n³)`. Vamos a bajarla.
+
+## Míralo paso a paso
+
+<Dibujo id="ent-seguidos" />
+
+Elige las dos versiones y compara el número de **miradas**: 67 contra 12, con solo seis números.
+
+## Paso 1: quitar la búsqueda
+
+¿Qué hace la fuerza bruta una y otra vez? Preguntar «¿está este número?» recorriendo la lista. Eso es justo lo que un [conjunto](/estructuras-lineales/tablas-hash/reto) contesta en `O(1)`.
+
+Se mete todo en un conjunto. Pasamos de `O(n³)` a **`O(n²)`**, cambiando dos líneas.
+
+## Paso 2: ¿y si estuviera ordenada?
+
+Es la pregunta que hay que hacerse siempre. Ordenada, `3 4 5 6 8 20`: una pasada, contando mientras cada uno sea el anterior más uno. **`O(n log n)`**.
+
+Es una solución muy buena y fácil de escribir. Muchas entrevistas acaban bien aquí. Cuidado con los repetidos: hay que saltarlos sin cortar la racha.
+
+## Paso 3: quitar lo que se cuenta dos veces
+
+Volvamos al conjunto. Desde el 3 contamos 3, 4, 5, 6. Desde el 4 contamos 4, 5, 6. Desde el 5… Se cuenta lo mismo **muchas veces**.
+
+Solo interesa el **principio** de cada racha. ¿Cómo se sabe que x es un principio? Porque **x − 1 no está**. Una pregunta de `O(1)`, y todos los demás se saltan.
+
+## El código
+
+<ElCodigo algoritmo="entrevista-mejor" />
+
+## ¿No sigue habiendo un bucle dentro de otro?
+
+Sí, y aun así es **`O(n)`**. No multipliques sin mirar: **cuenta cuántas vueltas da el de dentro en total**. Solo se cuenta desde los principios, y cada número pertenece a **una** racha. En total, da como mucho n vueltas, sumadas todas.
+
+Es la explicación que van a pedirte. Practícala en voz alta.
+
+| Versión | Tiempo | Memoria | Con un millón de números |
+|---|---|---|---|
+| Fuerza bruta | O(n³) | O(1) | nunca acabaría |
+| Con conjunto | O(n²) | O(n) | horas |
+| Ordenando | O(n log n) | según el orden | menos de un segundo, más o menos |
+| Solo principios | **O(n)** | O(n) | menos de un segundo, más o menos |
+
+## Las preguntas que hacen bajar
+
+| Pregunta | Mejora |
+|---|---|
+| ¿Busco algo muchas veces? | conjunto o mapa |
+| ¿Y si estuviera ordenada? | dos punteros, búsqueda binaria |
+| ¿Vuelvo a calcular lo mismo? | guardarlo: sumas acumuladas, memoria |
+| ¿Cuento lo mismo desde varios sitios? | contar solo desde uno |
+| ¿Puedo **no mirar** algo? | podar, parar antes |
+| ¿Cambio memoria por tiempo? | casi todas las de arriba |
+
+Son las seis que más se usan. Pásalas en orden cuando tengas la lenta delante.
+
+## ¿Cuándo parar?
+
+Hay un **suelo**: para saber la respuesta hay que mirar cada número al menos una vez, así que menos de `O(n)` es imposible. Dilo: «no se puede bajar de n, porque hay que leerlos todos». Demuestra que sabes que has acabado.
+
+## Inténtalo
+
+¿Cuál es el **menor entero positivo** que no está en la lista? Con 3, 4, −1, 1, es el 2.
+
+Hazlo por escalones:
+
+1. Bruta: para 1, 2, 3… busca en la lista. `O(n²)`.
+2. Con conjunto: `O(n)`, y `O(n)` de memoria.
+3. ¿Sin memoria? La respuesta está entre 1 y n + 1. La propia lista tiene n sitios: pon cada número x en la posición x − 1. Después, el primer sitio con un número que no toca es la respuesta.
+
+<Construyelo ejercicio="primer-numero-libre" pide="La versión 2 pasa todas las pruebas. La 3 es muy famosa: inténtala cuando tengas la 2." />
+
+## Dudas frecuentes
+
+**¿Tengo que llegar siempre a la mejor?** No. Llegar a una buena, sabiendo que hay otra y explicando la diferencia, es un gran resultado.
+
+**¿La de menos coste es siempre mejor?** Con datos pequeños, no se nota. Y la de ordenar gasta menos memoria. Di las ventajas de cada una.
+
+<Ojo>
+
+**Mejora de una en una y sin romper lo anterior.** Cambiar tres cosas a la vez es la forma más rápida de acabar sin nada que funcione.
+
+</Ojo>
+
+## En resumen
+
+- Busca el trabajo que **se repite**.
+- Dos bucles no son siempre n²: **cuenta el total**.
+- Conoce el **suelo**: así sabes que has terminado.

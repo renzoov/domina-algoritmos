@@ -1,0 +1,47 @@
+> viejo leche
+> viejo pan
+> viejo huevos
+> viejo arroz
+> viejo sal
+> nuevo leche
+> nuevo huevos
+> nuevo queso
+> nuevo arroz
+> nuevo sal
+> nuevo miel
+> diff 1
+--- viejo
++++ nuevo
+@@ -1,5 +1,6 @@
+ leche
+-pan
+ huevos
++queso
+ arroz
+ sal
++miel
+> diff 0
+--- viejo
++++ nuevo
+@@ -2,1 +1,0 @@
+-pan
+@@ -3,0 +3,1 @@
++queso
+@@ -5,0 +6,1 @@
++miel
+> diff 3
+--- viejo
++++ nuevo
+@@ -1,5 +1,6 @@
+ leche
+-pan
+ huevos
++queso
+ arroz
+ sal
++miel
+> limpia
+> viejo a
+> nuevo a
+> diff 3
+sin cambios

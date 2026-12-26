@@ -1,0 +1,101 @@
+%% python
+def primer_libre(numeros):
+    n = len(numeros)
+    for i in range(n):                      # cada x, a la casilla x − 1
+        while 1 <= numeros[i] <= n and numeros[numeros[i] - 1] != numeros[i]:
+            x = numeros[i]
+            numeros[i], numeros[x - 1] = numeros[x - 1], x
+    return next((i + 1 for i in range(n) if numeros[i] != i + 1), n + 1)
+%% javascript
+function primerLibre(numeros) {
+  const n = numeros.length;
+  for (let i = 0; i < n; i++) { // cada x, a la casilla x − 1
+    while (numeros[i] >= 1 && numeros[i] <= n && numeros[numeros[i] - 1] !== numeros[i]) {
+      const x = numeros[i];
+      numeros[i] = numeros[x - 1];
+      numeros[x - 1] = x;
+    }
+  }
+  const fuera = numeros.findIndex((x, i) => x !== i + 1); // la primera que no tiene el suyo
+  return fuera === -1 ? n + 1 : fuera + 1;
+}
+%% typescript
+function primerLibre(numeros: number[]): number {
+  const n = numeros.length;
+  for (let i = 0; i < n; i++) {             // cada x, a la casilla x − 1
+    while (numeros[i] >= 1 && numeros[i] <= n && numeros[numeros[i] - 1] !== numeros[i]) {
+      const x = numeros[i];
+      numeros[i] = numeros[x - 1];
+      numeros[x - 1] = x;
+    }
+  }
+  const fuera = numeros.findIndex((x, i) => x !== i + 1); // la primera que no tiene el suyo
+  return fuera === -1 ? n + 1 : fuera + 1;
+}
+%% java
+static int primerLibre(int[] numeros) {
+    int n = numeros.length;
+    for (int i = 0; i < n; i++)             // cada x, a la casilla x − 1
+        while (numeros[i] >= 1 && numeros[i] <= n && numeros[numeros[i] - 1] != numeros[i]) {
+            int x = numeros[i];
+            numeros[i] = numeros[x - 1];
+            numeros[x - 1] = x;
+        }
+    int libre = 1;
+    while (libre <= n && numeros[libre - 1] == libre) libre++;  // la primera que no tiene el suyo
+    return libre;
+}
+%% csharp
+static int PrimerLibre(int[] numeros)
+{
+    int n = numeros.Length;
+    for (int i = 0; i < n; i++)             // cada x, a la casilla x − 1
+        while (numeros[i] >= 1 && numeros[i] <= n && numeros[numeros[i] - 1] != numeros[i])
+        {
+            int x = numeros[i];
+            (numeros[i], numeros[x - 1]) = (numeros[x - 1], x);
+        }
+    int libre = 1;
+    while (libre <= n && numeros[libre - 1] == libre) libre++;  // la primera que no tiene el suyo
+    return libre;
+}
+%% go
+func primerLibre(numeros []int) int {
+	n := len(numeros)
+	for i := range numeros { // cada x, a la casilla x − 1
+		for x := numeros[i]; x >= 1 && x <= n && numeros[x-1] != x; x = numeros[i] {
+			numeros[i], numeros[x-1] = numeros[x-1], x
+		}
+	}
+	for i, x := range numeros {
+		if x != i+1 { // la primera casilla que no tiene el suyo
+			return i + 1
+		}
+	}
+	return n + 1
+}
+%% rust
+fn primer_libre(numeros: &[i32]) -> usize {
+    let mut xs = numeros.to_vec();
+    let n = xs.len();
+    for i in 0..n {                         // cada x, a la casilla x − 1
+        while (1..=n as i32).contains(&xs[i]) && xs[xs[i] as usize - 1] != xs[i] {
+            let sitio = xs[i] as usize - 1;
+            xs.swap(i, sitio);
+        }
+    }
+    // La primera casilla que no tiene el suyo
+    (0..n).find(|&i| xs[i] != i as i32 + 1).unwrap_or(n) + 1
+}
+%% php
+function primerLibre(array $numeros): int {
+    $n = count($numeros);
+    for ($i = 0; $i < $n; $i++) {           // cada $x, a la casilla $x − 1
+        while (($x = $numeros[$i]) >= 1 && $x <= $n && $numeros[$x - 1] !== $x) {
+            $numeros[$i] = $numeros[$x - 1];
+            $numeros[$x - 1] = $x;
+        }
+    }
+    foreach ($numeros as $i => $x) if ($x !== $i + 1) return $i + 1; // no tiene el suyo
+    return $n + 1;
+}

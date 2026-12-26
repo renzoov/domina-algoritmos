@@ -1,0 +1,196 @@
+%% python
+from collections import deque
+
+def salir(mapa):
+    f, c = next((f, fila.index("S")) for f, fila in enumerate(mapa) if "S" in fila)
+    cola, vistas = deque([(f, c, False, 0)]), {(f, c, False)}
+    while cola:
+        f, c, llave, pasos = cola.popleft()
+        if mapa[f][c] == "E":
+            return pasos
+        for x, y in ((f + 1, c), (f - 1, c), (f, c + 1), (f, c - 1)):
+            if not (0 <= x < len(mapa) and 0 <= y < len(mapa[0])):
+                continue
+            casilla = mapa[x][y]
+            if casilla == "#" or casilla == "P" and not llave:
+                continue
+            estado = (x, y, llave or casilla == "k")    # con llave, la misma casilla es otra
+            if estado not in vistas:
+                vistas.add(estado)
+                cola.append((*estado, pasos + 1))
+    return -1
+%% javascript
+function salir(mapa) {
+  const f0 = mapa.findIndex((fila) => fila.includes("S"));
+  let capa = [[f0, mapa[f0].indexOf("S"), false]];
+  const vistas = new Set([String(capa[0])]);
+  for (let pasos = 0; capa.length > 0; pasos++) {
+    const nueva = [];
+    for (const [f, c, llave] of capa) {
+      if (mapa[f][c] === "E") return pasos;
+      for (const [x, y] of [[f + 1, c], [f - 1, c], [f, c + 1], [f, c - 1]]) {
+        const casilla = mapa[x]?.[y] ?? "#";
+        if (casilla === "#" || (casilla === "P" && !llave)) continue;
+        const estado = [x, y, llave || casilla === "k"];
+        if (vistas.has(String(estado))) continue; // con llave, la misma casilla es otra
+        vistas.add(String(estado));
+        nueva.push(estado);
+      }
+    }
+    capa = nueva;
+  }
+  return -1;
+}
+%% typescript
+function salir(mapa: string[]): number {
+  const f0 = mapa.findIndex((fila) => fila.includes("S"));
+  let capa: [number, number, boolean][] = [[f0, mapa[f0].indexOf("S"), false]];
+  const vistas = new Set([String(capa[0])]);
+  for (let pasos = 0; capa.length > 0; pasos++) {
+    const nueva: typeof capa = [];
+    for (const [f, c, llave] of capa) {
+      if (mapa[f][c] === "E") return pasos;
+      for (const [x, y] of [[f + 1, c], [f - 1, c], [f, c + 1], [f, c - 1]]) {
+        const casilla = mapa[x]?.[y] ?? "#";
+        if (casilla === "#" || (casilla === "P" && !llave)) continue;
+        const estado: [number, number, boolean] = [x, y, llave || casilla === "k"];
+        if (vistas.has(String(estado))) continue; // con llave, la misma casilla es otra
+        vistas.add(String(estado));
+        nueva.push(estado);
+      }
+    }
+    capa = nueva;
+  }
+  return -1;
+}
+%% java
+import java.util.*;
+
+static int salir(String[] mapa) {
+    int filas = mapa.length, columnas = mapa[0].length();
+    var vista = new boolean[filas][columnas][2];    // con llave, la misma casilla es otra
+    var cola = new ArrayDeque<int[]>();             // [fila, columna, llave, pasos]
+    for (int f = 0; f < filas; f++)
+        if (mapa[f].indexOf('S') >= 0) cola.add(new int[]{f, mapa[f].indexOf('S'), 0, 0});
+    while (!cola.isEmpty()) {
+        int[] p = cola.poll();
+        int f = p[0], c = p[1];
+        if (mapa[f].charAt(c) == 'E') return p[3];
+        for (int[] v : new int[][]{{f + 1, c}, {f - 1, c}, {f, c + 1}, {f, c - 1}}) {
+            int x = v[0], y = v[1];
+            if (x < 0 || y < 0 || x == filas || y == columnas) continue;
+            char casilla = mapa[x].charAt(y);
+            int llave = casilla == 'k' ? 1 : p[2];
+            if (casilla == '#' || casilla == 'P' && llave == 0 || vista[x][y][llave]) continue;
+            vista[x][y][llave] = true;
+            cola.add(new int[]{x, y, llave, p[3] + 1});
+        }
+    }
+    return -1;
+}
+%% csharp
+static int Salir(string[] mapa)
+{
+    int inicio = Array.FindIndex(mapa, fila => fila.Contains('S'));
+    var cola = new Queue<(int, int, bool, int)>([(inicio, mapa[inicio].IndexOf('S'), false, 0)]);
+    var vistas = new HashSet<(int, int, bool)>();       // con llave, la misma casilla es otra
+    while (cola.TryDequeue(out var estado))
+    {
+        var (f, c, llave, pasos) = estado;
+        if (mapa[f][c] == 'E') return pasos;
+        foreach (var (x, y) in new[] { (f + 1, c), (f - 1, c), (f, c + 1), (f, c - 1) })
+        {
+            if (x < 0 || y < 0 || x == mapa.Length || y == mapa[0].Length) continue;
+            char casilla = mapa[x][y];
+            if (casilla == '#' || casilla == 'P' && !llave) continue;
+            bool ahora = llave || casilla == 'k';
+            if (vistas.Add((x, y, ahora))) cola.Enqueue((x, y, ahora, pasos + 1));
+        }
+    }
+    return -1;
+}
+%% go
+import "strings"
+
+func salir(mapa []string) int {
+	type estado struct {
+		f, c  int
+		llave bool
+	}
+	pasos, cola := map[estado]int{}, []estado{} // con llave, la misma casilla es otra
+	for f, fila := range mapa {
+		if c := strings.Index(fila, "S"); c >= 0 {
+			cola = append(cola, estado{f, c, false})
+			pasos[cola[0]] = 0
+		}
+	}
+	for ; len(cola) > 0; cola = cola[1:] {
+		e := cola[0]
+		if mapa[e.f][e.c] == 'E' {
+			return pasos[e]
+		}
+		for _, v := range [][2]int{{e.f + 1, e.c}, {e.f - 1, e.c}, {e.f, e.c + 1}, {e.f, e.c - 1}} {
+			if v[0] < 0 || v[1] < 0 || v[0] == len(mapa) || v[1] == len(mapa[0]) {
+				continue
+			}
+			casilla := mapa[v[0]][v[1]]
+			nuevo := estado{v[0], v[1], e.llave || casilla == 'k'}
+			_, visto := pasos[nuevo]
+			if casilla == '#' || casilla == 'P' && !e.llave || visto {
+				continue
+			}
+			pasos[nuevo] = pasos[e] + 1
+			cola = append(cola, nuevo)
+		}
+	}
+	return -1
+}
+%% rust
+use std::collections::{HashSet, VecDeque};
+
+fn salir(mapa: &[&str]) -> i32 {
+    let m: Vec<&[u8]> = mapa.iter().map(|f| f.as_bytes()).collect();
+    let (f, c) = (0..m.len()).find_map(|f| Some((f, mapa[f].find('S')?))).unwrap();
+    let mut cola = VecDeque::from([(f, c, false, 0)]);
+    let mut vistas = HashSet::from([(f, c, false)]); // con llave, la misma casilla es otra
+    while let Some((f, c, llave, pasos)) = cola.pop_front() {
+        if m[f][c] == b'E' {
+            return pasos;
+        }
+        for (x, y) in [(f + 1, c), (f.wrapping_sub(1), c), (f, c + 1), (f, c.wrapping_sub(1))] {
+            let casilla = m.get(x).and_then(|fila| fila.get(y)).copied().unwrap_or(b'#');
+            if casilla == b'#' || casilla == b'P' && !llave {
+                continue;
+            }
+            let ahora = llave || casilla == b'k';
+            if vistas.insert((x, y, ahora)) {
+                cola.push_back((x, y, ahora, pasos + 1));
+            }
+        }
+    }
+    -1
+}
+%% php
+function salir(array $mapa): int {
+    $capa = [];
+    foreach ($mapa as $f => $fila) {
+        if (($c = strpos($fila, 'S')) !== false) $capa[] = [$f, $c, 0];
+    }
+    $vistas = [];                           // con llave, la misma casilla es otra
+    for ($pasos = 0; $capa; $pasos++) {
+        $nueva = [];
+        foreach ($capa as [$f, $c, $llave]) {
+            if ($mapa[$f][$c] === 'E') return $pasos;
+            foreach ([[$f + 1, $c], [$f - 1, $c], [$f, $c + 1], [$f, $c - 1]] as [$x, $y]) {
+                $casilla = $y < 0 ? '#' : $mapa[$x][$y] ?? '#';
+                if ($casilla === '#' || ($casilla === 'P' && !$llave)) continue;
+                $ahora = $casilla === 'k' ? 1 : $llave;
+                if (isset($vistas["$x,$y,$ahora"])) continue;
+                $vistas["$x,$y,$ahora"] = true;
+                $nueva[] = [$x, $y, $ahora];
+            }
+        }
+        $capa = $nueva;
+    }
+    return -1;
+}

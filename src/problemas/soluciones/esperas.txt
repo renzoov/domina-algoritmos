@@ -1,0 +1,85 @@
+%% python
+def esperas(llegadas, duraciones):
+    libre, salida = 0, []                   # cuándo queda libre la caja
+    for llega, dura in zip(llegadas, duraciones):
+        empieza = max(libre, llega)
+        salida.append(empieza - llega)
+        libre = empieza + dura
+    return salida
+%% javascript
+function esperas(llegadas, duraciones) {
+  let libre = 0; // cuándo queda libre la caja
+  return llegadas.map((llega, i) => {
+    const empieza = Math.max(libre, llega);
+    libre = empieza + duraciones[i];
+    return empieza - llega;
+  });
+}
+%% typescript
+function esperas(llegadas: number[], duraciones: number[]): number[] {
+  let libre = 0;                            // cuándo queda libre la caja
+  return llegadas.map((llega, i) => {
+    const empieza = Math.max(libre, llega);
+    libre = empieza + duraciones[i];
+    return empieza - llega;
+  });
+}
+%% java
+static int[] esperas(int[] llegadas, int[] duraciones) {
+    int[] salida = new int[llegadas.length];
+    int libre = 0;                          // cuándo queda libre la caja
+    for (int i = 0; i < salida.length; i++) {
+        int empieza = Math.max(libre, llegadas[i]);
+        salida[i] = empieza - llegadas[i];
+        libre = empieza + duraciones[i];
+    }
+    return salida;
+}
+%% csharp
+static int[] Esperas(int[] llegadas, int[] duraciones)
+{
+    var salida = new int[llegadas.Length];
+    int libre = 0;                          // cuándo queda libre la caja
+    for (int i = 0; i < salida.Length; i++)
+    {
+        int empieza = Math.Max(libre, llegadas[i]);
+        salida[i] = empieza - llegadas[i];
+        libre = empieza + duraciones[i];
+    }
+    return salida;
+}
+%% go
+func esperas(llegadas, duraciones []int) []int {
+	salida := make([]int, len(llegadas))
+	libre := 0 // cuándo queda libre la caja
+	for i, llega := range llegadas {
+		empieza := max(libre, llega)
+		salida[i] = empieza - llega
+		libre = empieza + duraciones[i]
+	}
+	return salida
+}
+%% rust
+fn esperas(llegadas: &[i32], duraciones: &[i32]) -> Vec<i32> {
+    let mut libre = 0;                      // cuándo queda libre la caja
+    llegadas
+        .iter()
+        .zip(duraciones)
+        .map(|(&llega, &dura)| {
+            let empieza = libre.max(llega);
+            libre = empieza + dura;
+            empieza - llega
+        })
+        .collect()
+}
+%% php
+function esperas(array $llegadas, array $duraciones): array {
+    $libre = 0;                             // cuándo queda libre la caja
+    $salida = [];
+    foreach ($llegadas as $i => $llega) {
+        $empieza = max($libre, $llega);
+        $salida[] = $empieza - $llega;
+        $libre = $empieza + $duraciones[$i];
+    }
+    return $salida;
+}

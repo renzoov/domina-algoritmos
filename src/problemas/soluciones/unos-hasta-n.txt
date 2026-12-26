@@ -1,0 +1,61 @@
+%% python
+def unos(n):
+    veces = [0] * (n + 1)
+    for i in range(1, n + 1):
+        veces[i] = veces[i >> 1] + (i & 1)  # los de su mitad, más el último bit
+    return veces
+%% javascript
+function unos(n) {
+  const veces = [0];
+  for (let i = 1; i <= n; i++) {
+    veces[i] = veces[i >> 1] + (i & 1); // los de su mitad, más el último bit
+  }
+  return veces;
+}
+%% typescript
+function unos(n: number): number[] {
+  const veces = [0];
+  for (let i = 1; i <= n; i++) {
+    veces[i] = veces[i >> 1] + (i & 1);     // los de su mitad, más el último bit
+  }
+  return veces;
+}
+%% java
+static int[] unos(int n) {
+    int[] veces = new int[n + 1];
+    for (int i = 1; i <= n; i++)
+        veces[i] = veces[i >> 1] + (i & 1); // los de su mitad, más el último bit
+    return veces;
+}
+%% csharp
+static int[] Unos(int n)
+{
+    var veces = new int[n + 1];
+    for (int i = 1; i <= n; i++)
+        veces[i] = veces[i >> 1] + (i & 1); // los de su mitad, más el último bit
+    return veces;
+}
+%% go
+func unos(n int) []int {
+	veces := make([]int, n+1)
+	for i := 1; i <= n; i++ {
+		veces[i] = veces[i>>1] + i&1 // los de su mitad, más el último bit
+	}
+	return veces
+}
+%% rust
+fn unos(n: i32) -> Vec<usize> {
+    let mut veces = vec![0; n as usize + 1];
+    for i in 1..veces.len() {
+        veces[i] = veces[i >> 1] + (i & 1); // los de su mitad, más el último bit
+    }
+    veces
+}
+%% php
+function unos(int $n): array {
+    $veces = [0];
+    for ($i = 1; $i <= $n; $i++) {
+        $veces[$i] = $veces[$i >> 1] + ($i & 1); // los de su mitad, más el último bit
+    }
+    return $veces;
+}

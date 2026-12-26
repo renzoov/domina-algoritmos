@@ -1,0 +1,94 @@
+%% python
+from collections import Counter
+
+def cuenta(numeros, meta):
+    grupos = Counter({0: 1})                # suma => cuántos grupos la dan
+    for x in numeros:
+        nuevos = grupos.copy()              # sin x…
+        for suma, n in grupos.items():
+            nuevos[suma + x] += n           # …o con x
+        grupos = nuevos
+    return grupos[meta]
+%% javascript
+function cuenta(numeros, meta) {
+  let grupos = new Map([[0, 1]]); // suma => cuántos grupos la dan
+  for (const x of numeros) {
+    const nuevos = new Map(grupos); // sin x…
+    for (const [suma, n] of grupos) nuevos.set(suma + x, (nuevos.get(suma + x) ?? 0) + n); // …o con x
+    grupos = nuevos;
+  }
+  return grupos.get(meta) ?? 0;
+}
+%% typescript
+function cuenta(numeros: number[], meta: number): number {
+  let grupos = new Map([[0, 1]]);           // suma => cuántos grupos la dan
+  for (const x of numeros) {
+    const nuevos = new Map(grupos);         // sin x…
+    for (const [suma, n] of grupos) nuevos.set(suma + x, (nuevos.get(suma + x) ?? 0) + n); // …o con x
+    grupos = nuevos;
+  }
+  return grupos.get(meta) ?? 0;
+}
+%% java
+import java.util.*;
+
+static int cuenta(int[] numeros, int meta) {
+    var grupos = new HashMap<>(Map.of(0, 1));       // suma => cuántos grupos la dan
+    for (int x : numeros) {
+        var nuevos = new HashMap<>(grupos);         // sin x…
+        grupos.forEach((suma, n) -> nuevos.merge(suma + x, n, Integer::sum));   // …o con x
+        grupos = nuevos;
+    }
+    return grupos.getOrDefault(meta, 0);
+}
+%% csharp
+static int Cuenta(int[] numeros, int meta)
+{
+    var grupos = new Dictionary<int, int> { [0] = 1 };      // suma => cuántos grupos la dan
+    foreach (int x in numeros)
+    {
+        var nuevos = new Dictionary<int, int>(grupos);      // sin x…
+        foreach (var (suma, n) in grupos)
+            nuevos[suma + x] = nuevos.GetValueOrDefault(suma + x) + n;  // …o con x
+        grupos = nuevos;
+    }
+    return grupos.GetValueOrDefault(meta);
+}
+%% go
+import "maps"
+
+func cuenta(numeros []int, meta int) int {
+	grupos := map[int]int{0: 1} // suma => cuántos grupos la dan
+	for _, x := range numeros {
+		nuevos := maps.Clone(grupos) // sin x…
+		for suma, n := range grupos {
+			nuevos[suma+x] += n // …o con x
+		}
+		grupos = nuevos
+	}
+	return grupos[meta]
+}
+%% rust
+use std::collections::HashMap;
+
+fn cuenta(numeros: &[i32], meta: i32) -> i32 {
+    let mut grupos = HashMap::from([(0, 1)]); // suma => cuántos grupos la dan
+    for x in numeros {
+        for (suma, n) in grupos.clone() {   // lo que ya había es «sin x»
+            *grupos.entry(suma + x).or_insert(0) += n; // y se le añade «con x»
+        }
+    }
+    *grupos.get(&meta).unwrap_or(&0)
+}
+%% php
+function cuenta(array $numeros, int $meta): int {
+    $grupos = [0 => 1];                     // suma => cuántos grupos la dan
+    foreach ($numeros as $x) {
+        $nuevos = $grupos;                  // sin $x…
+        foreach ($grupos as $suma => $n) {
+            $nuevos[$suma + $x] = ($nuevos[$suma + $x] ?? 0) + $n; // …o con $x
+        }
+        $grupos = $nuevos;
+    }
+    return $grupos[$meta] ?? 0;
+}

@@ -1,0 +1,133 @@
+%% python
+def sobrante(n, cables):
+    jefe = list(range(n))
+
+    def busca(x):
+        while jefe[x] != x:
+            jefe[x] = jefe[jefe[x]]         # acorta el camino para la próxima
+            x = jefe[x]
+        return x
+
+    for a, b in cables:
+        x, y = busca(a), busca(b)
+        if x == y:                          # ya estaban unidas: este sobra
+            return [a, b]
+        jefe[x] = y
+    return []
+%% javascript
+function sobrante(n, cables) {
+  const jefe = Array.from({ length: n }, (_, i) => i);
+  const busca = (x) => {
+    while (jefe[x] !== x) x = jefe[x] = jefe[jefe[x]]; // acorta el camino para la próxima
+    return x;
+  };
+  for (const [a, b] of cables) {
+    const x = busca(a), y = busca(b);
+    if (x === y) return [a, b]; // ya estaban unidas: este sobra
+    jefe[x] = y;
+  }
+  return [];
+}
+%% typescript
+function sobrante(n: number, cables: number[][]): number[] {
+  const jefe = Array.from({ length: n }, (_, i) => i);
+  const busca = (x: number): number => {
+    while (jefe[x] !== x) x = jefe[x] = jefe[jefe[x]]; // acorta el camino para la próxima
+    return x;
+  };
+  for (const [a, b] of cables) {
+    const x = busca(a), y = busca(b);
+    if (x === y) return [a, b];             // ya estaban unidas: este sobra
+    jefe[x] = y;
+  }
+  return [];
+}
+%% java
+static int[] sobrante(int n, int[][] cables) {
+    int[] jefe = new int[n];
+    for (int i = 0; i < n; i++) jefe[i] = i;
+    for (int[] c : cables) {
+        int x = busca(jefe, c[0]), y = busca(jefe, c[1]);
+        if (x == y) return c;               // ya estaban unidas: este sobra
+        jefe[x] = y;
+    }
+    return new int[0];
+}
+
+static int busca(int[] jefe, int x) {
+    while (jefe[x] != x) x = jefe[x] = jefe[jefe[x]];   // acorta el camino para la próxima
+    return x;
+}
+%% csharp
+static int[] Sobrante(int n, int[][] cables)
+{
+    int[] jefe = Enumerable.Range(0, n).ToArray();
+    int Busca(int x)
+    {
+        while (jefe[x] != x) x = jefe[x] = jefe[jefe[x]];   // acorta el camino
+        return x;
+    }
+    foreach (var c in cables)
+    {
+        int x = Busca(c[0]), y = Busca(c[1]);
+        if (x == y) return c;               // ya estaban unidas: este sobra
+        jefe[x] = y;
+    }
+    return [];
+}
+%% go
+func sobrante(n int, cables [][]int) []int {
+	jefe := make([]int, n)
+	for i := range jefe {
+		jefe[i] = i
+	}
+	busca := func(x int) int {
+		for jefe[x] != x {
+			jefe[x] = jefe[jefe[x]] // acorta el camino para la próxima
+			x = jefe[x]
+		}
+		return x
+	}
+	for _, c := range cables {
+		x, y := busca(c[0]), busca(c[1])
+		if x == y { // ya estaban unidas: este sobra
+			return c
+		}
+		jefe[x] = y
+	}
+	return []int{}
+}
+%% rust
+fn sobrante(n: i32, cables: &[Vec<i32>]) -> Vec<i32> {
+    fn busca(jefe: &mut [usize], mut x: usize) -> usize {
+        while jefe[x] != x {
+            jefe[x] = jefe[jefe[x]];        // acorta el camino para la próxima
+            x = jefe[x];
+        }
+        x
+    }
+    let mut jefe: Vec<usize> = (0..n as usize).collect();
+    for c in cables {
+        let (x, y) = (busca(&mut jefe, c[0] as usize), busca(&mut jefe, c[1] as usize));
+        if x == y {
+            return c.clone();               // ya estaban unidas: este sobra
+        }
+        jefe[x] = y;
+    }
+    vec![]
+}
+%% php
+function sobrante(int $n, array $cables): array {
+    $jefe = range(0, $n - 1);
+    $busca = function (int $x) use (&$jefe): int {
+        while ($jefe[$x] !== $x) $x = $jefe[$x] = $jefe[$jefe[$x]]; // acorta el camino
+        return $x;
+    };
+    foreach ($cables as [$a, $b]) {
+        $x = $busca($a);
+        $y = $busca($b);
+        if ($x === $y) return [$a, $b];     // ya estaban unidas: este sobra
+        $jefe[$x] = $y;
+    }
+    return [];
+}

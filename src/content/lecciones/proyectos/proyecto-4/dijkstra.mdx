@@ -1,0 +1,98 @@
+---
+minutos: 14
+resumen: "El camino más corto entre dos esquinas de tu ciudad. El de siempre, pero con calles que tienen nombre."
+preguntas:
+  - pregunta: "¿Qué se guarda para poder reconstruir el camino?"
+    opciones:
+      - texto: "Todos los caminos"
+      - texto: "De cada cruce, desde cuál se llegó"
+        bien: true
+      - texto: "Nada"
+    explica: "Desde el destino, se tira del hilo hacia atrás."
+  - pregunta: "¿Por qué un cruce puede estar dos veces en la cola?"
+    opciones:
+      - texto: "Porque se encontró después un camino más corto"
+        bien: true
+      - texto: "Por un error"
+      - texto: "Porque tiene dos calles"
+    explica: "La copia vieja se ignora al salir."
+  - pregunta: "¿Cuándo se puede parar?"
+    opciones:
+      - texto: "Cuando se ve el destino por primera vez"
+      - texto: "Cuando el destino sale de la cola"
+        bien: true
+      - texto: "Al vaciar la cola"
+    explica: "Antes todavía podría mejorar."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+Del cruce 114 al 110. En línea recta hay una calle perfecta… de un solo sentido, y **en contra**. Hay que dar la vuelta. ¿Por dónde?
+
+## Míralo paso a paso
+
+<Dibujo id="pro-ruta" />
+
+## La idea
+
+[Dijkstra](/grafos/caminos-mas-cortos/dijkstra-con-monticulo) crece como una mancha de agua: siempre sale el cruce **más cercano al origen** de los que faltan. Cuando un cruce sale, su distancia ya es la definitiva, porque todos los demás están igual o más lejos.
+
+- `llevo`: los metros hasta cada cruce, los mejores vistos.
+- `viene`: desde qué cruce, y **por qué calle**.
+- Un **montículo** con los pendientes.
+
+## El código
+
+<Parte proyecto="proyecto-4" parte="dijkstra" />
+
+La función recibe algo más, `falta`. De momento vale siempre 0. Es la puerta que dejamos abierta para la lección siguiente.
+
+En TypeScript no hay montículo: usamos el del [proyecto 1](/proyectos/proyecto-1/monticulo), con parejas. Ya está escrito y probado. Para eso eran.
+
+## Reconstruir la ruta
+
+Al terminar, `viene` dice de dónde se llegó a cada cruce. Desde el destino, hacia atrás:
+
+`110 ← 100 ← 101 ← 102 ← 103 ← 104 ← 114`
+
+Se le da la vuelta y listo. Con las calles, un detalle: seis tramos no son seis calles. Si la siguiente se llama **igual** que la última, no se repite. Por eso sale «Avenida del Río, Calle Los Pinos, Jirón Norte».
+
+## En el programa
+
+<Consola proyecto="proyecto-4" prueba="3-dijkstra" />
+
+De 114 a 110, **691** metros. De 110 a 114, **445**. En una ciudad, ir y volver no miden lo mismo.
+
+## Tu turno
+
+La orden `ruta a b` contesta tres líneas:
+
+1. Los metros y cuántos cruces **miró**, contando el origen y el destino.
+2. El camino.
+3. Las calles, sin repetir seguidas.
+
+Si no se puede llegar, `no hay ruta`. Prueba 3.
+
+Para que tu cuenta de cruces mirados coincida: para en cuanto **sale** el destino, y si dos cruces empatan, primero el de número menor.
+
+## Dudas frecuentes
+
+**¿Metros o minutos?** Aquí metros. Para minutos, divide cada tramo por la velocidad de su calle. OpenStreetMap a veces trae `maxspeed`; si no, inventa una según el tipo: 30 en una residencial, 50 en una avenida, 100 en una autopista. **El algoritmo no cambia**. Es el [reto](/proyectos/proyecto-4/reto).
+
+**¿Y si digo «no hay ruta» y sí la hay?** Suele ser el borde del recuadro: la calle que une las dos partes quedó fuera. Exporta un poco más grande.
+
+<Ojo>
+
+**No pares al ver el destino por primera vez.** La primera vez que aparece como vecino puede ser por un camino malo. Solo es definitivo al **salir** del montículo.
+
+</Ojo>
+
+## En resumen
+
+- Sale siempre **el más cercano**, y su distancia es definitiva.
+- `viene` guarda el cruce anterior y **la calle**.
+- Se para cuando el destino **sale**, no cuando se ve.

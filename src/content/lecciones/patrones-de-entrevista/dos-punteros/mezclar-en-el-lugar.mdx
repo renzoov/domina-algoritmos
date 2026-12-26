@@ -1,0 +1,111 @@
+---
+minutos: 10
+resumen: "Dos listas ordenadas y el hueco justo. Si empiezas por el final, no hay que mover nada."
+preguntas:
+  - pregunta: "¿Por qué se empieza por el final?"
+    opciones:
+      - texto: "Ahí está el hueco: no se pisa nada"
+        bien: true
+      - texto: "Es más corto"
+      - texto: "Las listas están al revés"
+    explica: "Desde el principio habría que desplazar a."
+  - pregunta: "¿Cuándo se puede parar?"
+    opciones:
+      - texto: "Cuando se acaba a"
+      - texto: "Cuando se acaba b"
+        bien: true
+      - texto: "Siempre hay que recorrer las dos"
+    explica: "Lo que quede de a ya está en su sitio."
+  - pregunta: "¿Qué pasa si se acaba a antes?"
+    opciones:
+      - texto: "Hay un error"
+      - texto: "Se para"
+      - texto: "Se copian los que quedan de b"
+        bien: true
+    explica: "Son los más pequeños, y van delante."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+`a` tiene tres datos ordenados y **tres huecos** detrás: `1 4 7 · · ·`. `b` tiene otros tres: `2 5 6`. Hay que dejarlo todo ordenado **dentro de a**.
+
+Mezclar ya sabes: se comparan los primeros y se toma el menor. Pero el menor va al principio, y el principio de `a` **está ocupado**. Si escribes el 2 en la posición 1, pierdes el 4.
+
+## Míralo paso a paso
+
+<Dibujo id="dos-mezcla" />
+
+## La idea
+
+El hueco está **al final**. Pues empieza por ahí: compara los **últimos** y escribe el **mayor** en el último sitio libre.
+
+Tres índices:
+
+- `i`: el último dato de `a` sin colocar.
+- `j`: el último de `b` sin colocar.
+- `k`: el hueco donde toca escribir.
+
+## El código
+
+<ElCodigo algoritmo="dos-mezcla" />
+
+| Se comparan | Va | k | a |
+|---|---|---|---|
+| 7 y 6 | 7 | 5 | 1 4 7 · · **7** |
+| 4 y 6 | 6 | 4 | 1 4 7 · **6** 7 |
+| 4 y 5 | 5 | 3 | 1 4 7 **5** 6 7 |
+| 4 y 2 | 4 | 2 | 1 4 **4** 5 6 7 |
+| 1 y 2 | 2 | 1 | 1 **2** 4 5 6 7 |
+
+Se acabó `b`. El 1 no se ha tocado, y está bien puesto.
+
+## ¿Nunca se pisa algo?
+
+Es lo que da miedo, y se puede demostrar con una cuenta. El hueco `k` está siempre en `i + j + 1`. Mientras a `b` le quede algo, `j` es 0 o más, así que `k` está **a la derecha** de `i`. Siempre se escribe en un sitio libre o en uno que ya se copió.
+
+## Por qué el ciclo mira solo b
+
+- Si se acaba **b**, lo que queda de `a` ya está al principio y en orden. Fin.
+- Si se acaba **a**, hay que seguir copiando `b`. Por eso está `i >= 0` en la condición: sin ella, se leería la posición −1.
+
+Prueba «5 6» y «1 2» en el dibujo: es justo ese caso.
+
+## Cuánto cuesta
+
+Cada dato se escribe una vez como mucho: **`O(n + m)`**. Memoria: **`O(1)`**.
+
+La alternativa rápida de escribir es copiar `b` detrás y ordenar. Funciona, y cuesta `O((n + m) log(n + m))`. En una entrevista dila primero, y después mejórala.
+
+## La misma idea, en otros sitios
+
+**Escribir desde el final cuando el hueco está al final** aparece más de lo que parece: al cambiar cada espacio por `%20` en un texto con sitio de sobra, o al [insertar en un arreglo](/estructuras-lineales/arreglos/insertar-y-borrar), que mueve empezando por el último.
+
+## Inténtalo
+
+Ahora con dos listas y sin mezclar: un puntero en cada una. ¿Cuál es la diferencia más pequeña entre un número de la primera y uno de la segunda?
+
+<Construyelo ejercicio="diferencia-mas-pequena" pide="Compara los dos actuales y apunta la diferencia. Avanza el menor: si avanzaras el mayor, se alejarían más." />
+
+Con `1 8 15` y `4 11 20`: 1 y 4, tres. 8 y 4, cuatro. 8 y 11, tres. 15 y 11, cuatro. 15 y 20, cinco. La menor es 3, con cinco comparaciones en vez de nueve.
+
+## Dudas frecuentes
+
+**¿Y si no hay hueco?** Mezclar dos mitades seguidas del mismo arreglo, sin memoria extra, se puede, pero es complicado y lento. Por eso el [ordenamiento por mezcla](/buscar-y-ordenar/ordenamiento-por-mezcla/complejidad) usa otra lista.
+
+**¿Qué hago con los iguales?** Con `>` estricto, a igualdad se toma el de `b`, que queda detrás. Los de `a` siguen delante: es **estable**.
+
+<Ojo>
+
+**No confundas cuántos datos tiene a con cuánto mide a.** Aquí mide 6 y tiene 3. Los ceros de detrás son huecos, no datos. Si empiezas con `i` en el último sitio, mezclarás los huecos.
+
+</Ojo>
+
+## En resumen
+
+- El hueco está detrás: **de atrás hacia delante**, tomando el mayor.
+- Se acaba cuando se acaba **b**.
+- `O(n + m)`, sin memoria extra.

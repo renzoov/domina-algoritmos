@@ -1,0 +1,99 @@
+---
+minutos: 12
+resumen: "Doce semanas, unas diez horas cada una. Lo que hace falta para una entrevista y nada más."
+preguntas:
+  - pregunta: "¿Cuántas horas a la semana pide este plan?"
+    opciones:
+      - texto: "Unas diez"
+        bien: true
+      - texto: "Una"
+      - texto: "Cuarenta"
+    explica: "La mitad en lecciones y la mitad en problemas."
+  - pregunta: "Te quedas atrás una semana. ¿Qué haces?"
+    opciones:
+      - texto: "Hacer dos semanas en una"
+      - texto: "Mover la fecha de inicio siete días y seguir"
+        bien: true
+      - texto: "Abandonar"
+    explica: "El plan se adapta a ti, no al revés."
+  - pregunta: "¿Por qué no están las 88 secciones?"
+    opciones:
+      - texto: "Porque sobran"
+      - texto: "Porque para una entrevista bastan 38"
+        bien: true
+      - texto: "Por falta de sitio"
+    explica: "Las demás son para aprender más, no para esta fecha."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Plan from '../../../../components/leccion/Plan.astro';
+
+## El problema
+
+Doce rutas, casi seiscientas lecciones. Mirarlas todas juntas paraliza. «Un poco cada día, lo que me apetezca» tampoco funciona: siempre apetece lo que ya sabes.
+
+## La idea
+
+Un plan contesta por ti cada mañana a la pregunta **«¿y hoy qué hago?»**. Este elige **38 de las 88 secciones**, en un orden en el que cada semana usa lo de las anteriores.
+
+- Unas **64 horas de lecciones**: poco más de 5 a la semana.
+- Unos **100 problemas** del banco: otras 4 o 5 horas.
+
+En total, unas **diez horas por semana**. Una y media al día y un día libre.
+
+## Tu calendario
+
+Pon la fecha en la que empiezas. Las barras se llenan solas cuando marcas una lección como estudiada.
+
+<Plan plan="12" />
+
+La fecha se guarda en este navegador. Para cambiarla, escribe otra.
+
+## Cómo es una semana
+
+Un ejemplo con la semana 5, «Punteros, ventanas y prefijos»:
+
+| Día | Lecciones | Problemas |
+|---|---|---|
+| Lunes | dos de dos punteros | repasos |
+| Martes | dos de dos punteros | 2 de «Dos punteros» |
+| Miércoles | dos de ventana | 2 de «Ventana» |
+| Jueves | dos de ventana | 2 de «Ventana» y repasos |
+| Viernes | dos de prefijos | 2 de «Prefijos» |
+| Sábado | tres de prefijos | 2 **al azar** |
+| Domingo | nada | nada |
+
+Los repasos van **siempre primero**. Son cortos y sostienen lo demás.
+
+## Si vas justo de tiempo
+
+Hay cosas que se pueden recortar sin romper el plan, en este orden:
+
+1. Los retos de las secciones que ya dominas.
+2. La sección 28, tries, y la 45, backtracking, menos sus dos primeras lecciones.
+3. Dos problemas de cada diez.
+
+Lo que **no** se recorta: los repasos y los simulacros de la última semana.
+
+## Y lo que se queda fuera
+
+Árboles rojinegros, flujo máximo, cadenas avanzadas, geometría… Son preciosos y casi nunca caen. Vuelve a ellos **después**, sin prisa. Muchos te gustarán más así.
+
+## Dudas frecuentes
+
+**Ya sé varios de estos temas. ¿Me los salto?** Haz el reto de la sección. Si sale sin mirar nada, márcala y sigue. Si dudas, lee dos o tres lecciones.
+
+**¿Y si tengo entrevista en la semana 8?** Haz la 12 en la 7. Los simulacros valen más que el último tema nuevo.
+
+**¿Sirve si no busco trabajo?** Sí, aunque entonces no tienes por qué correr. Sigue las rutas en orden, a tu ritmo.
+
+<Ojo>
+
+**El plan no es una deuda.** Si pasan diez días sin abrirlo, no sumes lo atrasado. Mueve la fecha y empieza donde lo dejaste. Se abandona mucho más por culpa que por dificultad.
+
+</Ojo>
+
+## En resumen
+
+- **38 secciones**, 100 problemas y diez horas por semana.
+- Los repasos, primero; el domingo, nada.
+- ¿Te retrasas? **Mueve la fecha**.

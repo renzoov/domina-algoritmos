@@ -1,0 +1,122 @@
+---
+minutos: 18
+resumen: "La idea que usa Git: probar con cero cambios, con uno, con dos… Si las versiones se parecen, acaba enseguida."
+preguntas:
+  - pregunta: "En la cuadrícula, ¿qué es un paso en diagonal?"
+    opciones:
+      - texto: "Un cambio"
+      - texto: "Una línea igual en las dos versiones, y es gratis"
+        bien: true
+      - texto: "Un error"
+    explica: "Solo cuentan los pasos a la derecha y hacia abajo."
+  - pregunta: "¿Qué se guarda de cada diagonal?"
+    opciones:
+      - texto: "Hasta dónde se ha llegado lo más lejos posible"
+        bien: true
+      - texto: "Todos los caminos"
+      - texto: "Las líneas distintas"
+    explica: "Con los mismos cambios, estar más lejos nunca es peor."
+  - pregunta: "¿Cuándo es muy rápido?"
+    opciones:
+      - texto: "Con archivos cortos solo"
+      - texto: "Cuando hay pocos cambios"
+        bien: true
+      - texto: "Siempre igual"
+    explica: "Y con dos textos que no se parecen en nada pierde su ventaja."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+Un archivo de 2.000 líneas en el que cambias diez. La tabla rellena **cuatro millones** de casillas. Casi todas hablan de zonas que no tienen nada que ver.
+
+En 1986, Eugene Myers publicó otra forma. Es la que usa Git si no le pides otra. En ese caso da **2.211** pasos.
+
+## La idea
+
+Dibuja una cuadrícula. Arriba, la versión vieja; a la izquierda, la nueva. Sales de la esquina de arriba y quieres llegar a la de abajo.
+
+- **A la derecha**: quitas una de la vieja. Cuesta 1.
+- **Hacia abajo**: pones una de la nueva. Cuesta 1.
+- **En diagonal**, solo si son iguales. **Gratis**.
+
+El camino más barato es el guion con menos cambios.
+
+Y ahora, la pregunta clave: no «cuánto cuesta llegar», sino **«¿hasta dónde llego con 0 cambios? ¿Y con 1? ¿Y con 2?»**. En cuanto uno toca la esquina, ese número es el mínimo.
+
+## Míralo paso a paso
+
+<Dibujo id="pro-myers" />
+
+## Las diagonales
+
+Llama **k** a x − y. Al ir a la derecha, k sube 1. Al bajar, baja 1. En diagonal, **no cambia**.
+
+Con d cambios solo puedes estar en las diagonales de −d a d, de dos en dos. Y de cada una basta con recordar **el punto más lejano**: con los mismos cambios, ir por delante nunca es peor.
+
+Para llegar a la diagonal k con d cambios hay dos formas:
+
+1. Desde la k + 1, **bajando**.
+2. Desde la k − 1, **a la derecha**.
+
+Se coge la que deje más lejos. Después, todas las diagonales gratis que haya.
+
+## El código
+
+<Parte proyecto="proyecto-6" parte="myers" />
+
+`v` guarda, por diagonal, la x más lejana. La y no hace falta: es x − k. Como k puede ser negativa, se le suma `o` para usarla de posición.
+
+## Recuperar el guion
+
+Saber que son 4 cambios no basta: hay que saber **cuáles**. Antes de cada vuelta se guarda una **foto** de `v`. Al final se camina hacia atrás: en cada foto se hace la misma pregunta, ¿llegué bajando o por la derecha?, y se apunta el paso.
+
+## Con «trampa» y «tropas»
+
+El guion es `==--+==+`. Léelo: se queda t, se queda r, fuera a, fuera m, dentro o, se queda p, se queda a, dentro s. Cuatro cambios: 6 + 6 − 2 × 4 = 4. Cuadra con la fórmula.
+
+## En el programa
+
+<Consola proyecto="proyecto-6" prueba="2-myers" />
+
+## Cuánto cuesta
+
+Más o menos, el largo de los textos **por el número de cambios**. Lo que salió aquí, con 2.000 líneas:
+
+| Cambios | Tabla | Myers | Tabla, Python | Myers, Python |
+|---|---|---|---|---|
+| 20 | 4.000.000 casillas | 2.211 pasos | 684 ms | **0,8 ms** |
+| 2.116 | 4.000.000 casillas | 2.242.259 pasos | 730 ms | 1.018 ms |
+
+Con pocos cambios, casi mil veces más rápido. Con más de la mitad del archivo cambiada, empata o pierde. Por suerte, lo normal es lo primero.
+
+Las 20 salen de cambiar 10 líneas: cada una se quita y se pone.
+
+## Tu turno
+
+La orden `myers`: los cambios y, debajo, el guion. Y `compara`, para ver los pasos. Prueba 2.
+
+Un paso es cada diagonal visitada y cada línea igual avanzada. En `compara`, las líneas nuevas se eligen **después** de crear las viejas.
+
+## Dudas frecuentes
+
+**No entiendo la condición de `baja`.** Dice: si estoy en la diagonal más baja, solo puedo venir de arriba. Si estoy en la más alta, solo de la izquierda. En medio, de la que esté más lejos.
+
+**¿Se puede ahorrar memoria?** Las fotos ocupan el cuadrado de los cambios. El propio Myers explicó cómo evitarlo: buscar a la vez desde los dos extremos y partir el problema por donde se tocan.
+
+**¿Y quitar el principio y el final iguales?** Hazlo antes de empezar. Aquí el principio sale gratis de todos modos, pero la cuadrícula queda más pequeña.
+
+<Ojo>
+
+**x puede pasarse de n.** Al ir a la derecha desde el borde se sale de la cuadrícula. No es un fallo, y ese camino no llegará a nada. Pero comprueba los límites **antes** de mirar si dos líneas son iguales.
+
+</Ojo>
+
+## En resumen
+
+- Se prueba con **0, 1, 2… cambios** hasta tocar la esquina.
+- De cada diagonal, solo el punto **más lejano**.
+- Rapidísimo si las versiones **se parecen**.

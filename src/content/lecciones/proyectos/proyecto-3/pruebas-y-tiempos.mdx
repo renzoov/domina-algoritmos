@@ -1,0 +1,100 @@
+---
+minutos: 12
+resumen: "Un buscador puede fallar sin dar ningún error: simplemente no enseña algo. Cómo pillarlo, y cuánto se gana con el índice."
+preguntas:
+  - pregunta: "¿Cuál es el fallo más difícil de ver en un buscador?"
+    opciones:
+      - texto: "Que se cierre"
+      - texto: "Que le falte un resultado"
+        bien: true
+      - texto: "Que tarde"
+    explica: "Nadie echa de menos lo que no sabe que existe."
+  - pregunta: "¿Con qué se compara el índice?"
+    opciones:
+      - texto: "Con recorrer todos los textos, que es lento pero seguro"
+        bien: true
+      - texto: "Con otro índice"
+      - texto: "Con nada"
+    explica: "El juez tiene que ser tonto y fiable."
+  - pregunta: "¿Cuándo compensa preparar un índice?"
+    opciones:
+      - texto: "Siempre"
+      - texto: "Cuando se va a buscar muchas veces"
+        bien: true
+      - texto: "Nunca"
+    explica: "Se paga una vez y se ahorra en cada búsqueda."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+Si tu programa se rompe, te enteras. Pero si un buscador se salta un documento, **nadie se entera**. La persona piensa que no hay más. Es el peor tipo de fallo: el silencioso.
+
+## Un juez tonto
+
+La versión sin índice: leer todos los textos y quedarse con los que tienen todas las palabras. Cuatro líneas, lentísima, imposible de hacer mal.
+
+Se inventan miles de documentos, se busca de las dos formas y se compara. Si no coincide, `DISTINTO`.
+
+## El código
+
+<Parte proyecto="proyecto-3" parte="mide" />
+
+Los documentos salen de juntar sílabas al azar, con semilla. Así las palabras se **repiten**, como en un texto de verdad. Con palabras totalmente inventadas, cada una saldría una vez y la prueba no diría nada.
+
+## Lo que salió aquí
+
+Con 10.000 documentos de 20 palabras, en el mismo ordenador:
+
+| | Preparar | Buscar con índice | Sin índice |
+|---|---|---|---|
+| Python | 385 ms | 28 µs | 17.400 µs |
+| TypeScript | 94 ms | 11 µs | 15.700 µs |
+| Java | 301 ms | 123 µs | 24.500 µs |
+
+µs son millonésimas de segundo. Con índice es **cientos de veces** más rápido. Y si hubiera diez veces más documentos, sin índice tardaría diez veces más; con él, solo lo que creciera la lista de la palabra más rara.
+
+Preparar cuesta como unas **veinte** búsquedas sin índice. Si vas a buscar una vez, no lo hagas. Si vas a buscar cien, no lo dudes.
+
+¿Java más lento que Python? No es el lenguaje: es que mide poco tiempo y su compilador **aún no se ha calentado**. Repite mil veces en vez de cien y verás bajar el número. Es una buena lección sobre medir cosas pequeñas.
+
+## Qué más probar
+
+Una lista para cualquier buscador:
+
+| Caso | Qué debe pasar |
+|---|---|
+| Consulta vacía, o solo signos | `nada`, sin romperse |
+| Una palabra repetida: `gato gato` | lo mismo que `gato` |
+| Mayúsculas y tildes | lo mismo que sin ellas |
+| Un documento vacío | se guarda y no sale nunca |
+| Las palabras en otro orden | los mismos documentos |
+
+Las tres del medio son **propiedades**: no dicen qué debe salir, sino que dos cosas deben salir **iguales**. Se pueden comprobar con miles de consultas al azar, sin saber la respuesta. Lo viste en [pruebas basadas en propiedades](/fundamentos-y-analisis/demostrar-que-un-algoritmo-funciona/pruebas-basadas-en-propiedades).
+
+## Tu turno
+
+Escribe `mide n` y añade a la prueba 1 los casos de la tabla. ¿Pasa alguno por casualidad y no porque lo pensaras?
+
+`gato gato` tiene miga: `con` contesta bien, pero `busca` suma los puntos **dos** veces. ¿Es un fallo? Decide y déjalo escrito en una prueba.
+
+## Datos de verdad
+
+Las sílabas sirven para medir, no para saber si **gusta**. Carga textos tuyos: apuntes, letras, recetas. Uno por archivo, con una orden nueva `carga carpeta`. A los cinco minutos sabrás qué le falta.
+
+## Dudas frecuentes
+
+**¿Por qué cien vueltas con índice y una sin él?** Porque 28 millonésimas no se miden de una en una: el reloj no da para tanto. Se repite y se divide.
+
+<Ojo>
+
+**No midas con textos diminutos.** Con diez documentos, recorrerlos gana al índice. La ventaja aparece al crecer, igual que en todo el curso.
+
+</Ojo>
+
+## En resumen
+
+- Lo que **falta** no avisa: compara con un juez lento.
+- El índice se paga **una vez** y se cobra en cada búsqueda.
+- **Propiedades**: dos consultas que deben dar lo mismo.

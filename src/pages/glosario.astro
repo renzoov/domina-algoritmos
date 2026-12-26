@@ -1,0 +1,34 @@
+---
+// Diccionario: cada término en una frase, con su lección.
+import Pagina from '../components/Pagina.astro';
+import glosario from '../data/glosario.txt?raw';
+import { direcciones } from '../data/temario';
+import { limpia } from '../scripts/busca';
+const listas = await direcciones();
+const terminos = glosario.replace(/\r/g, '').trim().split('\n').map((l) => { const [t, q, url] = l.split(' | '); if (!listas.has(url)) throw new Error(`Diccionario, «${t}»: no existe ${url}`); return { t, q, url, letra: limpia(t)[0].toUpperCase() }; }).sort((a, b) => a.t.localeCompare(b.t, 'es'));
+const letras = [...new Set(terminos.map((x) => x.letra))].sort();
+---
+<Pagina titulo="Diccionario" descripcion={`${terminos.length} términos de algoritmos y estructuras de datos, explicados en una frase y en español.`}>
+  <p>{terminos.length} palabras que salen una y otra vez, cada una en una frase. Pulsa el término para ir a la lección que lo explica entero.</p>
+  <label class="filtro">Filtrar<input type="search" data-filtro autocomplete="off" placeholder="Por ejemplo: cola" /></label>
+  <nav class="letras" aria-label="Letras">{letras.map((l) => <a href={`#letra-${l}`}>{l}</a>)}</nav>
+  <p role="status" data-nada hidden>No está. Prueba en el <a href="/buscar">buscador</a>.</p>
+  {letras.map((l) => <section data-letra><h2 id={`letra-${l}`}>{l}</h2><dl>{terminos.filter((x) => x.letra === l).map((x) => <div data-t={limpia(`${x.t} ${x.q}`)}><dt><a href={x.url}>{x.t}</a></dt><dd>{x.q}</dd></div>)}</dl></section>)}
+</Pagina>
+<script>
+  import { limpia } from '../scripts/busca';
+  const caja = document.querySelector<HTMLInputElement>('[data-filtro]')!;
+  const filtra = () => {
+    const q = limpia(caja.value); let hay = false;
+    document.querySelectorAll<HTMLElement>('[data-letra]').forEach((s) => { let v = false; s.querySelectorAll<HTMLElement>('[data-t]').forEach((d) => { const si = d.dataset.t!.includes(q); d.hidden = !si; v ||= si; }); s.hidden = !v; hay ||= v; });
+    document.querySelector<HTMLElement>('[data-nada]')!.hidden = hay;
+  };
+  caja.oninput = filtra; filtra();
+</script>
+<style>
+  .filtro { display: grid; gap: 4px; max-width: 380px; font-weight: 600; }
+  .letras { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0; } .letras a { display: grid; place-items: center; min-width: 40px; min-height: 40px; border: 1px solid var(--borde); background: var(--panel); font: 900 1.2rem/1 var(--titulo); color: var(--violeta-texto); text-decoration: none; } .letras a:hover { border-color: var(--lima); color: var(--lima); }
+  h2 { font-size: 2.2rem; color: var(--violeta-texto); margin: 26px 0 8px; }
+  dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 12px; margin: 0; } dl > div { padding: 14px 16px; border: 1px solid var(--borde); background: var(--panel); }
+  dt a { color: var(--celeste); font-weight: 700; font-size: 1.12rem; } dd { margin: 4px 0 0; line-height: 1.5; }
+</style>

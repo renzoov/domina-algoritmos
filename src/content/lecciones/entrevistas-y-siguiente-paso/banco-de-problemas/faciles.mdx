@@ -1,0 +1,91 @@
+---
+minutos: 12
+resumen: "Cincuenta problemas para que lo básico salga solo. Fácil no quiere decir rápido."
+preguntas:
+  - pregunta: "¿Para qué sirven los fáciles si ya sabes programar?"
+    opciones:
+      - texto: "Para que las piezas salgan sin pensar"
+        bien: true
+      - texto: "Para nada"
+      - texto: "Solo para calentar los dedos"
+    explica: "En una entrevista, los medios se montan con esas piezas."
+  - pregunta: "¿Cuál es el objetivo de tiempo en un fácil?"
+    opciones:
+      - texto: "Menos de un minuto"
+      - texto: "Unos 15 minutos, contando explicarlo"
+        bien: true
+      - texto: "Una hora"
+    explica: "Y a la primera, sin ir arreglando con las pruebas."
+  - pregunta: "Pasa todas las pruebas, pero cuesta n². ¿Está hecho?"
+    opciones:
+      - texto: "Sí"
+      - texto: "Todavía no: busca la versión mejor"
+        bien: true
+      - texto: "Hay que borrarlo"
+    explica: "Es la mitad del ejercicio, y la que se pregunta."
+---
+import Banco from '../../../../components/leccion/Banco.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un medio suele ser **dos fáciles juntos**. Si contar con un mapa o recorrer con dos punteros te obliga a pararte, no te quedará cabeza para la idea de verdad.
+
+## Qué se practica
+
+Cinco gestos. Cuando te salgan sin pensar, has terminado con los fáciles:
+
+| Gesto | Un problema para probarte |
+|---|---|
+| Contar con un mapa | [La nota con recortes](/problemas/nota-con-recortes) |
+| Recordar «lo mejor hasta ahora» | [Comprar y vender una vez](/problemas/mejor-ganancia) |
+| Un puntero que lee y otro que escribe | [Los ceros, al final](/problemas/mueve-ceros) |
+| Buscar el primero que cumple | [La primera versión mala](/problemas/la-primera-que-falla) |
+| Dejar que la recursión conteste | [¿Está equilibrado?](/problemas/esta-equilibrado) |
+
+## Un ejemplo resuelto
+
+[Comprar y vender una vez](/problemas/mejor-ganancia): precios 7, 2, 5, 1, 6.
+
+**Fuerza bruta.** Todas las parejas: 10 cuentas. Con n días, n². La mejor: comprar a 1 y vender a 6, ganancia 5.
+
+**¿Qué se repite?** Para cada día de venta busco el menor de los anteriores, y vuelvo a mirarlos todos. Pero el menor hasta hoy es el menor hasta ayer, o el de hoy.
+
+| Precio | Menor antes | Vendiendo hoy | Mejor |
+|---|---|---|---|
+| 7 | – | – | 0 |
+| 2 | 7 | −5 | 0 |
+| 5 | 2 | 3 | 3 |
+| 1 | 2 | −1 | 3 |
+| 6 | 1 | 5 | **5** |
+
+Una variable en vez de un bucle. Ese es **el** gesto: ¿qué puedo recordar para no volver a mirar?
+
+## Los 50
+
+<Banco dificultad="facil" />
+
+## Cómo hacerlos
+
+- **Cinco al día**, de patrones distintos. En dos semanas están.
+- Di en voz alta la fuerza bruta aunque ya veas la buena.
+- Escribe el código entero antes de pulsar «Probar». Corregir a golpe de botón es un vicio que en una pizarra se paga.
+- Al acabar, mira la idea aunque te haya salido. A veces hay otra más sencilla que la tuya.
+
+## Dudas frecuentes
+
+**Algunos me parecen difíciles.** Es normal: «fácil» quiere decir que la idea es **una**, no que se vea enseguida. [Mayoría absoluta](/problemas/mayoria-absoluta) es fácil de escribir y difícil de inventar.
+
+**¿Hago los 50 antes de pasar?** No hace falta. Cuando resuelvas ocho de diez a la primera, empieza con los medios y deja los que quedan para días cansados.
+
+<Ojo>
+
+**Los casos borde se practican aquí.** Lista vacía, un solo elemento, todos iguales. Si las pruebas te pillan en uno, apúntalo. En los medios fallarás en el mismo.
+
+</Ojo>
+
+## En resumen
+
+- Los fáciles son las **piezas** de los medios.
+- La pregunta clave: ¿qué puedo **recordar**?
+- Ocho de diez a la primera, y a los medios.

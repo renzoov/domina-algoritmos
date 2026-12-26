@@ -1,0 +1,111 @@
+---
+minutos: 12
+resumen: "Elegir el pivote al azar no hace más rápido el quicksort. Hace que nadie pueda volverlo lento a propósito."
+preguntas:
+  - pregunta: "¿Qué lista concreta es mala para el quicksort con pivote al azar?"
+    opciones:
+      - texto: "La que ya está ordenada"
+      - texto: "La que está al revés"
+      - texto: "Ninguna: solo puede haber mala suerte"
+        bien: true
+    explica: "El caso malo ya no está en los datos, está en los dados."
+  - pregunta: "Con el último como pivote y una lista ordenada de n, ¿cuánto se compara?"
+    opciones:
+      - texto: "n veces"
+      - texto: "n log n veces"
+      - texto: "Del orden de n al cuadrado"
+        bien: true
+    explica: "Cada partición quita solo un elemento."
+  - pregunta: "¿Qué es un «coste esperado»?"
+    opciones:
+      - texto: "La media sobre todas las tiradas posibles, para cualquier entrada"
+        bien: true
+      - texto: "El que suele salir con listas normales"
+      - texto: "El mejor caso"
+    explica: "No supone nada de los datos."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+El [quicksort](/buscar-y-ordenar/quicksort/la-idea) es rapidísimo si el pivote parte la lista por el medio. Pero si coges siempre **el último** y te dan una lista **ya ordenada**, cada partición quita un solo elemento. Con mil números, 499.500 comparaciones.
+
+Y las listas ya ordenadas son de lo más normal. Peor aún: alguien que conozca tu código puede **preparar** una lista que lo ahogue.
+
+## Míralo paso a paso
+
+<Dibujo id="aza-quicksort" />
+
+## La idea
+
+Antes de partir, elige **un elemento cualquiera** del tramo y ponlo al final. El resto no cambia.
+
+Parece poca cosa. Lo que cambia es **de quién depende** el caso malo:
+
+- Antes: de la **entrada**. Hay listas malas, y siempre son malas.
+- Ahora: de los **dados**. Cualquier lista va bien casi siempre, y ninguna va mal siempre.
+
+Quien quiera fastidiarte tendría que adivinar tus tiradas.
+
+## El código
+
+<ElCodigo algoritmo="azar-quicksort" />
+
+La lista ordenada del 0 al 999:
+
+| Pivote | Comparaciones |
+|---|---|
+| El último | 499.500 |
+| Al azar | 12.316 |
+
+Cuarenta veces menos. El programa usa una **semilla fija**, 2026, para que te salga lo mismo que aquí. En uno de verdad, la semilla cambia en cada ejecución.
+
+## Por qué sale bien
+
+Un pivote no tiene que ser perfecto. Digamos que es **bueno** si cae en la mitad central: deja al menos un cuarto a cada lado. La **mitad** de los elementos son buenos, así que, de media, una de cada dos tiradas acierta.
+
+Con cada pivote bueno, el tramo mayor baja a tres cuartos o menos. Hacen falta unos `log n` pivotes buenos para llegar a 1. Con el doble de tiradas, los tienes. Cada nivel cuesta `n`: en total, **`O(n log n)`** de media.
+
+La cuenta exacta da unas `1,39 × n × log₂ n` comparaciones. Con mil números, unas 11.000. Nuestra tirada, 12.316, está cerca.
+
+## ¿Y si hay muy mala suerte?
+
+Puede pasar: `O(n²)` sigue siendo posible. Pero habría que elegir el peor pivote **una vez tras otra**. Con mil elementos es muchísimo menos probable que cualquier avería que se te ocurra.
+
+A este tipo de garantía se la llama **coste esperado**. No es lo mismo que «caso medio»:
+
+| | Se hace la media sobre… | ¿Hay entradas malas? |
+|---|---|---|
+| Caso medio | las entradas posibles | sí |
+| Coste esperado | las tiradas | no |
+
+## Inténtalo
+
+¿Cuánto se hunde el quicksort según el orden de llegada? Mide la **hondura** cuando el pivote es siempre el primero.
+
+<Construyelo ejercicio="que-tan-hondo" pide="Lista vacía: 0. Si no, 1 más la mayor hondura de las dos partes." />
+
+Prueba con la lista en orden y luego desordenada. Es lo que el azar evita.
+
+## Dudas frecuentes
+
+**¿No basta con coger el del medio?** Arregla la lista ordenada, pero sigue siendo **predecible**. En 1999, Douglas McIlroy publicó un programa que construye, sobre la marcha, una lista mala para cualquier quicksort que no use azar.
+
+**¿Y barajar la lista antes?** Es equivalente: después, el último ya es uno al azar. Cuesta una pasada más.
+
+**¿Por qué una pila y no recursión?** Con el pivote malo habría mil llamadas abiertas. En algunos lenguajes eso ya desborda la pila.
+
+<Ojo>
+
+**El azar no arregla los repetidos.** Si todos los números son iguales, cualquier pivote es igual de malo. Para eso está la [partición en tres](/buscar-y-ordenar/quicksort/particion-en-tres-partes).
+
+</Ojo>
+
+## En resumen
+
+- Un pivote **al azar** quita el caso malo de los datos.
+- `O(n log n)` **esperado**, para cualquier entrada.
+- La mitad de los pivotes son **buenos**, y con eso sobra.

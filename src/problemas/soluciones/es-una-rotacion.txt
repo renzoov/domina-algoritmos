@@ -1,0 +1,32 @@
+%% python
+def es_rotacion(a, b):
+    return len(a) == len(b) and b in a + a  # en a + a están todas las rotaciones
+%% javascript
+function esRotacion(a, b) {
+  return a.length === b.length && (a + a).includes(b); // en a + a están todas las rotaciones
+}
+%% typescript
+function esRotacion(a: string, b: string): boolean {
+  return a.length === b.length && (a + a).includes(b); // en a + a están todas las rotaciones
+}
+%% java
+static boolean esRotacion(String a, String b) {
+    return a.length() == b.length() && (a + a).contains(b); // en a + a están todas
+}
+%% csharp
+static bool EsRotacion(string a, string b) =>
+    a.Length == b.Length && (a + a).Contains(b);    // en a + a están todas las rotaciones
+%% go
+import "strings"
+
+func esRotacion(a, b string) bool {
+	return len(a) == len(b) && strings.Contains(a+a, b) // en a + a están todas
+}
+%% rust
+fn es_rotacion(a: &str, b: &str) -> bool {
+    a.len() == b.len() && a.repeat(2).contains(b)   // en a + a están todas las rotaciones
+}
+%% php
+function esRotacion(string $a, string $b): bool {
+    return strlen($a) === strlen($b) && str_contains($a . $a, $b); // en $a . $a están todas
+}

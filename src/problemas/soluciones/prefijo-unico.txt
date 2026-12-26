@@ -1,0 +1,152 @@
+%% python
+from collections import Counter
+
+def abrevia(palabras):
+    # Cuántas palabras pasan por cada prefijo: lo mismo que cuenta un trie
+    pasan = Counter(p[:n] for p in palabras for n in range(1, len(p) + 1))
+    return [next(p[:n] for n in range(1, len(p) + 1) if pasan[p[:n]] == 1) for p in palabras]
+%% javascript
+function abrevia(palabras) {
+  const raiz = { pasan: 0, hijos: {} };
+  for (const p of palabras) {
+    let nodo = raiz;
+    for (const c of p) {
+      nodo = nodo.hijos[c] ??= { pasan: 0, hijos: {} };
+      nodo.pasan++;
+    }
+  }
+  return palabras.map((p) => {
+    let nodo = raiz, n = 0;
+    do nodo = nodo.hijos[p[n++]]; while (nodo.pasan > 1); // hasta quedarse sola
+    return p.slice(0, n);
+  });
+}
+%% typescript
+interface Nodo { pasan: number; hijos: Record<string, Nodo> }
+
+function abrevia(palabras: string[]): string[] {
+  const raiz: Nodo = { pasan: 0, hijos: {} };
+  for (const p of palabras) {
+    let nodo = raiz;
+    for (const c of p) {
+      nodo = nodo.hijos[c] ??= { pasan: 0, hijos: {} };
+      nodo.pasan++;
+    }
+  }
+  return palabras.map((p) => {
+    let nodo = raiz, n = 0;
+    do nodo = nodo.hijos[p[n++]]; while (nodo.pasan > 1); // hasta quedarse sola
+    return p.slice(0, n);
+  });
+}
+%% java
+import java.util.*;
+
+static class Nodo {
+    int pasan;
+    Map<Character, Nodo> hijos = new HashMap<>();
+}
+
+static String[] abrevia(String[] palabras) {
+    var raiz = new Nodo();
+    for (String p : palabras) {
+        Nodo nodo = raiz;
+        for (char c : p.toCharArray()) {
+            nodo = nodo.hijos.computeIfAbsent(c, k -> new Nodo());
+            nodo.pasan++;
+        }
+    }
+    return Arrays.stream(palabras).map(p -> {
+        Nodo nodo = raiz;
+        int n = 0;
+        do nodo = nodo.hijos.get(p.charAt(n++)); while (nodo.pasan > 1);    // hasta quedarse sola
+        return p.substring(0, n);
+    }).toArray(String[]::new);
+}
+%% csharp
+class Nodo
+{
+    public int Pasan;
+    public Dictionary<char, Nodo> Hijos = [];
+}
+
+static string[] Abrevia(string[] palabras)
+{
+    var raiz = new Nodo();
+    foreach (string p in palabras)
+    {
+        var nodo = raiz;
+        foreach (char c in p)
+        {
+            nodo.Hijos.TryAdd(c, new Nodo());
+            nodo = nodo.Hijos[c];
+            nodo.Pasan++;
+        }
+    }
+    return palabras.Select(p =>
+    {
+        var nodo = raiz;
+        int n = 0;
+        do nodo = nodo.Hijos[p[n++]]; while (nodo.Pasan > 1);   // hasta quedarse sola
+        return p[..n];
+    }).ToArray();
+}
+%% go
+type nodo struct {
+	pasan int
+	hijos map[byte]*nodo
+}
+
+func abrevia(palabras []string) []string {
+	raiz := &nodo{hijos: map[byte]*nodo{}}
+	for _, p := range palabras {
+		x := raiz
+		for i := range len(p) {
+			if x.hijos[p[i]] == nil {
+				x.hijos[p[i]] = &nodo{hijos: map[byte]*nodo{}}
+			}
+			x = x.hijos[p[i]]
+			x.pasan++
+		}
+	}
+	salida := make([]string, len(palabras))
+	for i, p := range palabras {
+		x, n := raiz.hijos[p[0]], 1
+		for ; x.pasan > 1; n++ { // hasta quedarse sola
+			x = x.hijos[p[n]]
+		}
+		salida[i] = p[:n]
+	}
+	return salida
+}
+%% rust
+use std::collections::HashMap;
+
+fn abrevia(palabras: &[&str]) -> Vec<String> {
+    // Cuántas palabras pasan por cada prefijo: lo mismo que cuenta un trie
+    let mut pasan = HashMap::new();
+    for p in palabras {
+        for n in 1..=p.len() {
+            *pasan.entry(&p[..n]).or_insert(0) += 1;
+        }
+    }
+    palabras
+        .iter()
+        .map(|p| (1..=p.len()).map(|n| &p[..n]).find(|x| pasan[x] == 1).unwrap().to_string())
+        .collect()
+}
+%% php
+function abrevia(array $palabras): array {
+    $pasan = [];                            // cuántas palabras pasan por cada prefijo
+    foreach ($palabras as $p) {
+        for ($n = 1; $n <= strlen($p); $n++) {
+            $x = substr($p, 0, $n);
+            $pasan[$x] = ($pasan[$x] ?? 0) + 1;
+        }
+    }
+    return array_map(function (string $p) use ($pasan): string {
+        $n = 1;
+        while ($pasan[substr($p, 0, $n)] > 1) $n++; // hasta quedarse sola
+        return substr($p, 0, $n);
+    }, $palabras);
+}

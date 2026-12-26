@@ -1,0 +1,149 @@
+%% python
+from collections import defaultdict
+
+def autobuses(lineas, desde, hasta):
+    pasan = defaultdict(list)               # parada => líneas que pasan por ella
+    for i, paradas in enumerate(lineas):
+        for p in paradas:
+            pasan[p].append(i)
+    vistas, tomadas, capa, n = {desde}, set(), [desde], 0
+    while capa:
+        if hasta in capa:
+            return n
+        nueva = []
+        for p in capa:
+            for i in pasan[p]:
+                if i in tomadas:            # cada línea se recorre una sola vez
+                    continue
+                tomadas.add(i)
+                nueva += [q for q in lineas[i] if q not in vistas]
+                vistas.update(lineas[i])
+        capa, n = nueva, n + 1
+    return -1
+%% javascript
+function autobuses(lineas, desde, hasta) {
+  let quedan = lineas, capa = new Set([desde]);
+  for (let n = 0; capa.size > 0; n++) { // capa: adonde se llega con n autobuses
+    if (capa.has(hasta)) return n;
+    const toman = quedan.filter((paradas) => paradas.some((p) => capa.has(p)));
+    quedan = quedan.filter((paradas) => !toman.includes(paradas)); // cada línea, una vez
+    capa = new Set(toman.flat());
+  }
+  return -1;
+}
+%% typescript
+function autobuses(lineas: number[][], desde: number, hasta: number): number {
+  let quedan = lineas, capa = new Set([desde]);
+  for (let n = 0; capa.size > 0; n++) {     // capa: adonde se llega con n autobuses
+    if (capa.has(hasta)) return n;
+    const toman = quedan.filter((paradas) => paradas.some((p) => capa.has(p)));
+    quedan = quedan.filter((paradas) => !toman.includes(paradas)); // cada línea, una vez
+    capa = new Set(toman.flat());
+  }
+  return -1;
+}
+%% java
+import java.util.*;
+
+static int autobuses(int[][] lineas, int desde, int hasta) {
+    var pasan = new HashMap<Integer, List<Integer>>();      // parada => líneas que pasan por ella
+    for (int i = 0; i < lineas.length; i++)
+        for (int p : lineas[i]) pasan.computeIfAbsent(p, k -> new ArrayList<>()).add(i);
+    var tomada = new boolean[lineas.length];
+    var cuantos = new HashMap<>(Map.of(desde, 0));          // parada => autobuses para llegar
+    var cola = new ArrayDeque<>(List.of(desde));
+    while (!cola.isEmpty()) {
+        int p = cola.poll(), n = cuantos.get(p);
+        if (p == hasta) return n;
+        for (int i : pasan.getOrDefault(p, List.of())) {
+            if (tomada[i]) continue;                        // cada línea se recorre una sola vez
+            tomada[i] = true;
+            for (int q : lineas[i]) if (cuantos.putIfAbsent(q, n + 1) == null) cola.add(q);
+        }
+    }
+    return -1;
+}
+%% csharp
+static int Autobuses(int[][] lineas, int desde, int hasta)
+{
+    var pasan = lineas.SelectMany((ps, i) => ps.Select(p => (p, i))).ToLookup(x => x.p, x => x.i);
+    var tomadas = new HashSet<int>();
+    var cuantos = new Dictionary<int, int> { [desde] = 0 };     // autobuses para llegar a cada parada
+    var cola = new Queue<int>([desde]);
+    while (cola.TryDequeue(out int p))
+    {
+        if (p == hasta) return cuantos[p];
+        foreach (int i in pasan[p].Where(tomadas.Add))          // cada línea, una sola vez
+            foreach (int q in lineas[i])
+                if (cuantos.TryAdd(q, cuantos[p] + 1)) cola.Enqueue(q);
+    }
+    return -1;
+}
+%% go
+func autobuses(lineas [][]int, desde, hasta int) int {
+	pasan := map[int][]int{} // parada => líneas que pasan por ella
+	for i, paradas := range lineas {
+		for _, p := range paradas {
+			pasan[p] = append(pasan[p], i)
+		}
+	}
+	tomada, cuantos := make([]bool, len(lineas)), map[int]int{desde: 0}
+	for cola := []int{desde}; len(cola) > 0; cola = cola[1:] {
+		p := cola[0]
+		if p == hasta {
+			return cuantos[p]
+		}
+		for _, i := range pasan[p] {
+			if tomada[i] { // cada línea se recorre una sola vez
+				continue
+			}
+			tomada[i] = true
+			for _, q := range lineas[i] {
+				if _, vista := cuantos[q]; !vista {
+					cuantos[q] = cuantos[p] + 1
+					cola = append(cola, q)
+				}
+			}
+		}
+	}
+	return -1
+}
+%% rust
+use std::collections::HashSet;
+
+fn autobuses(lineas: &[Vec<i32>], desde: i32, hasta: i32) -> i32 {
+    let mut quedan: Vec<&Vec<i32>> = lineas.iter().collect();
+    let (mut capa, mut n) = (HashSet::from([desde]), 0); // adonde se llega con n autobuses
+    while !capa.is_empty() {
+        if capa.contains(&hasta) {
+            return n;
+        }
+        // Las que se pueden tomar ahora, y las que quedan: cada línea, una sola vez
+        let (toman, resto): (Vec<_>, Vec<_>) = quedan.into_iter().partition(|ps| ps.iter().any(|p| capa.contains(p)));
+        quedan = resto;
+        capa = toman.into_iter().flatten().copied().collect();
+        n += 1;
+    }
+    -1
+}
+%% php
+function autobuses(array $lineas, int $desde, int $hasta): int {
+    $pasan = [];                            // parada => líneas que pasan por ella
+    foreach ($lineas as $i => $paradas) foreach ($paradas as $p) $pasan[$p][] = $i;
+    $cuantos = [$desde => 0];               // autobuses para llegar a cada parada
+    $tomada = [];
+    for ($cola = [$desde], $k = 0; $k < count($cola); $k++) {
+        $p = $cola[$k];
+        if ($p === $hasta) return $cuantos[$p];
+        foreach ($pasan[$p] ?? [] as $i) {
+            if (isset($tomada[$i])) continue; // cada línea se recorre una sola vez
+            $tomada[$i] = true;
+            foreach ($lineas[$i] as $q) {
+                if (isset($cuantos[$q])) continue;
+                $cuantos[$q] = $cuantos[$p] + 1;
+                $cola[] = $q;
+            }
+        }
+    }
+    return -1;
+}

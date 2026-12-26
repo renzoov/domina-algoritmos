@@ -1,0 +1,90 @@
+---
+minutos: 18
+resumen: "Quince preguntas que salen en casi todas las entrevistas, y cómo se contestan sin recitar."
+preguntas:
+  - pregunta: "¿Qué hace buena una respuesta corta?"
+    opciones:
+      - texto: "Contesta primero y después da el porqué"
+        bien: true
+      - texto: "Empieza por la historia del tema"
+      - texto: "Usa muchas palabras técnicas"
+    explica: "Quien pregunta quiere oír la respuesta en los primeros segundos."
+  - pregunta: "Te preguntan el costo de un código con dos variables, n y m. ¿Qué dices?"
+    opciones:
+      - texto: "O(n²), que es lo parecido"
+      - texto: "O(n·m), nombrando las dos"
+        bien: true
+      - texto: "O(n)"
+    explica: "Si son tamaños distintos, tienen nombres distintos."
+  - pregunta: "No sabes una respuesta. ¿Qué haces?"
+    opciones:
+      - texto: "Inventas algo que suene bien"
+      - texto: "Dices lo que sí sabes y cómo lo averiguarías"
+        bien: true
+      - texto: "Te callas"
+    explica: "Inventar se nota, y razonar en voz alta suma puntos."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Tarjetas from '../../../../components/leccion/Tarjetas.astro';
+
+## El problema
+
+«¿Cuánto cuesta esto?» Te lo van a preguntar **siempre**, después de cada solución. Quien duda aquí pierde puntos en un problema que había resuelto bien.
+
+Saberlo no basta. Hay que poder **decirlo**, en voz alta y en diez segundos. Son dos cosas distintas, y la segunda solo se aprende diciéndola.
+
+## Cómo se contesta
+
+Tres pasos, siempre los mismos:
+
+1. **La respuesta**, en una frase.
+2. **El porqué**, en otra.
+3. **El matiz**, si lo hay: peor caso, memoria o cuándo no vale.
+
+## Un ejemplo resuelto
+
+> ¿Cuánto cuesta buscar en una tabla hash?
+
+Una respuesta floja: «Mmm, creo que es constante, porque usa una función hash y entonces va directo».
+
+Una buena:
+
+> «**O(1) en promedio**. La función hash lleva la llave directamente a su casilla. **En el peor caso es O(n)**, si muchas llaves caen en la misma; por eso la tabla crece cuando se llena.»
+
+Las dos dicen casi lo mismo. La segunda empieza por el dato, da el motivo y se adelanta a la siguiente pregunta.
+
+## Las tarjetas
+
+Quince. Lee la pregunta, **contesta en voz alta** y después dale la vuelta. Contestar para ti no vale: en la cabeza todo suena perfecto.
+
+<Tarjetas grupo="complejidad" />
+
+Sé sincero con los dos botones. Las que no sabías vuelven a salir hoy y mañana. Las que sabías, dentro de más y más días. Esa cuenta se guarda en este navegador.
+
+## Preguntas trampa sobre costos
+
+**Un bucle dentro de otro que no es n².** En una [ventana deslizante](/patrones-de-entrevista/ventana-deslizante/ventana-variable) el bucle de dentro parece costar n cada vez. Pero su puntero **nunca retrocede**: en total da n vueltas. O(n).
+
+**Lo que esconde una línea.** `texto in lista` es una línea y cuesta O(n). Cortar un trozo de lista, copiar o pegar textos también. Cuenta el trabajo, no las líneas.
+
+**Ordenar primero.** Si ordenas y después haces una pasada, el total es O(n log n). Muchos dicen O(n) porque olvidan la línea de ordenar.
+
+**Dos tamaños.** Comparar una lista de n con otra de m es O(n·m). Si dices n², te preguntarán qué pasa cuando una tiene diez elementos y la otra, un millón.
+
+## Dudas frecuentes
+
+**¿Tengo que demostrar los costos?** Casi nunca. Con «hay log n niveles y cada uno cuesta n» basta. El dibujo del árbol ayuda mucho.
+
+**¿Digo el promedio o el peor caso?** El que importe, y **di cuál es**. «Quicksort, n log n en promedio, n² en el peor caso.» Es la frase que esperan.
+
+<Ojo>
+
+**No olvides la memoria.** Mucha gente la da solo cuando se la piden. Dila tú: «tiempo O(n), memoria O(n) por el mapa». Y recuerda que la recursión también ocupa.
+
+</Ojo>
+
+## En resumen
+
+- **Respuesta, porqué y matiz**, en ese orden.
+- Practica **en voz alta**: es otra habilidad.
+- Cuenta el trabajo de cada línea, no las líneas.

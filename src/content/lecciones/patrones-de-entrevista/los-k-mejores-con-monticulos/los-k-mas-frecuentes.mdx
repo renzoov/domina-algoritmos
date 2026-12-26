@@ -1,0 +1,106 @@
+---
+minutos: 11
+resumen: "Contar, y quedarse con los k que más se repiten. Tres maneras, y cuándo decir cada una."
+preguntas:
+  - pregunta: "¿Cuál es siempre el primer paso?"
+    opciones:
+      - texto: "Contar cuántas veces sale cada uno"
+        bien: true
+      - texto: "Ordenar la lista"
+      - texto: "Construir un montículo"
+    explica: "Con un mapa, en una pasada."
+  - pregunta: "¿Por qué se puede usar una cubeta por cada número de veces?"
+    opciones:
+      - texto: "Porque los números son pequeños"
+      - texto: "Porque nadie puede salir más veces que elementos hay"
+        bien: true
+      - texto: "Porque están ordenados"
+    explica: "Hacen falta n + 1 cubetas, como mucho."
+  - pregunta: "¿Qué montículo se usa para los k mejores?"
+    opciones:
+      - texto: "Uno con todos los elementos"
+      - texto: "De máximos, de tamaño k"
+      - texto: "De mínimos, de tamaño k"
+        bien: true
+    explica: "Arriba queda el peor de los elegidos: el que se va si llega otro mejor."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+En `5 3 5 9 3 5 7`, ¿cuáles son los **2 números más repetidos**? El 5, tres veces, y el 3, dos.
+
+Palabras más buscadas, productos más vendidos, errores más comunes… Es de las preguntas más frecuentes.
+
+## Míralo paso a paso
+
+<Dibujo id="kme-cubetas" />
+
+## La idea
+
+Primero, **contar** con un mapa: `O(n)`. Eso lo hace cualquier solución.
+
+La diferencia está en cómo elegir los k mejores entre los `m` números distintos:
+
+| Forma | Tiempo | Memoria extra |
+|---|---|---|
+| Ordenar por veces | O(m log m) | O(m) |
+| [Montículo de tamaño k](/arboles/monticulos-y-colas-de-prioridad/los-k-mayores) | O(m log k) | O(k) |
+| **Cubetas** | **O(n)** | O(n) |
+
+Las cubetas aprovechan un detalle: el número de veces **no puede pasar de n**. Es un número pequeño y conocido. Así que se prepara una cubeta para cada cantidad y se echa cada número en la suya, como en el [ordenamiento por conteo](/buscar-y-ordenar/ordenar-sin-comparar/ordenamiento-por-conteo). Después se vacían desde la más alta.
+
+## El código
+
+<ElCodigo algoritmo="mejores-cubetas" />
+
+| Cubeta | 1 | 2 | 3 | 4 a 7 |
+|---|---|---|---|---|
+| Números | 9, 7 | 3 | 5 | |
+
+Se lee de derecha a izquierda: 5, 3. Ya hay 2.
+
+## Montículo o cubetas
+
+En una entrevista, el orden que mejor funciona:
+
+1. «Cuento y ordeno: `O(m log m)`.» Se escribe en tres líneas.
+2. «Solo quiero k, así que me basta un **montículo de mínimos de tamaño k**: `O(m log k)`.»
+3. «Y como las veces no pasan de n, con **cubetas** es `O(n)`.»
+
+¿Por qué de **mínimos**, si quiero los mayores? Porque lo que necesitas a mano es el **peor de los elegidos**. Cuando llega otro, compites contra él. Es la frase más importante de esta sección.
+
+El montículo gana cuando los datos **no caben** o no paran de llegar: solo guarda k.
+
+## Los empates
+
+Si dos números salen las mismas veces y solo cabe uno, ¿cuál? El enunciado suele decir «cualquiera» o «el menor». Con palabras, muchas veces piden **orden alfabético**.
+
+Ojo con el montículo en ese caso: arriba tiene que estar el **peor**. Con empate, el peor es el que va **después** en el alfabeto. La comparación del segundo criterio va al revés que la del resultado. Es el fallo típico.
+
+## Inténtalo
+
+Junta las letras iguales de un texto y ponlas de la más repetida a la menos.
+
+<Construyelo ejercicio="letras-por-frecuencia" pide="Cuenta, reparte en cubetas y vacíalas de la más alta a la más baja. Dentro de cada cubeta, orden alfabético." />
+
+## Dudas frecuentes
+
+**¿No son muchas cubetas vacías?** Sí, y da igual: son n + 1 listas vacías, y se recorren una vez.
+
+**¿Y si hay miles de millones de datos?** Contarlos todos exige guardar cada valor distinto. Hay estructuras que dan una cuenta **aproximada** con muy poca memoria. Las verás en [algoritmos aleatorios y probabilísticos](/mas-alla/algoritmos-aleatorios-y-probabilisticos/reto).
+
+<Ojo>
+
+**En Go, el orden al recorrer un mapa es distinto cada vez.** Con empates, el mismo programa puede dar respuestas diferentes. Si el resultado tiene que ser siempre igual, ordena dentro de la cubeta.
+
+</Ojo>
+
+## En resumen
+
+- Primero **contar**, siempre.
+- k mayores: montículo de **mínimos** de tamaño k.
+- Si la clave es un número pequeño, **cubetas**: `O(n)`.

@@ -1,0 +1,118 @@
+---
+minutos: 45
+resumen: "La caché LRU es la pregunta de diseño más famosa. No por difícil: porque junta dos estructuras."
+preguntas:
+  - pregunta: "¿Qué dos cosas tienen que ser O(1)?"
+    opciones:
+      - texto: "Encontrar una llave y saber cuál lleva más sin usarse"
+        bien: true
+      - texto: "Ordenar y sumar"
+      - texto: "Copiar y borrar todo"
+    explica: "Ninguna estructura sola hace las dos."
+  - pregunta: "¿Por qué la lista es doble?"
+    opciones:
+      - texto: "Para que ocupe más"
+      - texto: "Para sacar un nodo de en medio sin buscar a su anterior"
+        bien: true
+      - texto: "Por costumbre"
+    explica: "Con una simple, encontrar el anterior cuesta O(n)."
+  - pregunta: "Al leer una llave que está, ¿qué cambia?"
+    opciones:
+      - texto: "Nada"
+      - texto: "Pasa a ser la usada más recientemente"
+        bien: true
+      - texto: "Se borra"
+    explica: "Leer también es usar. Olvidarlo es el fallo típico."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Simulacro from '../../../../components/leccion/Simulacro.astro';
+
+## Cómo va
+
+En las preguntas de diseño no hay un único código. Se mira cómo vas de las **operaciones** a las **piezas**. En la página se prueba con algo sencillo: contar los pedidos que no estaban. En papel, piensa en las dos operaciones, `lee(llave)` y `guarda(llave, valor)`.
+
+<Simulacro ejercicio="fallos-de-cache" enunciado="Diseña una memoria de paso en la que caben pocas cosas. Cuando se llena y llega algo nuevo, sale lo que lleva más tiempo sin usarse. Para probarla: dados el tamaño y una lista de pedidos, ¿cuántos no estaban dentro? Hazlo de forma que cada pedido cueste O(1)." />
+
+---
+
+## La entrevista resuelta
+
+**Entender.** «¿Leer cuenta como usar? Sí. ¿Guardar una llave que ya está? Cambia el valor y cuenta como uso. ¿Qué devuelvo si no está? Digamos nulo. ¿La usan varios hilos? De momento, no.»
+
+**Pensar, pieza por pieza.** «¿Qué operaciones tengo?»
+
+| Necesito | ¿Quién lo hace en O(1)? |
+|---|---|
+| encontrar por llave | un mapa |
+| saber la más antigua | una lista en orden de uso: la última |
+| mover una al frente | una lista **doble**, si tengo el nodo |
+
+«Un mapa solo no sabe el orden. Una lista sola tarda O(n) en encontrar. **Las dos juntas**: el mapa lleva de la llave **al nodo** de la lista.»
+
+**Un ejemplo**, con sitio para 2 y pedidos 1, 2, 1, 3, 1. A la izquierda, lo más reciente:
+
+| Pedido | ¿Estaba? | Lista |
+|---|---|---|
+| 1 | no | 1 |
+| 2 | no | 2, 1 |
+| 1 | **sí** | 1, 2 |
+| 3 | no, sale el 2 | 3, 1 |
+| 1 | **sí** | 1, 3 |
+
+Tres fallos.
+
+**Escribir.** «Uso dos nodos falsos, principio y fin, para no tener casos especiales con la lista vacía.»
+
+```text
+lee(llave):
+    si no está en el mapa: nulo
+    n = mapa[llave]
+    separa(n); al_frente(n)
+    devuelve n.valor
+
+guarda(llave, valor):
+    si está: cambia el valor, separa(n) y al_frente(n); fin
+    si está llena:
+        viejo = fin.anterior
+        separa(viejo)
+        borra mapa[viejo.llave]     # por eso el nodo guarda su llave
+    n = nodo nuevo; al_frente(n); mapa[llave] = n
+```
+
+**Probar.** «Con el ejemplo sale igual que en la tabla. Con sitio para 1: el nuevo echa siempre al otro. Con sitio para 0: `fin.anterior` sería el nodo falso. Pregunto si puede pasar o lo compruebo al crear.»
+
+**Cerrar.** «Todo O(1), y memoria para lo que quepa. En mi lenguaje podría usar un mapa que recuerda el orden.»
+
+## Compara
+
+- Las estructuras salieron de una **tabla de necesidades**, no de la memoria.
+- «Por eso el nodo guarda su llave» es la frase que demuestra que lo has pensado. Sin ella no puedes borrar del mapa.
+- Los nodos falsos quitan cuatro condiciones. Lo viste en [nodo centinela](/estructuras-lineales/listas-enlazadas/nodo-centinela).
+
+La versión completa en los ocho lenguajes está en [Caché LRU](/arboles/mas-estructuras/cache-lru).
+
+## ¿Puedo usar lo que trae mi lenguaje?
+
+Python tiene `OrderedDict`; Java, `LinkedHashMap`; en JavaScript, `Map` recuerda el orden en que se guardó. **Dilo primero**: enseña que conoces tus herramientas. Y añade: «si queréis, lo hago a mano». Casi siempre querrán.
+
+## Y si ahora…
+
+- **¿Que caduquen a los cinco minutos?** Guarda la hora en el nodo y compruébala al leer.
+- **¿Que salga la menos usada, no la más antigua?** Eso es [LFU](/arboles/mas-estructuras/cache-lfu): una lista por cada número de usos.
+- **¿Con varios hilos?** Un candado. Leer también cambia la lista, así que no basta con proteger las escrituras.
+
+## Dudas frecuentes
+
+**¿Tengo que escribirlo entero?** `lee`, `guarda` y las dos ayudas, `separa` y `al_frente`. Son unas treinta líneas. Escribe primero las ayudas: lo demás se lee solo.
+
+<Ojo>
+
+**Actualiza siempre las dos estructuras.** Si sacas un nodo de la lista y se queda en el mapa, tienes una llave que apunta a un fantasma. Repasa cada camino con esa pregunta.
+
+</Ojo>
+
+## En resumen
+
+- De las **operaciones** a las piezas, con una tabla.
+- Mapa para encontrar y lista doble para el orden.
+- Leer también es **usar**.

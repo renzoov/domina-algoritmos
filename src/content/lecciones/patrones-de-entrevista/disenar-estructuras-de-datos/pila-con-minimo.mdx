@@ -1,0 +1,117 @@
+---
+minutos: 12
+resumen: "De la pila que sabe su mínimo a la cola que también lo sabe. Una estructura hecha con otras."
+preguntas:
+  - pregunta: "¿Qué se guarda junto a cada elemento de la pila?"
+    opciones:
+      - texto: "El mínimo de todo lo que hay hasta él"
+        bien: true
+      - texto: "Su posición"
+      - texto: "El siguiente mínimo"
+    explica: "Al quitarlo, el mínimo anterior ya está escrito debajo."
+  - pregunta: "¿Por qué no vale el mismo truco en una cola?"
+    opciones:
+      - texto: "Porque es más lenta"
+      - texto: "Porque se quita por el otro lado"
+        bien: true
+      - texto: "Porque no tiene mínimo"
+    explica: "El mínimo guardado incluiría al que se acaba de ir."
+  - pregunta: "Dos pilas forman una cola. ¿Cuál es el mínimo?"
+    opciones:
+      - texto: "El de la que saca"
+      - texto: "El de la que recibe"
+      - texto: "El menor de los dos"
+        bien: true
+    explica: "Entre las dos están todos los elementos."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Una pila que además dice su **mínimo** en `O(1)`. La hiciste en [Pilas](/estructuras-lineales/pilas/pila-de-minimos): junto a cada número se guarda el mínimo **hasta ahí**. Al quitar uno, debajo ya está escrito el de antes.
+
+La siguiente pregunta de la entrevista es esta: **«¿Y una cola?»**.
+
+## Por qué no sale igual
+
+En una pila, lo que hay debajo de un elemento no cambia mientras él esté. Su «mínimo hasta aquí» siempre es cierto.
+
+En una cola se quita **por el principio**. Con 3, 5, 4 guardarías mínimos 3, 3, 3. Sale el 3, y los otros dos siguen diciendo 3. Mentira.
+
+## Míralo paso a paso
+
+<Dibujo id="dis-colamin" />
+
+## La idea
+
+Recuerda que **dos pilas forman una cola**: en una se mete y de la otra se saca. Cuando la de sacar está vacía, se pasan todos y quedan al revés: el primero que entró, arriba.
+
+Y las pilas **sí** saben su mínimo. Entonces:
+
+mínimo de la cola = el menor de los mínimos de las dos pilas
+
+Ya está. No hay truco nuevo: hay dos piezas que ya tenías.
+
+## El código
+
+<ElCodigo algoritmo="disena-colamin" />
+
+| Operación | Entran | Salen | Mínimo |
+|---|---|---|---|
+| poner 5, 3, 4 | 5 3 4 | | 3 |
+| quitar → 5 | | 4 3 | 3 |
+| quitar → 3 | | 4 | **4** |
+
+Fíjate en que al pasarlos los mínimos **se vuelven a calcular**. En la pila de salida, el 4 está abajo con mínimo 4, y el 3 encima con mínimo 3.
+
+## Cuánto cuesta
+
+Cada número entra una vez en cada pila y sale una vez de cada una: cuatro movimientos en toda su vida. **`O(1)` amortizado** por operación, aunque una suelta pueda costar `O(n)`.
+
+## Para qué sirve
+
+El mínimo de una **ventana** que avanza: entra uno, sale otro, pregunta el mínimo. Ya lo hiciste con una [cola monótona](/patrones-de-entrevista/pila-y-cola-monotonas/cola-monotona). ¿Cuál es mejor?
+
+| | Cola monótona | Dos pilas |
+|---|---|---|
+| Sirve para | mínimo y máximo | **cualquier** operación que se junte: suma, máximo común divisor, y lógico |
+| Código | más corto | más largo |
+
+La segunda funciona aunque no se pueda «tirar» a nadie. Con el máximo común divisor, por ejemplo, la monótona no vale.
+
+## Ahorrar memoria
+
+En la pila, si entran muchos números grandes después de un mínimo, se repite el mismo mínimo muchas veces. Se puede guardar solo cuando **cambia**: una segunda pila con los mínimos, que crece si el nuevo es **menor o igual**.
+
+El «o igual» es importante. Con 3, 3: si solo guardas uno, al sacar el primer 3 borrarías el mínimo, y todavía queda otro.
+
+## Inténtalo
+
+Otra pila rara: siempre saca el que **más veces está dentro**. Si empatan, el que entró más tarde.
+
+Piensa en **capas**. La primera vez que entra un 5 va a la capa 1; la segunda, a la capa 2. Cada capa es una pila. Se saca siempre de la más alta.
+
+<Construyelo ejercicio="pila-de-repetidos" pide="Un mapa con cuántas veces está cada número y una lista de pilas. Al sacar: la cima de la última pila; si queda vacía, se quita la pila." />
+
+Lo bonito es que no hay que buscar nada: las capas mantienen el orden solas.
+
+## Dudas frecuentes
+
+**¿Y si piden también el máximo?** Guarda los dos en cada elemento.
+
+**¿Se puede sacar el mínimo, no solo mirarlo?** Eso ya es otra cosa: un montículo, o un árbol si además hay que respetar el orden de llegada.
+
+<Ojo>
+
+**Solo pasa los números cuando la pila de salida esté vacía.** Si los pasas antes, los nuevos quedan encima de los viejos y la cola deja de ser cola.
+
+</Ojo>
+
+## En resumen
+
+- Pila: cada elemento guarda **el mínimo hasta él**.
+- Cola: **dos pilas con mínimo**, y el menor de los dos.
+- Las estructuras nuevas se hacen **juntando las que tienes**.

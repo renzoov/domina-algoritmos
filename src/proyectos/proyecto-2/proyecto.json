@@ -1,0 +1,11 @@
+{
+  "titulo": "Visualizador de ordenamientos",
+  "resumen": "Siete ordenamientos que cuentan lo que hacen, y una página que lo anima. Tu programa escribe los pasos; extra/ver.html los dibuja.",
+  "ordenes": [
+    { "nombre": "dibuja", "uso": "dibuja x…", "que": "los números como columnas de #, con el valor debajo de cada una" },
+    { "nombre": "ordena", "uso": "ordena algoritmo x…", "que": "escribe datos, cada paso (compara i j, cambia i j, pon i valor), el final y los totales" },
+    { "nombre": "cuenta", "uso": "cuenta algoritmo x…", "que": "solo los totales: comparaciones y cambios" },
+    { "nombre": "datos", "uso": "datos tipo semilla n", "que": "genera n números: azar, casi, reves o iguales" },
+    { "nombre": "compara", "uso": "compara tipo semilla n", "que": "los siete algoritmos con los mismos datos: comparaciones y cambios de cada uno" }
+  ]
+}

@@ -1,0 +1,120 @@
+---
+minutos: 11
+resumen: "Crece mientras vale, se encoge cuando deja de valer. La plantilla que resuelve medio capítulo."
+preguntas:
+  - pregunta: "¿Cuándo se mueve la izquierda?"
+    opciones:
+      - texto: "Cuando la ventana ha dejado de valer"
+        bien: true
+      - texto: "En cada paso"
+      - texto: "Cuando se acaba la lista"
+    explica: "Se encoge solo lo necesario."
+  - pregunta: "Hay un while dentro de un for. ¿Por qué cuesta O(n)?"
+    opciones:
+      - texto: "Porque el while nunca se ejecuta"
+      - texto: "Porque la izquierda avanza n veces como mucho en total"
+        bien: true
+      - texto: "Porque la lista es corta"
+    explica: "Cada elemento entra una vez y sale una vez."
+  - pregunta: "¿Por qué aquí hace falta que sean positivos?"
+    opciones:
+      - texto: "Para que la suma quepa"
+      - texto: "Para que quitar uno siempre baje la suma"
+        bien: true
+      - texto: "No hace falta"
+    explica: "Con negativos, encoger podría empeorar."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tienes 7 euros y una fila de puestos con precios `3 1 2 1 4 1 1`. Quieres comprar en **puestos seguidos**, y en cuantos más, mejor. ¿Cuántos?
+
+Ahora el largo no te lo dan: **es lo que buscas**.
+
+## Míralo paso a paso
+
+<Dibujo id="ven-larga" />
+
+## La idea
+
+Dos punteros en el mismo sentido:
+
+- La **derecha** avanza siempre: mete uno nuevo.
+- La **izquierda** avanza solo si la ventana **deja de valer**, y lo justo para que vuelva a valer.
+
+Es como una oruga: estira la cabeza y, cuando no puede más, recoge la cola.
+
+## El código
+
+<ElCodigo algoritmo="ventana-variable" />
+
+| Entra | Suma | ¿Se pasa de 7? | Sale | Ventana | Mide |
+|---|---|---|---|---|---|
+| 3 | 3 | no | | 3 | 1 |
+| 1 | 4 | no | | 3 1 | 2 |
+| 2 | 6 | no | | 3 1 2 | 3 |
+| 1 | 7 | no | | 3 1 2 1 | **4** |
+| 4 | 11 | sí | 3 y 1 | 2 1 4 | 3 |
+| 1 | 8 | sí | 2 | 1 4 1 | 3 |
+| 1 | 7 | no | | 1 4 1 1 | **4** |
+
+## La plantilla
+
+Apréndete esta forma. Cambian tres huecos y salen decenas de problemas:
+
+```
+izq = 0
+para cada der:
+    METER xs[der]
+    mientras la ventana NO VALGA:
+        SACAR xs[izq]
+        izq = izq + 1
+    APUNTAR der − izq + 1
+```
+
+| Problema | Qué llevas | No vale si |
+|---|---|---|
+| Suma como mucho L | la suma | suma > L |
+| Con k ceros como mucho | cuántos ceros | ceros > k |
+| Con 2 tipos como mucho | cuenta de cada tipo | tipos > 2 |
+| Sin repetidos | cuenta de cada uno | alguno está dos veces |
+
+## ¿Seguro que es O(n)?
+
+Hay un `while` dentro de un `for`, y eso huele a `O(n²)`. Pero cuenta de otra manera: ¿cuántas veces avanza la izquierda **en total**? Nunca retrocede, así que n como mucho. La derecha, n. En total, **2n**: `O(n)`. Es [análisis amortizado](/fundamentos-y-analisis/analisis-amortizado/que-es-el-costo-amortizado).
+
+## Por qué no se salta la mejor
+
+Fíjate en una derecha concreta. La izquierda está en el **primer sitio que vale**. Si con ella ahí la ventana vale, empezar más tarde solo la haría más corta. Y empezar antes no valía.
+
+¿Y por qué no volver a probar izquierdas de antes con la derecha siguiente? Porque **si un tramo no vale, uno más grande que lo contenga tampoco**. Añadir un precio positivo solo aumenta la suma.
+
+Esa frase es la condición para usar este patrón. Búscala siempre.
+
+## Inténtalo
+
+<Construyelo ejercicio="unos-con-cambios" pide="Lee el problema de otra manera: el tramo más largo que tiene, como mucho, «cambios» ceros. Con eso, es la plantilla." />
+
+Esa traducción es la mitad del trabajo. «Puedo cambiar k ceros» suena a probar cambios. «Un tramo con k ceros como mucho» es una ventana.
+
+## Dudas frecuentes
+
+**¿Se puede usar `if` en vez de `while`?** Para el más largo, hay una versión que funciona: la ventana nunca encoge, solo se desliza. Es más difícil de explicar y no es más rápida en O grande. Usa `while`.
+
+**¿Y si un solo elemento ya no vale?** La izquierda llega a pasar a la derecha, y la ventana queda vacía: mide 0. La fórmula `der − izq + 1` lo da bien.
+
+<Ojo>
+
+**Con números negativos no funciona.** Sumar uno negativo puede arreglar una ventana que no valía. Entonces la izquierda no debía haberse movido. Para eso están las [sumas de prefijos](/patrones-de-entrevista/sumas-de-prefijos-y-diferencias/subarreglos-que-suman-k).
+
+</Ojo>
+
+## En resumen
+
+- La derecha **mete** siempre; la izquierda **saca** mientras no valga.
+- `O(n)`: cada elemento entra y sale una vez.
+- Condición: si un tramo no vale, **uno mayor tampoco**.

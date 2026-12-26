@@ -1,0 +1,118 @@
+---
+minutos: 12
+resumen: "Lo que un nodo le dice a su padre no es siempre lo que se busca. Separar las dos cosas resuelve media sección."
+preguntas:
+  - pregunta: "¿Qué devuelve cada nodo a su padre?"
+    opciones:
+      - texto: "Lo hondo que llega por su mejor lado"
+        bien: true
+      - texto: "El camino más largo que ha encontrado"
+      - texto: "Su valor"
+    explica: "El padre solo puede alargar un camino que baja por un lado."
+  - pregunta: "¿Dónde se guarda el diámetro mientras se recorre?"
+    opciones:
+      - texto: "En la raíz"
+      - texto: "En una variable aparte"
+        bien: true
+      - texto: "En cada hoja"
+    explica: "Se actualiza en cada nodo."
+  - pregunta: "¿Pasa siempre por la raíz el camino más largo?"
+    opciones:
+      - texto: "Sí"
+      - texto: "No"
+        bien: true
+      - texto: "Solo si el árbol es perfecto"
+    explica: "Puede girar más abajo, dentro de un lado."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+El **diámetro** de un árbol es el camino más largo entre dos nodos cualesquiera, contado en ramas. Dos personas de una familia: ¿cuál es el parentesco más lejano?
+
+## Míralo paso a paso
+
+<Dibujo id="ram-diametro" />
+
+## La idea
+
+Todo camino tiene un punto **más alto**, donde gira: sube por un lado y baja por el otro. Así que basta con preguntar a cada nodo: «si el camino gira **en ti**, ¿cuánto mide?».
+
+La respuesta es lo hondo que llega por la izquierda más lo hondo que llega por la derecha. Y cuánto baja cada lado se sabe con la recursión de la [altura](/arboles/arboles/raiz-hojas-altura-y-profundidad).
+
+Aquí está el detalle que hay que entender bien. En cada nodo hay **dos números distintos**:
+
+| Número | Para quién | Cómo se calcula |
+|---|---|---|
+| El camino que **gira aquí** | para la respuesta | izquierda **+** derecha |
+| Lo que se **dice al padre** | para que siga subiendo | el **máximo** de los dos |
+
+¿Por qué no se le dice la suma? Porque el padre quiere **alargar** el camino. Un camino que ya bajó por los dos lados no puede subir además hacia el padre: tendría tres puntas.
+
+## El código
+
+<ElCodigo algoritmo="rama-diametro" />
+
+| Nodo | Izq | Der | Gira aquí | Dice al padre |
+|---|---|---|---|---|
+| 6 | 0 | 0 | 0 | 0 |
+| 4 | 1 | 0 | 1 | 1 |
+| 7 | 0 | 0 | 0 | 0 |
+| 5 | 0 | 1 | 1 | 1 |
+| 2 | 2 | 2 | **4** | 2 |
+| 1 | 3 | 0 | 3 | 3 |
+
+El mejor es 4 y gira en el **2**, no en la raíz.
+
+## El −1 del hueco
+
+Un hueco devuelve −1 para que, al sumar la rama que lleva hasta él, dé 0. Si devolviera 0, una hoja diría que tiene 1 rama por cada lado. Otra opción es contar **nodos** en vez de ramas: el hueco vale 0 y al final se resta 1. Elige una y no las mezcles.
+
+## Cuánto cuesta
+
+Un solo recorrido en [postorden](/arboles/arboles/postorden): **`O(n)`**. Memoria, la altura del árbol: `O(h)`.
+
+La solución ingenua llama a «altura» desde cada nodo. En un árbol que es una fila son `O(n²)`. La mejora es siempre la misma: **aprovecha el mismo recorrido** para las dos cosas.
+
+## El patrón
+
+Muchas preguntas de árboles son esta plantilla:
+
+```
+f(nodo):
+    si no hay nodo: devolver el valor neutro
+    i = f(izquierda);  d = f(derecha)
+    actualizar la respuesta con i, d y el nodo
+    devolver lo que le sirve al padre
+```
+
+Cambian dos líneas. ¿Está equilibrado? Devuelve la altura y avisa si difieren en más de 1. ¿El camino que más suma? Devuelve la mejor rama hacia abajo.
+
+## Inténtalo
+
+El camino más largo en el que **todos los nodos valen lo mismo**.
+
+Un lado solo cuenta si el hijo vale igual que tú. Si no, por ese lado hay 0.
+
+<Construyelo ejercicio="camino-de-iguales" pide="La función recibe el valor del padre. Al terminar: si el nodo vale lo mismo que su padre, devuelve 1 + el máximo; si no, 0." />
+
+## Dudas frecuentes
+
+**¿No me gusta la variable de fuera?** Devuelve una pareja: (lo hondo, el mejor de dentro). Es lo que hace la versión de Rust. Más limpio, un poco más largo.
+
+**¿Se puede hacer sin recursión?** Sí, con una pila y visitando los hijos antes que el padre. Hace falta si el árbol puede ser muy profundo. En una entrevista basta con decirlo.
+
+<Ojo>
+
+**Devolver la suma en vez del máximo.** Es el error de este problema. El programa da números demasiado grandes, y solo en árboles con dos lados. Pruébalo con el árbol del ejemplo, no con una fila.
+
+</Ojo>
+
+## En resumen
+
+- Todo camino **gira** en su nodo más alto.
+- Para la respuesta, **suma**; para el padre, **máximo**.
+- Un solo recorrido, de abajo arriba.

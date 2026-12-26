@@ -1,0 +1,18 @@
+> carga extra/barrio.osm
+9 calles
+> metros 100 104
+436
+> metros 100 110
+145
+> vecinos 111
+112 109 m Calle El Molino
+120 172 m Diagonal Sur
+> vecinos 124
+114 123 m Avenida del Río
+134 145 m Avenida del Río
+> vecinos 132
+122 101 m Jirón Luna
+131 112 m Calle La Rueda
+133 109 m Calle La Rueda
+> cerca -12.0040 -77.0032
+112 a 35 m

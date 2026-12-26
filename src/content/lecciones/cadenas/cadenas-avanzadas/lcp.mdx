@@ -1,0 +1,112 @@
+---
+minutos: 11
+resumen: "Cuánto comparte cada sufijo con su vecino. Con esa lista se encuentra al instante el trozo repetido más largo."
+preguntas:
+  - pregunta: "¿Qué quiere decir LCP?"
+    opciones:
+      - texto: "La última letra común"
+      - texto: "El prefijo común más largo"
+        bien: true
+      - texto: "El patrón más corto"
+    explica: "Son las siglas en inglés de longest common prefix."
+  - pregunta: "El trozo repetido más largo de un texto mide…"
+    opciones:
+      - texto: "El mayor valor de la lista"
+        bien: true
+      - texto: "La suma de la lista"
+      - texto: "La mitad del texto"
+    explica: "Dos apariciones son dos sufijos que empiezan igual."
+  - pregunta: "Si «anana» comparte 3 con su vecino, ¿qué se sabe de «nana»?"
+    opciones:
+      - texto: "Nada"
+      - texto: "Que comparte 3"
+      - texto: "Que comparte al menos 2 con el suyo"
+        bien: true
+    explica: "Al quitar la primera letra de los dos, queda una menos en común."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+¿Cuál es el trozo más largo que se repite en un texto? Sirve para encontrar plagios, estribillos o genes duplicados. La fuerza bruta compara cada pareja de posiciones: con un millón de letras, medio billón de parejas.
+
+## Míralo paso a paso
+
+<Dibujo id="suf-lcp" />
+
+## La idea
+
+Un trozo que se repite empieza en **dos** posiciones. Es decir: dos sufijos **empiezan igual**. Y en el arreglo de sufijos, los que empiezan igual están juntos.
+
+Así que basta con comparar **cada uno con el de encima**. Cuántas letras comparten al principio se llama **LCP**, por las siglas en inglés de *prefijo común más largo*:
+
+| Sufijo | LCP con el de encima |
+|---|---|
+| a | 0 |
+| ana | 1: a |
+| anana | **3: ana** |
+| banana | 0 |
+| na | 0 |
+| nana | 2: na |
+
+El mayor es 3. El trozo repetido más largo de «banana» es **ana**. De medio billón de parejas a n − 1.
+
+## Calcularlo deprisa
+
+Comparar cada pareja de vecinos desde cero puede costar n por pareja. Hay un truco para no hacerlo, de Kasai y otros autores, publicado en 2001. Consiste en recorrer los sufijos **en el orden del texto**, no en el del arreglo.
+
+- «anana» comparte 3 letras con «ana».
+- Quita la primera letra de los dos: «nana» y «na». Siguen compartiendo **2**.
+- «na» va antes que «nana» en el orden. Quizá no sea su vecino exacto, pero todo lo que haya entre los dos comparte **al menos eso**.
+
+Conclusión: al pasar al sufijo siguiente del texto, se empieza con **una letra menos** que antes, y no desde 0.
+
+## El código
+
+<ElCodigo algoritmo="cadena-lcp" />
+
+| i | Sufijo | Vecino | Empieza sabiendo | LCP |
+|---|---|---|---|---|
+| 0 | banana | anana | 0 | 0 |
+| 1 | anana | ana | 0 | **3** |
+| 2 | nana | na | 2 | 2 |
+| 3 | ana | a | 1 | 1 |
+| 4 | na | banana | 0 | 0 |
+| 5 | a | ninguno | | 0 |
+
+En «nana» y en «ana» no hizo falta comparar ninguna letra que coincidiera: ya se sabía.
+
+## Cuánto cuesta
+
+**`O(n)`**, dado el arreglo de sufijos. La variable h sube una vez por cada letra que coincide y baja como mucho 1 por sufijo. Baja n en total, así que no puede subir más de 2n. Es el mismo argumento de KMP.
+
+## Qué más se contesta
+
+- **¿Cuántos trozos distintos hay?** Cada sufijo de largo L aporta L principios, menos los que ya tenía el de encima. Es la suma de los largos menos la suma de los LCP. En «banana»: 21 − 6 = **15**.
+- **¿Qué trozo se repite al menos k veces?** Mira k − 1 valores seguidos y quédate con el menor.
+- **¿Cuánto comparten dos sufijos cualesquiera?** El **menor** LCP entre sus dos puestos. Con una [tabla dispersa](/arboles/arboles-para-rangos/tabla-dispersa), en `O(1)`.
+
+## Inténtalo
+
+<Construyelo ejercicio="el-trozo-repetido-mas-largo" pide="Ordena los sufijos y compara cada uno con el anterior. No hace falta la versión rápida." />
+
+## Dudas frecuentes
+
+**¿Las dos apariciones pueden pisarse?** Aquí sí: «ana» y «ana» comparten una letra en «banana». Si no quieres, comprueba además que las posiciones estén separadas por lo menos el largo del trozo.
+
+**¿Y el trozo más largo común a dos textos?** Júntalos con un separador que no salga en ninguno, y busca el mayor LCP entre vecinos que vengan de **textos distintos**.
+
+<Ojo>
+
+**El vecino es el anterior en el arreglo, no en el texto.** El ciclo recorre el texto, pero compara con `sufijos[puesto[i] − 1]`. Mezclar los dos órdenes es el error más común aquí.
+
+</Ojo>
+
+## En resumen
+
+- Lo repetido empieza igual, y ordenado queda **al lado**.
+- **LCP**: cuánto comparte cada sufijo con el anterior.
+- Al avanzar por el texto se pierde **una letra como mucho**: `O(n)`.

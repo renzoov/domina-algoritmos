@@ -1,0 +1,64 @@
+---
+titulo: "Reto: que aguante un apagón"
+minutos: 50
+resumen: "Un registro de lo que ibas a hacer, escrito antes de hacerlo. Es lo que separa un juguete de una base de datos."
+preguntas:
+  - pregunta: "¿Qué se escribe primero?"
+    opciones:
+      - texto: "El árbol"
+      - texto: "El registro"
+        bien: true
+      - texto: "La portada"
+    explica: "Si se cae a mitad, el registro dice qué faltaba."
+  - pregunta: "Al abrir hay un registro con tres operaciones. ¿Qué haces?"
+    opciones:
+      - texto: "Borrarlo"
+      - texto: "Repetirlas y después vaciarlo"
+        bien: true
+      - texto: "Avisar y parar"
+    explica: "Si ya estaban hechas, repetirlas no cambia nada."
+  - pregunta: "¿Por qué se puede repetir «pon lima Peru» sin miedo?"
+    opciones:
+      - texto: "Porque hacerlo dos veces deja lo mismo que una"
+        bien: true
+      - texto: "Porque se comprueba antes"
+      - texto: "No se puede"
+    explica: "Por eso conviene apuntar el valor, no «súmale uno»."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+
+Tu base guarda, busca, da rangos y mide bien. Le falta lo que más le importa a quien confíe en ella.
+
+## Primera parte
+
+<Clasifica titulo="¿Qué motor?" pide="Elige para cada caso" opciones={["Hash", "Skip list", "Árbol B+ en disco"]} casos={[{ texto: "Sesiones de usuario en memoria: se buscan por su código.", es: "Hash", porque: "Siempre una clave exacta." }, { texto: "Una clasificación en vivo: los diez primeros, el puesto de alguien.", es: "Skip list", porque: "Hace falta orden, y está en memoria. Redis lo hace así." }, { texto: "Las facturas de una empresa, por fecha.", es: "Árbol B+ en disco", porque: "Rangos, y no se pueden perder." }, { texto: "Contar cuántas veces sale cada palabra de un texto.", es: "Hash", porque: "Sumar uno por clave, sin orden." }, { texto: "50 gigas de datos en un equipo con 8 de memoria.", es: "Árbol B+ en disco", porque: "No cabe: solo se traen las páginas que hacen falta." }]} />
+
+## Segunda parte: en tu ordenador
+
+Un **registro** al lado del archivo: `datos.db.log`.
+
+1. Con cada `pon` o `borra`, **primero** escribe una línea en el registro. Después, toca el árbol.
+2. Al cerrar bien, guarda las páginas y **vacía** el registro.
+3. Al abrir, si el registro tiene algo, es que se cayó. Repite esas operaciones, guarda y vacíalo.
+
+**Pista 1.** Pide que la línea llegue **de verdad** al disco: casi todos los lenguajes tienen `flush` y `fsync`. Sin eso puede quedarse en la memoria del sistema.
+
+**Pista 2.** Hay un agujero. La caché escribe páginas sueltas cuando se llena, y si se cae justo ahí, el árbol queda a medias. Solución sencilla: mientras haya registro, **no** escribas páginas en el archivo original. Guárdalas en uno nuevo al cerrar, y cambia uno por otro de golpe con `rename`.
+
+**Pista 3.** La última línea del registro puede estar cortada. Termínalas con algo que lo demuestre, como su largo, y descarta la que no cuadre.
+
+**Pruébalo:** añade una orden `muere` que termine el programa sin cerrar nada. Pon cien claves, muere, abre y cuenta.
+
+## Para seguir
+
+- Valores **largos**, en páginas aparte.
+- Valores que **caducan**: guarda cada uno con una fecha y olvídalo cuando pase.
+- Por la red: que tu programa escuche en un puerto y acepte las órdenes desde otro ordenador. Ya tienes un Redis en miniatura.
+
+## Lo que te llevas
+
+- Las mismas órdenes con tres motores: elegir es saber **qué se pregunta**.
+- En disco se piensa en **páginas**.
+- Lo difícil de una base de datos no es buscar, sino **no perder nada**.
+
+Siguiente: amigos, conocidos e influencias. [Proyecto 9, red social](/proyectos/proyecto-9/modelar-la-red).

@@ -1,0 +1,112 @@
+---
+minutos: 14
+resumen: "De 94.899 intentos a 566 cambiando una sola decisión: por qué casilla empezar."
+preguntas:
+  - pregunta: "¿Qué casilla se elige?"
+    opciones:
+      - texto: "La primera vacía"
+      - texto: "La que tiene menos opciones"
+        bien: true
+      - texto: "La del centro"
+    explica: "Si solo cabe uno, ni siquiera es una apuesta."
+  - pregunta: "¿Qué pasa si alguna casilla tiene cero opciones?"
+    opciones:
+      - texto: "Se vuelve atrás enseguida"
+        bien: true
+      - texto: "Se deja para el final"
+      - texto: "Se borra"
+    explica: "Es la que tiene menos, así que sale elegida sola."
+  - pregunta: "168 veces menos intentos, pero solo 5 veces más rápido. ¿Por qué?"
+    opciones:
+      - texto: "Porque decidir cada casilla cuesta más"
+        bien: true
+      - texto: "Porque está mal medido"
+      - texto: "Por la recursión"
+    explica: "Mira todas las vacías antes de cada intento."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+94.899 números puestos para llenar 54 huecos. ¿En qué se va el trabajo?
+
+En apostar **demasiado pronto**. La primera casilla vacía quizá admite cinco números. Se prueba uno, se avanza veinte casillas, y resulta que era otro. Mientras tanto, en otra parte del tablero había una casilla donde solo cabía **un** número.
+
+## La idea
+
+Tú no empezarías por la esquina. Buscarías la casilla **más clara**. Haz lo mismo:
+
+> En cada paso, elige la casilla vacía con **menos opciones**.
+
+- Con **una** opción no hay apuesta: es seguro.
+- Con **dos**, si fallas, solo pierdes una mitad.
+- Con **cero**, el camino ya está perdido. Y como cero es lo mínimo, sale elegida y se vuelve atrás **sin avanzar más**.
+
+Ese tercer caso es la [poda](/tecnicas-de-diseno/backtracking/la-plantilla): cortar la rama en cuanto se sabe que está muerta.
+
+## El código
+
+<Parte proyecto="proyecto-7" parte="rapido" />
+
+## En el programa
+
+<Consola proyecto="proyecto-7" prueba="5-rapido" />
+
+| Sudoku | En orden | La más clara |
+|---|---|---|
+| 36 dados | 157 | **45**, ni un fallo |
+| 27 dados | 94.899 | **566** |
+| Tiempo del segundo, en Python | 1.509 ms | 312 ms |
+
+En el primero hay 45 huecos y se pusieron 45 números: todo el sudoku se resuelve sin apostar.
+
+## ¿Por qué solo cinco veces más rápido?
+
+168 veces menos intentos, y el reloj solo baja a la quinta parte. Porque ahora, antes de cada número, se miran **todas** las casillas vacías con todos los números. Cada intento es mucho más caro.
+
+Dos formas de abaratarlo:
+
+1. **Tres listas de máscaras.** Por cada fila, columna y cuadro, un número cuyos [bits](/fundamentos-y-analisis/como-se-guardan-los-datos/bits-y-bytes) dicen qué cifras están puestas. Lo que cabe sale de un solo cálculo, `~(fila | columna | cuadro)`, en vez de 27 comparaciones por número.
+2. **Parar antes.** Si encuentras una casilla con una sola opción, no sigas buscando: ninguna será mejor, salvo una con cero, y esa la verás enseguida.
+
+## ¿Cuántas soluciones tiene?
+
+Un sudoku bien hecho tiene **una**. Para saberlo no basta con encontrar la primera: hay que seguir buscando. Pero con **dos** ya puedes parar, porque ya no es única.
+
+<Parte proyecto="proyecto-7" parte="soluciones" />
+
+Sin ese tope, el tablero vacío estaría contando hasta el fin de los tiempos: tiene más de seis mil trillones de soluciones.
+
+## Tu turno
+
+`rapido` y `soluciones`. Prueba 5. Si dos casillas empatan, la **primera**.
+
+## Crear tus sudokus
+
+Con `soluciones` tienes un generador:
+
+1. Resuelve un tablero vacío probando los números en orden **al azar**. Ya tienes uno lleno.
+2. Quita un número al azar. ¿Sigue teniendo **una** solución? Bien. ¿No? Devuélvelo.
+3. Repite hasta que no puedas quitar más, o hasta la dificultad que quieras.
+
+Los de las pruebas se hicieron así.
+
+## Dudas frecuentes
+
+**¿Menos números dados es más difícil?** No siempre. Lo que manda es cuántas veces hay que **apostar**. Una buena medida de dificultad es justo tu número de `puestos` menos los huecos.
+
+**¿Cuál es el mínimo de números dados?** 17. Se demostró en 2012 con una búsqueda enorme por ordenador: con 16 no hay ninguno de solución única.
+
+<Ojo>
+
+**La mejor casilla cambia en cada paso.** No las ordenes una vez al principio. Al poner un número, otras veinte pierden una opción, y la más clara puede ser otra.
+
+</Ojo>
+
+## En resumen
+
+- Empieza por la casilla con **menos opciones**.
+- Cero opciones: se corta la rama **ya**.
+- Menos intentos y más caros: **mide** el resultado final.

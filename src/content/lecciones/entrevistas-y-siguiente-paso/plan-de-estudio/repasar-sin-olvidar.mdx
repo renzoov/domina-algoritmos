@@ -1,0 +1,97 @@
+---
+minutos: 11
+resumen: "Cada semana aprendes algo nuevo y se te escapa algo viejo. Este es el tapón."
+preguntas:
+  - pregunta: "¿Qué es mejor para recordar?"
+    opciones:
+      - texto: "Escribirlo con la página en blanco"
+        bien: true
+      - texto: "Leerlo tres veces"
+      - texto: "Subrayarlo"
+    explica: "El esfuerzo de sacarlo de la memoria es lo que lo fija."
+  - pregunta: "¿Por qué mezclar temas al repasar?"
+    opciones:
+      - texto: "Para que sea divertido"
+      - texto: "Porque obliga a elegir la técnica, como en la entrevista"
+        bien: true
+      - texto: "Porque es más corto"
+    explica: "En bloque ya sabes cuál toca antes de leer."
+  - pregunta: "¿Cuánto debe durar el repaso diario?"
+    opciones:
+      - texto: "Dos horas"
+      - texto: "Entre 15 y 30 minutos"
+        bien: true
+      - texto: "Un minuto"
+    explica: "Corto y diario gana a largo y suelto."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+En la semana 9 del plan haces grafos. ¿Cómo iba lo de la búsqueda binaria, de la semana 4? Si no lo has tocado en un mes, tendrás que aprenderlo casi otra vez.
+
+## La idea
+
+Tres costumbres pequeñas:
+
+1. **Sacar, no meter.** Repasar es recordar con la página cerrada. Mirar es solo para corregir.
+2. **Separar.** Cada vez más lejos: 1, 3, 7, 14 y 30 días. El [banco](/entrevistas-y-siguiente-paso/banco-de-problemas/repaso-espaciado) y las tarjetas lo calculan por ti.
+3. **Mezclar.** Un poco de cada tema, sin orden.
+
+## Un ejemplo resuelto
+
+Quieres recordar la búsqueda binaria. Dos maneras de gastar **una hora**:
+
+- **De golpe**: una hora el lunes. El martes la sabes de maravilla. A las tres semanas, solo te suena.
+- **Repartida**: 20 minutos el lunes. 10 el martes, 10 el viernes, 10 el viernes siguiente y 10 dos semanas después.
+
+La hora es la misma. La segunda la lleva **un mes** más lejos, y cada repaso cuesta menos que el anterior.
+
+## La hoja de una página
+
+Por cada sección, una sola página tuya. Escrita **de memoria** y corregida después:
+
+- La idea en una frase.
+- Un dibujo pequeño.
+- El esqueleto del código, sin detalles.
+- El costo.
+- **Tu** fallo típico.
+
+Un ejemplo, para la ventana deslizante:
+
+> *Un tramo que crece por la derecha y encoge por la izquierda cuando deja de valer. Cada puntero solo avanza: O(n). Sirve si al crecer solo puede empeorar. No sirve con negativos: prefijos. Mi fallo: actualizar la respuesta antes de encoger.*
+
+Al acabar las doce semanas tendrás unas cuarenta hojas. Es el mejor libro de repaso que existe, porque está hecho con **tus** errores.
+
+## El repaso de la semana
+
+El sábado, veinte minutos:
+
+1. Elige **tres hojas al azar**.
+2. Sin mirarlas, escríbelas otra vez.
+3. Compara y corrige en otro color.
+4. Lo que haya fallado, a la lista del lunes.
+
+## Mezclar cuesta más, y por eso funciona
+
+Si haces diez problemas de árboles seguidos, al quinto vas volando. Es una sensación falsa: ya sabes que toca un árbol. Mezclados irás más lento y acertarás menos **ese día**. Un mes después, recordarás más.
+
+Por eso conviene dejar los dos últimos problemas de la semana en manos de «Uno al azar».
+
+## Dudas frecuentes
+
+**¿Tengo que repasar también la teoría?** Con las [tarjetas](/entrevistas-y-siguiente-paso/preguntas-de-entrevista/estructuras-de-datos): cinco al día.
+
+**Repaso y no recuerdo nada. ¿Voy mal?** Llegaste tarde a ese repaso, nada más. Vuelve a la lección diez minutos y mañana otra vez. Lo que se olvida y se recupera se fija más que lo que nunca se olvidó.
+
+<Ojo>
+
+**Releer engaña.** Al leer tu solución todo parece evidente, y eso se siente como saber. La única prueba es taparla. Si no puedes empezar sin mirar, todavía no está.
+
+</Ojo>
+
+## En resumen
+
+- **Sacar** de la memoria, no volver a meter.
+- Repasos cortos, cada vez más separados y **mezclados**.
+- Una hoja por sección, con tu fallo típico.

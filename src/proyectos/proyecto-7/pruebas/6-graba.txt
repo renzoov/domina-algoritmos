@@ -1,0 +1,25 @@
+> graba dfs 5 2 3
+laberinto 2 3
+abre 0 3
+abre 3 4
+abre 4 5
+abre 5 2
+abre 2 1
+mira 0
+mira 3
+mira 4
+mira 5
+camino 0 3 4 5
+> graba kruskal 5 2 3
+laberinto 2 3
+abre 3 4
+abre 4 5
+abre 1 4
+abre 0 3
+abre 2 5
+mira 0
+mira 3
+mira 4
+mira 1
+mira 5
+camino 0 3 4 5

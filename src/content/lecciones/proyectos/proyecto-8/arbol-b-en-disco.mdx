@@ -1,0 +1,105 @@
+---
+minutos: 20
+resumen: "Datos que sobreviven al apagón. El disco se lee por bloques, así que cada bloque tiene que decir muchas cosas."
+preguntas:
+  - pregunta: "¿Por qué cada nodo tiene decenas de claves?"
+    opciones:
+      - texto: "Porque leer del disco una página entera cuesta casi lo mismo que un byte"
+        bien: true
+      - texto: "Porque así se ordena mejor"
+      - texto: "Por costumbre"
+    explica: "Ya que la lees, que diga mucho."
+  - pregunta: "¿Por dónde crece un árbol B?"
+    opciones:
+      - texto: "Por las hojas"
+      - texto: "Por la raíz"
+        bien: true
+      - texto: "Por la derecha"
+    explica: "Por eso todas las hojas están a la misma altura."
+  - pregunta: "¿Qué se guarda en la página 0?"
+    opciones:
+      - texto: "La primera clave"
+      - texto: "La portada: tamaño de página, raíz y cuántas hay"
+        bien: true
+      - texto: "Nada"
+    explica: "Sin ella no sabrías por dónde empezar."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+Las dos estructuras anteriores desaparecen al cerrar el programa. ¿Y si las guardas en un archivo? Una skip list llena de saltos sería un desastre: cada salto, una lectura del disco. Con treinta por búsqueda, y un disco cientos o miles de veces más lento que la memoria, no hay quien lo use.
+
+## La idea
+
+El disco no lee bytes sueltos, sino **bloques** de unos 4.096. Así que cada nodo del árbol ocupa justo una **página** y lleva todas las claves que quepan. Con 4.096 bytes, un nodo de los nuestros tiene hasta **205 hijos**. Tres niveles llegan a millones de claves.
+
+Es un árbol [B+](/arboles/arboles-b-y-b/arboles-b-5): los valores están solo en las **hojas**. Los de arriba son carteles que dicen por dónde seguir. Y cada hoja sabe cuál es la **siguiente**.
+
+## Míralo paso a paso
+
+<Dibujo id="b-mas" />
+
+## Una página, byte a byte
+
+| Bytes | Qué |
+|---|---|
+| 0 | ¿es hoja? |
+| 1 y 2 | cuántas claves |
+| 3 a 6 | en una hoja, la página siguiente; en otro nodo, su primer hijo |
+| 7 | libre |
+| 8 en adelante | en hojas, 48 por clave: 16 de clave y 32 de valor |
+| | en los demás, 20: 16 de clave y 4 del hijo |
+
+Todo con tamaño **fijo**. La clave número i de una hoja está en el byte 8 + 48 × i: se sabe sin leer las otras. A cambio, claves de 15 bytes como mucho y valores de 31. El que falta guarda cuánto se usa de verdad.
+
+En una página de 256 bytes caben (256 − 8) / 48 = **5** claves por hoja y (256 − 8) / 20 = **12** en los demás nodos. Las pruebas usan esa, tan pequeña, para que se parta pronto.
+
+<Parte proyecto="proyecto-8" parte="pagina" />
+
+La página número p empieza en el byte `p × tamaño`. Un «hijo» no es un puntero: es un **número de página**.
+
+## El árbol
+
+<Parte proyecto="proyecto-8" parte="arbol" />
+
+**Meter.** Baja hasta la hoja y mete la clave en su sitio. ¿No cabe? **Parte** la hoja en dos y avisa arriba de que hay una nueva. Si el de arriba tampoco tiene sitio, se parte también. Si llega hasta la raíz, se hace una raíz nueva encima.
+
+**Al partir**, una diferencia sutil. En una hoja, la clave de en medio sube **y se queda**, porque ahí está su valor. En los demás, sube y **se va**: era solo un cartel.
+
+**Borrar.** Se quita de la hoja y ya está. No juntamos páginas medio vacías. Algunas bases de datos de verdad hacen algo parecido, y limpian más tarde. Lo pagas en espacio, no en errores.
+
+## En el programa
+
+<Consola proyecto="proyecto-8" prueba="3-disco" />
+
+Con siete ciudades hay altura 2 y cuatro páginas: la portada, la raíz y dos hojas. Se cierra, se abre, y todo sigue ahí.
+
+## Tu turno
+
+`crea disco archivo página`, `abre`, `cierra` y lo de siempre. Prueba 3. Guarda en la portada el tamaño de página, la raíz, cuántas claves hay y cuántas páginas usas.
+
+En este paso puedes leer y escribir cada página **directamente** en el archivo. La caché llega en [otra lección](/proyectos/proyecto-8/cache-lru).
+
+Mira el archivo con un visor hexadecimal. Verás tus ciudades ahí, cada 48 bytes. Es un momento muy bonito.
+
+## Dudas frecuentes
+
+**¿Qué pasa si se va la luz a mitad?** Se puede romper: quizá se guardó la hoja nueva y no la raíz. Las bases de datos lo evitan con un **registro**: antes de tocar nada, escriben en otro archivo lo que van a hacer, y al volver lo repiten. Es la ampliación más interesante de este proyecto.
+
+**¿Por qué los números van «al revés» en el archivo?** Hay dos formas de escribir un número de cuatro bytes: empezando por el grande o por el pequeño. Da igual cuál elijas; escribe y lee con **la misma**.
+
+<Ojo>
+
+**Cuenta bytes, no letras.** `España` son 6 letras y **7** bytes. Si cuentas letras, un nombre con acentos se comerá el primer byte del valor de al lado.
+
+</Ojo>
+
+## En resumen
+
+- Un nodo, una **página**, muchas claves.
+- Crece por la **raíz**: siempre equilibrado.
+- Un hijo es un **número** de página, no un puntero.

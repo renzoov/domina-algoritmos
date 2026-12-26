@@ -1,0 +1,4 @@
+> azar 2026 600
+bien
+> azar 7 600
+bien

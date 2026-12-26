@@ -1,0 +1,111 @@
+---
+minutos: 14
+resumen: "Nodos que conocen a sus dos vecinos. Con un nodo de guardia, los casos especiales desaparecen."
+preguntas:
+  - pregunta: "¿Qué es el nodo de guardia?"
+    opciones:
+      - texto: "El primer dato"
+      - texto: "Un nodo sin dato que une el final con el principio"
+        bien: true
+      - texto: "Una copia de seguridad"
+    explica: "La lista vacía es la guardia apuntándose a sí misma."
+  - pregunta: "¿Cuántos enlaces cambian al quitar un nodo?"
+    opciones:
+      - texto: "Uno"
+      - texto: "Dos"
+        bien: true
+      - texto: "Cuatro"
+    explica: "El de su vecino de antes y el de su vecino de después."
+  - pregunta: "¿Qué cuesta quitar un dato buscándolo por su valor?"
+    opciones:
+      - texto: "O(n), por la búsqueda"
+        bien: true
+      - texto: "O(1)"
+      - texto: "O(log n)"
+    explica: "Quitar el nodo es O(1), pero antes hay que encontrarlo."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+Quitar el primer dato de un arreglo obliga a mover todos los demás. En una lista enlazada, no: se cambian dos flechas.
+
+Pero las listas tienen fama de traicioneras. ¿Y si está vacía? ¿Y si quitas el único? ¿Y si es el último? Cada caso, un `if`. Y cada `if`, un fallo posible.
+
+## Míralo paso a paso
+
+<Consola proyecto="proyecto-1" prueba="2-lista" />
+
+## La idea
+
+Un nodo de más, sin dato: la **guardia**. Está siempre. Su `despues` es el primero de la lista, y su `antes`, el último. La lista es un **círculo** que pasa por ella.
+
+- Vacía: la guardia apunta a sí misma por los dos lados.
+- Insertar: **siempre** es entre dos nodos que existen.
+- Quitar: **siempre** hay un vecino a cada lado.
+
+Los casos especiales no se resuelven: dejan de existir.
+
+Mira cómo queda `a b c`:
+
+```text
+guardia ⇄ a ⇄ b ⇄ c ⇄ (vuelve a la guardia)
+```
+
+## El código
+
+<Parte proyecto="proyecto-1" parte="lista" />
+
+Insertar al principio y al final son la **misma** función con distintos vecinos:
+
+- Al inicio: entre la guardia y el primero.
+- Al final: entre el último y la guardia.
+
+Para quitar `b`, `a` pasa a apuntar a `c`, y `c` a `a`. Nada más. El nodo `b` queda suelto y el lenguaje lo recoge.
+
+## Cuánto cuesta
+
+| Operación | Tiempo |
+|---|---|
+| Al inicio o al final | O(1) |
+| Quitar un nodo que ya tienes | O(1) |
+| Buscar un dato | O(n) |
+| Recorrer, en los dos sentidos | O(n) |
+
+## Tu turno
+
+La orden `lista`:
+
+- `inicio x` y `final x`: insertan y no dicen nada.
+- `quita x`: quita el **primero** que valga x. Contesta `si` o `no`.
+- `muestra` y `reves`: los datos en un sentido y en el otro, o `vacia`.
+
+Pasa su prueba con `sh probar.sh 2`.
+
+`reves` es más que un adorno: es la mejor forma de comprobar que las flechas hacia atrás están bien. Mucha gente olvida una, `muestra` sale perfecto, y el fallo aparece semanas después.
+
+## Si algo no sale
+
+Dibuja en papel cuatro nodos y las flechas. Antes de cada línea, tacha la que cambia y dibuja la nueva. Si en algún momento un trozo de la lista queda **sin que nadie lo señale**, has cambiado las flechas en mal orden.
+
+En nuestra función no pasa, porque el nodo nuevo recibe sus dos vecinos **antes** de que los vecinos le hagan caso.
+
+## Dudas frecuentes
+
+**¿Para qué sirve una lista, si recorrerla es lenta?** Para quitar de en medio cuando **ya tienes el nodo**. Es la mitad de una [caché LRU](/arboles/mas-estructuras/cache-lru): la tabla hash da el nodo y la lista lo mueve al principio.
+
+**¿Las listas de los lenguajes son así?** `LinkedList` de Java y C#, sí. La lista de Python es un arreglo dinámico: se llama igual y no tiene nada que ver.
+
+<Ojo>
+
+**No compares la guardia por su dato.** Compara si es **el mismo nodo**: `is` en Python, `===` en TypeScript, `==` en Java. Si alguien guarda un texto vacío, compararlo por valor la confundiría con un dato.
+
+</Ojo>
+
+## En resumen
+
+- La **guardia** convierte la lista en un círculo sin casos especiales.
+- Insertar es siempre **entre dos nodos**; quitar, cambiar dos flechas.
+- Recorre **al revés** para comprobar los enlaces de vuelta.

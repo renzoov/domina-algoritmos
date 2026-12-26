@@ -1,0 +1,107 @@
+---
+minutos: 14
+resumen: "Detrás de una red neuronal hay una idea que cabe en diez líneas: mide cuánto fallas y muévete un poco hacia donde fallas menos."
+preguntas:
+  - pregunta: "¿Qué se ajusta cuando un modelo aprende?"
+    opciones:
+      - texto: "Unos números, los pesos"
+        bien: true
+      - texto: "El programa"
+      - texto: "Los datos"
+    explica: "El código no cambia."
+  - pregunta: "¿Qué pasa si cada paso es demasiado grande?"
+    opciones:
+      - texto: "Aprende antes"
+      - texto: "Se pasa de largo y el error puede crecer"
+        bien: true
+      - texto: "Nada"
+    explica: "Salta de un lado a otro del valle."
+  - pregunta: "Un modelo acierta el 100 % con sus ejemplos y falla con los nuevos. ¿Qué ha hecho?"
+    opciones:
+      - texto: "Aprender muy bien"
+      - texto: "Memorizar"
+        bien: true
+      - texto: "Equivocarse de algoritmo"
+    explica: "Por eso se guardan ejemplos aparte para examinarlo."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Para reconocer un gato en una foto, ¿qué reglas escribirías? «Si tiene orejas en punta…» No hay forma.
+
+El **aprendizaje automático** da la vuelta al problema: no escribes las reglas. Das **ejemplos con la respuesta** y un algoritmo ajusta unos números hasta que acierta.
+
+## Míralo paso a paso
+
+<Dibujo id="mun-recta" />
+
+## La idea
+
+El modelo más simple es una recta: respuesta = **w** × x + **b**. Dos números por descubrir.
+
+1. Empieza con cualquiera: w = 0, b = 0.
+2. **Mide el error**: en cada ejemplo, lo que dices menos lo que era. Al cuadrado, y la media.
+3. Pregunta: si subo un poco w, ¿el error sube o baja? ¿Y b?
+4. **Mueve** los dos un poco hacia donde baja.
+5. Repite.
+
+Se llama **descenso de gradiente**. Es bajar una montaña con niebla: miras hacia dónde cae el suelo y das un paso. Lo contrario de la [búsqueda local](/mas-alla/problemas-dificiles/heuristicas-y-busqueda-local) que subía, y con la misma pega: puedes acabar en un hoyo que no es el más hondo.
+
+## El código
+
+<ElCodigo algoritmo="real-aprende" />
+
+Los puntos del código salen de y = 2x + 1. Nadie se lo dice al programa:
+
+| Pasos | w | b |
+|---|---|---|
+| 0 | 0 | 0 |
+| 1 | 1,75 | 0,60 |
+| 10 | 2,08 | 0,75 |
+| 1.000 | **2,00** | **1,00** |
+
+En el primer paso los errores son −3, −5, −7 y −9. La media de error × x es −17,5; por 2, −35. w sube 0,05 × 35 = 1,75.
+
+Ese 0,05 es el **ritmo**. Pequeño, y tarda una eternidad. Grande, y se pasa de largo cada vez más.
+
+## De una recta a una red
+
+- Una **neurona** hace lo mismo con muchas entradas: multiplica cada una por su peso, suma, y deja pasar el resultado por una función que lo curva.
+- Una **red** son muchas neuronas en capas: la salida de unas es la entrada de otras.
+- ¿Cómo se sabe hacia dónde mover **cada** peso, si hay millones? Se calcula de la última capa a la primera, **aprovechando** lo ya calculado. Es la **retropropagación**, que se hizo popular en 1986, y es [programación dinámica](/tecnicas-de-diseno/programacion-dinamica/memoizacion) sobre el [orden topológico](/grafos/orden-topologico/algoritmo-de-kahn) de las cuentas.
+
+## Y los modelos que escriben
+
+Un modelo de lenguaje predice **la siguiente palabra**, o un trozo de ella. Son miles de millones de pesos ajustados con este mismo método, leyendo texto y corrigiendo cada fallo.
+
+La pieza que los hizo posibles es la **atención**, en un trabajo de 2017 llamado «Attention Is All You Need». Cada palabra mira a las demás y decide a cuáles hacer caso. ¿Cómo? Con un parecido entre listas de números, muy cercano al de la [lección anterior](/mas-alla/algoritmos-en-el-mundo-real/recomendaciones).
+
+Al escribir se eligen palabras con [azar](/mas-alla/algoritmos-aleatorios-y-probabilisticos/monte-carlo-y-las-vegas), con más peso para las probables. Muchas de las ideas de esta página estaban ya en este curso.
+
+## Inténtalo
+
+La primera neurona que aprendió sola, el **perceptrón** de Frank Rosenblatt, de 1958. Solo se corrige **cuando falla**.
+
+<Construyelo ejercicio="aprende-de-sus-fallos" pide="Calcula lo que dice con los pesos de ahora. El error vale 1, 0 o -1. Actualiza después de cada ejemplo, no al final." />
+
+## Dudas frecuentes
+
+**¿Entiende lo que hace?** El algoritmo solo baja un número: el error. Lo que surja de ahí depende de los ejemplos y del tamaño.
+
+**¿Por qué el error al cuadrado?** Para que los fallos hacia un lado no tapen a los del otro, y para castigar más los grandes.
+
+<Ojo>
+
+**Acertar los ejemplos no es aprender.** Un modelo grande puede **memorizarlos**. Guarda siempre una parte sin enseñársela y examínalo con ella. Y si los ejemplos tienen un sesgo, el modelo lo aprende igual de bien que todo lo demás.
+
+</Ojo>
+
+## En resumen
+
+- **Error**, dirección en que baja, un paso pequeño. Y repetir.
+- Una red son muchas de estas cuentas, y se ajustan **de atrás hacia delante**.
+- Examina siempre con ejemplos que **no ha visto**.

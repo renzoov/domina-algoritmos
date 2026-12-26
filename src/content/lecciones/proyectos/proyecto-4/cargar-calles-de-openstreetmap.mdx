@@ -1,0 +1,104 @@
+---
+minutos: 15
+resumen: "Un mapa del mundo hecho entre millones de personas, y gratis. Baja tu barrio y conviértelo en datos."
+preguntas:
+  - pregunta: "¿Qué es un «way» en OpenStreetMap?"
+    opciones:
+      - texto: "Un cruce"
+      - texto: "Una lista de puntos: una calle, un río o un edificio"
+        bien: true
+      - texto: "Una ruta"
+    explica: "Las etiquetas dicen qué es."
+  - pregunta: "¿Cómo sabes que un «way» es una calle para coches?"
+    opciones:
+      - texto: "Por su etiqueta highway y su valor"
+        bien: true
+      - texto: "Por su nombre"
+      - texto: "Porque tiene más de dos puntos"
+    explica: "Un sendero también es highway, con el valor footway."
+  - pregunta: "¿Qué tienes que poner si publicas tu mapa?"
+    opciones:
+      - texto: "Nada"
+      - texto: "Que los datos son de los colaboradores de OpenStreetMap"
+        bien: true
+      - texto: "Tu teléfono"
+    explica: "Es lo que pide su licencia."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Descarga from '../../../../components/leccion/Descarga.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## Qué vas a construir
+
+Le dices dos esquinas de **tu ciudad** y te da el camino más corto en coche, con el nombre de las calles y dibujado en el mapa.
+
+<Descarga proyecto="proyecto-4" />
+
+## De dónde salen las calles
+
+De **OpenStreetMap**, un mapa libre que hace gente de todo el mundo desde 2004.
+
+1. Entra en `openstreetmap.org` y busca tu barrio.
+2. Pulsa **Exportar**. Ajusta el recuadro: empieza por algo **pequeño**, de un par de kilómetros.
+3. Descarga. Sale un archivo `.osm`.
+
+Si publicas algo hecho con esos datos, pon «© colaboradores de OpenStreetMap». Es lo que pide su licencia.
+
+Para las pruebas usamos `extra/barrio.osm`, un barrio **inventado** con el mismo formato. Así todos tenemos el mismo.
+
+## Qué hay dentro
+
+Es texto. Tres cosas importan:
+
+```text
+<node id="100" lat="-12.0050" lon="-77.0050"/>      un punto
+<way id="302">                                      una línea
+  <nd ref="110"/> <nd ref="111"/> …                 por dónde pasa
+  <tag k="highway" v="residential"/>                qué es
+  <tag k="name" v="Calle El Molino"/>
+  <tag k="oneway" v="yes"/>                         un solo sentido
+</way>
+```
+
+Pero un `way` puede ser cualquier cosa: un río, un edificio, un límite. Las calles llevan la etiqueta `highway`. Y ni siquiera todas valen: `footway` es un sendero, `cycleway`, un carril de bicis. Nos quedamos con las de **coches**.
+
+## El código
+
+<Parte proyecto="proyecto-4" parte="carga" />
+
+Lee línea a línea y va acumulando. Al llegar a `</way>`, mira si lo que tiene es una calle. Al empezar otra, **olvida** lo anterior.
+
+Los valores que acaban en `_link` son los accesos: la rampa que entra en una autopista. Sin ellos, las autopistas quedarían aisladas del resto.
+
+## Míralo
+
+<Consola proyecto="proyecto-4" prueba="1-carga" />
+
+El archivo tiene once líneas de tipo `way` y salen **9** calles: el sendero del parque y un edificio quedaron fuera.
+
+## Tu turno
+
+La orden `carga archivo`. De momento, que conteste cuántas calles hay. `estado` llegará en la siguiente lección, así que la prueba 1 aún fallará en su última línea.
+
+El archivo se escribe con la ruta desde donde ejecutas el programa: `carga extra/barrio.osm`.
+
+## Dudas frecuentes
+
+**¿No se debería usar un lector de XML?** Sería lo correcto, y tu lenguaje tendrá uno. El de OpenStreetMap pone cada etiqueta en su línea, y con eso basta para aprender. Lo que se pierde: si un nombre lleva comillas o un «&», llega escrito en clave (`&quot;`, `&amp;`).
+
+**¿Puedo cargar mi país?** El botón de exportar pone un límite. Hay sitios que ofrecen países enteros, en un formato comprimido. Para eso, este lector se queda corto: empieza por una ciudad pequeña.
+
+**¿Y si una calle no tiene nombre?** Hay muchas. Pon «sin nombre» y sigue.
+
+<Ojo>
+
+**No guardes en tu proyecto público un recorrido desde tu casa.** Un mapa con «mi casa» marcada dice dónde vives. Usa dos sitios conocidos de la ciudad.
+
+</Ojo>
+
+## En resumen
+
+- **node** es un punto; **way**, una lista de puntos con etiquetas.
+- Solo cuentan los `highway` para coches.
+- Se lee línea a línea y se decide al **cerrar** cada uno.

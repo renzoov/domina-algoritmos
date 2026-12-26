@@ -1,0 +1,63 @@
+---
+// Entrevista simulada: un problema, un reloj por fases, el editor y una hoja para puntuarte.
+import Editor from './Editor.astro';
+import type { Ejercicio } from '../../ejercicios/tipos';
+interface Props { ejercicio: string; enunciado: string; fases?: { min: number; titulo: string; que: string }[] }
+const { ejercicio, enunciado, fases = [
+  { min: 5, titulo: 'Entender', que: 'Repite el problema con tus palabras. Pregunta por los tamaños, los casos raros y los empates.' },
+  { min: 8, titulo: 'Pensar', que: 'Di primero la fuerza bruta y su costo. Después, busca qué trabajo se repite.' },
+  { min: 15, titulo: 'Escribir', que: 'Habla mientras escribes. Nombres claros y funciones cortas.' },
+  { min: 5, titulo: 'Probar', que: 'Sigue un ejemplo a mano, línea por línea. Después, los casos borde.' },
+  { min: 2, titulo: 'Cerrar', que: 'Di el tiempo, la memoria y qué mejorarías con más tiempo.' },
+] } = Astro.props;
+const todos = import.meta.glob<Ejercicio>(['../../ejercicios/*.ts', '!../../ejercicios/tipos.ts'], { import: 'default', eager: true });
+const e = todos[`../../ejercicios/${ejercicio}.ts`];
+if (!e) throw new Error(`Simulacro: no existe el ejercicio «${ejercicio}»`);
+const de = (k: 'plantilla' | 'funcion') => Object.fromEntries(Object.entries(e.enPagina).map(([l, x]) => [l, x[k]]));
+const total = fases.reduce((a, f) => a + f.min, 0);
+const HOJA = ['Hice al menos dos preguntas antes de empezar', 'Dije una solución sencilla y su costo', 'Expliqué la mejora antes de escribirla', 'Hablé mientras escribía', 'Probé un ejemplo a mano y un caso borde', 'Acabé con el tiempo y la memoria correctos'];
+---
+<section class="simulacro" data-simulacro data-fases={JSON.stringify(fases)} aria-label="Entrevista simulada">
+  <header><div class="reloj" role="timer" data-reloj>{total}:00</div><div><b data-fase>{total} minutos, como en una entrevista</b><p data-que>Al empezar verás el problema y correrá el tiempo. Ten papel a mano y habla en voz alta.</p></div></header>
+  <ol class="fases" aria-hidden="true">{fases.map((f) => <li style={`flex:${f.min}`}><i></i><span>{f.titulo}</span></li>)}</ol>
+  <div class="botones"><button type="button" class="principal" data-empieza>Empezar la entrevista</button><button type="button" data-pausa hidden>Pausar</button><button type="button" data-fin hidden>He terminado</button></div>
+  <div data-dentro hidden>
+    <p class="enunciado">{enunciado}</p>
+    <div class="ejemplo"><b>Un ejemplo</b><pre tabindex="0">{e.pruebas[0].argumentos.map((a) => JSON.stringify(a)).join('\n')}{'\n'}→ {JSON.stringify(e.pruebas[0].espera)}</pre></div>
+    <Editor modo="reto" codigos={de('plantilla')} funciones={de('funcion')} pruebas={e.pruebas} />
+    <p data-l="java csharp go rust php" class="fuera">En la página se ejecutan Python, JavaScript y TypeScript. Con tu lenguaje, escribe en tu editor o en papel: en muchas entrevistas es así.</p>
+  </div>
+  <fieldset data-hoja hidden><legend>Puntúate con sinceridad</legend>{HOJA.map((x) => <label><input type="checkbox" /> {x}</label>)}<p role="status" data-nota></p></fieldset>
+</section>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-simulacro]').forEach((s) => {
+    const $ = <T extends HTMLElement>(q: string) => s.querySelector<T>(q)!, fases: { min: number; titulo: string; que: string }[] = JSON.parse(s.dataset.fases!), total = fases.reduce((a, f) => a + f.min * 60, 0);
+    const reloj = $('[data-reloj]'), pausa = $<HTMLButtonElement>('[data-pausa]'), empieza = $<HTMLButtonElement>('[data-empieza]'), fin = $<HTMLButtonElement>('[data-fin]'), hoja = $('[data-hoja]'), barras = [...s.querySelectorAll<HTMLElement>('.fases i')];
+    let pasado = 0, desde = 0, tic = 0;
+    const van = () => pasado + (tic ? (Date.now() - desde) / 1000 : 0);
+    function pinta() {
+      const t = Math.floor(van()), q = total - t, a = Math.abs(q);
+      reloj.textContent = `${q < 0 ? '+' : ''}${Math.floor(a / 60)}:${String(a % 60).padStart(2, '0')}`; reloj.classList.toggle('pasado', q < 0);
+      let antes = 0; const i = fases.findIndex((f) => (antes += f.min * 60) > t);
+      $('[data-fase]').textContent = i < 0 ? 'Se acabó el tiempo' : fases[i].titulo; $('[data-que]').textContent = i < 0 ? 'En una entrevista tendrías que cerrar ya. Termina la idea y puntúate.' : fases[i].que;
+      let ini = 0; fases.forEach((f, k) => { barras[k].style.width = `${Math.max(0, Math.min(1, (t - ini) / (f.min * 60))) * 100}%`; ini += f.min * 60; });
+    }
+    const para = () => { pasado = van(); clearInterval(tic); tic = 0; }, anda = () => { desde = Date.now(); tic = window.setInterval(pinta, 500); pinta(); };
+    empieza.onclick = () => { para(); pasado = 0; empieza.hidden = true; pausa.hidden = fin.hidden = false; pausa.textContent = 'Pausar'; hoja.hidden = true; $('[data-dentro]').hidden = false; anda(); };
+    pausa.onclick = () => { if (tic) { para(); pausa.textContent = 'Seguir'; } else { anda(); pausa.textContent = 'Pausar'; } };
+    fin.onclick = () => { para(); pausa.hidden = fin.hidden = true; empieza.hidden = hoja.hidden = false; empieza.textContent = 'Repetir la entrevista'; $('[data-fase]').textContent = `Has tardado ${Math.max(1, Math.round(pasado / 60))} min`; $('[data-que]').textContent = 'Marca abajo lo que hiciste de verdad y después compara con la entrevista resuelta.'; };
+    hoja.onchange = () => { const n = hoja.querySelectorAll(':checked').length, de = hoja.querySelectorAll('input').length; $('[data-nota]').textContent = `${n} de ${de}. ${n >= 5 ? 'Vas muy bien: sube la dificultad.' : n >= 3 ? 'Buen camino. Elige UNA de las que faltan para la próxima.' : 'Repite el mismo problema mañana, pensando solo en hablar más.'}`; };
+  });
+</script>
+<style>
+  .simulacro { margin: 18px 0; padding: 20px 18px; border: 1px solid var(--fucsia); background: var(--panel); }
+  header { display: flex; flex-wrap: wrap; gap: 10px 26px; align-items: center; } header > div:last-child { flex: 1 1 260px; min-height: 5.2em; } header b { font-size: 1.2rem; color: #ff7cc4; }
+  .reloj { min-width: 4.6ch; font: 900 clamp(2.8rem, 7vw, 4.4rem)/1 var(--titulo); color: var(--lima); font-variant-numeric: tabular-nums; } .reloj:global(.pasado) { color: #ff8585; }
+  .fases { display: flex; gap: 5px; margin: 14px 0; padding: 0; list-style: none; font-size: .86rem; } .fases li { position: relative; padding-top: 16px; overflow: hidden; } .fases li::before { content: ''; position: absolute; inset: 0 0 auto; height: 10px; background: var(--sup2); } .fases i { position: absolute; left: 0; top: 0; width: 0; height: 10px; background: var(--fucsia); }
+  .botones { display: flex; flex-wrap: wrap; gap: 10px; }
+  .enunciado { margin: 18px 0 12px; padding: 14px 16px; border-left: 4px solid var(--lima); font-size: 1.12rem; }
+  .ejemplo pre { margin-top: 4px; padding: 12px 16px; border: 1px solid var(--borde); white-space: pre-wrap; overflow-wrap: anywhere; font-size: .95rem; }
+  .fuera { margin-top: 12px; color: var(--c-texto); }
+  fieldset { display: grid; gap: 10px; margin: 18px 0 0; padding: 14px 18px; border: 1px solid var(--violeta); } legend { padding: 0 8px; font-weight: 700; color: var(--violeta-texto); } label { display: flex; gap: 10px; align-items: baseline; } input { min-height: 0; width: 18px; height: 18px; flex: none; accent-color: var(--lima); translate: 0 3px; } fieldset p { min-height: 1.6em; font-weight: 700; color: var(--lima); }
+  @media (max-width: 600px) { .fases span { display: none; } }
+</style>

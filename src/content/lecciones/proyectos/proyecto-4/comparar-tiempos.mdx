@@ -1,0 +1,102 @@
+---
+minutos: 12
+resumen: "Un barrio de 20 cruces no dice nada. Inventa ciudades de diez mil y mira qué pasa."
+preguntas:
+  - pregunta: "¿Por qué se cuentan cruces además de medir tiempo?"
+    opciones:
+      - texto: "Porque la cuenta es igual en cualquier ordenador y explica el tiempo"
+        bien: true
+      - texto: "Porque es más fácil"
+      - texto: "Para llenar la tabla"
+    explica: "El tiempo confirma; la cuenta explica."
+  - pregunta: "A* mira 3,5 veces menos, pero solo tarda un poco menos. ¿Por qué?"
+    opciones:
+      - texto: "Porque calcular la recta en cada cruce también cuesta"
+        bien: true
+      - texto: "Porque está mal"
+      - texto: "Por el azar"
+    explica: "Senos y cosenos no son gratis."
+  - pregunta: "¿Para qué sirve una ciudad inventada?"
+    opciones:
+      - texto: "Para no descargar nada"
+      - texto: "Para elegir el tamaño y repetir siempre la misma"
+        bien: true
+      - texto: "Para que gane A*"
+    explica: "Y para que las pruebas den lo mismo en todas partes."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+En el barrio, A* miró 9 cruces en vez de 14. ¿Y qué? Las dos tardan nada. Para saber si compensa hacen falta mapas **grandes**, de varios tamaños.
+
+## Una ciudad de mentira
+
+Una cuadrícula de n por n cruces, como el centro de tantas ciudades. Para que no sea perfecta:
+
+- cada cruce está **movido** unos metros,
+- y falta **una de cada diez** calles.
+
+Con semilla, así que tu ciudad de 40 por 40 es la misma que la nuestra.
+
+## El código
+
+<Parte proyecto="proyecto-4" parte="compara" />
+
+Elige 50 parejas de cruces, busca las rutas con los dos métodos y comprueba de paso que los **metros coinciden**.
+
+<Consola proyecto="proyecto-4" prueba="5-compara" />
+
+## Lo que salió aquí
+
+| Ciudad | Cruces | Dijkstra mira | A* mira |
+|---|---|---|---|
+| 10 × 10 | 100 | 46 | 13 |
+| 40 × 40 | 1.600 | 762 | 215 |
+| 100 × 100 | 10.000 | 4.406 | 1.269 |
+
+Dijkstra mira **casi la mitad** de la ciudad, sea del tamaño que sea. Tiene sentido: entre dos puntos al azar, la mancha cubre medio mapa. A* mira unas **tres veces y media** menos.
+
+Y en milésimas por ruta, con la de 100 × 100:
+
+| | Dijkstra | A* |
+|---|---|---|
+| Python | 11,6 | 8,8 |
+| TypeScript | 5,7 | 1,9 |
+| Java | 5,0 | 3,4 |
+
+En Python, mirar 3,5 veces menos solo ahorra una cuarta parte. ¿Adónde se fue? A la **línea recta**: senos y cosenos en cada cruce que se toca, y en Python eso es caro.
+
+## Hacerlo más rápido
+
+1. **Guarda la recta** de cada cruce la primera vez que la calculas. Se pide varias.
+2. **Una recta barata.** En una ciudad la Tierra es casi plana. Multiplica una sola vez la longitud por el coseno de tu latitud y usa Pitágoras. Cuidado: tiene que seguir sin pasarse. Quítale un 1 % y duerme tranquilo.
+3. **Por los dos lados.** Una mancha desde el origen y otra desde el destino, hasta tocarse. Dos círculos pequeños tienen menos área que uno grande.
+
+Mide después de cada cambio. La primera suele bastar.
+
+## Tu turno
+
+`compara semilla n` contesta la media de cruces mirados, sin decimales, y si los metros coinciden. Prueba 5. `mide` es lo mismo con los tiempos, y no tiene prueba.
+
+Pide los números al azar en **este orden**: primero, los dos de cada cruce; después, por cada cruce, la calle de su fila y la de su columna; al final, las parejas. Si no, tu ciudad será otra.
+
+## Dudas frecuentes
+
+**¿Las ciudades de verdad se parecen a una cuadrícula?** El centro de Buenos Aires, sí. El de Toledo, no. Con ríos y pocos puentes, A* ahorra menos: la recta dice «cruza por aquí» y no hay por dónde. Mídelo con **la tuya**.
+
+**¿Y los mapas del móvil?** Ni Dijkstra ni A* llegan: usan [atajos calculados antes](/mas-alla/algoritmos-en-el-mundo-real/rutas-en-mapas).
+
+<Ojo>
+
+**La media esconde cosas.** Una ruta corta mira 20 cruces y una larga, 9.000. Mira también la **peor**: es la que notará alguien.
+
+</Ojo>
+
+## En resumen
+
+- Ciudades inventadas, con **semilla** y de varios tamaños.
+- A* mira **menos**, pero cada cruce le cuesta más.
+- La primera mejora: **guardar** la recta de cada cruce.

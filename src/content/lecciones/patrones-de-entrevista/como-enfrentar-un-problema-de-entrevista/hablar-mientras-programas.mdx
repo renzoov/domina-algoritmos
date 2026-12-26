@@ -1,0 +1,110 @@
+---
+minutos: 11
+resumen: "No se valora solo la solución, sino cómo piensas. Y eso, si no lo dices, no se ve."
+preguntas:
+  - pregunta: "¿Para qué hablar mientras piensas?"
+    opciones:
+      - texto: "Para que vean cómo razonas y puedan ayudarte"
+        bien: true
+      - texto: "Para llenar el silencio"
+      - texto: "Para ir más rápido"
+    explica: "Una pista a tiempo solo llega si saben por dónde vas."
+  - pregunta: "¿Qué frase aporta más?"
+    opciones:
+      - texto: "«Ahora escribo un for.»"
+      - texto: "«Recorro una vez, guardando lo que ya he visto.»"
+        bien: true
+      - texto: "«Esto es fácil.»"
+    explica: "Explica la intención, no cada letra."
+  - pregunta: "¿Cuándo se acuerda la solución?"
+    opciones:
+      - texto: "Al final"
+      - texto: "Antes de escribir código"
+        bien: true
+      - texto: "No hace falta"
+    explica: "Una frase evita veinte minutos en la dirección equivocada."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Dos personas resuelven lo mismo. Una escribe en silencio durante media hora y entrega. La otra cuenta lo que piensa, descarta dos ideas en voz alta y acaba igual. ¿A quién contratarías?
+
+A la segunda la **has visto trabajar**. De la primera solo tienes un resultado, y no sabes si lo ha pensado o lo recordaba.
+
+## El reloj
+
+<Dibujo id="ent-reloj" />
+
+Es un reparto orientativo: cada empresa tiene el suyo. Lo que se repite es que **programar ocupa menos de la mitad**. Quien empieza a escribir en el minuto 2 suele acabar peor.
+
+## Qué decir en cada momento
+
+| Momento | Ejemplo |
+|---|---|
+| Al entender | «Me dan números sin orden y busco la racha más larga. ¿Correcto?» |
+| Con la primera idea | «Lo directo cuesta n². Me sirve de base.» |
+| Al mejorar | «Busco muchas veces si un número está: con un conjunto es inmediato.» |
+| **Antes de escribir** | «Voy a hacerlo así, en tiempo n y memoria n. ¿Le parece bien?» |
+| Al programar | «Esta función encuentra el principio de cada racha.» |
+| Al dudar | «Dudo entre menor y menor o igual. Lo compruebo al final.» |
+| Al probar | «Pruebo con la lista vacía.» |
+
+La cuarta es la más importante. **Acuerda la solución antes de escribirla.** Si va por mal camino, te lo dirán ahora y no al final.
+
+## Intención, no dictado
+
+- Mal: «Pongo un for, i igual a cero, i menor que n…». Eso ya lo están leyendo.
+- Bien: «Recorro la lista una sola vez y guardo en el mapa dónde vi cada número».
+
+Una frase por **bloque**, no por línea.
+
+## ¿Y si necesito pensar?
+
+Pensar en silencio está permitido. **Avisa**: «Dame un minuto para pensarlo». Y cumple: al minuto, cuenta por dónde vas, aunque sea «he probado ordenar y pierdo las posiciones; estoy mirando si un mapa sirve».
+
+Una idea descartada, dicha con su porqué, vale puntos.
+
+## Código que se entiende solo
+
+- Nombres con sentido: `inicio` y `fin` mejor que `a` y `b`.
+- **Funciones pequeñas**. Escribe `if es_principio(x)` como si existiera, y complétala después. Si se acaba el tiempo, la estructura ya está.
+- Nada de comentarios para cada línea: para eso estás hablando.
+
+## Cuando te dan una pista
+
+Es ayuda, no una trampa. «¿Y si estuviera ordenada?» quiere decir: *ordénala*. Para, piénsalo en voz alta y **úsala**. Ignorar una pista es de lo que peor sienta, porque así sería trabajar contigo.
+
+## Inténtalo
+
+<Clasifica titulo="¿Ayuda o estorba?" pide="Imagina que lo dices en una entrevista." opciones={["Ayuda", "Estorba"]} casos={[{ texto: "«Con dos bucles sale, pero son n². Creo que un mapa quita el de dentro.»", es: "Ayuda", porque: "Se ve el camino y el porqué." }, { texto: "«Este ya lo había hecho.» Y silencio.", es: "Estorba", porque: "Decirlo es honesto y está bien, pero hay que seguir hablando. A veces te cambiarán el problema." }, { texto: "«Aquí supongo que no hay repetidos, como hemos dicho.»", es: "Ayuda", porque: "Recuerda un acuerdo que afecta al código." }, { texto: "«Ahora pongo una llave, y ahora otra.»", es: "Estorba", porque: "Es dictar. Cuenta la intención." }, { texto: "«He visto un fallo: si está vacía, pido el primero. Lo arreglo.»", es: "Ayuda", porque: "Encontrar tus fallos es muy buena señal." }]} />
+
+## Cómo se practica
+
+Es una habilidad aparte, y **no se aprende leyendo**:
+
+1. Resuelve un problema fácil hablando **solo**, en voz alta. Al principio es raro.
+2. **Grábate** diez minutos. Escúchate: verás los silencios.
+3. Practica **con otra persona**, por turnos. Hacer de quien pregunta enseña tanto como responder.
+
+Empieza con problemas que ya sepas. Hablar y resolver algo nuevo a la vez es difícil; primero automatiza lo de hablar. En la ruta 12 hay [entrevistas simuladas](/entrevistas-y-siguiente-paso/entrevistas-simuladas/un-problema-de-arreglos) para ensayar.
+
+## Dudas frecuentes
+
+**¿Y si me pongo nervioso?** Le pasa a todo el mundo. Ayuda tener la primera frase preparada: repetir el problema con tus palabras. Una vez que empiezas, baja.
+
+**¿Y si no es mi idioma?** Frases cortas. Un dibujo o un ejemplo escrito explican más que un párrafo.
+
+<Ojo>
+
+**No finjas.** Si no sabes algo, dilo: «no recuerdo el nombre del método; supongo que existe uno que borra el primero». Quien pregunta suele saberlo, e inventar se nota.
+
+</Ojo>
+
+## En resumen
+
+- **Acuerda** antes de escribir.
+- Cuenta la **intención**, una frase por bloque.
+- Las pistas **se usan**.

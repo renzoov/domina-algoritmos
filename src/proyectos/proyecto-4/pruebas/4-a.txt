@@ -1,0 +1,14 @@
+> carga extra/barrio.osm
+9 calles
+> rapida 100 133
+702 m, mira 16
+100 110 120 130 131 132 133
+Jirón Norte, Calle La Rueda
+> rapida 114 110
+691 m, mira 9
+114 104 103 102 101 100 110
+Avenida del Río, Calle Los Pinos, Jirón Norte
+> rapida 110 114
+445 m, mira 5
+110 111 112 113 114
+Calle El Molino

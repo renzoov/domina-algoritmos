@@ -1,0 +1,103 @@
+---
+minutos: 13
+resumen: "Saber si dos segmentos se cruzan sin calcular dónde. Y cómo buscar cruces entre miles con una línea que barre."
+preguntas:
+  - pregunta: "¿Cuándo se cruzan dos segmentos, en el caso normal?"
+    opciones:
+      - texto: "Cuando cada uno separa las puntas del otro"
+        bien: true
+      - texto: "Cuando tienen distinta pendiente"
+      - texto: "Cuando miden lo mismo"
+    explica: "Hacen falta las dos condiciones."
+  - pregunta: "Dos segmentos no son paralelos. ¿Se cruzan seguro?"
+    opciones:
+      - texto: "Sí"
+      - texto: "No: sus rectas sí, pero los segmentos pueden quedarse cortos"
+        bien: true
+      - texto: "Solo si son largos"
+    explica: "Una recta no acaba; un segmento, sí."
+  - pregunta: "¿Qué mira la línea de barrido?"
+    opciones:
+      - texto: "Todas las parejas"
+      - texto: "Los segmentos que son vecinos en cada momento"
+        bien: true
+      - texto: "Solo las puntas de la izquierda"
+    explica: "Dos que se cruzan tienen que ser vecinos justo antes."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Dos trozos de calle, dos cables en una placa, dos lados de una figura. ¿Se **cruzan**?
+
+## Míralo paso a paso
+
+<Dibujo id="geo-cruce" />
+
+## La idea
+
+Lo que se aprende en el colegio es calcular el punto de corte de las dos rectas y ver si cae dentro. Hay divisiones, líneas verticales y decimales. Mejor preguntar **lados**, con el [producto cruzado](/mas-alla/geometria-computacional/puntos-vectores-y-orientacion):
+
+- ¿Las puntas c y d están en lados **distintos** de la recta ab?
+- ¿Las puntas a y b están en lados **distintos** de la recta cd?
+
+Si las dos respuestas son sí, se cruzan. Hacen falta **las dos**: en «Separados», una recta podría pasar entre las puntas y el segmento quedarse corto.
+
+## El caso raro
+
+¿Y si una punta cae **justo encima** del otro segmento? El producto da 0: ni un lado ni otro. Entonces se mira si está **entre** las puntas, comparando coordenadas.
+
+Esto cubre también dos segmentos en la misma recta: los cuatro productos dan 0, y solo se tocan si alguna punta cae dentro del otro.
+
+## El código
+
+<ElCodigo algoritmo="geo-cruce" />
+
+| Caso | c y d, desde ab | a y b, desde cd | |
+|---|---|---|---|
+| En cruz | izquierda, derecha | derecha, izquierda | sí |
+| Separados | derecha, derecha | izquierda, izquierda | no |
+| En una punta | encima, derecha | derecha, encima | sí |
+
+## ¿Y entre miles?
+
+Con n segmentos, comparar todas las parejas es `O(n²)`. Con cien mil, cinco mil millones. Pero la mayoría están lejísimos unos de otros.
+
+La **línea de barrido**: imagina una línea vertical que recorre el plano de izquierda a derecha. Es la misma idea del [barrido de intervalos](/patrones-de-entrevista/intervalos/lineas-de-barrido), ahora en dos dimensiones.
+
+- Se guardan los segmentos que la línea está tocando **ahora**, ordenados de abajo arriba, en un árbol equilibrado.
+- **Empieza** un segmento: entra en el árbol. Se compara con su vecino de arriba y con el de abajo. Con nadie más.
+- **Acaba** un segmento: sale. Los dos que tenía a los lados quedan juntos: se comparan.
+
+¿Por qué basta con vecinos? Porque dos segmentos que se van a cruzar tienen que estar **pegados** justo antes del cruce: no puede haber otro en medio.
+
+Con eso se sabe si hay **algún** cruce en `O(n log n)`. Para encontrarlos **todos**, al llegar a cada cruce los dos segmentos se cambian de sitio en el árbol. Es el algoritmo de **Bentley y Ottmann**, de 1979: `O((n + k) log n)`, con k cruces.
+
+No lo programamos aquí: los casos raros —verticales, tres cruces en el mismo punto— lo hacen largo y delicado. Quédate con la idea.
+
+## Inténtalo
+
+¿Cuántas parejas se tocan? Son pocas: usa las dos vueltas.
+
+<Construyelo ejercicio="cuantos-se-cruzan" pide="Escribe primero lado(a, b, c). Después dentro(a, b, p). Con las dos, la función sale en cuatro líneas." />
+
+## Dudas frecuentes
+
+**¿Y si quiero el punto exacto del cruce?** Primero comprueba que existe con esto. Después calcúlalo, ya con decimales, sabiendo que no vas a dividir entre cero.
+
+**¿Hay algo más rápido para descartar?** Sí: si los rectángulos que los encierran no se tocan, ellos tampoco. Se comprueba antes, con cuatro comparaciones.
+
+<Ojo>
+
+**Los decimales convierten «encima» en «casi encima».** Con coordenadas decimales, un producto que debía dar 0 da 0,0000001. Si puedes, trabaja con enteros: por ejemplo, en milímetros y no en metros.
+
+</Ojo>
+
+## En resumen
+
+- Se cruzan si **cada uno separa** las puntas del otro.
+- El cero pide mirar si la punta cae **entre medias**.
+- Entre muchos, **línea de barrido**: solo se comparan vecinos.

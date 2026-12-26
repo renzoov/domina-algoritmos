@@ -1,0 +1,112 @@
+%% python
+def quita_cifras(numero, k):
+    pila = []
+    for c in numero:
+        while k and pila and pila[-1] > c:  # una cifra menor detrás: la de antes sobra
+            pila.pop()
+            k -= 1
+        pila.append(c)
+    del pila[len(pila) - k:]                # si aún quedan por quitar, del final
+    return "".join(pila).lstrip("0") or "0"
+%% javascript
+function quitaCifras(numero, k) {
+  const pila = [];
+  for (const c of numero) {
+    while (k > 0 && pila.length > 0 && pila.at(-1) > c) { // una menor detrás: la de antes sobra
+      pila.pop();
+      k--;
+    }
+    pila.push(c);
+  }
+  // Si aún quedan por quitar, del final
+  return pila.slice(0, pila.length - k).join("").replace(/^0+/, "") || "0";
+}
+%% typescript
+function quitaCifras(numero: string, k: number): string {
+  const pila: string[] = [];
+  for (const c of numero) {
+    while (k > 0 && pila.length > 0 && pila.at(-1)! > c) { // una menor detrás: la de antes sobra
+      pila.pop();
+      k--;
+    }
+    pila.push(c);
+  }
+  // Si aún quedan por quitar, del final
+  return pila.slice(0, pila.length - k).join("").replace(/^0+/, "") || "0";
+}
+%% java
+static String quitaCifras(String numero, int k) {
+    var pila = new StringBuilder();
+    for (char c : numero.toCharArray()) {
+        while (k > 0 && !pila.isEmpty() && pila.charAt(pila.length() - 1) > c) {
+            pila.setLength(pila.length() - 1);      // una menor detrás: la de antes sobra
+            k--;
+        }
+        pila.append(c);
+    }
+    pila.setLength(pila.length() - k);              // si aún quedan por quitar, del final
+    String salida = pila.toString().replaceFirst("^0+", "");
+    return salida.isEmpty() ? "0" : salida;
+}
+%% csharp
+static string QuitaCifras(string numero, int k)
+{
+    var pila = new System.Text.StringBuilder();
+    foreach (char c in numero)
+    {
+        while (k > 0 && pila.Length > 0 && pila[^1] > c)    // una menor detrás: la de antes sobra
+        {
+            pila.Length--;
+            k--;
+        }
+        pila.Append(c);
+    }
+    pila.Length -= k;                       // si aún quedan por quitar, del final
+    string salida = pila.ToString().TrimStart('0');
+    return salida == "" ? "0" : salida;
+}
+%% go
+import "strings"
+
+func quitaCifras(numero string, k int) string {
+	pila := []byte{}
+	for i := range len(numero) {
+		for k > 0 && len(pila) > 0 && pila[len(pila)-1] > numero[i] {
+			pila = pila[:len(pila)-1] // una menor detrás: la de antes sobra
+			k--
+		}
+		pila = append(pila, numero[i])
+	}
+	salida := strings.TrimLeft(string(pila[:len(pila)-k]), "0") // si aún quedan, del final
+	if salida == "" {
+		return "0"
+	}
+	return salida
+}
+%% rust
+fn quita_cifras(numero: &str, k: i32) -> String {
+    let (mut pila, mut k) = (String::new(), k as usize);
+    for c in numero.chars() {
+        while k > 0 && pila.ends_with(|x| x > c) { // una menor detrás: la de antes sobra
+            pila.pop();
+            k -= 1;
+        }
+        pila.push(c);
+    }
+    pila.truncate(pila.len() - k);          // si aún quedan por quitar, del final
+    let salida = pila.trim_start_matches('0');
+    if salida.is_empty() { "0".into() } else { salida.into() }
+}
+%% php
+function quitaCifras(string $numero, int $k): string {
+    $pila = '';
+    for ($i = 0; $i < strlen($numero); $i++) {
+        while ($k > 0 && $pila !== '' && $pila[-1] > $numero[$i]) { // la de antes sobra
+            $pila = substr($pila, 0, -1);
+            $k--;
+        }
+        $pila .= $numero[$i];
+    }
+    $salida = ltrim(substr($pila, 0, strlen($pila) - $k), '0'); // si aún quedan, del final
+    return $salida === '' ? '0' : $salida;
+}

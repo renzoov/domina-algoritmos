@@ -1,0 +1,11 @@
+> doc 1 árbol árboles arboleda arco arena
+> doc 2 el árbol y el arco
+> doc 3 algoritmo algoritmos arte
+> completa arb
+arbol arboleda arboles
+> completa ar
+arbol arco arboleda arboles arena
+> completa algo
+algoritmo algoritmos
+> completa x
+nada

@@ -1,0 +1,112 @@
+---
+minutos: 12
+resumen: "Convertir un árbol en texto y volver. El truco es escribir también lo que no hay."
+preguntas:
+  - pregunta: "¿Por qué se escribe un guion en los huecos?"
+    opciones:
+      - texto: "Para saber por qué lado cuelga cada nodo"
+        bien: true
+      - texto: "Para que se lea mejor"
+      - texto: "Para separar los números"
+    explica: "Sin ellos, varios árboles darían el mismo texto."
+  - pregunta: "¿En qué orden se lee?"
+    opciones:
+      - texto: "Al revés de como se escribió"
+      - texto: "En el mismo en que se escribió"
+        bien: true
+      - texto: "Da igual"
+    explica: "Nodo, izquierda y derecha, también al leer."
+  - pregunta: "Un árbol tiene 5 nodos. ¿Cuántos guiones se escriben?"
+    opciones:
+      - texto: "5"
+      - texto: "6"
+        bien: true
+      - texto: "10"
+    explica: "Siempre uno más que nodos."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Quieres guardar un árbol en un archivo o mandarlo por la red. Ahí solo caben **caracteres en fila**. Escribe dos funciones: una que convierta el árbol en texto y otra que, con ese texto, devuelva **el mismo árbol**.
+
+A esto se le llama **serializar** y deserializar.
+
+## Míralo paso a paso
+
+<Dibujo id="ram-texto" />
+
+## La idea
+
+El [preorden](/arboles/arboles/recorrido-preorden) escribe cada nodo antes que sus hijos. Parece suficiente. Pero mira estos dos árboles: un 1 con un 2 a la **izquierda**, y un 1 con un 2 a la **derecha**. Los dos se escriben «1 2». Se ha perdido información.
+
+Solución: escribir también **los huecos**.
+
+- 2 a la izquierda: `1 2 - - -`
+- 2 a la derecha: `1 - 2 - -`
+
+Ya son distintos.
+
+## El código
+
+<ElCodigo algoritmo="rama-texto" />
+
+Para leer, la función hace **lo mismo que la que escribe**, en el mismo orden: toma una pieza; si es un guion, no hay nada; si es un número, crea el nodo, lee su izquierda y lee su derecha.
+
+¿Cómo sabe dónde acaba la izquierda? No lo pregunta. La llamada consume justo las piezas de la izquierda y deja la siguiente lista para la derecha.
+
+| Pieza | Qué pasa |
+|---|---|
+| 1 | nodo 1; a por su izquierda |
+| 2 | nodo 2, a la izquierda del 1 |
+| - - | el 2 no tiene hijos. Terminado |
+| 3 | nodo 3, a la derecha del 1 |
+| 4 - - | a la izquierda del 3 |
+| 5 - - | a la derecha del 3 |
+
+## El orden de lectura importa
+
+`new Nodo(x, lee(), lee())` funciona porque el lenguaje calcula los argumentos **de izquierda a derecha**. Python, JavaScript, Java, C# y PHP lo garantizan. En Go el orden de las llamadas también está fijado, pero en el ejemplo se guarda la izquierda antes en una variable para que se vea. Si dudas, haz eso mismo.
+
+## Cuánto cuesta
+
+Las dos: **`O(n)`**. Con n nodos hay siempre **n + 1 huecos**: el texto tiene 2n + 1 piezas.
+
+¿Por qué n + 1? Se empieza con un sitio libre. Cada nodo ocupa uno y abre dos: queda uno más. Tras n nodos, 1 + n.
+
+## Otras formas
+
+- **Por niveles**: `1 2 3 - - 4 5`. Es como te dan los árboles en los ejercicios de este sitio, y en muchas páginas de problemas. Fácil de leer para una persona.
+- **Con paréntesis**: `1(2)(3(4)(5))`. Es lo que hacen JSON y XML por dentro.
+- **Sin huecos**, si el árbol es **de búsqueda**: el preorden basta, porque el valor dice a qué lado va cada nodo.
+
+Decir la tercera cuando toca suma puntos: demuestra que usas lo que sabes del árbol.
+
+## Inténtalo
+
+Te dan un texto. ¿Es un árbol **completo**, sin que falte ni sobre nada? Sin construirlo.
+
+Usa la cuenta de sitios libres. Empieza con 1. Un número ocupa uno y abre dos. Un guion ocupa uno.
+
+<Construyelo ejercicio="texto-de-un-arbol" pide="Si los sitios llegan a 0 y todavía quedan piezas, sobra algo. Al final tiene que haber justo 0." />
+
+## Dudas frecuentes
+
+**¿Y si los valores son textos con espacios o guiones?** Entonces el formato se rompe. Hay que avisar antes: escribir el largo de cada valor, o usar comillas y escaparlas. Es una de las primeras preguntas que haría alguien con experiencia.
+
+**¿Puede ser muy profundo?** Con cien mil niveles, la recursión falla. Por niveles, con una cola, no hay ese problema.
+
+<Ojo>
+
+**No recortes el texto en cada llamada.** Hacer `texto.substring(...)` en cada nodo copia el resto entero: `O(n²)`. Lleva un índice o un iterador que avance.
+
+</Ojo>
+
+## En resumen
+
+- Escribe también **los huecos**.
+- Leer es **el mismo recorrido** que escribir.
+- n nodos, **n + 1** huecos.

@@ -1,0 +1,64 @@
+%% python
+def peaje(precios):
+    a = b = 0                               # lo mínimo para llegar a los dos anteriores
+    for i in range(2, len(precios) + 1):
+        a, b = b, min(b + precios[i - 1], a + precios[i - 2])
+    return b
+%% javascript
+function peaje(precios) {
+  let a = 0, b = 0; // lo mínimo para llegar a los dos anteriores
+  for (let i = 2; i <= precios.length; i++) {
+    [a, b] = [b, Math.min(b + precios[i - 1], a + precios[i - 2])];
+  }
+  return b;
+}
+%% typescript
+function peaje(precios: number[]): number {
+  let a = 0, b = 0;                         // lo mínimo para llegar a los dos anteriores
+  for (let i = 2; i <= precios.length; i++) {
+    [a, b] = [b, Math.min(b + precios[i - 1], a + precios[i - 2])];
+  }
+  return b;
+}
+%% java
+static int peaje(int[] precios) {
+    int a = 0, b = 0;                       // lo mínimo para llegar a los dos anteriores
+    for (int i = 2; i <= precios.length; i++) {
+        int c = Math.min(b + precios[i - 1], a + precios[i - 2]);
+        a = b;
+        b = c;
+    }
+    return b;
+}
+%% csharp
+static int Peaje(int[] precios)
+{
+    int a = 0, b = 0;                       // lo mínimo para llegar a los dos anteriores
+    for (int i = 2; i <= precios.Length; i++)
+        (a, b) = (b, Math.Min(b + precios[i - 1], a + precios[i - 2]));
+    return b;
+}
+%% go
+func peaje(precios []int) int {
+	a, b := 0, 0 // lo mínimo para llegar a los dos anteriores
+	for i := 2; i <= len(precios); i++ {
+		a, b = b, min(b+precios[i-1], a+precios[i-2])
+	}
+	return b
+}
+%% rust
+fn peaje(precios: &[i32]) -> i32 {
+    let (mut a, mut b) = (0, 0);            // lo mínimo para llegar a los dos anteriores
+    for par in precios.windows(2) {
+        (a, b) = (b, (b + par[1]).min(a + par[0]));
+    }
+    b
+}
+%% php
+function peaje(array $precios): int {
+    $a = $b = 0;                            // lo mínimo para llegar a los dos anteriores
+    for ($i = 2; $i <= count($precios); $i++) {
+        [$a, $b] = [$b, min($b + $precios[$i - 1], $a + $precios[$i - 2])];
+    }
+    return $b;
+}

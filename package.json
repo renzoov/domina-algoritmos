@@ -7,13 +7,15 @@
   },
   "scripts": {
     "dev": "node herramientas/pyodide.mjs && astro dev",
-    "build": "node herramientas/temario.mjs --comprobar && node herramientas/ejemplos.mjs --comprobar && npm test && node herramientas/pyodide.mjs && astro build",
+    "build": "node herramientas/temario.mjs --comprobar && node herramientas/ejemplos.mjs --comprobar && node herramientas/proyectos.mjs --comprobar && node herramientas/problemas.mjs --comprobar && npm test && node herramientas/pyodide.mjs && astro build",
     "preview": "astro preview",
     "astro": "astro",
     "test": "node --test \"pruebas/**/*.test.ts\"",
     "check": "astro check",
     "temario": "node herramientas/temario.mjs",
-    "ejemplos": "node herramientas/ejemplos.mjs"
+    "ejemplos": "node herramientas/ejemplos.mjs",
+    "proyectos": "node herramientas/proyectos.mjs",
+    "problemas": "node --disable-warning=ExperimentalWarning herramientas/problemas.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.5.1",

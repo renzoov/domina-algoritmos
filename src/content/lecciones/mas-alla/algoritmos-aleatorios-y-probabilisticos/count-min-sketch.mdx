@@ -1,0 +1,125 @@
+---
+minutos: 12
+resumen: "Cuántas veces ha pasado cada cosa, sin guardar las cosas. A veces dice de más; nunca de menos."
+preguntas:
+  - pregunta: "La cuenta que da el sketch puede ser…"
+    opciones:
+      - texto: "La verdadera o mayor"
+        bien: true
+      - texto: "La verdadera o menor"
+      - texto: "Cualquiera"
+    explica: "Otros pueden sumar en sus casillas, pero nadie resta."
+  - pregunta: "¿Por qué se toma el mínimo de las filas?"
+    opciones:
+      - texto: "Por seguridad"
+      - texto: "Porque es la fila donde menos se han mezclado otros"
+        bien: true
+      - texto: "Porque es más rápido"
+    explica: "Todas se pasan o aciertan: la menor es la que está más cerca."
+  - pregunta: "¿Para qué va bien?"
+    opciones:
+      - texto: "Para encontrar lo que más se repite"
+        bien: true
+      - texto: "Para contar cosas raras con exactitud"
+      - texto: "Para saber cuántas cosas distintas hay"
+    explica: "El error es pequeño comparado con las cuentas grandes, no con las pequeñas."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Por una red pasan millones de peticiones por minuto, desde millones de direcciones. Quieres saber **cuántas veces** ha venido cada una, para detectar a quien abusa.
+
+Un mapa de dirección a contador es exacto, pero crece con cada dirección nueva. Y un atacante puede inventarse direcciones sin parar hasta llenarte la memoria.
+
+## Míralo paso a paso
+
+<Dibujo id="aza-countmin" />
+
+## La idea
+
+Es primo del [filtro de Bloom](/mas-alla/algoritmos-aleatorios-y-probabilisticos/filtros-de-bloom), con **contadores** en lugar de bits.
+
+- Una tabla de unas pocas **filas**, cada una con su función hash, y un número fijo de columnas.
+- **Pasa** algo: en cada fila, suma 1 en su casilla.
+- **¿Cuántas veces?** Mira su casilla en cada fila y quédate con la **menor**.
+
+¿Por qué la menor? En una casilla están sus veces **más** las de quien comparta sitio. Ninguna casilla puede tener de menos. Así que la más pequeña es la que tiene menos añadidos.
+
+Y es difícil que dos cosas compartan sitio en **todas** las filas, porque cada una reparte a su manera.
+
+## El código
+
+<ElCodigo algoritmo="azar-countmin" />
+
+Doce palabras, tres filas de seis:
+
+| Palabra | De verdad | Dice | |
+|---|---|---|---|
+| sol | 5 | 5 | exacto |
+| mar | 3 | 3 | exacto |
+| luz | 1 | 2 | comparte con flor |
+| nube | 0 | 2 | nunca pasó |
+
+La tabla es diminuta a propósito, para que se vean los errores. Observa **dónde** falla: en las que casi no aparecen. Las grandes salen bien.
+
+## Cuánto se equivoca
+
+Si han pasado N cosas en total, con `w` columnas y `d` filas:
+
+- El error no pasa de unos **2,7 × N / w**…
+- …salvo una vez de cada 2,7 elevado a d.
+
+(El 2,7 es el número e.) Las **columnas** hacen pequeño el error; las **filas**, que sea raro pasarse. Con 2.700 columnas y 5 filas, son 13.500 contadores: el error queda por debajo de una milésima de N, más del 99 % de las veces.
+
+Es un error respecto al **total**. Si pasa un millón de peticiones, equivocarse en mil da igual para quien hizo cien mil, y es un desastre para quien hizo tres. Por eso sirve para encontrar a **los grandes**.
+
+Lo publicaron **Graham Cormode** y **S. Muthukrishnan** a principios de los 2000.
+
+## Los más repetidos
+
+El sketch solo no sabe **qué** cosas han pasado: hay que preguntarle por una concreta. Para tener los diez más repetidos, se le añade un [montículo](/arboles/monticulos-y-colas-de-prioridad/los-k-mayores) pequeño:
+
+1. Pasa algo: súmalo en el sketch y pregunta cuántas lleva.
+2. ¿Más que el menor de los diez? Entra.
+
+Diez nombres y una tabla fija, para un flujo sin fin. Así se hacen muchas listas de «tendencias».
+
+## Las tres preguntas
+
+| Pregunta | Estructura | Se equivoca |
+|---|---|---|
+| ¿**Está**? | Filtro de Bloom | dice «quizá» de más |
+| ¿**Cuántos distintos**? | HyperLogLog | un poco arriba o abajo |
+| ¿**Cuántas veces**? | Count-min sketch | dice de más |
+
+A las tres se las llama **sketches**, «bocetos»: un resumen pequeño de algo enorme.
+
+## Inténtalo
+
+Con un hash sencillo: x × factor, y el resto entre el ancho.
+
+<Construyelo ejercicio="cuentas-que-no-bajan" pide="Una lista de contadores por factor. Al pasar, suma en todas; al preguntar, el mínimo." />
+
+## Dudas frecuentes
+
+**¿Se puede restar?** Sí, si algo se va de verdad. Mientras ninguna cuenta real baje de 0, el mínimo sigue valiendo.
+
+**¿Se pueden juntar dos tablas?** Sí, sumando casilla a casilla, si usan las mismas funciones y el mismo tamaño.
+
+**¿Hay forma de afinar?** Una muy fácil: al pasar algo, sube solo las casillas que están en el **mínimo**. Las otras ya iban de más. A cambio, ya no se puede restar.
+
+<Ojo>
+
+**No lo uses para cobrar ni para castigar sin mirar.** Puede dar un número alto a alguien que apenas ha pasado. Úsalo para elegir **sospechosos**, y cuenta después a esos pocos con exactitud.
+
+</Ojo>
+
+## En resumen
+
+- Varias filas de contadores y el **mínimo**.
+- Nunca dice **de menos**.
+- Bueno para **los más repetidos**, malo para los raros.

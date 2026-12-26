@@ -1,0 +1,110 @@
+---
+minutos: 15
+resumen: "Cuando alguien queda libre, ¿qué tarea le das? Con dos montículos y una buena idea, casi siempre aciertas."
+preguntas:
+  - pregunta: "¿Qué tarea se da primero?"
+    opciones:
+      - texto: "La más corta"
+      - texto: "La que antes tiene que empezar para no retrasar el final"
+        bien: true
+      - texto: "La que lleva más tiempo esperando"
+    explica: "Es la urgencia que sacaste de la ruta crítica."
+  - pregunta: "Con 3 personas se tarda igual que con 2. ¿Por qué?"
+    opciones:
+      - texto: "Porque la cadena crítica no se puede repartir"
+        bien: true
+      - texto: "Porque está mal repartido"
+      - texto: "Porque la tercera es lenta"
+    explica: "65 horas seguidas no caben en menos."
+  - pregunta: "¿Es siempre el reparto perfecto?"
+    opciones:
+      - texto: "Sí"
+      - texto: "No, pero suele quedarse cerca y es instantáneo"
+        bien: true
+      - texto: "Nunca"
+    explica: "Encontrar el mejor de todos es un problema muy difícil."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+Sois dos. Hay tres tareas listas. ¿Cuál coges? Si eliges mal, más tarde una de las dos estará **de brazos cruzados** esperando a la otra.
+
+## Míralo paso a paso
+
+<Dibujo id="pro-reparto" />
+
+## La idea
+
+Una regla: **quien queda libre coge la tarea lista más urgente**. Urgente es la que tiene el «más tarde» más pequeño, el que calculaste para la [ruta crítica](/proyectos/proyecto-10/ruta-critica).
+
+El reloj no avanza de hora en hora: **salta** al momento en que alguien acaba. Es una simulación por sucesos. Tres montículos:
+
+| Montículo | Da |
+|---|---|
+| listas | la tarea más urgente |
+| haciendo | la próxima que acaba |
+| libres | la persona libre con el número menor |
+
+1. Mientras haya tarea lista y persona libre: júntalas.
+2. Salta a la próxima que acabe.
+3. Libera a la persona y mira qué se ha desbloqueado.
+4. Repite.
+
+## El código
+
+<Parte proyecto="proyecto-10" parte="reparte" />
+
+En Python la urgencia se guarda como «horas hasta el final», con el signo cambiado, porque su montículo saca el menor. En las otras versiones, directamente lo más tarde que debe empezar. El orden que sale es el mismo.
+
+## En el programa
+
+<Consola proyecto="proyecto-10" prueba="5-reparte" />
+
+| Personas | Acaba en | Horas pagadas sin trabajar |
+|---|---|---|
+| 1 | 101 | 0 |
+| 2 | **65** | 29 |
+| 3 | 65 | 94 |
+
+Dos personas bastan para llegar al mínimo. La tercera **no quita ni una hora**: la cadena crítica va en fila y nadie puede adelantarla.
+
+Es una vieja verdad de los proyectos. Fred Brooks lo contó en 1975 con una frase muy citada: nueve mujeres no hacen un bebé en un mes.
+
+## Dos límites
+
+Para saber si un reparto es bueno sin conocer el mejor, compáralo con lo que es **imposible** bajar:
+
+- La ruta crítica: **65**.
+- El trabajo entre las personas: 101 / 2 = **50,5**.
+
+Nadie puede bajar del mayor de los dos. Nosotros hemos dado 65. Es **perfecto**, y lo sabemos sin probar nada más.
+
+## ¿Siempre sale tan bien?
+
+No. Encontrar el mejor reparto es [de los problemas difíciles](/mas-alla/problemas-dificiles/p-y-np): no se conoce ningún método rápido. Pero hay una garantía preciosa, de Ronald Graham, de 1966: coger siempre **cualquier** tarea lista, sin dejar a nadie parado, nunca tarda más del **doble** del mejor. Con la urgencia, en la práctica, mucho menos.
+
+## Tu turno
+
+La orden `reparte personas`. Prueba 5. Primero las horas, luego la persona y la tarea. Las líneas, en el orden en que se reparten.
+
+Si varias tareas acaban a la vez, atiende a **todas** antes de volver a repartir. Si no, la primera persona libre elegirá sin ver todo lo que se ha desbloqueado.
+
+## Dudas frecuentes
+
+**¿Y si cada persona sabe hacer cosas distintas?** Añade a cada tarea quién puede hacerla, y a la persona libre dale la más urgente **de las suyas**. La garantía del doble ya no vale.
+
+<Ojo>
+
+**No cortes las tareas para cuadrar.** El programa supone que quien empieza una, la acaba. Cambiar de tarea a la mitad tiene un precio que aquí no se ve y que en la vida real se nota mucho.
+
+</Ojo>
+
+## En resumen
+
+- Quien queda libre coge la **más urgente**.
+- El reloj **salta** al próximo final.
+- No se baja de la ruta crítica, ni de **trabajo entre personas**.

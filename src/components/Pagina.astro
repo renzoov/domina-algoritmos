@@ -1,0 +1,16 @@
+---
+// Marco de las páginas que no son lecciones: título, presentación y contenido.
+import Layout from '../layouts/Layout.astro';
+import { RUTAS, type Ruta } from '../data/temario';
+interface Props { titulo: string; descripcion: string; ruta?: Ruta }
+const { titulo, descripcion, ruta = RUTAS[0] } = Astro.props;
+---
+<Layout titulo={titulo} descripcion={descripcion} ruta={ruta}>
+  <div class="pag"><h1>{titulo}</h1><slot /></div>
+</Layout>
+<style>
+  .pag { padding: 4px var(--margen) 50px; max-width: 1300px; }
+  h1 { font-size: clamp(2.5rem, 5vw, 4.4rem); line-height: .98; color: var(--lima); margin: 10px 0 14px; }
+  .pag > :global(p) { max-width: 72ch; margin-bottom: 14px; } .pag > :global(p a) { color: var(--celeste); }
+  .pag > :global(h2) { font-size: 1.9rem; color: var(--violeta-texto); margin: 38px 0 10px; }
+</style>

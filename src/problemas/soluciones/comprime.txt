@@ -1,0 +1,78 @@
+%% python
+from itertools import groupby
+
+def comprimir(texto):
+    corto = "".join(f"{letra}{len(list(racha))}" for letra, racha in groupby(texto))
+    return corto if len(corto) < len(texto) else texto
+%% javascript
+function comprimir(texto) {
+  const partes = [];
+  for (let i = 0, j = 0; i < texto.length; i = j) {
+    while (texto[j] === texto[i]) j++; // j se para donde acaba la racha
+    partes.push(texto[i] + (j - i));
+  }
+  const corto = partes.join("");
+  return corto.length < texto.length ? corto : texto;
+}
+%% typescript
+function comprimir(texto: string): string {
+  const partes: string[] = [];
+  for (let i = 0, j = 0; i < texto.length; i = j) {
+    while (texto[j] === texto[i]) j++;      // j se para donde acaba la racha
+    partes.push(texto[i] + (j - i));
+  }
+  const corto = partes.join("");
+  return corto.length < texto.length ? corto : texto;
+}
+%% java
+static String comprimir(String texto) {
+    var corto = new StringBuilder();
+    for (int i = 0, j = 0; i < texto.length(); i = j) {
+        while (j < texto.length() && texto.charAt(j) == texto.charAt(i)) j++;   // la racha
+        corto.append(texto.charAt(i)).append(j - i);
+    }
+    return corto.length() < texto.length() ? corto.toString() : texto;
+}
+%% csharp
+static string Comprimir(string texto)
+{
+    var corto = new System.Text.StringBuilder();
+    for (int i = 0, j = 0; i < texto.Length; i = j)
+    {
+        while (j < texto.Length && texto[j] == texto[i]) j++;   // hasta donde acaba la racha
+        corto.Append(texto[i]).Append(j - i);
+    }
+    return corto.Length < texto.Length ? corto.ToString() : texto;
+}
+%% go
+import (
+	"fmt"
+	"strings"
+)
+
+func comprimir(texto string) string {
+	var corto strings.Builder
+	for i, j := 0, 0; i < len(texto); i = j {
+		for j < len(texto) && texto[j] == texto[i] {
+			j++ // hasta donde acaba la racha
+		}
+		fmt.Fprintf(&corto, "%c%d", texto[i], j-i)
+	}
+	if corto.Len() < len(texto) {
+		return corto.String()
+	}
+	return texto
+}
+%% rust
+fn comprimir(texto: &str) -> String {
+    let letras: Vec<char> = texto.chars().collect();
+    // chunk_by corta donde cambia la letra
+    let corto: String = letras.chunk_by(|a, b| a == b).map(|r| format!("{}{}", r[0], r.len())).collect();
+    if corto.len() < texto.len() { corto } else { texto.to_string() }
+}
+%% php
+function comprimir(string $texto): string {
+    // (.)\1* es una letra y todas las iguales que la siguen
+    $corto = preg_replace_callback('/(.)\1*/', fn (array $r): string => $r[1] . strlen($r[0]), $texto);
+    return strlen($corto) < strlen($texto) ? $corto : $texto;
+}

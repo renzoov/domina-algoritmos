@@ -1,0 +1,111 @@
+---
+minutos: 12
+resumen: "Un aviso que se reenvía por cables lentos y rápidos. El último en enterarse es la respuesta."
+preguntas:
+  - pregunta: "¿Qué se calcula primero?"
+    opciones:
+      - texto: "El tiempo más corto hasta cada nodo"
+        bien: true
+      - texto: "El camino más largo de la red"
+      - texto: "La suma de los cables"
+    explica: "Después se toma el mayor de esos tiempos."
+  - pregunta: "¿Por qué no vale la anchura normal?"
+    opciones:
+      - texto: "Porque hay ciclos"
+      - texto: "Porque los cables tardan distinto"
+        bien: true
+      - texto: "Porque es dirigida"
+    explica: "Menos saltos no quiere decir menos tiempo."
+  - pregunta: "¿Cuándo es definitivo el tiempo de un nodo?"
+    opciones:
+      - texto: "Al verlo por primera vez"
+      - texto: "Al ser el menor de los que quedan"
+        bien: true
+      - texto: "Al final"
+    explica: "Cualquier otro camino pasaría por alguien más lento."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Una red de computadoras. Cada cable tiene un sentido y un **retraso**. El nodo 0 manda un aviso, y cada nodo que lo recibe lo reenvía por todos sus cables al momento. ¿**Cuándo** lo habrán recibido todos? Si a alguno no le llega nunca, −1.
+
+## Míralo paso a paso
+
+<Dibujo id="con-retrasos" />
+
+## La idea
+
+A cada nodo el aviso le llega por el **camino más rápido**; los demás avisos llegan tarde y no importan. Todos lo tienen cuando lo recibe **el último**. Así que:
+
+respuesta = el **mayor** de los tiempos más cortos
+
+«Mayor de los más cortos» suena a trabalenguas. Sepáralo: primero, el tiempo mínimo a cada uno; después, el máximo de esa lista.
+
+Como los cables no tardan lo mismo, la anchura no sirve. Es [Dijkstra](/grafos/caminos-mas-cortos/dijkstra): de los que faltan, toma siempre el que **antes lo recibe**. Su tiempo ya no puede mejorar.
+
+## El código
+
+<ElCodigo algoritmo="grafo-retrasos" />
+
+| Se fija | Tiempo | 1 | 2 | 3 |
+|---|---|---|---|---|
+| 0 | 0 | 1 | 4 | ? |
+| 1 | 1 | | **3** | 7 |
+| 2 | 3 | | | **4** |
+| 3 | 4 | | | |
+
+El mayor es **4**. Mira el 2: el cable directo tarda 4, pero pasando por el 1 son 3.
+
+## Con montículo o sin él
+
+Esta versión busca al menor recorriendo todos, y no usa montículo.
+
+| Versión | Tiempo | Cuándo |
+|---|---|---|
+| Sin montículo, con lista de vecinos | O(V²) | muchos cables: casi todos con todos |
+| [Con montículo](/grafos/caminos-mas-cortos/dijkstra-con-monticulo) | O((V + E) log V) | pocos cables por nodo, lo habitual |
+
+El código de aquí mira **todos** los cables en cada paso, para que sea corto: `O(V × E)`. Con cien nodos sobra. En una entrevista, escribe la del montículo si tu lenguaje lo trae; y si no lo trae, esta, diciendo el coste y cómo se mejora.
+
+## ¿Qué algoritmo toca?
+
+| Pesos | Algoritmo |
+|---|---|
+| Todos iguales | anchura |
+| Solo 0 y 1 | anchura con cola doble |
+| Positivos | Dijkstra |
+| Alguno negativo | Bellman-Ford |
+| Como mucho k saltos | Bellman-Ford, k rondas |
+| Entre todas las parejas, pocos nodos | Floyd-Warshall |
+
+La fila de «como mucho k saltos» es una trampa muy usada: vuelos con un máximo de escalas. Dijkstra normal **falla**, porque se queda con el camino más barato aunque sea demasiado largo, y descarta otro más caro con menos saltos.
+
+## Inténtalo
+
+Mapa de calles. ¿**Cuántos caminos distintos** tardan justo el tiempo mínimo?
+
+Dijkstra, con una cuenta más por nodo. Si encuentras un camino **mejor**, la cuenta se copia. Si encuentras uno **igual de bueno**, se suma.
+
+<Construyelo ejercicio="empates-en-el-mapa" pide="cuantos[origen] = 1. Al pasar de u a v: si mejora, cuantos[v] = cuantos[u]; si empata, cuantos[v] += cuantos[u]." />
+
+## Dudas frecuentes
+
+**¿Por qué se reenvía «al momento»?** Si cada nodo tardara en procesar, súmalo a sus cables de salida. Es un cambio pequeño que a veces añaden a mitad de la entrevista.
+
+**¿El nodo de origen cuenta?** Sí, con tiempo 0. Si la red tiene un solo nodo, la respuesta es 0.
+
+<Ojo>
+
+**Cuidado al sumar con «infinito».** Si usas el entero más grande y le sumas un retraso, da la vuelta y se vuelve negativo. Usa la mitad del máximo, o comprueba antes de sumar.
+
+</Ojo>
+
+## En resumen
+
+- El último en recibir = el **mayor** de los tiempos **mínimos**.
+- Pesos positivos: **Dijkstra**.
+- Con límite de saltos, **Bellman-Ford por rondas**.

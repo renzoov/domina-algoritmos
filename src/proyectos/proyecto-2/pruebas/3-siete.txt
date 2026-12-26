@@ -1,0 +1,14 @@
+> cuenta burbuja 5 2 8 1 9 3 7 4
+comparaciones 25 cambios 13
+> cuenta seleccion 5 2 8 1 9 3 7 4
+comparaciones 28 cambios 5
+> cuenta insercion 5 2 8 1 9 3 7 4
+comparaciones 18 cambios 13
+> cuenta shell 5 2 8 1 9 3 7 4
+comparaciones 27 cambios 13
+> cuenta mezcla 5 2 8 1 9 3 7 4
+comparaciones 17 cambios 24
+> cuenta rapido 5 2 8 1 9 3 7 4
+comparaciones 22 cambios 13
+> cuenta monticulo 5 2 8 1 9 3 7 4
+comparaciones 26 cambios 19

@@ -1,0 +1,105 @@
+---
+minutos: 12
+resumen: "Ver al topo cavar, el agua avanzar y el sudoku dudar. Tu programa escribe los pasos; una página los dibuja."
+preguntas:
+  - pregunta: "¿Qué escribe la orden «graba»?"
+    opciones:
+      - texto: "Un vídeo"
+      - texto: "Una línea por cada cosa que hizo el algoritmo"
+        bien: true
+      - texto: "La página web"
+    explica: "El dibujo es trabajo de otro."
+  - pregunta: "¿Por qué se separan el algoritmo y el dibujo?"
+    opciones:
+      - texto: "Para poder cambiar uno sin tocar el otro"
+        bien: true
+      - texto: "Porque el navegador no sabe sumar"
+      - texto: "Para que tarde menos"
+    explica: "Y para probar los pasos como texto."
+  - pregunta: "Tu animación tiene 1.079 pasos. ¿Qué haces?"
+    opciones:
+      - texto: "Esperar"
+      - texto: "Dar varios pasos en cada imagen"
+        bien: true
+      - texto: "Borrar la mitad"
+    explica: "Enseña todo, pero más deprisa."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+El resultado de un laberinto es bonito, pero lo hipnótico es **verlo hacerse**. Y para aprender, también: la diferencia entre DFS y Kruskal se entiende en tres segundos de animación.
+
+## La idea
+
+La misma que en el [proyecto 2](/proyectos/proyecto-2/registrar-cada-paso). Tu programa no dibuja: **cuenta** lo que hace, un paso por línea.
+
+| Línea | Qué pasó |
+|---|---|
+| `laberinto 2 3` | el tamaño, siempre lo primero |
+| `abre 0 3` | se tiró la pared entre la 0 y la 3 |
+| `mira 4` | BFS sacó la 4 de la cola |
+| `camino 0 3 4 5` | la solución |
+| `sudoku …5…` | el tablero de partida |
+| `pon 14 4` | un 4 en la casilla 14 |
+| `quita 14` | vuelta atrás |
+
+## Míralo paso a paso
+
+<Consola proyecto="proyecto-7" prueba="6-graba" />
+
+## El código
+
+Ya está hecho. `abre` y `pon` apuntan una línea cada vez que se usan. Solo queda juntarlo todo. Por eso conviene que el laberinto se cambie **siempre** por la misma puerta: si unas paredes se tiran con `abre` y otras a mano, la animación mentiría.
+
+## Tu turno
+
+1. `graba` y `graba-sudoku`. Prueba 6.
+2. Guarda la salida en un archivo:
+
+```text
+echo "graba kruskal 2026 15 15" | python principal.py > pasos.txt
+```
+
+3. Abre `extra/ver.html` con doble clic, elige el archivo y pulsa **Animar**.
+
+La página viene hecha, como la del proyecto 2. Ábrela con tu editor: son unas cien líneas de JavaScript sin nada instalado. Lee las líneas, guarda el estado y dibuja en un **lienzo**, el elemento `canvas`.
+
+## Qué mirar
+
+- **DFS**: el topo rosa corre por un pasillo, se para y salta lejos. Ese salto es toda la vuelta atrás junta.
+- **Kruskal**: parece desorden hasta el último segundo, cuando de golpe todo queda unido.
+- **BFS**: la mancha avanza por varios pasillos **a la vez**.
+- **El sudoku**: al principio vuela, porque son casillas seguras. Después se atasca, borra diez de golpe y vuelve a volar.
+
+## Cuando hay demasiados pasos
+
+Nuestro sudoku difícil tiene 1.079 pasos con `rapido`. En orden serían casi 190.000: a treinta por segundo, casi dos horas. No los quites, porque se vería raro. Da **varios pasos por imagen**: cambia el estado cincuenta veces y dibuja una.
+
+## Hazla tuya
+
+- Cambia los colores.
+- En BFS, pinta cada celda según su **distancia**, del violeta al amarillo.
+- Muévete tú con las flechas y que cuente tus pasos contra los de BFS.
+- Un laberinto con forma: deja fuera algunas celdas desde el principio, y dibujarás una letra o un corazón.
+
+## Publícala
+
+Es una página suelta. Vale cualquier alojamiento gratuito de páginas, como en el [proyecto 2](/proyectos/proyecto-2/publicarlo). Si metes un ejemplo ya grabado en el cuadro de texto, quien entre verá algo moverse **sin hacer nada**. Es lo que más ayuda.
+
+## Dudas frecuentes
+
+**¿Y hacerlo todo en JavaScript, dentro de la página?** Si tu solución está en JavaScript o TypeScript, perfecto: que el botón genere el laberinto. Deja igualmente los pasos separados del dibujo. Es lo que te permite probarlos.
+
+<Ojo>
+
+**No dibujes dentro del algoritmo.** Parece más rápido, y a los diez minutos no sabes si falla el laberinto o el dibujo. Con los pasos en un archivo, lo miras y lo sabes.
+
+</Ojo>
+
+## En resumen
+
+- El algoritmo **cuenta** lo que hace; la página lo dibuja.
+- Un solo sitio que cambia el estado, un solo sitio que lo **apunta**.
+- Si son muchos pasos, varios **por imagen**.

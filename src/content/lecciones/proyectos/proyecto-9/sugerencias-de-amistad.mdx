@@ -1,0 +1,111 @@
+---
+minutos: 12
+resumen: "«Personas que quizá conozcas.» Detrás hay una idea de patio de colegio: los amigos de tus amigos."
+preguntas:
+  - pregunta: "¿A quién se sugiere primero?"
+    opciones:
+      - texto: "A quien tiene más amistades"
+      - texto: "A quien comparte más amistades contigo"
+        bien: true
+      - texto: "A la última que llegó"
+    explica: "Si seis de tus amigas la conocen, seguramente tú también."
+  - pregunta: "¿A quién hay que dejar fuera?"
+    opciones:
+      - texto: "A ti y a quienes ya son tus amistades"
+        bien: true
+      - texto: "A quien vive lejos"
+      - texto: "A nadie"
+    explica: "Sin eso, la primera sugerencia serías tú."
+  - pregunta: "¿Por qué no comparar tu lista con la de todas las personas?"
+    opciones:
+      - texto: "Porque casi ninguna comparte nada contigo"
+        bien: true
+      - texto: "Porque no tienes permiso"
+      - texto: "Porque sale otro resultado"
+    explica: "Solo interesa quien está a dos pasos."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+La red vive de que la gente se encuentre. Con un millón de personas, ¿a quién le enseñas a Ana? Diez, y que acierte.
+
+## La idea
+
+Si Bruno conoce a Diego y Carla conoce a Diego, es probable que Ana y Diego se conozcan, o deberían. Cada amistad en común es **un voto**.
+
+En vez de recorrer a todo el mundo:
+
+1. Por cada amistad mía, `y`.
+2. Por cada amistad **suya**, `z`: un punto para z.
+3. Fuera yo, y fuera las que ya son mías.
+4. Ordena por puntos.
+
+Solo aparece gente que está a **dos pasos**. El resto del mundo ni se mira.
+
+## Míralo paso a paso
+
+<Dibujo id="pro-red" />
+
+Elige **Sugerir a ana**.
+
+## El código
+
+<Parte proyecto="proyecto-9" parte="sugiere" />
+
+Los puntos **son** las amistades en común. No hay que calcular ninguna intersección: se cuentan solas.
+
+## En el programa
+
+<Consola proyecto="proyecto-9" prueba="4-sugiere" />
+
+A Ivan no se le sugiere a nadie: su grupo son tres personas y ya se conocen todas. Una red de verdad tiene que tener algo preparado para eso. Lo habitual, la gente **más popular**.
+
+## Que acierte más
+
+**No todos los votos valen igual.** Compartir una amistad con alguien que tiene 8 dice mucho. Compartir a una famosa que tiene 8.000, nada. Se arregla dividiendo cada voto por algo que crezca con las amistades de quien está en medio. Una fórmula conocida, la de Adamic y Adar, usa **1 entre el logaritmo**:
+
+| La persona en común tiene | Vale |
+|---|---|
+| 4 amistades | 0,72 |
+| 20 | 0,33 |
+| 5.000 | 0,12 |
+
+**Más señales.** La misma ciudad, el mismo colegio, haber ido al mismo evento. Cada una suma unos puntos, y el peso se ajusta mirando **qué sugerencias acepta la gente**.
+
+## ¿Cómo saber si es bueno?
+
+Sin preguntar a nadie: **esconde** una de cada diez amistades que ya existen. Pide sugerencias. ¿Cuántas de las escondidas salen entre las diez primeras? Ese número te dice si un cambio mejora o empeora, en un segundo.
+
+## Tu turno
+
+La orden `sugiere a n`: nombre y amistades en común, de más a menos. Si empatan, por orden alfabético. Prueba 4.
+
+Luego añade `sugiere-mejor`, con el voto de Adamic y Adar, y comprueba con el truco de esconder si de verdad es mejor en tu red inventada.
+
+## Lo que no se debe hacer
+
+Sugerir no es inocente. Esta cuenta puede enseñar que **dos desconocidas comparten a una terapeuta**, o devolver a alguien la persona de la que huye.
+
+- Que se pueda decir «no me sugieras a esta persona», y que sea para siempre.
+- Quien bloquea a alguien no debe aparecerle **ni como amistad en común**.
+- Que cada cual pueda decidir no salir en las sugerencias.
+
+## Dudas frecuentes
+
+**¿Se calcula cada vez?** En redes grandes, no: se prepara cada noche y se guarda. Aquí son décimas de milésima.
+
+<Ojo>
+
+**Una amistad famosa lo estropea todo.** Si una de las tuyas tiene 50.000, sus 50.000 entran en la cuenta con un voto cada una. Pon un tope: las que pasen de unos miles, no votan.
+
+</Ojo>
+
+## En resumen
+
+- **Dos pasos** y contar votos.
+- Los votos de las famosas valen **menos**.
+- Mide escondiendo amistades, y piensa en **quién sale perjudicada**.

@@ -1,0 +1,122 @@
+---
+minutos: 13
+resumen: "Tres problemas distintos con el mismo código. Solo cambia el orden de los bucles, y hay que saber cuál toca."
+preguntas:
+  - pregunta: "¿Qué hace recorrer las sumas de mayor a menor?"
+    opciones:
+      - texto: "Que cada número se use como mucho una vez"
+        bien: true
+      - texto: "Que vaya más rápido"
+      - texto: "Que cuente el orden"
+    explica: "La casilla que se mira aún no incluye a ese número."
+  - pregunta: "¿Y de menor a mayor?"
+    opciones:
+      - texto: "Nada distinto"
+      - texto: "Que un número se pueda repetir"
+        bien: true
+      - texto: "Que falle"
+    explica: "La casilla que se mira ya puede incluirlo."
+  - pregunta: "1 + 3 y 3 + 1 cuentan como dos. ¿Qué bucle va fuera?"
+    opciones:
+      - texto: "El de los números"
+      - texto: "Da igual"
+      - texto: "El de las sumas"
+        bien: true
+    explica: "En cada suma, cualquiera puede ser el último."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Con los números 1, 2 y 3, ¿de **cuántas formas** se puede sumar 4? Depende de tres reglas distintas:
+
+- Cada número **una vez**: 1+3. Son **1**.
+- **Sin límite**: 1+1+1+1, 1+1+2, 2+2, 1+3. Son **4**.
+- Sin límite y **contando el orden**, con 1+3 y 3+1 distintos: **7**.
+
+## Míralo paso a paso
+
+<Dibujo id="pdi-mochilas" />
+
+## La idea
+
+Los tres son una [mochila](/tecnicas-de-diseno/programacion-dinamica-clasica/mochila-0-1): objetos, una capacidad, y en cada uno decidir si entra. La línea central es la misma:
+
+d[s] = d[s] + d[s − x]
+
+Formas de sumar s **sin** x, más formas **con** x. Lo único que cambia es **en qué orden** se llenan las casillas.
+
+## El código
+
+<ElCodigo algoritmo="pdin-mochilas" />
+
+## Por qué importa el sentido
+
+Con el 1 y las casillas `1 0 0 0 0`:
+
+- **De derecha a izquierda.** La casilla 4 mira la 3; la 3 mira la 2… Todas valen todavía lo de **antes** del 1. Solo la casilla 1 mira la 0. Queda `1 1 0 0 0`: el 1 se ha usado una vez.
+- **De izquierda a derecha.** La casilla 1 pasa a valer 1. La 2 mira la 1, que **ya incluye el 1**. Queda `1 1 1 1 1`: el 1 se ha usado hasta cuatro veces.
+
+No hay que memorizarlo. Pregunta: «la casilla que miro, ¿ya ha visto este número?».
+
+## Por qué importa qué bucle va fuera
+
+- **Números por fuera**: primero se decide todo lo del 1, después lo del 2, después lo del 3. 1+3 solo puede salir en ese orden. Se cuentan **combinaciones**.
+- **Sumas por fuera**: en cada suma, el último puede ser cualquiera. 1+3 y 3+1 salen los dos. Se cuentan **ordenaciones**.
+
+Este último es el de la [escalera](/tecnicas-de-diseno/programacion-dinamica/fibonacci-y-escaleras): subir 4 peldaños de 1, 2 o 3 en 3. Y sí, son 7.
+
+## La tabla para decidir
+
+| Cada objeto | Importa el orden | Fuera | Sumas |
+|---|---|---|---|
+| una vez | no | objetos | de mayor a menor |
+| sin límite | no | objetos | de menor a mayor |
+| sin límite | **sí** | **sumas** | de menor a mayor |
+
+Y según lo que pidan, cambia la operación: `+` para contar, `max` para el mayor valor, `min` para el menor número, `o` para «¿se puede?».
+
+## Los disfraces
+
+| Enunciado | Es |
+|---|---|
+| Repartir en dos grupos iguales | una vez, ¿se puede sumar la mitad? |
+| Cambio con el menor número de monedas | sin límite, `min` |
+| Formas de dar un cambio | sin límite, `+` |
+| Poner + o − delante de cada uno | una vez, `+` |
+| Textos con como mucho m ceros y n unos | una vez, con **dos** capacidades |
+
+## Inténtalo
+
+Pon + o − delante de cada número. ¿De cuántas maneras se llega a la **meta**?
+
+Los que llevan + suman P, y los que llevan −, N. Entonces P − N = meta y P + N = total. Sumando las dos: **P = (total + meta) / 2**. Ya está: ¿de cuántas formas se puede sumar P, usando cada número una vez?
+
+<Construyelo ejercicio="mas-o-menos" pide="Si total + meta es impar o negativo, 0. También si la meta pasa del total. Después, la primera función de esta lección." />
+
+Si no ves el truco, usa un mapa de suma a número de formas y pasa de número en número. También es correcto.
+
+## Cuánto cuesta
+
+`O(números × meta)` en tiempo y `O(meta)` en memoria. Ojo: depende del **valor** de la meta, no de cuántos dígitos tiene. Con una meta de mil millones no sirve.
+
+## Dudas frecuentes
+
+**¿Y si un objeto se puede usar como mucho 3 veces?** Ponlo tres veces en la lista y usa la primera. Hay formas más rápidas, pero esa se entiende y casi siempre basta.
+
+**¿Los ceros dan problemas?** Con «una vez», un 0 duplica las formas: cogerlo o no. De mayor a menor sale bien solo. Sin límite, un 0 daría infinitas: no tiene sentido.
+
+<Ojo>
+
+**Dibuja la primera vuelta a mano.** Si dudas del sentido, haz las cinco primeras casillas con el primer objeto. En veinte segundos ves si se está repitiendo.
+
+</Ojo>
+
+## En resumen
+
+- Una vez: sumas **de mayor a menor**.
+- Sin límite: **de menor a mayor**.
+- Si importa el orden, **las sumas por fuera**.

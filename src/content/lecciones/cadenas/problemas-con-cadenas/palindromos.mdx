@@ -1,0 +1,109 @@
+---
+minutos: 9
+resumen: "Frases que se leen igual al revés, aunque tengan espacios y mayúsculas. Dos marcadores que se acercan."
+preguntas:
+  - pregunta: "¿Qué se hace con los espacios?"
+    opciones:
+      - texto: "Se comparan como una letra más"
+      - texto: "Se saltan, moviendo solo ese marcador"
+        bien: true
+      - texto: "Hacen que no sea palíndromo"
+    explica: "El otro marcador espera quieto a que aparezca una letra."
+  - pregunta: "¿Cuánta memoria extra usan los dos marcadores?"
+    opciones:
+      - texto: "O(1)"
+        bien: true
+      - texto: "O(n)"
+      - texto: "O(n²)"
+    explica: "Son dos números, mida lo que mida la frase."
+  - pregunta: "¿Se puede parar antes de llegar al centro?"
+    opciones:
+      - texto: "No, nunca"
+      - texto: "Solo si la frase es corta"
+      - texto: "Sí, en la primera diferencia"
+        bien: true
+    explica: "Una pareja distinta basta para decir que no."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+«Anita, lava la tina». Léela al revés, sin fijarte en los espacios ni en la coma: dice lo mismo. Es un **palíndromo**.
+
+En la [sección 12](/estructuras-lineales/cadenas/cadenas-como-arreglos-de-caracteres) comprobaste palabras sueltas. Pero los textos de verdad llegan **sucios**: con espacios, signos y mayúsculas. ¿Hay que limpiarlos antes?
+
+## Míralo paso a paso
+
+<Dibujo id="tex-frase" />
+
+## La idea
+
+La forma directa tiene dos pasos: crear una copia limpia y compararla con su reverso. Funciona. Pero crea **dos textos nuevos** solo para contestar sí o no.
+
+Con dos marcadores no hace falta crear nada. Uno empieza en la primera letra y otro en la última. En cada paso se hace **una sola** de estas cosas:
+
+1. Si el izquierdo está sobre un espacio o un signo, avanza **él solo**.
+2. Si no, y el derecho está sobre un espacio o un signo, retrocede **él solo**.
+3. Si las dos letras son distintas, se acabó: **no** lo es.
+4. Si son iguales, **se acercan los dos**.
+
+Cuando se juntan, no queda nada por comparar: **sí** lo es.
+
+## El código
+
+<ElCodigo algoritmo="texto-palindromo" />
+
+Con «Luz azul», que tiene 8 posiciones:
+
+| i | j | Letras | Qué pasa |
+|---|---|---|---|
+| 0 | 7 | L y l | Iguales, sin mirar la mayúscula |
+| 1 | 6 | u y u | Iguales |
+| 2 | 5 | z y z | Iguales |
+| 3 | 4 | espacio y a | El izquierdo salta |
+| 4 | 4 | | Se han juntado: **sí** |
+
+La «a» del centro no se compara con nadie. Siempre es igual a sí misma.
+
+## Por qué es correcto
+
+Hay una frase que se cumple en todo momento: **las letras que quedaron fuera de los marcadores ya tienen su pareja**. Al empezar no hay ninguna fuera. Saltar un espacio no deja fuera ninguna letra. Y acercar los dos solo pasa si las letras son iguales.
+
+Además, siempre termina: en cada vuelta, al menos un marcador da un paso hacia el otro.
+
+## Cuánto cuesta
+
+Cada posición se visita una vez, desde un lado o desde el otro. Tiempo **`O(n)`**, memoria **`O(1)`**.
+
+Si la frase no es un palíndromo, suele acabar mucho antes. «Casa roja» falla en la segunda pareja.
+
+## Una variante de entrevista
+
+¿Y si se permite **quitar una letra**? «reconoicer» no es un palíndromo, pero sin la «i» que sobra, sí.
+
+La clave está en la primera diferencia. Hasta ahí todo iba bien, así que la letra que sobra es **una de esas dos**. Quita la izquierda y comprueba el resto. Si no sale, quita la derecha y comprueba. No hay que probar ninguna otra.
+
+<Construyelo ejercicio="quitando-una-letra" pide="Escribe aparte una función que compruebe un tramo, de i a j. Te hará falta dos veces." />
+
+Son como mucho tres recorridos: sigue siendo `O(n)`. Probar a quitar cada letra, una por una, sería `O(n²)`.
+
+## Dudas frecuentes
+
+**¿Y las tildes?** «á» y «a» son caracteres distintos. Si para ti son la misma letra, hay que quitar las tildes antes, con la función de normalizar de tu lenguaje.
+
+**¿Un texto vacío es un palíndromo?** Por costumbre, sí. No hay ninguna pareja que falle. En una entrevista, pregúntalo.
+
+<Ojo>
+
+**Al saltar, comprueba siempre que i sigue siendo menor que j.** Un texto con solo signos, como «?!», haría que el marcador se saliera del texto. Aquí no pasa porque cada vuelta del ciclo da **un** paso y vuelve a comprobar.
+
+</Ojo>
+
+## En resumen
+
+- **Dos marcadores** que se acercan, sin copiar nada.
+- Los espacios y los signos **se saltan** de uno en uno.
+- La primera diferencia **decide**: por eso se puede permitir un fallo sin probarlo todo.

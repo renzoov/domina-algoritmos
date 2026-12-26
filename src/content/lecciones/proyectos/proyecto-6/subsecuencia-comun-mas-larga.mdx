@@ -1,0 +1,113 @@
+---
+minutos: 14
+resumen: "Para saber qué cambió, busca primero lo que no cambió. Con la tabla que ya conoces, pero de líneas."
+preguntas:
+  - pregunta: "¿Qué se busca para comparar dos textos?"
+    opciones:
+      - texto: "Las líneas distintas"
+      - texto: "El mayor grupo de líneas comunes, en el mismo orden"
+        bien: true
+      - texto: "La línea más larga"
+    explica: "Lo demás son los cambios."
+  - pregunta: "La versión vieja tiene 5 líneas, la nueva 6 y comparten 4. ¿Cuántos cambios hay?"
+    opciones:
+      - texto: "2"
+      - texto: "3"
+        bien: true
+      - texto: "7"
+    explica: "5 + 6 − 2 × 4 = 3."
+  - pregunta: "¿Cuál es el problema de la tabla?"
+    opciones:
+      - texto: "Con archivos grandes ocupa y tarda demasiado"
+        bien: true
+      - texto: "Da resultados malos"
+      - texto: "Solo sirve para letras"
+    explica: "20.000 por 20.000 líneas son 400 millones de casillas."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Descarga from '../../../../components/leccion/Descarga.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## Qué vas a construir
+
+Un `git diff` tuyo. Le das dos versiones de un texto y enseña qué cambió, por líneas y por palabras. Y guarda los cambios en un **parche** que se puede aplicar a otro archivo, o deshacer.
+
+<Descarga proyecto="proyecto-6" />
+
+## El problema
+
+Dos listas de la compra:
+
+| Vieja | Nueva |
+|---|---|
+| leche | leche |
+| pan | huevos |
+| huevos | queso |
+| arroz | arroz |
+| sal | sal |
+| | miel |
+
+Comparar la línea 2 con la 2 dice que pan cambió a huevos, y la 3, de huevos a queso. No es lo que pasó. Alguien **quitó** el pan y **puso** queso y miel.
+
+## La idea
+
+Busca lo que se ha quedado: el mayor grupo de líneas que están en las dos, **en el mismo orden**. Aquí, `leche, huevos, arroz, sal`. Son cuatro. Todo lo demás son cambios:
+
+- lo que sobra en la vieja, se quitó: `pan`,
+- lo que sobra en la nueva, se puso: `queso`, `miel`.
+
+Y sale una cuenta que usarás en todo el proyecto:
+
+> cambios = líneas viejas + líneas nuevas − 2 × comunes
+
+5 + 6 − 2 × 4 = **3**.
+
+## Míralo paso a paso
+
+<Dibujo id="mun-diff" />
+
+## El código
+
+Es la [subsecuencia común más larga](/tecnicas-de-diseno/programacion-dinamica-clasica/subsecuencia-comun-mas-larga), con líneas en vez de letras:
+
+<Parte proyecto="proyecto-6" parte="comun" />
+
+La tabla se llena **desde el final**. Así, al recorrerla desde el principio, cada casilla dice cuánto queda por delante, y el resultado sale ya en orden.
+
+## En el programa
+
+<Consola proyecto="proyecto-6" prueba="1-comun" />
+
+## Cuánto cuesta
+
+Una casilla por cada pareja de líneas: **n × m**. Con 300 líneas, 90.000: nada. Con dos archivos de 20.000 líneas, 400 millones de números en memoria. Ahí esta tabla ya no vale, aunque solo haya cambiado una coma.
+
+Ese «aunque solo haya cambiado una coma» es la pista. Lo aprovechará la [lección siguiente](/proyectos/proyecto-6/el-algoritmo-de-myers).
+
+## Tu turno
+
+Las órdenes `viejo`, `nuevo`, `limpia` y `comun`. Prueba 1. `comun` contesta cuántas y, debajo, cuáles.
+
+**No tires esta tabla** cuando tengas la versión rápida. Será el juez de las pruebas.
+
+## Dudas frecuentes
+
+**¿Y si hay varias soluciones igual de largas?** Pasa mucho. Con `a b` y `b a` puedes conservar la a o la b. Todas valen; solo hay que elegir **siempre la misma**. Aquí, en empate, se avanza en la vieja.
+
+**¿Compara líneas enteras o letras?** Líneas enteras: son iguales o no lo son. Un espacio al final ya la hace distinta. Por eso Git tiene opciones para no hacer caso de los espacios.
+
+**¿Comparar textos largos no es lento?** Un poco. El truco clásico: dar un **número** a cada línea distinta con una tabla hash, y comparar números.
+
+<Ojo>
+
+**En el mismo orden.** No basta con contar qué líneas están en las dos versiones. Si alguien mueve un párrafo, para el diff son líneas que se quitan de un sitio y se ponen en otro.
+
+</Ojo>
+
+## En resumen
+
+- Primero lo que **queda igual**; el resto son cambios.
+- cambios = n + m − 2 × **comunes**.
+- La tabla cuesta **n × m**, cambie mucho o poco.

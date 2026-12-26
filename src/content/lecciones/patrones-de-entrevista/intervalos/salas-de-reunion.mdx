@@ -1,0 +1,106 @@
+---
+minutos: 11
+resumen: "Cuántas salas hacen falta. La respuesta es cuántas reuniones coinciden en el peor momento."
+preguntas:
+  - pregunta: "¿Cuántas salas hacen falta como mínimo?"
+    opciones:
+      - texto: "Tantas como reuniones coincidan en el peor momento"
+        bien: true
+      - texto: "Tantas como reuniones"
+      - texto: "Tantas como choques haya"
+    explica: "Las que están en marcha a la vez no pueden compartir."
+  - pregunta: "¿Por qué se pueden ordenar principios y finales por separado?"
+    opciones:
+      - texto: "Porque son números"
+      - texto: "Porque da igual qué reunión acaba, solo importa que se libera una sala"
+        bien: true
+      - texto: "No se puede"
+    explica: "Todas las salas son iguales."
+  - pregunta: "Empieza una a las 10 y otra acaba a las 10. ¿Hace falta otra sala?"
+    opciones:
+      - texto: "Sí, siempre"
+      - texto: "No, si el final no cuenta como ocupado"
+        bien: true
+      - texto: "Depende de cuál empezó antes"
+    explica: "Por eso la condición es «mayor o igual»."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Reuniones: `9-12`, `9-10`, `10-11`, `11-13` y `11-12`. ¿Cuál es el **mínimo de salas** para que quepan todas?
+
+## Míralo paso a paso
+
+<Dibujo id="int-salas" />
+
+## La idea
+
+A las 11 y cuarto están en marcha tres: `9-12`, `11-13` y `11-12`. Hacen falta **al menos 3** salas. ¿Y bastan? Sí: si al empezar una reunión no hay ninguna sala libre es porque todas están ocupadas en ese momento. Nunca se abre una de más.
+
+**La respuesta es el máximo de reuniones a la vez.**
+
+## Dos formas de contarlas
+
+**Con un montículo.** Ordena por el principio. Guarda la hora a la que se libera cada sala, con la más próxima arriba. Al empezar una reunión, si la de arriba ya ha acabado, reutiliza su sala. Lo hiciste en el [reto de montículos](/arboles/monticulos-y-colas-de-prioridad/reto).
+
+**Con dos listas ordenadas.** Es la de esta lección. Piensa en el conserje: no le importa **qué** reunión acaba. Solo le importa que **se libera una sala**. Así que separa los principios y los finales, y ordena cada lista por su lado.
+
+## El código
+
+<ElCodigo algoritmo="intervalo-salas" />
+
+Principios: `9 9 10 11 11`. Finales: `10 11 12 12 13`.
+
+| Empieza | Primer final sin usar | Qué pasa | Salas |
+|---|---|---|---|
+| 9 | 10 | aún no ha acabado: nueva | 1 |
+| 9 | 10 | aún no: nueva | 2 |
+| 10 | 10 | ha acabado: se reutiliza | 2 |
+| 11 | 11 | ha acabado: se reutiliza | 2 |
+| 11 | 12 | aún no: nueva | **3** |
+
+## ¿No se mezclan las parejas?
+
+Es la duda de todo el mundo. Al ordenar por separado, el primer principio ya no va con el primer final. ¿Y no importa?
+
+No, porque la pregunta es **cuántas**, no **cuál en qué sala**. A cualquier hora, las reuniones en marcha son «las que han empezado» menos «las que han acabado». Para contar eso no hace falta saber las parejas.
+
+Si te piden **qué sala** toca a cada una, sí las necesitas: ahí va el montículo, guardando también el número de sala.
+
+## Cuánto cuesta
+
+Las dos: **`O(n log n)`** de tiempo y `O(n)` de memoria. La de dos listas es más corta. La del montículo da más información.
+
+| Piden | Usa |
+|---|---|
+| Cuántas salas | dos listas |
+| Qué sala para cada una | montículo |
+| Cuánta gente hay a cada hora | línea de barrido |
+
+## Inténtalo
+
+Andenes de una estación. Es igual, con una diferencia: el tren **sigue en el andén** en el minuto en que sale. Si otro llega justo entonces, no cabe.
+
+<Construyelo ejercicio="andenes" pide="Cambia una sola comparación: ahora solo se libera si la hora de llegada es estrictamente mayor que la de salida." />
+
+## Dudas frecuentes
+
+**¿Por qué no contar cuántas chocan con cada una?** Porque chocar con dos no quiere decir que coincidan **las tres a la vez**. `9-18` choca con `9-10` y con `15-16`, pero esas dos no se ven nunca: bastan 2 salas.
+
+**¿Puede salirse `libre` de la lista?** No. Para avanzar hace falta un final anterior al principio actual, y la reunión que empieza ahora todavía no ha acabado. Siempre queda alguno.
+
+<Ojo>
+
+**No confundas este problema con «a cuántas puedo ir».** Allí hay **una** persona y se descartan reuniones: se ordena por el final. Aquí caben **todas** y se cuentan salas. El enunciado se parece mucho.
+
+</Ojo>
+
+## En resumen
+
+- Salas = **máximo de reuniones a la vez**.
+- Principios y finales, **cada uno por su lado**.
+- Si preguntan **cuál**, montículo.

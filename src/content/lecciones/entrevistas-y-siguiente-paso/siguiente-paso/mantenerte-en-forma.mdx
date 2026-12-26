@@ -1,0 +1,103 @@
+---
+minutos: 9
+resumen: "Ya lo sabes. ¿Cómo haces para saberlo también dentro de dos años, sin que sea un trabajo?"
+preguntas:
+  - pregunta: "¿Cuánto hace falta para mantener lo aprendido?"
+    opciones:
+      - texto: "Una o dos horas a la semana"
+        bien: true
+      - texto: "Dos horas al día"
+      - texto: "Nada, no se olvida"
+    explica: "Mantener cuesta mucho menos que aprender."
+  - pregunta: "¿Dónde se practica mejor sin apartar tiempo?"
+    opciones:
+      - texto: "En ningún sitio"
+      - texto: "En tu propio trabajo, fijándote en los costos"
+        bien: true
+      - texto: "Leyendo noticias"
+    explica: "Cada bucle dentro de otro es una pregunta."
+  - pregunta: "Tienes una entrevista dentro de tres semanas. Llevas un año en mantenimiento. ¿Qué haces?"
+    opciones:
+      - texto: "Empezar desde cero"
+      - texto: "El plan corto"
+        bien: true
+      - texto: "Nada"
+    explica: "Para eso está: volver a ponerse a punto."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Consigues el trabajo. Seis meses después no recuerdas cómo iba Dijkstra. Es normal: lo que no se usa se va. La buena noticia es que **mantener** cuesta diez veces menos que aprender.
+
+## La idea
+
+Tres hilos finos en lugar de un gran esfuerzo:
+
+1. **Repasos**: diez minutos, tres días a la semana. El banco y las tarjetas te traen lo que toca.
+2. **Un problema** a la semana. El sábado, con café.
+3. **Mirar tu propio código** con estos ojos.
+
+En total, hora y media por semana.
+
+## En el trabajo
+
+Es la mejor práctica, porque es de verdad. Preguntas para llevar puestas:
+
+- Este bucle llama a la base de datos en cada vuelta. ¿Se puede pedir todo **de una vez**?
+- `if x in lista` dentro de otro bucle: ¿y si fuera un **conjunto**?
+- ¿Por qué se ordena aquí, si solo se usa el **primero**?
+- ¿Cuántos datos habrá dentro de un año?
+
+## Un ejemplo resuelto
+
+Un informe tarda 40 segundos. El código, resumido:
+
+```text
+para cada pedido (20.000):
+    para cada cliente (5.000):
+        si cliente.id == pedido.cliente: apunta el nombre
+```
+
+Son 20.000 × 5.000 = **cien millones** de comparaciones.
+
+```text
+nombres = mapa de cliente.id a cliente.nombre     # 5.000 pasos
+para cada pedido: apunta nombres[pedido.cliente]  # 20.000 pasos
+```
+
+**25.000** pasos. De cuarenta segundos a menos de uno. No hizo falta nada de la ruta 10: solo [la primera idea](/fundamentos-y-analisis/complejidad-en-memoria/intercambiar-tiempo-por-memoria) de casi todo esto, gastar un poco de memoria para no repetir.
+
+Eso sí: **mide** antes y después, y apunta los dos números. Quizá lo lento era otra cosa.
+
+## Enseñar
+
+Lo que más fija es explicarlo. Una charla de diez minutos a tu equipo. Un artículo corto. Ayudar a alguien que prepara una entrevista. Encontrarás tus huecos en el minuto dos.
+
+## Por gusto
+
+- **[Advent of Code](https://adventofcode.com)**: un problema al día en diciembre, con un cuento detrás.
+- Los nueve **proyectos** que te quedan.
+- Las secciones que te saltaste. Ahora no hay prisa: los [filtros de Bloom](/arboles/mas-estructuras/filtro-de-bloom) y [HyperLogLog](/mas-alla/algoritmos-aleatorios-y-probabilisticos/hyperloglog) se disfrutan mucho más sin una entrevista encima.
+
+## Cuando vuelva a haber entrevistas
+
+Tres o cuatro semanas antes, el [plan corto](/entrevistas-y-siguiente-paso/plan-de-estudio/plan-corto-de-4-semanas). Si has mantenido los hilos, te sobrará la mitad.
+
+## Dudas frecuentes
+
+**He pasado un año sin hacer nada.** Lo recuperas mucho más deprisa de lo que lo aprendiste. Empieza por los fáciles, una semana, y mira cómo vuelve.
+
+**¿Y si ya no me gusta?** Déjalo. Lo que más usarás ya va contigo: pensar en costos, probar los bordes y preguntar qué se repite.
+
+<Ojo>
+
+**No optimices por deporte.** Un bucle doble sobre veinte elementos está bien como está. Cambiar código claro por código rápido donde no hace falta es un mal negocio. Primero, mide.
+
+</Ojo>
+
+## En resumen
+
+- **Hora y media** a la semana mantiene casi todo.
+- Tu trabajo es el mejor sitio para practicar.
+- Explicarlo es la forma más barata de no olvidarlo.

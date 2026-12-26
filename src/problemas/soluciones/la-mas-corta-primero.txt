@@ -1,0 +1,163 @@
+%% python
+import heapq
+
+def orden_de_trabajo(tareas):
+    llegan = sorted((llega, dura, i) for i, (llega, dura) in enumerate(tareas))
+    orden, cola, t, k = [], [], 0, 0
+    while len(orden) < len(tareas):
+        if not cola:
+            t = max(t, llegan[k][0])        # nada que hacer: se espera a la próxima
+        while k < len(llegan) and llegan[k][0] <= t:
+            heapq.heappush(cola, llegan[k][1:])
+            k += 1
+        dura, i = heapq.heappop(cola)       # la más corta; en un empate, la de menor posición
+        t += dura
+        orden.append(i)
+    return orden
+%% javascript
+function ordenDeTrabajo(tareas) {
+  const llegan = tareas.map(([llega, dura], i) => ({ llega, dura, i })).sort((a, b) => a.llega - b.llega);
+  const espera = [], orden = [];
+  for (let t = 0, k = 0; orden.length < tareas.length;) {
+    if (espera.length === 0) t = Math.max(t, llegan[k].llega); // se espera a la próxima
+    while (k < llegan.length && llegan[k].llega <= t) espera.push(llegan[k++]);
+    // La más corta; en un empate, la de menor posición. Con muchas, usa un montículo
+    const x = espera.reduce((a, b) => (b.dura - a.dura || b.i - a.i) < 0 ? b : a);
+    espera.splice(espera.indexOf(x), 1);
+    t += x.dura;
+    orden.push(x.i);
+  }
+  return orden;
+}
+%% typescript
+function ordenDeTrabajo(tareas: [number, number][]): number[] {
+  const llegan = tareas.map(([llega, dura], i) => ({ llega, dura, i })).sort((a, b) => a.llega - b.llega);
+  const espera: typeof llegan = [], orden: number[] = [];
+  for (let t = 0, k = 0; orden.length < tareas.length; ) {
+    if (espera.length === 0) t = Math.max(t, llegan[k].llega); // se espera a la próxima
+    while (k < llegan.length && llegan[k].llega <= t) espera.push(llegan[k++]);
+    // La más corta; en un empate, la de menor posición. Con muchas, usa un montículo
+    const x = espera.reduce((a, b) => (b.dura - a.dura || b.i - a.i) < 0 ? b : a);
+    espera.splice(espera.indexOf(x), 1);
+    t += x.dura;
+    orden.push(x.i);
+  }
+  return orden;
+}
+%% java
+import java.util.*;
+
+static int[] ordenDeTrabajo(int[][] tareas) {
+    int n = tareas.length, t = 0, k = 0;
+    var llegan = new Integer[n];
+    for (int i = 0; i < n; i++) llegan[i] = i;
+    Arrays.sort(llegan, Comparator.comparingInt(i -> tareas[i][0]));
+    // La más corta; en un empate, la de menor posición
+    var cola = new PriorityQueue<Integer>(Comparator.comparingInt((Integer i) -> tareas[i][1]).thenComparingInt(i -> i));
+    int[] orden = new int[n];
+    for (int hechas = 0; hechas < n; hechas++) {
+        if (cola.isEmpty()) t = Math.max(t, tareas[llegan[k]][0]);      // se espera a la próxima
+        while (k < n && tareas[llegan[k]][0] <= t) cola.add(llegan[k++]);
+        orden[hechas] = cola.poll();
+        t += tareas[orden[hechas]][1];
+    }
+    return orden;
+}
+%% csharp
+static List<int> OrdenDeTrabajo(int[][] tareas)
+{
+    int[] llegan = Enumerable.Range(0, tareas.Length).OrderBy(i => tareas[i][0]).ToArray();
+    var cola = new PriorityQueue<int, (int, int)>();    // la más corta y, si empatan, la primera
+    var orden = new List<int>();
+    int t = 0, k = 0;
+    while (orden.Count < tareas.Length)
+    {
+        if (cola.Count == 0) t = Math.Max(t, tareas[llegan[k]][0]);     // se espera a la próxima
+        for (; k < llegan.Length && tareas[llegan[k]][0] <= t; k++)
+            cola.Enqueue(llegan[k], (tareas[llegan[k]][1], llegan[k]));
+        int i = cola.Dequeue();
+        t += tareas[i][1];
+        orden.Add(i);
+    }
+    return orden;
+}
+%% go
+import (
+	"container/heap"
+	"slices"
+)
+
+type cola [][2]int // {cuánto dura, posición}
+
+func (c cola) Len() int           { return len(c) }
+func (c cola) Less(i, j int) bool { return slices.Compare(c[i][:], c[j][:]) < 0 }
+func (c cola) Swap(i, j int)      { c[i], c[j] = c[j], c[i] }
+func (c *cola) Push(x any)        { *c = append(*c, x.([2]int)) }
+func (c *cola) Pop() any {
+	n := len(*c) - 1
+	x := (*c)[n]
+	*c = (*c)[:n]
+	return x
+}
+
+func ordenDeTrabajo(tareas [][]int) []int {
+	llegan := make([]int, len(tareas))
+	for i := range llegan {
+		llegan[i] = i
+	}
+	slices.SortFunc(llegan, func(a, b int) int { return tareas[a][0] - tareas[b][0] })
+	orden, c, t := []int{}, &cola{}, 0
+	for len(orden) < len(tareas) {
+		if c.Len() == 0 {
+			t = max(t, tareas[llegan[0]][0]) // nada que hacer: se espera a la próxima
+		}
+		for len(llegan) > 0 && tareas[llegan[0]][0] <= t {
+			heap.Push(c, [2]int{tareas[llegan[0]][1], llegan[0]})
+			llegan = llegan[1:]
+		}
+		x := heap.Pop(c).([2]int) // la más corta; en un empate, la de menor posición
+		t += x[0]
+		orden = append(orden, x[1])
+	}
+	return orden
+}
+%% rust
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+fn orden_de_trabajo(tareas: &[Vec<i32>]) -> Vec<usize> {
+    let mut llegan: Vec<usize> = (0..tareas.len()).collect();
+    llegan.sort_by_key(|&i| tareas[i][0]);
+    let mut llegan = llegan.into_iter().peekable();
+    let (mut cola, mut orden, mut t) = (BinaryHeap::new(), vec![], 0);
+    while orden.len() < tareas.len() {
+        if let (true, Some(&i)) = (cola.is_empty(), llegan.peek()) {
+            t = t.max(tareas[i][0]);        // nada que hacer: se espera a la próxima
+        }
+        while let Some(i) = llegan.next_if(|&i| tareas[i][0] <= t) {
+            cola.push(Reverse((tareas[i][1], i)));
+        }
+        let Reverse((dura, i)) = cola.pop().unwrap(); // la más corta y, si empatan, la primera
+        t += dura;
+        orden.push(i);
+    }
+    orden
+}
+%% php
+function ordenDeTrabajo(array $tareas): array {
+    $llegan = array_keys($tareas);
+    usort($llegan, fn (int $a, int $b): int => $tareas[$a][0] <=> $tareas[$b][0]);
+    $cola = new SplMinHeap();               // [cuánto dura, posición]
+    $orden = [];
+    $t = $k = 0;
+    while (count($orden) < count($tareas)) {
+        if ($cola->isEmpty()) $t = max($t, $tareas[$llegan[$k]][0]); // se espera a la próxima
+        for (; $k < count($llegan) && $tareas[$llegan[$k]][0] <= $t; $k++) {
+            $cola->insert([$tareas[$llegan[$k]][1], $llegan[$k]]);
+        }
+        [$dura, $i] = $cola->extract();     // la más corta; en un empate, la de menor posición
+        $t += $dura;
+        $orden[] = $i;
+    }
+    return $orden;
+}

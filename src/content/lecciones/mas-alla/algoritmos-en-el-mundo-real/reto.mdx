@@ -1,0 +1,74 @@
+---
+titulo: "Reto: las tendencias de hoy"
+minutos: 25
+resumen: "No lo que más se busca, sino lo que más ha subido. Una pieza pequeña de un producto de verdad."
+preguntas:
+  - pregunta: "Un índice por (país, fecha). ¿Qué consulta lo aprovecha entero?"
+    opciones:
+      - texto: "Perú, del 1 al 7 de mayo"
+        bien: true
+      - texto: "Del 1 al 7 de mayo, en cualquier país"
+      - texto: "Ninguna"
+    explica: "Valor exacto primero, rango después."
+  - pregunta: "Lo que tienen en común un índice, un atajo de mapa y un índice invertido:"
+    opciones:
+      - texto: "Usan árboles"
+      - texto: "Trabajan antes para contestar rápido después"
+        bien: true
+      - texto: "Ocupan poco"
+    explica: "Preparar una vez, aprovechar un millón."
+  - pregunta: "¿Qué cuesta el diff de Myers?"
+    opciones:
+      - texto: "Lo que mide el archivo al cuadrado"
+      - texto: "Lo que mide, por lo que ha cambiado"
+        bien: true
+      - texto: "Siempre lo mismo"
+    explica: "Casi iguales, casi gratis."
+  - pregunta: "¿Qué hace bueno a un hash para contraseñas?"
+    opciones:
+      - texto: "Que sea rápido"
+      - texto: "Que sea lento"
+        bien: true
+      - texto: "Que sea corto"
+    explica: "Para que probar millones cueste demasiado."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Bases de datos, Git, mapas, fotos, secretos, buscadores, recomendaciones y redes. Ocho productos enormes, y dentro, búsquedas binarias, tablas hash, grafos y programación dinámica.
+
+## Primera parte
+
+<Clasifica titulo="¿Qué hay dentro?" pide="La idea principal que lo hace posible." opciones={["Orden y búsqueda binaria", "Preparar atajos", "Difícil de deshacer", "Bajar el error"]} casos={[{ texto: "Encontrar una factura por su fecha entre millones.", es: "Orden y búsqueda binaria", porque: "Es un índice." }, { texto: "La ruta más rápida de una punta a otra del país.", es: "Preparar atajos", porque: "Se quitan cruces antes de que nadie pregunte." }, { texto: "Acordar una clave con una web que nunca has visitado.", es: "Difícil de deshacer", porque: "Elevar es fácil; volver atrás, no." }, { texto: "Que el teclado adivine la siguiente palabra.", es: "Bajar el error", porque: "Pesos ajustados con muchos ejemplos." }, { texto: "Saber si alguien cambió un archivo descargado.", es: "Difícil de deshacer", porque: "Un hash que nadie sabe imitar." }]} />
+
+## Segunda parte
+
+Una red social enseña las **tendencias**: no lo más buscado, que siempre es lo mismo, sino lo que **más ha subido** desde ayer.
+
+**Pista 1.** Cuenta las de hoy con un mapa. Después recorre las de ayer y **resta**.
+
+**Pista 2.** Fuera las que no han subido: cero o menos.
+
+**Pista 3.** Ordena por dos cosas: puntos de más a menos y, si empatan, alfabéticamente. Quédate con k.
+
+<Construyelo ejercicio="las-tendencias-de-hoy" pide="Un solo mapa basta: suma con hoy, resta con ayer. Después filtra, ordena y corta." />
+
+## ¿Y si fueran millones por minuto?
+
+Piénsalo con lo que ya sabes, antes de leer:
+
+- **Contar** sin guardar todas las palabras: un [count-min sketch](/mas-alla/algoritmos-aleatorios-y-probabilisticos/count-min-sketch) por hora.
+- **Los k mayores** sin ordenarlo todo: un [montículo](/arboles/monticulos-y-colas-de-prioridad/los-k-mayores) de tamaño k.
+- **Las últimas 24 horas**, no «ayer»: una [ventana](/patrones-de-entrevista/ventana-deslizante/reto) de 24 tablas; al entrar una hora, sale la más vieja.
+- **Varias máquinas**: cada una su tabla, y se suman casilla a casilla.
+
+Cuatro piezas pequeñas. Así se construyen los sistemas grandes.
+
+## Lo que te llevas
+
+- **Preparar antes** para responder rápido después: índices, atajos, importancia.
+- **Transformar** los datos puede valer más que mejorar el algoritmo.
+- Dos fases: algo **barato** que elige candidatas y algo **caro** que las ordena.
+- Lo que aprendiste **se usa**, tal cual, en cosas que tienes en el bolsillo.
+
+Siguiente sección: algoritmos contra el reloj. [Programación competitiva](/mas-alla/programacion-competitiva/que).

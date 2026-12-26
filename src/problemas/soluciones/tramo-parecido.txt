@@ -1,0 +1,162 @@
+%% python
+from collections import deque
+
+def tramo_parecido(numeros, limite):
+    mayores, menores, i, mejor = deque(), deque(), 0, 0     # delante, el mayor y el menor
+    for j, x in enumerate(numeros):
+        while mayores and numeros[mayores[-1]] < x:
+            mayores.pop()
+        while menores and numeros[menores[-1]] > x:
+            menores.pop()
+        mayores.append(j)
+        menores.append(j)
+        while numeros[mayores[0]] - numeros[menores[0]] > limite:   # se encoge
+            i += 1
+            if mayores[0] < i:
+                mayores.popleft()
+            if menores[0] < i:
+                menores.popleft()
+        mejor = max(mejor, j - i + 1)
+    return mejor
+%% javascript
+function tramoParecido(numeros, limite) {
+  const mayores = [], menores = []; // delante, el mayor y el menor
+  let i = 0, mejor = 0;
+  numeros.forEach((x, j) => {
+    while (mayores.length > 0 && numeros[mayores.at(-1)] < x) mayores.pop();
+    while (menores.length > 0 && numeros[menores.at(-1)] > x) menores.pop();
+    mayores.push(j);
+    menores.push(j);
+    while (numeros[mayores[0]] - numeros[menores[0]] > limite) { // se encoge
+      i++;
+      if (mayores[0] < i) mayores.shift();
+      if (menores[0] < i) menores.shift();
+    }
+    mejor = Math.max(mejor, j - i + 1);
+  });
+  return mejor;
+}
+%% typescript
+function tramoParecido(numeros: number[], limite: number): number {
+  const mayores: number[] = [], menores: number[] = []; // delante, el mayor y el menor
+  let i = 0, mejor = 0;
+  numeros.forEach((x, j) => {
+    while (mayores.length > 0 && numeros[mayores.at(-1)!] < x) mayores.pop();
+    while (menores.length > 0 && numeros[menores.at(-1)!] > x) menores.pop();
+    mayores.push(j);
+    menores.push(j);
+    while (numeros[mayores[0]] - numeros[menores[0]] > limite) { // se encoge
+      i++;
+      if (mayores[0] < i) mayores.shift();
+      if (menores[0] < i) menores.shift();
+    }
+    mejor = Math.max(mejor, j - i + 1);
+  });
+  return mejor;
+}
+%% java
+import java.util.*;
+
+static int tramoParecido(int[] numeros, int limite) {
+    var mayores = new ArrayDeque<Integer>();        // delante, el mayor de la ventana
+    var menores = new ArrayDeque<Integer>();        // delante, el menor
+    int i = 0, mejor = 0;
+    for (int j = 0; j < numeros.length; j++) {
+        while (!mayores.isEmpty() && numeros[mayores.getLast()] < numeros[j]) mayores.removeLast();
+        while (!menores.isEmpty() && numeros[menores.getLast()] > numeros[j]) menores.removeLast();
+        mayores.addLast(j);
+        menores.addLast(j);
+        while (numeros[mayores.getFirst()] - numeros[menores.getFirst()] > limite) {    // se encoge
+            i++;
+            if (mayores.getFirst() < i) mayores.removeFirst();
+            if (menores.getFirst() < i) menores.removeFirst();
+        }
+        mejor = Math.max(mejor, j - i + 1);
+    }
+    return mejor;
+}
+%% csharp
+static int TramoParecido(int[] numeros, int limite)
+{
+    LinkedList<int> mayores = new(), menores = new();   // delante, el mayor y el menor
+    int i = 0, mejor = 0;
+    for (int j = 0; j < numeros.Length; j++)
+    {
+        while (mayores.Count > 0 && numeros[mayores.Last.Value] < numeros[j]) mayores.RemoveLast();
+        while (menores.Count > 0 && numeros[menores.Last.Value] > numeros[j]) menores.RemoveLast();
+        mayores.AddLast(j);
+        menores.AddLast(j);
+        while (numeros[mayores.First.Value] - numeros[menores.First.Value] > limite)    // se encoge
+        {
+            i++;
+            if (mayores.First.Value < i) mayores.RemoveFirst();
+            if (menores.First.Value < i) menores.RemoveFirst();
+        }
+        mejor = Math.Max(mejor, j - i + 1);
+    }
+    return mejor;
+}
+%% go
+func tramoParecido(numeros []int, limite int) int {
+	mayores, menores := []int{}, []int{} // delante, el mayor y el menor
+	i, mejor := 0, 0
+	for j, x := range numeros {
+		for len(mayores) > 0 && numeros[mayores[len(mayores)-1]] < x {
+			mayores = mayores[:len(mayores)-1]
+		}
+		for len(menores) > 0 && numeros[menores[len(menores)-1]] > x {
+			menores = menores[:len(menores)-1]
+		}
+		mayores, menores = append(mayores, j), append(menores, j)
+		for numeros[mayores[0]]-numeros[menores[0]] > limite { // se encoge
+			i++
+			if mayores[0] < i {
+				mayores = mayores[1:]
+			}
+			if menores[0] < i {
+				menores = menores[1:]
+			}
+		}
+		mejor = max(mejor, j-i+1)
+	}
+	return mejor
+}
+%% rust
+use std::collections::BTreeMap;
+
+fn tramo_parecido(numeros: &[i32], limite: i32) -> usize {
+    let mut ventana = BTreeMap::new();      // número => cuántas veces está, y siempre en orden
+    let (mut i, mut mejor) = (0, 0);
+    for (j, x) in numeros.iter().enumerate() {
+        *ventana.entry(x).or_insert(0) += 1;
+        while *ventana.last_key_value().unwrap().0 - *ventana.first_key_value().unwrap().0 > limite {
+            let veces = ventana.get_mut(&numeros[i]).unwrap(); // se encoge
+            *veces -= 1;
+            if *veces == 0 {
+                ventana.remove(&numeros[i]);
+            }
+            i += 1;
+        }
+        mejor = mejor.max(j + 1 - i);
+    }
+    mejor
+}
+%% php
+function tramoParecido(array $numeros, int $limite): int {
+    $mayores = new SplDoublyLinkedList();   // delante, el mayor de la ventana
+    $menores = new SplDoublyLinkedList();   // delante, el menor
+    $i = $mejor = 0;
+    foreach ($numeros as $j => $x) {
+        while (count($mayores) && $numeros[$mayores->top()] < $x) $mayores->pop();
+        while (count($menores) && $numeros[$menores->top()] > $x) $menores->pop();
+        $mayores->push($j);
+        $menores->push($j);
+        while ($numeros[$mayores->bottom()] - $numeros[$menores->bottom()] > $limite) { // se encoge
+            $i++;
+            if ($mayores->bottom() < $i) $mayores->shift();
+            if ($menores->bottom() < $i) $menores->shift();
+        }
+        $mejor = max($mejor, $j - $i + 1);
+    }
+    return $mejor;
+}

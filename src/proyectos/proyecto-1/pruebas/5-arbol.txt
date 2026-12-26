@@ -1,0 +1,20 @@
+> arbol altura
+0
+> arbol mete 1 2 3
+> arbol altura
+2
+> arbol mete 4 5 6 7
+> arbol altura
+3
+> arbol orden
+1 2 3 4 5 6 7
+> arbol esta 6
+si
+> arbol esta 8
+no
+> arbol mete 6
+> arbol mete 30 10 20
+> arbol orden
+1 2 3 4 5 6 7 10 20 30
+> arbol altura
+4

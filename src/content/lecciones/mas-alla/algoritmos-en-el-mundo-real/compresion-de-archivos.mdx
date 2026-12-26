@@ -1,0 +1,105 @@
+---
+minutos: 12
+resumen: "PNG, JPG, MP3, ZIP. Casi todos usan las mismas piezas que ya conoces. La diferencia está en lo que hacen antes."
+preguntas:
+  - pregunta: "¿Por qué un PNG resta a cada píxel el anterior?"
+    opciones:
+      - texto: "Para perder calidad"
+      - texto: "Para que salgan números que se repiten"
+        bien: true
+      - texto: "Para que ocupe menos cada número"
+    explica: "El compresor de después trabaja con repeticiones."
+  - pregunta: "¿Por qué comprimir un JPG en un ZIP casi no ahorra?"
+    opciones:
+      - texto: "Porque ya está comprimido y no quedan repeticiones"
+        bien: true
+      - texto: "Porque es una imagen"
+      - texto: "Porque ZIP es viejo"
+    explica: "Lo comprimido parece azar."
+  - pregunta: "¿Qué se tira en un JPG?"
+    opciones:
+      - texto: "Píxeles al azar"
+      - texto: "Los detalles finos que el ojo casi no nota"
+        bien: true
+      - texto: "Los colores raros"
+    explica: "Es compresión con pérdida."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Ya conoces las piezas: [rachas](/cadenas/compresion/codificacion-por-longitud), [Huffman](/cadenas/compresion/huffman), [LZ77](/cadenas/compresion/lz77). Y sabes que [ZIP y gzip](/cadenas/compresion/lo-que-usan-zip-y-gzip) juntan las dos últimas.
+
+Pero comprime una foto con ZIP y apenas baja. En cambio, un PNG sí la reduce… usando **las mismas piezas**. ¿Qué cambia?
+
+## Míralo paso a paso
+
+<Dibujo id="mun-comprime" />
+
+## La idea
+
+Los compresores buscan **repeticiones**. En una foto no las hay: 10, 12, 14, 16… cada píxel es algo distinto del anterior. Pero hay **otra** regularidad: cambian poco.
+
+Solución: antes de comprimir, **transforma** los datos para que esa regularidad se convierta en repeticiones. PNG resta a cada píxel el de al lado, o el de arriba, según convenga en cada fila. De un cielo que se aclara poco a poco sale 2, 2, 2, 2, 2. Eso sí se comprime.
+
+La receta general de casi todos los formatos:
+
+1. **Transforma** según el tipo de dato.
+2. Si se acepta perder, **redondea** lo que no se nota.
+3. **Comprime** lo que quede, sin pérdida.
+
+## El código
+
+<ElCodigo algoritmo="real-comprime" />
+
+De **6** rachas a **3**, y se recupera todo exacto. La función `recupera` lo comprueba: una compresión sin pérdida que no sabe volver atrás no sirve.
+
+## Los formatos de cada día
+
+| Formato | Transforma | ¿Pierde? | Comprime |
+|---|---|---|---|
+| ZIP, gzip | nada | no | LZ77 y Huffman |
+| PNG | resta el vecino | no | LZ77 y Huffman |
+| JPG | separa lo suave del detalle | sí | rachas y Huffman |
+| MP3 | separa graves y agudos | sí | Huffman |
+| Vídeo | resta la **imagen anterior** | sí | variantes más potentes |
+
+En un vídeo, el fondo casi no cambia de una imagen a la siguiente. Se guarda solo **qué se ha movido y hacia dónde**. Por eso una hora de vídeo cabe en lo que ocuparían unos segundos de imágenes sueltas.
+
+## Elegir con cabeza
+
+Siempre es un trato entre **tres** cosas: lo que ocupa, lo que tarda en comprimir y lo que tarda en abrirse.
+
+- Una web se comprime una vez y se abre un millón: merece la pena tardar en comprimir.
+- Un registro que se escribe sin parar: rápido, aunque ocupe algo más.
+
+**Zstandard**, que publicó Facebook en 2016, tiene niveles para elegir, y es mucho más rápido que gzip ocupando menos. También usa LZ77 por dentro.
+
+## Inténtalo
+
+El camino de vuelta.
+
+<Construyelo ejercicio="vuelve-al-original" pide="Lleva la cuenta del último valor. Por cada racha, suma la diferencia tantas veces como diga y apunta cada resultado." />
+
+## Dudas frecuentes
+
+**¿Se puede comprimir cualquier archivo?** No. Hay más archivos de 100 bytes que de menos de 100: es imposible que todos tengan una versión corta distinta. Si unos bajan, otros suben. Quien prometa comprimirlo todo, miente.
+
+**¿Por qué mi ZIP con fotos no baja?** Porque los JPG ya están comprimidos. A lo comprimido no le quedan repeticiones.
+
+**¿Es mejor comprimir antes o después de cifrar?** **Antes**. Un archivo cifrado parece azar y no se comprime.
+
+<Ojo>
+
+**Guardar un JPG muchas veces lo estropea.** Cada vez se redondea de nuevo. Edita en un formato sin pérdida y exporta al final.
+
+</Ojo>
+
+## En resumen
+
+- Transformar, redondear si se puede, comprimir.
+- El truco está en convertir la regularidad en **repeticiones**.
+- Lo ya comprimido **no baja más**.

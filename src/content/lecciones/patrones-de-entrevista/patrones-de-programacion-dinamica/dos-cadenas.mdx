@@ -1,0 +1,122 @@
+---
+minutos: 12
+resumen: "Una tabla con un texto en cada lado. Cambia lo que se pregunta; la forma de llenarla, casi nada."
+preguntas:
+  - pregunta: "¿Qué significa la casilla (f, c)?"
+    opciones:
+      - texto: "El problema resuelto con f letras de un texto y c del otro"
+        bien: true
+      - texto: "La letra f del primero y la c del segundo"
+      - texto: "La distancia entre las dos letras"
+    explica: "Los principios de cada texto."
+  - pregunta: "¿Qué letras se comparan en la casilla (f, c)?"
+    opciones:
+      - texto: "La f y la c"
+      - texto: "La f − 1 y la c − 1"
+        bien: true
+      - texto: "Las primeras"
+    explica: "La casilla 0 es el texto vacío, así que hay una más que letras."
+  - pregunta: "Las letras son distintas. ¿Qué se hace al contar apariciones?"
+    opciones:
+      - texto: "Se pone 0"
+      - texto: "Se copia lo de arriba"
+        bien: true
+      - texto: "Se copia lo de la izquierda"
+    explica: "La última letra del texto largo no sirve: se tacha."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+¿De **cuántas formas** se puede leer `casa` dentro de `casasa`, tachando letras? De 4.
+
+## Míralo paso a paso
+
+<Dibujo id="pdi-formas" />
+
+## La plantilla
+
+Dos textos, `a` y `b`. Una tabla con `a` en el lado y `b` arriba. La casilla `(f, c)` es **el mismo problema** con las f primeras letras de `a` y las c primeras de `b`. La respuesta está en la última esquina.
+
+En cada casilla se piensa solo en **la última letra de cada uno**. Y solo hay tres vecinas a las que mirar:
+
+| Vecina | Quiere decir |
+|---|---|
+| Arriba | quitar la última letra de `a` |
+| Izquierda | quitar la última letra de `b` |
+| Diagonal | quitar las dos |
+
+## Este problema
+
+Última letra de `a`:
+
+- **No la uso**: la tacho. Quedan las mismas formas que sin ella: **arriba**.
+- **La uso**, si coincide con la última de `b`: quedan las formas de leer lo anterior en lo anterior: **diagonal**.
+
+Si coinciden, las dos cosas son posibles: se **suman**. Si no, solo la primera.
+
+La primera columna es todo unos: el texto vacío se lee de una forma, tachándolo todo. La primera fila, ceros: en un texto vacío no se puede leer nada.
+
+## El código
+
+<ElCodigo algoritmo="pdin-veces" />
+
+| | ∅ | c | a | s | a |
+|---|---|---|---|---|---|
+| ∅ | 1 | 0 | 0 | 0 | 0 |
+| c | 1 | 1 | 0 | 0 | 0 |
+| a | 1 | 1 | 1 | 0 | 0 |
+| s | 1 | 1 | 1 | 1 | 0 |
+| a | 1 | 1 | 2 | 1 | 1 |
+| s | 1 | 1 | 2 | 3 | 1 |
+| a | 1 | 1 | 3 | 3 | **4** |
+
+La última casilla: arriba 1, diagonal 3. **4**.
+
+## La misma tabla, otras preguntas
+
+| Pregunta | Si coinciden | Si no |
+|---|---|---|
+| [Subsecuencia común](/tecnicas-de-diseno/programacion-dinamica-clasica/subsecuencia-comun-mas-larga) | 1 + diagonal | mayor de arriba e izquierda |
+| [Distancia de edición](/tecnicas-de-diseno/programacion-dinamica-clasica/distancia-de-edicion) | diagonal | 1 + la menor de las tres |
+| **Cuántas formas** | arriba + diagonal | arriba |
+| Trozo común **seguido** | 1 + diagonal | 0 |
+
+En la última, la respuesta es la mayor de **toda** la tabla, no la esquina: el trozo puede acabar en cualquier sitio.
+
+Si tienes clara esta tabla, media docena de preguntas famosas son la misma.
+
+## Cuánto cuesta
+
+`O(n × m)`. Cada fila solo mira la de arriba, así que se puede con **una fila**. En este problema se recorre de derecha a izquierda, para no pisar la diagonal antes de usarla. ¿Te suena? Es la mochila de «una vez».
+
+## Inténtalo
+
+¿Se puede formar `c` **trenzando** `a` y `b`, sin cambiar el orden de cada uno?
+
+La tentación es ir con dos cursores: si la letra es de `a`, avanza en `a`; si no, en `b`. ¿Y si es de **los dos**? No sabes. Tabla.
+
+`t[i][j]`: ¿con i letras de `a` y j de `b` se forman las i + j primeras de `c`? No hace falta un tercer índice: el de `c` es la suma.
+
+<Construyelo ejercicio="trenza-de-dos" pide="Si los largos no suman, false. Se llega desde arriba si a[i − 1] es la letra c[i + j − 1], o desde la izquierda si lo es b[j − 1]." />
+
+## Dudas frecuentes
+
+**¿Y con un solo texto?** Para la subsecuencia que es palíndromo, compara el texto con **él mismo al revés**. O usa [intervalos](/tecnicas-de-diseno/programacion-dinamica-avanzada/en-intervalos).
+
+**¿Los números se hacen enormes?** Al contar formas, sí, y muy deprisa. Muchos enunciados piden el resto de dividir entre un número. Tómalo en cada suma.
+
+<Ojo>
+
+**La casilla f habla de la letra f − 1.** Por la fila del vacío, los índices de la tabla y los del texto están corridos uno. Es el fallo número uno. Escribe `a[f − 1]` siempre, y comprueba la primera casilla a mano.
+
+</Ojo>
+
+## En resumen
+
+- Casilla (f, c): los **f primeros** y los **c primeros**.
+- Solo tres vecinas: **arriba, izquierda, diagonal**.
+- Cambia la regla, no la tabla.

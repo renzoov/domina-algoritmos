@@ -1,0 +1,114 @@
+---
+minutos: 9
+resumen: "Al revés que la anterior: se crece hasta que vale, y se encoge mientras siga valiendo."
+preguntas:
+  - pregunta: "¿Dónde se apunta la medida al buscar el más corto?"
+    opciones:
+      - texto: "Después del while"
+      - texto: "Dentro del while, mientras aún vale"
+        bien: true
+      - texto: "Al final"
+    explica: "En cuanto sale del while, la ventana ya no vale."
+  - pregunta: "¿Qué se devuelve si ningún tramo llega?"
+    opciones:
+      - texto: "El largo de la lista"
+      - texto: "Lo que se haya acordado, por ejemplo 0"
+        bien: true
+      - texto: "1"
+    explica: "Por eso «mejor» empieza con un valor imposible."
+  - pregunta: "Cuando la ventana vale, ¿por qué se encoge?"
+    opciones:
+      - texto: "Porque quizá uno más corto también valga"
+        bien: true
+      - texto: "Porque ya no hace falta"
+      - texto: "Para que quepa el siguiente"
+    explica: "Se busca el mínimo."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Los donativos de cada día: `1 4 2 5 1 3`. ¿Cuál es el **menor número de días seguidos** que juntan al menos **7** euros?
+
+En las lecciones anteriores buscabas lo más **largo** que aún valía. Ahora buscas lo más **corto** que ya vale. Parece lo mismo y la ventana es la misma, pero cambia **dónde se apunta**.
+
+## Míralo paso a paso
+
+<Dibujo id="ven-corta" />
+
+## La idea
+
+1. Crece por la derecha hasta que **valga**.
+2. **Mientras valga**: apunta cuánto mide, y saca uno por la izquierda.
+3. Cuando deje de valer, vuelve a crecer.
+
+Cada vez que vale, preguntas: «¿y con uno menos?».
+
+## El código
+
+<ElCodigo algoritmo="ventana-corta" />
+
+| Entra | Suma | Se apunta | Sale |
+|---|---|---|---|
+| 1 | 1 | | |
+| 4 | 5 | | |
+| 2 | 7 | 3 | 1 → quedan 6 |
+| 5 | 11 | 3 | 4 → quedan 7 |
+| | 7 | **2** | 2 → quedan 5 |
+| 1 | 6 | | |
+| 3 | 9 | 3 | 5 → quedan 4 |
+
+El más corto es **2 + 5**: dos días.
+
+## Las dos plantillas, juntas
+
+| | El más **largo** | El más **corto** |
+|---|---|---|
+| El `while` dice | mientras **no** valga | mientras **valga** |
+| Se apunta | **después** del while | **dentro** del while |
+| Al salir del while | la ventana vale | la ventana no vale |
+
+Si te lías en una entrevista, pregúntate: «¿en qué línea sé seguro que la ventana vale?». **Ahí se apunta.**
+
+## El valor imposible
+
+`mejor` empieza con algo que ninguna respuesta puede ser: infinito, o el largo más uno. Así el primer `min` siempre lo cambia. Y si al final sigue igual, es que **no hubo ninguno**.
+
+No empieces con 0: el mínimo sería 0 para siempre. Y no devuelvas infinito: acuerda qué se contesta cuando no hay. Aquí, 0.
+
+## Cuánto cuesta
+
+Como antes, cada elemento entra una vez y sale una vez: **`O(n)`**, y **`O(1)`** de memoria.
+
+Hay otra solución en `O(n log n)`: sumas de prefijos y [búsqueda binaria](/buscar-y-ordenar/busqueda/primera-y-ultima-aparicion) para cada comienzo. Es peor, pero a veces la piden como segunda forma.
+
+## Contar en vez de medir
+
+Otra pregunta frecuente: ¿**cuántos** tramos suman como mucho L?
+
+Piensa en los que **acaban** en la derecha actual. Si la ventana vale desde `izq`, también vale empezando en cualquiera de las posiciones siguientes, porque son tramos más cortos. Son `der − izq + 1`. Se suman todos de golpe.
+
+Con `2 1 3` y límite 4: acaban en el 2, uno. En el 1, dos: «2 1» y «1». En el 3, dos: «1 3» y «3». Total, 5.
+
+<Construyelo ejercicio="tramos-baratos" pide="La plantilla del más largo, pero en vez de quedarte con el máximo, suma der − izq + 1 en cada paso." />
+
+## Dudas frecuentes
+
+**¿Y si piden que sume exactamente 7?** Con positivos se puede: compara al encoger. Con negativos o ceros se complica, y es mejor usar prefijos.
+
+**¿Puedo parar si encuentro uno de largo 1?** Sí: no hay nada más corto. Es un buen detalle para mencionar.
+
+<Ojo>
+
+**Apunta antes de sacar.** Si restas primero y mides después, medirás una ventana que quizá ya no vale.
+
+</Ojo>
+
+## En resumen
+
+- Crece hasta que valga y encoge **mientras valga**.
+- Se apunta **dentro** del `while`.
+- Empieza con un valor **imposible**.

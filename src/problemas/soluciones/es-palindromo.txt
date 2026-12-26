@@ -1,0 +1,62 @@
+%% python
+def es_palindromo(texto):
+    i, j = 0, len(texto) - 1
+    while i < j:
+        if texto[i] != texto[j]:
+            return False
+        i, j = i + 1, j - 1
+    return True
+%% javascript
+function esPalindromo(texto) {
+  for (let i = 0, j = texto.length - 1; i < j; i++, j--) {
+    if (texto[i] !== texto[j]) return false;
+  }
+  return true;
+}
+%% typescript
+function esPalindromo(texto: string): boolean {
+  for (let i = 0, j = texto.length - 1; i < j; i++, j--) {
+    if (texto[i] !== texto[j]) return false;
+  }
+  return true;
+}
+%% java
+static boolean esPalindromo(String texto) {
+    for (int i = 0, j = texto.length() - 1; i < j; i++, j--)
+        if (texto.charAt(i) != texto.charAt(j)) return false;
+    return true;
+}
+%% csharp
+static bool EsPalindromo(string texto)
+{
+    for (int i = 0, j = texto.Length - 1; i < j; i++, j--)
+        if (texto[i] != texto[j]) return false;
+    return true;
+}
+%% go
+func esPalindromo(texto string) bool {
+	for i, j := 0, len(texto)-1; i < j; i, j = i+1, j-1 {
+		if texto[i] != texto[j] { // compara bytes: vale para letras sin tilde
+			return false
+		}
+	}
+	return true
+}
+%% rust
+fn es_palindromo(texto: &str) -> bool {
+    let mut letras = texto.chars();
+    // Se consume una letra de cada punta
+    while let (Some(a), Some(b)) = (letras.next(), letras.next_back()) {
+        if a != b {
+            return false;
+        }
+    }
+    true
+}
+%% php
+function esPalindromo(string $texto): bool {
+    for ($i = 0, $j = strlen($texto) - 1; $i < $j; $i++, $j--) {
+        if ($texto[$i] !== $texto[$j]) return false;
+    }
+    return true;
+}

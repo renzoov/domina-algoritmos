@@ -1,0 +1,95 @@
+---
+minutos: 15
+resumen: "Un arreglo de cubetas y una función que dice en cuál mirar. Con el crecimiento a tiempo, todo es casi instantáneo."
+preguntas:
+  - pregunta: "¿Por qué hay que recolocar las llaves al crecer?"
+    opciones:
+      - texto: "Porque su sitio es el hash entre el número de cubetas, y ese número cambia"
+        bien: true
+      - texto: "Para ordenarlas"
+      - texto: "Para borrar las repetidas"
+    explica: "10 % 8 es 2, pero 10 % 16 es 10."
+  - pregunta: "¿Cuándo crece nuestra tabla?"
+    opciones:
+      - texto: "Al llenarse del todo"
+      - texto: "Al pasar del 75 % de ocupación"
+        bien: true
+      - texto: "Nunca"
+    explica: "Antes de que las cubetas se alarguen."
+  - pregunta: "Todas tus llaves caen en la misma cubeta. ¿Qué cuesta buscar?"
+    opciones:
+      - texto: "O(1)"
+      - texto: "O(n)"
+        bien: true
+      - texto: "O(log n)"
+    explica: "Es una lista con pasos de más."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+Guardar `lima → 11` y encontrarlo al momento, haya diez llaves o diez millones. Un arreglo te da eso si sabes la **posición**. Así que hay que convertir «lima» en una posición.
+
+## Míralo paso a paso
+
+<Consola proyecto="proyecto-1" prueba="3-tabla" />
+
+Fíjate en `estado`: con la séptima llave pasa de 8 cubetas a 16.
+
+## La idea
+
+1. **Función hash**: de un texto, un número grande. La nuestra multiplica por 31 y suma cada letra, como hace Java con sus textos.
+2. **Resto** entre el número de cubetas: ese es el sitio.
+3. Cada cubeta es una **lista corta** de parejas. Si dos llaves caen juntas, conviven.
+4. Si hay demasiadas para las cubetas que hay, **el doble** de cubetas.
+
+## El código
+
+<Parte proyecto="proyecto-1" parte="tabla" />
+
+## Crecer es recolocar
+
+No basta con añadir cubetas vacías al final. Una llave con hash 10 estaba en la cubeta 10 % 8 = **2**. Con 16 cubetas, le toca la **10**. Si la dejas en la 2, nadie la encontrará.
+
+Por eso `crece` recorre todas las parejas y las vuelve a repartir. Es caro, pero ocurre cada vez que se **dobla**, igual que en el arreglo dinámico: a la larga, poco por llave.
+
+La regla del **75 %**: con 8 cubetas, 6 llaves caben y la séptima hace crecer. Más vacía, se desperdicia sitio; más llena, las listas se alargan.
+
+## Borrar sin mover
+
+Quitar de en medio de un arreglo obliga a correr los demás. Pero en una cubeta **el orden no importa**. Así que el último ocupa el hueco y se acorta por el final. Un truco pequeño que sirve en muchos sitios.
+
+## Tu turno
+
+La orden `tabla`:
+
+- `pon llave valor`: `nueva` o `cambiada`.
+- `lee llave`: el valor, o `no esta`.
+- `borra llave`: `si` o `no`.
+- `estado`: `6 de 8`, llaves y cubetas.
+
+`sh probar.sh 3`.
+
+La prueba mira el estado, así que tu tabla debe crecer **en el mismo momento**: al pasar de tres cuartos, y después de guardar. La función hash, en cambio, puede ser la que quieras.
+
+## Dudas frecuentes
+
+**¿Por qué el resto 4294967296?** Es 2³². Sin él, el número crecería sin parar en Python, y en JavaScript perdería precisión. En Java y C# un entero de 32 bits se desborda solo, pero puede salir **negativo**, y el resto de un negativo es negativo: posición imposible.
+
+**¿Y si guardo el valor «vacío»?** Cuidado con contestar «no está» a partir del valor. Hay que distinguir **no hay pareja** de «hay pareja y su valor es vacío».
+
+**¿Las de verdad son así?** La de Java sí, con listas; y si una se alarga mucho la convierte en árbol. Python, Rust y Go usan otra forma: buscan otro hueco en el mismo arreglo.
+
+<Ojo>
+
+**La función es la que da la velocidad.** Prueba a que devuelva siempre 0. Las pruebas siguen pasando. Pero con cien mil llaves, tarda minutos. Las pruebas no ven la lentitud: por eso [mediremos](/proyectos/proyecto-1/comparar-con-las-del-lenguaje).
+
+</Ojo>
+
+## En resumen
+
+- **Hash**, resto y una lista corta por cubeta.
+- Al pasar del **75 %**, el doble de cubetas y todas a recolocar.
+- Para borrar, el **último** tapa el hueco.

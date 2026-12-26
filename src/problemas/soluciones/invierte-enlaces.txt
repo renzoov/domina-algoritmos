@@ -1,0 +1,87 @@
+%% python
+def invertir(siguiente, inicio):
+    anterior, actual = -1, inicio
+    while actual != -1:
+        proximo = siguiente[actual]         # se guarda antes de perderlo
+        siguiente[actual] = anterior
+        anterior, actual = actual, proximo
+    return [anterior, siguiente]
+%% javascript
+function invertir(siguiente, inicio) {
+  let anterior = -1, actual = inicio;
+  while (actual !== -1) {
+    const proximo = siguiente[actual]; // se guarda antes de perderlo
+    siguiente[actual] = anterior;
+    anterior = actual;
+    actual = proximo;
+  }
+  return [anterior, siguiente];
+}
+%% typescript
+function invertir(siguiente: number[], inicio: number): [number, number[]] {
+  let anterior = -1, actual = inicio;
+  while (actual !== -1) {
+    const proximo = siguiente[actual];      // se guarda antes de perderlo
+    siguiente[actual] = anterior;
+    anterior = actual;
+    actual = proximo;
+  }
+  return [anterior, siguiente];
+}
+%% java
+static Object[] invertir(int[] siguiente, int inicio) {
+    int anterior = -1, actual = inicio;
+    while (actual != -1) {
+        int proximo = siguiente[actual];    // se guarda antes de perderlo
+        siguiente[actual] = anterior;
+        anterior = actual;
+        actual = proximo;
+    }
+    return new Object[]{anterior, siguiente};
+}
+%% csharp
+static (int, int[]) Invertir(int[] siguiente, int inicio)
+{
+    int anterior = -1, actual = inicio;
+    while (actual != -1)
+    {
+        int proximo = siguiente[actual];    // se guarda antes de perderlo
+        siguiente[actual] = anterior;
+        (anterior, actual) = (actual, proximo);
+    }
+    return (anterior, siguiente);
+}
+%% go
+func invertir(siguiente []int, inicio int) (int, []int) {
+	anterior, actual := -1, inicio
+	for actual != -1 {
+		proximo := siguiente[actual] // se guarda antes de perderlo
+		siguiente[actual] = anterior
+		anterior, actual = actual, proximo
+	}
+	return anterior, siguiente
+}
+%% rust
+fn invertir(siguiente: &[i32], inicio: i32) -> (i32, Vec<i32>) {
+    let mut siguiente = siguiente.to_vec();
+    let (mut anterior, mut actual) = (-1, inicio);
+    while actual != -1 {
+        // Guarda «anterior» en el enlace y devuelve lo que había
+        let proximo = std::mem::replace(&mut siguiente[actual as usize], anterior);
+        anterior = actual;
+        actual = proximo;
+    }
+    (anterior, siguiente)
+}
+%% php
+function invertir(array $siguiente, int $inicio): array {
+    $anterior = -1;
+    $actual = $inicio;
+    while ($actual !== -1) {
+        $proximo = $siguiente[$actual];     // se guarda antes de perderlo
+        $siguiente[$actual] = $anterior;
+        $anterior = $actual;
+        $actual = $proximo;
+    }
+    return [$anterior, $siguiente];
+}

@@ -1,0 +1,113 @@
+---
+minutos: 10
+resumen: "Ordenar por el principio convierte «compara todos con todos» en «compara con el de al lado»."
+preguntas:
+  - pregunta: "¿Cuándo chocan dos intervalos?"
+    opciones:
+      - texto: "Cuando cada uno empieza antes de que acabe el otro"
+        bien: true
+      - texto: "Cuando empiezan a la vez"
+      - texto: "Cuando uno contiene al otro"
+    explica: "Esa sola frase cubre todos los casos."
+  - pregunta: "Tras ordenar por el inicio, ¿qué parejas hay que mirar para saber si hay algún choque?"
+    opciones:
+      - texto: "Todas"
+      - texto: "Solo las vecinas"
+        bien: true
+      - texto: "La primera y la última"
+    explica: "Si no choca con la vecina, tampoco con las siguientes, que empiezan aún más tarde."
+  - pregunta: "¿Cuál es el coste que manda?"
+    opciones:
+      - texto: "Recorrer las citas"
+      - texto: "Ordenarlas"
+        bien: true
+      - texto: "Comparar las horas"
+    explica: "O(n log n) frente a O(n)."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tienes cinco citas: `9-10`, `13-15`, `10-12`, `14-16` y `17-18`. ¿Hay dos que choquen?
+
+Directo: compara cada una con todas las demás. Con 5 citas son 10 parejas. Con 10 000, casi 50 millones.
+
+## Míralo paso a paso
+
+<Dibujo id="int-choca" />
+
+## Primero: ¿cuándo chocan dos?
+
+Un intervalo es una pareja: **principio y fin**. Dos de ellos, `a` y `b`, pueden estar colocados de muchas maneras: uno dentro de otro, a medias por la izquierda, a medias por la derecha, iguales…
+
+No escribas todos los casos. Es más fácil pensar en cuándo **no** chocan: uno acaba antes de que empiece el otro. Al revés, chocan si:
+
+`a.desde < b.hasta` **y** `b.desde < a.hasta`
+
+Cada uno empieza antes de que acabe el otro. Apréndete esta línea: sirve para todo.
+
+## La idea
+
+Si las citas van **ordenadas por la hora de empezar**, la mitad de la condición ya se cumple sola: `a` empieza antes que `b`. Solo queda una pregunta: ¿empieza `b` antes de que acabe `a`?
+
+Y basta con mirar a la **vecina**.
+
+## El código
+
+<ElCodigo algoritmo="intervalo-choca" />
+
+| Vecinas | Acaba | Empieza | ¿Choca? |
+|---|---|---|---|
+| 9-10 y 10-12 | 10 | 10 | no |
+| 10-12 y 13-15 | 12 | 13 | no |
+| 13-15 y 14-16 | 15 | 14 | **sí** |
+
+## ¿Por qué basta con las vecinas?
+
+Supón que ninguna choca con su vecina. Entonces cada una acaba antes de que empiece la siguiente. Y la siguiente acaba antes de que empiece la otra. Están todas **en fila**: la primera no puede tocar a la quinta.
+
+Cuidado: esto dice si hay **alguno**. Para contar **todos** los choques, las vecinas no bastan. Una cita de 9 a 18 choca con todas las de ese día, no solo con la de al lado.
+
+## Cuánto cuesta
+
+Ordenar, **`O(n log n)`**. Recorrer, `O(n)`. Manda ordenar.
+
+## Por el principio o por el final
+
+| Pregunta | Se ordena por |
+|---|---|
+| ¿Chocan? ¿Se pueden juntar? ¿Dónde hay huecos? | el **principio** |
+| ¿A cuántas puedo ir? ¿Cuántas sobran? | el **final** |
+
+La segunda fila es [voraz](/tecnicas-de-diseno/algoritmos-voraces/seleccion-de-actividades): quedarse con la que antes acaba deja más sitio a las demás.
+
+## Inténtalo
+
+Un intervalo está **tapado** si otro lo contiene entero. Cuenta los que quedan al quitar los tapados.
+
+Ordenados por el principio, uno está tapado si acaba antes, o a la vez, que el **final más lejano** visto hasta ahora.
+
+<Construyelo ejercicio="intervalos-tapados" pide="Si dos empiezan a la vez, pon primero el más largo: así el corto encuentra ya puesto a quien lo tapa." />
+
+Con `1-4`, `3-6` y `2-8`: en orden, 1-4, 2-8 y 3-6. El último acaba en 6 y ya se había llegado al 8. Tapado. Quedan **2**.
+
+## Dudas frecuentes
+
+**¿Chocan 9-10 y 10-12?** Depende de lo que signifique el final. Con reuniones, normalmente no: una sale y entra la otra. Con días de hotel o páginas de un libro, sí. **Pregúntalo siempre**: cambia un `<` por un `<=`.
+
+**¿Y si los datos ya vienen ordenados?** Entonces es `O(n)`. Pregunta también eso.
+
+<Ojo>
+
+**No cambies el orden de la lista que te dan sin avisar.** Muchas funciones de ordenar modifican la original. Si quien llama la necesitaba como estaba, le has roto algo. Haz una copia o dilo.
+
+</Ojo>
+
+## En resumen
+
+- Chocan si **cada uno empieza antes de que acabe el otro**.
+- Ordenados por el principio, para saber si hay choque basta con las **vecinas**.
+- Pregunta qué pasa cuando **se tocan**.

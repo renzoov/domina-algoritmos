@@ -1,0 +1,126 @@
+---
+minutos: 12
+resumen: "Caminos por una matriz. Y el caso en que ir desde el principio no funciona y hay que empezar por el final."
+preguntas:
+  - pregunta: "¿Por qué no sirve ir de la entrada a la salida?"
+    opciones:
+      - texto: "Porque harían falta dos datos: la vida que llevas y la mínima que has tenido"
+        bien: true
+      - texto: "Porque es más lento"
+      - texto: "Porque hay números negativos"
+    explica: "Un camino puede ganar en uno y perder en el otro."
+  - pregunta: "Yendo desde el final, ¿qué significa d[f][c]?"
+    opciones:
+      - texto: "La vida que queda"
+      - texto: "La vida con la que hay que entrar en esa sala"
+        bien: true
+      - texto: "La suma del camino"
+    explica: "Solo depende de lo que hay por delante."
+  - pregunta: "¿Por qué se toma el mayor con 1?"
+    opciones:
+      - texto: "Por costumbre"
+      - texto: "Porque nunca se puede estar con menos de 1 de vida"
+        bien: true
+      - texto: "Para evitar negativos en la tabla"
+    explica: "Aunque la sala dé mucha vida, hay que llegar vivo."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un calabozo de 3 × 3. Entras arriba a la izquierda y sales abajo a la derecha, moviéndote solo a la derecha o hacia abajo. Unas salas **quitan** vida y otras la **dan**:
+
+| | | |
+|---|---|---|
+| −1 | −4 | 2 |
+| −3 | −2 | 5 |
+| 4 | −6 | −1 |
+
+Si la vida llega a 0, se acabó. ¿Con cuánta vida hay que empezar, **como mínimo**?
+
+## Míralo paso a paso
+
+<Dibujo id="pdi-calabozo" />
+
+## Lo normal: del principio al final
+
+Casi todas las cuadrículas se resuelven igual. `d[f][c]` es lo mejor **para llegar** a la casilla, y sale de la de arriba y la de la izquierda. Es la de [caminos en una cuadrícula](/tecnicas-de-diseno/programacion-dinamica/caminos-en-una-cuadricula).
+
+Aquí **no funciona**. Imagina dos caminos que llegan a la misma sala:
+
+- A: llega con mucha vida, pero por el camino estuvo a punto de morir.
+- B: llega con menos vida, pero nunca pasó apuros.
+
+¿Cuál es mejor? **Depende de lo que venga después.** Con un solo número por casilla no se puede decidir.
+
+## La vuelta: del final al principio
+
+Cambia la frase: `d[f][c]` es **la vida con la que hay que entrar** aquí para poder acabar. Eso solo depende de lo que hay **por delante**. Ya no importa cómo llegaste.
+
+- Al salir de una sala hay que tener lo que pide la **mejor de las dos siguientes**, la que pide menos.
+- Al entrar, eso menos lo que la sala da, o más lo que quita.
+- Y nunca menos de **1**.
+
+d[f][c] = máximo(1, mínimo(abajo, derecha) − sala)
+
+## El código
+
+<ElCodigo algoritmo="pdin-calabozo" />
+
+| | | |
+|---|---|---|
+| **6** | 5 | 1 |
+| 6 | 3 | 1 |
+| 4 | 8 | 2 |
+
+Compruébalo: con 6 → −1 = 5 → −4 = 1 → +2 = 3 → +5 = 8 → −1 = 7. Vivo todo el camino, y en un momento con 1 justo. Con 5 habrías llegado a 0.
+
+## ¿Cómo saber que hay que empezar por el final?
+
+Una señal: al escribir la regla hacia delante, necesitas **dos datos** y no sabes cuál importa más. Prueba a cambiar la frase de «lo mejor para **llegar** aquí» a «lo que hace falta **desde** aquí».
+
+Otra posibilidad es probar con una vida concreta: «¿llego con 10?». Eso sí se puede ir hacia delante, y se combina con [búsqueda por la respuesta](/buscar-y-ordenar/busqueda/busqueda-por-la-respuesta). Más lento, pero más fácil de ver.
+
+## La familia
+
+| Pregunta | Regla en cada casilla |
+|---|---|
+| Cuántos caminos | arriba + izquierda |
+| El camino más barato | menor de las dos + precio |
+| El cuadrado de unos más grande | 1 + el menor de **tres** vecinas |
+| Se mueve en las cuatro direcciones | **no es esto**: es un grafo |
+
+La última fila importa mucho. Si se puede volver hacia atrás, no hay un orden para llenar la tabla. Es [Dijkstra](/grafos/caminos-mas-cortos/dijkstra) o anchura.
+
+## Cuánto cuesta
+
+`O(filas × columnas)`. Y como cada fila solo mira la siguiente, basta con guardar **una fila**: `O(columnas)` de memoria.
+
+## Inténtalo
+
+Bajas por una ladera. En cada paso, a la casilla de debajo o a una de sus dos vecinas. ¿El camino que **menos suma**?
+
+Aquí sí se va hacia delante: solo importa la suma. Cada casilla mira a **tres** de la fila de arriba.
+
+<Construyelo ejercicio="baja-por-la-ladera" pide="Empieza con la primera fila tal cual. Cuidado en los bordes: hay solo dos vecinas. La respuesta es la menor de la última fila." />
+
+## Dudas frecuentes
+
+**¿Cómo trato los bordes?** Dos opciones: preguntar si la vecina existe, o rodear la tabla con una fila y una columna de «infinito». La segunda da un código más corto.
+
+**¿Puedo escribir encima de la matriz?** Ahorra memoria, pero cambia la entrada. Pregunta.
+
+<Ojo>
+
+**No busques el camino que más vida suma.** Es la primera idea de casi todo el mundo y es falsa. Un camino puede acabar con mucha vida y haber pasado por −50 en medio.
+
+</Ojo>
+
+## En resumen
+
+- Lo normal: **para llegar aquí**, desde arriba y la izquierda.
+- Si hacen falta dos datos, prueba **desde aquí hasta el final**.
+- Si se puede volver atrás, es un **grafo**.

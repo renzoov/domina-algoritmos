@@ -1,0 +1,94 @@
+%% python
+from bisect import bisect_left
+
+def mas_cercano(lista, x):
+    i = bisect_left(lista, x)               # el primero que es >= x
+    if i == 0:
+        return lista[0]
+    if i == len(lista):
+        return lista[-1]
+    antes, despues = lista[i - 1], lista[i]
+    return antes if x - antes <= despues - x else despues
+%% javascript
+function masCercano(lista, x) {
+  let i = 0, j = lista.length;
+  while (i < j) { // el primero que es >= x
+    const m = (i + j) >> 1;
+    if (lista[m] < x) i = m + 1;
+    else j = m;
+  }
+  if (i === 0) return lista[0];
+  if (i === lista.length) return lista[i - 1];
+  return x - lista[i - 1] <= lista[i] - x ? lista[i - 1] : lista[i];
+}
+%% typescript
+function masCercano(lista: number[], x: number): number {
+  let i = 0, j = lista.length;
+  while (i < j) {                           // el primero que es >= x
+    const m = (i + j) >> 1;
+    if (lista[m] < x) i = m + 1;
+    else j = m;
+  }
+  if (i === 0) return lista[0];
+  if (i === lista.length) return lista[i - 1];
+  return x - lista[i - 1] <= lista[i] - x ? lista[i - 1] : lista[i];
+}
+%% java
+static int masCercano(int[] lista, int x) {
+    int i = 0, j = lista.length;
+    while (i < j) {                         // el primero que es >= x
+        int m = (i + j) >>> 1;
+        if (lista[m] < x) i = m + 1;
+        else j = m;
+    }
+    if (i == 0) return lista[0];
+    if (i == lista.length) return lista[i - 1];
+    return x - lista[i - 1] <= lista[i] - x ? lista[i - 1] : lista[i];
+}
+%% csharp
+static int MasCercano(int[] lista, int x)
+{
+    int i = Array.BinarySearch(lista, x);
+    if (i >= 0) return x;
+    i = ~i;                                 // si no está, ~i es el primero mayor
+    if (i == 0) return lista[0];
+    if (i == lista.Length) return lista[^1];
+    return x - lista[i - 1] <= lista[i] - x ? lista[i - 1] : lista[i];
+}
+%% go
+import "sort"
+
+func masCercano(lista []int, x int) int {
+	i := sort.SearchInts(lista, x) // el primero que es >= x
+	if i == 0 {
+		return lista[0]
+	}
+	if i == len(lista) || x-lista[i-1] <= lista[i]-x {
+		return lista[i-1]
+	}
+	return lista[i]
+}
+%% rust
+fn mas_cercano(lista: &[i32], x: i32) -> i32 {
+    let i = lista.partition_point(|&y| y < x); // el primero que es >= x
+    if i == 0 {
+        lista[0]
+    } else if i == lista.len() || x - lista[i - 1] <= lista[i] - x {
+        lista[i - 1]
+    } else {
+        lista[i]
+    }
+}
+%% php
+function masCercano(array $lista, int $x): int {
+    $i = 0;
+    $j = count($lista);
+    while ($i < $j) {                       // el primero que es >= x
+        $m = intdiv($i + $j, 2);
+        if ($lista[$m] < $x) $i = $m + 1;
+        else $j = $m;
+    }
+    if ($i === 0) return $lista[0];
+    if ($i === count($lista)) return $lista[$i - 1];
+    return $x - $lista[$i - 1] <= $lista[$i] - $x ? $lista[$i - 1] : $lista[$i];
+}

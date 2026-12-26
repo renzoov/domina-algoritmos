@@ -1,0 +1,16 @@
+> datos azar 2026 10
+7 1 1 1 10 1 6 9 3 5
+> datos casi 2026 10
+1 2 3 4 6 5 7 8 9 10
+> datos reves 2026 10
+10 9 8 7 6 5 4 3 2 1
+> datos iguales 2026 10
+2 3 1 2 3 3 1 1 2 3
+> compara azar 2026 200
+burbuja comparaciones 19809 cambios 9704
+seleccion comparaciones 19900 cambios 193
+insercion comparaciones 9900 cambios 9704
+shell comparaciones 2064 cambios 967
+mezcla comparaciones 1279 cambios 1544
+rapido comparaciones 1859 cambios 1078
+monticulo comparaciones 2465 cambios 1362

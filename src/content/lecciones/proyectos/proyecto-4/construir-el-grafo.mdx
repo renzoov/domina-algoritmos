@@ -1,0 +1,100 @@
+---
+minutos: 14
+resumen: "De líneas en un mapa a un grafo: cada punto, un nodo; cada trozo de calle, una arista con sus metros."
+preguntas:
+  - pregunta: "¿Por qué no sirve restar latitudes y longitudes como en un plano?"
+    opciones:
+      - texto: "Porque un grado de longitud mide menos cuanto más lejos del ecuador"
+        bien: true
+      - texto: "Porque son negativas"
+      - texto: "Sí sirve siempre"
+    explica: "En el ecuador, 111 km. A 60 grados, la mitad."
+  - pregunta: "Una calle de un solo sentido, de A a B, ¿qué añade?"
+    opciones:
+      - texto: "Dos aristas"
+      - texto: "Solo la de A a B"
+        bien: true
+      - texto: "Ninguna"
+    explica: "El grafo es dirigido."
+  - pregunta: "¿Por qué se redondean los metros hacia arriba?"
+    opciones:
+      - texto: "Para trabajar con enteros y que la línea recta nunca sea mayor que el camino"
+        bien: true
+      - texto: "Porque es más exacto"
+      - texto: "Para que salga más largo"
+    explica: "Eso último lo necesitará A*."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+Tienes puntos con latitud y longitud, y listas que dicen por dónde pasa cada calle. Dijkstra quiere otra cosa: **de cada cruce, a cuáles se llega y a cuántos metros**.
+
+## Metros de verdad
+
+La Tierra es redonda, y los grados engañan. Un grado de latitud son siempre unos 111 kilómetros. Uno de **longitud** va de 111, en el ecuador, a **cero** en los polos.
+
+La fórmula se llama del **haversine** y da la distancia sobre la esfera. No hace falta saber de memoria de dónde sale; sí saber usarla:
+
+<Parte proyecto="proyecto-4" parte="metros" />
+
+El 6.371.000 es el radio de la Tierra en metros. Los ángulos van en **radianes**.
+
+Compruébala siempre con algo conocido: dos puntos separados un grado de latitud deben dar unos 111.000 metros. Si sale un disparate, olvidaste pasar a radianes.
+
+## El grafo
+
+Cada calle con puntos `110 111 112` son dos tramos: 110→111 y 111→112. Si es de doble sentido, también los de vuelta.
+
+<Parte proyecto="proyecto-4" parte="grafo" />
+
+Tres detalles:
+
+- **De un solo sentido**: nada de vuelta. Pero el cruce de llegada tiene que **existir**, aunque de él no salga nadie. Si no, preguntar por él rompe el programa.
+- Los puntos que no son de ninguna calle se **tiran**: farolas, cafeterías, esquinas de edificios.
+- Dos calles se cruzan de verdad si **comparten un punto**. Un puente que pasa por encima de otra calle no comparte ninguno, y el grafo lo sabe.
+
+## Míralo
+
+<Consola proyecto="proyecto-4" prueba="2-grafo" />
+
+Desde el 111 se va al 112 por la Calle El Molino, pero no al 110: es de un solo sentido. Y de vuelta, nadie.
+
+## El cruce más cercano
+
+Una persona no dice «cruce 112», sino un punto del mapa. `cerca` busca el más próximo mirándolos **todos**. Con una ciudad de cien mil cruces son unas milésimas: suficiente. Si algún día no lo es, tienes la [cuadrícula](/mas-alla/geometria-computacional/el-par-mas-cercano) o un árbol de puntos.
+
+## Tu turno
+
+- `metros a b`: en línea recta, redondeado **hacia arriba**.
+- `vecinos a`: uno por línea, `cruce metros m calle`, en orden de número. O `ninguno`.
+- `estado`: cuántos cruces y cuántos tramos con sentido.
+- `cerca lat lon`: `112 a 35 m`.
+
+Pruebas 1 y 2.
+
+## Una mejora grande
+
+En un mapa real, casi todos los puntos no son cruces: solo dan forma a las **curvas**. Un punto con dos vecinos y sin más se puede quitar, sumando los metros de los dos lados. Es justo el [atajo](/mas-alla/algoritmos-en-el-mundo-real/rutas-en-mapas) de los mapas grandes, y suele dejar el grafo en la cuarta parte o menos.
+
+Eso sí: guarda los puntos quitados para **dibujar** la curva después.
+
+## Dudas frecuentes
+
+**¿Lista de vecinos o matriz?** Lista. Un cruce tiene tres o cuatro salidas. Con cien mil cruces, la [matriz](/grafos/grafos/lista-de-adyacencia) tendría diez mil millones de casillas casi todas vacías.
+
+**¿Y los giros prohibidos?** OpenStreetMap los tiene, en otro tipo de dato llamado `relation`. Aquí los ignoramos: tu ruta podría pedir un giro que no se puede hacer.
+
+<Ojo>
+
+**Latitud primero, longitud después.** Unas herramientas usan un orden y otras el contrario. Si tu barrio aparece en medio del mar, los has cambiado.
+
+</Ojo>
+
+## En resumen
+
+- Distancias con **haversine**, en metros enteros.
+- Un tramo por pareja de puntos seguidos, **con sentido**.
+- Dos calles se cruzan si **comparten** un punto.

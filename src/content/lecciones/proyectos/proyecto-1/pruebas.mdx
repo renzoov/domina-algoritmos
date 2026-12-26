@@ -1,0 +1,102 @@
+---
+minutos: 13
+resumen: "Las pruebas que te dimos pasan. ¿Seguro que está bien? Enfréntalas a las de tu lenguaje con miles de operaciones al azar."
+preguntas:
+  - pregunta: "¿Contra qué se compara tu tabla en la prueba al azar?"
+    opciones:
+      - texto: "Contra la de tu lenguaje"
+        bien: true
+      - texto: "Contra otra tuya"
+      - texto: "Contra nada"
+    explica: "Si las dos contestan siempre lo mismo, la tuya está bien."
+  - pregunta: "¿Por qué se usan solo cien llaves distintas?"
+    opciones:
+      - texto: "Para ir más rápido"
+      - texto: "Para que se repitan, se cambien y se borren a menudo"
+        bien: true
+      - texto: "Porque no caben más"
+    explica: "Con llaves siempre nuevas casi no se prueba nada."
+  - pregunta: "¿Para qué se devuelve el número del paso que falla?"
+    opciones:
+      - texto: "Para presumir"
+      - texto: "Para poder parar justo ahí y mirar"
+        bien: true
+      - texto: "Para contar"
+    explica: "Con la misma semilla, fallará siempre en el mismo."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+Los cinco archivos de prueba están en verde. Pero son casos que **alguien pensó**. Los fallos viven en los que nadie pensó: borrar justo después de crecer, sacar del montículo cuando quedan dos…
+
+Hay una forma de probar miles de esos sin imaginarlos.
+
+## La idea
+
+Ya existe una versión **correcta** de lo que has escrito: la de tu lenguaje. Es el juez perfecto.
+
+1. Crea las tuyas y las suyas, vacías.
+2. Elige una operación **al azar** y hazla en las dos.
+3. Compara lo que contestan.
+4. Repite veinte mil veces.
+
+Es lo mismo que comparar una solución lenta con una rápida, como en las [plantillas](/mas-alla/programacion-competitiva/plantillas) de concurso.
+
+## Míralo
+
+<Consola proyecto="proyecto-1" prueba="6-azar" />
+
+«bien» quiere decir: veinte mil operaciones y ni una diferencia.
+
+## El código
+
+<Parte proyecto="proyecto-1" parte="azar" />
+
+Tres decisiones que hacen que sirva:
+
+- **Pocas llaves.** Solo del 0 al 99. Así se repiten: unas veces se crean, otras se cambian, otras se borran y vuelven. Con llaves de un millón, casi nunca borrarías una que existe.
+- **Semilla fija.** El azar es una multiplicación y un resto, siempre igual. Si falla en el paso 4.137, fallará **otra vez** en el 4.137, y podrás parar ahí.
+- **Dice dónde.** No «falla», sino qué estructura y en qué paso.
+
+TypeScript no trae montículo. Allí la versión de confianza es **lenta**: un arreglo en el que se busca el menor recorriéndolo entero. No importa: solo tiene que acertar.
+
+## Estropéalo a propósito
+
+¿Cómo sabes que la prueba sirve? **Rompe tu código** y mira si se entera. Prueba uno cada vez:
+
+1. En la tabla, no recoloques las llaves al crecer.
+2. En el montículo, al bajar, mira solo el hijo izquierdo.
+3. En el árbol, quita el caso del zigzag.
+
+Los dos primeros los caza enseguida. **El tercero, no.** El árbol seguiría dando respuestas correctas, solo que torcido. Una prueba solo ve lo que mira, y esta no mira la altura.
+
+¿Cómo lo arreglas? Añade una comprobación más: que en **todo** nodo la diferencia de alturas sea como mucho 1.
+
+## Tu turno
+
+La orden `azar semilla n` hace las `n` operaciones y contesta `bien` o el primer fallo. `sh probar.sh 6`.
+
+Después, pasa todas: `sh probar.sh`. Ese verde ya significa algo.
+
+## Dudas frecuentes
+
+**¿Entonces los archivos de prueba sobran?** No. Son **claros**: cuando fallan, se entiende por qué. Los del azar encuentran lo raro. Se quieren los dos.
+
+**¿Cuántas operaciones?** Tantas como quepan en un segundo o dos. Y de vez en cuando, por la noche, con mil semillas distintas.
+
+**¿Y las otras dos?** Al arreglo y a la lista se les puede hacer lo mismo contra las de tu lenguaje. Es un buen ejercicio: media hora.
+
+<Ojo>
+
+**Si comparas con tu propia función, siempre acierta.** El juez tiene que ser independiente. Si los dos usan el mismo código por debajo, se equivocarán a la vez.
+
+</Ojo>
+
+## En resumen
+
+- La de tu lenguaje es el **juez**.
+- Azar con **semilla**, pocas llaves y el paso donde falla.
+- **Rompe** tu código para comprobar que la prueba se entera.

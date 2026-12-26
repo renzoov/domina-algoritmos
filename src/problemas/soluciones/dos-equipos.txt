@@ -1,0 +1,151 @@
+%% python
+def dos_equipos(n, rivales):
+    de = [[] for _ in range(n)]
+    for a, b in rivales:
+        de[a].append(b)
+        de[b].append(a)
+    equipo = [0] * n                        # 0: sin equipo; si no, 1 o −1
+    for i in range(n):                      # puede haber varios grupos separados
+        if equipo[i]:
+            continue
+        equipo[i], pila = 1, [i]
+        while pila:
+            x = pila.pop()
+            for y in de[x]:
+                if equipo[y] == equipo[x]:
+                    return False
+                if equipo[y] == 0:
+                    equipo[y] = -equipo[x]  # cada rival, al otro equipo
+                    pila.append(y)
+    return True
+%% javascript
+function dosEquipos(n, rivales) {
+  const de = Array.from({ length: n }, () => []);
+  for (const [a, b] of rivales) {
+    de[a].push(b);
+    de[b].push(a);
+  }
+  const equipo = Array(n).fill(0); // 0: sin equipo; si no, 1 o −1
+  const pon = (x, e) => {
+    if (equipo[x] !== 0) return equipo[x] === e;
+    equipo[x] = e;
+    return de[x].every((y) => pon(y, -e)); // cada rival, al otro equipo
+  };
+  return equipo.every((e, i) => e !== 0 || pon(i, 1)); // puede haber varios grupos separados
+}
+%% typescript
+function dosEquipos(n: number, rivales: number[][]): boolean {
+  const de: number[][] = Array.from({ length: n }, () => []);
+  for (const [a, b] of rivales) {
+    de[a].push(b);
+    de[b].push(a);
+  }
+  const equipo: number[] = Array(n).fill(0); // 0: sin equipo; si no, 1 o −1
+  const pon = (x: number, e: number): boolean => {
+    if (equipo[x] !== 0) return equipo[x] === e;
+    equipo[x] = e;
+    return de[x].every((y) => pon(y, -e));  // cada rival, al otro equipo
+  };
+  return equipo.every((e, i) => e !== 0 || pon(i, 1)); // puede haber varios grupos separados
+}
+%% java
+import java.util.*;
+
+static boolean dosEquipos(int n, int[][] rivales) {
+    var de = new ArrayList<List<Integer>>();
+    for (int i = 0; i < n; i++) de.add(new ArrayList<>());
+    for (int[] r : rivales) {
+        de.get(r[0]).add(r[1]);
+        de.get(r[1]).add(r[0]);
+    }
+    int[] equipo = new int[n];              // 0: sin equipo; si no, 1 o −1
+    for (int i = 0; i < n; i++)             // puede haber varios grupos separados
+        if (equipo[i] == 0 && !pon(i, 1, equipo, de)) return false;
+    return true;
+}
+
+static boolean pon(int x, int e, int[] equipo, List<List<Integer>> de) {
+    if (equipo[x] != 0) return equipo[x] == e;
+    equipo[x] = e;
+    for (int y : de.get(x)) if (!pon(y, -e, equipo, de)) return false;  // al otro equipo
+    return true;
+}
+%% csharp
+static bool DosEquipos(int n, int[][] rivales)
+{
+    var de = rivales.Concat(rivales.Select(r => new[] { r[1], r[0] })).ToLookup(r => r[0], r => r[1]);
+    var equipo = new int[n];                // 0: sin equipo; si no, 1 o −1
+    bool Pon(int x, int e)
+    {
+        if (equipo[x] != 0) return equipo[x] == e;
+        equipo[x] = e;
+        return de[x].All(y => Pon(y, -e));  // cada rival, al otro equipo
+    }
+    // Puede haber varios grupos separados
+    return Enumerable.Range(0, n).All(i => equipo[i] != 0 || Pon(i, 1));
+}
+%% go
+func dosEquipos(n int, rivales [][]int) bool {
+	de := make([][]int, n)
+	for _, r := range rivales {
+		a, b := r[0], r[1]
+		de[a], de[b] = append(de[a], b), append(de[b], a)
+	}
+	equipo := make([]int, n) // 0: sin equipo; si no, 1 o −1
+	var pon func(x, e int) bool
+	pon = func(x, e int) bool {
+		if equipo[x] != 0 {
+			return equipo[x] == e
+		}
+		equipo[x] = e
+		for _, y := range de[x] {
+			if !pon(y, -e) { // cada rival, al otro equipo
+				return false
+			}
+		}
+		return true
+	}
+	for i := range n { // puede haber varios grupos separados
+		if equipo[i] == 0 && !pon(i, 1) {
+			return false
+		}
+	}
+	return true
+}
+%% rust
+fn dos_equipos(n: i32, rivales: &[Vec<i32>]) -> bool {
+    fn pon(x: usize, e: i32, equipo: &mut [i32], de: &[Vec<usize>]) -> bool {
+        if equipo[x] != 0 {
+            return equipo[x] == e;
+        }
+        equipo[x] = e;
+        de[x].iter().all(|&y| pon(y, -e, equipo, de)) // cada rival, al otro equipo
+    }
+    let n = n as usize;
+    let mut de = vec![vec![]; n];
+    for r in rivales {
+        de[r[0] as usize].push(r[1] as usize);
+        de[r[1] as usize].push(r[0] as usize);
+    }
+    let mut equipo = vec![0; n];            // 0: sin equipo; si no, 1 o −1
+    (0..n).all(|i| equipo[i] != 0 || pon(i, 1, &mut equipo, &de)) // puede haber varios grupos
+}
+%% php
+function dosEquipos(int $n, array $rivales): bool {
+    $de = array_fill(0, $n, []);
+    foreach ($rivales as [$a, $b]) {
+        $de[$a][] = $b;
+        $de[$b][] = $a;
+    }
+    $equipo = array_fill(0, $n, 0);         // 0: sin equipo; si no, 1 o −1
+    $pon = function (int $x, int $e) use (&$pon, &$equipo, $de): bool {
+        if ($equipo[$x] !== 0) return $equipo[$x] === $e;
+        $equipo[$x] = $e;
+        foreach ($de[$x] as $y) if (!$pon($y, -$e)) return false; // al otro equipo
+        return true;
+    };
+    for ($i = 0; $i < $n; $i++) {           // puede haber varios grupos separados
+        if ($equipo[$i] === 0 && !$pon($i, 1)) return false;
+    }
+    return true;
+}

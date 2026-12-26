@@ -25,11 +25,18 @@ let resaltador: ReturnType<typeof createHighlighter> | undefined;
 export interface Linea { marca: string; trozos: { texto: string; color?: string }[] }
 export interface Codigo { lenguaje: Lenguaje; nombre: string; archivo: string; version: string; texto: string; lineas: Linea[] }
 
+/** Colorea un texto en un lenguaje de la web */
+export async function colorea(id: Lenguaje, texto: string): Promise<Linea[]> {
+  resaltador ??= createHighlighter({ themes: [tema], langs: LENGUAJES.map((l) => l.shiki) });
+  // PHP solo se colorea después de «<?php»
+  const prefijo = id === 'php' ? '<?php\n' : '';
+  const { tokens } = (await resaltador).codeToTokens(prefijo + texto, { lang: LENGUAJES.find((l) => l.id === id)!.shiki, theme: 'puntos' });
+  return tokens.slice(prefijo ? 1 : 0).map((ts) => ({ marca: '', trozos: ts.map((t) => ({ texto: t.content, color: t.color })) }));
+}
+
 const MARCA = /[ \t]*(?:#|\/\/) @paso (\w+)$/;
 
 export async function leerCodigo(algoritmo: string, variante: 'codigo' | 'libreria' = 'codigo'): Promise<Codigo[]> {
-  resaltador ??= createHighlighter({ themes: [tema], langs: LENGUAJES.map((l) => l.shiki) });
-  const shiki = await resaltador;
   const salida: Codigo[] = [];
   for (const l of LENGUAJES) {
     const base = `../algoritmos/${algoritmo}/${variante}/`;
@@ -44,13 +51,10 @@ export async function leerCodigo(algoritmo: string, variante: 'codigo' | 'librer
     const sangria = Math.min(...crudas.filter((x) => x.trim()).map((x) => x.search(/\S/)));
     const marcas = crudas.map((x) => x.match(MARCA)?.[1] ?? '');
     const texto = crudas.map((x) => x.replace(MARCA, '').slice(sangria)).join('\n');
-    // PHP solo se colorea después de «<?php»
-    const prefijo = l.id === 'php' ? '<?php\n' : '';
-    const { tokens } = shiki.codeToTokens(prefijo + texto, { lang: l.shiki, theme: 'puntos' });
     salida.push({
       lenguaje: l.id, nombre: l.nombre, archivo: ruta.split('/').at(-1)!, texto,
       version: (registro.versiones as Record<string, string>)[l.id] ?? '',
-      lineas: tokens.slice(prefijo ? 1 : 0).map((ts, i) => ({ marca: marcas[i] ?? '', trozos: ts.map((t) => ({ texto: t.content, color: t.color })) })),
+      lineas: (await colorea(l.id, texto)).map((x, i) => ({ ...x, marca: marcas[i] ?? '' })),
     });
   }
   return salida;

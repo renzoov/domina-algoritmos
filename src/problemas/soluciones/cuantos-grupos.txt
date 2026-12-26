@@ -1,0 +1,142 @@
+%% python
+def grupos(n, aristas):
+    jefe = list(range(n))
+
+    def busca(x):
+        while jefe[x] != x:
+            jefe[x] = jefe[jefe[x]]         # acorta el camino para la próxima
+            x = jefe[x]
+        return x
+
+    for a, b in aristas:
+        a, b = busca(a), busca(b)
+        if a != b:
+            jefe[a] = b                     # dos grupos pasan a ser uno
+            n -= 1
+    return n
+%% javascript
+function grupos(n, aristas) {
+  const jefe = Array.from({ length: n }, (_, i) => i);
+  const busca = (x) => {
+    while (jefe[x] !== x) x = jefe[x] = jefe[jefe[x]]; // acorta el camino para la próxima
+    return x;
+  };
+  for (const [a, b] of aristas) {
+    const x = busca(a), y = busca(b);
+    if (x !== y) {
+      jefe[x] = y; // dos grupos pasan a ser uno
+      n--;
+    }
+  }
+  return n;
+}
+%% typescript
+function grupos(n: number, aristas: number[][]): number {
+  const jefe = Array.from({ length: n }, (_, i) => i);
+  const busca = (x: number): number => {
+    while (jefe[x] !== x) x = jefe[x] = jefe[jefe[x]]; // acorta el camino para la próxima
+    return x;
+  };
+  for (const [a, b] of aristas) {
+    const x = busca(a), y = busca(b);
+    if (x !== y) {
+      jefe[x] = y;                          // dos grupos pasan a ser uno
+      n--;
+    }
+  }
+  return n;
+}
+%% java
+static int grupos(int n, int[][] aristas) {
+    int[] jefe = new int[n];
+    for (int i = 0; i < n; i++) jefe[i] = i;
+    for (int[] c : aristas) {
+        int a = busca(jefe, c[0]), b = busca(jefe, c[1]);
+        if (a != b) {
+            jefe[a] = b;                    // dos grupos pasan a ser uno
+            n--;
+        }
+    }
+    return n;
+}
+
+static int busca(int[] jefe, int x) {
+    while (jefe[x] != x) x = jefe[x] = jefe[jefe[x]];   // acorta el camino para la próxima
+    return x;
+}
+%% csharp
+static int Grupos(int n, int[][] aristas)
+{
+    int[] jefe = Enumerable.Range(0, n).ToArray();
+    int Busca(int x)
+    {
+        while (jefe[x] != x) x = jefe[x] = jefe[jefe[x]];   // acorta el camino
+        return x;
+    }
+    foreach (var c in aristas)
+    {
+        int a = Busca(c[0]), b = Busca(c[1]);
+        if (a == b) continue;
+        jefe[a] = b;                        // dos grupos pasan a ser uno
+        n--;
+    }
+    return n;
+}
+%% go
+func grupos(n int, aristas [][]int) int {
+	jefe := make([]int, n)
+	for i := range jefe {
+		jefe[i] = i
+	}
+	busca := func(x int) int {
+		for jefe[x] != x {
+			jefe[x] = jefe[jefe[x]] // acorta el camino para la próxima
+			x = jefe[x]
+		}
+		return x
+	}
+	for _, c := range aristas {
+		if a, b := busca(c[0]), busca(c[1]); a != b {
+			jefe[a] = b // dos grupos pasan a ser uno
+			n--
+		}
+	}
+	return n
+}
+%% rust
+fn grupos(n: i32, aristas: &[Vec<i32>]) -> i32 {
+    fn busca(jefe: &mut [usize], mut x: usize) -> usize {
+        while jefe[x] != x {
+            jefe[x] = jefe[jefe[x]];        // acorta el camino para la próxima
+            x = jefe[x];
+        }
+        x
+    }
+    let mut jefe: Vec<usize> = (0..n as usize).collect();
+    let mut quedan = n;
+    for c in aristas {
+        let (a, b) = (busca(&mut jefe, c[0] as usize), busca(&mut jefe, c[1] as usize));
+        if a != b {
+            jefe[a] = b;                    // dos grupos pasan a ser uno
+            quedan -= 1;
+        }
+    }
+    quedan
+}
+%% php
+function grupos(int $n, array $aristas): int {
+    $jefe = $n ? range(0, $n - 1) : [];
+    $busca = function (int $x) use (&$jefe): int {
+        while ($jefe[$x] !== $x) $x = $jefe[$x] = $jefe[$jefe[$x]]; // acorta el camino
+        return $x;
+    };
+    foreach ($aristas as [$a, $b]) {
+        $a = $busca($a);
+        $b = $busca($b);
+        if ($a !== $b) {
+            $jefe[$a] = $b;                 // dos grupos pasan a ser uno
+            $n--;
+        }
+    }
+    return $n;
+}

@@ -1,0 +1,123 @@
+%% python
+from bisect import bisect_left
+
+def torre(cajas):
+    finales = []                            # finales[k]: el menor alto con que acaba una de k + 1
+    for ancho, alto in sorted(cajas, key=lambda c: (c[0], -c[1])):  # a igual ancho, la más alta antes
+        k = bisect_left(finales, alto)
+        finales[k:k + 1] = [alto]           # alarga la mejor o mejora un final
+    return len(finales)
+%% javascript
+function torre(cajas) {
+  const finales = []; // el menor alto con que acaba una de k + 1 cajas
+  // A igual ancho, la más alta antes: así no se mete una en otra igual de ancha
+  for (const [, alto] of cajas.toSorted((a, b) => a[0] - b[0] || b[1] - a[1])) {
+    let i = 0, j = finales.length;
+    while (i < j) {
+      const m = (i + j) >> 1;
+      if (finales[m] < alto) i = m + 1;
+      else j = m;
+    }
+    finales[i] = alto; // alarga la mejor o mejora un final
+  }
+  return finales.length;
+}
+%% typescript
+function torre(cajas: number[][]): number {
+  const finales: number[] = [];             // el menor alto con que acaba una de k + 1 cajas
+  // A igual ancho, la más alta antes: así no se mete una en otra igual de ancha
+  for (const [, alto] of cajas.toSorted((a, b) => a[0] - b[0] || b[1] - a[1])) {
+    let i = 0, j = finales.length;
+    while (i < j) {
+      const m = (i + j) >> 1;
+      if (finales[m] < alto) i = m + 1;
+      else j = m;
+    }
+    finales[i] = alto;                      // alarga la mejor o mejora un final
+  }
+  return finales.length;
+}
+%% java
+import java.util.*;
+
+static int torre(int[][] cajas) {
+    // A igual ancho, la más alta antes: así no se mete una en otra igual de ancha
+    Arrays.sort(cajas, (a, b) -> a[0] != b[0] ? Integer.compare(a[0], b[0]) : Integer.compare(b[1], a[1]));
+    int[] finales = new int[cajas.length];  // el menor alto con que acaba una de k + 1 cajas
+    int n = 0;
+    for (int[] c : cajas) {
+        int k = Arrays.binarySearch(finales, 0, n, c[1]);
+        if (k < 0) k = -k - 1;              // si no está, dice dónde iría
+        finales[k] = c[1];                  // alarga la mejor o mejora un final
+        if (k == n) n++;
+    }
+    return n;
+}
+%% csharp
+static int Torre(int[][] cajas)
+{
+    var finales = new List<int>();          // el menor alto con que acaba una de k + 1 cajas
+    // A igual ancho, la más alta antes: así no se mete una en otra igual de ancha
+    foreach (var c in cajas.OrderBy(c => c[0]).ThenByDescending(c => c[1]))
+    {
+        int k = finales.BinarySearch(c[1]);
+        if (k < 0) k = ~k;                  // si no está, dice dónde iría
+        if (k == finales.Count) finales.Add(c[1]);
+        else finales[k] = c[1];             // mejora un final
+    }
+    return finales.Count;
+}
+%% go
+import "slices"
+
+func torre(cajas [][]int) int {
+	// A igual ancho, la más alta antes: así no se mete una en otra igual de ancha
+	slices.SortFunc(cajas, func(a, b []int) int {
+		if a[0] != b[0] {
+			return a[0] - b[0]
+		}
+		return b[1] - a[1]
+	})
+	finales := []int{} // el menor alto con que acaba una de k + 1 cajas
+	for _, c := range cajas {
+		k, _ := slices.BinarySearch(finales, c[1])
+		if k == len(finales) {
+			finales = append(finales, c[1])
+		} else {
+			finales[k] = c[1] // mejora un final
+		}
+	}
+	return len(finales)
+}
+%% rust
+fn torre(cajas: &[Vec<i32>]) -> usize {
+    let mut cajas = cajas.to_vec();
+    cajas.sort_by_key(|c| (c[0], -c[1]));   // a igual ancho, la más alta antes
+    let mut finales = vec![];               // el menor alto con que acaba una de k + 1 cajas
+    for c in cajas {
+        let k = finales.partition_point(|&f| f < c[1]);
+        if k == finales.len() {
+            finales.push(c[1]);
+        } else {
+            finales[k] = c[1];              // mejora un final
+        }
+    }
+    finales.len()
+}
+%% php
+function torre(array $cajas): int {
+    // A igual ancho, la más alta antes: así no se mete una en otra igual de ancha
+    usort($cajas, fn (array $a, array $b): int => [$a[0], $b[1]] <=> [$b[0], $a[1]]);
+    $finales = [];                          // el menor alto con que acaba una de $k + 1 cajas
+    foreach ($cajas as [, $alto]) {
+        $i = 0;
+        $j = count($finales);
+        while ($i < $j) {
+            $m = intdiv($i + $j, 2);
+            if ($finales[$m] < $alto) $i = $m + 1;
+            else $j = $m;
+        }
+        $finales[$i] = $alto;               // alarga la mejor o mejora un final
+    }
+    return count($finales);
+}

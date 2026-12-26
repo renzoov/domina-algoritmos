@@ -1,0 +1,101 @@
+---
+minutos: 13
+resumen: "La hora de la verdad: cuánto tarda la tuya y cuánto la de siempre. Y qué se aprende de la diferencia."
+preguntas:
+  - pregunta: "¿Por qué se queda con el mejor de tres?"
+    opciones:
+      - texto: "Porque lo demás es ruido: otros programas, el arranque…"
+        bien: true
+      - texto: "Para quedar bien"
+      - texto: "Porque el primero siempre es el mejor"
+    explica: "Nada hace que vaya más rápido de lo que puede; muchas cosas lo frenan."
+  - pregunta: "Tu tabla tarda 10 veces más que la del lenguaje. ¿Está mal hecha?"
+    opciones:
+      - texto: "Sí, la complejidad es peor"
+      - texto: "No por eso: las dos son O(1), cambia la constante"
+        bien: true
+      - texto: "No se puede saber"
+    explica: "Mira qué pasa al duplicar n."
+  - pregunta: "Duplicas n y el tiempo se multiplica por cuatro. ¿Qué sospechas?"
+    opciones:
+      - texto: "Que algo es cuadrático"
+        bien: true
+      - texto: "Que es normal"
+      - texto: "Que falta memoria"
+    explica: "En O(n) se doblaría."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+Tus estructuras aciertan. ¿Son buenas? «Va rápido» no es una respuesta. Hay que medir, y medir bien es más difícil de lo que parece.
+
+## Cómo se mide
+
+- **Un reloj de precisión**, el de medir intervalos, no la hora del día.
+- **Trabajo suficiente.** Si tarda menos de una milésima, estás midiendo el reloj. Repite hasta llegar a decenas de milésimas.
+- **Varias veces**, y quédate con **la mejor**. Otros programas, la memoria que se recoge o el compilador que aún calienta solo pueden **frenarte**.
+- **Lo mismo en los dos lados.** Mismos datos y mismo orden.
+
+## El código
+
+<Parte proyecto="proyecto-1" parte="mide" />
+
+La orden es `mide n`. No tiene prueba, porque los tiempos cambian en cada ordenador.
+
+## Lo que salió aquí
+
+Con cien mil datos, en el mismo ordenador:
+
+| | La tabla mía | La del lenguaje | Mi montículo | El del lenguaje |
+|---|---|---|---|---|
+| Python | 386 ms | 28 ms | 697 ms | 76 ms |
+| TypeScript | 126 ms | 16 ms | 38 ms | 36 ms, ordenando |
+| Java | 84 ms | 11 ms | 92 ms | 110 ms |
+
+No te quedes con los números, que en el tuyo serán otros. Mira la **forma**:
+
+- En **Python**, la mía es unas diez veces más lenta. La suya está escrita en C; la mía la va leyendo el intérprete, instrucción a instrucción.
+- En **Java**, mi montículo **empata** con el suyo. Los dos los compila la misma máquina y hacen lo mismo. No hay magia dentro de la librería.
+- La tabla pierde en los tres. La suya guarda el hash ya calculado, usa mejores funciones y toca menos memoria.
+
+## Constante o complejidad
+
+Que tarde diez veces más no significa que esté mal. Lo que importa es **cómo crece**. Mide con 50.000, 100.000 y 200.000:
+
+| Al duplicar n, el tiempo… | Es |
+|---|---|
+| se dobla | O(n) en total: O(1) por operación |
+| algo más que el doble | O(n log n) |
+| se multiplica por cuatro | O(n²): **algo falla** |
+
+Ese último caso es el que buscas. Un hash que siempre da cero, o un arreglo que crece de uno en uno, pasan todas las pruebas y aquí **se delatan**.
+
+## Dónde se va el tiempo
+
+Si quieres acercarte más:
+
+1. **Guarda el hash** junto a la llave: al crecer no hay que recalcularlo.
+2. Que el número de cubetas sea potencia de dos, y usa `h & (cubetas − 1)` en lugar del resto.
+3. **Menos trozos sueltos** de memoria: un solo arreglo grande, en vez de una lista por cubeta. Es lo que hacen Python, Rust y Go.
+
+Cambia **una** cosa, mide y decide. Muchas mejoras que suenan bien no mejoran nada.
+
+## Dudas frecuentes
+
+**¿Para qué las he escrito, si las suyas ganan?** Porque ahora sabes por qué una tabla se detiene un momento al crecer, por qué el orden no se conserva y cuándo un montículo es mejor que ordenar. Antes lo **sabías de oídas**.
+
+**¿Uso las mías en el trabajo?** No. Las de tu lenguaje están probadas por millones de personas.
+
+<Ojo>
+
+**El compilador puede borrar tu trabajo.** Si calculas algo y nunca usas el resultado, un compilador listo lo elimina, y mides cero. Usa el resultado de algún modo: súmalo, imprímelo.
+
+</Ojo>
+
+## En resumen
+
+- Reloj de precisión, trabajo suficiente y **el mejor de varios**.
+- La **constante** separa la tuya de la suya; la complejidad es la misma.
+- **Duplica n** para descubrir lo que las pruebas no ven.

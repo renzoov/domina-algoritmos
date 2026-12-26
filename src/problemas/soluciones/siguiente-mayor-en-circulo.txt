@@ -1,0 +1,105 @@
+%% python
+def siguiente_en_circulo(numeros):
+    n = len(numeros)
+    salida, pila = [-1] * n, []             # posiciones que esperan a su mayor
+    for i in range(2 * n):                  # dos vueltas: la segunda resuelve las del final
+        x = numeros[i % n]
+        while pila and numeros[pila[-1]] < x:
+            salida[pila.pop()] = x
+        if i < n:
+            pila.append(i)
+    return salida
+%% javascript
+function siguienteEnCirculo(numeros) {
+  const n = numeros.length, salida = Array(n).fill(-1), pila = [];
+  for (let i = 0; i < 2 * n; i++) { // dos vueltas: la segunda resuelve las del final
+    const x = numeros[i % n];
+    while (pila.length > 0 && numeros[pila.at(-1)] < x) salida[pila.pop()] = x;
+    if (i < n) pila.push(i); // las que esperan a su mayor
+  }
+  return salida;
+}
+%% typescript
+function siguienteEnCirculo(numeros: number[]): number[] {
+  const n = numeros.length, salida: number[] = Array(n).fill(-1), pila: number[] = [];
+  for (let i = 0; i < 2 * n; i++) {         // dos vueltas: la segunda resuelve las del final
+    const x = numeros[i % n];
+    while (pila.length > 0 && numeros[pila.at(-1)!] < x) salida[pila.pop()!] = x;
+    if (i < n) pila.push(i);                // las que esperan a su mayor
+  }
+  return salida;
+}
+%% java
+import java.util.*;
+
+static int[] siguienteEnCirculo(int[] numeros) {
+    int n = numeros.length;
+    int[] salida = new int[n];
+    Arrays.fill(salida, -1);
+    var pila = new ArrayDeque<Integer>();   // posiciones que esperan a su mayor
+    for (int i = 0; i < 2 * n; i++) {       // dos vueltas: la segunda resuelve las del final
+        int x = numeros[i % n];
+        while (!pila.isEmpty() && numeros[pila.peek()] < x) salida[pila.pop()] = x;
+        if (i < n) pila.push(i);
+    }
+    return salida;
+}
+%% csharp
+static int[] SiguienteEnCirculo(int[] numeros)
+{
+    int n = numeros.Length;
+    int[] salida = Enumerable.Repeat(-1, n).ToArray();
+    var pila = new Stack<int>();            // posiciones que esperan a su mayor
+    for (int i = 0; i < 2 * n; i++)         // dos vueltas: la segunda resuelve las del final
+    {
+        int x = numeros[i % n];
+        while (pila.TryPeek(out int p) && numeros[p] < x) salida[pila.Pop()] = x;
+        if (i < n) pila.Push(i);
+    }
+    return salida;
+}
+%% go
+import "slices"
+
+func siguienteEnCirculo(numeros []int) []int {
+	n := len(numeros)
+	salida, pila := slices.Repeat([]int{-1}, n), []int{} // en la pila, los que esperan
+	for i := range 2 * n { // dos vueltas: la segunda resuelve las del final
+		x := numeros[i%n]
+		for len(pila) > 0 && numeros[pila[len(pila)-1]] < x {
+			salida[pila[len(pila)-1]] = x
+			pila = pila[:len(pila)-1]
+		}
+		if i < n {
+			pila = append(pila, i)
+		}
+	}
+	return salida
+}
+%% rust
+fn siguiente_en_circulo(numeros: &[i32]) -> Vec<i32> {
+    let n = numeros.len();
+    let (mut salida, mut pila) = (vec![-1; n], vec![]); // en la pila, los que esperan
+    for i in 0..2 * n {                     // dos vueltas: la segunda resuelve las del final
+        let x = numeros[i % n];
+        while let Some(p) = pila.pop_if(|p| numeros[*p] < x) {
+            salida[p] = x;
+        }
+        if i < n {
+            pila.push(i);
+        }
+    }
+    salida
+}
+%% php
+function siguienteEnCirculo(array $numeros): array {
+    $n = count($numeros);
+    $salida = array_fill(0, $n, -1);
+    $pila = [];                             // posiciones que esperan a su mayor
+    for ($i = 0; $i < 2 * $n; $i++) {       // dos vueltas: la segunda resuelve las del final
+        $x = $numeros[$i % $n];
+        while ($pila && $numeros[end($pila)] < $x) $salida[array_pop($pila)] = $x;
+        if ($i < $n) $pila[] = $i;
+    }
+    return $salida;
+}

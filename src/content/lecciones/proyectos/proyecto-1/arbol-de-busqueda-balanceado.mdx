@@ -1,0 +1,101 @@
+---
+minutos: 16
+resumen: "La pieza más difícil del proyecto: un árbol que se endereza solo cada vez que insertas. Cuatro casos y dos giros."
+preguntas:
+  - pregunta: "Insertas 1, 2, 3 en un AVL. ¿Quién queda arriba?"
+    opciones:
+      - texto: "1"
+      - texto: "2"
+        bien: true
+      - texto: "3"
+    explica: "El giro sube al del medio."
+  - pregunta: "¿Cuándo hacen falta dos giros?"
+    opciones:
+      - texto: "Siempre"
+      - texto: "Cuando el desequilibrio va en zigzag"
+        bien: true
+      - texto: "Cuando el árbol es grande"
+    explica: "Primero se endereza el zigzag y luego se gira."
+  - pregunta: "¿Por qué hay que guardar la raíz que devuelve la función?"
+    opciones:
+      - texto: "Porque un giro puede cambiar quién está arriba"
+        bien: true
+      - texto: "Por costumbre"
+      - texto: "Porque copia el árbol"
+    explica: "Olvidarlo es el fallo más típico."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+Una tabla hash encuentra al momento, pero no sabe de **orden**. Para tener los datos ordenados y buscar rápido, un árbol de búsqueda.
+
+Con un peligro: si insertas 1, 2, 3, 4, 5 en orden, sale una **fila**. Buscar vuelve a ser O(n). Hay que equilibrarlo.
+
+## Míralo paso a paso
+
+<Consola proyecto="proyecto-1" prueba="5-arbol" />
+
+Con los números del 1 al 7 en orden, la altura es **3**. Sin equilibrar sería 7.
+
+## La idea
+
+Es el [árbol AVL](/arboles/arboles-balanceados/arboles-avl). Cada nodo guarda su **altura**. Después de insertar, al volver hacia arriba, cada nodo compara sus dos lados. Si la diferencia pasa de 1, **gira**.
+
+Hay cuatro casos, que son dos y sus espejos:
+
+| Pesa | Y dentro | Se arregla |
+|---|---|---|
+| a la izquierda | a la izquierda | un giro a la derecha |
+| a la izquierda | a la **derecha** | giro a la izquierda del hijo, y luego a la derecha |
+| a la derecha | a la derecha | un giro a la izquierda |
+| a la derecha | a la **izquierda** | giro a la derecha del hijo, y luego a la izquierda |
+
+## Un ejemplo de cada
+
+**Recto.** Insertas 1, 2, 3. En el 1: izquierda 0, derecha 2. Se gira a la izquierda: el **2** sube, el 1 baja a su izquierda.
+
+**Zigzag.** Insertas 30, 10, 20. En el 30: izquierda 2, derecha 0. Pero dentro, el 10 pesa hacia la derecha. Si giras sin más, queda igual de torcido. Primero se gira el 10 hacia la izquierda, y queda 30, 20, 10 en fila. Ahora sí: sube el **20**.
+
+## El código
+
+<Parte proyecto="proyecto-1" parte="arbol" />
+
+Cada función devuelve **la nueva raíz** de su trozo. Quien la llamó la engancha: `n.izq = mete(n.izq, x)`. Así un giro se arregla solo, sin que nadie tenga que saber quién era el padre.
+
+En los giros, el orden de `mide_alto` importa: primero el que **baja**, luego el que **sube**, porque la altura del segundo depende de la del primero.
+
+## Tu turno
+
+La orden `arbol`:
+
+- `mete 4 5 6`: sin repetidos. No contesta.
+- `esta 6`: `si` o `no`.
+- `orden`: todos, de menor a mayor.
+- `altura`: 0 si está vacío.
+
+Hazlo en **dos pasos**. Primero sin giros: `esta` y `orden` ya saldrán bien, y solo fallará la altura. Después, los giros. Así, si algo se rompe, sabes qué fue.
+
+`sh probar.sh 5`.
+
+## Dudas frecuentes
+
+**¿Y borrar?** No lo pide la prueba. Si te animas: sin hijos, se quita; con uno, sube el hijo; con dos, se copia el siguiente en orden y se borra ese. Después, los **mismos** cuatro casos al volver. Es el [reto](/proyectos/proyecto-1/reto).
+
+**¿AVL o rojinegro?** El AVL queda algo más bajo y es más fácil de escribir. Los rojinegros giran menos al insertar y borrar: por eso son los de las librerías de Java y C#.
+
+**¿Cuánto mide como mucho?** Con un millón de datos, menos de **29** niveles. El perfecto tendría 20.
+
+<Ojo>
+
+**`mete(raiz, x)` sin guardar lo que devuelve no hace nada.** O peor: funciona hasta que gira la raíz, y entonces pierdes medio árbol. Siempre `raiz = mete(raiz, x)`.
+
+</Ojo>
+
+## En resumen
+
+- Cada nodo sabe su **altura** y compara sus dos lados.
+- **Un giro** si va recto, **dos** si va en zigzag.
+- Cada función devuelve la **raíz nueva** de su trozo.

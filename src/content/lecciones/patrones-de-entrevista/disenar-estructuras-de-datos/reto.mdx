@@ -1,0 +1,84 @@
+---
+titulo: "Reto: el valor en su momento"
+minutos: 30
+resumen: "Un mapa que recuerda el pasado. Se guarda todo, y se puede preguntar qué valor había en cualquier momento."
+preguntas:
+  - pregunta: "¿Qué se hace antes de elegir la estructura?"
+    opciones:
+      - texto: "Apuntar las operaciones y sus costes"
+        bien: true
+      - texto: "Programar el constructor"
+      - texto: "Escribir las pruebas"
+    explica: "Los costes dicen qué estructura sirve."
+  - pregunta: "¿Qué hace falta para tener una LRU en O(1)?"
+    opciones:
+      - texto: "Un montículo"
+      - texto: "Un mapa y una lista en orden de uso"
+        bien: true
+      - texto: "Dos conjuntos"
+    explica: "Uno encuentra, la otra ordena."
+  - pregunta: "¿Por qué el limitador recibe la hora como parámetro?"
+    opciones:
+      - texto: "Porque es más rápido"
+      - texto: "Porque no hay reloj"
+      - texto: "Para poder probarlo sin esperar"
+        bien: true
+    explica: "La prueba decide qué hora es."
+  - pregunta: "Una operación cuesta O(n) a veces y casi nada las demás. ¿Cómo se dice?"
+    opciones:
+      - texto: "Amortizado"
+        bien: true
+      - texto: "Logarítmico"
+      - texto: "En el peor caso"
+    explica: "El total repartido entre todas las operaciones."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+
+En estas preguntas no gana quien programa más rápido, sino quien elige bien antes de programar.
+
+## Primera parte
+
+<Clasifica titulo="¿Qué pareja usarías?" pide="Todas las operaciones tienen que ser rápidas." opciones={["Mapa + lista", "Mapa + lista enlazada", "Mapa + montículo", "Dos pilas"]} casos={[{ texto: "Deshacer y rehacer en un editor.", es: "Dos pilas", porque: "Lo deshecho pasa a la otra pila, y puede volver." }, { texto: "Un sorteo: apuntarse, borrarse y sacar un ganador al azar.", es: "Mapa + lista", porque: "La lista da la posición al azar; el mapa, dónde está cada persona." }, { texto: "Pestañas de un navegador: cerrar sola la que lleva más sin mirarse.", es: "Mapa + lista enlazada", porque: "Es una LRU." }, { texto: "Avisos programados: añadir, cancelar uno concreto y saber cuál toca.", es: "Mapa + montículo", porque: "El montículo dice cuál es el próximo; el mapa, cuáles están cancelados." }, { texto: "Una cola que dice su máximo.", es: "Dos pilas", porque: "Cada pila guarda su máximo, como hiciste con el mínimo." }]} />
+
+## Segunda parte
+
+Un mapa normal olvida: al cambiar un valor, el de antes se pierde. Diseña uno que **recuerde**:
+
+- `pon(llave, valor, momento)`
+- `lee(llave, momento)`: el valor que tenía **en ese momento**, el último puesto entonces o antes.
+
+<Dibujo id="dis-historia" />
+
+**Pista 1.** El mapa va de llave a… ¿qué? A toda su **historia**: una lista de parejas (momento, valor).
+
+**Pista 2.** Los momentos van creciendo, así que cada historia está **ordenada** sin hacer nada. `pon` es añadir al final: `O(1)`.
+
+**Pista 3.** `lee` busca el **último** momento que no pasa del pedido. Lista ordenada y «el último que cumple»: [búsqueda binaria](/buscar-y-ordenar/busqueda/busqueda-binaria), `O(log n)`.
+
+<Construyelo ejercicio="valor-en-su-momento" pide="Busca el primer momento MAYOR que el pedido: el bueno es el de justo antes. Si no hay ninguno antes, no había valor." />
+
+## ¿Y si los momentos no llegan en orden?
+
+Pasa: dos servidores, y un aviso que llega tarde. Hay que insertar en medio, y en una lista eso es `O(n)`. Con un árbol equilibrado, las dos cosas son `O(log n)`.
+
+No lo programes si no lo piden. Pero **pregunta** si puede pasar: es justo la pregunta que cambia el diseño.
+
+## Dónde existe de verdad
+
+- Las bases de datos que guardan **versiones** de cada fila, para que quien lee no espere a quien escribe.
+- Los programas de control de versiones, como Git: ningún cambio borra lo anterior.
+- Los registros de bancos y hospitales, donde borrar está prohibido.
+
+Guardarlo todo cuesta memoria. La siguiente pregunta suele ser: «¿hasta cuándo?». Una respuesta: lo anterior a 30 días se resume en un solo valor.
+
+## Lo que te llevas
+
+- **Operaciones, costes, tabla.** Después, código.
+- Casi siempre hay un **mapa** que encuentra y **otra estructura** que ordena.
+- Escribe lo que tiene que ser **verdad siempre** entre las dos.
+- Prueba lo **vacío**, lo **repetido** y lo **último**.
+- Di qué se gana y qué se pierde. No hay diseños perfectos.
+
+Última sección de la ruta: [cómo enfrentar un problema](/patrones-de-entrevista/como-enfrentar-un-problema-de-entrevista/reconocer-el-patron) cuando el reloj corre.

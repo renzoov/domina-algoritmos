@@ -1,0 +1,11 @@
+> quiza gato
+no
+> doc 1 el gato negro duerme en el tejado
+> quiza gato
+quiza
+> quiza tejado
+quiza
+> quiza perro
+no
+> quiza gat
+no

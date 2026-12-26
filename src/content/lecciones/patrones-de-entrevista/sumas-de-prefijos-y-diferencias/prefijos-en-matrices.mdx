@@ -1,0 +1,109 @@
+---
+minutos: 11
+resumen: "La suma de cualquier rectángulo con cuatro consultas. Se quita lo que sobra y se devuelve lo que se quitó dos veces."
+preguntas:
+  - pregunta: "¿Qué guarda p[f][c]?"
+    opciones:
+      - texto: "La suma de todo desde la esquina hasta la fila f y la columna c, sin incluirlas"
+        bien: true
+      - texto: "La suma de la fila f"
+      - texto: "La casilla de la matriz"
+    explica: "Con una fila y una columna de ceros delante."
+  - pregunta: "¿Por qué se suma la esquina al final?"
+    opciones:
+      - texto: "Porque faltaba"
+      - texto: "Porque se ha quitado dos veces"
+        bien: true
+      - texto: "Para redondear"
+    explica: "Estaba en lo de arriba y en lo de la izquierda."
+  - pregunta: "¿Cuánto cuesta cada pregunta?"
+    opciones:
+      - texto: "O(filas × columnas)"
+      - texto: "O(filas)"
+      - texto: "O(1)"
+        bien: true
+    explica: "Cuatro consultas, sea grande o pequeño."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un mapa de lluvia, dividido en casillas. Te preguntan miles de veces: «¿cuánto ha llovido **en este rectángulo**?».
+
+Sumar las casillas cada vez es caro: un rectángulo de 1000 × 1000 son un millón. Con prefijos en una dimensión bastaba una resta. ¿Y en dos?
+
+## Míralo paso a paso
+
+<Dibujo id="pre-matriz" />
+
+## La idea
+
+Guarda, para cada casilla, la suma de **todo el rectángulo que va desde la esquina de arriba a la izquierda** hasta ella.
+
+Para un rectángulo de en medio:
+
+1. Toma el grande, hasta su esquina de abajo a la derecha: 37.
+2. Quita lo que sobra **por arriba**: 8.
+3. Quita lo que sobra **por la izquierda**: 10.
+4. La esquina que está arriba **y** a la izquierda se ha quitado **dos veces**. Devuélvela: 3.
+
+`37 − 8 − 10 + 3 = 22`
+
+En matemáticas se llama **inclusión y exclusión**. Es como contar cuántos alumnos juegan al fútbol o al tenis: sumas los dos grupos y restas los que están en ambos.
+
+## El código
+
+<ElCodigo algoritmo="prefijo-matriz" />
+
+La tabla de prefijos, con su fila y su columna de ceros:
+
+| | | | | |
+|---|---|---|---|---|
+| 0 | 0 | 0 | 0 | 0 |
+| 0 | 3 | 4 | 8 | 10 |
+| 0 | 4 | 10 | 23 | 27 |
+| 0 | 10 | 21 | 37 | 46 |
+
+Para **construirla** se usa el mismo truco. La casilla del 9, en la fila 1 y columna 2: ella misma, más lo de arriba (8), más lo de la izquierda (10), menos la esquina contada dos veces (4). 9 + 8 + 10 − 4 = **23**.
+
+## Cuánto cuesta
+
+Construir, **`O(filas × columnas)`**: una visita por casilla. Preguntar, **`O(1)`**. Memoria, otra matriz.
+
+Con una matriz de 1000 × 1000 y un millón de preguntas: un millón de pasos para construir y cuatro millones de consultas. A mano serían hasta un billón.
+
+## La fila y la columna de ceros
+
+Sin ellas, un rectángulo pegado al borde pediría la fila −1. Habría que escribir tres casos especiales. Con ceros delante, la fórmula sirve siempre. El precio es recordar el **+1**: la casilla `(f, c)` de la matriz está en `p[f + 1][c + 1]`.
+
+## Dónde se usa
+
+- **Visión por computador**: se llama *imagen integral*. Permitió detectar caras en directo en cámaras muy sencillas, comparando sumas de rectángulos claros y oscuros.
+- **Desenfocar** una foto: cada punto pasa a ser la media de un cuadrado a su alrededor, con cuatro consultas por grande que sea.
+
+## Inténtalo
+
+Justo eso: la suma de alrededor de cada casilla.
+
+<Construyelo ejercicio="suma-alrededor" pide="Para cada casilla, el rectángulo va de f − k a f + k y de c − k a c + k. Recórtalo con máximo y mínimo para no salirte." />
+
+## Dudas frecuentes
+
+**¿Y en tres dimensiones?** Igual, con ocho consultas: se suman y se restan esquinas alternando el signo. Es raro que lo pidan.
+
+**¿Y si las casillas cambian?** Un árbol de Fenwick de dos dimensiones. Dilo y sigue: casi nunca hay que escribirlo.
+
+<Ojo>
+
+**Al crear la tabla en Python, no uses `[[0] * c] * f`.** Todas las filas serían **la misma lista**, y al cambiar una cambiarían todas. Usa `[[0] * c for _ in range(f)]`. En JavaScript pasa lo mismo con `Array(f).fill([])`.
+
+</Ojo>
+
+## En resumen
+
+- Grande, menos **arriba**, menos **izquierda**, más la **esquina**.
+- Construir cuesta una pasada; preguntar, `O(1)`.
+- Una fila y una columna de **ceros** evitan los bordes.

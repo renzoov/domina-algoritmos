@@ -1,0 +1,96 @@
+%% python
+def mensajes(cifras):
+    antes, ahora = 0, 1                     # maneras con i − 2 y con i − 1 cifras
+    for i, c in enumerate(cifras):
+        nuevo = ahora if c != "0" else 0    # sola
+        if i > 0 and "10" <= cifras[i - 1:i + 1] <= "26":
+            nuevo += antes                  # junto con la anterior
+        antes, ahora = ahora, nuevo
+    return ahora
+%% javascript
+function mensajes(cifras) {
+  let antes = 0, ahora = 1; // maneras con i − 2 y con i − 1 cifras
+  for (let i = 0; i < cifras.length; i++) {
+    let nuevo = cifras[i] !== "0" ? ahora : 0; // sola
+    const dos = Number(cifras.slice(Math.max(0, i - 1), i + 1));
+    if (i > 0 && dos >= 10 && dos <= 26) nuevo += antes; // junto con la anterior
+    [antes, ahora] = [ahora, nuevo];
+  }
+  return ahora;
+}
+%% typescript
+function mensajes(cifras: string): number {
+  let antes = 0, ahora = 1;                 // maneras con i − 2 y con i − 1 cifras
+  for (let i = 0; i < cifras.length; i++) {
+    let nuevo = cifras[i] !== "0" ? ahora : 0; // sola
+    const dos = Number(cifras.slice(Math.max(0, i - 1), i + 1));
+    if (i > 0 && dos >= 10 && dos <= 26) nuevo += antes; // junto con la anterior
+    [antes, ahora] = [ahora, nuevo];
+  }
+  return ahora;
+}
+%% java
+static int mensajes(String cifras) {
+    int antes = 0, ahora = 1;               // maneras con i − 2 y con i − 1 cifras
+    for (int i = 0; i < cifras.length(); i++) {
+        int nuevo = cifras.charAt(i) != '0' ? ahora : 0;                    // sola
+        if (i > 0) {
+            int dos = Integer.parseInt(cifras.substring(i - 1, i + 1));
+            if (dos >= 10 && dos <= 26) nuevo += antes;                     // con la anterior
+        }
+        antes = ahora;
+        ahora = nuevo;
+    }
+    return ahora;
+}
+%% csharp
+static int Mensajes(string cifras)
+{
+    int antes = 0, ahora = 1;               // maneras con i − 2 y con i − 1 cifras
+    for (int i = 0; i < cifras.Length; i++)
+    {
+        int nuevo = cifras[i] != '0' ? ahora : 0;                           // sola
+        if (i > 0 && int.Parse(cifras[(i - 1)..(i + 1)]) is >= 10 and <= 26) nuevo += antes;
+        (antes, ahora) = (ahora, nuevo);
+    }
+    return ahora;
+}
+%% go
+func mensajes(cifras string) int {
+	antes, ahora := 0, 1 // maneras con i − 2 y con i − 1 cifras
+	for i := range len(cifras) {
+		nuevo := 0
+		if cifras[i] != '0' {
+			nuevo = ahora // sola
+		}
+		if i > 0 && cifras[i-1:i+1] >= "10" && cifras[i-1:i+1] <= "26" {
+			nuevo += antes // junto con la anterior
+		}
+		antes, ahora = ahora, nuevo
+	}
+	return ahora
+}
+%% rust
+fn mensajes(cifras: &str) -> i32 {
+    let (mut antes, mut ahora) = (0, 1);    // maneras con i − 2 y con i − 1 cifras
+    for i in 0..cifras.len() {
+        let mut nuevo = if &cifras[i..=i] != "0" { ahora } else { 0 }; // sola
+        if i > 0 && ("10"..="26").contains(&&cifras[i - 1..=i]) {
+            nuevo += antes;                 // junto con la anterior
+        }
+        (antes, ahora) = (ahora, nuevo);
+    }
+    ahora
+}
+%% php
+function mensajes(string $cifras): int {
+    $antes = 0;                             // maneras con $i − 2 cifras
+    $ahora = 1;                             // y con $i − 1
+    for ($i = 0; $i < strlen($cifras); $i++) {
+        $nuevo = $cifras[$i] !== '0' ? $ahora : 0; // sola
+        $dos = $i > 0 ? (int) substr($cifras, $i - 1, 2) : 0;
+        if ($dos >= 10 && $dos <= 26) $nuevo += $antes; // junto con la anterior
+        [$antes, $ahora] = [$ahora, $nuevo];
+    }
+    return $ahora;
+}

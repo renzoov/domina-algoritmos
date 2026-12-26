@@ -1,0 +1,13 @@
+{
+  "titulo": "Tu propia librería de estructuras",
+  "resumen": "Un arreglo dinámico, una lista doble, una tabla hash, un montículo y un árbol balanceado, hechos por ti y comparados con los de tu lenguaje.",
+  "ordenes": [
+    { "nombre": "arreglo", "uso": "arreglo agrega x… | lee i | quita | muestra", "que": "arreglo dinámico que duplica su capacidad. agrega contesta tamaño y capacidad" },
+    { "nombre": "lista", "uso": "lista inicio x | final x | quita x | muestra | reves", "que": "lista doblemente enlazada" },
+    { "nombre": "tabla", "uso": "tabla pon llave valor | lee llave | borra llave | estado", "que": "tabla hash con listas y crecimiento" },
+    { "nombre": "monticulo", "uso": "monticulo mete x… | mira | saca | muestra", "que": "montículo de mínimos sobre un arreglo" },
+    { "nombre": "arbol", "uso": "arbol mete x… | esta x | orden | altura", "que": "árbol AVL de números, sin repetidos" },
+    { "nombre": "azar", "uso": "azar semilla n", "que": "hace n operaciones al azar en tus estructuras y en las del lenguaje, y compara" },
+    { "nombre": "mide", "uso": "mide n", "que": "compara el tiempo de las tuyas con el de las del lenguaje" }
+  ]
+}

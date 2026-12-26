@@ -1,0 +1,91 @@
+---
+minutos: 12
+resumen: "Resolver 150 problemas mal sirve de menos que resolver 60 bien. Este es el método."
+preguntas:
+  - pregunta: "Llevas 25 minutos atascado. ¿Qué haces?"
+    opciones:
+      - texto: "Seguir hasta que salga"
+      - texto: "Abrir una pista"
+        bien: true
+      - texto: "Copiar la solución"
+    explica: "Un rato de pelea enseña. Dos horas en el mismo punto, no."
+  - pregunta: "Has mirado la solución. ¿Y ahora?"
+    opciones:
+      - texto: "Pasar al siguiente"
+      - texto: "Cerrarla, escribirla sin mirar y repetirla mañana"
+        bien: true
+      - texto: "Marcarlo como resuelto"
+    explica: "Leer y saber hacer no son lo mismo."
+  - pregunta: "¿Cuándo está resuelto un problema de verdad?"
+    opciones:
+      - texto: "Cuando pasa las pruebas"
+      - texto: "Cuando puedes explicar la idea y su costo sin mirar"
+        bien: true
+      - texto: "Cuando es corto"
+    explica: "Las pruebas dicen que funciona, no que lo entiendes."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Hay quien resuelve 400 problemas y se bloquea en la entrevista. Y quien resuelve 80 y la pasa. La diferencia no es el talento: es **qué hacen después** de cada uno.
+
+## Qué hay en el banco
+
+En la página [Problemas](/problemas) hay 150: 50 fáciles, 70 medios y 30 difíciles. Se filtran por patrón, dificultad y estado. Cada uno trae:
+
+- El **enunciado** y dos ejemplos.
+- **Pistas**, que se abren de una en una.
+- Un **editor** con pruebas, en Python, JavaScript y TypeScript.
+- La **idea**, de la fuerza bruta a la mejor, con su costo.
+- Un enlace a la **lección** que enseña la técnica.
+
+Muchos nombres te sonarán en inglés: son problemas clásicos. Los enunciados son nuestros.
+
+## El método: 45 minutos
+
+1. **Leer** (3 min). Repite el problema con tus palabras. Haz a mano un ejemplo tuyo.
+2. **Pensar** (hasta 20). Primero la fuerza bruta, con su costo. Después, ¿qué trabajo se repite?
+3. **Pista**, solo si llevas un rato sin avanzar. Una. Y otros diez minutos.
+4. **Escribir** (10). Sin ejecutar nada hasta el final.
+5. **Probar** (5). Primero a mano y después el botón.
+6. **Cerrar** (2). Una frase con la idea y otra con el costo.
+
+El paso 6 es el que casi todos se saltan, y es el que hace que el siguiente salga antes.
+
+## Un ejemplo resuelto
+
+El problema [«Agua atrapada»](/problemas/agua-atrapada). Al acabar, en tu cuaderno:
+
+> *El agua sobre un muro es el menor de los dos máximos menos su altura. Dos punteros: avanza el lado más bajo, porque ese ya sabe quién manda. O(n) y O(1). Me atasqué porque quería calcular el agua por capas.*
+
+Tres frases. La última es la más valiosa: dice **dónde fallas tú**. Cuando tengas treinta, léelas seguidas. Verás que tus fallos son cuatro o cinco, siempre los mismos.
+
+## En qué orden
+
+- **Si estás aprendiendo**, por patrón. Filtra uno y haz los fáciles y dos medios.
+- **Si estás repasando**, al azar. El botón «Uno al azar» no te dice qué técnica toca, y en la entrevista tampoco te lo dirán.
+
+Empieza por el primero y pasa al segundo. Quien solo practica por patrón sabe resolver, pero no **reconocer**.
+
+## Cuántos al día
+
+Uno o dos bien hechos, casi todos los días. Diez el domingo sirven de poco: el martes ya no están.
+
+## Dudas frecuentes
+
+**Mi lenguaje no se ejecuta en la página.** Usa los ejemplos en tu editor y después apunta en la página si te salió. El repaso funciona igual.
+
+**¿Y si no me sale ninguno?** Baja un escalón. Cada problema enlaza con su lección; vuelve, haz su ejercicio y prueba otra vez. No es un paso atrás.
+
+<Ojo>
+
+**No mires la solución «para ir más rápido».** Es como ver a otra persona hacer ejercicio. Si la abres, márcalo como «Me costó», sin trampas, y mañana volverá.
+
+</Ojo>
+
+## En resumen
+
+- Veinte minutos de pelea, **una** pista y otros diez.
+- Al acabar, tres frases: idea, costo y dónde te atascaste.
+- Primero **por patrón**; después, **al azar**.

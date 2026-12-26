@@ -1,0 +1,111 @@
+---
+minutos: 11
+resumen: "¿He tocado dentro de esta zona del mapa? Se sale andando y se cuentan los muros que se cruzan."
+preguntas:
+  - pregunta: "Desde el punto se cruzan 3 bordes. ¿Dónde está?"
+    opciones:
+      - texto: "Dentro"
+        bien: true
+      - texto: "Fuera"
+      - texto: "En el borde"
+    explica: "Impar: la última vez que se cruza es para salir."
+  - pregunta: "¿En qué dirección hay que salir?"
+    opciones:
+      - texto: "Hacia el borde más cercano"
+      - texto: "En cualquiera, mientras sea recta"
+        bien: true
+      - texto: "Hacia arriba"
+    explica: "A la derecha es la más cómoda de calcular."
+  - pregunta: "¿Por qué se usa «mayor» en una punta y no «mayor o igual» en las dos?"
+    opciones:
+      - texto: "Es una costumbre"
+      - texto: "Para que un vértice se cuente una sola vez"
+        bien: true
+      - texto: "Para ir más rápido"
+    explica: "Un vértice pertenece a dos lados."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tocas un punto en un mapa. ¿Has tocado **dentro** de un país, o fuera? Un país es una lista de vértices, y puede tener entrantes, brazos y formas muy raras.
+
+## Míralo paso a paso
+
+<Dibujo id="geo-dentro" />
+
+## La idea
+
+Imagina que estás en el punto y sales andando **en línea recta** hacia la derecha, hasta muy lejos. Cada vez que cruzas un borde, cambias: de dentro a fuera, o de fuera a dentro.
+
+Al final estás **fuera**, seguro. Entonces:
+
+- Cruces **impares**: empezaste **dentro**.
+- Cruces **pares**, o ninguno: empezaste **fuera**.
+
+Es el método del **rayo**. Lo bonito es que no importa lo retorcida que sea la figura.
+
+## ¿Qué lados se cruzan?
+
+Para cada lado, de `a` hasta `b`:
+
+1. ¿Pasa por la **altura** del punto? Es decir, una punta está más arriba y la otra no.
+2. Si pasa, ¿en qué **x** está a esa altura? ¿Está a la **derecha** del punto?
+
+Dos síes: un cruce.
+
+## El código
+
+<ElCodigo algoritmo="geo-dentro" />
+
+En vez de contar, cambia un sí por un no en cada cruce. Al final queda «impar» o «par» sin sumar nada.
+
+Una herradura, con un punto en el hueco, (3, 4):
+
+| Lado | ¿Pasa por la altura 4? | x | ¿A la derecha? | |
+|---|---|---|---|---|
+| (6,0) a (6,5) | sí | 6 | sí | dentro |
+| (4,5) a (4,2) | sí | 4 | sí | **fuera** |
+| (2,2) a (2,5) | sí | 2 | no | |
+| (0,5) a (0,0) | sí | 0 | no | |
+
+Dos cruces: fuera. Aunque el punto está rodeado por tres lados.
+
+## El detalle que lo rompe todo
+
+¿Y si el rayo pasa **justo por un vértice**? Ese vértice es de **dos** lados: se contaría dos veces, o ninguna.
+
+Se arregla con la pregunta de la altura: `(ay > py) != (by > py)`. Un vértice exactamente a esa altura cuenta como «no está por encima», **siempre igual**. Así, si los dos lados cruzan de verdad, solo uno cuenta. Y si es un pico que solo roza, cuentan los dos o ninguno: sigue siendo par.
+
+De paso, los lados horizontales nunca cumplen la condición y no hay división entre cero. Una línea que resuelve tres problemas.
+
+## Cuánto cuesta
+
+`O(n)` con n vértices, por cada punto. Si la figura es **convexa**, se puede con búsqueda binaria en `O(log n)`. Y con muchas figuras, primero se descarta con el **rectángulo** que encierra a cada una: comparar cuatro números es casi gratis.
+
+## Inténtalo
+
+¿Una figura es **convexa**, sin entrantes? Recorre su borde: siempre hay que girar hacia el **mismo lado**.
+
+<Construyelo ejercicio="es-convexa" pide="El producto cruzado de cada tres vértices seguidos, dando la vuelta al final. Los ceros se ignoran; los demás deben tener el mismo signo." />
+
+## Dudas frecuentes
+
+**¿Y si el punto está justo en el borde?** Este método puede decir una cosa o la otra. Si te importa, compruébalo antes: producto cruzado 0 y entre las dos puntas.
+
+**¿Y las figuras con agujeros?** Funciona igual: mete también los lados del agujero. Quien esté en él cruzará dos bordes.
+
+<Ojo>
+
+**Los mapas de verdad están en una esfera.** Con países enteros, una línea «recta» en latitud y longitud no lo es, y las figuras que cruzan el meridiano 180 se rompen. Para una ciudad no se nota; para un continente, sí.
+
+</Ojo>
+
+## En resumen
+
+- Sal en línea recta y **cuenta los cruces**.
+- **Impar, dentro**; par, fuera.
+- La comparación de alturas evita contar vértices **dos veces**.

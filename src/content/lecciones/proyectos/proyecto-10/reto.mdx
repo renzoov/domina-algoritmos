@@ -1,0 +1,71 @@
+---
+titulo: "Reto: replanificar a mitad de camino"
+minutos: 45
+resumen: "Tres tareas hechas, una se ha retrasado y alguien está de baja. ¿Cuándo acabas ahora?"
+preguntas:
+  - pregunta: "Una tarea sin holgura se retrasa 3 horas. ¿Qué pasa?"
+    opciones:
+      - texto: "El final se retrasa 3 horas"
+        bien: true
+      - texto: "Nada"
+      - texto: "Depende del día"
+    explica: "Es lo que significa ser crítica."
+  - pregunta: "¿Qué se hace con las tareas ya terminadas al replanificar?"
+    opciones:
+      - texto: "Se borran"
+      - texto: "Se dejan fijas con su hora real"
+        bien: true
+      - texto: "Se vuelven a repartir"
+    explica: "El pasado no se replanifica."
+  - pregunta: "¿Qué tarea merece más tu atención?"
+    opciones:
+      - texto: "La más larga"
+      - texto: "Una crítica, o una con muy poca holgura"
+        bien: true
+      - texto: "La última"
+    explica: "Son las que mueven la fecha."
+---
+import Ordena from '../../../../components/graficos/Ordena.astro';
+
+El plan perfecto dura hasta el primer lunes. Un planificador útil no es el que acierta, sino el que **vuelve a calcular**.
+
+## Primera parte
+
+<Ordena titulo="Un suceso cada vez" pide="Alguien acaba una tarea. ¿En qué orden trabaja el planificador?" primera="¿Qué es lo primero?" sigue="¿Y después?" fallo="Todavía no: falta algo antes." fin="Eso es: saltar, liberar, desbloquear, elegir y apuntar." cosas={[{titulo:"Saltar el reloj a la hora en que acaba", que:"No pasa nada interesante entre dos finales."},{titulo:"Dejar libre a la persona", que:"Vuelve al montículo de libres."},{titulo:"Restar uno a las que esperaban", que:"Las que llegan a cero quedan listas."},{titulo:"Elegir la lista más urgente", que:"La que antes tiene que empezar."},{titulo:"Apuntar cuándo acabará", que:"Entra en el montículo de las que se están haciendo."}]} />
+
+## Segunda parte: en tu ordenador
+
+Tres órdenes nuevas:
+
+- `hecha tarea hora`: acabó, y a esa hora de verdad.
+- `ahora hora`: qué hora es.
+- `replan personas`: el reparto de lo que falta, desde ahora.
+
+**Pista 1.** Lo hecho no se reparte. Su final es el que dijeron, y desbloquea desde el principio.
+
+**Pista 2.** Nada nuevo puede empezar **antes de ahora**, aunque llevara horas lista.
+
+**Pista 3.** Las que están a medias: alguien las tiene. Esa persona no está libre al empezar. Pide también quién la lleva y cuándo empezó, y supón que tardará lo previsto.
+
+Contesta además cuánto se ha movido el final: `acaba en 71, 6 mas tarde`.
+
+**Comprueba:** si no hay nada hecho y ahora es 0, `replan` tiene que dar **lo mismo** que `reparte`.
+
+## Para seguir
+
+- Un dibujo: una fila por persona y una barra por tarea, en SVG, como en el [proyecto 4](/proyectos/proyecto-4/dibujar-la-ruta-en-el-mapa). Es el famoso diagrama de Gantt.
+- Tres estimaciones por tarea, buena, normal y mala. Repite el reparto mil veces al azar y contesta «con un 90 % de seguridad, antes de la hora 78». Es [Montecarlo](/mas-alla/algoritmos-aleatorios-y-probabilisticos/monte-carlo-y-las-vegas), y mucho más honesto que una fecha.
+
+## Lo que te llevas
+
+- Un plan es un **grafo**, y las preguntas de siempre tienen algoritmo.
+- La ruta crítica dice **dónde** mirar.
+- Cuando no se puede encontrar el mejor, un buen reparto y un **límite** bastan.
+
+## Diez proyectos
+
+Si has llegado hasta aquí, tienes diez programas que hacen algo de verdad: una biblioteca, un visualizador, un buscador, un mapa, un compresor, un comparador, laberintos, una base de datos, una red social y este planificador.
+
+Elige **uno**. El que más te gustó. Dale una página, un buen léeme con una imagen, y enséñalo. Un proyecto terminado y explicado vale más que diez a medias.
+
+Siguiente ruta: ponerlo todo a prueba. [Preguntas de entrevista](/entrevistas-y-siguiente-paso/preguntas-de-entrevista/complejidad-y-analisis).

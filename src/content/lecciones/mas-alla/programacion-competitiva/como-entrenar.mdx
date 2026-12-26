@@ -1,0 +1,113 @@
+---
+minutos: 11
+resumen: "Ni lo que ya sabes ni lo imposible. Mejorar es resolver lo que casi te sale, y volver a lo que no te salió."
+preguntas:
+  - pregunta: "¿Qué problema te conviene hoy?"
+    opciones:
+      - texto: "Uno que resuelves sin pensar"
+      - texto: "Uno que te cuesta y a veces no sale"
+        bien: true
+      - texto: "El más difícil de la lista"
+    explica: "Un poco por encima de tu nivel."
+  - pregunta: "Llevas una hora sin ninguna idea. ¿Qué haces?"
+    opciones:
+      - texto: "Seguir hasta que salga"
+      - texto: "Leer la solución, entenderla y escribirla sin mirar"
+        bien: true
+      - texto: "Pasar a otro y olvidarlo"
+    explica: "Atascarse un rato enseña; toda la tarde, no."
+  - pregunta: "¿Cuándo vuelves a un problema que no te salió?"
+    opciones:
+      - texto: "Nunca"
+      - texto: "Al minuto"
+      - texto: "A los pocos días, desde cero"
+        bien: true
+    explica: "Si vuelve a no salir, no lo habías entendido."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Dos personas dedican un año. Una resuelve mil problemas y sigue igual. La otra resuelve doscientos y ha cambiado de nivel.
+
+La diferencia no son las horas. Es **qué** problemas y qué hace **después**.
+
+## Míralo paso a paso
+
+<Dibujo id="con-nivel" />
+
+Prueba las tres opciones.
+
+## La idea
+
+Los sitios de concursos te dan un número: tu nivel. Muchos usan una fórmula de **Arpad Elo**, un físico que la hizo para el ajedrez. Antes de cada intento calcula lo que se **espera** de ti. Después te mueve según la sorpresa:
+
+- Resuelves lo que se esperaba: casi no te mueves.
+- Resuelves algo difícil: subes mucho.
+- Fallas algo fácil: bajas mucho.
+
+Contra algo de tu mismo nivel, lo esperado es la mitad. Si aciertas, subes 40 × (1 − 0,5) = **20**.
+
+Lo bonito es lo que dice sobre **aprender**: donde no hay sorpresa, no hay cambio. Los fáciles salen siempre; los imposibles, nunca. En ninguno aprendes. Elige aquellos en los que aciertas más o menos **la mitad**.
+
+## Inténtalo
+
+<Construyelo ejercicio="tu-nueva-puntuacion" pide="Aplica la fórmula intento a intento: el nivel cambia por el camino. Redondea solo al final." />
+
+## Una sesión de hora y media
+
+1. **Elige uno** un poco por encima de tu nivel.
+2. **Piensa hasta 40 minutos**, con papel. Ideas en voz alta, casos pequeños, límites.
+3. ¿Sale? Escríbelo y envíalo.
+4. ¿No sale? Lee **solo el principio** de la solución y vuelve a intentarlo. Si tampoco, léela entera.
+5. **Escríbela sin mirar.** Si no puedes, no la has entendido.
+6. **Apunta una línea**: qué te faltó ver.
+
+Ese último paso es el que separa a las dos personas del principio.
+
+## El cuaderno
+
+No copies soluciones. Apunta la **señal**:
+
+- «Pedía el mínimo de los máximos → búsqueda binaria por la respuesta.»
+- «n = 18 → máscaras. No miré el límite.»
+- «Fallé con todos iguales.»
+
+Al cabo de un mes, léelo. Verás que fallas **siempre en las mismas tres cosas**. Ya sabes qué estudiar.
+
+## Un plan de un mes
+
+| Semana | Qué |
+|---|---|
+| 1 | 10 fáciles por temas: arreglos, tablas hash, ordenar |
+| 2 | 8 un poco más difíciles y un concurso virtual |
+| 3 | Un solo tema que se te dé mal, 8 problemas |
+| 4 | Dos concursos, y repetir todos los que no salieron |
+
+Mejor **media hora al día** que cinco horas el domingo.
+
+## Después de un concurso
+
+El concurso mide; lo que enseña es lo de después. Al día siguiente, resuelve **el primero que no te salió**. Solo ese: es exactamente el que está un poco por encima de ti.
+
+## Dudas frecuentes
+
+**¿Cuánto se tarda en mejorar?** Se nota en unas semanas en lo básico: leer límites, no fallar en los bordes. Los temas nuevos van llegando por meses.
+
+**Bajé de nivel. ¿Lo dejo?** Un mal día baja a cualquiera. Mira la tendencia de tres meses, no el último concurso.
+
+**¿Memorizo soluciones?** Las piezas básicas, sí. Un problema entero, no: no volverá a salir igual.
+
+<Ojo>
+
+**Leer la solución a los cinco minutos se siente como aprender.** No lo es. Todo parece obvio cuando ya está escrito. El esfuerzo de **buscar** es lo que deja huella.
+
+</Ojo>
+
+## En resumen
+
+- Problemas en los que aciertas **la mitad**.
+- Atascarse un rato, leer, y **reescribir sin mirar**.
+- Un cuaderno de **señales** y volver a los que no salieron.

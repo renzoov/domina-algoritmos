@@ -1,0 +1,97 @@
+%% python
+from itertools import zip_longest
+
+def suma_en_listas(a, b):
+    suma, llevo = [], 0
+    for x, y in zip_longest(a, b, fillvalue=0):
+        llevo, cifra = divmod(x + y + llevo, 10)
+        suma.append(cifra)
+    if llevo:
+        suma.append(llevo)
+    return suma
+%% javascript
+function sumaEnListas(a, b) {
+  const suma = [];
+  let llevo = 0;
+  for (let i = 0; i < a.length || i < b.length || llevo > 0; i++) {
+    const t = (a[i] ?? 0) + (b[i] ?? 0) + llevo;
+    suma.push(t % 10);
+    llevo = t >= 10 ? 1 : 0;
+  }
+  return suma;
+}
+%% typescript
+function sumaEnListas(a: number[], b: number[]): number[] {
+  const suma: number[] = [];
+  let llevo = 0;
+  for (let i = 0; i < a.length || i < b.length || llevo > 0; i++) {
+    const t = (a[i] ?? 0) + (b[i] ?? 0) + llevo;
+    suma.push(t % 10);
+    llevo = t >= 10 ? 1 : 0;
+  }
+  return suma;
+}
+%% java
+import java.util.*;
+
+static List<Integer> sumaEnListas(int[] a, int[] b) {
+    var suma = new ArrayList<Integer>();
+    int llevo = 0;
+    for (int i = 0; i < a.length || i < b.length || llevo > 0; i++) {
+        int t = (i < a.length ? a[i] : 0) + (i < b.length ? b[i] : 0) + llevo;
+        suma.add(t % 10);
+        llevo = t / 10;
+    }
+    return suma;
+}
+%% csharp
+static List<int> SumaEnListas(int[] a, int[] b)
+{
+    var suma = new List<int>();
+    int llevo = 0;
+    for (int i = 0; i < a.Length || i < b.Length || llevo > 0; i++)
+    {
+        int t = a.ElementAtOrDefault(i) + b.ElementAtOrDefault(i) + llevo;  // lo que falta es 0
+        suma.Add(t % 10);
+        llevo = t / 10;
+    }
+    return suma;
+}
+%% go
+func sumaEnListas(a, b []int) []int {
+	suma, llevo := []int{}, 0
+	for i := 0; i < len(a) || i < len(b) || llevo > 0; i++ {
+		t := llevo
+		if i < len(a) {
+			t += a[i]
+		}
+		if i < len(b) {
+			t += b[i]
+		}
+		suma = append(suma, t%10)
+		llevo = t / 10
+	}
+	return suma
+}
+%% rust
+fn suma_en_listas(a: &[i32], b: &[i32]) -> Vec<i32> {
+    let (mut suma, mut llevo, mut i) = (vec![], 0, 0);
+    while i < a.len() || i < b.len() || llevo > 0 {
+        let t = a.get(i).unwrap_or(&0) + b.get(i).unwrap_or(&0) + llevo;
+        suma.push(t % 10);
+        llevo = t / 10;
+        i += 1;
+    }
+    suma
+}
+%% php
+function sumaEnListas(array $a, array $b): array {
+    $suma = [];
+    $llevo = 0;
+    for ($i = 0; $i < count($a) || $i < count($b) || $llevo; $i++) {
+        $t = ($a[$i] ?? 0) + ($b[$i] ?? 0) + $llevo;
+        $suma[] = $t % 10;
+        $llevo = intdiv($t, 10);
+    }
+    return $suma;
+}

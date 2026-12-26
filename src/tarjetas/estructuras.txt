@@ -1,0 +1,25 @@
+¿Arreglo o lista enlazada? | El arreglo llega a cualquier posición en O(1) y aprovecha la caché. La lista inserta y borra en O(1) si ya tienes el nodo. En la práctica, casi siempre el arreglo. | /estructuras-lineales/listas-enlazadas/nodos-y-enlaces
+¿Cómo crece un arreglo dinámico? | Cuando se llena, reserva uno mayor, por ejemplo el doble, y copia. Al crecer por un factor, añadir cuesta O(1) amortizado. | /estructuras-lineales/arreglos/arreglos-dinamicos
+¿Pila o cola? | La pila saca lo último que entró: deshacer, paréntesis, recursión. La cola, lo primero: turnos y búsqueda en anchura. | /estructuras-lineales/colas/que-es-una-cola
+¿Cómo se hace una cola con dos pilas? | Una recibe y otra entrega. Cuando la que entrega se vacía, se vuelca la otra. Cada elemento se mueve una vez: O(1) amortizado. | /estructuras-lineales/colas/cola-con-dos-pilas
+¿Cómo funciona una tabla hash? | Una función convierte la llave en una posición. Buscar, insertar y borrar cuestan O(1) en promedio, y O(n) si todo choca. | /estructuras-lineales/tablas-hash/que-es-una-tabla-hash
+¿Qué es una colisión y cómo se trata? | Dos llaves en la misma posición. O se guarda una lista en cada casilla, o se busca otra casilla libre. | /estructuras-lineales/tablas-hash/colisiones
+¿Qué es el factor de carga? | Elementos entre casillas. Si sube demasiado, hay muchos choques: se agranda la tabla y se vuelve a colocar todo. | /estructuras-lineales/tablas-hash/factor-de-carga-y-redimensionar
+¿Qué necesita un objeto para ser llave? | Que dos iguales den el mismo hash, y que no cambie mientras esté dentro. Si cambia, no se vuelve a encontrar. | /estructuras-lineales/tablas-hash/llaves-propias
+¿Cuándo prefieres un árbol a una tabla hash? | Cuando importa el orden: el siguiente, el menor, un rango. La tabla solo sabe contestar por una llave exacta. | /arboles/arboles-binarios-de-busqueda/la-propiedad-del-arbol-de-busqueda
+¿Qué propiedad tiene un árbol de búsqueda? | En cada nodo, todo lo de la izquierda es menor y todo lo de la derecha es mayor. Todo, no solo los hijos. | /arboles/arboles-binarios-de-busqueda/validar-un-arbol
+¿Por qué hay que equilibrar los árboles? | Insertar datos ya ordenados los convierte en una lista, y buscar pasa de O(log n) a O(n). | /arboles/arboles-balanceados/por-que-balancear
+¿AVL o rojinegro? | El AVL está más equilibrado y busca algo mejor. El rojinegro gira menos al insertar y borrar. Los dos garantizan O(log n). | /arboles/arboles-balanceados/arboles-rojinegros
+¿Qué recorrido saca un árbol de búsqueda en orden? | El inorden: izquierda, nodo, derecha. | /arboles/arboles/inorden
+¿Qué es un montículo? | Un árbol casi completo en el que cada padre va antes que sus hijos. El primero se ve en O(1); meter y sacar cuestan O(log n). | /arboles/monticulos-y-colas-de-prioridad/que-es-un-monticulo
+¿Dónde está el hijo izquierdo de la posición i? | En 2i + 1, y el derecho, en 2i + 2. El padre, en (i − 1) / 2 sin decimales. Por eso basta un arreglo. | /arboles/monticulos-y-colas-de-prioridad/guardarlo-en-un-arreglo
+¿Cuánto cuesta construir un montículo? | O(n), si se empieza por el final y se bajan los nodos. Metiendo de uno en uno serían O(n log n). | /arboles/monticulos-y-colas-de-prioridad/construir
+Los k mayores de un millón de números, ¿cómo? | Con un montículo de tamaño k que tenga arriba el menor: O(n log k) y solo k de memoria. | /arboles/monticulos-y-colas-de-prioridad/los-k-mayores
+¿Para qué sirve un trie? | Para buscar por prefijo. Encontrar una palabra cuesta lo que mide, da igual cuántas haya guardadas. | /arboles/tries/que-es-un-trie
+¿Cómo se hace una caché LRU en O(1)? | Un mapa de llave a nodo y una lista doble con el orden de uso. El mapa encuentra; la lista mueve y expulsa. | /patrones-de-entrevista/disenar-estructuras-de-datos/cache-lru
+¿Qué resuelve unión-búsqueda? | Si dos elementos están en el mismo grupo, mientras los grupos se van uniendo. Con sus dos mejoras, casi O(1). | /arboles/union-busqueda/unir-y-buscar
+¿Por qué las bases de datos usan árboles B? | Leer del disco es lento y se lee por bloques. Con cientos de llaves por nodo, tres o cuatro lecturas bastan. | /arboles/arboles-b-y-b/el-problema-del-disco
+¿Qué contesta un filtro de Bloom? | «Seguro que no está» o «quizá está». Nunca niega algo que está, y ocupa poquísimo. | /arboles/mas-estructuras/filtro-de-bloom
+¿Fenwick o árbol de segmentos? | Fenwick para sumas con cambios: muy corto. El de segmentos también sirve para mínimos, máximos y cambios a un tramo entero. | /arboles/arboles-para-rangos/cual-elegir
+¿Qué significa que un texto sea inmutable? | Que cada cambio crea otro. Pegar letra a letra en un bucle puede costar O(n²): mejor juntar los trozos al final. | /estructuras-lineales/cadenas/inmutabilidad
+¿Qué es una pila monótona? | Una pila que se mantiene en orden sacando a los que estorban. Da el siguiente mayor de todos en O(n). | /patrones-de-entrevista/pila-y-cola-monotonas/pila-monotona

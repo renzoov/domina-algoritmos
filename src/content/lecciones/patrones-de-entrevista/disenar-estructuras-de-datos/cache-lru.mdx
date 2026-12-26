@@ -1,0 +1,119 @@
+---
+minutos: 12
+resumen: "La versión corta, con lo que ya trae tu lenguaje. Cuándo se puede usar en una entrevista y qué decir."
+preguntas:
+  - pregunta: "¿Qué pasa al leer un dato de una caché LRU?"
+    opciones:
+      - texto: "Pasa a ser el más reciente"
+        bien: true
+      - texto: "Nada"
+      - texto: "Se borra"
+    explica: "Leer también es usar."
+  - pregunta: "¿Qué tiene que saber hacer un diccionario para que la LRU sea corta?"
+    opciones:
+      - texto: "Ordenar las llaves"
+      - texto: "Recordar el orden y dar el más antiguo"
+        bien: true
+      - texto: "Buscar por valor"
+    explica: "Lo tienen Python, JavaScript, Java y PHP."
+  - pregunta: "En JavaScript, ¿cómo se marca una llave como reciente?"
+    opciones:
+      - texto: "Con sort"
+      - texto: "No se puede"
+      - texto: "Se borra y se vuelve a guardar"
+        bien: true
+    explica: "Un Map recuerda el orden en que se guardó."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Una caché con sitio para unos pocos datos. Cuando no cabe otro, sale el que lleva **más tiempo sin usarse**. Leer y guardar, en `O(1)`.
+
+Es la pregunta de diseño más repetida que existe.
+
+## Un repaso, en corto
+
+Ya la construiste desde cero en [Más estructuras](/arboles/mas-estructuras/cache-lru): un **mapa** que encuentra el nodo y una **lista doblemente enlazada** que mantiene el orden de uso. Si no recuerdas cómo se quita un nodo de en medio, vuelve allí. Esa versión tienes que saber escribirla.
+
+Aquí va la otra: la que escribirías en tu trabajo.
+
+## Míralo paso a paso
+
+<Dibujo id="dis-lru" />
+
+## La idea
+
+Muchos lenguajes tienen un diccionario que **recuerda el orden**. Por dentro hace lo mismo que harías tú. Con él, solo quedan dos reglas:
+
+- **Usar** algo es mandarlo al final.
+- Si **sobra** uno, sale el primero.
+
+## El código
+
+<ElCodigo algoritmo="disena-lru" />
+
+Lo que aporta cada lenguaje:
+
+| Lenguaje | Pieza | Detalle |
+|---|---|---|
+| Python | `OrderedDict` | `move_to_end` y `popitem(last=False)` |
+| JavaScript y TypeScript | `Map` | borrar y volver a guardar lo manda al final |
+| Java | `LinkedHashMap` | con `true` ordena por uso, y avisa al pasarse |
+| PHP | el array de siempre | igual que un `Map` |
+| C# y Go | lista enlazada de la biblioteca | el mapa lo pones tú |
+| Rust | árbol ordenado por hora de uso | `O(log n)`, no `O(1)` |
+
+En Rust, la lista doblemente enlazada choca con sus reglas de propiedad: cada nodo tendría dos dueños. Lo habitual es usar un paquete ya hecho, o una lista dentro de un arreglo con índices. Aquí se ha elegido la más clara, y cuesta un poco más. **Dilo** si la usas.
+
+## ¿Puedo usar esta en una entrevista?
+
+Depende, y se arregla **preguntando**:
+
+> «Mi lenguaje trae un diccionario ordenado que lo hace casi todo. ¿Lo uso, o prefiere que construya la lista enlazada?»
+
+Casi siempre dirán que la construyas. Pero has demostrado que conoces tus herramientas y que sabes lo que hay dentro. Si respondes con la corta sin preguntar, puede parecer que esquivas la pregunta.
+
+## Lo que preguntan después
+
+| Pregunta | Respuesta corta |
+|---|---|
+| ¿Y con **varios hilos**? | Leer también modifica: hace falta un cerrojo hasta para leer |
+| ¿Y si los datos **caducan**? | Guarda cuándo, y compruébalo al leer |
+| ¿Y si cada dato **ocupa distinto**? | Limita la suma, no la cantidad |
+| ¿Y si recorren muchos datos **una sola vez**? | Echan a los útiles: para eso está la [LFU](/arboles/mas-estructuras/cache-lfu) y otras mezclas |
+
+La primera sorprende mucho: en una LRU, **leer cambia el orden**. Dos lecturas a la vez pueden romperla.
+
+## Cuánto cuesta
+
+Leer y guardar, `O(1)` de media, menos la versión de Rust, `O(log n)`. Memoria, `O(cabe)`.
+
+## Inténtalo
+
+La tercera pregunta de la tabla: los archivos **pesan distinto**. Al llegar uno, pueden tener que salir varios.
+
+<Construyelo ejercicio="cache-por-peso" pide="Lleva la suma de pesos. Mientras no quepa el nuevo, expulsa al más antiguo. Y si pesa más que la caché entera, ni lo intentes." />
+
+El caso del archivo enorme es la trampa: sin comprobarlo antes, vaciarías la caché para nada.
+
+## Dudas frecuentes
+
+**¿Por qué en JavaScript hay que borrar antes de guardar?** Porque guardar sobre una llave que ya está **no cambia su sitio**. Se queda donde estaba.
+
+**¿Guardar un dato que ya estaba cuenta como usarlo?** Sí, y además cambia el valor. No aumenta el tamaño: es un caso que hay que probar.
+
+<Ojo>
+
+**El orden al expulsar: primero mete, después comprueba.** Si expulsas antes de saber que la llave ya estaba, echarás a alguien cuando no hacía falta.
+
+</Ojo>
+
+## En resumen
+
+- **Mapa + orden de uso.** Leer también es usar.
+- Sabe las dos versiones y **pregunta** cuál quieren.
+- Con hilos, hasta leer necesita **cerrojo**.

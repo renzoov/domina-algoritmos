@@ -1,0 +1,105 @@
+---
+minutos: 14
+resumen: "La primera pieza: un arreglo que crece. Una caja de tamaño fijo, un contador y el truco de duplicar."
+preguntas:
+  - pregunta: "Hay 4 casillas y 4 datos. Llega otro. ¿Qué haces?"
+    opciones:
+      - texto: "Añadir una casilla"
+      - texto: "Pedir 8, copiar los 4 y poner el nuevo"
+        bien: true
+      - texto: "Tirar el más viejo"
+    explica: "Al duplicar, copiar sale barato en promedio."
+  - pregunta: "¿Por qué se borra la casilla al quitar el último?"
+    opciones:
+      - texto: "Para que nadie siga sujetando ese dato y se pueda liberar"
+        bien: true
+      - texto: "Para que el arreglo encoja"
+      - texto: "Porque si no, falla"
+    explica: "El contador bastaría para que funcione, pero la memoria no se liberaría."
+  - pregunta: "El arreglo tiene 3 datos y 4 casillas. ¿Qué pasa si lees la posición 3?"
+    opciones:
+      - texto: "Devuelve un vacío"
+      - texto: "Debe decir que está fuera"
+        bien: true
+      - texto: "Devuelve el último"
+    explica: "La casilla existe; el dato, no."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+La memoria se pide en trozos de tamaño fijo. Pero tú quieres agregar datos sin saber cuántos serán. Hay que **fingir** que la caja crece.
+
+Es la lección de [arreglos dinámicos](/estructuras-lineales/arreglos/arreglos-dinamicos), ahora en un programa de verdad.
+
+## Míralo paso a paso
+
+<Consola proyecto="proyecto-1" prueba="1-arreglo" />
+
+## La idea
+
+Tres cosas y nada más:
+
+- Las **casillas** que tienes reservadas.
+- Cuántas **usas**, `n`.
+- Una regla: si están todas llenas, pide **el doble**, copia y sigue.
+
+¿Por qué el doble y no una más? Con «una más», agregar 1.000 datos copia medio millón de veces. Doblando, 1.020. Al repartirlo entre los mil, sale **alrededor de una copia por dato**: es el [costo amortizado](/fundamentos-y-analisis/analisis-amortizado/que-es-el-costo-amortizado).
+
+## El código
+
+<Parte proyecto="proyecto-1" parte="arreglo" />
+
+Fíjate en lo que **no** hay: ninguna operación del lenguaje que haga crecer nada. Solo crear una caja del doble y copiar.
+
+## Los bordes
+
+La mitad de los fallos de un arreglo están aquí:
+
+| Caso | Qué debe pasar |
+|---|---|
+| Leer la posición `n` | está **fuera**, aunque la casilla exista |
+| Leer la posición −1 | fuera. En Python, `casillas[-1]` devolvería la última |
+| Quitar de uno vacío | avisar, no devolver cualquier cosa |
+| Agregar justo al llenarse | primero crecer, luego guardar |
+
+Por eso `quita` llama a `lee(n - 1)`: si está vacío, `n - 1` es −1 y la comprobación ya está hecha.
+
+## Tu turno
+
+Escribe la clase y la función de la orden `arreglo`. La orden recibe la operación y sus datos:
+
+- `agrega 3 9 4`: guarda los tres y contesta `tamano 4 capacidad 4`.
+- `lee 2`: el dato, o `fuera`.
+- `quita`: el último, o `vacio`.
+- `muestra`: todos, separados por un espacio.
+
+Y pasa su prueba: `sh probar.sh 1`, o en Windows `probar.ps1 1`.
+
+## Una mejora
+
+Si agregas un millón de datos y los quitas todos, la caja sigue siendo enorme. Puedes **encogerla**: cuando se use solo **un cuarto**, quédate con la mitad.
+
+¿Por qué un cuarto y no la mitad? Imagina que está justo en el límite y alternas agregar y quitar. Con la mitad, copiarías **todo** en cada operación. Con un cuarto, siempre queda sitio para los dos lados.
+
+Si la haces, ninguna prueba debe cambiar: `muestra` y `lee` tienen que contestar lo mismo.
+
+## Dudas frecuentes
+
+**¿Crecen así los de verdad?** Parecido. Java aumenta la mitad en lugar del doble, y Python, alrededor de una octava parte. Copian más veces y desperdician menos memoria. La cuenta sale constante con cualquier factor **mayor que uno**.
+
+**¿Por qué empezar en 4?** Para que las primeras veces no copien. Cualquier número pequeño vale. Con 0, cuidado: el doble de cero es cero.
+
+<Ojo>
+
+**Compara `n` con el tamaño de la caja antes de escribir, no después.** Si escribes primero, el dato que no cabe se sale: en unos lenguajes es un error, y en JavaScript el arreglo crece solo y **nunca te enteras** de que tu código está mal.
+
+</Ojo>
+
+## En resumen
+
+- Casillas reservadas, cuántas usas y **duplicar** al llenarse.
+- Leer más allá de `n` es estar **fuera**, aunque haya casilla.
+- Encoger, si quieres, al llegar a **un cuarto**.

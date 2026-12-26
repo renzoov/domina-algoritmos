@@ -1,0 +1,88 @@
+---
+titulo: "Reto: rectángulos que suman"
+minutos: 35
+resumen: "Juntar prefijos en dos dimensiones con el mapa. Un problema difícil hecho de dos fáciles."
+preguntas:
+  - pregunta: "¿Qué es la suma de un tramo?"
+    opciones:
+      - texto: "La resta de dos prefijos"
+        bien: true
+      - texto: "El prefijo del final"
+      - texto: "La media por el largo"
+    explica: "Lo acumulado al final menos lo de antes de empezar."
+  - pregunta: "Hay mil cambios sobre tramos y al final una consulta. ¿Qué usas?"
+    opciones:
+      - texto: "Prefijos"
+      - texto: "Diferencias"
+        bien: true
+      - texto: "Una ventana"
+    explica: "Dos toques por cambio y acumular una vez."
+  - pregunta: "Buscas cuántos tramos suman k. ¿Qué guarda el mapa?"
+    opciones:
+      - texto: "La primera posición de cada suma"
+      - texto: "Cuántas veces ha salido cada suma"
+        bien: true
+      - texto: "Los números"
+    explica: "Cada vez que salió es un comienzo."
+  - pregunta: "¿Con qué empieza ese mapa?"
+    opciones:
+      - texto: "Vacío"
+      - texto: "Con k"
+      - texto: "Con el 0, una vez"
+        bien: true
+    explica: "Para los tramos que empiezan al principio."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Cinco disfraces de la misma idea. A ver si los reconoces.
+
+## Primera parte
+
+<Clasifica titulo="¿Qué herramienta?" pide="Fíjate en si hay negativos, y en si lo que abunda son preguntas o cambios." opciones={["Ventana", "Prefijos", "Diferencias", "Prefijos y mapa"]} casos={[{ texto: "Un millón de preguntas: ¿cuántos kilómetros hay entre la parada i y la j?", es: "Prefijos", porque: "Muchas preguntas sobre algo que no cambia: una resta cada una." }, { texto: "El tramo más corto de donativos, todos positivos, que llega a 1000.", es: "Ventana", porque: "Con positivos se sabe cuándo encoger, y no hace falta memoria." }, { texto: "Entre ingresos y gastos, cuántos periodos seguidos acaban en cero justo.", es: "Prefijos y mapa", porque: "Hay negativos, y se cuentan tramos con una suma exacta." }, { texto: "Miles de reservas de hotel. Al final, ¿qué día hubo más gente?", es: "Diferencias", porque: "Muchos cambios sobre tramos y una sola consulta al final." }, { texto: "El trozo más largo de un texto con tantas vocales como consonantes.", es: "Prefijos y mapa", porque: "Una vocal suma y una consonante resta: se busca una suma repetida." }]} />
+
+## Segunda parte
+
+Una matriz con números positivos y negativos. ¿**Cuántos rectángulos** suman exactamente la meta?
+
+En una matriz de 100 × 100 hay más de 25 millones de rectángulos.
+
+**Pista 1.** Con la tabla de prefijos, cada rectángulo cuesta `O(1)`. Pero sigue habiendo que mirarlos todos: `O(f² × c²)`. Sirve como primera respuesta.
+
+**Pista 2.** Fija solo la **fila de arriba** y la **de abajo**. Aplasta todo lo que hay entre las dos: suma cada columna y quédate con **una sola fila** de números.
+
+**Pista 3.** Un rectángulo entre esas dos filas es un **tramo** de esa fila aplastada. ¿Cuántos tramos suman la meta? ¡Eso es la lección 58.2!
+
+<Construyelo ejercicio="rectangulos-que-suman" pide="Para cada fila de arriba, empieza con todas las columnas a cero. Al bajar la de abajo, suma su fila a las columnas y cuenta los tramos con el mapa." />
+
+Con la cruz `0 1 0 / 1 1 1 / 0 1 0` y meta 0:
+
+| Filas | Aplastada | Tramos que suman 0 |
+|---|---|---|
+| 0 | 0 1 0 | 2 |
+| 0 y 1 | 1 2 1 | 0 |
+| 0 a 2 | 1 3 1 | 0 |
+| 1 | 1 1 1 | 0 |
+| 1 y 2 | 1 2 1 | 0 |
+| 2 | 0 1 0 | 2 |
+
+En total, **4**: las cuatro esquinas.
+
+## Cuánto cuesta
+
+Parejas de filas, `f²/2`; para cada una, una pasada por las columnas: **`O(f² × c)`**. Con 100 × 100, medio millón de pasos en vez de 25 millones.
+
+Si hay más filas que columnas, **gira la matriz**: el cuadrado se paga en el lado corto. Es un detalle que gusta mucho.
+
+## La idea que te llevas
+
+**Aplastar una dimensión** para volver a un problema conocido. Sirve también para el rectángulo de suma máxima, y es una de las reducciones más útiles que hay.
+
+## Lo que te llevas
+
+- Tramo: **resta de dos prefijos**.
+- Muchos cambios: **diferencias**.
+- Suma exacta con negativos: **prefijos y mapa**.
+- Dos dimensiones: **aplasta** una.
+
+Hasta aquí, sumas. ¿Y si la pregunta es por el **siguiente mayor**, o por el **máximo** de cada ventana? Un máximo no se puede restar. Hace falta una pila que tire lo que ya no sirve: la [pila monótona](/patrones-de-entrevista/pila-y-cola-monotonas/pila-monotona).

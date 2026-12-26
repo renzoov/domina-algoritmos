@@ -1,0 +1,102 @@
+---
+minutos: 16
+resumen: "Un parche es un cambio que se puede enviar, repetir y deshacer. Incluso si el archivo ya no es exactamente el mismo."
+preguntas:
+  - pregunta: "¿Cómo sabe el programa dónde va un trozo si el archivo cambió?"
+    opciones:
+      - texto: "Busca las líneas de contexto cerca del sitio esperado"
+        bien: true
+      - texto: "Pregunta"
+      - texto: "Lo pone en la línea que dice, pase lo que pase"
+    explica: "El número es una pista; el contexto, la prueba."
+  - pregunta: "¿Cómo se deshace un parche?"
+    opciones:
+      - texto: "Cambiando los más por menos y al revés"
+        bien: true
+      - texto: "Guardando una copia"
+      - texto: "No se puede"
+    explica: "Y se intercambian los números de la cabecera."
+  - pregunta: "¿Qué se hace si un trozo no encaja?"
+    opciones:
+      - texto: "Se aplica lo demás y ya está"
+      - texto: "No se toca nada y se avisa"
+        bien: true
+      - texto: "Se salta el contexto"
+    explica: "Un archivo a medio cambiar es lo peor."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+Compartes una receta. Alguien te envía sus cambios: menos azúcar, piel de limón y más tiempo. Pero tú, mientras, le has puesto un título. La línea 8 ya no es la 8.
+
+¿Pierdes tus cambios o los suyos? Ninguno. Para eso están los **parches**.
+
+## Míralo paso a paso
+
+<Consola proyecto="proyecto-6" prueba="5-parche" />
+
+Fíjate en las dos últimas órdenes:
+
+- `receta-3` tiene dos líneas más arriba. El parche encaja igual: **movido 2**.
+- En `receta-4` alguien ya cambió el azúcar. No encaja, y **no se toca** nada.
+
+## La idea
+
+De cada trozo se saca **lo que debería haber**: las líneas iguales y las quitadas, en orden. Se busca ese bloque en el archivo:
+
+1. Primero, donde dice la cabecera, más lo que se hayan movido los trozos anteriores.
+2. Si no está, una línea más arriba, una más abajo, dos más arriba…
+3. Si no aparece en ningún sitio: **no encaja**.
+
+Cuando encaja, se cambia ese bloque por **lo que debería quedar**: las iguales y las añadidas.
+
+## El código
+
+<Parte proyecto="proyecto-6" parte="aplica" />
+
+`movido` acumula. Si el primer trozo apareció dos líneas más abajo, lo normal es que los demás también.
+
+`usadas` impide volver atrás: los trozos van en orden y no se pisan.
+
+## Deshacer
+
+Un parche dice lo que había y lo que hay. Dale la vuelta: los `+` pasan a `-`, los `-` a `+`, y los números de la cabecera se intercambian. Aplícalo **igual**. No hay un segundo algoritmo.
+
+Es una propiedad preciosa para probar: aplicar y deshacer te deja **donde estabas**.
+
+## Tu turno
+
+`crea`, `aplica`, `deshace` e `iguales`. Prueba 5.
+
+Practica antes la versión sin búsquedas:
+
+<Construyelo ejercicio="aplica-un-guion" pide="Lleva por dónde vas en la versión vieja. Un «+» no la mueve; los otros dos sí, y antes tienen que coincidir." />
+
+El orden importa: calcula **todo** el resultado en memoria y escribe el archivo solo al final. Si el trozo 3 no encaja, los dos primeros no deben haberse guardado.
+
+## Ampliaciones
+
+- **Contexto flexible.** Si no encaja, prueba sin la primera y la última línea de contexto. `patch` lo hace, y avisa.
+- **Tres versiones.** Con un original y dos personas que lo cambiaron: aplica lo que hizo una sobre lo de la otra. Si tocan las mismas líneas, **conflicto**. Eso es mezclar ramas en Git.
+
+## Dudas frecuentes
+
+**¿Y si el bloque aparece dos veces?** Se queda el más cercano al sitio esperado. Puede equivocarse: con poco contexto y líneas repetidas, como llaves sueltas, pasa. Es otra razón para llevar tres líneas.
+
+**¿Git guarda parches?** No. En cada commit guarda los archivos **enteros**, y calcula el diff cuando se lo pides.
+
+<Ojo>
+
+**La última línea sin salto.** Hay archivos que no acaban en salto de línea. Nuestro programa se lo añade al guardar. Git es más cuidadoso y lo apunta en el parche: `\ No newline at end of file`. Si alguna vez lo has visto, ya sabes qué es.
+
+</Ojo>
+
+## En resumen
+
+- El número es una **pista**; el contexto confirma el sitio.
+- **Todo o nada**: si algo no encaja, no se escribe.
+- Deshacer es aplicar el parche **del revés**.

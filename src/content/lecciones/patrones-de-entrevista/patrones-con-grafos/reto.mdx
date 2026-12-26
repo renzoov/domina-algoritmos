@@ -1,0 +1,76 @@
+---
+titulo: "Reto: convertir unidades"
+minutos: 30
+resumen: "Reglas sueltas que hay que encadenar. Un grafo donde lo que se acumula por el camino no es una suma."
+preguntas:
+  - pregunta: "«El menor número de cambios para…» ¿Qué recorrido?"
+    opciones:
+      - texto: "En anchura"
+        bien: true
+      - texto: "En profundidad"
+      - texto: "Dijkstra"
+    explica: "Todos los pasos cuestan lo mismo."
+  - pregunta: "«Antes de hacer esto hay que…» ¿Qué es?"
+    opciones:
+      - texto: "Unión-búsqueda"
+      - texto: "Orden topológico"
+        bien: true
+      - texto: "Dijkstra"
+    explica: "Dependencias: flechas de lo que va antes a lo que va después."
+  - pregunta: "¿Cómo se cuentan las zonas que no tocan el borde?"
+    opciones:
+      - texto: "Con Dijkstra"
+      - texto: "Mirando cada casilla del centro"
+      - texto: "Quitando primero las que se alcanzan desde el borde"
+        bien: true
+    explica: "Lo que queda está encerrado."
+  - pregunta: "Las conexiones llegan de una en una y preguntan si dos están unidas. ¿Qué usas?"
+    opciones:
+      - texto: "Unión-búsqueda"
+        bien: true
+      - texto: "Un recorrido por pregunta"
+      - texto: "Floyd-Warshall"
+    explica: "Unir y preguntar cuestan casi nada."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+El algoritmo casi nunca es lo difícil. Lo difícil es ver **el grafo**: quién es nodo, quién es arista y qué se acumula por el camino.
+
+## Primera parte
+
+<Clasifica titulo="¿Qué herramienta?" pide="Todas son preguntas de grafos. Elige con qué se resuelven." opciones={["Anchura", "Orden topológico", "Dijkstra", "Unión-búsqueda"]} casos={[{ texto: "Un robot de juguete en una cuadrícula con muros. El menor número de pasos hasta la salida.", es: "Anchura", porque: "Todos los pasos cuestan igual." }, { texto: "Instalar programas que necesitan que otros estén instalados.", es: "Orden topológico", porque: "Son dependencias." }, { texto: "La ruta en coche más rápida, con los minutos de cada carretera.", es: "Dijkstra", porque: "Pesos positivos y distintos." }, { texto: "Se van abriendo caminos entre pueblos. Después de cada uno, ¿están ya unidos A y B?", es: "Unión-búsqueda", porque: "Las conexiones llegan poco a poco y nunca se quitan." }, { texto: "Un incendio que empieza en varios árboles a la vez. ¿Cuándo se quema el último?", es: "Anchura", porque: "Con varios orígenes: todos entran en la cola al principio." }]} />
+
+## Segunda parte
+
+Tienes reglas sueltas: 1 km son 1000 m; 1 m son 100 cm. ¿Cuántos **centímetros** es 1 **kilómetro**?
+
+Y también al revés: si una docena son 12 huevos y una caja son 24, ¿cuántas docenas es una caja?
+
+**Pista 1.** Busca los nodos. No son las reglas: son las **unidades**. Cada regla es una arista entre dos.
+
+**Pista 2.** Cada arista tiene **dos sentidos**, con números distintos. De km a m se multiplica por 1000. De m a km se **divide** entre 1000.
+
+**Pista 3.** Recorre desde la unidad de partida. En vez de sumar distancias, **multiplica**. Empieza en 1, porque 1 km es 1 km.
+
+<Construyelo ejercicio="convierte-unidades" pide="Anchura o profundidad, da igual: las reglas no se contradicen, así que todos los caminos dan lo mismo. Si una unidad no aparece en ninguna regla, −1." />
+
+De «caja» a «docena»: 1 caja = 24 huevos. Y 24 huevos = 24 ÷ 12 = **2** docenas.
+
+## Lo que hace a este problema bueno
+
+- **El grafo está escondido.** Nadie dice «nodo» ni «arista».
+- **Las aristas no son iguales en los dos sentidos.** Quien use el mismo número para ir y volver fallará en la segunda prueba.
+- **Lo que se acumula es un producto.** El recorrido es el de siempre; cambia la cuenta.
+- **Tiene un caso traicionero**: preguntar por una unidad que no existe, incluso convertirla en sí misma.
+
+Si hubiera **muchas preguntas**, no recorras cada vez. Haz un recorrido por grupo y guarda cuánto vale cada unidad respecto a una de referencia. Después cada pregunta es una división.
+
+## Lo que te llevas
+
+- Antes de programar, escribe: **nodo =**, **arista =**, **se acumula =**.
+- Marca **al meter**, no al sacar.
+- Si empezar por el origen es caro, empieza **por el destino** o por el borde.
+- Un grupo que une a muchos se visita **una sola vez**.
+
+Siguiente sección: quedarse con [los k mejores](/patrones-de-entrevista/los-k-mejores-con-monticulos/los-k-mas-frecuentes) sin ordenarlo todo.

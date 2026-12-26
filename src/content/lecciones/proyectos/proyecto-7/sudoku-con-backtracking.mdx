@@ -1,0 +1,103 @@
+---
+minutos: 14
+resumen: "Prueba un número. Si más adelante no se puede seguir, borra y prueba el siguiente. Con paciencia, siempre llega."
+preguntas:
+  - pregunta: "¿Qué se hace al volver atrás?"
+    opciones:
+      - texto: "Vaciar la casilla y probar el siguiente número"
+        bien: true
+      - texto: "Empezar el tablero de nuevo"
+      - texto: "Pasar a otra casilla"
+    explica: "Si ninguno sirve, se vuelve una más atrás."
+  - pregunta: "¿Cuántas casillas se miran para saber si un número cabe?"
+    opciones:
+      - texto: "81"
+      - texto: "27, o menos si choca antes"
+        bien: true
+      - texto: "9"
+    explica: "9 de la fila, 9 de la columna y 9 del cuadro."
+  - pregunta: "Un sudoku empieza con dos cincos en la misma fila. ¿Qué pasa si no lo compruebas?"
+    opciones:
+      - texto: "El programa puede probar millones de combinaciones para nada"
+        bien: true
+      - texto: "Se resuelve igual"
+      - texto: "Da un error"
+    explica: "No hay solución, pero tarda mucho en saberlo."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+81 casillas. En cada fila, columna y cuadro de 3 por 3, los números del 1 al 9 sin repetir. Algunas vienen puestas.
+
+Probar todas las combinaciones es imposible: con 55 casillas vacías son 9 multiplicado por sí mismo 55 veces. Pero casi todas se pueden descartar **muy pronto**.
+
+## Míralo paso a paso
+
+<Dibujo id="pru-sudoku" />
+
+## La idea
+
+Es [vuelta atrás](/tecnicas-de-diseno/backtracking/la-plantilla):
+
+1. Busca la primera casilla vacía. ¿No hay? **Resuelto**.
+2. Prueba del 1 al 9 los que **caben**.
+3. Pon uno y resuelve el resto.
+4. ¿No se puede? **Vacía** la casilla y prueba el siguiente.
+5. ¿Ninguno sirve? Devuelve «no», y que lo arregle quien te llamó.
+
+## El código
+
+<Parte proyecto="proyecto-7" parte="sudoku" />
+
+La cuenta de `cabe` tiene su gracia: con una sola `k` de 0 a 8 recorre la fila, la columna **y** el cuadro. En el cuadro, `k / 3` es la fila y `k % 3` la columna.
+
+El tablero es una lista de 81. La casilla 40 está en la fila 40 / 9 = 4 y la columna 40 % 9 = 4: el centro.
+
+## En el programa
+
+<Consola proyecto="proyecto-7" prueba="4-sudoku" />
+
+El primero, con 36 números dados, se resuelve poniendo **157**. Hay 45 huecos, así que solo se equivocó 112 veces.
+
+El segundo tiene 27 dados. Parecen pocos menos, pero puso **94.899**. En Python tardó aquí segundo y medio. La diferencia es brutal, y la arreglamos en la lección siguiente.
+
+## Comprobar lo que te dan
+
+El tercero empieza con dos cincos en la misma fila. No tiene solución. Pero el algoritmo no mira los números dados: solo comprueba los que **pone**. Sin una revisión al principio, se pasaría una eternidad probando.
+
+Por eso, antes de nada: cada número dado se quita un momento, se pregunta si **cabe** y se vuelve a poner. Si alguno no cabe, `sin solucion`.
+
+## Tu turno
+
+La orden `sudoku`, con las 81 casillas seguidas y un punto o un cero en las vacías. Prueba 4.
+
+`puestos` cuenta cada vez que escribes un número, aunque luego lo borres. Para que coincida: casillas en orden, números del 1 al 9.
+
+Practica antes la pregunta más importante, en pequeño:
+
+<Construyelo ejercicio="opciones-de-la-casilla" pide="Es un sudoku de 4 por 4. Para cada número del 1 al 4, mira su fila, su columna y su cuadro de 2 por 2." />
+
+## Dudas frecuentes
+
+**¿Dónde se guarda el tablero en cada llamada?** Hay uno solo. Por eso es imprescindible **vaciar** la casilla al volver: si no, el intento fallido estorba a los siguientes.
+
+**¿Aquí no hay problema con la recursión?** No. Baja como mucho 81 niveles.
+
+**¿Hay que usarla para jugar?** Las personas no resuelven así: buscan casillas con una sola opción. Es, justamente, la mejora que viene.
+
+<Ojo>
+
+**Devuelve en cuanto tengas la solución.** Si olvidas el `return` tras la llamada que salió bien, el programa sigue, borra el tablero resuelto y te enseña los huecos vacíos.
+
+</Ojo>
+
+## En resumen
+
+- Pon, sigue, y si no sale, **borra** y prueba otro.
+- `cabe` mira fila, columna y cuadro con **una** vuelta.
+- Revisa los números **dados** antes de empezar.

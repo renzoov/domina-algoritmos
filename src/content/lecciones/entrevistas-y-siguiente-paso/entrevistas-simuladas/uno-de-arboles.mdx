@@ -1,0 +1,101 @@
+---
+minutos: 45
+resumen: "Un problema que casi todo el mundo falla a la primera. Lo bueno es cómo sales de ahí."
+preguntas:
+  - pregunta: "En un árbol, ¿qué se pregunta siempre?"
+    opciones:
+      - texto: "Si puede estar vacío, si hay repetidos y si está equilibrado"
+        bien: true
+      - texto: "De qué color es"
+      - texto: "Quién lo hizo"
+    explica: "Las tres cambian la solución o su costo."
+  - pregunta: "¿Cuánta memoria usa recorrer un árbol con recursión?"
+    opciones:
+      - texto: "Nada"
+      - texto: "Tanta como su altura"
+        bien: true
+      - texto: "Siempre n²"
+    explica: "Una llamada pendiente por cada nivel."
+  - pregunta: "Descubres que tu idea falla con un ejemplo. ¿Qué dices?"
+    opciones:
+      - texto: "Nada, y la cambias"
+      - texto: "«Con este caso falla, porque…» y la corriges"
+        bien: true
+      - texto: "Que el ejemplo está mal"
+    explica: "Que te vean corregir es muy buena señal."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Simulacro from '../../../../components/leccion/Simulacro.astro';
+
+## Cómo va
+
+El mismo reloj. Hoy, con árboles. Un consejo: **dibuja** antes de hablar. Un árbol sin dibujo se te escapa.
+
+<Simulacro ejercicio="es-de-busqueda" enunciado="Te dan un árbol binario y quieren usarlo para buscar deprisa. Antes de fiarse, comprueba que de verdad es un árbol de búsqueda, sin valores repetidos. En la página, el árbol llega por niveles: los hijos de la posición i están en 2i + 1 y 2i + 2, y null es un hueco." />
+
+---
+
+## La entrevista resuelta
+
+**Entender.** «En un árbol de búsqueda, todo lo de la izquierda es menor y todo lo de la derecha, mayor. ¿Puede estar vacío? Sí, y vale como correcto. ¿Se admiten repetidos? No.»
+
+**Pensar, con un tropiezo.** «Miro cada nodo: el hijo izquierdo tiene que ser menor y el derecho, mayor.»
+
+Y aquí, lo que hace alguien que prueba antes de escribir:
+
+«A ver con un ejemplo. Raíz 8, hijos 3 y 10, y debajo del 3, un 1 y un **9**. El 9 es mayor que 3: mi regla lo acepta. Pero está a la **izquierda del 8**, y es mayor. Está mal, y mi regla no lo ve.»
+
+«No basta con los hijos: importa **todo** lo que hay encima. Al bajar a la izquierda del 8, todo tiene que ser menor que 8. Al bajar luego a la derecha del 3, además, mayor que 3. Cada nodo recibe un **mínimo y un máximo**.»
+
+**Escribir.**
+
+```text
+vale(nodo, minimo, maximo):
+    si no hay nodo: sí
+    si valor <= minimo o valor >= maximo: no
+    devuelve vale(izquierda, minimo, valor)
+         y vale(derecha, valor, maximo)
+
+vale(raiz, sin limite, sin limite)
+```
+
+**Probar.** «Con el ejemplo: 8, entre nada y nada, bien. 3, por debajo de 8, bien. 1, por debajo de 3, bien. 9, entre 3 y **8**: no. Correcto. Vacío: sí. Un 5 con un 5 a la izquierda: 5 ≥ 5, no.»
+
+**Cerrar.** «Cada nodo se mira una vez: O(n). La memoria es la altura: log n si está equilibrado, n si es una lista. Otra manera: el recorrido en inorden tiene que salir siempre subiendo.»
+
+## Compara
+
+- El fallo no fue tener una idea mala. Es la primera que tiene casi todo el mundo.
+- Lo que suma es haberla **roto** con un ejemplo de cinco nodos, antes de escribir.
+- La segunda solución al final, en una frase, enseña que entiendes la estructura.
+
+¿Cómo se inventa ese ejemplo? Buscando un nodo que cumpla con su padre y falle con su **abuelo**. Los fallos en árboles casi siempre están a dos niveles.
+
+Tienes el problema en [el banco](/problemas/es-de-busqueda) y la explicación entera en [validar un árbol](/arboles/arboles-binarios-de-busqueda/validar-un-arbol).
+
+## La receta para árboles
+
+Casi todos se resuelven contestando dos preguntas:
+
+1. ¿Qué necesita **recibir** un nodo de su padre? Aquí, los límites.
+2. ¿Qué tiene que **devolver** a su padre? Aquí, sí o no.
+
+Si no necesita recibir nada, será como medir la altura. Si devuelve dos cosas, como en [el camino más rico](/problemas/el-camino-mas-rico), ahí está la dificultad.
+
+## Dudas frecuentes
+
+**¿Me darán el árbol en un arreglo?** Lo normal es un nodo con valor, izquierda y derecha. Aquí va por niveles para poder escribirlo en las pruebas. La idea es la misma.
+
+**¿Qué pongo como «sin límite»?** Un infinito o un nulo. No uses −1 ni 0: podrían ser valores del árbol.
+
+<Ojo>
+
+**Los límites de los enteros engañan.** Si usas el entero más pequeño de tu lenguaje como «sin límite» y el árbol contiene justo ese valor, falla. Dilo, aunque no lo arregles.
+
+</Ojo>
+
+## En resumen
+
+- **Dibuja** y busca el fallo a dos niveles.
+- ¿Qué recibe y qué devuelve cada nodo?
+- Romper tu propia idea a tiempo **suma**.

@@ -1,0 +1,137 @@
+%% python
+def camaras(arbol):
+    total = 0
+
+    def mira(i):                            # 0: sin vigilar, 1: vigilado, 2: tiene cámara
+        nonlocal total
+        if i >= len(arbol) or arbol[i] is None:
+            return 1
+        hijos = mira(2 * i + 1), mira(2 * i + 2)
+        if 0 in hijos:                      # un hijo sin vigilar obliga a ponerla aquí
+            total += 1
+            return 2
+        return 1 if 2 in hijos else 0       # si no, que la ponga el padre: vigila más
+
+    raiz = mira(0)                          # la raíz no tiene padre que la vigile
+    return total + (raiz == 0)
+%% javascript
+function camaras(arbol) {
+  let total = 0;
+  const mira = (i) => { // 0: sin vigilar, 1: vigilado, 2: tiene cámara
+    if ((arbol[i] ?? null) === null) return 1;
+    const a = mira(2 * i + 1), b = mira(2 * i + 2);
+    if (a === 0 || b === 0) { // un hijo sin vigilar obliga a ponerla aquí
+      total++;
+      return 2;
+    }
+    return a === 2 || b === 2 ? 1 : 0; // si no, que la ponga el padre: vigila más
+  };
+  const raiz = mira(0); // la raíz no tiene padre que la vigile
+  return raiz === 0 ? total + 1 : total;
+}
+%% typescript
+function camaras(arbol: (number | null)[]): number {
+  let total = 0;
+  const mira = (i: number): number => {     // 0: sin vigilar, 1: vigilado, 2: tiene cámara
+    if ((arbol[i] ?? null) === null) return 1;
+    const a = mira(2 * i + 1), b = mira(2 * i + 2);
+    if (a === 0 || b === 0) {               // un hijo sin vigilar obliga a ponerla aquí
+      total++;
+      return 2;
+    }
+    return a === 2 || b === 2 ? 1 : 0;      // si no, que la ponga el padre: vigila más
+  };
+  const raiz = mira(0);                     // la raíz no tiene padre que la vigile
+  return raiz === 0 ? total + 1 : total;
+}
+%% java
+static int camaras(Integer[] arbol) {
+    int[] total = {0};
+    int raiz = mira(0, arbol, total);
+    return raiz == 0 ? total[0] + 1 : total[0];     // la raíz no tiene padre que la vigile
+}
+
+// 0: sin vigilar, 1: vigilado, 2: tiene cámara
+static int mira(int i, Integer[] arbol, int[] total) {
+    if (i >= arbol.length || arbol[i] == null) return 1;
+    int a = mira(2 * i + 1, arbol, total), b = mira(2 * i + 2, arbol, total);
+    if (a == 0 || b == 0) {                 // un hijo sin vigilar obliga a ponerla aquí
+        total[0]++;
+        return 2;
+    }
+    return a == 2 || b == 2 ? 1 : 0;        // si no, que la ponga el padre: vigila más
+}
+%% csharp
+static int Camaras(int?[] arbol)
+{
+    int total = 0;
+    int Mira(int i)                         // 0: sin vigilar, 1: vigilado, 2: tiene cámara
+    {
+        if (i >= arbol.Length || arbol[i] is null) return 1;
+        int a = Mira(2 * i + 1), b = Mira(2 * i + 2);
+        if (a == 0 || b == 0)               // un hijo sin vigilar obliga a ponerla aquí
+        {
+            total++;
+            return 2;
+        }
+        return a == 2 || b == 2 ? 1 : 0;    // si no, que la ponga el padre: vigila más
+    }
+    int raiz = Mira(0);                     // la raíz no tiene padre que la vigile
+    return raiz == 0 ? total + 1 : total;
+}
+%% go
+func camaras(arbol []*int) int {
+	total := 0
+	var mira func(i int) int // 0: sin vigilar, 1: vigilado, 2: tiene cámara
+	mira = func(i int) int {
+		if i >= len(arbol) || arbol[i] == nil {
+			return 1
+		}
+		a, b := mira(2*i+1), mira(2*i+2)
+		if a == 0 || b == 0 { // un hijo sin vigilar obliga a ponerla aquí
+			total++
+			return 2
+		}
+		if a == 2 || b == 2 {
+			return 1
+		}
+		return 0 // que la ponga el padre: vigila más
+	}
+	if mira(0) == 0 { // la raíz no tiene padre que la vigile
+		total++
+	}
+	return total
+}
+%% rust
+fn camaras(arbol: &[Option<i32>]) -> i32 {
+    // Devuelve [cámaras, estado]. 0: sin vigilar, 1: vigilado, 2: tiene cámara
+    fn mira(arbol: &[Option<i32>], i: usize) -> (i32, i32) {
+        if !matches!(arbol.get(i), Some(Some(_))) {
+            return (0, 1);
+        }
+        let ((n, a), (m, b)) = (mira(arbol, 2 * i + 1), mira(arbol, 2 * i + 2));
+        match (a.min(b), a.max(b)) {
+            (0, _) => (n + m + 1, 2),       // un hijo sin vigilar obliga a ponerla aquí
+            (_, 2) => (n + m, 1),
+            _ => (n + m, 0),                // que la ponga el padre: vigila más
+        }
+    }
+    let (total, raiz) = mira(arbol, 0);
+    if raiz == 0 { total + 1 } else { total } // la raíz no tiene padre que la vigile
+}
+%% php
+function camaras(array $arbol): int {
+    $total = 0;
+    // 0: sin vigilar, 1: vigilado, 2: tiene cámara
+    $mira = function (int $i) use (&$mira, &$total, $arbol): int {
+        if (!isset($arbol[$i])) return 1;
+        $hijos = [$mira(2 * $i + 1), $mira(2 * $i + 2)];
+        if (min($hijos) === 0) {            // un hijo sin vigilar obliga a ponerla aquí
+            $total++;
+            return 2;
+        }
+        return max($hijos) === 2 ? 1 : 0;   // si no, que la ponga el padre: vigila más
+    };
+    $raiz = $mira(0);                       // la raíz no tiene padre que la vigile
+    return $raiz === 0 ? $total + 1 : $total;
+}

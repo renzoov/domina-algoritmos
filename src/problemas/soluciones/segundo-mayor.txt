@@ -1,0 +1,88 @@
+%% python
+def segundo_mayor(lista):
+    primero = segundo = None
+    for x in lista:
+        if primero is None or x > primero:
+            primero, segundo = x, primero       # el que era primero baja
+        elif x < primero and (segundo is None or x > segundo):
+            segundo = x
+    return segundo
+%% javascript
+function segundoMayor(lista) {
+  let primero = -Infinity, segundo = -Infinity;
+  for (const x of lista) {
+    if (x > primero) [primero, segundo] = [x, primero]; // el que era primero baja
+    else if (x < primero && x > segundo) segundo = x;
+  }
+  return segundo === -Infinity ? null : segundo;
+}
+%% typescript
+function segundoMayor(lista: number[]): number | null {
+  let primero = -Infinity, segundo = -Infinity;
+  for (const x of lista) {
+    if (x > primero) [primero, segundo] = [x, primero]; // el que era primero baja
+    else if (x < primero && x > segundo) segundo = x;
+  }
+  return segundo === -Infinity ? null : segundo;
+}
+%% java
+static Integer segundoMayor(int[] lista) {
+    Integer primero = null, segundo = null;
+    for (int x : lista) {
+        if (primero == null || x > primero) {
+            segundo = primero;                  // el que era primero baja
+            primero = x;
+        } else if (x < primero && (segundo == null || x > segundo)) segundo = x;
+    }
+    return segundo;
+}
+%% csharp
+static int? SegundoMayor(int[] lista)
+{
+    int? primero = null, segundo = null;
+    foreach (int x in lista)
+    {
+        if (primero is null || x > primero) (primero, segundo) = (x, primero);  // el primero baja
+        else if (x < primero && (segundo is null || x > segundo)) segundo = x;
+    }
+    return segundo;
+}
+%% go
+func segundoMayor(lista []int) *int {
+	var primero, segundo *int
+	for _, x := range lista {
+		if primero == nil || x > *primero {
+			primero, segundo = &x, primero // el que era primero baja
+		} else if x < *primero && (segundo == nil || x > *segundo) {
+			segundo = &x
+		}
+	}
+	return segundo
+}
+%% rust
+fn segundo_mayor(lista: &[i32]) -> Option<i32> {
+    let (mut primero, mut segundo) = (None, None);
+    for &x in lista {
+        // None es menor que cualquier Some
+        if Some(x) > primero {
+            segundo = primero;
+            primero = Some(x);
+        } else if Some(x) < primero && Some(x) > segundo {
+            segundo = Some(x);
+        }
+    }
+    segundo
+}
+%% php
+function segundoMayor(array $lista): ?int {
+    $primero = $segundo = null;
+    foreach ($lista as $x) {
+        if ($primero === null || $x > $primero) {
+            $segundo = $primero;                // el que era primero baja
+            $primero = $x;
+        } elseif ($x < $primero && ($segundo === null || $x > $segundo)) {
+            $segundo = $x;
+        }
+    }
+    return $segundo;
+}

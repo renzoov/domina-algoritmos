@@ -1,0 +1,113 @@
+%% python
+def camino_mas_rico(arbol):
+    mejor = float("-inf")
+
+    def baja(i):                            # lo mejor que se puede sumar bajando desde i
+        nonlocal mejor
+        if i >= len(arbol) or arbol[i] is None:
+            return 0
+        a, b = max(0, baja(2 * i + 1)), max(0, baja(2 * i + 2))    # si resta, no se baja
+        mejor = max(mejor, arbol[i] + a + b)    # el camino que gira en i
+        return arbol[i] + max(a, b)         # hacia arriba, solo por un lado
+
+    baja(0)
+    return mejor
+%% javascript
+function caminoMasRico(arbol) {
+  let mejor = -Infinity;
+  const baja = (i) => { // lo mejor que se puede sumar bajando desde i
+    const x = arbol[i] ?? null;
+    if (x === null) return 0;
+    const a = Math.max(0, baja(2 * i + 1)), b = Math.max(0, baja(2 * i + 2)); // si resta, no
+    mejor = Math.max(mejor, x + a + b); // el camino que gira en i
+    return x + Math.max(a, b); // hacia arriba, solo por un lado
+  };
+  baja(0);
+  return mejor;
+}
+%% typescript
+function caminoMasRico(arbol: (number | null)[]): number {
+  let mejor = -Infinity;
+  const baja = (i: number): number => {     // lo mejor que se puede sumar bajando desde i
+    const x = arbol[i] ?? null;
+    if (x === null) return 0;
+    const a = Math.max(0, baja(2 * i + 1)), b = Math.max(0, baja(2 * i + 2)); // si resta, no
+    mejor = Math.max(mejor, x + a + b);     // el camino que gira en i
+    return x + Math.max(a, b);              // hacia arriba, solo por un lado
+  };
+  baja(0);
+  return mejor;
+}
+%% java
+static int caminoMasRico(Integer[] arbol) {
+    int[] mejor = {Integer.MIN_VALUE};
+    baja(0, arbol, mejor);
+    return mejor[0];
+}
+
+// Lo mejor que se puede sumar bajando desde i
+static int baja(int i, Integer[] arbol, int[] mejor) {
+    if (i >= arbol.length || arbol[i] == null) return 0;
+    int a = Math.max(0, baja(2 * i + 1, arbol, mejor));     // si resta, no se baja
+    int b = Math.max(0, baja(2 * i + 2, arbol, mejor));
+    mejor[0] = Math.max(mejor[0], arbol[i] + a + b);        // el camino que gira en i
+    return arbol[i] + Math.max(a, b);                       // hacia arriba, solo por un lado
+}
+%% csharp
+static int CaminoMasRico(int?[] arbol)
+{
+    int mejor = int.MinValue;
+    int Baja(int i)                         // lo mejor que se puede sumar bajando desde i
+    {
+        if (i >= arbol.Length || arbol[i] is not int x) return 0;
+        int a = Math.Max(0, Baja(2 * i + 1)), b = Math.Max(0, Baja(2 * i + 2));     // si resta, no
+        mejor = Math.Max(mejor, x + a + b); // el camino que gira en i
+        return x + Math.Max(a, b);          // hacia arriba, solo por un lado
+    }
+    Baja(0);
+    return mejor;
+}
+%% go
+import "math"
+
+func caminoMasRico(arbol []*int) int {
+	mejor := math.MinInt
+	var baja func(i int) int // lo mejor que se puede sumar bajando desde i
+	baja = func(i int) int {
+		if i >= len(arbol) || arbol[i] == nil {
+			return 0
+		}
+		a, b := max(0, baja(2*i+1)), max(0, baja(2*i+2)) // si resta, no se baja
+		mejor = max(mejor, *arbol[i]+a+b)                // el camino que gira en i
+		return *arbol[i] + max(a, b)                     // hacia arriba, solo por un lado
+	}
+	baja(0)
+	return mejor
+}
+%% rust
+fn camino_mas_rico(arbol: &[Option<i32>]) -> i32 {
+    // Lo mejor que se puede sumar bajando desde i
+    fn baja(i: usize, arbol: &[Option<i32>], mejor: &mut i32) -> i32 {
+        let Some(&Some(x)) = arbol.get(i) else { return 0 };
+        let a = baja(2 * i + 1, arbol, mejor).max(0); // si resta, no se baja
+        let b = baja(2 * i + 2, arbol, mejor).max(0);
+        *mejor = (*mejor).max(x + a + b);   // el camino que gira en i
+        x + a.max(b)                        // hacia arriba, solo por un lado
+    }
+    let mut mejor = i32::MIN;
+    baja(0, arbol, &mut mejor);
+    mejor
+}
+%% php
+function caminoMasRico(array $arbol): int {
+    $mejor = PHP_INT_MIN;
+    $baja = function (int $i) use (&$baja, &$mejor, $arbol): int { // lo mejor bajando desde $i
+        if (!isset($arbol[$i])) return 0;
+        $a = max(0, $baja(2 * $i + 1));     // si resta, no se baja
+        $b = max(0, $baja(2 * $i + 2));
+        $mejor = max($mejor, $arbol[$i] + $a + $b); // el camino que gira en $i
+        return $arbol[$i] + max($a, $b);    // hacia arriba, solo por un lado
+    };
+    $baja(0);
+    return $mejor;
+}

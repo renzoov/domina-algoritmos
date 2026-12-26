@@ -1,0 +1,105 @@
+---
+minutos: 10
+resumen: "¿Cuántos días faltan para uno más cálido? El mismo problema con distancias, y una forma de hacerlo sin pila."
+preguntas:
+  - pregunta: "¿Qué cambia respecto a «el siguiente mayor»?"
+    opciones:
+      - texto: "Se guarda la distancia en vez del valor"
+        bien: true
+      - texto: "Hay que recorrer dos veces"
+      - texto: "No sirve la pila"
+    explica: "Posición del que llega menos la del que espera."
+  - pregunta: "En la versión sin pila, ¿para qué sirven los resultados ya calculados?"
+    opciones:
+      - texto: "Para nada"
+      - texto: "Para saltar directamente a un día más cálido"
+        bien: true
+      - texto: "Para comprobar"
+    explica: "Cada espera es un enlace al siguiente mayor."
+  - pregunta: "¿Por qué se recorre de atrás hacia delante?"
+    opciones:
+      - texto: "Es más rápido"
+      - texto: "Porque las temperaturas suben"
+      - texto: "Porque para calcular un día hacen falta los de después"
+        bien: true
+    explica: "Sus saltos ya tienen que estar hechos."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Las temperaturas de seis días: `20 18 19 23 21 24`. Para cada día, ¿**cuántos hay que esperar** hasta uno más cálido?
+
+El primero, 20, espera **3** días, hasta el 23. El último no tendrá ninguno: 0.
+
+Es «el siguiente mayor» con otra ropa. En vez del valor, piden la **distancia**. Con la pila de la lección anterior basta cambiar una línea:
+
+`sale[p] = i − p`
+
+Por eso se guardan posiciones. Aquí vamos a verlo de **otra manera**, sin pila.
+
+## Míralo paso a paso
+
+<Dibujo id="mon-dias" />
+
+## La idea
+
+Ve de atrás hacia delante. Para el 20, miro el día siguiente: 18. No es más cálido. ¿Miro el otro? Puedo hacer algo mejor.
+
+Ya sé que al 18 lo supera uno que está **1 día después**. Todo lo que haya entre medias es 18 o menos, así que tampoco supera a 20. **Me lo salto**. Llego al 19: no. A este lo supera el de 1 día después. Llego al 23: sí. Tres días.
+
+Los resultados ya calculados son **atajos**: una cadena de enlaces, cada uno hacia algo más cálido.
+
+## El código
+
+<ElCodigo algoritmo="monotona-dias" />
+
+| Día | Temperatura | Mira | Espera |
+|---|---|---|---|
+| 5 | 24 | nada | 0 |
+| 4 | 21 | 24 | 1 |
+| 3 | 23 | 21, salta 1 → 24 | 2 |
+| 2 | 19 | 23 | 1 |
+| 1 | 18 | 19 | 1 |
+| 0 | 20 | 18, salta 1 → 19, salta 1 → 23 | **3** |
+
+Un `0` en la espera quiere decir «no hay nadie más cálido». Ahí se acaba la cadena, y el que preguntaba tampoco tendrá.
+
+## Cuánto cuesta
+
+¿No puede haber muchos saltos? Un día saltado queda **escondido** detrás del que lo saltó. Los siguientes pasarán por encima sin mirarlo. Cada día se salta una vez como mucho: **`O(n)`**.
+
+¿Y la pila? Está ahí, escondida: siguiendo los saltos desde un día recorres justo lo que habría en ella. Los enlaces **son** la pila, guardada dentro del resultado. Se ahorra la memoria extra.
+
+## Cuál escribir en la entrevista
+
+La de la **pila**. Es más fácil de explicar y sirve para toda la familia. Esta segunda es el «¿y sin memoria extra?» que quizá llegue después.
+
+## Mirar hacia atrás
+
+El otro lado del problema: hoy se han vendido 75. ¿Cuántos días seguidos, **acabando en hoy**, se ha vendido 75 o menos?
+
+Busca el **anterior mayor**: la racha es la distancia hasta él. Es la pila del siguiente mayor, pero la respuesta se apunta **al meter**. Al sacar a los menores, el que queda arriba es el que corta la racha.
+
+<Construyelo ejercicio="racha-de-ventas" pide="Saca mientras el de arriba sea menor o igual. Si la pila queda vacía, la racha llega hasta el principio: i + 1. Si no, i − el de arriba." />
+
+## Dudas frecuentes
+
+**¿Y si las temperaturas solo van de −50 a 50?** Entonces hay otra solución: recuerda, para cada temperatura, el día más cercano en que se da, y mira las más altas. Son 100 pasos por día. `O(100 × n)` es peor, pero demuestra que lees los límites.
+
+**¿Cuenta el mismo valor como más cálido?** No: tiene que ser **más**. Por eso se salta con `<=`.
+
+<Ojo>
+
+**En la versión sin pila, para cuando la espera sea 0.** Si sumas 0 a la posición, te quedas en el mismo sitio y el ciclo no acaba nunca. Es la segunda condición del `while`.
+
+</Ojo>
+
+## En resumen
+
+- Distancia: **posición del que llega menos la del que espera**.
+- Lo ya calculado sirve de **atajo**.
+- Mirar atrás es lo mismo, apuntando **al meter**.

@@ -1,0 +1,89 @@
+%% python
+from itertools import zip_longest
+
+def compara(a, b):
+    for x, y in zip_longest(a.split("."), b.split("."), fillvalue="0"):
+        if int(x) != int(y):                # como números: 10 va después de 9
+            return -1 if int(x) < int(y) else 1
+    return 0
+%% javascript
+function compara(a, b) {
+  const x = a.split(".").map(Number), y = b.split(".").map(Number);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) {
+    const d = (x[i] ?? 0) - (y[i] ?? 0); // como números: 10 va después de 9
+    if (d !== 0) return Math.sign(d);
+  }
+  return 0;
+}
+%% typescript
+function compara(a: string, b: string): number {
+  const x = a.split(".").map(Number), y = b.split(".").map(Number);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) {
+    const d = (x[i] ?? 0) - (y[i] ?? 0);    // como números: 10 va después de 9
+    if (d !== 0) return Math.sign(d);
+  }
+  return 0;
+}
+%% java
+static int compara(String a, String b) {
+    String[] x = a.split("\\."), y = b.split("\\.");
+    for (int i = 0; i < Math.max(x.length, y.length); i++) {
+        int m = i < x.length ? Integer.parseInt(x[i]) : 0;
+        int n = i < y.length ? Integer.parseInt(y[i]) : 0;
+        if (m != n) return m < n ? -1 : 1;  // como números: 10 va después de 9
+    }
+    return 0;
+}
+%% csharp
+static int Compara(string a, string b)
+{
+    int[] x = a.Split('.').Select(int.Parse).ToArray(), y = b.Split('.').Select(int.Parse).ToArray();
+    for (int i = 0; i < Math.Max(x.Length, y.Length); i++)
+    {
+        int d = x.ElementAtOrDefault(i) - y.ElementAtOrDefault(i);  // lo que falta es 0
+        if (d != 0) return Math.Sign(d);
+    }
+    return 0;
+}
+%% go
+import (
+	"cmp"
+	"strconv"
+	"strings"
+)
+
+func compara(a, b string) int {
+	x, y := strings.Split(a, "."), strings.Split(b, ".")
+	numero := func(t []string, i int) int { // lo que falta es 0
+		if i >= len(t) {
+			return 0
+		}
+		n, _ := strconv.Atoi(t[i])
+		return n
+	}
+	for i := range max(len(x), len(y)) {
+		if c := cmp.Compare(numero(x, i), numero(y, i)); c != 0 {
+			return c
+		}
+	}
+	return 0
+}
+%% rust
+fn compara(a: &str, b: &str) -> i32 {
+    let numeros = |t: &str| -> Vec<i32> { t.split('.').map(|x| x.parse().unwrap()).collect() };
+    let (mut x, mut y) = (numeros(a), numeros(b));
+    let largo = x.len().max(y.len());
+    x.resize(largo, 0);                     // lo que falta es 0
+    y.resize(largo, 0);
+    x.cmp(&y) as i32                        // las listas se comparan número a número
+}
+%% php
+function compara(string $a, string $b): int {
+    $x = array_map('intval', explode('.', $a));
+    $y = array_map('intval', explode('.', $b));
+    for ($i = 0; $i < max(count($x), count($y)); $i++) {
+        $c = ($x[$i] ?? 0) <=> ($y[$i] ?? 0); // como números: 10 va después de 9
+        if ($c !== 0) return $c;
+    }
+    return 0;
+}

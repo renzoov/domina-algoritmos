@@ -1,0 +1,12 @@
+> carga extra/barrio.txt
+13 personas, 15 amistades, 12 seguimientos
+> grados ana hugo
+5: ana bruno diego elena fabio hugo
+> grados ana ana
+0: ana
+> grados ana lola
+no estan unidos
+> alcance ana
+1 2 1 1 2 1
+> alcance lola
+1 1

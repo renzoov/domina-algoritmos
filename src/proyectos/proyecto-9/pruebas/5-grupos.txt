@@ -1,0 +1,16 @@
+> carga extra/barrio.txt
+13 personas, 15 amistades, 12 seguimientos
+> grupos
+8: ana bruno carla diego elena fabio gema hugo
+3: ivan julia kike
+2: lola mario
+> puentes
+diego elena
+lola mario
+> fuera diego elena
+si
+> grupos
+4: ana bruno carla diego
+4: elena fabio gema hugo
+3: ivan julia kike
+2: lola mario

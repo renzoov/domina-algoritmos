@@ -1,0 +1,109 @@
+---
+minutos: 11
+resumen: "Comparar desde el final del patrón permite saltarse letras del texto sin haberlas mirado."
+preguntas:
+  - pregunta: "¿Por dónde se empieza a comparar?"
+    opciones:
+      - texto: "Por la primera letra del patrón"
+      - texto: "Por la última"
+        bien: true
+      - texto: "Por la del medio"
+    explica: "Un fallo ahí permite saltos grandes."
+  - pregunta: "La última letra de la ventana no está en el patrón, que mide 5. ¿Cuánto se salta?"
+    opciones:
+      - texto: "1"
+      - texto: "4"
+      - texto: "5"
+        bien: true
+    explica: "Ningún sitio que la incluya puede servir."
+  - pregunta: "¿Cuándo salta más?"
+    opciones:
+      - texto: "Con patrones largos y muchas letras distintas"
+        bien: true
+      - texto: "Con patrones de una letra"
+      - texto: "Con textos de solo dos letras"
+    explica: "Con pocas letras, casi todas están cerca del final del patrón."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+KMP lee cada letra del texto una vez. ¿Se puede encontrar una palabra **sin leer todo el texto**? Parece imposible: ¿y si estaba justo en lo que no miraste?
+
+## Míralo paso a paso
+
+<Dibujo id="pat-saltos" />
+
+## La idea
+
+Busca «PERRO» en «UN GATO Y UN PERRO», pero empieza por el **final** del patrón. La O cae debajo de la quinta letra del texto, una **A**.
+
+No coincide. Y además, **no hay ninguna A en PERRO**. Así que ningún sitio donde el patrón cubra esa A puede servir. Se salta entero: 5 puestos. Las cuatro primeras letras del texto ni se han mirado.
+
+¿Y si la letra sí está en el patrón? Se corre lo justo para **alinearla** con la suya. Si hay una E debajo del final, se avanza 3, hasta que la E del patrón quede debajo.
+
+Todo eso se prepara antes, en una tabla de saltos:
+
+| Letra | P | E | R | Cualquier otra |
+|---|---|---|---|---|
+| Salto | 4 | 3 | 1 | 5 |
+
+Es la distancia desde esa letra hasta el final del patrón. Si se repite, como la R, vale **la de más a la derecha**: el salto más corto, para no pasarse. La última letra no se cuenta, porque su distancia sería 0 y no avanzaría nunca. Por eso la O salta 5.
+
+## El código
+
+<ElCodigo algoritmo="patron-saltos" />
+
+| Ventana desde | Letra del final | Salto |
+|---|---|---|
+| 0 | A | 5 |
+| 5 | espacio | 5 |
+| 10 | E | 3 |
+| 13 | O: coinciden las cinco | **encontrado** |
+
+Ocho comparaciones, en un texto de 18 letras. La búsqueda directa necesita 18.
+
+## De quién es cada cosa
+
+Boyer y Moore publicaron su algoritmo en 1977. El original usa **dos** reglas y toma el salto mayor: la de la letra que falla, y otra que aprovecha el final que sí coincidió, parecida a los bordes de KMP.
+
+El código de esta lección es la versión de **Horspool**, de 1980. Se queda con una regla, y mira siempre la última letra de la ventana. Es mucho más corta, y con textos normales va igual de bien o mejor.
+
+## Cuánto cuesta
+
+| Caso | Tiempo |
+|---|---|
+| El mejor | O(n ÷ m): solo mira una de cada m letras |
+| Lo normal, con texto | Menos de n |
+| El peor, versión de Horspool | O(n × m) |
+
+Es curioso: **cuanto más largo es el patrón, más rápido va**. Con los demás no pasa.
+
+El peor caso es «BAAA» en un texto de solo «A»: compara todo el patrón, falla al final y salta 1. Con las dos reglas y un pequeño añadido, el algoritmo completo garantiza `O(n)`.
+
+## Inténtalo
+
+<Construyelo ejercicio="cuanto-salta" pide="Prepara la tabla sin contar la última letra del patrón, y consulta cada letra." />
+
+## Dudas frecuentes
+
+**¿Dónde se usa?** En buscadores de texto como `grep`, y en las funciones de búsqueda de varios lenguajes, combinado con instrucciones del procesador que comparan muchas letras a la vez.
+
+**¿Sirve para ADN?** Regular. Solo hay cuatro letras: A, C, G y T. Casi siempre hay una igual muy cerca del final, y los saltos son cortos.
+
+**¿Y con Unicode?** Funciona igual sobre los bytes: la tabla tiene 256 casillas, y el patrón también se mira byte a byte.
+
+<Ojo>
+
+**El salto no depende de la letra que falló, sino de la última de la ventana.** Es la confusión típica en la versión de Horspool. Si falla en medio, da igual dónde: mira siempre la letra que hay debajo del **final** del patrón.
+
+</Ojo>
+
+## En resumen
+
+- Comparar **desde el final** da más información por letra.
+- Una letra que no está en el patrón permite saltarlo **entero**.
+- Con patrones largos **no lee todo el texto**.

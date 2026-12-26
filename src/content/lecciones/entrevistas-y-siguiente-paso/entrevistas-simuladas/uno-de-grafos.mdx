@@ -1,0 +1,101 @@
+---
+minutos: 45
+resumen: "No dice «grafo» en ninguna parte. Esa es la prueba."
+preguntas:
+  - pregunta: "Varias cosas avanzan a la vez desde sitios distintos. ¿Qué te sugiere?"
+    opciones:
+      - texto: "Anchura con todos los orígenes en la cola desde el principio"
+        bien: true
+      - texto: "Una búsqueda por cada origen"
+      - texto: "Ordenar"
+    explica: "Es como si todos fueran un solo punto de partida."
+  - pregunta: "¿Cómo sabes que alguna casilla no se puede alcanzar?"
+    opciones:
+      - texto: "Mirando el dibujo"
+      - texto: "Contando las que quedaban por visitar"
+        bien: true
+      - texto: "Es imposible saberlo"
+    explica: "Una cuenta que baja con cada una; si no llega a cero, falta alguna."
+  - pregunta: "En una cuadrícula de f × c, ¿cuánto cuesta la anchura?"
+    opciones:
+      - texto: "O(f + c)"
+      - texto: "O(f·c)"
+        bien: true
+      - texto: "O((f·c)²)"
+    explica: "Cada casilla entra una vez y mira cuatro vecinas."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Simulacro from '../../../../components/leccion/Simulacro.astro';
+
+## Cómo va
+
+Hoy el enunciado cuenta una historia. Tu primer trabajo es traducirla. Di en voz alta: «un nodo es…, hay una arista cuando…».
+
+<Simulacro ejercicio="naranjas-podridas" enunciado="Un huerto en cuadrícula. 0 es tierra vacía, 1 un tomate sano y 2 uno con una plaga. Cada día, la plaga pasa a los tomates sanos que están arriba, abajo, a la izquierda y a la derecha. ¿En cuántos días no queda ninguno sano? Si alguno se libra, −1. En la página, la función se llama minutos: el tiempo es lo de menos." />
+
+---
+
+## La entrevista resuelta
+
+**Entender.** «¿La plaga pasa en diagonal? No. ¿Atraviesa la tierra vacía? Tampoco. ¿Y si no hay ningún sano al empezar? Cero días. ¿Y si no hay ninguno enfermo, pero sí sanos? Se libran: menos uno.»
+
+Esas dos últimas son **casos borde** que han salido solo por preguntar.
+
+**Pensar.** «Directo: repaso todo el huerto cada día y contagio. Cada día cuesta f × c, y puede haber hasta f × c días: O((f·c)²).»
+
+«¿Qué se repite? Miro tomates que contagiaron hace días y ya no pueden hacer nada. Solo importan los que enfermaron **ayer**. Eso es una cola: búsqueda en anchura.»
+
+«Nodo: un tomate. Arista: los que se tocan. Y empiezo con **todos** los enfermos en la cola, no con uno: avanzan a la vez.»
+
+**Escribir.**
+
+```text
+sanos = cuantos 1 hay
+cola = todas las casillas con 2
+dias = 0
+mientras haya cola y sanos > 0:
+    dias += 1
+    repite tantas veces como casillas tiene la cola ahora:
+        saca una
+        para cada vecina con 1:
+            ponle 2                # se marca al meterla
+            sanos -= 1
+            métela en la cola
+devuelve dias si sanos == 0, si no -1
+```
+
+**Probar.** «Con [2, 1, 1], [1, 1, 0], [0, 1, 1]: 6 sanos. Día 1: caen 2. Día 2: 2. Día 3: 1. Día 4: 1. Quedan 0: son **4** días. Con [0, 2]: sanos 0, no entra en el bucle, 0 días. Con [1]: la cola está vacía y quedan sanos: −1.»
+
+**Cerrar.** «Cada casilla entra una vez: O(f·c) de tiempo y de memoria. Estoy cambiando el huerto que me dieron; si no debo, uso una copia.»
+
+## Compara
+
+- La condición `sanos > 0` en el bucle parece un detalle. Sin ella, la última tanda de la cola suma un día **de más**. Es el fallo más frecuente en este problema.
+- La cuenta de sanos da gratis la respuesta de «¿se libra alguno?». Sin ella hay que repasar todo el huerto al final.
+- La frase «solo importan los de ayer» es la que convierte una simulación en un algoritmo.
+
+El problema del banco es [Las naranjas podridas](/problemas/naranjas-podridas).
+
+## Y si ahora…
+
+Quien entrevista suele cambiar algo al final. Piensa treinta segundos cada una:
+
+- **¿Y si en diagonal tardase dos días?** Los pasos ya no cuestan igual: Dijkstra.
+- **¿Y si puedes curar un tomate antes de empezar?** Prueba a quitar cada enfermo y repite. Di el costo.
+- **¿Y si el huerto tiene mil millones de casillas y tres enfermos?** Guarda solo los tomates, en un conjunto, y no la cuadrícula.
+
+## Dudas frecuentes
+
+**¿Podría hacerse en profundidad?** Con cuidado, guardando la distancia mínima de cada uno y volviendo a pasar si mejora. Cuesta mucho más y es fácil equivocarse. Di por qué no lo eliges.
+
+<Ojo>
+
+**Cuenta las casillas de la tanda antes de empezarla.** Si preguntas el tamaño de la cola mientras metes, mezclas los días.
+
+</Ojo>
+
+## En resumen
+
+- Traduce: **nodo**, **arista**, qué me piden.
+- Si varias cosas avanzan a la vez, **todas** a la cola.
+- Prepárate para el «¿y si ahora…?».

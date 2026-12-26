@@ -1,0 +1,111 @@
+---
+minutos: 12
+resumen: "Encontrar una solución puede costar siglos y comprobarla, un instante. ¿Es casualidad? Nadie lo sabe."
+preguntas:
+  - pregunta: "¿Qué problemas están en NP?"
+    opciones:
+      - texto: "Los que no son polinomiales"
+      - texto: "Aquellos en los que un sí se puede comprobar rápido"
+        bien: true
+      - texto: "Los que no tienen solución"
+    explica: "NP no significa «no polinomial»."
+  - pregunta: "Un problema de P, ¿está en NP?"
+    opciones:
+      - texto: "Sí"
+        bien: true
+      - texto: "No"
+      - texto: "Depende"
+    explica: "Si lo resuelves rápido, comprobarlo es resolverlo otra vez."
+  - pregunta: "¿Qué falta en «no hay ningún grupo que sume 130»?"
+    opciones:
+      - texto: "Nada"
+      - texto: "Una prueba corta que se pueda comprobar rápido"
+        bien: true
+      - texto: "El objetivo"
+    explica: "El «sí» se enseña; el «no» es otra historia."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+En la [historia de los algoritmos](/empezar-bien/historia-de-los-algoritmos/p-contra-np) conociste la pregunta del millón de dólares. Ahora ya sabes programar las dos partes, así que vamos a verla **por dentro**.
+
+Ocho números: 14, 23, 8, 31, 17, 42, 5 y 29. ¿Hay unos cuantos que sumen **130** justos?
+
+## Míralo paso a paso
+
+<Dibujo id="dur-verifica" />
+
+## La idea
+
+Son **dos** programas:
+
+- **Buscar**: probar grupos hasta dar con uno. Hay 2ⁿ.
+- **Comprobar**: alguien te da un grupo. Sumas y miras. Son n pasos.
+
+A lo que te dan para comprobar se le llama **certificado**. Aquí, el grupo de números. En un sudoku, el tablero lleno. En un laberinto, el camino.
+
+- **P**: el problema se **resuelve** en tiempo polinomial.
+- **NP**: si la respuesta es sí, hay un certificado que se **comprueba** en tiempo polinomial.
+
+## El código
+
+<ElCodigo algoritmo="dificil-verifica" />
+
+Buscar gastó 235 intentos. Comprobar, uno. Con 60 números, buscar puede pedir un trillón de intentos; comprobar, 60 sumas como mucho.
+
+## ¿Qué quiere decir la N?
+
+**No** es «no polinomial». Es «**no determinista**»: imagina una máquina con tanta suerte que siempre adivina el certificado a la primera. Solo tendría que comprobarlo. NP es lo que esa máquina afortunada resuelve rápido.
+
+## Preguntas de sí o no
+
+P y NP hablan de problemas de **decisión**: los que se responden con sí o no. ¿Y si quieres **el mejor**? Se le pone un límite:
+
+| Quiero | Pregunta de sí o no |
+|---|---|
+| El recorrido más corto | ¿Hay uno de 100 km o menos? |
+| Las menos cámaras posibles | ¿Bastan 3? |
+
+Si puedes contestar rápido la de sí o no, puedes hallar el mejor: prueba límites con [búsqueda binaria](/buscar-y-ordenar/busqueda/busqueda-por-la-respuesta). Así que no se pierde nada importante.
+
+## El «no» es distinto
+
+Si **hay** grupo, te lo enseño y te convences. Si **no hay**, ¿qué te enseño? ¿Los 2ⁿ grupos fallidos? No se conoce ningún certificado corto para eso. NP habla solo del **sí**.
+
+## La gran pregunta
+
+Todo P está dentro de NP. ¿Son **iguales**? Es decir: si comprobar es fácil, ¿resolver también lo es, y no hemos encontrado cómo?
+
+La mayoría cree que no son iguales. Pero en más de cincuenta años nadie lo ha demostrado, ni en un sentido ni en otro.
+
+Ya ha habido sorpresas. Saber si un número es **primo** no se supo que estaba en P hasta 2002, cuando lo demostraron tres investigadores de la India: Agrawal, Kayal y Saxena.
+
+## Inténtalo
+
+Haz de comprobador. Alguien presume de un recorrido corto. No te fíes.
+
+<Construyelo ejercicio="comprueba-el-recorrido" pide="Tres cosas: que estén todas las ciudades, que no se repita ninguna y que la suma, con la vuelta, no pase del límite." />
+
+Nota lo fácil que es, frente a **encontrar** ese recorrido.
+
+## Dudas frecuentes
+
+**Si P fuera igual a NP, ¿qué pasaría?** Muchísimos problemas de reparto, diseño y horarios serían fáciles. Y buena parte de la criptografía actual dejaría de ser segura, porque se apoya en que comprobar una clave es fácil y encontrarla no.
+
+**¿Hay problemas que ni siquiera están en NP?** Sí. Por ejemplo, saber quién gana una partida de ajedrez generalizado a tableros de cualquier tamaño: ni enseñando la estrategia se comprueba rápido.
+
+<Ojo>
+
+**Un comprobador perezoso es un comprobador roto.** Si solo miras el largo y no que estén todas las ciudades, un «recorrido» de cero kilómetros pasa la prueba.
+
+</Ojo>
+
+## En resumen
+
+- **P**: resolver rápido. **NP**: comprobar un sí rápido.
+- Lo que se comprueba se llama **certificado**.
+- Si son iguales o no es la gran pregunta **abierta**.

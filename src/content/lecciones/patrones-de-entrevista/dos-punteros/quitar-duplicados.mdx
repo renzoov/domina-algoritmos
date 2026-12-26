@@ -1,0 +1,109 @@
+---
+minutos: 9
+resumen: "Uno lee y otro escribe. Así se limpia una lista sobre sí misma, sin crear otra."
+preguntas:
+  - pregunta: "¿Qué marca el puntero que escribe?"
+    opciones:
+      - texto: "Dónde va el próximo que se quede"
+        bien: true
+      - texto: "El último que se leyó"
+      - texto: "El final de la lista"
+    explica: "Todo lo de su izquierda ya está limpio."
+  - pregunta: "¿Por qué nunca se pisa un dato sin leer?"
+    opciones:
+      - texto: "Porque se hace una copia"
+      - texto: "Porque el que escribe nunca adelanta al que lee"
+        bien: true
+      - texto: "Porque la lista está ordenada"
+    explica: "Escribe uno, como mucho, por cada uno que lee."
+  - pregunta: "¿Qué devuelve la función?"
+    opciones:
+      - texto: "La lista nueva"
+      - texto: "Nada"
+      - texto: "Cuántos elementos valen"
+        bien: true
+    explica: "Lo que hay detrás son restos."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+`1 1 2 2 2 5`. Ordenada y con repetidos. Quieres dejar uno de cada, **en la misma lista**.
+
+Un conjunto lo resolvería, con otra tanta memoria. Borrar los repetidos según aparecen parece barato, pero cada borrado **mueve todo lo de detrás**: [`O(n²)`](/estructuras-lineales/arreglos/insertar-y-borrar) en total.
+
+## Míralo paso a paso
+
+<Dibujo id="dos-unicos" />
+
+## La idea
+
+No borres nada. **Escribe encima.**
+
+- **lee** recorre toda la lista, de uno en uno.
+- **escribe** marca dónde va el próximo que se quede.
+
+Si lo que se lee es distinto de lo último que se quedó, se copia en «escribe» y este avanza. Si es igual, no pasa nada: «lee» sigue solo.
+
+## El código
+
+<ElCodigo algoritmo="dos-unicos" />
+
+| Lee | Último que se quedó | Qué pasa | Lista |
+|---|---|---|---|
+| 1 | ninguno | se escribe en 0 | **1** 1 2 2 2 5 |
+| 1 | 1 | se salta | **1** 1 2 2 2 5 |
+| 2 | 1 | se escribe en 1 | **1 2** 2 2 2 5 |
+| 2 | 2 | se salta | |
+| 2 | 2 | se salta | |
+| 5 | 2 | se escribe en 2 | **1 2 5** 2 2 5 |
+
+Devuelve 3. Los tres primeros valen. Lo de detrás son restos, y no importan.
+
+## Por qué funciona
+
+El invariante: **lo que hay antes de «escribe» está limpio y en orden**. Y «escribe» nunca adelanta a «lee», porque se escribe uno, como mucho, por cada uno leído. Por eso nunca pisa algo que falte por leer.
+
+Se compara con `xs[escribe - 1]`, el último **que se quedó**, y no con el anterior de la lista. Aquí daría lo mismo. En la variante de abajo, no.
+
+## Cuánto cuesta
+
+Una pasada: **`O(n)`**. Memoria: **`O(1)`**.
+
+## La plantilla
+
+Cambia solo la condición y tienes media docena de problemas:
+
+| Problema | Se queda si… |
+|---|---|
+| Quitar repetidos | es distinto del último que se quedó |
+| Quitar todos los 7 | no es un 7 |
+| Llevar los ceros al final | no es cero; después se rellena con ceros |
+| Dejar **dos** de cada uno | es distinto del **penúltimo** que se quedó |
+
+La última es la favorita de las entrevistas, y parece difícil hasta que ves el truco. La lista está ordenada. Si el nuevo es igual al **penúltimo** que se quedó, el último también lo es: ya hay dos.
+
+<Construyelo ejercicio="deja-dos-de-cada" pide="Los dos primeros se quedan siempre. Después, compara con xs[escribe − 2]." />
+
+## Dudas frecuentes
+
+**¿Y si no está ordenada?** Los iguales no están juntos, y este truco no los ve. Necesitas un conjunto, o ordenar antes.
+
+**¿Por qué devuelve un número y no la lista?** En muchos lenguajes un arreglo no puede encoger. El número dice hasta dónde vale. En Python o JavaScript puedes recortar al final.
+
+**¿Lo trae hecho el lenguaje?** Go, con `slices.Compact`, y Rust, con `dedup`. Hacen justo esto.
+
+<Ojo>
+
+**No borres dentro del ciclo que recorre la lista.** Además de lento, se salta elementos: al borrar el 3, el 4 ocupa su sitio, y el ciclo pasa al siguiente sin mirarlo.
+
+</Ojo>
+
+## En resumen
+
+- Uno **lee** todos y otro **escribe** los que se quedan.
+- El que escribe **nunca adelanta** al que lee.
+- Cambiando la condición salen muchos problemas.

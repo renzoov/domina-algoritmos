@@ -1,0 +1,107 @@
+---
+minutos: 13
+resumen: "Llega un servidor nuevo y solo se muda una quinta parte de los datos, no casi todos. Basta con poner los servidores en un círculo."
+preguntas:
+  - pregunta: "Repartes con «hash módulo 4» y pasas a 5 servidores. ¿Cuántas claves cambian de sitio?"
+    opciones:
+      - texto: "Una de cada cinco"
+      - texto: "La mitad"
+      - texto: "Unas cuatro de cada cinco"
+        bien: true
+    explica: "Solo se quedan las que dan el mismo resto con 4 y con 5."
+  - pregunta: "En el anillo, ¿a qué servidor va una clave?"
+    opciones:
+      - texto: "Al primero que encuentra siguiendo el círculo"
+        bien: true
+      - texto: "Al más cercano por cualquier lado"
+      - texto: "Al que tiene menos"
+    explica: "Siempre en el mismo sentido."
+  - pregunta: "¿Para qué cada servidor se pone en cien sitios?"
+    opciones:
+      - texto: "Por si se cae"
+      - texto: "Para que el reparto quede igualado"
+        bien: true
+      - texto: "Para buscar más rápido"
+    explica: "Con un solo punto, unos tendrían un trozo enorme y otros casi nada."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tus datos no caben en una máquina. Los repartes entre **cuatro**. ¿Cómo sabes en cuál está cada clave?
+
+Como en una [tabla hash](/estructuras-lineales/tablas-hash/funciones-hash): calcula el hash y toma el **resto** entre 4. Perfecto, hasta que llega el **quinto** servidor. Ahora el resto es entre 5, y casi todas las claves cambian de sitio.
+
+En una tabla hash, recolocar todo es mover cosas dentro de la memoria. Aquí es enviar **terabytes por la red**, con la gente esperando.
+
+## Míralo paso a paso
+
+<Dibujo id="dst-anillo" />
+
+## La idea
+
+Imagina un **círculo** con todos los hashes posibles, como la esfera de un reloj.
+
+1. Pon cada **servidor** en el sitio que diga el hash de su nombre.
+2. Pon cada **clave** en el sitio que diga el suyo.
+3. A cada clave le toca el **primer servidor** que encuentra avanzando. Después del último, vuelta al principio.
+
+Si llega un servidor nuevo, cae en un punto del círculo y solo se queda con las claves que tiene **justo detrás**. Eran todas de un mismo vecino. Los demás no se enteran.
+
+¿Se va uno? Sus claves pasan al siguiente. Nada más se mueve.
+
+## Muchos puntos por servidor
+
+Con un punto cada uno, el azar deja trozos muy desiguales. Y si uno cae, **todo** su trabajo va a un solo vecino, que puede caer detrás.
+
+El arreglo: cada servidor se pone en **muchos** sitios, con nombres como `A#0`, `A#1`, `A#2`… Los trozos se compensan, y al caer uno, sus claves se reparten entre todos. Se llaman **nodos virtuales**. De paso, una máquina el doble de potente puede llevar el doble de puntos.
+
+## El código
+
+<ElCodigo algoritmo="distri-anillo" />
+
+Mil claves, y llega el quinto:
+
+| Reparto | Claves que se mudan |
+|---|---|
+| Con el resto | **796** |
+| Con el anillo | **175** |
+
+Lo justo sería 200, una de cada cinco: el nuevo tiene que llevarse su parte. No se puede mover mucho menos.
+
+## Cuánto cuesta
+
+Buscar es una [búsqueda binaria](/buscar-y-ordenar/busqueda/busqueda-binaria) entre los puntos: `O(log(s × copias))`. Con 100 servidores y 100 copias, 10.000 puntos: 14 pasos.
+
+La idea la publicaron **David Karger** y otros en 1997, para repartir páginas web entre cachés. Hoy la usan bases de datos como Cassandra y DynamoDB, con variantes.
+
+## Con copias de seguridad
+
+Si quieres cada dato en **tres** máquinas, sigue el círculo y coge los tres primeros servidores **distintos**. Cuidado con los nodos virtuales: dos puntos seguidos pueden ser de la misma máquina, y entonces no hay copia.
+
+## Inténtalo
+
+Los puntos ya están puestos y ordenados.
+
+<Construyelo ejercicio="a-que-servidor-le-toca" pide="Para cada clave, el primer punto con sitio mayor o igual. Si no hay, el primero de la lista. Después prueba con búsqueda binaria." />
+
+## Dudas frecuentes
+
+**¿Quién guarda el círculo?** Todos los que lo necesiten. Es pequeño: una lista de servidores. El problema es que **todos tengan la misma**, y de eso va [consenso](/mas-alla/algoritmos-en-sistemas-distribuidos/consenso).
+
+**¿Y si una clave es muy popular?** El anillo reparte **claves**, no trabajo. Si todo el mundo pide la misma, su servidor sufre. Se arregla con copias o con una caché delante.
+
+<Ojo>
+
+**No uses el hash que trae tu lenguaje para esto.** En Python, el de los textos cambia **en cada ejecución**. Dos máquinas darían sitios distintos a la misma clave. Usa uno fijo y conocido.
+
+</Ojo>
+
+## En resumen
+
+- Servidores y claves en el **mismo círculo**.
+- Al llegar uno, solo se muda **su parte**.
+- Muchos puntos por servidor para **igualar**.

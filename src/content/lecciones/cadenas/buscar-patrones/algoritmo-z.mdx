@@ -1,0 +1,119 @@
+---
+minutos: 11
+resumen: "Para cada posición, cuántas letras coinciden con el principio. Una tabla fácil de usar que se llena en O(n)."
+preguntas:
+  - pregunta: "¿Qué dice z[i]?"
+    opciones:
+      - texto: "Cuántas veces sale la letra i"
+      - texto: "Cuántas letras desde i son iguales a las del principio"
+        bien: true
+      - texto: "Dónde está la letra i por última vez"
+    explica: "z[5] = 4 quiere decir que las 4 letras desde la 5 son las 4 primeras."
+  - pregunta: "¿Cómo se usa para buscar un patrón?"
+    opciones:
+      - texto: "Se calcula la tabla de patrón + separador + texto"
+        bien: true
+      - texto: "Se calcula la tabla del texto solo"
+      - texto: "Se comparan dos tablas"
+    explica: "Donde z valga m, ahí está el patrón."
+  - pregunta: "Dentro de un tramo ya comprobado, ¿qué se hace?"
+    opciones:
+      - texto: "Comparar de nuevo"
+      - texto: "Poner 0"
+      - texto: "Copiar el valor de la posición equivalente del principio"
+        bien: true
+    explica: "El tramo es una copia exacta del principio."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+KMP funciona, pero su tabla habla de bordes, y cuesta imaginarla. ¿Hay una tabla que conteste una pregunta **más directa**? Por ejemplo: desde aquí, ¿cuánto se parece el texto a su propio principio?
+
+## Míralo paso a paso
+
+<Dibujo id="pat-z" />
+
+## La idea
+
+Para cada posición i, `z[i]` es cuántas letras seguidas, empezando en i, son iguales a las primeras del texto. Con «ABABCABAB»:
+
+| Posición | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|---|
+| Letra | A | B | A | B | C | A | B | A | B |
+| z | 9 | 0 | 2 | 0 | 0 | **4** | 0 | 2 | 0 |
+
+En la 5 hay un 4: «ABAB» es igual al principio. En la 2 hay un 2: «AB» coincide, y después la C no es A. La primera vale siempre el texto entero.
+
+Calcularla comparando desde cada posición costaría `O(n²)`. El truco es no comparar lo que ya se sabe.
+
+Al calcular la posición 5 descubriste que **las posiciones 5 a 8 son una copia de las 0 a 3**. Ese es el **tramo conocido**. Cuando llegues a la 7, está dentro: equivale a la 2. Y z[2] = 2. ¡Ya lo tienes!
+
+- Si la copia **cabe** dentro del tramo, ese es el valor.
+- Si **llega al borde** del tramo, más allá no sabes nada: se sigue comparando desde ahí.
+
+## El código
+
+<ElCodigo algoritmo="patron-z" />
+
+El `min` es el centro de todo. En la posición 7, el tramo acaba en la 9, sin incluirla: quedan 9 − 7 = 2. La equivalente, la 2, vale 2. Se copia min(2, 2) = 2. Después el ciclo intenta crecer, pero el texto se ha acabado.
+
+¿Por qué no copiar sin más `z[i − izq]`? Porque podría hablar de letras que están **fuera** del tramo, y esas aún no se han leído.
+
+## Buscar un patrón
+
+Junta el patrón, un signo que no salga en ninguno de los dos, y el texto:
+
+```
+ana#banana
+```
+
+Calcula su tabla Z. Donde valga **3**, el largo del patrón, el texto coincide con el principio: ahí está «ana».
+
+| Texto | b | a | n | a | n | a |
+|---|---|---|---|---|---|---|
+| z | 0 | **3** | 0 | **3** | 0 | 1 |
+
+Posiciones 1 y 3 del texto. El signo # impide que una coincidencia pase de largo y valga más de 3.
+
+## Cuánto cuesta
+
+**`O(n)`**. Cada comparación que acierta empuja el final del tramo un puesto a la derecha, y ese final nunca retrocede: n aciertos como mucho. Y cada posición falla una vez como mucho. En total, 2n.
+
+Para buscar, `O(n + m)`, como KMP. La memoria es algo mayor, porque la tabla incluye el texto.
+
+## ¿KMP o Z?
+
+| | KMP | Z |
+|---|---|---|
+| Qué mira | Lo que **acaba** en i | Lo que **empieza** en i |
+| Memoria al buscar | O(m) | O(n + m) |
+| Texto que llega poco a poco | Sí | No |
+| Fácil de recordar | Regular | Más |
+
+Las dos tablas saben lo mismo, y una se puede convertir en la otra. Usa la que entiendas mejor.
+
+## Inténtalo
+
+<Construyelo ejercicio="principio-y-final" pide="Con la tabla Z sale solo: el trozo que empieza en i llega hasta el final justo cuando i + z[i] es el largo del texto." />
+
+## Dudas frecuentes
+
+**¿Qué separador uso?** Uno que no pueda aparecer. Si el texto puede tener de todo, trabaja con números y usa −1.
+
+**¿Tiene un nombre mejor?** No: se llama así, función Z o algoritmo Z.
+
+<Ojo>
+
+**Actualiza el tramo solo si llega más lejos.** Si lo cambias siempre, un tramo corto sustituye a uno largo y se pierde lo que ya sabías. El resultado sigue siendo correcto, pero vuelve a costar `O(n²)`.
+
+</Ojo>
+
+## En resumen
+
+- **z[i]**: cuánto se parece, desde i, al principio.
+- Dentro del tramo conocido **se copia**; en el borde se compara.
+- Para buscar: **patrón # texto**, y mirar dónde vale m.

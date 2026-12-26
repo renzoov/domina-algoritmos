@@ -1,0 +1,108 @@
+---
+minutos: 13
+resumen: "Otro generador con otra personalidad. Tira paredes sueltas por todo el tablero hasta que todo queda unido."
+preguntas:
+  - pregunta: "¿Cuándo se tira una pared?"
+    opciones:
+      - texto: "Siempre"
+      - texto: "Si a los dos lados hay zonas que aún no están unidas"
+        bien: true
+      - texto: "Si está en el borde"
+    explica: "Si ya lo están, tirarla haría una vuelta."
+  - pregunta: "¿Qué estructura dice si dos celdas están en la misma zona?"
+    opciones:
+      - texto: "Unión-búsqueda"
+        bien: true
+      - texto: "Una pila"
+      - texto: "Un montículo"
+    explica: "Casi en tiempo constante."
+  - pregunta: "¿Por qué se llama Kruskal si las paredes no tienen peso?"
+    opciones:
+      - texto: "Por error"
+      - texto: "Porque es como darle a cada una un peso al azar y tomarlas por orden"
+        bien: true
+      - texto: "Porque lo inventó para laberintos"
+    explica: "Barajar es ordenar por un peso aleatorio."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+Los laberintos del topo se parecen entre sí: un pasillo larguísimo y pocas dudas. Quieres otros, con muchos desvíos cortos.
+
+Y ya sabes que cualquier **árbol** que una todas las celdas vale. Conoces otro algoritmo que hace árboles: [Kruskal](/grafos/arboles-de-expansion-minima/kruskal).
+
+## Míralo paso a paso
+
+<Dibujo id="pro-laberinto" />
+
+Elige **Kruskal**. No hay topo. Se abren huecos por todas partes y las zonas de color se van juntando.
+
+## La idea
+
+1. Cada celda es una **zona** ella sola.
+2. Haz una lista con todas las paredes interiores y **barájala**.
+3. Para cada pared: ¿a sus lados hay zonas distintas? Tírala y únelas. ¿Es la misma zona? Déjala, porque abrirla daría una vuelta en círculo.
+
+Al final hay una sola zona. Y exactamente n − 1 paredes tiradas, porque cada una juntó dos zonas en una.
+
+En el Kruskal de verdad, las aristas se toman de menor a mayor peso. Barajar es lo mismo que darles un peso **al azar**.
+
+## El código
+
+<Parte proyecto="proyecto-7" parte="kruskal" />
+
+`jefe` es la [unión-búsqueda](/arboles/union-busqueda/unir-y-buscar): sube hasta el que manda y de paso acorta el camino.
+
+## Barajar bien
+
+La baraja recorre la lista desde el final y cambia cada elemento con uno al azar de los que quedan, él incluido. Es la de Fisher y Yates, y todas las ordenaciones salen con la misma probabilidad.
+
+Lo de `azar(i + 1)` tiene su importancia. Con `azar(n)` en cada paso, unas ordenaciones saldrían más que otras. Lo viste en [números aleatorios](/tecnicas-de-diseno/algoritmos-con-numeros/numeros-aleatorios).
+
+## En el programa
+
+<Consola proyecto="proyecto-7" prueba="2-kruskal" />
+
+El mismo tamaño y la misma semilla que en la lección anterior. Los dos tienen 29 pasillos, pero aquí hay **8 callejones** y allí, 5.
+
+## Cuál elegir
+
+| | DFS | Kruskal |
+|---|---|---|
+| Pasillos | largos y retorcidos | cortos, con muchos desvíos |
+| Callejones | cerca del 10 % de las celdas | cerca del 30 % |
+| Camino a la salida | muy largo | mucho más directo |
+| Dudas al recorrerlo | pocas | muchas |
+
+¿Cuál es más difícil? Para una persona, en el de DFS te pierdes por **largo**; en el de Kruskal, por **decisiones**.
+
+## Tu turno
+
+La orden `kruskal semilla filas columnas`. Prueba 2. Para que coincida, la lista de paredes antes de barajar va por celdas, de la 0 en adelante. De cada una, primero la pared de la **derecha** y luego la de **abajo**.
+
+## Otros generadores
+
+- **Prim aleatorio**: una sola zona que crece por un borde al azar. Muchísimos callejones cortos.
+- **Wilson**: paseos al azar que se borran si se cruzan consigo mismos. Todos los laberintos posibles salen con la **misma** probabilidad. Ni DFS ni Kruskal lo cumplen.
+
+## Dudas frecuentes
+
+**¿Puedo parar en cuanto haya n − 1 pasillos?** Sí, y ahorras tiempo. Las que quedan se van a quedar en pie de todos modos.
+
+**¿Y con celdas de seis lados?** El algoritmo no cambia nada. Solo cambia la función que dice quiénes son vecinas, y el dibujo.
+
+<Ojo>
+
+**Las paredes del borde no entran en la lista.** Al otro lado no hay nadie. Si las metes, buscarás el jefe de una celda que no existe.
+
+</Ojo>
+
+## En resumen
+
+- Barajar las paredes y tirar las que **separan zonas**.
+- Unión-búsqueda dice si ya están unidas.
+- Más **desvíos** y caminos más cortos que con DFS.

@@ -1,0 +1,124 @@
+---
+minutos: 13
+resumen: "«Lo más largo que acaba justo aquí». Una frase que resuelve una familia entera, a veces después de ordenar."
+preguntas:
+  - pregunta: "¿En qué se diferencia una subsecuencia de un tramo?"
+    opciones:
+      - texto: "Puede saltarse elementos"
+        bien: true
+      - texto: "Va ordenada"
+      - texto: "Es más corta"
+    explica: "Mantiene el orden, pero no hace falta que sean seguidos."
+  - pregunta: "¿Qué frase sirve casi siempre para d[i]?"
+    opciones:
+      - texto: "Lo mejor de toda la lista"
+      - texto: "Lo mejor que acaba justo en el elemento i"
+        bien: true
+      - texto: "Lo mejor que empieza en 0"
+    explica: "Así sabes con qué hay que comparar al siguiente."
+  - pregunta: "Dos cajas con el mismo ancho. ¿Cuál va antes al ordenar?"
+    opciones:
+      - texto: "La más baja"
+      - texto: "Da igual"
+      - texto: "La más alta"
+        bien: true
+    explica: "Así nunca parecerá que una cabe en la otra."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Cinco cajas, con su ancho y su alto. Una cabe en otra si es **más pequeña en las dos medidas**. ¿Cuántas puedes meter, una dentro de otra?
+
+Con 5×4, 6×4, 6×7, 2×3 y 4×8: la 2×3 en la 5×4, y esa en la 6×7. **Tres**.
+
+## Míralo paso a paso
+
+<Dibujo id="pdi-cajas" />
+
+## La familia
+
+Una **subsecuencia** es lo que queda al tachar elementos sin cambiar el orden. La frase de la familia:
+
+**d[i] = lo mejor que acaba justo en el elemento i**
+
+¿Por qué «acaba en i» y no «usando los i primeros»? Porque para añadir otro necesitas saber **con quién se compara**: con el último. Si solo sabes que hay una subida de 3 en algún sitio, no sabes si el siguiente la alarga.
+
+La respuesta es la mejor de **todas** las casillas, no la última. Es un descuido muy común.
+
+## De cajas a números
+
+Las cajas no vienen en ningún orden: puedes ponerlas como quieras. **Ordénalas por ancho.** Ahora, una caja solo puede ir dentro de otra que esté más a la derecha. Y solo queda mirar los altos: buscar la [subsecuencia creciente más larga](/tecnicas-de-diseno/programacion-dinamica-clasica/subsecuencia-creciente-mas-larga).
+
+Un problema de dos medidas se ha quedado en uno de una. Ordenar por una medida para olvidarse de ella es un truco que vale mucho.
+
+## El empate, que es la trampa
+
+6×4 y 6×7 tienen el mismo ancho: **ninguna cabe en la otra**. Si van en el orden 4, 7, el algoritmo ve una subida y cree que sí.
+
+Se arregla poniendo, a igual ancho, **la más alta antes**: 7, 4. Ahora baja, y nunca podrá elegir las dos.
+
+## El código
+
+<ElCodigo algoritmo="pdin-cajas" />
+
+Orden: 2×3, 4×8, 5×4, 6×7, 6×4. Altos: 3, 8, 4, 7, 4.
+
+| Alto | Finales | |
+|---|---|---|
+| 3 | 3 | empieza |
+| 8 | 3 8 | alarga |
+| 4 | 3 **4** | sustituye al 8 |
+| 7 | 3 4 7 | alarga |
+| 4 | 3 4 7 | igual |
+
+Tres finales: tres cajas.
+
+## Qué guarda «finales»
+
+En la posición k, el **menor alto** en que puede acabar una fila de k + 1 cajas. Cuanto más bajo, más fácil será alargarla. Esa lista está siempre en orden, y por eso se puede buscar en ella con [búsqueda binaria](/buscar-y-ordenar/busqueda/busqueda-binaria).
+
+Ojo: `finales` **no es la solución**. Aquí se parece por casualidad. Es una colección de finales de filas distintas. Su **largo** sí es la respuesta.
+
+## Cuánto cuesta
+
+Ordenar y buscar: **`O(n log n)`**. La versión sencilla, comparando cada una con todas las anteriores, es `O(n²)`, y en una entrevista sirve muy bien para empezar.
+
+## La familia, en una tabla
+
+| Pregunta | d[i], acabando en i |
+|---|---|
+| La subida más larga | 1 + la mejor de los menores |
+| La subida que más **suma** | x + la mejor de los menores |
+| **Cuántas** subidas son las más largas | dos listas: largo y cuántas |
+| La cadena donde cada uno divide al siguiente | ordena, y 1 + la mejor de sus divisores |
+| Sube y baja | dos listas: la última subió, la última bajó |
+
+## Inténtalo
+
+Lo más largo que va **subiendo y bajando**. Hacen falta dos valores: lo mejor si el último paso **subió** y lo mejor si **bajó**.
+
+<Construyelo ejercicio="sube-y-baja" pide="Si sube, sube = baja + 1. Si baja, baja = sube + 1. Si es igual, nada. Empiezan los dos en 1." />
+
+Sale en una sola pasada, `O(n)`. No siempre hace falta mirar a todos los de antes.
+
+## Dudas frecuentes
+
+**¿Puedo girar las cajas?** Pregúntalo. Si se puede, pon cada una con el lado menor primero y sigue igual.
+
+**¿Y con tres medidas?** Ordenar elimina una, y quedan dos: ya no basta con los finales. Se usa la versión `O(n²)`.
+
+<Ojo>
+
+**«Creciente» puede dejar repetir o no.** Si 4, 4 cuenta como subida, la búsqueda binaria cambia: hay que buscar el primer final **mayor**, no el primero mayor o igual. Pregunta antes.
+
+</Ojo>
+
+## En resumen
+
+- **d[i]: lo mejor que acaba en i.** La respuesta, la mejor de todas.
+- Con dos medidas, **ordena por una**.
+- En los empates, **al revés**.

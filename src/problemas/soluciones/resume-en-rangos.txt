@@ -1,0 +1,96 @@
+%% python
+def en_rangos(numeros):
+    rangos = []
+    for x in numeros:
+        if rangos and rangos[-1][1] == x - 1:
+            rangos[-1][1] = x               # sigue al último: el tramo crece
+        else:
+            rangos.append([x, x])
+    return ",".join(str(a) if a == b else f"{a}-{b}" for a, b in rangos)
+%% javascript
+function enRangos(numeros) {
+  const rangos = [];
+  for (const x of numeros) {
+    const ultimo = rangos.at(-1);
+    if (ultimo && ultimo[1] === x - 1) ultimo[1] = x; // sigue al último: el tramo crece
+    else rangos.push([x, x]);
+  }
+  return rangos.map(([a, b]) => (a === b ? `${a}` : `${a}-${b}`)).join(",");
+}
+%% typescript
+function enRangos(numeros: number[]): string {
+  const rangos: number[][] = [];
+  for (const x of numeros) {
+    const ultimo = rangos.at(-1);
+    if (ultimo && ultimo[1] === x - 1) ultimo[1] = x; // sigue al último: el tramo crece
+    else rangos.push([x, x]);
+  }
+  return rangos.map(([a, b]) => (a === b ? `${a}` : `${a}-${b}`)).join(",");
+}
+%% java
+import java.util.*;
+
+static String enRangos(int[] numeros) {
+    var rangos = new StringJoiner(",");
+    for (int i = 0; i < numeros.length; i++) {
+        int a = numeros[i];
+        while (i + 1 < numeros.length && numeros[i + 1] == numeros[i] + 1) i++; // el tramo crece
+        rangos.add(a == numeros[i] ? "" + a : a + "-" + numeros[i]);
+    }
+    return rangos.toString();
+}
+%% csharp
+static string EnRangos(int[] numeros)
+{
+    var rangos = new List<string>();
+    for (int i = 0; i < numeros.Length; i++)
+    {
+        int a = numeros[i];
+        while (i + 1 < numeros.Length && numeros[i + 1] == numeros[i] + 1) i++; // el tramo crece
+        rangos.Add(a == numeros[i] ? $"{a}" : $"{a}-{numeros[i]}");
+    }
+    return string.Join(",", rangos);
+}
+%% go
+import (
+	"fmt"
+	"strings"
+)
+
+func enRangos(numeros []int) string {
+	rangos := []string{}
+	for i := 0; i < len(numeros); i++ {
+		a := numeros[i]
+		for i+1 < len(numeros) && numeros[i+1] == numeros[i]+1 {
+			i++ // el tramo crece
+		}
+		if a == numeros[i] {
+			rangos = append(rangos, fmt.Sprint(a))
+		} else {
+			rangos = append(rangos, fmt.Sprintf("%d-%d", a, numeros[i]))
+		}
+	}
+	return strings.Join(rangos, ",")
+}
+%% rust
+fn en_rangos(numeros: &[i32]) -> String {
+    // chunk_by corta donde dos vecinos no van seguidos
+    let rangos: Vec<String> = numeros
+        .chunk_by(|a, b| a + 1 == *b)
+        .map(|t| match t {
+            [x] => x.to_string(),
+            _ => format!("{}-{}", t[0], t[t.len() - 1]),
+        })
+        .collect();
+    rangos.join(",")
+}
+%% php
+function enRangos(array $numeros): string {
+    $rangos = [];
+    for ($i = 0; $i < count($numeros); $i++) {
+        $a = $numeros[$i];
+        while ($i + 1 < count($numeros) && $numeros[$i + 1] === $numeros[$i] + 1) $i++; // crece
+        $rangos[] = $a === $numeros[$i] ? "$a" : "$a-{$numeros[$i]}";
+    }
+    return implode(',', $rangos);
+}

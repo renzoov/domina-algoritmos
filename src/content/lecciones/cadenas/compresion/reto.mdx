@@ -1,0 +1,83 @@
+---
+titulo: "Reto: el descompresor de corchetes"
+minutos: 25
+resumen: "Elegir el método por los datos, y escribir un descompresor con trozos dentro de trozos."
+preguntas:
+  - pregunta: "¿Qué aprovecha Huffman?"
+    opciones:
+      - texto: "Que unas letras salen más que otras"
+        bien: true
+      - texto: "Que hay trozos repetidos"
+      - texto: "Que los datos están ordenados"
+    explica: "Los trozos repetidos son cosa de LZ77."
+  - pregunta: "En LZ77, ¿qué sale de «a» y (1,4)?"
+    opciones:
+      - texto: "aaaa"
+      - texto: "aaaaa"
+        bien: true
+      - texto: "a4"
+    explica: "La primera, y cuatro copias."
+  - pregunta: "¿Qué método no envía su diccionario y tampoco vuelve atrás en el texto?"
+    opciones:
+      - texto: "LZ77"
+      - texto: "LZW"
+        bien: true
+      - texto: "Huffman"
+    explica: "El que lee lo reconstruye con los números que llegan."
+  - pregunta: "Un archivo no baja de tamaño ni con zip ni con xz. ¿Qué es lo más probable?"
+    opciones:
+      - texto: "Que esté vacío"
+      - texto: "Que sea un texto"
+      - texto: "Que ya esté comprimido o cifrado"
+        bien: true
+    explica: "En los dos casos parece azar."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Última sección de la ruta. Primero se elige, y después se programa.
+
+## Primera parte
+
+<Clasifica titulo="¿Qué usarías?" pide="Piensa si tiene que volver idéntico y qué se repite: iguales seguidos, trozos o nada." opciones={["Rachas", "LZ77 y Huffman", "Con pérdida", "Nada"]} casos={[{ texto: "El código de un programa, para enviarlo a un servidor.", es: "LZ77 y Huffman", porque: "Muchas palabras repetidas, y tiene que volver idéntico." }, { texto: "Un plano en blanco y negro, casi todo blanco, en un aparato con muy poca memoria.", es: "Rachas", porque: "Miles de iguales seguidos, y el método más sencillo de todos." }, { texto: "Las fotos de una tienda, para que la web cargue rápido.", es: "Con pérdida", porque: "Nadie nota un redondeo pequeño, y ocupan diez veces menos." }, { texto: "Una carpeta de videos, para ahorrar disco.", es: "Nada", porque: "Ya están comprimidos: un zip no quitará casi nada." }, { texto: "El registro de un servidor: millones de líneas muy parecidas.", es: "LZ77 y Huffman", porque: "Las líneas repiten trozos largos. Suele quedar en menos de la décima parte." }]} />
+
+## Segunda parte
+
+En este formato, `3[ab]` quiere decir «ab» tres veces: `ababab`. Puede haber unos **dentro de otros**, y letras sueltas: `2[a3[b]]` es `abbbabbb`.
+
+Es un problema habitual en las entrevistas, porque junta casi todo: rachas, números de varias cifras y una estructura que ya conoces.
+
+**Pista 1.** ¿Qué pasa al encontrar un `[` dentro de otro? Hay que dejar a medias lo que llevabas, hacer lo de dentro, y **volver**. ¿Qué estructura guarda lo que se deja a medias?
+
+**Pista 2.** Lleva dos cosas: el texto que estás formando y el número que estás leyendo. Con `[`, guarda los dos en una **pila** y empieza de cero.
+
+**Pista 3.** Con `]`, saca de la pila el texto de antes y su número. El texto nuevo es el de **antes**, seguido del de ahora **repetido**.
+
+<Construyelo ejercicio="entre-corchetes" pide="Cuatro casos por cada signo: cifra, corchete que abre, corchete que cierra y letra. Acumula las cifras: el número puede ser 10." />
+
+Con `2[a3[b]]`:
+
+| Llega | Texto | Pila |
+|---|---|---|
+| 2 [ | (vacío) | («», 2) |
+| a | a | («», 2) |
+| 3 [ | (vacío) | («», 2), («a», 3) |
+| b | b | igual |
+| ] | a + bbb = abbb | («», 2) |
+| ] | «» + abbb dos veces = **abbbabbb** | vacía |
+
+## Mira el costo
+
+¿Es `O(n)`? Con n el tamaño de la **entrada**, no. `9[9[9[9[a]]]]` tiene 13 signos y produce 6561 letras. El costo depende de la **salida**, que puede ser enorme. Es la bomba zip de la lección anterior, en trece letras. Si te lo preguntan en una entrevista, dilo: vale mucho.
+
+## Lo que te llevas
+
+- Comprimir es quitar lo que **se repite** y dar menos bits a lo **frecuente**.
+- Descomprimir es casi siempre **más fácil y más rápido**.
+- Y nada encoge **lo que es azar**.
+
+## Fin de la ruta
+
+Has acabado **Cadenas**. Ya sabes buscar en un texto sin volver atrás, encontrar lo que se repite, describir formas con autómatas y encogerlo todo.
+
+La siguiente ruta es distinta. Casi todo lo que usa ya lo conoces. Lo que enseña es a **reconocerlo**: los patrones que se repiten en las entrevistas. Empieza por el más sencillo y el más útil, los [dos punteros](/patrones-de-entrevista/dos-punteros/la-idea).

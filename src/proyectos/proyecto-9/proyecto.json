@@ -1,0 +1,21 @@
+{
+  "titulo": "Red social: amigos, grados y comunidades",
+  "resumen": "Una red de personas que sugiere amistades, mide a cuántos pasos estáis, descubre grupos y encuentra a las más influyentes.",
+  "ordenes": [
+    { "nombre": "carga", "uso": "carga archivo", "que": "lee un archivo con órdenes amigos y sigue, y contesta personas y amistades" },
+    { "nombre": "amigos", "uso": "amigos a b", "que": "hace amigas a dos personas" },
+    { "nombre": "fuera", "uso": "fuera a b", "que": "deshace la amistad; contesta si o no" },
+    { "nombre": "sigue", "uso": "sigue a b", "que": "a sigue a b, en un solo sentido" },
+    { "nombre": "de", "uso": "de a", "que": "las amistades de a, por orden alfabético" },
+    { "nombre": "datos", "uso": "datos", "que": "personas, amistades y seguimientos" },
+    { "nombre": "comunes", "uso": "comunes a b", "que": "amistades que tienen las dos" },
+    { "nombre": "grados", "uso": "grados a b", "que": "a cuántos pasos están y por quién se pasa" },
+    { "nombre": "alcance", "uso": "alcance a", "que": "cuántas personas hay a cada distancia" },
+    { "nombre": "sugiere", "uso": "sugiere a n", "que": "las n personas con más amistades en común que aún no lo son" },
+    { "nombre": "grupos", "uso": "grupos", "que": "los grupos que no se tocan, del mayor al menor" },
+    { "nombre": "puentes", "uso": "puentes", "que": "las amistades que, si se rompen, parten un grupo" },
+    { "nombre": "influyentes", "uso": "influyentes n", "que": "las n primeras según PageRank, con sus puntos sobre 1000" },
+    { "nombre": "azar", "uso": "azar semilla n", "que": "comprueba n redes inventadas con métodos lentos y seguros" },
+    { "nombre": "mide", "uso": "mide semilla n", "que": "tiempos con n personas y 10 amistades de media" }
+  ]
+}

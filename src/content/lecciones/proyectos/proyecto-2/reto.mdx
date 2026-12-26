@@ -1,0 +1,68 @@
+---
+titulo: "Reto: la carrera de los siete"
+minutos: 35
+resumen: "Adivina quién gana antes de ejecutar, y mejora el que peor queda."
+preguntas:
+  - pregunta: "¿Cuál elegirías si mover un dato costara mil veces más que compararlo?"
+    opciones:
+      - texto: "Selección"
+        bien: true
+      - texto: "Mezcla"
+      - texto: "Burbuja"
+    explica: "Como mucho, un cambio por posición."
+  - pregunta: "Un arreglo de 200 datos hizo 9.704 cambios entre vecinos. ¿Qué mide ese número?"
+    opciones:
+      - texto: "El tiempo"
+      - texto: "Las parejas que estaban al revés"
+        bien: true
+      - texto: "El tamaño"
+    explica: "Cada cambio arregla exactamente una."
+  - pregunta: "¿Qué pasa si un algoritmo escribe en el arreglo sin pasar por el registro?"
+    opciones:
+      - texto: "Nada"
+      - texto: "La animación deja de coincidir con el resultado"
+        bien: true
+      - texto: "Va más lento"
+    explica: "Los pasos ya no cuentan toda la historia."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+
+Siete algoritmos, cuatro tipos de datos y una página que lo enseña todo. Ahora, a usarlo.
+
+## Primera parte
+
+<Clasifica titulo="¿Quién gana?" pide="Elige el que menos comparaciones hará." opciones={["Inserción", "Mezcla", "Selección"]} casos={[{ texto: "Mil ventas por fecha, con tres mal colocadas.", es: "Inserción", porque: "Solo paga por lo desordenado." }, { texto: "Mil números al azar.", es: "Mezcla", porque: "La más cercana al mínimo de comparaciones." }, { texto: "Doscientas cajas muy pesadas: importa moverlas poco.", es: "Selección", porque: "Compara mucho, pero mueve lo mínimo." }, { texto: "Mil datos al revés.", es: "Mezcla", porque: "Cada unión acaba enseguida: un lado entero va delante." }, { texto: "Una lista ordenada a la que se añade uno al final.", es: "Inserción", porque: "Uno solo retrocede hasta su sitio." }]} />
+
+## Segunda parte: pon a competir a dos
+
+1. Genera 60 datos con `datos azar 2026 60`.
+2. Ordénalos con `insercion` y con `shell`. Guarda las dos salidas.
+3. Anima las dos en dos ventanas, a la misma velocidad.
+
+Mira **cómo** se mueven los números pequeños que empiezan a la derecha. En inserción, avanzan paso a paso. En Shell, saltan. Eso es toda la explicación, y se ve en diez segundos.
+
+## Tercera parte: mejora el rápido
+
+Añade un octavo algoritmo, `rapido3`, con la partición en tres.
+
+**Pista 1.** Tres zonas: menores a la izquierda, iguales en medio, mayores a la derecha. Un puntero para cada frontera y otro que recorre.
+
+**Pista 2.** El pivote se mueve al repartir. Guarda en qué posición de la zona de iguales está: el **primero** de los iguales siempre sirve para comparar.
+
+**Pista 3.** Al traer uno de la derecha, **no avances** el que recorre: todavía no sabes qué es.
+
+Comprueba con `compara iguales 2026 200`. Si has bajado de mil comparaciones, lo tienes. Si hace falta, repasa la [partición en tres partes](/buscar-y-ordenar/quicksort/particion-en-tres-partes).
+
+Y añade su prueba al archivo 3, para que nadie, ni tú, lo rompa después.
+
+## Cuarta parte: publícalo
+
+Sube la página, con al menos tres ejemplos ya cargados, y envíasela a alguien que **no programe**. Si entiende cuál es más rápido solo mirando, has ganado.
+
+## Lo que te llevas
+
+- Separar **hacer** de **mostrar**: el algoritmo no sabe que lo miran.
+- **Contar** explica; **cronometrar** confirma.
+- No hay un mejor ordenamiento: hay uno mejor **para esos datos**.
+
+Siguiente: un buscador que te entiende aunque escribas mal. [Proyecto 3](/proyectos/proyecto-3/indice-invertido).

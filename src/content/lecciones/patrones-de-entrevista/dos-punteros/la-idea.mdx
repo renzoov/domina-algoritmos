@@ -1,0 +1,111 @@
+---
+minutos: 10
+resumen: "Dos índices que se mueven con sentido hacen en una pasada lo que dos ciclos hacen en n²."
+preguntas:
+  - pregunta: "¿Qué hace que dos punteros cuesten O(n) y no O(n²)?"
+    opciones:
+      - texto: "Cada puntero solo avanza en un sentido"
+        bien: true
+      - texto: "Hay solo dos números"
+      - texto: "La lista es corta"
+    explica: "Entre los dos se mueven n veces como mucho."
+  - pregunta: "¿Qué suele necesitar la versión de las dos puntas?"
+    opciones:
+      - texto: "Que no haya repetidos"
+      - texto: "Que la lista esté ordenada, o que se sepa qué lado descartar"
+        bien: true
+      - texto: "Que haya un número par de elementos"
+    explica: "Hay que saber qué puntero mover sin dudar."
+  - pregunta: "En el ejemplo de los cuadrados, ¿dónde está siempre el mayor?"
+    opciones:
+      - texto: "En el centro"
+      - texto: "No se sabe"
+      - texto: "En una de las dos puntas"
+        bien: true
+    explica: "Los negativos grandes están a la izquierda y los positivos, a la derecha."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## Bienvenida a los patrones
+
+Esta ruta es distinta. Casi todas las piezas ya las conoces. Lo que falta es **reconocer cuál toca** cuando un problema no te lo dice. En una entrevista nadie dirá «usa dos punteros». Dirá «tienes una lista ordenada y…».
+
+Cada sección es un patrón: qué forma tienen sus problemas, cómo se resuelven y qué errores se repiten.
+
+## El problema
+
+Una lista ordenada tiene negativos: `-7 -2 0 3 5`. Quieres sus **cuadrados, ordenados**.
+
+Lo directo es elevar y ordenar: 49, 4, 0, 9, 25 → `0 4 9 25 49`. Cuesta `O(n log n)`. Pero la lista **ya venía ordenada**. ¿No se puede aprovechar?
+
+## Míralo paso a paso
+
+<Dibujo id="dos-cuadrados" />
+
+## La idea
+
+Al elevar al cuadrado, los que más crecen son los que están **más lejos del cero**. Y esos están en las puntas: los muy negativos a la izquierda, los muy positivos a la derecha.
+
+Pon un índice en cada punta. Compara, toma el mayor, ponlo **al final** del resultado y avanza ese índice. Repite hasta que se junten.
+
+## El código
+
+<ElCodigo algoritmo="dos-cuadrados" />
+
+| i | j | Se comparan | Va | Resultado |
+|---|---|---|---|---|
+| 0 | 4 | 7 y 5 | 49 | · · · · 49 |
+| 1 | 4 | 2 y 5 | 25 | · · · 25 49 |
+| 1 | 3 | 2 y 3 | 9 | · · 9 25 49 |
+| 1 | 2 | 2 y 0 | 4 | · 4 9 25 49 |
+| 2 | 2 | solo queda 0 | 0 | **0 4 9 25 49** |
+
+## Cuánto cuesta
+
+Cada vuelta coloca un número y mueve un puntero: **`O(n)`**. Es la razón de todo el patrón: los punteros **nunca retroceden**. Dos ciclos anidados vuelven a empezar el de dentro cada vez; aquí no.
+
+## Las tres formas
+
+| Forma | Cómo se mueven | Ejemplos |
+|---|---|---|
+| **Desde las puntas** | Uno hacia el otro | Parejas que suman, palíndromos, agua |
+| **Lector y escritor** | Los dos hacia delante, uno más rápido | Quitar repetidos, mover ceros |
+| **Uno en cada lista** | Cada uno en la suya | Mezclar, comparar dos listas ordenadas |
+
+Ya has usado las tres: al [invertir un arreglo](/estructuras-lineales/arreglos/rotar-e-invertir), al [comprobar palíndromos](/cadenas/problemas-con-cadenas/palindromos) y al [mezclar listas](/buscar-y-ordenar/ordenamiento-por-mezcla/mezclar-dos-listas-ordenadas).
+
+## Cómo reconocerlo
+
+Sospecha de dos punteros si lees:
+
+- «lista **ordenada**» y «pareja» o «trío»;
+- «**sin usar otra lista**» o «en el lugar»;
+- «desde los **extremos**», «palíndromo», «al revés»;
+- **dos** listas ordenadas a la vez.
+
+Y hazte siempre la misma pregunta: **¿sé qué puntero mover, sin ninguna duda?** Si para decidirlo hay que probar los dos, este no es el patrón.
+
+## Inténtalo
+
+<Construyelo ejercicio="vocales-al-reves" pide="Un índice en cada punta. Si no está en una vocal, avanza solo. Cuando los dos están en una vocal, se cambian y avanzan los dos." />
+
+## Dudas frecuentes
+
+**¿Son punteros de verdad, como en C?** No. Son **índices**: números que dicen una posición. El nombre es costumbre.
+
+**¿`i < j` o `i <= j`?** Pregúntate si el elemento del medio necesita algo. Para una pareja, no: un elemento no hace pareja consigo mismo, así que `<`. En los cuadrados, sí hay que colocarlo.
+
+<Ojo>
+
+**Comprueba que en cada vuelta se mueva alguno.** Si hay un caso en que ninguno avanza, el ciclo no termina nunca. Es el error número uno de este patrón.
+
+</Ojo>
+
+## En resumen
+
+- Dos índices que **solo avanzan**: `O(n)`.
+- Tres formas: **puntas**, **lector y escritor**, y **uno por lista**.
+- Funciona si sabes **cuál mover** sin probar.

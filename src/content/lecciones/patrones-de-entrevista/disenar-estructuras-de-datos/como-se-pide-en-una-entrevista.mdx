@@ -1,0 +1,119 @@
+---
+minutos: 13
+resumen: "No piden un algoritmo, sino una clase con varias operaciones rápidas. Hay un método para llegar."
+preguntas:
+  - pregunta: "¿Qué se decide primero?"
+    opciones:
+      - texto: "Las operaciones y cuánto debe costar cada una"
+        bien: true
+      - texto: "Los nombres de las variables"
+      - texto: "El lenguaje"
+    explica: "El coste que piden dice qué estructura usar."
+  - pregunta: "¿Por qué no basta un conjunto para elegir uno al azar?"
+    opciones:
+      - texto: "Porque no admite repetidos"
+      - texto: "Porque no se puede ir a la posición i de golpe"
+        bien: true
+      - texto: "Porque es lento al meter"
+    explica: "Hace falta algo con posiciones: una lista."
+  - pregunta: "¿Cómo se quita de en medio de una lista sin mover los demás?"
+    opciones:
+      - texto: "No se puede"
+      - texto: "Se deja un hueco"
+      - texto: "Se pone el último en su sitio y se quita el final"
+        bien: true
+    explica: "Sirve cuando el orden no importa."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+«Diseña una bolsa con tres operaciones: **meter** un número, **sacar** un número concreto y **elegir uno al azar**, todos con la misma probabilidad. Las tres en `O(1)`.»
+
+No hay entrada ni salida: hay una **clase** que alguien usará muchas veces. Es otro tipo de pregunta y se responde de otra forma.
+
+## El método
+
+1. **Apunta las operaciones** y el coste que piden. Si no lo dicen, pregunta: «¿cuál se usa más?».
+2. **Haz una tabla** con las estructuras que conoces.
+3. Mira cuál **falla en una sola cosa** y con cuál otra se arregla.
+4. Escribe lo que siempre tiene que ser verdad entre las dos.
+5. Programa las operaciones cuidando esa verdad.
+
+## La tabla
+
+| | Meter | Sacar x | Al azar |
+|---|---|---|---|
+| Lista | O(1) | O(n), hay que buscarlo | **O(1)** |
+| Conjunto | O(1) | O(1) | O(n), no tiene posiciones |
+
+Ninguna sirve sola. Cada una falla **donde la otra acierta**. Usa las dos: la **lista** guarda los números y un **mapa** dice en qué posición está cada uno.
+
+## Míralo paso a paso
+
+<Dibujo id="dis-bolsa" />
+
+## La pieza que falta
+
+Sacar el 5 de la posición 0 obliga a correr a todos los demás: `O(n)`. Pero en una bolsa **el orden no importa**. Así que el **último** pasa a ocupar el hueco, y se quita el final. `O(1)`.
+
+La verdad que hay que mantener: *para cada x, `lista[mapa[x]]` es x*. Al mover el último, hay que actualizar **también** su posición en el mapa. Olvidarlo es el fallo clásico.
+
+## El código
+
+<ElCodigo algoritmo="disena-bolsa" />
+
+| Operación | Lista | Mapa |
+|---|---|---|
+| meter 5 | 5 | 5→0 |
+| meter 7 | 5 7 | 5→0, 7→1 |
+| meter 5 | igual | ya estaba |
+| sacar 5 | 7 | 7→0 |
+
+## Lo que se valora aquí
+
+- **Preguntas**: ¿puede haber repetidos? ¿Qué se devuelve al sacar algo que no está? ¿Y al elegir de una bolsa vacía?
+- **Nombres claros** en los métodos. Se lee como un pequeño producto.
+- **Una frase con la verdad** que une las estructuras.
+- **Probarla** con una secuencia que incluya los casos raros: sacar el último, sacar lo único que hay.
+
+## Las parejas que más salen
+
+| Piden | Pareja |
+|---|---|
+| Buscar y elegir al azar | mapa + lista |
+| Buscar y saber el más antiguo | mapa + lista doblemente enlazada |
+| Buscar y saber el mayor | mapa + montículo, o árbol equilibrado |
+| Sacar el último y saber el mínimo | pila + pila |
+| Valor en una fecha | mapa + lista ordenada |
+
+El mapa está casi siempre: es quien **encuentra**. La otra es quien **ordena**.
+
+## Inténtalo
+
+La misma bolsa, sin el azar. Te dan las órdenes y devuelves **cómo queda la lista**.
+
+<Construyelo ejercicio="tapa-el-hueco" pide="Lista y mapa. Al sacar x de la posición i: quita el último; si no era x, ponlo en i y corrige su posición." />
+
+Haz a mano el caso de sacar el último: ¿qué pasa si no compruebas que era él mismo?
+
+## Dudas frecuentes
+
+**¿Y si puede haber repetidos?** El mapa guarda, para cada número, un **conjunto de posiciones**. Lo demás es igual.
+
+**¿`O(1)` de verdad?** De media. El mapa puede tener choques, y la lista a veces crece y se copia. Dilo: «[amortizado](/estructuras-lineales/arreglos/arreglos-dinamicos), y de media por el mapa».
+
+<Ojo>
+
+**No empieces a programar al oír el enunciado.** Aquí más que en ningún sitio: si eliges mal la estructura, no hay arreglo. Cinco minutos con la tabla ahorran veinte.
+
+</Ojo>
+
+## En resumen
+
+- **Operaciones y costes** antes que código.
+- Si ninguna estructura llega, **junta dos**.
+- Escribe **qué tiene que ser verdad siempre** entre ellas.

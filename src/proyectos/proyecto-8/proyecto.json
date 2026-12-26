@@ -1,0 +1,18 @@
+{
+  "titulo": "Base de datos clave-valor",
+  "resumen": "Guarda claves y valores de tres formas: tabla hash, skip list y un árbol B en disco con caché. Y mide cuándo gana cada una.",
+  "ordenes": [
+    { "nombre": "crea", "uso": "crea hash | crea skip | crea disco archivo página", "que": "empieza un almacén vacío; en disco, borra el archivo si existía" },
+    { "nombre": "abre", "uso": "abre archivo", "que": "abre un almacén en disco que ya existe" },
+    { "nombre": "cierra", "uso": "cierra", "que": "guarda lo que falte y cierra el archivo" },
+    { "nombre": "pon", "uso": "pon clave valor…", "que": "guarda un valor; si la clave existía, lo cambia" },
+    { "nombre": "dame", "uso": "dame clave", "que": "el valor, o «no esta»" },
+    { "nombre": "borra", "uso": "borra clave", "que": "quita la clave; contesta si o no" },
+    { "nombre": "rango", "uso": "rango desde hasta", "que": "las claves entre esas dos, incluidas, en orden y con su valor" },
+    { "nombre": "datos", "uso": "datos", "que": "cómo está la estructura por dentro" },
+    { "nombre": "cache", "uso": "cache semilla n", "que": "páginas leídas del disco en 2000 búsquedas, con cachés de 2, 8, 32 y 128 páginas" },
+    { "nombre": "compara", "uso": "compara semilla n", "que": "trabajo de 1000 búsquedas y de un rango de 100 claves con cada estructura" },
+    { "nombre": "azar", "uso": "azar semilla n", "que": "n operaciones al azar en las tres, comprobadas contra el diccionario de tu lenguaje" },
+    { "nombre": "mide", "uso": "mide semilla n", "que": "tiempos de guardar y de buscar con cada estructura" }
+  ]
+}

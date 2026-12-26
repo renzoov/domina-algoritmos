@@ -1,0 +1,15 @@
+> carga extra/barrio.osm
+9 calles
+> svg 100 133
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" style="background:#0b090f">
+<polyline points="20,509 157,481 293,509 430,509 566,481" fill="none" stroke="#8a83a0" stroke-width="3"/>
+<polyline points="34,327 170,355 307,355 443,327 580,355" fill="none" stroke="#8a83a0" stroke-width="3"/>
+<polyline points="20,202 157,202 293,174 430,202" fill="none" stroke="#8a83a0" stroke-width="3"/>
+<polyline points="34,48 170,20 307,48 443,48 580,20" fill="none" stroke="#8a83a0" stroke-width="3"/>
+<polyline points="20,509 34,327 20,202 34,48" fill="none" stroke="#8a83a0" stroke-width="3"/>
+<polyline points="307,48 293,174 307,355 293,509" fill="none" stroke="#8a83a0" stroke-width="3"/>
+<polyline points="430,509 443,327" fill="none" stroke="#8a83a0" stroke-width="3"/>
+<polyline points="566,481 580,355 566,202 580,20" fill="none" stroke="#8a83a0" stroke-width="3"/>
+<polyline points="20,202 170,355" fill="none" stroke="#8a83a0" stroke-width="3"/>
+<polyline points="20,509 34,327 20,202 34,48 170,20 307,48 443,48" fill="none" stroke="#b6ff00" stroke-width="7"/>
+</svg>

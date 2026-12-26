@@ -1,0 +1,117 @@
+---
+minutos: 11
+resumen: "Comparar dos trozos cualesquiera de un texto en un solo paso, con sumas de prefijos hechas de huellas."
+preguntas:
+  - pregunta: "¿Qué se guarda para cada posición?"
+    opciones:
+      - texto: "La huella de todo lo que hay antes"
+        bien: true
+      - texto: "La letra"
+      - texto: "La huella de cada trozo posible"
+    explica: "Con n + 1 números basta para cualquier trozo."
+  - pregunta: "¿Cuánto cuesta comparar dos trozos de un millón de letras?"
+    opciones:
+      - texto: "Un millón de pasos"
+      - texto: "Unas pocas operaciones"
+        bien: true
+      - texto: "Depende de las letras"
+    explica: "Se restan dos huellas por trozo."
+  - pregunta: "Dos trozos tienen huellas distintas. ¿Son iguales?"
+    opciones:
+      - texto: "Quizá"
+      - texto: "Seguro que no"
+        bien: true
+      - texto: "Seguro que sí"
+    explica: "El mismo texto da siempre la misma huella."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tienes un texto de un millón de letras y cien mil preguntas como esta: ¿es igual el trozo que empieza en la 5000 al que empieza en la 80 000, durante 20 000 letras?
+
+Comparar letra a letra son hasta 20 000 pasos por pregunta: 2000 millones. ¿Se puede contestar **en un paso**?
+
+## Míralo paso a paso
+
+Con cifras y base 10 se ve muy claro.
+
+<Dibujo id="suf-huellas" />
+
+## La idea
+
+En [Rabin-Karp](/cadenas/buscar-patrones/rabin-karp) la huella rodaba: servía para ventanas seguidas del **mismo largo**. Aquí hacen falta trozos de cualquier sitio y tamaño.
+
+La solución ya la conoces con números: las [sumas de prefijos](/arboles/arboles-para-rangos/sumas-de-prefijos). Se guarda la huella de **todo lo leído hasta cada punto**, y la de un trozo sale restando.
+
+Con las cifras 3 1 4 1 5, las huellas de los principios son 0, 3, 31, 314, 3141 y 31415. ¿Cuál es la del trozo 415, posiciones 2 a 4?
+
+- Hasta el final del trozo: 31 415.
+- Lo que sobra delante: 31. Pero ahí vale **31 000**, porque lleva tres cifras detrás.
+- 31 415 − 31 × 1000 = **415**.
+
+Esa es toda la fórmula: `h[j] − h[i] × base^(j − i)`.
+
+Con letras, base 256 y todo en restos de un primo.
+
+## El código
+
+<ElCodigo algoritmo="cadena-hashing" />
+
+Las potencias también se guardan, porque se usan en cada pregunta. En «banana», `tramo(1, 4)` y `tramo(3, 6)` son «ana» y «ana»: dan el mismo número.
+
+## Cuánto cuesta
+
+| | Tiempo |
+|---|---|
+| Preparar | O(n) |
+| Comparar dos trozos | **O(1)** |
+| Memoria | 2n números |
+
+Las cien mil preguntas son cien mil restas. De 2000 millones de pasos a menos de un millón.
+
+## Con una búsqueda binaria encima
+
+Aquí está lo mejor. ¿Cuánto comparten, al principio, dos sufijos? Si comparten 100 letras, también comparten 50. Si no comparten 200, tampoco 300. Es un **sí, sí, sí, no, no**: [búsqueda binaria](/buscar-y-ordenar/busqueda/busqueda-por-la-respuesta) por el largo, preguntando con huellas.
+
+Cuesta `O(log n)`, y de ahí salen muchas soluciones cortas:
+
+- **El LCP** de dos sufijos, sin construir nada más.
+- **Ordenar dos trozos** alfabéticamente: se busca la primera diferencia y se mira esa letra.
+- **El palíndromo más largo desde un centro**: se comparan huellas del texto y del texto del revés.
+- **El trozo común más largo** a dos textos: búsqueda binaria por el largo, y un conjunto con las huellas.
+
+Todas cuestan un log n más que el algoritmo especializado, y se escriben en la mitad de tiempo.
+
+## El riesgo
+
+Huellas iguales no garantizan textos iguales. ¿Cuánto riesgo hay? Con un primo de mil millones, una comparación se equivoca una vez de cada mil millones. Parece nada. Pero si metes un millón de huellas en un conjunto, se comparan **todas con todas**: medio billón de parejas. Alguna coincidirá casi seguro.
+
+Es la [paradoja del cumpleaños](/estructuras-lineales/tablas-hash/colisiones): con 23 personas ya es probable que dos cumplan años el mismo día. La defensa es usar **dos primos** a la vez, o uno de 61 bits.
+
+El código de la lección usa un primo de un millón para que se vea fácil. Es demasiado pequeño para un programa de verdad.
+
+## Inténtalo
+
+<Construyelo ejercicio="trozos-iguales" pide="Primero sin huellas, comparando los trozos. Después prepara las huellas una sola vez y contesta cada pregunta con dos restas." />
+
+## Dudas frecuentes
+
+**¿Y si no puedo permitirme ningún error?** Comprueba letra a letra cuando las huellas coincidan, o usa el arreglo de sufijos con LCP, que es exacto.
+
+**¿Puede alguien provocar choques?** Si conoce tu base y tu primo, sí. En concursos de programación pasa a menudo. Elige la base al azar al arrancar.
+
+<Ojo>
+
+**La potencia es la del largo del trozo, no la de su posición.** Es `pot[j − i]`. Y al restar, suma el primo antes de sacar el resto, para que no salga negativo.
+
+</Ojo>
+
+## En resumen
+
+- **Sumas de prefijos**, pero con huellas.
+- Comparar dos trozos: **`O(1)`**, midan lo que midan.
+- Con **búsqueda binaria** encima, resuelve media sección.

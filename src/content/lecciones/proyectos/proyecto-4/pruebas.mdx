@@ -1,0 +1,93 @@
+---
+minutos: 12
+resumen: "¿Cómo sabes que tu ruta es la más corta, si no conoces la respuesta? Preguntando cosas que tienen que cumplirse siempre."
+preguntas:
+  - pregunta: "¿Qué debe cumplirse siempre entre la ruta y la línea recta?"
+    opciones:
+      - texto: "La ruta nunca es más corta"
+        bien: true
+      - texto: "Son iguales"
+      - texto: "La ruta es el doble"
+    explica: "Si lo fuera, hay un tramo mal medido."
+  - pregunta: "Al quitar una calle, ¿qué le puede pasar a la ruta más corta?"
+    opciones:
+      - texto: "Hacerse más corta"
+      - texto: "Quedar igual o hacerse más larga"
+        bien: true
+      - texto: "Cualquier cosa"
+    explica: "Menos opciones, nunca mejor."
+  - pregunta: "¿Con qué se compara Dijkstra en grafos diminutos?"
+    opciones:
+      - texto: "Con probar todos los caminos"
+        bien: true
+      - texto: "Con A*"
+      - texto: "Con nada"
+    explica: "Un juez tonto que no se equivoca."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+En el barrio de 20 cruces puedes comprobar la ruta con el dedo. En tu ciudad, no. Tu programa dice 8.412 metros. ¿Es el mínimo? ¿Cómo lo sabes?
+
+## Cosas que se cumplen siempre
+
+No sabes la respuesta, pero sabes **cómo se comporta**. Con parejas al azar de tu ciudad:
+
+| Propiedad | Si falla |
+|---|---|
+| `ruta` y `rapida` dan los mismos metros | la recta se pasa, o no paras a tiempo |
+| La ruta mide al menos la línea recta | grados mal convertidos |
+| La suma de los tramos del camino son los metros que dices | reconstruyes mal |
+| Cada pareja seguida del camino es un tramo **permitido** | vas en contra |
+| De a → c nunca más que a → b → c | algo muy grave |
+| Quitar una calle no acorta nada | algo muy grave |
+
+La tercera y la cuarta son las más rentables: pillan casi todo. Son un bucle sobre el camino.
+
+## Un juez tonto
+
+Para grafos de seis cruces, prueba **todos** los caminos con vuelta atrás y quédate con el más corto. Imposible de hacer mal. Genera quinientos grafos pequeños al azar y compara.
+
+¿Por qué pequeños? Porque ahí salen los casos raros: cruces sin salida, dos tramos entre los mismos puntos, caminos que empatan, sitios a los que no se llega.
+
+## Los casos que rompen mapas
+
+- **El mismo cruce** de salida y de llegada: 0 metros.
+- **No se puede llegar.** Una isla, o el borde del recuadro.
+- **Se puede ir, pero no volver.** Un cruce al que solo llega una calle de un sentido.
+- **Dos calles entre los mismos cruces**, una más larga.
+- **Una calle que se muerde la cola**: una rotonda empieza y acaba en el mismo punto.
+- **Un punto que falta.** Un `way` que nombra un punto que no está en el archivo. ¿Se cae tu programa?
+
+En OpenStreetMap, además, las **rotondas** son de un solo sentido aunque no lo digan: llevan `junction` con valor `roundabout`. Y hay calles con `oneway` igual a `-1`: un sentido, pero **al revés** de como están dibujadas. Añade los dos casos a tu lector.
+
+## Compáralo con la realidad
+
+Pide la misma ruta en el mapa de tu móvil. No saldrá igual: él busca la más **rápida**, sabe de tráfico y de giros prohibidos. Pero los **metros** de la suya nunca deberían ser menos que los de la tuya. Si lo son, a tu mapa le falta una calle, o le sobra un sentido.
+
+## Tu turno
+
+1. Pasa las seis pruebas: `sh probar.sh`.
+2. Escribe una orden `revisa n`: elige n parejas al azar del mapa cargado y comprueba las **cuatro** primeras propiedades. Que diga `bien` o la primera pareja que falla.
+3. Pásala con tu ciudad.
+
+El paso 3 suele encontrar algo. Los datos de verdad siempre traen sorpresas.
+
+## Dudas frecuentes
+
+**¿Cuántas parejas pruebo?** Las que quepan en diez segundos. Las propiedades son baratas de comprobar; lo que cuesta son las rutas.
+
+**¿Las propiedades demuestran que está bien?** No, pero un programa que está mal casi nunca las cumple todas mil veces seguidas.
+
+<Ojo>
+
+**Que dos métodos coincidan no basta si comparten el fallo.** Dijkstra y A* usan el mismo grafo. Si leíste mal los sentidos, los dos darán la misma ruta equivocada. Por eso hacen falta el juez tonto y mirar el mapa.
+
+</Ojo>
+
+## En resumen
+
+- Sin saber la respuesta, comprueba **propiedades**.
+- Un **juez tonto** para grafos diminutos.
+- Y una vuelta por el mundo real: **rotondas**, sentidos al revés y bordes.

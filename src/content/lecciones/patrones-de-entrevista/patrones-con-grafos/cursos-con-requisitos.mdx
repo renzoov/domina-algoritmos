@@ -1,0 +1,114 @@
+---
+minutos: 12
+resumen: "¿Se pueden hacer todos? ¿En qué orden? ¿Hace falta este para aquel? Tres preguntas y un solo recorrido."
+preguntas:
+  - pregunta: "¿Cuándo es imposible hacer todos los cursos?"
+    opciones:
+      - texto: "Cuando hay un ciclo de requisitos"
+        bien: true
+      - texto: "Cuando uno tiene muchos requisitos"
+      - texto: "Cuando hay más requisitos que cursos"
+    explica: "Cada uno espera a otro, en círculo."
+  - pregunta: "¿Cómo lo descubre el algoritmo de Kahn?"
+    opciones:
+      - texto: "Mira cada ciclo"
+      - texto: "Acaba sin haber hecho todos los cursos"
+        bien: true
+      - texto: "No puede"
+    explica: "Los que forman el ciclo nunca llegan a 0 requisitos pendientes."
+  - pregunta: "¿Qué hereda un curso de sus requisitos?"
+    opciones:
+      - texto: "Su nota"
+      - texto: "Su número de requisitos"
+      - texto: "Todo lo que ellos necesitaban, y ellos mismos"
+        bien: true
+    explica: "Así se conocen también los requisitos indirectos."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Cinco cursos. Para el 1 hace falta el 0; para el 2, el 0; para el 3, el 1; para el 4, el 3. Tres preguntas habituales:
+
+1. ¿**Se pueden** hacer todos?
+2. ¿En qué **orden**?
+3. ¿Hace falta el 0 para el 4, **aunque sea de forma indirecta**?
+
+## Míralo paso a paso
+
+<Dibujo id="con-cursos" />
+
+## La idea
+
+Cada requisito es una flecha: de lo que va antes a lo que va después. Las dos primeras preguntas son el [orden topológico](/grafos/orden-topologico/algoritmo-de-kahn): se hace lo que no pide nada, se tacha, y eso deja libres a otros.
+
+- Si al acabar se han hecho **todos**, se puede, y ese es el orden.
+- Si faltan algunos, es que se piden **en círculo**.
+
+Para la tercera, cada curso lleva una lista con **todo lo que hace falta** para llegar a él. Cuando se hace el curso `c`, cada curso que abre hereda la lista de `c`, y al propio `c`.
+
+¿Por qué funciona? Porque cuando le toca a `c`, ya se han hecho todos sus requisitos. Su lista está **completa**. Nadie hereda nunca una lista a medias.
+
+## El código
+
+<ElCodigo algoritmo="grafo-cursos" />
+
+| Se hace | Abre | Lo que heredan |
+|---|---|---|
+| 0 | 1 y 2 | 1: \{0\} · 2: \{0\} |
+| 1 | 3 | 3: \{0, 1\} |
+| 2 | | |
+| 3 | 4 | 4: \{0, 1, 3\} |
+| 4 | | |
+
+¿El 0 para el 4? **Sí**. ¿El 2 para el 4? **No**.
+
+## Cuánto cuesta
+
+Las dos primeras preguntas: **`O(V + E)`**.
+
+La tercera copia listas: cada flecha puede copiar hasta V elementos. **`O(V × E)`** una sola vez, y después cada pregunta es `O(1)`. Si hay miles de preguntas, compensa. Si hay una sola, basta con un recorrido desde el primero y ver si llegas al segundo.
+
+## El sentido de la flecha
+
+El fallo número uno aquí no es de algoritmo. Los enunciados escriben el requisito como `[a, b]`, y unas veces quiere decir «a antes que b» y otras, «para a hace falta b». **Léelo dos veces y dibuja una flecha** con el primer ejemplo.
+
+## Los disfraces
+
+| Enunciado | Nodo | Flecha |
+|---|---|---|
+| Compilar archivos que se incluyen | archivo | se incluye en |
+| Una receta que usa otras recetas | receta | hace falta para |
+| Celdas de una hoja de cálculo | celda | se usa en |
+| El orden de un alfabeto desconocido | letra | va antes que |
+
+La señal: «antes de», «depende de», «hace falta».
+
+## Inténtalo
+
+Un videojuego con salas y puertas de un solo sentido. Una sala es **segura** si, vayas por donde vayas, siempre acabas en una sin salidas. ¿Cuáles lo son?
+
+Las que no son seguras son las que **pueden acabar dando vueltas**: están en un ciclo, o llevan a uno. Hay dos caminos: profundidad con [tres colores](/grafos/busqueda-en-profundidad/detectar-ciclos), o Kahn **al revés**, empezando por las que no tienen salida.
+
+<Construyelo ejercicio="siempre-se-acaba" pide="Con colores: 0 sin ver, 1 abierta, 2 segura. Si al recorrer pisas una abierta, hay ciclo. Una sala es segura si lo son todas sus salidas." />
+
+## Dudas frecuentes
+
+**¿El orden es único?** Casi nunca. Tras el 0 se puede hacer el 1 o el 2. Si te piden uno concreto, como el menor en orden alfabético, usa un montículo en lugar de una lista.
+
+**¿Cuántos semestres hacen falta?** Con cursos sin límite por semestre, es el camino más largo del grafo. Con Kahn, sale contando por **tandas**: todos los que están listos a la vez.
+
+<Ojo>
+
+**Un curso sin requisitos ni nadie que dependa de él también existe.** Si construyes el grafo solo a partir de los requisitos, se te olvidará. Crea los n nodos primero.
+
+</Ojo>
+
+## En resumen
+
+- Kahn: si se hacen todos, **no hay ciclo**, y tienes el orden.
+- Lo que hace falta se **hereda** siguiendo el orden.
+- Dibuja la **flecha** antes de escribir.

@@ -1,0 +1,10 @@
+¿Qué necesita la búsqueda binaria? | Que la respuesta cambie una sola vez: no, no, no, sí, sí. Una lista ordenada es solo el caso más conocido. | /buscar-y-ordenar/busqueda/busqueda-por-la-respuesta
+¿Dónde se falla al escribirla? | En los bordes: si el final entra o no, y si el rango se encoge siempre. Pruébala con una lista de dos elementos. | /buscar-y-ordenar/busqueda/errores-clasicos-de-la-busqueda-binaria
+¿Mergesort o quicksort? | Mergesort garantiza n log n y es estable, pero usa n de memoria. Quicksort ordena casi en el sitio y suele ser más rápido, con un peor caso de n². | /buscar-y-ordenar/quicksort/por-que-es-tan-rapido
+¿Cómo se evita el peor caso de quicksort? | Eligiendo el pivote al azar o con la mediana de tres. Con muchos repetidos, partiendo en tres zonas. | /buscar-y-ordenar/quicksort/elegir-el-pivote
+¿Qué es un ordenamiento estable? | El que no cambia el orden de los iguales. Importa al ordenar por apellido después de haber ordenado por nombre. | /buscar-y-ordenar/ordenar-en-el-mundo-real/estabilidad
+¿Qué usan Python y Java para ordenar? | Timsort para objetos: aprovecha los tramos que ya están en orden y es estable. Java usa quicksort de dos pivotes con los tipos primitivos. | /buscar-y-ordenar/ordenar-en-el-mundo-real/timsort
+¿Cuándo gana la inserción? | Con pocos datos o casi ordenados: ahí es casi lineal. Por eso los ordenamientos reales la usan en los trozos pequeños. | /buscar-y-ordenar/ordenamientos-basicos/cuando-la-insercion-es-la-mejor
+¿Cómo se encuentra el k-ésimo sin ordenar? | Con quickselect: se parte como en quicksort y se sigue solo por el lado que interesa. O(n) en promedio. | /buscar-y-ordenar/quicksort/quickselect
+¿Cómo se ordena un archivo que no cabe en memoria? | Se ordenan trozos que sí caben, se guardan y se mezclan todos a la vez con un montículo. | /buscar-y-ordenar/ordenar-en-el-mundo-real/ordenamiento-externo
+¿Cuándo sirve ordenar por conteo? | Cuando los valores son enteros en un rango pequeño k: cuesta O(n + k). Con edades, perfecto; con teléfonos, no. | /buscar-y-ordenar/ordenar-sin-comparar/ordenamiento-por-conteo

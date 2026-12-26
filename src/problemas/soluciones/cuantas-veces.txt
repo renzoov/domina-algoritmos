@@ -1,0 +1,96 @@
+%% python
+def cuantas(lista, buscado):
+    def primero(x):                         # la primera posición con un número >= x
+        i, j = 0, len(lista)
+        while i < j:
+            m = (i + j) // 2
+            if lista[m] < x:
+                i = m + 1
+            else:
+                j = m
+        return i
+
+    return primero(buscado + 1) - primero(buscado)
+%% javascript
+function cuantas(lista, buscado) {
+  const primero = (x) => { // la primera posición con un número >= x
+    let i = 0, j = lista.length;
+    while (i < j) {
+      const m = (i + j) >> 1;
+      if (lista[m] < x) i = m + 1;
+      else j = m;
+    }
+    return i;
+  };
+  return primero(buscado + 1) - primero(buscado);
+}
+%% typescript
+function cuantas(lista: number[], buscado: number): number {
+  const primero = (x: number) => {          // la primera posición con un número >= x
+    let i = 0, j = lista.length;
+    while (i < j) {
+      const m = (i + j) >> 1;
+      if (lista[m] < x) i = m + 1;
+      else j = m;
+    }
+    return i;
+  };
+  return primero(buscado + 1) - primero(buscado);
+}
+%% java
+static int cuantas(int[] lista, int buscado) {
+    return primero(lista, buscado + 1) - primero(lista, buscado);
+}
+
+// La primera posición con un número >= x
+static int primero(int[] lista, int x) {
+    int i = 0, j = lista.length;
+    while (i < j) {
+        int m = (i + j) >>> 1;
+        if (lista[m] < x) i = m + 1;
+        else j = m;
+    }
+    return i;
+}
+%% csharp
+static int Cuantas(int[] lista, int buscado)
+{
+    int Primero(int x)                      // la primera posición con un número >= x
+    {
+        int i = 0, j = lista.Length;
+        while (i < j)
+        {
+            int m = i + (j - i) / 2;
+            if (lista[m] < x) i = m + 1;
+            else j = m;
+        }
+        return i;
+    }
+    return Primero(buscado + 1) - Primero(buscado);
+}
+%% go
+import "sort"
+
+func cuantas(lista []int, buscado int) int {
+	// SearchInts da la primera posición con un número >= x
+	return sort.SearchInts(lista, buscado+1) - sort.SearchInts(lista, buscado)
+}
+%% rust
+fn cuantas(lista: &[i32], buscado: i32) -> usize {
+    // partition_point busca por mitades dónde deja de cumplirse la condición
+    lista.partition_point(|&x| x <= buscado) - lista.partition_point(|&x| x < buscado)
+}
+%% php
+function cuantas(array $lista, int $buscado): int {
+    $primero = function (int $x) use ($lista): int { // la primera posición con un número >= x
+        $i = 0;
+        $j = count($lista);
+        while ($i < $j) {
+            $m = intdiv($i + $j, 2);
+            if ($lista[$m] < $x) $i = $m + 1;
+            else $j = $m;
+        }
+        return $i;
+    };
+    return $primero($buscado + 1) - $primero($buscado);
+}

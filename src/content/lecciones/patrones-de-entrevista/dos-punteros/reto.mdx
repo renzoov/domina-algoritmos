@@ -1,0 +1,89 @@
+---
+titulo: "Reto: el agua de la lluvia"
+minutos: 30
+resumen: "Reconocer cuándo toca y resolver uno de los problemas más famosos de las entrevistas."
+preguntas:
+  - pregunta: "¿Qué garantiza que dos punteros sean O(n)?"
+    opciones:
+      - texto: "Que ninguno retrocede"
+        bien: true
+      - texto: "Que la lista está ordenada"
+      - texto: "Que no hay repetidos"
+    explica: "En total se mueven n veces."
+  - pregunta: "Lista ordenada, ¿hay dos que sumen k sin memoria extra?"
+    opciones:
+      - texto: "Un mapa"
+      - texto: "Un puntero en cada punta"
+        bien: true
+      - texto: "Dos ciclos"
+    explica: "El orden dice cuál mover."
+  - pregunta: "¿Qué forma sirve para quitar elementos sin otra lista?"
+    opciones:
+      - texto: "Las dos puntas"
+      - texto: "Uno en cada lista"
+      - texto: "Lector y escritor"
+        bien: true
+    explica: "El que escribe nunca adelanta al que lee."
+  - pregunta: "En los tríos, ¿qué se hace con el primero?"
+    opciones:
+      - texto: "Se fija y se busca la pareja a su derecha"
+        bien: true
+      - texto: "Se busca con un mapa"
+      - texto: "Se mueve con los otros dos"
+    explica: "Así vuelve a ser el problema de la pareja."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+
+Seis problemas y tres formas. Ahora hay que elegir sin que nadie te lo diga.
+
+## Primera parte
+
+<Clasifica titulo="¿Qué forma es?" pide="Busca las pistas del enunciado: ordenada, en el lugar, dos listas." opciones={["Desde las puntas", "Lector y escritor", "Uno en cada lista", "No es este patrón"]} casos={[{ texto: "¿Es la misma frase leída al revés, sin contar espacios?", es: "Desde las puntas", porque: "Se comparan la primera y la última, y se avanza hacia el centro." }, { texto: "Quita todos los números negativos de una lista, sin crear otra.", es: "Lector y escritor", porque: "Uno lee todos y otro escribe los que se quedan." }, { texto: "Dos agendas ordenadas por hora: ¿qué horas aparecen en las dos?", es: "Uno en cada lista", porque: "Se avanza el que tenga la hora menor." }, { texto: "En una lista sin ordenar, ¿en qué posiciones están dos números que sumen 100?", es: "No es este patrón", porque: "Ordenar perdería las posiciones: mejor un mapa." }, { texto: "Junta dos listas ordenadas en una sola.", es: "Uno en cada lista", porque: "Se toma siempre el menor de los dos primeros." }]} />
+
+## Segunda parte
+
+Llueve sobre una fila de muros de ancho 1. ¿Cuánta agua se queda atrapada?
+
+<Dibujo id="dos-atrapada" />
+
+A diferencia del contenedor, aquí cuentan **todos** los muros.
+
+**Pista 1.** Piensa en **un solo muro**. ¿Hasta dónde llega el agua encima de él? Hasta el menor de dos: el más alto a su izquierda y el más alto a su derecha. Cabe eso, menos lo que mide él.
+
+**Pista 2.** Buscar los dos más altos para cada muro es `O(n²)`. Se pueden calcular antes, en dos pasadas, y guardar: `O(n)` con dos listas. Es una solución **muy buena**. Dila primero.
+
+**Pista 3.** ¿Y sin las listas? Un puntero en cada punta, y el máximo visto por cada lado. Si el muro de la izquierda es más bajo que el de la derecha, entonces a la derecha **hay algo al menos tan alto como todo lo visto por la izquierda**. El agua sobre el muro izquierdo ya se sabe: la decide su propio máximo.
+
+<Construyelo ejercicio="agua-atrapada" pide="En cada vuelta, trata el lado más bajo: actualiza su máximo, suma máximo − altura y avanza." />
+
+Con `4 1 3 0 2 5`:
+
+| Muro | Más alto izquierda | Más alto derecha | Agua |
+|---|---|---|---|
+| 4 | 4 | 5 | 0 |
+| 1 | 4 | 5 | 3 |
+| 3 | 4 | 5 | 1 |
+| 0 | 4 | 5 | 4 |
+| 2 | 4 | 5 | 2 |
+| 5 | 5 | 5 | 0 |
+
+En total, **10**.
+
+## Cómo contarlo en la entrevista
+
+1. «Sobre cada muro, el agua llega al menor de los dos máximos.» Con esa frase ya has resuelto el problema.
+2. «Directo es n². Con los máximos calculados antes, n y dos listas.»
+3. «Y se puede sin listas, con dos punteros.»
+
+Decir los tres pasos **en orden** vale más que escribir el tercero de memoria.
+
+## Lo que te llevas
+
+- **Ordenada y pareja**: las puntas.
+- **En el lugar**: lector y escritor.
+- **Dos listas ordenadas**: uno en cada una.
+- Y siempre la misma pregunta: **¿sé cuál mover?**
+
+¿Y si los dos punteros van en el mismo sentido y lo que importa es **todo lo que hay entre ellos**? Eso es una ventana, y es la próxima sección.

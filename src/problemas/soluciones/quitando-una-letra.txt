@@ -1,0 +1,88 @@
+%% python
+def casi_palindromo(texto):
+    i, j = 0, len(texto) - 1
+    while i < j and texto[i] == texto[j]:
+        i, j = i + 1, j - 1
+    # Donde falla, se quita una de las dos: lo demás tiene que ser palíndromo
+    a, b = texto[i:j], texto[i + 1:j + 1]
+    return a == a[::-1] or b == b[::-1]
+%% javascript
+function casiPalindromo(texto) {
+  const igual = (i, j) => {
+    while (i < j) if (texto[i++] !== texto[j--]) return false;
+    return true;
+  };
+  let i = 0, j = texto.length - 1;
+  while (i < j && texto[i] === texto[j]) { i++; j--; }
+  return igual(i + 1, j) || igual(i, j - 1); // donde falla, se quita una de las dos
+}
+%% typescript
+function casiPalindromo(texto: string): boolean {
+  const igual = (i: number, j: number): boolean => {
+    while (i < j) if (texto[i++] !== texto[j--]) return false;
+    return true;
+  };
+  let i = 0, j = texto.length - 1;
+  while (i < j && texto[i] === texto[j]) { i++; j--; }
+  return igual(i + 1, j) || igual(i, j - 1); // donde falla, se quita una de las dos
+}
+%% java
+static boolean casiPalindromo(String texto) {
+    int i = 0, j = texto.length() - 1;
+    while (i < j && texto.charAt(i) == texto.charAt(j)) { i++; j--; }
+    return igual(texto, i + 1, j) || igual(texto, i, j - 1);    // se quita una de las dos
+}
+
+static boolean igual(String t, int i, int j) {
+    while (i < j) if (t.charAt(i++) != t.charAt(j--)) return false;
+    return true;
+}
+%% csharp
+static bool CasiPalindromo(string texto)
+{
+    bool Igual(int i, int j)
+    {
+        while (i < j) if (texto[i++] != texto[j--]) return false;
+        return true;
+    }
+    int i = 0, j = texto.Length - 1;
+    while (i < j && texto[i] == texto[j]) { i++; j--; }
+    return Igual(i + 1, j) || Igual(i, j - 1);  // donde falla, se quita una de las dos
+}
+%% go
+func casiPalindromo(texto string) bool {
+	// Avanza mientras coincidan y dice dónde se paró
+	avanza := func(i, j int) (int, int) {
+		for i < j && texto[i] == texto[j] {
+			i, j = i+1, j-1
+		}
+		return i, j
+	}
+	i, j := avanza(0, len(texto)-1)
+	a, b := avanza(i+1, j) // donde falla, se quita una de las dos
+	c, d := avanza(i, j-1)
+	return a >= b || c >= d
+}
+%% rust
+fn casi_palindromo(texto: &str) -> bool {
+    let igual = |t: &[u8]| t.iter().eq(t.iter().rev());
+    let mut t = texto.as_bytes();
+    // Quita las puntas mientras sean iguales
+    while let [a, medio @ .., b] = t {
+        if a != b {
+            return igual(&t[1..]) || igual(&t[..t.len() - 1]);  // se quita una de las dos
+        }
+        t = medio;
+    }
+    true
+}
+%% php
+function casiPalindromo(string $texto): bool {
+    $igual = fn (string $t): bool => $t === strrev($t);
+    $i = 0;
+    $j = strlen($texto) - 1;
+    while ($i < $j && $texto[$i] === $texto[$j]) { $i++; $j--; }
+    if ($i >= $j) return true;
+    // Donde falla, se quita una de las dos
+    return $igual(substr($texto, $i + 1, $j - $i)) || $igual(substr($texto, $i, $j - $i));
+}

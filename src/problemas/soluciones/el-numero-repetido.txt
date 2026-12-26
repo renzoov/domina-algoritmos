@@ -1,0 +1,109 @@
+%% python
+def repetido(numeros):
+    # Cada número es un enlace: de i se va a numeros[i]. El repetido es la entrada del ciclo
+    lento = rapido = numeros[0]
+    while True:
+        lento, rapido = numeros[lento], numeros[numeros[rapido]]
+        if lento == rapido:
+            break
+    lento = numeros[0]
+    while lento != rapido:                  # al mismo paso, se juntan en la entrada
+        lento, rapido = numeros[lento], numeros[rapido]
+    return lento
+%% javascript
+function repetido(numeros) {
+  // Cada número es un enlace: de i se va a numeros[i]. El repetido es la entrada del ciclo
+  let lento = numeros[0], rapido = numeros[0];
+  do {
+    lento = numeros[lento];
+    rapido = numeros[numeros[rapido]];
+  } while (lento !== rapido);
+  for (lento = numeros[0]; lento !== rapido;) { // al mismo paso, se juntan en la entrada
+    lento = numeros[lento];
+    rapido = numeros[rapido];
+  }
+  return lento;
+}
+%% typescript
+function repetido(numeros: number[]): number {
+  // Cada número es un enlace: de i se va a numeros[i]. El repetido es la entrada del ciclo
+  let lento = numeros[0], rapido = numeros[0];
+  do {
+    lento = numeros[lento];
+    rapido = numeros[numeros[rapido]];
+  } while (lento !== rapido);
+  for (lento = numeros[0]; lento !== rapido; ) { // al mismo paso, se juntan en la entrada
+    lento = numeros[lento];
+    rapido = numeros[rapido];
+  }
+  return lento;
+}
+%% java
+static int repetido(int[] numeros) {
+    // Cada número es un enlace: de i se va a numeros[i]. El repetido es la entrada del ciclo
+    int lento = numeros[0], rapido = numeros[0];
+    do {
+        lento = numeros[lento];
+        rapido = numeros[numeros[rapido]];
+    } while (lento != rapido);
+    lento = numeros[0];
+    while (lento != rapido) {               // al mismo paso, se juntan en la entrada
+        lento = numeros[lento];
+        rapido = numeros[rapido];
+    }
+    return lento;
+}
+%% csharp
+static int Repetido(int[] numeros)
+{
+    // Cada número es un enlace: de i se va a numeros[i]. El repetido es la entrada del ciclo
+    int lento = numeros[0], rapido = numeros[0];
+    do (lento, rapido) = (numeros[lento], numeros[numeros[rapido]]);
+    while (lento != rapido);
+    lento = numeros[0];
+    // Al mismo paso, se juntan en la entrada
+    while (lento != rapido) (lento, rapido) = (numeros[lento], numeros[rapido]);
+    return lento;
+}
+%% go
+func repetido(numeros []int) int {
+	// Cada número es un enlace: de i se va a numeros[i]. El repetido es la entrada del ciclo
+	lento, rapido := numeros[numeros[0]], numeros[numeros[numeros[0]]]
+	for lento != rapido {
+		lento, rapido = numeros[lento], numeros[numeros[rapido]]
+	}
+	lento = numeros[0]
+	for lento != rapido { // al mismo paso, se juntan en la entrada
+		lento, rapido = numeros[lento], numeros[rapido]
+	}
+	return lento
+}
+%% rust
+fn repetido(numeros: &[i32]) -> usize {
+    // Cada número es un enlace: de i se va a numeros[i]. El repetido es la entrada del ciclo
+    let va = |i: usize| numeros[i] as usize;
+    let (mut lento, mut rapido) = (va(va(0)), va(va(va(0))));
+    while lento != rapido {
+        (lento, rapido) = (va(lento), va(va(rapido)));
+    }
+    lento = va(0);
+    while lento != rapido {                 // al mismo paso, se juntan en la entrada
+        (lento, rapido) = (va(lento), va(rapido));
+    }
+    lento
+}
+%% php
+function repetido(array $numeros): int {
+    // Cada número es un enlace: de $i se va a $numeros[$i]. El repetido es la entrada del ciclo
+    $lento = $rapido = $numeros[0];
+    do {
+        $lento = $numeros[$lento];
+        $rapido = $numeros[$numeros[$rapido]];
+    } while ($lento !== $rapido);
+    $lento = $numeros[0];
+    while ($lento !== $rapido) {            // al mismo paso, se juntan en la entrada
+        $lento = $numeros[$lento];
+        $rapido = $numeros[$rapido];
+    }
+    return $lento;
+}

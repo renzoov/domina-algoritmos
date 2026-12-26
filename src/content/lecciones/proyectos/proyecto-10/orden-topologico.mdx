@@ -1,0 +1,108 @@
+---
+minutos: 13
+resumen: "Un orden en el que nunca empieces algo que todavía no puedes hacer. Y qué cosas pueden ir a la vez."
+preguntas:
+  - pregunta: "¿Con qué tareas se empieza?"
+    opciones:
+      - texto: "Con las que no esperan a ninguna"
+        bien: true
+      - texto: "Con las más cortas"
+      - texto: "Con las más largas"
+    explica: "Sus dependencias son cero."
+  - pregunta: "¿Hay un solo orden correcto?"
+    opciones:
+      - texto: "Sí, siempre"
+      - texto: "Casi nunca: suele haber muchos"
+        bien: true
+      - texto: "Depende del lenguaje"
+    explica: "Textos y diseño pueden ir en cualquier orden entre sí."
+  - pregunta: "¿Qué significa estar en la misma tanda?"
+    opciones:
+      - texto: "Que ninguna espera a la otra y pueden ir a la vez"
+        bien: true
+      - texto: "Que duran lo mismo"
+      - texto: "Que las hace la misma persona"
+    explica: "Ojo: es una posibilidad, no una obligación."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+Diez tareas. Estás sola y solo puedes hacer una cada vez. ¿Cuál primero? ¿Y después?
+
+## Míralo paso a paso
+
+<Dibujo id="topo-kahn" />
+
+## La idea
+
+Es el [algoritmo de Kahn](/grafos/orden-topologico/algoritmo-de-kahn):
+
+1. Cuenta cuántas **espera** cada tarea.
+2. Las que esperan cero están **listas**.
+3. Haz una. A cada una de las que desbloquea, réstale uno.
+4. ¿Alguna ha llegado a cero? Ya está lista.
+
+Con la web: solo `idea` no espera a nadie. Al hacerla quedan listas `diseno`, `servidor` y `textos`, y así hasta `publicar`.
+
+## El código
+
+<Parte proyecto="proyecto-10" parte="orden" />
+
+¿Por qué un [montículo](/arboles/monticulos-y-colas-de-prioridad/que-es-un-monticulo) y no una lista cualquiera? Porque casi siempre hay varias listas a la vez, y el montículo da siempre **la primera por orden alfabético**. El resultado es el mismo en todos los lenguajes, y se puede probar.
+
+## En el programa
+
+<Consola proyecto="proyecto-10" prueba="2-orden" />
+
+## Las tandas
+
+Una fila sirve para una persona. Si sois muchas, interesa otra cosa: **qué puede ir a la vez**.
+
+> La tanda de una tarea es una más que la mayor de las que espera.
+
+- `idea` no espera a nadie: tanda 1.
+- `diseno`, `servidor` y `textos` esperan a la 1: tanda 2.
+- `datos`, `fotos` y `maqueta`, a la 2: tanda 3.
+- `montar` espera a `maqueta` y `datos`, de la 3, y a `textos`, de la 2. Manda la mayor: tanda 4.
+
+Seis tandas. Es así como una herramienta de compilación decide qué archivos compilar **a la vez**.
+
+Las tandas no miran las **horas**. Dicen qué es posible, no cuánto se tarda. Eso viene en [ruta crítica](/proyectos/proyecto-10/ruta-critica).
+
+## Tu turno
+
+Las órdenes `orden` y `tandas`. Prueba 2. Cada tanda en una línea, por orden alfabético.
+
+En la función de las tandas, recorre las tareas **en el orden que acabas de calcular**. Así, cuando llegues a una, las que espera ya tienen su número.
+
+## Cuánto cuesta
+
+Cada tarea entra y sale una vez del montículo, y cada flecha se mira una vez: **(n + flechas) × log n**. Diez mil tareas, un instante.
+
+## Dónde lo has usado sin saberlo
+
+- **npm, pip, cargo**: instalan primero lo que necesitan los demás.
+- **Una hoja de cálculo**: al cambiar una casilla, recalcula las que dependen de ella, en orden.
+- **Un plan de estudios**: Cálculo 2 después de Cálculo 1.
+
+## Dudas frecuentes
+
+**¿Y con DFS?** También sale: apunta cada tarea **al terminar** con ella y dale la vuelta a la lista. Lo tienes [aquí](/grafos/orden-topologico/con-dfs). Con Kahn es más fácil sacar las tandas y notar los círculos.
+
+**Quiero que una tarea vaya pronto aunque no lo pida nadie.** Cambia el orden del montículo: primero la prioridad que tú pongas y luego el nombre. Las flechas se seguirán cumpliendo.
+
+<Ojo>
+
+**Si salen menos tareas de las que hay, no es un orden: es un aviso.** Las que faltan se esperan unas a otras. No devuelvas la lista a medias como si nada.
+
+</Ojo>
+
+## En resumen
+
+- Haz lo que **no espera a nadie** y desbloquea a los demás.
+- Un montículo decide los empates **siempre igual**.
+- Las **tandas** dicen qué puede ir a la vez.

@@ -1,0 +1,115 @@
+---
+minutos: 12
+resumen: "Traducir un problema a otro sirve para dos cosas: para resolverlo sin escribir nada nuevo, y para demostrar que es difícil."
+preguntas:
+  - pregunta: "Traduces A a B y tienes un programa rápido para B. ¿Qué consigues?"
+    opciones:
+      - texto: "Un programa rápido para A"
+        bien: true
+      - texto: "Un programa rápido para todo"
+      - texto: "Nada"
+    explica: "Si la traducción también es rápida."
+  - pregunta: "Sabes que A es difícil. ¿Qué traducción demuestra que B también lo es?"
+    opciones:
+      - texto: "De A a B"
+        bien: true
+      - texto: "De B a A"
+      - texto: "Cualquiera"
+    explica: "Si B fuera fácil, A también lo sería."
+  - pregunta: "¿Qué tiene que cumplir la traducción?"
+    opciones:
+      - texto: "Que los datos sean del mismo tamaño"
+      - texto: "Que la respuesta sea sí en uno justo cuando es sí en el otro"
+        bien: true
+      - texto: "Que se pueda deshacer"
+    explica: "Y que se haga en tiempo polinomial."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Seis personas y una lista de quién conoce a quién. Quieres un grupo en el que **nadie se conozca**, para un juego de presentaciones.
+
+No tienes ningún programa para eso. Pero tienes uno que hace **lo contrario**: busca grupos en los que **todos se conocen**.
+
+## Míralo paso a paso
+
+<Dibujo id="dur-reduccion" />
+
+## La idea
+
+No programes nada nuevo. **Cambia los datos**: haz una lista con las parejas que **no** se conocen y dásela al programa de siempre. Él busca un grupo con todas las líneas; tú lees «ninguno se conoce».
+
+Eso es una **reducción**: convertir un problema A en otro B, de forma que la respuesta de B sea la de A.
+
+1. **Traduce** los datos de A a datos de B. Rápido.
+2. **Resuelve** B.
+3. **Interpreta** la respuesta.
+
+Lo has hecho muchas veces. «¿Hay repetidos?» se reduce a **ordenar**. El horario de cursos se redujo a un [orden topológico](/grafos/orden-topologico/algoritmo-de-kahn).
+
+## El código
+
+<ElCodigo algoritmo="dificil-reduccion" />
+
+La segunda función no busca nada: da la vuelta a las amistades y llama a la primera.
+
+## Las dos direcciones
+
+Aquí se confunde todo el mundo. Si A se reduce a B:
+
+| Lo que sabes | Lo que concluyes |
+|---|---|
+| **B es fácil** | A es fácil: traduce y listo |
+| **A es difícil** | B es difícil: si no, A sería fácil |
+
+Piénsalo como un idioma. Si todo lo que se dice en A se puede traducir a B, entonces B es **al menos tan capaz** como A. Y resolver B es **al menos tan difícil**.
+
+## Demostrar que algo es difícil
+
+Tu jefe te pide un programa rápido para «el grupo más grande en el que todos se conocen». Sospechas que es difícil. ¿Cómo lo demuestras sin probar infinitos algoritmos?
+
+1. Busca uno que **ya se sabe** difícil. Por ejemplo, «el grupo más grande en el que nadie se conoce».
+2. Reduce **ese al tuyo**: dale la vuelta a las amistades. n² pasos.
+3. Conclusión: un programa rápido para el tuyo resolvería rápido el otro. Nadie sabe hacerlo.
+
+Así demostró Karp sus 21: en cadena, cada uno a partir de otro anterior.
+
+## Una traducción menos evidente
+
+**Colorear un mapa** con 3 colores, traducido a [SAT](/mas-alla/problemas-dificiles/np-completo):
+
+- Una variable por país y color: «Perú es rojo», «Perú es verde», «Perú es azul».
+- Cada país tiene color: (Perú rojo **o** Perú verde **o** Perú azul).
+- Dos vecinos no repiten: (**no** Perú rojo **o no** Chile rojo), y lo mismo con cada color.
+
+Si la fórmula se puede cumplir, lees los colores en las variables. Mapas y lógica, el mismo problema.
+
+Esto se usa **de verdad**: en vez de escribir un programa para tu caso, lo traduces a SAT y usas uno que llevan décadas mejorando.
+
+## Inténtalo
+
+Escribe la traducción de la lección: la lista de quienes **no** se conocen.
+
+<Construyelo ejercicio="el-grafo-del-reves" pide="Mete las parejas en un conjunto, siempre con el menor delante. Recorre todas las parejas a < b y quédate con las que no están." />
+
+## Dudas frecuentes
+
+**¿La traducción puede agrandar los datos?** Sí, mientras sea un tamaño polinomial. Pasar de 100 personas a 5.000 parejas, vale. A 2¹⁰⁰, no.
+
+**¿Tengo que demostrar esto en mi trabajo?** Casi nunca. Lo útil es **reconocer** el problema famoso detrás del tuyo. «Esto es una mochila.» «Esto es colorear.» Con el nombre ya puedes buscar qué hace la gente.
+
+<Ojo>
+
+**Reducir tu problema a uno difícil no demuestra nada.** Casi todo se puede traducir a SAT, hasta ordenar una lista. Para demostrar dificultad, la flecha va **del difícil al tuyo**.
+
+</Ojo>
+
+## En resumen
+
+- **Reducir** es traducir los datos y aprovechar otra solución.
+- A se reduce a B: B es **al menos tan difícil**.
+- Del **difícil** al **tuyo** para demostrar; del tuyo a uno **resuelto** para programar.

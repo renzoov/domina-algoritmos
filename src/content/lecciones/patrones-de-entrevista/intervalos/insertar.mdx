@@ -1,0 +1,116 @@
+---
+minutos: 10
+resumen: "Meter uno nuevo en una lista ya ordenada, sin volver a ordenar. Tres tramos: antes, los que se tocan y después."
+preguntas:
+  - pregunta: "¿Por qué no hace falta ordenar?"
+    opciones:
+      - texto: "La lista ya lo está y solo entra uno"
+        bien: true
+      - texto: "Porque son pocos"
+      - texto: "Porque el nuevo va al final"
+    explica: "Una pasada basta: O(n)."
+  - pregunta: "¿Qué intervalos se quedan igual?"
+    opciones:
+      - texto: "Los más cortos"
+      - texto: "Los que acaban antes y los que empiezan después"
+        bien: true
+      - texto: "Ninguno"
+    explica: "Solo cambian los que se tocan con el nuevo."
+  - pregunta: "Los que se tocan, ¿cómo quedan?"
+    opciones:
+      - texto: "Se borran"
+      - texto: "Cada uno por su lado"
+      - texto: "Uno solo, del menor principio al mayor final"
+        bien: true
+    explica: "El nuevo se los va comiendo."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Una agenda **ordenada y sin choques**: `1-2`, `3-5`, `6-7`, `8-10` y `12-16`. Llega un rato nuevo, `4-8`. Hay que meterlo y juntar lo que toque.
+
+Se podría añadir al final, ordenar y fusionar: `O(n log n)`. Funciona. Pero tira a la basura el dato más valioso: **ya estaba ordenada**.
+
+## Míralo paso a paso
+
+<Dibujo id="int-inserta" />
+
+## La idea
+
+Respecto al nuevo, solo hay tres clases de ratos, y siempre **en este orden**:
+
+1. Los que **acaban antes** de que empiece. No se tocan.
+2. Los que **se tocan** con él. Se pegan.
+3. Los que **empiezan después** de que acabe. No se tocan.
+
+Tres clases, tres ciclos, un solo índice que nunca retrocede.
+
+## El código
+
+<ElCodigo algoritmo="intervalo-inserta" />
+
+| Rato | Clase | Nuevo |
+|---|---|---|
+| 1-2 | antes | 4-8 |
+| 3-5 | se toca | **3**-8 |
+| 6-7 | se toca | 3-8 |
+| 8-10 | se toca | 3-**10** |
+| 12-16 | después | 3-10 |
+
+Resultado: `1-2`, `3-10`, `12-16`.
+
+## Fíjate en que el nuevo crece
+
+El `8-10` empieza justo cuando acaba `4-8`. Se pega, y el nuevo llega ahora hasta el 10. Si hubiera un `9-11`, también se tocaría, aunque con el `4-8` original no.
+
+Por eso la condición usa `hasta`, que **va cambiando**, y no el valor del principio.
+
+## Los casos que hay que probar
+
+| Caso | Qué pasa |
+|---|---|
+| La lista está vacía | Queda solo el nuevo |
+| Va antes que todos | El primer ciclo no hace nada |
+| Va después que todos | El primero los copia todos |
+| Cae en un hueco | El segundo no hace nada |
+| Se come a todos | Queda uno solo |
+
+Con los tres ciclos salen los cinco **sin ningún `if` especial**. Esa es la razón de escribirlo así. En el dibujo puedes ver, además, uno que cae **dentro** de otro.
+
+## Cuánto cuesta
+
+**`O(n)`**: cada rato se mira una vez. Con [búsqueda binaria](/buscar-y-ordenar/busqueda/insertar-en-orden) se encuentra dónde empieza el tramo en `O(log n)`, pero construir la lista nueva sigue siendo `O(n)`.
+
+Si llegan **muchos** nuevos, uno tras otro, una lista no es la mejor casa. Ahí conviene un [árbol](/arboles/arboles-para-rangos/arboles-de-intervalos).
+
+## Inténtalo
+
+Un reproductor de video ha descargado algunos trozos. ¿Cuáles **faltan** entre dos momentos?
+
+Es la agenda vista al revés: se apuntan los huecos. Lleva un cursor con «hasta aquí ya está».
+
+<Construyelo ejercicio="lo-que-falta" pide="Para cada tramo: si empieza después del cursor, falta lo de en medio. El cursor salta al final del tramo. Y no olvides lo que falte al terminar." />
+
+Con `10-20` y `30-50`, entre 0 y 60: faltan `0-10`, `20-30` y `50-60`.
+
+## Dudas frecuentes
+
+**¿Y si dos que solo se tocan no deben juntarse?** Cambia `<` por `<=` en el primer ciclo y `<=` por `<` en el segundo. Los dos a la vez: si cambias uno solo, algún rato se queda en tierra de nadie.
+
+**¿No puedo hacerlo todo en un ciclo con tres `if`?** Sí, y mucha gente lo hace. Con tres ciclos cuesta menos ver que está bien.
+
+<Ojo>
+
+**El nuevo se añade una sola vez, después del segundo ciclo y siempre.** Si lo metes dentro del ciclo, se repite. Si lo metes solo cuando algo se toca, desaparece al caer en un hueco.
+
+</Ojo>
+
+## En resumen
+
+- **Antes, se tocan, después**: tres ciclos seguidos.
+- El nuevo **crece** mientras se come a otros.
+- Si ya está ordenado, **no ordenes**.

@@ -1,0 +1,104 @@
+---
+minutos: 12
+resumen: "Una consulta tarda diez segundos. Añades una línea y tarda milésimas. Detrás hay una lista ordenada y una búsqueda binaria."
+preguntas:
+  - pregunta: "Hay un índice por (ciudad, edad). ¿Qué consulta NO puede aprovecharlo bien?"
+    opciones:
+      - texto: "Los de Lima"
+      - texto: "Los de Lima con 30 años"
+      - texto: "Los que tienen 30 años, de cualquier ciudad"
+        bien: true
+    explica: "Está ordenado primero por ciudad: los de 30 están repartidos por todas partes."
+  - pregunta: "¿Qué cuesta tener muchos índices?"
+    opciones:
+      - texto: "Nada"
+      - texto: "Cada vez que se guarda algo hay que actualizarlos todos"
+        bien: true
+      - texto: "Que las búsquedas van más lentas"
+    explica: "Leer va mejor; escribir, peor."
+  - pregunta: "¿Por qué a veces la base de datos ignora tu índice?"
+    opciones:
+      - texto: "Porque la consulta devuelve casi toda la tabla y es más barato leerla entera"
+        bien: true
+      - texto: "Por un error"
+      - texto: "Porque es viejo"
+    explica: "Saltar de fila en fila es más caro que leer seguido."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Una tabla con diez millones de personas. Quieres las de Lima que tienen de 30 a 40 años. Sin ayuda, la base de datos lee **las diez millones**, una por una.
+
+Creas un **índice** y la misma consulta tarda milésimas. ¿Qué ha pasado?
+
+## Míralo paso a paso
+
+<Dibujo id="mun-indice" />
+
+## La idea
+
+Un índice es una **copia ordenada** de unas pocas columnas, y al lado, en qué fila está cada una. Como el índice de un libro: las palabras en orden y la página.
+
+Como está en orden:
+
+1. Con **búsqueda binaria** se salta al primero que vale.
+2. Se lee **seguido** hasta que uno ya no vale.
+3. Se va a buscar esas filas a la tabla.
+
+Por dentro no es una lista, sino un [árbol B+](/arboles/arboles-b-y-b/arboles-b-5): el mismo orden, pero pensado para el disco y para poder insertar. Ya viste [cómo lo usan las bases](/arboles/arboles-b-y-b/como-los-usan-las-bases). Aquí nos importa otra cosa: **qué consultas** lo aprovechan.
+
+## El código
+
+<ElCodigo algoritmo="real-indice" />
+
+Encuentra las filas 4 y 0 mirando **3** entradas, no 8. Con diez millones de personas serían unos 24 pasos para llegar, y después solo las que valen.
+
+## El orden de las columnas
+
+Este índice ordena por **(ciudad, edad)**. Piensa en una guía de teléfonos, ordenada por apellido y luego por nombre:
+
+| Buscas | ¿Sirve? |
+|---|---|
+| Los García | sí, están juntos |
+| García, Ana | sí, mejor todavía |
+| Todas las Ana | **no**: hay una en cada apellido |
+
+La regla: el índice sirve **de izquierda a derecha**. Y se corta en el primer **rango**. Con (ciudad, edad, nombre) y la consulta «Lima, de 30 a 40, llamada Ana», aprovecha ciudad y edad. El nombre ya no: dentro de «de 30 a 40» los nombres no están seguidos.
+
+Consejo que sale de ahí: primero las columnas con valor **exacto**, y al final la del **rango**.
+
+## Lo que cuesta
+
+- Cada índice **ocupa** sitio.
+- Cada vez que guardas, cambias o borras una fila, hay que tocar **todos** los índices.
+- Ir de la entrada a la fila es un **salto**. Si la consulta devuelve media tabla, son millones de saltos: sale mejor leerlo todo seguido, y la base de datos lo sabe.
+
+Ese último salto se puede evitar: si el índice ya tiene **todas** las columnas que pides, no hace falta ir a la tabla. Se llama **índice que cubre** la consulta.
+
+## Inténtalo
+
+¿Cuántas columnas del índice sirven para una consulta?
+
+<Construyelo ejercicio="que-parte-del-indice-sirve" pide="Avanza mientras la columna esté entre las de valor exacto. Al parar, mira si la siguiente es la del rango." />
+
+## Dudas frecuentes
+
+**¿Cómo sé si se usa mi índice?** Pon `EXPLAIN` delante de la consulta. La base de datos te cuenta su plan, sin adornos.
+
+**¿Hay índices que no son un árbol?** Sí. De tipo hash, solo para valores exactos. Para buscar palabras en textos, un índice invertido. Para mapas, árboles de rectángulos.
+
+<Ojo>
+
+**Una función sobre la columna anula el índice.** `WHERE mayusculas(ciudad) = 'LIMA'` obliga a calcularla en cada fila. El índice tiene «Lima», no «LIMA». Guarda el dato ya normalizado o crea un índice sobre la función.
+
+</Ojo>
+
+## En resumen
+
+- Un índice es una **copia ordenada** con flechas a las filas.
+- Sirve de **izquierda a derecha**, hasta el primer rango.
+- Acelera leer y **frena escribir**.

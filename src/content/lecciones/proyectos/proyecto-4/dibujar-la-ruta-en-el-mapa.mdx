@@ -1,0 +1,101 @@
+---
+minutos: 13
+resumen: "De números a un mapa que se ve. Sin librerías: el navegador ya sabe dibujar líneas."
+preguntas:
+  - pregunta: "¿Por qué se resta la latitud a la mayor en vez de usarla tal cual?"
+    opciones:
+      - texto: "Porque en la pantalla la y crece hacia abajo, y el norte está arriba"
+        bien: true
+      - texto: "Para que no sea negativa"
+      - texto: "Por la escala"
+    explica: "Sin eso, el mapa sale boca abajo."
+  - pregunta: "¿Por qué se usa la misma escala en los dos ejes?"
+    opciones:
+      - texto: "Por comodidad"
+      - texto: "Para no deformar el mapa"
+        bien: true
+      - texto: "Porque el dibujo es cuadrado"
+    explica: "Y la longitud, antes, por el coseno de la latitud."
+  - pregunta: "¿Qué es un SVG?"
+    opciones:
+      - texto: "Una foto"
+      - texto: "Un dibujo escrito como texto"
+        bien: true
+      - texto: "Un formato de OpenStreetMap"
+    explica: "Por eso tu programa lo puede escribir con un simple print."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+`114 104 103 102 101 100 110` es correcto y no le dice nada a nadie. Una ruta se **mira**.
+
+## La idea
+
+Un **SVG** es un dibujo hecho de texto. Una línea por varios puntos se escribe así:
+
+```text
+<polyline points="20,509 157,481 293,509" stroke="#b6ff00" stroke-width="7"/>
+```
+
+Tu programa escribe texto. Así que puede escribir dibujos, en cualquiera de los ocho lenguajes y sin instalar nada.
+
+## De grados a la pantalla
+
+Hay que convertir latitud y longitud en una `x` y una `y` entre 20 y 580. Tres trampas:
+
+1. **El norte está arriba.** En la pantalla, la `y` crece hacia **abajo**. Por eso `y` sale de «latitud mayor menos la mía».
+2. **Un grado de longitud mide menos** que uno de latitud, salvo en el ecuador. Se multiplica por el **coseno** de la latitud. En Lima casi no se nota, porque es 0,98. En Madrid, 0,76: sin él, la ciudad saldría estirada.
+3. **La misma escala** para los dos ejes: la del lado más largo. Si cada eje llenara el recuadro por su cuenta, las distancias engañarían.
+
+## Una cuenta entera
+
+En el barrio, el cruce 100 es el de más al oeste y está en el sur. Su `x` es 20 + 0 = **20**. Su `y`: la latitud mayor es −12,0015 y la suya −12,0050. Hay 0,0035 grados, por la escala de unos 139.700, son 489. Más 20: **509**.
+
+## El código
+
+<Parte proyecto="proyecto-4" parte="svg" />
+
+Primero **todas** las calles, en gris. Después la ruta, encima y más gruesa. En un SVG, lo que se escribe después tapa lo de antes.
+
+## Míralo
+
+Guarda la salida en un archivo que acabe en `.svg` y ábrelo con el navegador:
+
+```text
+python principal.py < pide.txt > mapa.svg
+```
+
+En `pide.txt` van dos líneas: `carga extra/barrio.osm` y `svg 100 133`. La respuesta de `carga` es una línea de más al principio: bórrala, o haz que tu versión no conteste.
+
+## Tu turno
+
+La orden `svg a b`. Prueba 6. Las coordenadas van **redondeadas**: sin decimales el archivo es más pequeño y no se nota.
+
+Y ahora, lo bueno: carga **tu ciudad**, busca dos esquinas con `cerca` y dibuja la ruta. Compárala con la que harías tú.
+
+## Para que luzca
+
+- Las calles **principales**, más gruesas. Guarda el tipo de cada una al cargar.
+- Un **círculo** en la salida y otro en la llegada: `<circle cx="…" cy="…" r="9"/>`.
+- Pinta los cruces **mirados** por Dijkstra y por A*, cada uno en un archivo. Pocas imágenes explican mejor la diferencia.
+- Abajo, en pequeño: «© colaboradores de OpenStreetMap».
+
+## Dudas frecuentes
+
+**¿Y un mapa de los que se mueven?** Existe una librería de JavaScript para eso, Leaflet. Le das la lista de latitudes y longitudes, y ella pone el mapa de fondo. Buen siguiente paso cuando esto funcione.
+
+**Mi ciudad tarda en abrirse.** Diez mil calles son diez mil líneas. Junta las del mismo color en una sola, con un `path`.
+
+<Ojo>
+
+**Los nombres de calles pueden llevar `&` o `<`.** Si los escribes dentro del SVG tal cual, el dibujo se rompe. Cámbialos por `&amp;` y `&lt;`.
+
+</Ojo>
+
+## En resumen
+
+- SVG es **texto**: cualquier lenguaje lo escribe.
+- Norte arriba, coseno en la longitud y **una sola escala**.
+- Lo último que se dibuja queda **encima**.

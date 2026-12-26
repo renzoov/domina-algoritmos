@@ -1,0 +1,168 @@
+%% python
+def salir(mapa):
+    filas, columnas = len(mapa), len(mapa[0])
+    capa = [(f, c) for f in range(filas) for c in range(columnas) if mapa[f][c] == "S"]
+    vistas, pasos = set(capa), 0
+    while capa:                             # una capa son las que están a la misma distancia
+        nueva = []
+        for f, c in capa:
+            if mapa[f][c] == "E":
+                return pasos
+            for v in ((f + 1, c), (f - 1, c), (f, c + 1), (f, c - 1)):
+                if 0 <= v[0] < filas and 0 <= v[1] < columnas and mapa[v[0]][v[1]] != "#" and v not in vistas:
+                    vistas.add(v)
+                    nueva.append(v)
+        capa, pasos = nueva, pasos + 1
+    return -1
+%% javascript
+function salir(mapa) {
+  const casillas = mapa.map((fila) => [...fila]);
+  const f0 = mapa.findIndex((fila) => fila.includes("S"));
+  let capa = [[f0, mapa[f0].indexOf("S")]];
+  for (let pasos = 0; capa.length > 0; pasos++) { // una capa: las que están igual de lejos
+    const nueva = [];
+    for (const [f, c] of capa) {
+      if (mapa[f][c] === "E") return pasos;
+      for (const [x, y] of [[f + 1, c], [f - 1, c], [f, c + 1], [f, c - 1]]) {
+        if ((casillas[x]?.[y] ?? "#") === "#") continue; // fuera, muro o ya vista
+        casillas[x][y] = "#"; // se marca al meterla
+        nueva.push([x, y]);
+      }
+    }
+    capa = nueva;
+  }
+  return -1;
+}
+%% typescript
+function salir(mapa: string[]): number {
+  const casillas = mapa.map((fila) => [...fila]);
+  const f0 = mapa.findIndex((fila) => fila.includes("S"));
+  let capa = [[f0, mapa[f0].indexOf("S")]];
+  for (let pasos = 0; capa.length > 0; pasos++) { // una capa: las que están igual de lejos
+    const nueva: number[][] = [];
+    for (const [f, c] of capa) {
+      if (mapa[f][c] === "E") return pasos;
+      for (const [x, y] of [[f + 1, c], [f - 1, c], [f, c + 1], [f, c - 1]]) {
+        if ((casillas[x]?.[y] ?? "#") === "#") continue; // fuera, muro o ya vista
+        casillas[x][y] = "#";               // se marca al meterla
+        nueva.push([x, y]);
+      }
+    }
+    capa = nueva;
+  }
+  return -1;
+}
+%% java
+import java.util.*;
+
+static int salir(String[] mapa) {
+    int filas = mapa.length, columnas = mapa[0].length();
+    int[][] pasos = new int[filas][columnas];       // 0: todavía sin ver
+    var cola = new ArrayDeque<int[]>();
+    for (int f = 0; f < filas; f++)
+        if (mapa[f].contains("S")) cola.add(new int[]{f, mapa[f].indexOf('S')});
+    pasos[cola.peek()[0]][cola.peek()[1]] = 1;      // se cuenta desde 1 y al final se resta
+    int[][] lados = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+    while (!cola.isEmpty()) {
+        int[] p = cola.poll();
+        if (mapa[p[0]].charAt(p[1]) == 'E') return pasos[p[0]][p[1]] - 1;
+        for (int[] l : lados) {
+            int f = p[0] + l[0], c = p[1] + l[1];
+            if (f < 0 || c < 0 || f == filas || c == columnas || mapa[f].charAt(c) == '#' || pasos[f][c] > 0) continue;
+            pasos[f][c] = pasos[p[0]][p[1]] + 1;
+            cola.add(new int[]{f, c});
+        }
+    }
+    return -1;
+}
+%% csharp
+static int Salir(string[] mapa)
+{
+    int f0 = Array.FindIndex(mapa, fila => fila.Contains('S'));
+    var inicio = (f: f0, c: mapa[f0].IndexOf('S'));
+    var pasos = new Dictionary<(int f, int c), int> { [inicio] = 0 };
+    var cola = new Queue<(int f, int c)>([inicio]);
+    while (cola.TryDequeue(out var p))
+    {
+        if (mapa[p.f][p.c] == 'E') return pasos[p];
+        foreach (var v in new[] { (f: p.f + 1, p.c), (f: p.f - 1, p.c), (p.f, c: p.c + 1), (p.f, c: p.c - 1) })
+        {
+            if (v.f < 0 || v.c < 0 || v.f == mapa.Length || v.c == mapa[0].Length || mapa[v.f][v.c] == '#') continue;
+            if (pasos.TryAdd(v, pasos[p] + 1)) cola.Enqueue(v);     // false si ya estaba vista
+        }
+    }
+    return -1;
+}
+%% go
+import "strings"
+
+func salir(mapa []string) int {
+	type punto struct{ f, c int }
+	pasos, cola := map[punto]int{}, []punto{}
+	for f, fila := range mapa {
+		if c := strings.IndexByte(fila, 'S'); c >= 0 {
+			cola = append(cola, punto{f, c})
+			pasos[punto{f, c}] = 0
+		}
+	}
+	for len(cola) > 0 {
+		p := cola[0]
+		cola = cola[1:]
+		if mapa[p.f][p.c] == 'E' {
+			return pasos[p]
+		}
+		for _, v := range []punto{{p.f + 1, p.c}, {p.f - 1, p.c}, {p.f, p.c + 1}, {p.f, p.c - 1}} {
+			if v.f < 0 || v.c < 0 || v.f == len(mapa) || v.c == len(mapa[0]) || mapa[v.f][v.c] == '#' {
+				continue
+			}
+			if _, vista := pasos[v]; !vista {
+				pasos[v] = pasos[p] + 1 // se marca al meterla
+				cola = append(cola, v)
+			}
+		}
+	}
+	return -1
+}
+%% rust
+use std::collections::VecDeque;
+
+fn salir(mapa: &[&str]) -> i32 {
+    let mut m: Vec<Vec<u8>> = mapa.iter().map(|f| f.bytes().collect()).collect();
+    let f0 = m.iter().position(|f| f.contains(&b'S')).unwrap();
+    let c0 = m[f0].iter().position(|&x| x == b'S').unwrap();
+    let mut cola = VecDeque::from([(f0, c0, 0)]);
+    while let Some((f, c, pasos)) = cola.pop_front() {
+        // Restar en 0 da la vuelta a un número enorme, que get no encuentra
+        for (x, y) in [(f + 1, c), (f.wrapping_sub(1), c), (f, c + 1), (f, c.wrapping_sub(1))] {
+            match m.get(x).and_then(|fila| fila.get(y)) {
+                None | Some(b'#') => {}
+                Some(b'E') => return pasos + 1,
+                _ => {
+                    m[x][y] = b'#';         // se marca al meterla
+                    cola.push_back((x, y, pasos + 1));
+                }
+            }
+        }
+    }
+    -1
+}
+%% php
+function salir(array $mapa): int {
+    foreach ($mapa as $f => $fila) {
+        if (($c = strpos($fila, 'S')) !== false) $capa = [[$f, $c]];
+    }
+    for ($pasos = 0; $capa; $pasos++) {     // una capa: las que están igual de lejos
+        $nueva = [];
+        foreach ($capa as [$f, $c]) {
+            foreach ([[$f + 1, $c], [$f - 1, $c], [$f, $c + 1], [$f, $c - 1]] as [$x, $y]) {
+                // En PHP, $texto[-1] es la última letra: hay que mirar que no sea negativo
+                if ($y < 0 || !isset($mapa[$x][$y]) || $mapa[$x][$y] === '#') continue;
+                if ($mapa[$x][$y] === 'E') return $pasos + 1;
+                $mapa[$x][$y] = '#';        // se marca al meterla
+                $nueva[] = [$x, $y];
+            }
+        }
+        $capa = $nueva;
+    }
+    return -1;
+}

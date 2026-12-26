@@ -1,0 +1,115 @@
+---
+minutos: 10
+resumen: "Juntar los que se pisan y encontrar los huecos que quedan. Las dos cosas salen de recordar hasta dónde se ha llegado."
+preguntas:
+  - pregunta: "¿Qué dato se lleva durante el recorrido?"
+    opciones:
+      - texto: "El final más lejano hasta ahora"
+        bien: true
+      - texto: "El último intervalo leído"
+      - texto: "La suma de duraciones"
+    explica: "Uno largo puede acabar después que los siguientes."
+  - pregunta: "¿Cuándo aparece un hueco?"
+    opciones:
+      - texto: "Cuando uno acaba"
+      - texto: "Cuando uno empieza después del final más lejano"
+        bien: true
+      - texto: "Cuando dos chocan"
+    explica: "Entre medias no había nadie ocupado."
+  - pregunta: "¿Cómo se buscan huecos comunes a varias personas?"
+    opciones:
+      - texto: "Persona por persona"
+      - texto: "Con una matriz de horas"
+      - texto: "Se juntan todas las agendas en una lista y se ordena"
+        bien: true
+    explica: "Da igual de quién sea cada cita."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tres personas tienen citas:
+
+- Ana: `1-3` y `6-7`
+- Blas: `2-4`
+- Cira: `2-5` y `9-12`
+
+¿En qué ratos están **libres los tres**, entre la primera cita y la última?
+
+## Míralo paso a paso
+
+<Dibujo id="int-huecos" />
+
+## Primero, fusionar
+
+En [técnicas de diseño](/tecnicas-de-diseno/algoritmos-voraces/intervalos) ya juntaste ratos que se pisan. En corto: ordena por el principio y compara cada uno con **el último juntado**.
+
+- Si empieza **antes o cuando acaba** el último, se pegan. El final pasa a ser el mayor de los dos.
+- Si empieza **después**, es uno nuevo.
+
+`1-3`, `2-4`, `2-5` se quedan en `1-5`. Es la pieza básica. Con ella en la mano, muchos problemas son una pregunta más.
+
+## La idea
+
+¿De quién es cada cita? **No importa**. Para que los tres estén libres, no tiene que haber ninguna cita de nadie. Así que se echan todas en el mismo saco y se ordenan.
+
+Ahora se recorre recordando una sola cosa: **hasta qué hora hay alguien ocupado**. Si la siguiente empieza más tarde, en medio hay un **hueco**.
+
+Los huecos son lo que queda **entre** los fusionados. Ni siquiera hace falta guardar los fusionados.
+
+## El código
+
+<ElCodigo algoritmo="intervalo-huecos" />
+
+| Cita | Ocupado hasta | ¿Hueco? |
+|---|---|---|
+| 1-3 | 3 | |
+| 2-4 | 4 | |
+| 2-5 | 5 | |
+| 6-7 | 7 | **5-6** |
+| 9-12 | 12 | **7-9** |
+
+## Por qué el máximo
+
+La línea `ocupado = max(ocupado, hasta)` es la que más se falla. Lo natural es escribir `ocupado = hasta`.
+
+Prueba con `1-10`, `2-3` y `5-6`. Después de `2-3`, sin el máximo, ocupado valdría **3**. Al llegar a `5-6` verías un hueco de 3 a 5. Pero la cita de 1 a 10 **sigue en marcha**.
+
+## Cuánto cuesta
+
+Con n citas en total: **`O(n log n)`** por ordenar.
+
+Si cada agenda ya viene ordenada y son k agendas, se puede hacer en `O(n log k)`: es [mezclar k listas](/patrones-de-entrevista/los-k-mejores-con-monticulos/mezclar-k-listas) con un montículo. Suele ser la pregunta siguiente.
+
+## Dos agendas ya ordenadas
+
+Otro problema de la familia: los ratos **libres** de dos personas, cada lista ordenada. ¿Cuándo están libres las dos?
+
+Aquí no hay que ordenar nada: [dos punteros](/patrones-de-entrevista/dos-punteros/mezclar-en-el-lugar). El cruce de dos ratos va desde el **mayor de los principios** hasta el **menor de los finales**. Si sale al revés, no se cruzan.
+
+¿Cuál avanza? El que **acaba antes**: ya no puede cruzarse con nada más.
+
+<Construyelo ejercicio="cruce-de-agendas" pide="desde = máximo de los principios, hasta = mínimo de los finales. Apunta solo si desde < hasta, y avanza el que acabe antes." />
+
+Con `0-2 5-10 13-20` y `1-5 8-15`: salen `1-2`, `8-10` y `13-15`.
+
+## Dudas frecuentes
+
+**¿Y lo de antes de la primera cita y después de la última?** También están libres. El enunciado suele dejarlo fuera porque sería infinito. Si hay horario de oficina, añade dos citas falsas: una que acabe al abrir y otra que empiece al cerrar.
+
+**¿Se puede fusionar sin ordenar?** Si las horas son números pequeños, sí: con una [lista de diferencias](/patrones-de-entrevista/sumas-de-prefijos-y-diferencias/arreglos-de-diferencias). Con horas enormes, no compensa.
+
+<Ojo>
+
+**Si fusionas en su sitio, no toques las parejas originales.** `ultimo[1] = max(...)` cambia la pareja que te dieron, no una copia. Crea una pareja nueva al meterla en el resultado.
+
+</Ojo>
+
+## En resumen
+
+- Fusionar: comparar con **el último juntado**.
+- El final es siempre el **máximo**.
+- Los huecos son lo que queda **entre medias**.

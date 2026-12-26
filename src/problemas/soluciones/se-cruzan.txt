@@ -1,0 +1,30 @@
+%% python
+def se_cruzan(a, b):
+    return a[0] < b[1] and b[0] < a[1]      # cada una empieza antes de que acabe la otra
+%% javascript
+function seCruzan(a, b) {
+  return a[0] < b[1] && b[0] < a[1]; // cada una empieza antes de que acabe la otra
+}
+%% typescript
+function seCruzan(a: number[], b: number[]): boolean {
+  return a[0] < b[1] && b[0] < a[1];        // cada una empieza antes de que acabe la otra
+}
+%% java
+static boolean seCruzan(int[] a, int[] b) {
+    return a[0] < b[1] && b[0] < a[1];      // cada una empieza antes de que acabe la otra
+}
+%% csharp
+static bool SeCruzan(int[] a, int[] b) =>
+    a[0] < b[1] && b[0] < a[1];             // cada una empieza antes de que acabe la otra
+%% go
+func seCruzan(a, b []int) bool {
+	return a[0] < b[1] && b[0] < a[1] // cada una empieza antes de que acabe la otra
+}
+%% rust
+fn se_cruzan(a: &[i32], b: &[i32]) -> bool {
+    a[0] < b[1] && b[0] < a[1]              // cada una empieza antes de que acabe la otra
+}
+%% php
+function seCruzan(array $a, array $b): bool {
+    return $a[0] < $b[1] && $b[0] < $a[1];  // cada una empieza antes de que acabe la otra
+}

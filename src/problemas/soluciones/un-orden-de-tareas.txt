@@ -1,0 +1,169 @@
+%% python
+import heapq
+
+def ordena(n, flechas):
+    espera, siguen = [0] * n, [[] for _ in range(n)]
+    for a, b in flechas:
+        siguen[a].append(b)
+        espera[b] += 1
+    libres = [i for i in range(n) if espera[i] == 0]    # ya está en orden: vale como montículo
+    orden = []
+    while libres:
+        x = heapq.heappop(libres)           # la de número menor
+        orden.append(x)
+        for v in siguen[x]:
+            espera[v] -= 1
+            if espera[v] == 0:
+                heapq.heappush(libres, v)
+    return orden if len(orden) == n else []
+%% javascript
+function ordena(n, flechas) {
+  const espera = Array(n).fill(0), siguen = espera.map(() => []);
+  for (const [a, b] of flechas) {
+    siguen[a].push(b);
+    espera[b]++;
+  }
+  const libres = espera.flatMap((e, i) => (e === 0 ? [i] : [])), orden = [];
+  while (libres.length > 0) {
+    const x = Math.min(...libres); // la de número menor; con muchas, usa un montículo
+    libres.splice(libres.indexOf(x), 1);
+    orden.push(x);
+    for (const v of siguen[x]) if (--espera[v] === 0) libres.push(v);
+  }
+  return orden.length === n ? orden : [];
+}
+%% typescript
+function ordena(n: number, flechas: number[][]): number[] {
+  const espera: number[] = Array(n).fill(0), siguen: number[][] = espera.map(() => []);
+  for (const [a, b] of flechas) {
+    siguen[a].push(b);
+    espera[b]++;
+  }
+  const libres = espera.flatMap((e, i) => (e === 0 ? [i] : [])), orden: number[] = [];
+  while (libres.length > 0) {
+    const x = Math.min(...libres);          // la de número menor; con muchas, usa un montículo
+    libres.splice(libres.indexOf(x), 1);
+    orden.push(x);
+    for (const v of siguen[x]) if (--espera[v] === 0) libres.push(v);
+  }
+  return orden.length === n ? orden : [];
+}
+%% java
+import java.util.*;
+
+static List<Integer> ordena(int n, int[][] flechas) {
+    int[] espera = new int[n];
+    var siguen = new ArrayList<List<Integer>>();
+    for (int i = 0; i < n; i++) siguen.add(new ArrayList<>());
+    for (int[] f : flechas) {
+        siguen.get(f[0]).add(f[1]);
+        espera[f[1]]++;
+    }
+    var libres = new PriorityQueue<Integer>();      // sale siempre la de número menor
+    for (int i = 0; i < n; i++) if (espera[i] == 0) libres.add(i);
+    var orden = new ArrayList<Integer>();
+    while (!libres.isEmpty()) {
+        int x = libres.poll();
+        orden.add(x);
+        for (int v : siguen.get(x)) if (--espera[v] == 0) libres.add(v);
+    }
+    return orden.size() == n ? orden : List.of();
+}
+%% csharp
+static List<int> Ordena(int n, int[][] flechas)
+{
+    var espera = new int[n];
+    foreach (var f in flechas) espera[f[1]]++;
+    var siguen = flechas.ToLookup(f => f[0], f => f[1]);
+    var libres = new SortedSet<int>(Enumerable.Range(0, n).Where(i => espera[i] == 0));
+    var orden = new List<int>();
+    while (libres.Count > 0)
+    {
+        int x = libres.Min;                 // la de número menor
+        libres.Remove(x);
+        orden.Add(x);
+        foreach (int v in siguen[x]) if (--espera[v] == 0) libres.Add(v);
+    }
+    return orden.Count == n ? orden : [];
+}
+%% go
+import (
+	"container/heap"
+	"sort"
+)
+
+type cola struct{ sort.IntSlice }
+
+func (c *cola) Push(x any) { c.IntSlice = append(c.IntSlice, x.(int)) }
+func (c *cola) Pop() any {
+	x := c.IntSlice[c.Len()-1]
+	c.IntSlice = c.IntSlice[:c.Len()-1]
+	return x
+}
+
+func ordena(n int, flechas [][]int) []int {
+	espera, siguen := make([]int, n), make([][]int, n)
+	for _, f := range flechas {
+		siguen[f[0]] = append(siguen[f[0]], f[1])
+		espera[f[1]]++
+	}
+	libres, orden := &cola{}, []int{}
+	for i, e := range espera {
+		if e == 0 {
+			heap.Push(libres, i)
+		}
+	}
+	for libres.Len() > 0 {
+		x := heap.Pop(libres).(int) // la de número menor
+		orden = append(orden, x)
+		for _, v := range siguen[x] {
+			if espera[v]--; espera[v] == 0 {
+				heap.Push(libres, v)
+			}
+		}
+	}
+	if len(orden) < n {
+		return []int{}
+	}
+	return orden
+}
+%% rust
+use std::collections::BTreeSet;
+
+fn ordena(n: i32, flechas: &[Vec<i32>]) -> Vec<usize> {
+    let n = n as usize;
+    let (mut espera, mut siguen) = (vec![0; n], vec![vec![]; n]);
+    for f in flechas {
+        siguen[f[0] as usize].push(f[1] as usize);
+        espera[f[1] as usize] += 1;
+    }
+    let mut libres: BTreeSet<usize> = (0..n).filter(|&i| espera[i] == 0).collect();
+    let mut orden = vec![];
+    while let Some(x) = libres.pop_first() { // la de número menor
+        orden.push(x);
+        for &v in &siguen[x] {
+            espera[v] -= 1;
+            if espera[v] == 0 {
+                libres.insert(v);
+            }
+        }
+    }
+    if orden.len() == n { orden } else { vec![] }
+}
+%% php
+function ordena(int $n, array $flechas): array {
+    $espera = array_fill(0, $n, 0);
+    $siguen = array_fill(0, $n, []);
+    foreach ($flechas as [$a, $b]) {
+        $siguen[$a][] = $b;
+        $espera[$b]++;
+    }
+    $libres = new SplMinHeap();             // sale siempre la de número menor
+    foreach ($espera as $i => $e) if ($e === 0) $libres->insert($i);
+    $orden = [];
+    while (!$libres->isEmpty()) {
+        $orden[] = $x = $libres->extract();
+        foreach ($siguen[$x] as $v) if (--$espera[$v] === 0) $libres->insert($v);
+    }
+    return count($orden) === $n ? $orden : [];
+}

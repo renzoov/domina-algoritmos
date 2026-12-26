@@ -1,0 +1,101 @@
+%% python
+def cruce(a, b):
+    i = j = 0
+    salida = []
+    while i < len(a) and j < len(b):
+        desde, hasta = max(a[i][0], b[j][0]), min(a[i][1], b[j][1])
+        if desde < hasta:
+            salida.append([desde, hasta])
+        if a[i][1] < b[j][1]:               # avanza la que acaba antes
+            i += 1
+        else:
+            j += 1
+    return salida
+%% javascript
+function cruce(a, b) {
+  const salida = [];
+  for (let i = 0, j = 0; i < a.length && j < b.length;) {
+    const desde = Math.max(a[i][0], b[j][0]), hasta = Math.min(a[i][1], b[j][1]);
+    if (desde < hasta) salida.push([desde, hasta]);
+    if (a[i][1] < b[j][1]) i++; // avanza la que acaba antes
+    else j++;
+  }
+  return salida;
+}
+%% typescript
+function cruce(a: [number, number][], b: [number, number][]): [number, number][] {
+  const salida: [number, number][] = [];
+  for (let i = 0, j = 0; i < a.length && j < b.length; ) {
+    const desde = Math.max(a[i][0], b[j][0]), hasta = Math.min(a[i][1], b[j][1]);
+    if (desde < hasta) salida.push([desde, hasta]);
+    if (a[i][1] < b[j][1]) i++;             // avanza la que acaba antes
+    else j++;
+  }
+  return salida;
+}
+%% java
+import java.util.*;
+
+static List<int[]> cruce(int[][] a, int[][] b) {
+    var salida = new ArrayList<int[]>();
+    for (int i = 0, j = 0; i < a.length && j < b.length; ) {
+        int desde = Math.max(a[i][0], b[j][0]), hasta = Math.min(a[i][1], b[j][1]);
+        if (desde < hasta) salida.add(new int[]{desde, hasta});
+        if (a[i][1] < b[j][1]) i++;         // avanza la que acaba antes
+        else j++;
+    }
+    return salida;
+}
+%% csharp
+static List<int[]> Cruce(int[][] a, int[][] b)
+{
+    var salida = new List<int[]>();
+    for (int i = 0, j = 0; i < a.Length && j < b.Length;)
+    {
+        int desde = Math.Max(a[i][0], b[j][0]), hasta = Math.Min(a[i][1], b[j][1]);
+        if (desde < hasta) salida.Add([desde, hasta]);
+        if (a[i][1] < b[j][1]) i++;         // avanza la que acaba antes
+        else j++;
+    }
+    return salida;
+}
+%% go
+func cruce(a, b [][]int) [][]int {
+	salida := [][]int{}
+	for i, j := 0, 0; i < len(a) && j < len(b); {
+		desde, hasta := max(a[i][0], b[j][0]), min(a[i][1], b[j][1])
+		if desde < hasta {
+			salida = append(salida, []int{desde, hasta})
+		}
+		if a[i][1] < b[j][1] { // avanza la que acaba antes
+			i++
+		} else {
+			j++
+		}
+	}
+	return salida
+}
+%% rust
+fn cruce(a: &[Vec<i32>], b: &[Vec<i32>]) -> Vec<(i32, i32)> {
+    let (mut i, mut j, mut salida) = (0, 0, vec![]);
+    while i < a.len() && j < b.len() {
+        let (desde, hasta) = (a[i][0].max(b[j][0]), a[i][1].min(b[j][1]));
+        if desde < hasta {
+            salida.push((desde, hasta));
+        }
+        if a[i][1] < b[j][1] { i += 1 } else { j += 1 } // avanza la que acaba antes
+    }
+    salida
+}
+%% php
+function cruce(array $a, array $b): array {
+    $salida = [];
+    for ($i = $j = 0; $i < count($a) && $j < count($b);) {
+        $desde = max($a[$i][0], $b[$j][0]);
+        $hasta = min($a[$i][1], $b[$j][1]);
+        if ($desde < $hasta) $salida[] = [$desde, $hasta];
+        if ($a[$i][1] < $b[$j][1]) $i++;    // avanza la que acaba antes
+        else $j++;
+    }
+    return $salida;
+}

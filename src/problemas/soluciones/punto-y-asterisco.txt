@@ -1,0 +1,143 @@
+%% python
+from functools import cache
+
+def encaja(expresion, texto):
+    @cache                                  # sin memoria, a*a*a*… tarda una eternidad
+    def va(i, j):
+        if i == len(expresion):
+            return j == len(texto)
+        esta = j < len(texto) and expresion[i] in (".", texto[j])
+        if expresion[i + 1:i + 2] == "*":   # se salta, o coge una letra y sigue en el mismo sitio
+            return va(i + 2, j) or esta and va(i, j + 1)
+        return esta and va(i + 1, j + 1)
+
+    return va(0, 0)
+%% javascript
+function encaja(expresion, texto) {
+  const n = expresion.length, m = texto.length;
+  // t[i][j]: ¿encaja la expresión desde i con el texto desde j?
+  const t = Array.from({ length: n + 1 }, () => Array(m + 1).fill(false));
+  t[n][m] = true;
+  for (let i = n - 1; i >= 0; i--) {
+    if (expresion[i] === "*") continue; // se mira junto con lo que tiene delante
+    for (let j = m; j >= 0; j--) {
+      const esta = j < m && (expresion[i] === "." || expresion[i] === texto[j]);
+      t[i][j] = expresion[i + 1] === "*"
+        ? t[i + 2][j] || (esta && t[i][j + 1]) // se salta, o coge una letra y sigue
+        : esta && t[i + 1][j + 1];
+    }
+  }
+  return t[0][0];
+}
+%% typescript
+function encaja(expresion: string, texto: string): boolean {
+  const n = expresion.length, m = texto.length;
+  // t[i][j]: ¿encaja la expresión desde i con el texto desde j?
+  const t = Array.from({ length: n + 1 }, () => Array<boolean>(m + 1).fill(false));
+  t[n][m] = true;
+  for (let i = n - 1; i >= 0; i--) {
+    if (expresion[i] === "*") continue;     // se mira junto con lo que tiene delante
+    for (let j = m; j >= 0; j--) {
+      const esta = j < m && (expresion[i] === "." || expresion[i] === texto[j]);
+      t[i][j] = expresion[i + 1] === "*"
+        ? t[i + 2][j] || (esta && t[i][j + 1]) // se salta, o coge una letra y sigue
+        : esta && t[i + 1][j + 1];
+    }
+  }
+  return t[0][0];
+}
+%% java
+static boolean encaja(String expresion, String texto) {
+    int n = expresion.length(), m = texto.length();
+    var t = new boolean[n + 1][m + 1];      // ¿encaja la expresión desde i con el texto desde j?
+    t[n][m] = true;
+    for (int i = n - 1; i >= 0; i--) {
+        char e = expresion.charAt(i);
+        if (e == '*') continue;             // se mira junto con lo que tiene delante
+        boolean repite = i + 1 < n && expresion.charAt(i + 1) == '*';
+        for (int j = m; j >= 0; j--) {
+            boolean esta = j < m && (e == '.' || e == texto.charAt(j));
+            t[i][j] = repite ? t[i + 2][j] || esta && t[i][j + 1]   // se salta, o coge una letra
+                : esta && t[i + 1][j + 1];
+        }
+    }
+    return t[0][0];
+}
+%% csharp
+static bool Encaja(string expresion, string texto)
+{
+    int n = expresion.Length, m = texto.Length;
+    var t = new bool[n + 1, m + 1];         // ¿encaja la expresión desde i con el texto desde j?
+    t[n, m] = true;
+    for (int i = n - 1; i >= 0; i--)
+    {
+        if (expresion[i] == '*') continue;  // se mira junto con lo que tiene delante
+        bool repite = i + 1 < n && expresion[i + 1] == '*';
+        for (int j = m; j >= 0; j--)
+        {
+            bool esta = j < m && (expresion[i] == '.' || expresion[i] == texto[j]);
+            t[i, j] = repite ? t[i + 2, j] || esta && t[i, j + 1]   // se salta, o coge una letra
+                : esta && t[i + 1, j + 1];
+        }
+    }
+    return t[0, 0];
+}
+%% go
+func encaja(expresion, texto string) bool {
+	n, m := len(expresion), len(texto)
+	t := make([][]bool, n+1) // ¿encaja la expresión desde i con el texto desde j?
+	for i := range t {
+		t[i] = make([]bool, m+1)
+	}
+	t[n][m] = true
+	for i := n - 1; i >= 0; i-- {
+		if expresion[i] == '*' { // se mira junto con lo que tiene delante
+			continue
+		}
+		for j := m; j >= 0; j-- {
+			esta := j < m && (expresion[i] == '.' || expresion[i] == texto[j])
+			if i+1 < n && expresion[i+1] == '*' {
+				t[i][j] = t[i+2][j] || esta && t[i][j+1] // se salta, o coge una letra
+			} else {
+				t[i][j] = esta && t[i+1][j+1]
+			}
+		}
+	}
+	return t[0][0]
+}
+%% rust
+fn encaja(expresion: &str, texto: &str) -> bool {
+    let (e, x) = (expresion.as_bytes(), texto.as_bytes());
+    let (n, m) = (e.len(), x.len());
+    let mut t = vec![vec![false; m + 1]; n + 1]; // ¿encaja e desde i con x desde j?
+    t[n][m] = true;
+    for i in (0..n).rev().filter(|&i| e[i] != b'*') {
+        for j in (0..=m).rev() {
+            let esta = j < m && (e[i] == b'.' || e[i] == x[j]);
+            t[i][j] = if e.get(i + 1) == Some(&b'*') {
+                t[i + 2][j] || esta && t[i][j + 1] // se salta, o coge una letra y sigue
+            } else {
+                esta && t[i + 1][j + 1]
+            };
+        }
+    }
+    t[0][0]
+}
+%% php
+function encaja(string $expresion, string $texto): bool {
+    [$n, $m] = [strlen($expresion), strlen($texto)];
+    // $t[$i][$j]: ¿encaja la expresión desde $i con el texto desde $j?
+    $t = array_fill(0, $n + 1, array_fill(0, $m + 1, false));
+    $t[$n][$m] = true;
+    for ($i = $n - 1; $i >= 0; $i--) {
+        $e = $expresion[$i];
+        if ($e === '*') continue;           // se mira junto con lo que tiene delante
+        for ($j = $m; $j >= 0; $j--) {
+            $esta = $j < $m && ($e === '.' || $e === $texto[$j]);
+            $t[$i][$j] = ($expresion[$i + 1] ?? '') === '*'
+                ? $t[$i + 2][$j] || ($esta && $t[$i][$j + 1]) // se salta, o coge una letra
+                : $esta && $t[$i + 1][$j + 1];
+        }
+    }
+    return $t[0][0];
+}

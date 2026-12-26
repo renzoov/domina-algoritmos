@@ -1,0 +1,105 @@
+---
+minutos: 12
+resumen: "Tu compresor contra uno con más de treinta años de mejoras. Vas a perder. Lo interesante es por cuánto y por qué."
+preguntas:
+  - pregunta: "¿Qué método usa gzip por dentro?"
+    opciones:
+      - texto: "LZ77 y Huffman, igual que tú"
+        bien: true
+      - texto: "Uno secreto"
+      - texto: "Solo Huffman"
+    explica: "Se llama DEFLATE."
+  - pregunta: "¿Cuál es la mayor diferencia en el tamaño?"
+    opciones:
+      - texto: "El lenguaje"
+      - texto: "Su ventana es mayor y sus copias pueden ser más largas"
+        bien: true
+      - texto: "La firma"
+    explica: "32.768 y 258, frente a 4.096 y 18."
+  - pregunta: "¿Por qué el de tu lenguaje es tan rápido en Python?"
+    opciones:
+      - texto: "Porque está escrito en C"
+        bien: true
+      - texto: "Porque comprime menos"
+      - texto: "Porque usa la red"
+    explica: "Lo tuyo lo lee el intérprete paso a paso."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+70 %, 44 %… ¿comparado con qué? Hay un rival perfecto, porque hace **lo mismo que tú**: gzip. Dentro lleva DEFLATE, que es LZ77 y Huffman. Lo creó Phil Katz para su PKZIP a principios de los noventa, y sigue en todas partes: cada página web que abres viaja así o con un pariente.
+
+Tu lenguaje lo trae. Compáralos.
+
+## El código
+
+<Parte proyecto="proyecto-5" parte="gzip" />
+
+La orden `gzip archivo` no tiene prueba: el tamaño cambia unos bytes según la versión, y el tiempo, siempre.
+
+## Lo que salió aquí
+
+| Archivo | Original | El mío | gzip |
+|---|---|---|---|
+| Texto pequeño | 2.996 | 2.107 (70 %) | 1.526 (51 %) |
+| Muchas lecciones | 317.304 | 141.667 (45 %) | 98.024 (**31 %**) |
+
+Y el tiempo, con el grande:
+
+| | El mío | gzip |
+|---|---|---|
+| Python | 664 ms | 22 ms |
+| TypeScript | 112 ms | 11 ms |
+| Java | 131 ms | 21 ms |
+
+Con las dos mismas ideas, él deja un tercio y tú algo menos de la mitad.
+
+## Dónde está la diferencia
+
+| | El tuyo | gzip |
+|---|---|---|
+| Ventana | 4.096 | 32.768 |
+| Copia más larga | 18 | 258 |
+| Búsqueda | la mejor aquí | mira si la siguiente es mejor |
+| Huffman | uno, con todo mezclado | uno para letras y largos, otro para distancias |
+| Copias | 16 bits siempre | códigos cortos para las distancias pequeñas |
+| Tabla | dos bytes por símbolo | comprimida, también con Huffman |
+
+La cuarta y la quinta son las que más pesan. Fíjate en la idea: **letras y largos en el mismo alfabeto**. Un símbolo dice «soy la letra e» o «soy una copia de largo 5». Así no hacen falta marcas.
+
+## Acércate
+
+De más a menos rentable:
+
+1. **Separa** los montones, como en la [lección anterior](/proyectos/proyecto-5/medir-la-compresion).
+2. **Búsqueda perezosa**: si empezando un byte después la copia es más larga, espera.
+3. **Ventana mayor**: 15 bits de distancia y 8 de largo son 23 bits. Ahora una copia de tres bytes casi no ahorra: sube el mínimo a 4.
+
+Apunta el tamaño antes y después de cada una. Con las dos primeras, muchos bajan del 40 % en el archivo grande.
+
+## ¿Y los modernos?
+
+- **Zstandard** y **Brotli**, de mediados de la década de 2010: ventanas enormes y algo mejor que Huffman para repartir los bits.
+- Brotli trae además un **diccionario** de trozos típicos de páginas web. Puede copiar cosas que no han salido todavía en tu archivo.
+
+Ninguno abandona la idea de fondo: copiar de atrás y dar códigos cortos a lo frecuente.
+
+## Dudas frecuentes
+
+**¿Sirve de algo el mío?** Para guardar tus copias de seguridad, no: usa uno probado. Para entender por qué una web tarda menos, o por qué no comprimes dos veces, ya ha servido.
+
+**¿Puedo hacer que gzip abra mis archivos?** Solo si escribes el formato DEFLATE exacto. Está publicado y se puede hacer en un fin de semana largo. Empieza por **leerlo**, que es más fácil que escribirlo.
+
+<Ojo>
+
+**Compara en igualdad.** Mismo archivo, mismo ordenador, y lo que ocupa **todo**, cabecera incluida. Si no cuentas la tabla, cualquiera gana.
+
+</Ojo>
+
+## En resumen
+
+- gzip es **LZ77 y Huffman**, muy pulidos.
+- Gana por la ventana, por no mezclar y por los **detalles**.
+- Mejora **una cosa cada vez**, y mide.

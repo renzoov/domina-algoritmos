@@ -1,0 +1,77 @@
+%% python
+def famosa(n, sigue):
+    puntos = [0] * n                        # quienes la siguen menos a quienes sigue
+    for a, b in sigue:
+        puntos[a] -= 1
+        puntos[b] += 1
+    return puntos.index(n - 1) if n - 1 in puntos else -1
+%% javascript
+function famosa(n, sigue) {
+  const puntos = Array(n).fill(0); // quienes la siguen menos a quienes sigue
+  for (const [a, b] of sigue) {
+    puntos[a]--;
+    puntos[b]++;
+  }
+  return puntos.indexOf(n - 1);
+}
+%% typescript
+function famosa(n: number, sigue: number[][]): number {
+  const puntos: number[] = Array(n).fill(0); // quienes la siguen menos a quienes sigue
+  for (const [a, b] of sigue) {
+    puntos[a]--;
+    puntos[b]++;
+  }
+  return puntos.indexOf(n - 1);
+}
+%% java
+static int famosa(int n, int[][] sigue) {
+    int[] puntos = new int[n];              // quienes la siguen menos a quienes sigue
+    for (int[] s : sigue) {
+        puntos[s[0]]--;
+        puntos[s[1]]++;
+    }
+    for (int i = 0; i < n; i++)
+        if (puntos[i] == n - 1) return i;
+    return -1;
+}
+%% csharp
+static int Famosa(int n, int[][] sigue)
+{
+    var puntos = new int[n];                // quienes la siguen menos a quienes sigue
+    foreach (var s in sigue)
+    {
+        puntos[s[0]]--;
+        puntos[s[1]]++;
+    }
+    return Array.IndexOf(puntos, n - 1);
+}
+%% go
+import "slices"
+
+func famosa(n int, sigue [][]int) int {
+	puntos := make([]int, n) // quienes la siguen menos a quienes sigue
+	for _, s := range sigue {
+		puntos[s[0]]--
+		puntos[s[1]]++
+	}
+	return slices.Index(puntos, n-1)
+}
+%% rust
+fn famosa(n: i32, sigue: &[Vec<i32>]) -> i32 {
+    let mut puntos = vec![0; n as usize];   // quienes la siguen menos a quienes sigue
+    for s in sigue {
+        puntos[s[0] as usize] -= 1;
+        puntos[s[1] as usize] += 1;
+    }
+    puntos.iter().position(|&p| p == n - 1).map_or(-1, |i| i as i32)
+}
+%% php
+function famosa(int $n, array $sigue): int {
+    $puntos = array_fill(0, $n, 0);         // quienes la siguen menos a quienes sigue
+    foreach ($sigue as [$a, $b]) {
+        $puntos[$a]--;
+        $puntos[$b]++;
+    }
+    $i = array_search($n - 1, $puntos, true);
+    return $i === false ? -1 : $i;
+}

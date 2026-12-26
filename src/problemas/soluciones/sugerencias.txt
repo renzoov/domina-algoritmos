@@ -1,0 +1,96 @@
+%% python
+from bisect import bisect_left
+
+def sugiere(palabras, escrito):
+    palabras.sort()                         # en orden, las que empiezan igual van juntas
+    salida = []
+    for n in range(1, len(escrito) + 1):
+        prefijo = escrito[:n]
+        i = bisect_left(palabras, prefijo)
+        salida.append([p for p in palabras[i:i + 3] if p.startswith(prefijo)])
+    return salida
+%% javascript
+function sugiere(palabras, escrito) {
+  let quedan = palabras.toSorted();
+  return [...escrito].map((letra, i) => {
+    quedan = quedan.filter((p) => p[i] === letra); // cada letra deja menos
+    return quedan.slice(0, 3);
+  });
+}
+%% typescript
+function sugiere(palabras: string[], escrito: string): string[][] {
+  let quedan = palabras.toSorted();
+  return [...escrito].map((letra, i) => {
+    quedan = quedan.filter((p) => p[i] === letra); // cada letra deja menos
+    return quedan.slice(0, 3);
+  });
+}
+%% java
+import java.util.*;
+
+static List<List<String>> sugiere(String[] palabras, String escrito) {
+    var orden = new TreeSet<>(List.of(palabras));
+    var salida = new ArrayList<List<String>>();
+    for (int n = 1; n <= escrito.length(); n++) {
+        String prefijo = escrito.substring(0, n);
+        // En orden, las que empiezan igual van juntas, a partir del prefijo
+        salida.add(orden.tailSet(prefijo).stream().limit(3).filter(p -> p.startsWith(prefijo)).toList());
+    }
+    return salida;
+}
+%% csharp
+static string[][] Sugiere(string[] palabras, string escrito)
+{
+    Array.Sort(palabras, StringComparer.Ordinal);
+    string[] quedan = palabras;
+    return escrito.Select((letra, i) =>
+    {
+        quedan = quedan.Where(p => p.Length > i && p[i] == letra).ToArray();    // cada vez menos
+        return quedan.Take(3).ToArray();
+    }).ToArray();
+}
+%% go
+import (
+	"slices"
+	"strings"
+)
+
+func sugiere(palabras []string, escrito string) [][]string {
+	slices.Sort(palabras) // en orden, las que empiezan igual van juntas
+	salida := [][]string{}
+	for n := 1; n <= len(escrito); n++ {
+		i, _ := slices.BinarySearch(palabras, escrito[:n])
+		tres := []string{}
+		for _, p := range palabras[i:min(i+3, len(palabras))] {
+			if strings.HasPrefix(p, escrito[:n]) {
+				tres = append(tres, p)
+			}
+		}
+		salida = append(salida, tres)
+	}
+	return salida
+}
+%% rust
+fn sugiere(palabras: &[&str], escrito: &str) -> Vec<Vec<String>> {
+    let mut palabras = palabras.to_vec();
+    palabras.sort();                        // en orden, las que empiezan igual van juntas
+    (1..=escrito.len())
+        .map(|n| {
+            let prefijo = &escrito[..n];
+            let i = palabras.partition_point(|p| *p < prefijo);
+            palabras[i..].iter().take(3).filter(|p| p.starts_with(prefijo)).map(|p| p.to_string()).collect()
+        })
+        .collect()
+}
+%% php
+function sugiere(array $palabras, string $escrito): array {
+    sort($palabras);
+    $salida = [];
+    for ($n = 1; $n <= strlen($escrito); $n++) {
+        $prefijo = substr($escrito, 0, $n);
+        // Cada letra deja menos palabras
+        $palabras = array_values(array_filter($palabras, fn (string $p): bool => str_starts_with($p, $prefijo)));
+        $salida[] = array_slice($palabras, 0, 3);
+    }
+    return $salida;
+}

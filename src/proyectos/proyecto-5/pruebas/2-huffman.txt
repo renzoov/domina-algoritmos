@@ -1,0 +1,21 @@
+> huffman abracadabra
+a 5 0
+b 2 100
+c 1 101
+d 1 110
+r 2 111
+88 bits -> 23
+> huffman aaaa
+a 4 0
+32 bits -> 4
+> huffman la casa de la rana
+20 4 00
+a 6 01
+l 2 100
+c 1 1010
+d 1 1011
+e 1 1100
+n 1 1101
+r 1 1110
+s 1 1111
+144 bits -> 50

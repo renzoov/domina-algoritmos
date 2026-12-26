@@ -1,0 +1,96 @@
+%% python
+def siguiente(arbol, x):
+    i, mejor = 0, None
+    while i < len(arbol) and arbol[i] is not None:
+        if arbol[i] > x:
+            mejor = arbol[i]                # vale; a la izquierda quizá haya uno más justo
+            i = 2 * i + 1
+        else:
+            i = 2 * i + 2
+    return mejor
+%% javascript
+function siguiente(arbol, x) {
+  let mejor = null, i = 0;
+  for (let v = arbol[0]; v != null; v = arbol[i]) {
+    if (v > x) {
+      mejor = v; // vale; a la izquierda quizá haya uno más justo
+      i = 2 * i + 1;
+    } else i = 2 * i + 2;
+  }
+  return mejor;
+}
+%% typescript
+function siguiente(arbol: (number | null)[], x: number): number | null {
+  let mejor: number | null = null, i = 0;
+  for (let v = arbol[0]; v != null; v = arbol[i]) {
+    if (v > x) {
+      mejor = v;                            // vale; a la izquierda quizá haya uno más justo
+      i = 2 * i + 1;
+    } else i = 2 * i + 2;
+  }
+  return mejor;
+}
+%% java
+static Integer siguiente(Integer[] arbol, int x) {
+    Integer mejor = null;
+    int i = 0;
+    while (i < arbol.length && arbol[i] != null) {
+        if (arbol[i] > x) {
+            mejor = arbol[i];               // vale; a la izquierda quizá haya uno más justo
+            i = 2 * i + 1;
+        } else i = 2 * i + 2;
+    }
+    return mejor;
+}
+%% csharp
+static int? Siguiente(int?[] arbol, int x)
+{
+    int? mejor = null;
+    int i = 0;
+    while (i < arbol.Length && arbol[i] is int v)
+    {
+        if (v > x) mejor = v;               // vale; a la izquierda quizá haya uno más justo
+        i = 2 * i + (v > x ? 1 : 2);
+    }
+    return mejor;
+}
+%% go
+func siguiente(arbol []*int, x int) *int {
+	var mejor *int
+	for i := 0; i < len(arbol) && arbol[i] != nil; {
+		if *arbol[i] > x {
+			mejor = arbol[i] // vale; a la izquierda quizá haya uno más justo
+			i = 2*i + 1
+		} else {
+			i = 2*i + 2
+		}
+	}
+	return mejor
+}
+%% rust
+fn siguiente(arbol: &[Option<i32>], x: i32) -> Option<i32> {
+    let (mut mejor, mut i) = (None, 0);
+    while let Some(&Some(v)) = arbol.get(i) {
+        if v > x {
+            mejor = Some(v);                // vale; a la izquierda quizá haya uno más justo
+            i = 2 * i + 1;
+        } else {
+            i = 2 * i + 2;
+        }
+    }
+    mejor
+}
+%% php
+function siguiente(array $arbol, int $x): ?int {
+    $mejor = null;
+    $i = 0;
+    while (isset($arbol[$i])) {
+        if ($arbol[$i] > $x) {
+            $mejor = $arbol[$i];            // vale; a la izquierda quizá haya uno más justo
+            $i = 2 * $i + 1;
+        } else {
+            $i = 2 * $i + 2;
+        }
+    }
+    return $mejor;
+}

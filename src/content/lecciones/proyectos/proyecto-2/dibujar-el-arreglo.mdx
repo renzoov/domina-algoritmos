@@ -1,0 +1,103 @@
+---
+minutos: 12
+resumen: "Un arreglo es una fila de números. Conviértelo en columnas y empezarás a ver los ordenamientos en lugar de imaginarlos."
+preguntas:
+  - pregunta: "¿Por qué se dibuja fila a fila, y no columna a columna?"
+    opciones:
+      - texto: "Porque la consola escribe de arriba abajo y de izquierda a derecha"
+        bien: true
+      - texto: "Porque es más bonito"
+      - texto: "Porque ocupa menos"
+    explica: "Una línea ya escrita no se puede completar después."
+  - pregunta: "Con los datos 3 1 4 2, ¿qué columnas tienen # en la fila de arriba?"
+    opciones:
+      - texto: "Todas"
+      - texto: "Solo la del 4"
+        bien: true
+      - texto: "La del 3 y la del 4"
+    explica: "La fila de arriba es la de altura 4."
+  - pregunta: "¿Para qué se rellena con espacios por la izquierda?"
+    opciones:
+      - texto: "Para que las columnas queden alineadas cuando hay números de dos cifras"
+        bien: true
+      - texto: "Para separar palabras"
+      - texto: "Para nada"
+    explica: "Todas las celdas miden lo mismo."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Descarga from '../../../../components/leccion/Descarga.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## Qué vas a construir
+
+Un programa que ordena de **siete formas** y cuenta todo lo que hace. Y una página que lee esa cuenta y la **anima**: barras que se comparan y saltan de sitio.
+
+Lo escribes en el lenguaje que quieras. La página ya viene hecha, y no le importa en qué lo escribiste: solo lee texto.
+
+<Descarga proyecto="proyecto-2" />
+
+Se trabaja igual que en el [proyecto 1](/proyectos/proyecto-1/elegir-tu-lenguaje): una función por orden y una prueba por lección. Además, en `extra/` está la página, `ver.html`.
+
+## Así acabará
+
+<Dibujo id="pro-barras" />
+
+## El primer paso: verlo
+
+Antes de animar, dibuja. En una consola no hay barras, pero hay almohadillas:
+
+<Consola proyecto="proyecto-2" prueba="1-dibuja" />
+
+## La idea
+
+Lo natural sería dibujar la primera columna, luego la segunda… Pero la consola solo sabe ir **hacia abajo**. Hay que darle la vuelta: en vez de «¿cómo de alta es esta columna?», pregunta en cada fila «¿**qué columnas llegan** hasta aquí?».
+
+Con 3, 1, 4, 2:
+
+| Altura | 3 | 1 | 4 | 2 |
+|---|---|---|---|---|
+| 4 | | | # | |
+| 3 | # | | # | |
+| 2 | # | | # | # |
+| 1 | # | # | # | # |
+
+Una columna de valor `x` lleva almohadilla en las filas con altura **menor o igual** que `x`.
+
+## El código
+
+<Parte proyecto="proyecto-2" parte="dibuja" />
+
+Dos detalles que hacen que quede recto:
+
+- El **ancho** de cada celda es el del número más largo. Con 12 en la lista, todas miden dos.
+- Los espacios del **final** de cada línea se quitan. No se ven, pero una prueba sí los nota.
+
+## Cuánto cuesta
+
+Una celda por número y por altura: `O(n × mayor)`. Para mirar veinte números, sobra. Con valores de un millón, ni lo intentes: habría que repartir la altura en, digamos, veinte filas. ¿Se te ocurre cómo?
+
+## Tu turno
+
+La orden `dibuja 3 1 4 2`. Pasa la prueba con `sh probar.sh 1`.
+
+Si te animas, añade la escala: calcula `x × 20 / mayor`, redondeado hacia arriba, y úsalo como altura. Los números de debajo siguen siendo los de verdad.
+
+## Dudas frecuentes
+
+**¿No era más fácil hacerlo tumbado?** Sí: una línea por número, con tantas almohadillas como valga. Pero de pie se parece a lo que hará la página, y obliga a pensar en filas, que es lo mismo que recorrer una [matriz](/estructuras-lineales/arreglos/matrices-y-arreglos-multidimensionales).
+
+**¿Puedo usar otro carácter?** En tu versión, el que quieras. Para pasar la prueba, `#`.
+
+<Ojo>
+
+**El cero y los negativos.** Con este dibujo, un 0 no tiene columna, solo su número. Los negativos no se pueden dibujar sin una línea de base en medio. El proyecto usa siempre números positivos: dilo en la ayuda de tu programa.
+
+</Ojo>
+
+## En resumen
+
+- Se dibuja **por filas**, de la más alta a la más baja.
+- Una columna tiene marca si su valor **llega** a esa altura.
+- Celdas del **mismo ancho** y sin espacios al final.

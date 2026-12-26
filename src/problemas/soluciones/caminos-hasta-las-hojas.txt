@@ -1,0 +1,133 @@
+%% python
+def caminos(arbol):
+    salida, camino = [], []
+
+    def baja(i):
+        if i >= len(arbol) or arbol[i] is None:
+            return False
+        camino.append(arbol[i])
+        a, b = baja(2 * i + 1), baja(2 * i + 2)
+        if not a and not b:                 # sin hijos: es una hoja
+            salida.append(camino[:])        # una copia: camino va a cambiar
+        camino.pop()
+        return True
+
+    baja(0)
+    return salida
+%% javascript
+function caminos(arbol) {
+  const salida = [], camino = [];
+  const baja = (i) => {
+    const x = arbol[i];
+    if (x == null) return false;
+    camino.push(x);
+    const a = baja(2 * i + 1), b = baja(2 * i + 2);
+    if (!a && !b) salida.push([...camino]); // una hoja: se guarda una copia
+    camino.pop();
+    return true;
+  };
+  baja(0);
+  return salida;
+}
+%% typescript
+function caminos(arbol: (number | null)[]): number[][] {
+  const salida: number[][] = [], camino: number[] = [];
+  const baja = (i: number): boolean => {
+    const x = arbol[i];
+    if (x == null) return false;
+    camino.push(x);
+    const a = baja(2 * i + 1), b = baja(2 * i + 2);
+    if (!a && !b) salida.push([...camino]); // una hoja: se guarda una copia
+    camino.pop();
+    return true;
+  };
+  baja(0);
+  return salida;
+}
+%% java
+import java.util.*;
+
+static List<List<Integer>> caminos(Integer[] arbol) {
+    var salida = new ArrayList<List<Integer>>();
+    baja(arbol, 0, new ArrayList<>(), salida);
+    return salida;
+}
+
+static boolean baja(Integer[] arbol, int i, List<Integer> camino, List<List<Integer>> salida) {
+    if (i >= arbol.length || arbol[i] == null) return false;
+    camino.add(arbol[i]);
+    boolean a = baja(arbol, 2 * i + 1, camino, salida), b = baja(arbol, 2 * i + 2, camino, salida);
+    if (!a && !b) salida.add(List.copyOf(camino));  // una hoja: se guarda una copia
+    camino.removeLast();
+    return true;
+}
+%% csharp
+static List<int[]> Caminos(int?[] arbol)
+{
+    var salida = new List<int[]>();
+    var camino = new List<int>();
+    bool Baja(int i)
+    {
+        if (i >= arbol.Length || arbol[i] is not int x) return false;
+        camino.Add(x);
+        bool a = Baja(2 * i + 1), b = Baja(2 * i + 2);
+        if (!a && !b) salida.Add(camino.ToArray()); // una hoja: se guarda una copia
+        camino.RemoveAt(camino.Count - 1);
+        return true;
+    }
+    Baja(0);
+    return salida;
+}
+%% go
+import "slices"
+
+func caminos(arbol []*int) [][]int {
+	salida, camino := [][]int{}, []int{}
+	var baja func(i int) bool
+	baja = func(i int) bool {
+		if i >= len(arbol) || arbol[i] == nil {
+			return false
+		}
+		camino = append(camino, *arbol[i])
+		a, b := baja(2*i+1), baja(2*i+2)
+		if !a && !b {
+			salida = append(salida, slices.Clone(camino)) // una hoja: se guarda una copia
+		}
+		camino = camino[:len(camino)-1]
+		return true
+	}
+	baja(0)
+	return salida
+}
+%% rust
+fn caminos(arbol: &[Option<i32>]) -> Vec<Vec<i32>> {
+    fn baja(arbol: &[Option<i32>], i: usize, camino: &mut Vec<i32>, salida: &mut Vec<Vec<i32>>) -> bool {
+        let Some(&Some(x)) = arbol.get(i) else { return false };
+        camino.push(x);
+        let a = baja(arbol, 2 * i + 1, camino, salida);
+        let b = baja(arbol, 2 * i + 2, camino, salida);
+        if !a && !b {
+            salida.push(camino.clone());    // una hoja: se guarda una copia
+        }
+        camino.pop();
+        true
+    }
+    let mut salida = vec![];
+    baja(arbol, 0, &mut vec![], &mut salida);
+    salida
+}
+%% php
+function caminos(array $arbol): array {
+    $salida = [];
+    // Los arreglos de PHP se pasan por copia: cada llamada tiene su propio camino
+    $baja = function (int $i, array $camino) use (&$baja, &$salida, $arbol): bool {
+        if (!isset($arbol[$i])) return false;
+        $camino[] = $arbol[$i];
+        $a = $baja(2 * $i + 1, $camino);
+        $b = $baja(2 * $i + 2, $camino);
+        if (!$a && !$b) $salida[] = $camino; // sin hijos: es una hoja
+        return true;
+    };
+    $baja(0, []);
+    return $salida;
+}

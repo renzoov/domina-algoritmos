@@ -1,0 +1,85 @@
+---
+titulo: "Reto: coge y pierde"
+minutos: 30
+resumen: "Un problema que no se parece a ninguno, hasta que se cambia cómo se escriben los datos."
+preguntas:
+  - pregunta: "¿Qué se escribe antes que nada?"
+    opciones:
+      - texto: "Una frase que diga qué guarda cada casilla"
+        bien: true
+      - texto: "El bucle"
+      - texto: "El caso más grande"
+    explica: "Es el paso del que salen todos los demás."
+  - pregunta: "«¿De cuántas maneras…?», cada objeto una vez. ¿Cómo se recorren las sumas?"
+    opciones:
+      - texto: "De menor a mayor"
+      - texto: "De mayor a menor"
+        bien: true
+      - texto: "Da igual"
+    explica: "Así no se usa dos veces el mismo."
+  - pregunta: "En la subsecuencia más larga que acaba en i, ¿dónde está la respuesta?"
+    opciones:
+      - texto: "En la última casilla"
+      - texto: "En la primera"
+      - texto: "En la mayor de todas"
+        bien: true
+    explica: "Puede acabar en cualquier sitio."
+  - pregunta: "En una cuadrícula se puede mover en las cuatro direcciones. ¿Qué es?"
+    opciones:
+      - texto: "Una tabla normal"
+      - texto: "Un grafo"
+        bien: true
+      - texto: "Una mochila"
+    explica: "No hay un orden para llenar la tabla."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+
+La programación dinámica se teme porque cada problema parece nuevo. Pero las **frases** se repiten. La mayor parte del trabajo es encontrar a cuál se parece.
+
+## Primera parte
+
+<Clasifica titulo="¿Qué frase usarías?" pide="Elige qué guardaría cada casilla." opciones={["Con capacidad c", "Acabando en i", "Con f letras y c letras", "Según el estado"]} casos={[{ texto: "Llenar un disco de 100 GB con los archivos que más valgan.", es: "Con capacidad c", porque: "Es una mochila: cada archivo, una vez." }, { texto: "El tramo de asistencia en alza más largo, pudiendo saltar días.", es: "Acabando en i", porque: "Es una subsecuencia creciente." }, { texto: "En qué se parecen dos versiones de un archivo.", es: "Con f letras y c letras", porque: "Dos secuencias: subsecuencia común." }, { texto: "Entrenar o descansar cada día, sin entrenar tres seguidos.", es: "Según el estado", porque: "Lo de hoy depende de cuántos días seguidos llevas." }, { texto: "De cuántas formas se paga una cuenta con billetes de 10, 20 y 50.", es: "Con capacidad c", porque: "Mochila sin límite, sumando." }]} />
+
+## Segunda parte
+
+Una lista de números. Al **coger** un número `x`, ganas `x` puntos, pero desaparecen **todos** los `x − 1` y todos los `x + 1`. Repites hasta que no quede nada. ¿Cuántos puntos puedes ganar, como máximo?
+
+Con `2 2 3 3 3 4`: coges un 3 y desaparecen los 2 y el 4. Coges los otros dos 3. Total **9**. Con los 2 y el 4 serían 8.
+
+**Pista 1.** Si coges un 3, ¿qué pierdes por coger **otro** 3? Nada: los 2 y los 4 ya no están. Así que, de cada número, o los coges todos o ninguno.
+
+**Pista 2.** Entonces no importa la lista, sino **cuánto suma cada valor**.
+
+<Dibujo id="pdi-coge" />
+
+**Pista 3.** Es el problema de las [casas](/tecnicas-de-diseno/programacion-dinamica/los-pasos-para-disenar-una-solucion): una fila de premios, y no se pueden coger dos vecinos. En cada uno: lo mejor sin él, o su premio más lo mejor hasta dos antes.
+
+<Construyelo ejercicio="coge-y-pierde" pide="Suma los puntos de cada valor en una lista del 0 al mayor. Después recórrela con dos variables: lo mejor hasta el anterior y hasta dos antes." />
+
+## ¿Y si los números son enormes?
+
+Con `1` y `1 000 000 000`, una lista hasta el mayor no cabe. Usa un mapa, ordena los valores **distintos** y recórrelos: si el actual es el anterior + 1, son vecinos; si no, se puede coger sin mirar. `O(n log n)`.
+
+Decir esto sin que te lo pregunten marca diferencia.
+
+## El método, entero
+
+1. ¿Hay que **elegir** y se **repite**? Es programación dinámica.
+2. Escribe la **frase**.
+3. Piensa en la **última decisión**.
+4. Escribe la recursión, y pruébala con un caso pequeño.
+5. Añade memoria. Di el coste.
+6. Si hay tiempo: tabla, y después menos memoria.
+
+En el paso 4 ya tienes una respuesta que funciona. Mucha gente se queda en blanco buscando la tabla perfecta. No lo hagas: **avanza por escalones**.
+
+## Lo que te llevas
+
+- Las frases se repiten: **capacidad, acabando en i, dos textos, cuadrícula, estados**.
+- Si no encaja, prueba a **cambiar los datos**: ordenar, contar, agrupar.
+- Si hacia delante hacen falta dos números, prueba **hacia atrás**.
+- Una recursión con memoria **es** una buena respuesta.
+
+Siguiente sección: dejar los algoritmos sueltos y [diseñar estructuras de datos](/patrones-de-entrevista/disenar-estructuras-de-datos/como-se-pide-en-una-entrevista) completas.

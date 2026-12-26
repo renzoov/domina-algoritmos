@@ -1,0 +1,16 @@
+{
+  "titulo": "Laberintos y sudokus",
+  "resumen": "Genera laberintos de dos formas, encuentra la salida, resuelve sudokus difíciles en un suspiro y míralo todo en movimiento.",
+  "ordenes": [
+    { "nombre": "dfs", "uso": "dfs semilla filas columnas", "que": "genera un laberinto cavando con DFS y lo dibuja" },
+    { "nombre": "kruskal", "uso": "kruskal semilla filas columnas", "que": "genera uno con Kruskal aleatorio y lo dibuja" },
+    { "nombre": "datos", "uso": "datos", "que": "del último laberinto: pasillos abiertos y callejones sin salida" },
+    { "nombre": "resuelve", "uso": "resuelve", "que": "el camino más corto de esquina a esquina con BFS: celdas del camino, celdas miradas y el dibujo" },
+    { "nombre": "compara", "uso": "compara semilla n", "que": "20 laberintos de n por n de cada clase: camino, callejones y celdas miradas de media" },
+    { "nombre": "sudoku", "uso": "sudoku 81-casillas", "que": "lo resuelve con vuelta atrás, casilla a casilla, y cuenta los números puestos" },
+    { "nombre": "rapido", "uso": "rapido 81-casillas", "que": "lo mismo, eligiendo siempre la casilla con menos opciones" },
+    { "nombre": "soluciones", "uso": "soluciones 81-casillas", "que": "ninguna, una o varias" },
+    { "nombre": "graba", "uso": "graba dfs|kruskal semilla filas columnas", "que": "los pasos de generar y resolver, para animarlos" },
+    { "nombre": "graba-sudoku", "uso": "graba-sudoku 81-casillas", "que": "los pasos de resolverlo rápido, para animarlos" }
+  ]
+}

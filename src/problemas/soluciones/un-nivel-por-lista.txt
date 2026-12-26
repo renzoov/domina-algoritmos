@@ -1,0 +1,90 @@
+%% python
+def niveles(arbol):
+    salida, i, ancho = [], 0, 1
+    while i < len(arbol):                   # cada nivel mide el doble que el anterior
+        nivel = [x for x in arbol[i:i + ancho] if x is not None]
+        if nivel:
+            salida.append(nivel)
+        i, ancho = i + ancho, ancho * 2
+    return salida
+%% javascript
+function niveles(arbol) {
+  const salida = [];
+  for (let i = 0, ancho = 1; i < arbol.length; i += ancho, ancho *= 2) { // el doble cada vez
+    const nivel = arbol.slice(i, i + ancho).filter((x) => x !== null);
+    if (nivel.length > 0) salida.push(nivel);
+  }
+  return salida;
+}
+%% typescript
+function niveles(arbol: (number | null)[]): number[][] {
+  const salida: number[][] = [];
+  for (let i = 0, ancho = 1; i < arbol.length; i += ancho, ancho *= 2) { // el doble cada vez
+    const nivel = arbol.slice(i, i + ancho).filter((x) => x !== null);
+    if (nivel.length > 0) salida.push(nivel);
+  }
+  return salida;
+}
+%% java
+import java.util.*;
+
+static List<List<Integer>> niveles(Integer[] arbol) {
+    var salida = new ArrayList<List<Integer>>();
+    for (int i = 0, ancho = 1; i < arbol.length; i += ancho, ancho *= 2) {  // el doble cada vez
+        var nivel = new ArrayList<Integer>();
+        for (int j = i; j < Math.min(i + ancho, arbol.length); j++)
+            if (arbol[j] != null) nivel.add(arbol[j]);
+        if (!nivel.isEmpty()) salida.add(nivel);
+    }
+    return salida;
+}
+%% csharp
+static List<int[]> Niveles(int?[] arbol)
+{
+    var salida = new List<int[]>();
+    for (int i = 0, ancho = 1; i < arbol.Length; i += ancho, ancho *= 2)    // el doble cada vez
+    {
+        int[] nivel = arbol.Skip(i).Take(ancho).OfType<int>().ToArray();    // sin los nulos
+        if (nivel.Length > 0) salida.Add(nivel);
+    }
+    return salida;
+}
+%% go
+func niveles(arbol []*int) [][]int {
+	salida := [][]int{}
+	for i, ancho := 0, 1; i < len(arbol); i, ancho = i+ancho, ancho*2 { // el doble cada vez
+		nivel := []int{}
+		for _, x := range arbol[i:min(i+ancho, len(arbol))] {
+			if x != nil {
+				nivel = append(nivel, *x)
+			}
+		}
+		if len(nivel) > 0 {
+			salida = append(salida, nivel)
+		}
+	}
+	return salida
+}
+%% rust
+fn niveles(arbol: &[Option<i32>]) -> Vec<Vec<i32>> {
+    let (mut salida, mut resto, mut ancho) = (vec![], arbol, 1);
+    while !resto.is_empty() {
+        let (nivel, abajo) = resto.split_at(ancho.min(resto.len()));
+        let nivel: Vec<i32> = nivel.iter().flatten().copied().collect(); // sin los huecos
+        if !nivel.is_empty() {
+            salida.push(nivel);
+        }
+        resto = abajo;
+        ancho *= 2;                         // cada nivel mide el doble que el anterior
+    }
+    salida
+}
+%% php
+function niveles(array $arbol): array {
+    $salida = [];
+    for ($i = 0, $ancho = 1; $i < count($arbol); $i += $ancho, $ancho *= 2) { // el doble
+        $nivel = array_filter(array_slice($arbol, $i, $ancho), fn ($x) => $x !== null);
+        if ($nivel) $salida[] = array_values($nivel);
+    }
+    return $salida;
+}

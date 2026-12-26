@@ -1,0 +1,112 @@
+---
+minutos: 13
+resumen: "El mismo problema que resolviste dividiendo, ahora con una rejilla y un poco de suerte. Más corto y, de media, más rápido."
+preguntas:
+  - pregunta: "¿De qué tamaño son las casillas de la rejilla?"
+    opciones:
+      - texto: "La mejor distancia encontrada hasta ahora"
+        bien: true
+      - texto: "Siempre 1"
+      - texto: "La mayor distancia"
+    explica: "Así, quien mejore tiene que estar en una casilla vecina."
+  - pregunta: "¿Cuántas casillas se miran por punto?"
+    opciones:
+      - texto: "Todas"
+      - texto: "Nueve"
+        bien: true
+      - texto: "Una"
+    explica: "La suya y las ocho de alrededor."
+  - pregunta: "¿Para qué se barajan los puntos?"
+    opciones:
+      - texto: "Para que salga otro resultado"
+      - texto: "Para que la rejilla se rehaga pocas veces"
+        bien: true
+      - texto: "Para ordenarlos"
+    explica: "Un orden malo la obligaría a rehacerse en cada punto."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Muchos puntos en un plano. ¿Cuáles son los **dos más cercanos**?
+
+Ya lo resolviste con [divide y vencerás](/tecnicas-de-diseno/divide-y-venceras/el-par-de-puntos-mas-cercano): partir por la mitad, resolver cada lado y mirar con cuidado la franja del medio. `O(n log n)`, con un código delicado. Si no lo recuerdas, vale la pena repasarlo.
+
+Aquí va otra forma, muy distinta. La idea de usar el **azar** en este problema es de **Michael Rabin**, en 1976, y fue una de las que hizo ver que el azar podía servir para calcular más deprisa.
+
+## Míralo paso a paso
+
+<Dibujo id="geo-par" />
+
+## La idea
+
+Supón que la mejor distancia hasta ahora es `d`. Dibuja una **rejilla** con casillas de lado `d` y pon cada punto en la suya.
+
+Llega un punto nuevo. Si hay alguien a menos de `d`, ¿dónde puede estar? En su casilla o en las **ocho de alrededor**. Más lejos es imposible: tendría que saltarse una casilla entera, que ya mide `d`.
+
+- **No mejora**: el punto entra en su casilla y sigue el siguiente.
+- **Mejora**: hay una `d` más pequeña, y la rejilla ya no sirve. Se hace **otra**, más fina, con todos los que han llegado.
+
+## ¿Y no habrá muchos en una casilla?
+
+No. Los puntos de una casilla están **todos a `d` o más** entre ellos: si no, `d` sería menor. En un cuadrado de lado d no caben más de **cuatro** puntos así, uno en cada esquina. Nueve casillas, como mucho 36 puntos. Una cantidad fija: **`O(1)`** por punto.
+
+## El código
+
+<ElCodigo algoritmo="geo-par" />
+
+La rejilla no es una matriz: es un **mapa** de casilla a puntos. Solo existen las casillas ocupadas, así que da igual que los puntos estén lejísimos.
+
+El resultado es la distancia **al cuadrado**, 2: así todo son enteros menos el lado.
+
+## ¿Y rehacer la rejilla?
+
+Cuesta `O(i)` cuando van i puntos. Si se rehiciera siempre, `O(n²)`. Aquí entra el azar.
+
+Si los puntos llegan en un orden **barajado**, ¿qué probabilidad hay de que el número i mejore? Solo mejora si él es uno de los dos de la pareja más cercana entre los i primeros. Son 2 de i. Probabilidad: como mucho **2 / i**.
+
+Coste medio de rehacer en el paso i: i × 2 / i = **2**. Constante. Sumando todo, **`O(n)`** de media.
+
+Es menos que `O(n log n)`. ¿No era imposible? Lo es si solo se pueden **comparar** números. Aquí se redondea y se usa un mapa: son otras reglas. Lo mismo que pasaba con el [ordenamiento por conteo](/buscar-y-ordenar/ordenar-sin-comparar/ordenamiento-por-conteo).
+
+## Comparación
+
+| | Divide y vencerás | Rejilla |
+|---|---|---|
+| Tiempo | O(n log n) siempre | O(n) de media |
+| Peor caso | O(n log n) | O(n²), con muy mala suerte |
+| Los puntos llegan poco a poco | no | sí |
+| Código | la franja es delicada | un mapa y nueve casillas |
+
+El código de aquí **no baraja**, para que dé siempre los mismos pasos. En uno de verdad, baraja antes. ¿Cómo se baraja bien? Lo verás en [barajar de forma justa](/mas-alla/algoritmos-aleatorios-y-probabilisticos/barajar-de-forma-justa).
+
+## Inténtalo
+
+Radios que se oyen a `alcance` o menos. ¿Cuántas **parejas** se oyen?
+
+Rejilla de lado `alcance`, y cada punto con sus nueve casillas. Aquí la rejilla no cambia nunca: es más fácil que la lección.
+
+<Construyelo ejercicio="parejas-que-se-oyen" pide="Con dos bucles pasa las pruebas. Después hazlo con la rejilla: cuenta con los que ya están y luego mete el punto, para no contar cada pareja dos veces." />
+
+Es el truco que usan los videojuegos para saber quién choca con quién.
+
+## Dudas frecuentes
+
+**¿Por qué guardar la distancia al cuadrado?** Para comparar no hace falta la raíz, y los enteros no se redondean.
+
+**¿Qué pasa con las coordenadas negativas?** Hay que redondear **hacia abajo**, no hacia cero. Si no, la casilla 0 sería el doble de ancha y se escaparían parejas.
+
+<Ojo>
+
+**Dos puntos en el mismo sitio dan distancia 0**, y una rejilla de lado 0 no existe. Hay que terminar en ese momento: no puede haber nada mejor.
+
+</Ojo>
+
+## En resumen
+
+- Casillas del tamaño de **la mejor distancia**.
+- Solo se miran **nueve**, con pocos puntos en cada una.
+- **Barajar** hace que salga `O(n)` de media.

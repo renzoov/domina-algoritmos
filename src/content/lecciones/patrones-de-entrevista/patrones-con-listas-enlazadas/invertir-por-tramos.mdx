@@ -1,0 +1,109 @@
+---
+minutos: 13
+resumen: "Girar de k en k sin perder ningún nodo. Un centinela, un nodo «antes» y comprobar que quedan suficientes."
+preguntas:
+  - pregunta: "¿Para qué sirve el centinela?"
+    opciones:
+      - texto: "Para que el primer tramo también tenga un nodo antes"
+        bien: true
+      - texto: "Para contar los nodos"
+      - texto: "Para saber dónde acaba"
+    explica: "Sin él, el primer tramo sería un caso especial."
+  - pregunta: "¿Qué nodo va delante del siguiente tramo?"
+    opciones:
+      - texto: "El último de la lista"
+      - texto: "El que era primero del tramo recién girado"
+        bien: true
+      - texto: "El centinela"
+    explica: "Al girar, el primero pasa a ser el último."
+  - pregunta: "Quedan menos de k. ¿Qué se hace en este problema?"
+    opciones:
+      - texto: "Se giran igual"
+      - texto: "Se borran"
+      - texto: "Se dejan como estaban"
+        bien: true
+    explica: "Por eso se cuenta antes de girar."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+La lista `1 2 3 4 5 6 7 8`, de **3 en 3**: `3 2 1 6 5 4 7 8`. Si al final no quedan 3, esos se dejan igual.
+
+Sin crear nodos: solo cambiando flechas.
+
+## Míralo paso a paso
+
+<Dibujo id="enl-tramos" />
+
+## La idea
+
+Invertir una lista entera ya sabes. Lo difícil aquí es **coser** cada tramo girado con lo que tiene delante y detrás. Dos flechas:
+
+- La del nodo de **antes**, que debe señalar al nuevo primero.
+- La del **antiguo primero**, que ahora es el último y debe señalar al resto.
+
+Tres ayudas:
+
+1. Un [centinela](/estructuras-lineales/listas-enlazadas/nodo-centinela) delante de todo. Así el primer tramo también tiene un «antes».
+2. **Contar k** antes de tocar nada. Si no llegan, se para.
+3. Empezar a invertir con `previo` ya colocado en **el resto**, en vez de en «nada». Así el antiguo primero queda bien enganchado sin una línea más.
+
+## El código
+
+<ElCodigo algoritmo="enlace-tramos" />
+
+| Tramo | antes | Se gira | antes señala a | El 1.º señala a |
+|---|---|---|---|---|
+| 1 | centinela | 1 2 3 → 3 2 1 | 3 | 4 |
+| 2 | 1 | 4 5 6 → 6 5 4 | 6 | 7 |
+| 3 | 4 | solo quedan 2 | | |
+
+En el segundo tramo, `antes` es el **1**. Era el primero, y al girar quedó el último: justo delante de lo que viene.
+
+En Rust el tramo se gira igual, y el resto se resuelve con una llamada recursiva.
+
+## Cuánto cuesta
+
+Cada nodo se cuenta una vez y se gira una vez: **`O(n)`**. Memoria **`O(1)`**. La versión recursiva usa `O(n / k)` de pila.
+
+## Cómo dibujarlo en la entrevista
+
+No intentes llevar esto en la cabeza. Dibuja:
+
+```
+antes → [1 → 2 → 3] → 4
+antes → [3 → 2 → 1] → 4
+```
+
+Marca las **dos flechas de fuera** del corchete. Son las que se olvidan. Las de dentro las hace el ciclo de siempre.
+
+## Variantes
+
+- **De 2 en 2**: intercambiar vecinos. Es k = 2.
+- **Un solo tramo**, de la posición a a la b: el mismo código, sin repetir. Es el ejercicio.
+- **Girar también los últimos**, aunque no lleguen a k.
+- **Un tramo sí y otro no**: después de girar, avanza k sin tocar.
+
+<Construyelo ejercicio="invierte-un-tramo" pide="Avanza desde − 1 pasos para llegar al de «antes». Si el tramo empieza en el primer nodo, no hay antes: el inicio de la lista cambia." />
+
+## Dudas frecuentes
+
+**¿Por qué no guardar los valores y reescribirlos?** Cambiar valores en vez de flechas es más fácil, y a veces lo prohíben. La razón es buena: un nodo puede ser grande, y puede haber otros que lo señalen y esperen encontrar en él lo mismo.
+
+**¿Es malo usar un arreglo con k nodos?** Cuesta `O(k)` de memoria y se lee muy bien. Si te atascas con las flechas, escribe esa versión: una solución terminada vale más que una perfecta a medias.
+
+<Ojo>
+
+**Guarda el siguiente antes de cambiar la flecha.** En cuanto escribes `nodo.sig = previo`, el resto de la lista se queda sin nadie que lo señale. Si no lo tenías apuntado, se ha perdido.
+
+</Ojo>
+
+## En resumen
+
+- Lo difícil no es girar, es **coser** las dos puntas.
+- **Centinela** delante y contar **antes** de tocar.
+- El primero del tramo será el **«antes»** del siguiente.

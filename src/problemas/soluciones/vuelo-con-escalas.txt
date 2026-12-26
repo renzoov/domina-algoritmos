@@ -1,0 +1,106 @@
+%% python
+def precio(n, vuelos, a, b, maximo):
+    INF = float("inf")
+    mejor = [INF] * n
+    mejor[a] = 0
+    for _ in range(maximo):                 # Bellman-Ford: una vuelta por vuelo permitido
+        nueva = mejor[:]                    # copia, para no encadenar dos vuelos en una vuelta
+        for x, y, p in vuelos:
+            nueva[y] = min(nueva[y], mejor[x] + p)
+        mejor = nueva
+    return -1 if mejor[b] == INF else mejor[b]
+%% javascript
+function precio(n, vuelos, a, b, maximo) {
+  let mejor = Array(n).fill(Infinity);
+  mejor[a] = 0;
+  for (let i = 0; i < maximo; i++) { // Bellman-Ford: una vuelta por vuelo permitido
+    const nueva = [...mejor]; // copia, para no encadenar dos en una vuelta
+    for (const [x, y, p] of vuelos) nueva[y] = Math.min(nueva[y], mejor[x] + p);
+    mejor = nueva;
+  }
+  return mejor[b] === Infinity ? -1 : mejor[b];
+}
+%% typescript
+function precio(n: number, vuelos: number[][], a: number, b: number, maximo: number): number {
+  let mejor: number[] = Array(n).fill(Infinity);
+  mejor[a] = 0;
+  for (let i = 0; i < maximo; i++) {        // Bellman-Ford: una vuelta por vuelo permitido
+    const nueva = [...mejor];               // copia, para no encadenar dos en una vuelta
+    for (const [x, y, p] of vuelos) nueva[y] = Math.min(nueva[y], mejor[x] + p);
+    mejor = nueva;
+  }
+  return mejor[b] === Infinity ? -1 : mejor[b];
+}
+%% java
+import java.util.*;
+
+static int precio(int n, int[][] vuelos, int a, int b, int maximo) {
+    int INF = 1_000_000_000;                // lejos del límite, para poder sumarle un precio
+    int[] mejor = new int[n];
+    Arrays.fill(mejor, INF);
+    mejor[a] = 0;
+    for (int i = 0; i < maximo; i++) {      // Bellman-Ford: una vuelta por vuelo permitido
+        int[] nueva = mejor.clone();        // copia, para no encadenar dos en una vuelta
+        for (int[] v : vuelos) nueva[v[1]] = Math.min(nueva[v[1]], mejor[v[0]] + v[2]);
+        mejor = nueva;
+    }
+    return mejor[b] >= INF ? -1 : mejor[b];
+}
+%% csharp
+static int Precio(int n, int[][] vuelos, int a, int b, int maximo)
+{
+    const int INF = 1_000_000_000;          // lejos del límite, para poder sumarle un precio
+    int[] mejor = Enumerable.Repeat(INF, n).ToArray();
+    mejor[a] = 0;
+    for (int i = 0; i < maximo; i++)        // Bellman-Ford: una vuelta por vuelo permitido
+    {
+        int[] nueva = [.. mejor];           // copia, para no encadenar dos en una vuelta
+        foreach (var v in vuelos) nueva[v[1]] = Math.Min(nueva[v[1]], mejor[v[0]] + v[2]);
+        mejor = nueva;
+    }
+    return mejor[b] >= INF ? -1 : mejor[b];
+}
+%% go
+import "slices"
+
+func precio(n int, vuelos [][]int, a, b, maximo int) int {
+	const INF = 1 << 60 // lejos del límite, para poder sumarle un precio
+	mejor := slices.Repeat([]int{INF}, n)
+	mejor[a] = 0
+	for range maximo { // Bellman-Ford: una vuelta por vuelo permitido
+		nueva := slices.Clone(mejor) // copia, para no encadenar dos en una vuelta
+		for _, v := range vuelos {
+			nueva[v[1]] = min(nueva[v[1]], mejor[v[0]]+v[2])
+		}
+		mejor = nueva
+	}
+	if mejor[b] >= INF {
+		return -1
+	}
+	return mejor[b]
+}
+%% rust
+fn precio(n: i32, vuelos: &[Vec<i32>], a: i32, b: i32, maximo: i32) -> i32 {
+    let mut mejor: Vec<Option<i32>> = vec![None; n as usize];
+    mejor[a as usize] = Some(0);
+    for _ in 0..maximo {                    // Bellman-Ford: una vuelta por vuelo permitido
+        let antes = mejor.clone();          // copia, para no encadenar dos en una vuelta
+        for v in vuelos {
+            if let Some(p) = antes[v[0] as usize] {
+                let y = v[1] as usize;
+                mejor[y] = Some(mejor[y].map_or(p + v[2], |m| m.min(p + v[2])));
+            }
+        }
+    }
+    mejor[b as usize].unwrap_or(-1)
+}
+%% php
+function precio(int $n, array $vuelos, int $a, int $b, int $maximo): int {
+    $mejor = array_fill(0, $n, INF);
+    $mejor[$a] = 0;
+    for ($i = 0; $i < $maximo; $i++) {      // Bellman-Ford: una vuelta por vuelo permitido
+        $antes = $mejor;                    // en PHP, asignar un arreglo ya es copiarlo
+        foreach ($vuelos as [$x, $y, $p]) $mejor[$y] = min($mejor[$y], $antes[$x] + $p);
+    }
+    return $mejor[$b] === INF ? -1 : $mejor[$b];
+}

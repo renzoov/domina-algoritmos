@@ -1,0 +1,110 @@
+---
+minutos: 12
+resumen: "Elegir k sin ordenar los demás. Con montículo si llegan poco a poco; con una partición si ya están todos."
+preguntas:
+  - pregunta: "¿Hace falta la raíz cuadrada para comparar distancias?"
+    opciones:
+      - texto: "No: si a² es menor que b², a también es menor que b"
+        bien: true
+      - texto: "Sí, siempre"
+      - texto: "Solo con decimales"
+    explica: "Sin ella todo son enteros y no hay errores de redondeo."
+  - pregunta: "Quieres los k más cercanos. ¿Qué montículo usas?"
+    opciones:
+      - texto: "De mínimos"
+      - texto: "De máximos, de tamaño k"
+        bien: true
+      - texto: "Dos montículos"
+    explica: "Arriba, el más lejano de los elegidos: el que hay que batir."
+  - pregunta: "En la partición, el pivote cae en la posición k. ¿Qué se hace?"
+    opciones:
+      - texto: "Parar: los k primeros ya son la respuesta"
+        bien: true
+      - texto: "Ordenar los k primeros"
+      - texto: "Seguir con el lado derecho"
+    explica: "No importa en qué orden estén."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Cinco puntos en un plano. ¿Cuáles son los **2 más cercanos** al centro? Un repartidor y los pedidos, un teléfono y las antenas.
+
+## Míralo paso a paso
+
+<Dibujo id="kme-puntos" />
+
+## Primero, la distancia
+
+La distancia de (x, y) al centro es la raíz de x² + y². Pero solo hace falta **comparar**, y la raíz no cambia el orden. Se compara x² + y² directamente: enteros, sin redondeos, más rápido. Los números del dibujo están así, **al cuadrado**.
+
+## Dos soluciones
+
+**Montículo de tamaño k.** Es el del dibujo. Guarda k puntos con el **más lejano arriba**. Llega otro: si es más cercano que el de arriba, lo sustituye. `O(n log k)`.
+
+**Partición.** ¿Recuerdas [quicksort](/buscar-y-ordenar/quicksort/particion-de-lomuto)? Eliges un pivote y pones a un lado los menores. Si el pivote cae justo en la posición k, los k de delante son la respuesta. Si cae antes, sigues por la derecha; si cae después, por la izquierda. **Solo un lado**. Es [quickselect](/buscar-y-ordenar/quicksort/quickselect).
+
+## El código
+
+Esta es la de la partición:
+
+<ElCodigo algoritmo="mejores-puntos" />
+
+Distancias al cuadrado: 18, 26, 20, 2, 9. k = 2.
+
+| Trozo | Pivote | Queda | Cae en |
+|---|---|---|---|
+| 18 26 20 2 9 | 9 | 2 **9** 20 18 26 | 1: menos que 2, a la derecha |
+| 20 18 26 | 26 | 20 18 **26** | 4: más que 2, a la izquierda |
+| 20 18 | 18 | **18** 20 | 2: justo |
+
+Los dos primeros son 2 y 9: los puntos (1, 1) y (0, −3).
+
+## ¿Cuál elegir?
+
+| | Montículo | Partición |
+|---|---|---|
+| Tiempo | O(n log k) | O(n) de media, O(n²) en el peor caso |
+| Memoria | O(k) | O(1), si se puede mover la lista |
+| Los puntos **llegan poco a poco** | sí | no |
+| Hay demasiados para la memoria | sí | no |
+| El resultado sale ordenado | casi: vaciando el montículo | no |
+
+Di las dos. Escribe la del montículo si tu lenguaje lo trae; es más difícil equivocarse. El peor caso de la partición se evita eligiendo el pivote al azar.
+
+## ¿De máximos o de mínimos?
+
+Aquí se quieren los **menores**, así que el montículo es de **máximos**. En la lección anterior se querían los mayores, y era de mínimos. La regla no cambia: **arriba, el peor de los elegidos**.
+
+Muchos lenguajes solo traen un tipo. El truco es guardar el número **cambiado de signo**, o dar una comparación propia.
+
+## Inténtalo
+
+Una lista **ordenada**. ¿Cuáles son los k números más cercanos a x?
+
+Con un montículo sale. Pero la lista está ordenada, y eso vale oro: los k elegidos están **seguidos**. Solo hay que encontrar dónde empieza ese tramo.
+
+<Construyelo ejercicio="k-vecinos-de-x" pide="Búsqueda binaria sobre el inicio, de 0 a n − k. Compara las dos puntas: si x − numeros[m] > numeros[m + k] − x, el tramo tiene que empezar más a la derecha." />
+
+`O(log n)`, más copiar los k. Mejor que cualquier montículo.
+
+## Dudas frecuentes
+
+**¿Y si el centro es otro punto?** Resta sus coordenadas antes de elevar al cuadrado.
+
+**¿Pueden desbordarse los cuadrados?** Con coordenadas de hasta 10 000 no. Si llegan a cien mil, x² + y² ya pasa de un entero de 32 bits.
+
+<Ojo>
+
+**No calcules la distancia para ordenar toda la lista si solo quieres 2.** Es correcto, y con muchos puntos es trabajo tirado. Pero empieza por ahí: «ordenaría todo, `O(n log n)`; como solo quiero k, puedo hacerlo mejor».
+
+</Ojo>
+
+## En resumen
+
+- Compara **distancias al cuadrado**.
+- Montículo con **el peor arriba**: `O(n log k)`.
+- Con todos los datos en memoria, **partición**: `O(n)` de media.

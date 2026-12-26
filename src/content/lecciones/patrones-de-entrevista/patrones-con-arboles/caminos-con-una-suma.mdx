@@ -1,0 +1,108 @@
+---
+minutos: 12
+resumen: "Las sumas de prefijos funcionan también bajando por un árbol. Solo hay que borrar la huella al volver."
+preguntas:
+  - pregunta: "¿Qué guarda el mapa mientras se baja?"
+    opciones:
+      - texto: "Las sumas desde la raíz de los nodos de esta rama"
+        bien: true
+      - texto: "Las sumas de todo el árbol"
+      - texto: "Los valores repetidos"
+    explica: "Solo los que están por encima del nodo actual."
+  - pregunta: "¿Por qué se resta 1 al salir de un nodo?"
+    opciones:
+      - texto: "Para ahorrar memoria"
+      - texto: "Porque su suma no sirve para las ramas de al lado"
+        bien: true
+      - texto: "Porque ya se ha contado el camino"
+    explica: "Un camino hacia abajo no puede saltar de una rama a otra."
+  - pregunta: "¿Qué hay en el mapa antes de empezar?"
+    opciones:
+      - texto: "Nada"
+      - texto: "La suma de la raíz"
+      - texto: "La suma 0, una vez"
+        bien: true
+    explica: "Para contar los caminos que empiezan en la propia raíz."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un árbol con números, algunos negativos. ¿Cuántos caminos **hacia abajo** suman exactamente 8? Pueden empezar y acabar en cualquier nodo.
+
+Directo: desde cada nodo, baja por todos los caminos sumando. En un árbol parejo es `O(n log n)`; si es una fila, `O(n²)`.
+
+## Míralo paso a paso
+
+<Dibujo id="ram-sumas" />
+
+## La idea
+
+Mira solo **una rama**, de la raíz a una hoja: 10, 5, 3, 3. Es una **lista**. Y contar los tramos de una lista que suman k ya lo sabes hacer: [sumas de prefijos con un mapa](/patrones-de-entrevista/sumas-de-prefijos-y-diferencias/subarreglos-que-suman-k).
+
+Si la suma desde la raíz hasta aquí es `s`, y más arriba hubo un nodo con suma `s − k`, entonces lo que hay **entre los dos** suma `k`.
+
+La novedad: el árbol tiene muchas ramas. Al pasar de una a otra, las sumas de la primera ya no valen. Así que cada nodo **apunta** su suma al entrar y la **borra** al salir. Es [vuelta atrás](/tecnicas-de-diseno/backtracking/la-plantilla): deshacer lo hecho para probar otro lado.
+
+## El código
+
+<ElCodigo algoritmo="rama-sumas" />
+
+| Nodo | Suma | Busca (suma − 8) | En el mapa | ¿Cuenta? |
+|---|---|---|---|---|
+| 10 | 10 | 2 | 0 | |
+| 5 | 15 | 7 | 0, 10 | |
+| 3 | 18 | **10** | 0, 10, 15 | sí: 5 + 3 |
+| 3 | 21 | 13 | 0, 10, 15, 18 | |
+| −2 | 16 | 8 | 0, 10, 15, 18 | |
+| 2 | 17 | 9 | 0, 10, 15 | |
+| 1 | 18 | **10** | 0, 10, 15, 17 | sí: 5 + 2 + 1 |
+| −3 | 7 | −1 | 0, 10 | |
+| 11 | 18 | **10** | 0, 10, 7 | sí: −3 + 11 |
+
+Fíjate en el −3: el mapa ya no tiene el 15 ni el 18. Se borraron al subir.
+
+## Los tres problemas parecidos
+
+| Pregunta | Lo que hace falta |
+|---|---|
+| ¿Hay un camino de la **raíz a una hoja** que sume k? | restar al bajar y mirar en la hoja |
+| **Lista** todos los caminos de raíz a hoja que sumen k | lo mismo, con el camino en una pila |
+| Cuenta los que empiezan y acaban en **cualquier sitio**, hacia abajo | esta lección |
+
+Lee con cuidado de dónde a dónde. Cada uno tiene una solución distinta, y la más difícil no sirve para los otros dos.
+
+## Cuánto cuesta
+
+Cada nodo hace un par de operaciones con el mapa: **`O(n)`**. Memoria, lo que mide la rama más larga: `O(h)`.
+
+## Inténtalo
+
+Un camino que puede **subir y bajar**: de un nodo a cualquier otro. ¿Cuál es la mayor suma posible?
+
+Aquí el mapa no sirve, porque el camino gira. Es el diámetro de la lección anterior, sumando valores en vez de ramas. Con un detalle nuevo: hay negativos. Si un lado **resta**, no se va por él.
+
+<Construyelo ejercicio="el-camino-mas-rico" pide="De cada lado se toma max(0, lo que devuelva). El que gira aquí: valor + izq + der. Al padre: valor + max(izq, der)." />
+
+Cuidado con el valor inicial del mejor: si todos son negativos, la respuesta es negativa. No empieces en 0.
+
+## Dudas frecuentes
+
+**¿Por qué hay que buscar antes de apuntar la propia suma?** Porque con k = 0, el nodo se encontraría a sí mismo: un camino sin nodos. Primero se busca y después se apunta.
+
+**¿Y si las sumas son enormes?** Con muchos nodos y valores grandes pueden pasarse de un entero de 32 bits. Usa 64 en los lenguajes que lo distinguen.
+
+<Ojo>
+
+**No olvides borrar al salir.** Sin esa línea, el programa cuenta «caminos» que empiezan en una rama y acaban en otra. Con un árbol pequeño puede dar bien por casualidad.
+
+</Ojo>
+
+## En resumen
+
+- De la raíz a un nodo hay **una lista**: sirven los prefijos.
+- Apuntar **al entrar**, borrar **al salir**.
+- Si el camino puede girar, es la plantilla del **diámetro**.

@@ -1,0 +1,145 @@
+%% python
+import heapq
+
+def horizonte(edificios):
+    edificios = sorted(edificios)
+    cola, salida, k = [], [], 0             # los empezados, delante el más alto
+    for x in sorted({x for desde, hasta, _ in edificios for x in (desde, hasta)}):
+        while k < len(edificios) and edificios[k][0] <= x:
+            heapq.heappush(cola, (-edificios[k][2], edificios[k][1]))
+            k += 1
+        while cola and cola[0][1] <= x:     # el más alto ya se acabó
+            heapq.heappop(cola)
+        alto = -cola[0][0] if cola else 0
+        if alto != (salida[-1][1] if salida else 0):
+            salida.append([x, alto])
+    return salida
+%% javascript
+function horizonte(edificios) {
+  const salida = [];
+  const cortes = [...new Set(edificios.flatMap(([desde, hasta]) => [desde, hasta]))].sort((a, b) => a - b);
+  for (const x of cortes) {
+    // El más alto de los que cubren x. Es O(n²): con muchos, usa un montículo
+    const alto = edificios.reduce((m, [desde, hasta, a]) => (desde <= x && x < hasta ? Math.max(m, a) : m), 0);
+    if (alto !== (salida.at(-1)?.[1] ?? 0)) salida.push([x, alto]);
+  }
+  return salida;
+}
+%% typescript
+function horizonte(edificios: [number, number, number][]): [number, number][] {
+  const salida: [number, number][] = [];
+  const cortes = [...new Set(edificios.flatMap(([desde, hasta]) => [desde, hasta]))].sort((a, b) => a - b);
+  for (const x of cortes) {
+    // El más alto de los que cubren x. Es O(n²): con muchos, usa un montículo
+    const alto = edificios.reduce((m, [desde, hasta, a]) => (desde <= x && x < hasta ? Math.max(m, a) : m), 0);
+    if (alto !== (salida.at(-1)?.[1] ?? 0)) salida.push([x, alto]);
+  }
+  return salida;
+}
+%% java
+import java.util.*;
+
+static List<int[]> horizonte(int[][] edificios) {
+    var cambios = new TreeMap<Integer, List<Integer>>();    // x => altos que empiezan (+) o acaban (−)
+    for (int[] e : edificios) {
+        cambios.computeIfAbsent(e[0], k -> new ArrayList<>()).add(e[2]);
+        cambios.computeIfAbsent(e[1], k -> new ArrayList<>()).add(-e[2]);
+    }
+    var vivos = new TreeMap<Integer, Integer>(Map.of(0, 1));    // alto => cuántos hay; el 0 es el suelo
+    var salida = new ArrayList<int[]>();
+    int antes = 0;
+    for (var c : cambios.entrySet()) {
+        for (int a : c.getValue())
+            vivos.merge(Math.abs(a), a > 0 ? 1 : -1, (x, y) -> x + y == 0 ? null : x + y);
+        int alto = vivos.lastKey();
+        if (alto != antes) salida.add(new int[]{c.getKey(), alto});
+        antes = alto;
+    }
+    return salida;
+}
+%% csharp
+static List<int[]> Horizonte(int[][] edificios)
+{
+    var porInicio = new Queue<int[]>(edificios.OrderBy(e => e[0]));
+    var cola = new PriorityQueue<int[], int>();     // los empezados, delante el más alto
+    var salida = new List<int[]>();
+    int antes = 0;
+    foreach (int x in edificios.SelectMany(e => new[] { e[0], e[1] }).Distinct().Order())
+    {
+        while (porInicio.TryPeek(out var e) && e[0] <= x) cola.Enqueue(porInicio.Dequeue(), -e[2]);
+        while (cola.TryPeek(out var e, out _) && e[1] <= x) cola.Dequeue();     // ya se acabó
+        int alto = cola.Count > 0 ? cola.Peek()[2] : 0;
+        if (alto != antes) salida.Add([x, alto]);
+        antes = alto;
+    }
+    return salida;
+}
+%% go
+import "slices"
+
+func horizonte(edificios [][]int) [][]int {
+	cortes := []int{}
+	for _, e := range edificios {
+		cortes = append(cortes, e[0], e[1])
+	}
+	slices.Sort(cortes)
+	salida, antes := [][]int{}, 0
+	for _, x := range slices.Compact(cortes) {
+		alto := 0 // el más alto de los que cubren x. Es O(n²): con muchos, usa un montículo
+		for _, e := range edificios {
+			if e[0] <= x && x < e[1] {
+				alto = max(alto, e[2])
+			}
+		}
+		if alto != antes {
+			salida = append(salida, []int{x, alto})
+		}
+		antes = alto
+	}
+	return salida
+}
+%% rust
+use std::collections::BinaryHeap;
+
+fn horizonte(edificios: &[Vec<i32>]) -> Vec<(i32, i32)> {
+    let mut edificios = edificios.to_vec();
+    edificios.sort();
+    let mut cortes: Vec<i32> = edificios.iter().flat_map(|e| [e[0], e[1]]).collect();
+    cortes.sort();
+    cortes.dedup();
+    let mut entran = edificios.iter().peekable();
+    let (mut cola, mut salida, mut antes) = (BinaryHeap::new(), vec![], 0);
+    for x in cortes {
+        while let Some(e) = entran.next_if(|e| e[0] <= x) {
+            cola.push((e[2], e[1]));        // los empezados, delante el más alto
+        }
+        while cola.peek().is_some_and(|&(_, hasta)| hasta <= x) {
+            cola.pop();                     // el más alto ya se acabó
+        }
+        let alto = cola.peek().map_or(0, |e| e.0);
+        if alto != antes {
+            salida.push((x, alto));
+        }
+        antes = alto;
+    }
+    salida
+}
+%% php
+function horizonte(array $edificios): array {
+    sort($edificios);
+    $cortes = array_unique([...array_column($edificios, 0), ...array_column($edificios, 1)]);
+    sort($cortes);
+    $cola = new SplMaxHeap();               // [alto, hasta]: delante, el más alto
+    $salida = [];
+    $k = $antes = 0;
+    foreach ($cortes as $x) {
+        for (; $k < count($edificios) && $edificios[$k][0] <= $x; $k++) {
+            $cola->insert([$edificios[$k][2], $edificios[$k][1]]);
+        }
+        while (!$cola->isEmpty() && $cola->top()[1] <= $x) $cola->extract(); // ya se acabó
+        $alto = $cola->isEmpty() ? 0 : $cola->top()[0];
+        if ($alto !== $antes) $salida[] = [$x, $alto];
+        $antes = $alto;
+    }
+    return $salida;
+}

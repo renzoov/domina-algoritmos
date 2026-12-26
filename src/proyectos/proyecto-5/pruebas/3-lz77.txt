@@ -1,0 +1,8 @@
+> lz77 abracadabra
+a b r a c a d (7,4)
+> lz77 aaaaaaaaaaaaaaaaaaaaaaaaa
+a (1,18) (1,6)
+> lz77 tres tristes tigres
+t r e s 20 t r i s t (8,4) i g (15,3)
+> lz77 abc
+a b c

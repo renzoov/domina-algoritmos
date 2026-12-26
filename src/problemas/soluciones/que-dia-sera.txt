@@ -1,0 +1,30 @@
+%% python
+def dia(hoy, dias):
+    return (hoy + dias) % 7                 # en Python, el resto nunca sale negativo
+%% javascript
+function dia(hoy, dias) {
+  return (((hoy + dias) % 7) + 7) % 7; // % puede salir negativo: se le suma una semana
+}
+%% typescript
+function dia(hoy: number, dias: number): number {
+  return (((hoy + dias) % 7) + 7) % 7;      // % puede salir negativo: se le suma una semana
+}
+%% java
+static int dia(int hoy, int dias) {
+    return Math.floorMod(hoy + dias, 7);    // a diferencia de %, nunca sale negativo
+}
+%% csharp
+static int Dia(int hoy, int dias) =>
+    ((hoy + dias) % 7 + 7) % 7;             // % puede salir negativo: se le suma una semana
+%% go
+func dia(hoy, dias int) int {
+	return ((hoy+dias)%7 + 7) % 7 // % puede salir negativo: se le suma una semana
+}
+%% rust
+fn dia(hoy: i32, dias: i32) -> i32 {
+    (hoy + dias).rem_euclid(7)              // a diferencia de %, nunca sale negativo
+}
+%% php
+function dia(int $hoy, int $dias): int {
+    return (($hoy + $dias) % 7 + 7) % 7;    // % puede salir negativo: se le suma una semana
+}

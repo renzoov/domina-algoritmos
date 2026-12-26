@@ -1,0 +1,105 @@
+---
+minutos: 12
+resumen: "El mejor algoritmo depende de cómo lleguen los datos. Casi ordenados, la inserción humilla a todos."
+preguntas:
+  - pregunta: "Datos casi ordenados. ¿Quién gana?"
+    opciones:
+      - texto: "Rápido"
+      - texto: "Inserción"
+        bien: true
+      - texto: "Montículo"
+    explica: "210 comparaciones para 200 datos."
+  - pregunta: "¿Quién hace siempre las mismas comparaciones, lleguen como lleguen?"
+    opciones:
+      - texto: "Selección"
+        bien: true
+      - texto: "Inserción"
+      - texto: "Burbuja"
+    explica: "No se entera de nada."
+  - pregunta: "¿Qué le pasa a rápido con muchos repetidos?"
+    opciones:
+      - texto: "Se acerca a lo cuadrático"
+        bien: true
+      - texto: "Va mejor"
+      - texto: "Falla"
+    explica: "6.852 comparaciones, frente a 1.859 al azar."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Todas las tablas de internet comparan con datos al azar. Pero los datos de verdad casi nunca están al azar: un registro de ventas llega por fecha, con dos o tres fuera de sitio. Una columna de «sí» y «no» está llena de repetidos.
+
+¿Sigue ganando el mismo?
+
+## Míralo paso a paso
+
+<Consola proyecto="proyecto-2" prueba="6-compara" />
+
+## Lo que dicen los números
+
+**Comparaciones** con 200 datos:
+
+| | Al azar | Casi ordenados | Al revés | Solo tres valores |
+|---|---|---|---|---|
+| Burbuja | 19.809 | 397 | 19.900 | 17.884 |
+| Selección | 19.900 | 19.900 | 19.900 | 19.900 |
+| Inserción | 9.900 | **210** | 19.900 | 6.571 |
+| Shell | 2.064 | 1.214 | 1.628 | 1.366 |
+| Mezcla | **1.279** | 737 | **812** | **1.130** |
+| Rápido | 1.859 | 1.159 | 1.225 | 6.852 |
+| Montículo | 2.465 | 2.577 | 2.275 | 1.927 |
+
+Léela por filas:
+
+- **Inserción** pasa de 9.900 a **210**. Cada dato mira a su vecino y se queda. Solo trabaja por lo que está mal: con 11 parejas al revés, 199 comparaciones y unas pocas más.
+- **Selección** es ciega: 19.900 siempre.
+- **Montículo** tampoco se entera. Lo primero que hace con unos datos ordenados es desordenarlos.
+- **Rápido** se hunde con los repetidos: 6.852.
+- **Mezcla** es la más tranquila. Nunca brilla, nunca falla.
+
+## Por qué pasa
+
+La inserción cuesta `n` más **el número de parejas al revés**. Casi ordenados, hay muy pocas. Al revés, están todas: 19.900.
+
+Rápido divide en «menores» y «los demás». Con solo tres valores, si el pivote es el más pequeño, **no hay menores**: todos quedan en el mismo lado y el reparto no sirve de nada.
+
+## Lo que hacen los lenguajes
+
+Ahora se entiende por qué los ordenamientos de verdad son **mezclas** de varios:
+
+- Python y Java, con objetos: buscan **tramos ya ordenados** y los juntan. En datos casi ordenados son casi lineales. Se llama Timsort.
+- Otros empiezan como rápido, y si ven que se hunde, cambian a montículo.
+- Casi todos: cuando el trozo es pequeño, de unos 16 o 32, **inserción**.
+
+## Tu turno
+
+Prueba 6. Y luego inventa un tipo de datos nuevo:
+
+- `sierra`: 1 2 3 … 10 1 2 3 … 10.
+- `final`: ordenados, menos los cinco últimos.
+
+Antes de ejecutarlo, **apuesta** quién gana y por qué. Si aciertas, lo has entendido. Si no, mejor: anima ese caso en la página y mira qué pasó.
+
+## Arregla el rápido
+
+Con lo que ves, puedes mejorarlo. Escribe `rapido3`, que reparte en **menores, iguales y mayores**. Los iguales ya no vuelven a entrar. Con solo tres valores debería bajar de unas 6.852 a menos de mil.
+
+## Dudas frecuentes
+
+**¿Entonces uso inserción?** Solo si **sabes** que llegan casi ordenados. Si te equivocas, es cuadrática. Con la de tu lenguaje tienes lo mejor de las dos.
+
+**¿Por qué la burbuja sale bien en los casi ordenados?** Porque para cuando una pasada no cambia nada. Sin ese detalle haría 19.900.
+
+<Ojo>
+
+**Una sola prueba no es una conclusión.** Otra semilla dará otros números. Los saltos grandes, de 9.900 a 210, se mantienen. Las diferencias pequeñas, de 1.159 a 1.225, no quieren decir nada.
+
+</Ojo>
+
+## En resumen
+
+- Inserción paga solo por lo **desordenado**.
+- Rápido sufre con los **repetidos**; selección no se entera de nada.
+- Los ordenamientos de verdad **combinan** varios.

@@ -1,0 +1,64 @@
+---
+titulo: "Reto: contrarreloj"
+minutos: 25
+resumen: "Lee los límites, elige la técnica y pasa todas las pruebas. Pon un temporizador de 25 minutos."
+preguntas:
+  - pregunta: "n = 20 y no se te ocurre nada rápido. ¿Qué escribes?"
+    opciones:
+      - texto: "Todos los subconjuntos"
+        bien: true
+      - texto: "Nada"
+      - texto: "Algo n log n"
+    explica: "Un millón de casos caben."
+  - pregunta: "Veredicto: respuesta incorrecta en la prueba 9. ¿Qué haces primero?"
+    opciones:
+      - texto: "Reescribirlo entero"
+      - texto: "Comparar con la versión lenta en casos diminutos"
+        bien: true
+      - texto: "Enviarlo otra vez"
+    explica: "Que la máquina busque el fallo."
+  - pregunta: "Tu solución n log n se pasa de tiempo con 200.000 números. ¿Qué sospechas?"
+    opciones:
+      - texto: "Del juez"
+      - texto: "De la lectura o de un paso caro escondido"
+        bien: true
+      - texto: "De la semilla"
+    explica: "n log n son tres millones y medio de operaciones: sobra tiempo."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Se acabó la parte tranquila. Un enunciado, unos límites y tú.
+
+## Primera parte
+
+<Clasifica titulo="¿Qué te dicen los límites?" pide="Un segundo. Elige lo más lento que cabe." opciones={["2ⁿ", "n²", "n log n", "log n"]} casos={[{ texto: "Hasta 18 maletas con peso y valor.", es: "2ⁿ", porque: "262.144 formas de llenarla." }, { texto: "Dos textos de hasta 3.000 letras cada uno.", es: "n²", porque: "Nueve millones de casillas: una tabla." }, { texto: "Hasta 200.000 intervalos.", es: "n log n", porque: "Ordenar cabe; las parejas, no." }, { texto: "Un solo número, hasta un trillón.", es: "log n", porque: "Ni siquiera puedes contar hasta él." }, { texto: "Hasta 4.000 puntos, y buscas dos.", es: "n²", porque: "Ocho millones de parejas. Escribe lo fácil." }]} />
+
+## Segunda parte
+
+**Festival.** Hay hasta **200.000** conciertos. Cada uno suena desde un minuto hasta otro, **los dos incluidos**. Te hacen hasta **200.000** preguntas: en el minuto t, ¿cuántos suenan a la vez? Los minutos llegan hasta mil millones. Un segundo.
+
+Antes de las pistas, contesta tú: ¿qué complejidad cabe? ¿Puedes tener un contador por minuto?
+
+**Pista 1.** Mirar todos los conciertos en cada pregunta son 40.000 millones. No. Y un contador por minuto, con mil millones de minutos, tampoco. Hace falta algo como **log n por pregunta**.
+
+**Pista 2.** Los que suenan en t son los que **ya han empezado** menos los que **ya han terminado**. No importa cuál es cuál.
+
+**Pista 3.** Ordena los inicios por un lado y los finales por otro. Dos búsquedas binarias: cuántos inicios son menores o **iguales** que t, y cuántos finales son **menores** que t.
+
+<Construyelo ejercicio="cuantos-suenan-ahora" pide="Una función que cuente cuántos hay menores que x en una lista ordenada. Con t + 1 y con t la usas dos veces." />
+
+Con (10, 20), (15, 30), (25, 40) y t = 20: han empezado 2, el 10 y el 15. Han terminado antes del 20: ninguno. Suenan **2**.
+
+## Si no te salió
+
+Es lo normal, y es el mejor resultado posible para aprender. Ya sabes qué toca: escríbelo ahora sin mirar, y otra vez dentro de tres días.
+
+## Lo que te llevas
+
+- **Límites → complejidad → técnica**, en ese orden.
+- La versión **lenta** es tu juez de casa.
+- Leer deprisa y mirar si la **respuesta cabe**.
+- Se mejora en lo que **casi** sale.
+
+Con esto termina la ruta. Ahora toca construir cosas enteras, tuyas y que funcionen: los [proyectos](/proyectos/proyecto-1/elegir-tu-lenguaje).

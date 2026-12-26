@@ -1,0 +1,115 @@
+---
+minutos: 13
+resumen: "Dejar pasar unas pocas peticiones por segundo y frenar el resto. El cubo de fichas lo hace con dos números."
+preguntas:
+  - pregunta: "¿Qué se guarda por cada persona en el cubo de fichas?"
+    opciones:
+      - texto: "Cuántas fichas tiene y cuándo se miró por última vez"
+        bien: true
+      - texto: "Todas sus peticiones"
+      - texto: "La próxima hora en que puede pasar"
+    explica: "Las fichas caídas se calculan con la resta de los tiempos."
+  - pregunta: "¿Hace falta un reloj que eche fichas cada segundo?"
+    opciones:
+      - texto: "Sí"
+      - texto: "No: se calcula al llegar la siguiente petición"
+        bien: true
+      - texto: "Solo con mucha gente"
+    explica: "Entre petición y petición nadie mira el cubo."
+  - pregunta: "¿Qué problema tiene contar por minutos enteros?"
+    opciones:
+      - texto: "Gasta mucha memoria"
+      - texto: "No sabe contar"
+      - texto: "Deja pasar el doble justo en el cambio de minuto"
+        bien: true
+    explica: "El final de uno y el principio del siguiente van seguidos."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un servicio en internet no quiere que nadie haga miles de peticiones por segundo, por error o con mala idea. Diseña un **limitador**: llega una petición de alguien, y responde si **pasa** o no.
+
+## Míralo paso a paso
+
+<Dibujo id="dis-cubo" />
+
+## Primero, lo simple
+
+**Contar por minuto.** Un contador por persona que vuelve a 0 cada minuto. Límite, 100.
+
+El fallo: 100 peticiones en el segundo 59 y otras 100 en el 60. Son minutos distintos, así que pasan **200 en dos segundos**.
+
+**Apuntar cada petición.** Una cola con los momentos; se tiran los viejos y se cuentan los que quedan. Es **exacto**, pero guarda hasta 100 momentos **por persona**. Con un millón de personas, es mucha memoria.
+
+## La idea: el cubo de fichas
+
+Cada persona tiene un cubo donde caben unas pocas fichas. Pasar cuesta una. Las fichas caen a un ritmo fijo, y si el cubo está lleno, se pierden.
+
+Dos números que elegir:
+
+- **Cuántas caben**: cuántas peticiones seguidas se permiten de golpe.
+- **Cuántas caen por segundo**: el ritmo a la larga.
+
+Y lo mejor: **no hace falta un reloj** echando fichas. Al llegar una petición, mira cuánto tiempo ha pasado y calcula cuántas habrían caído. Solo se guardan **dos números** por persona.
+
+## El código
+
+<ElCodigo algoritmo="disena-limitador" />
+
+| Segundo | Caen | Había | ¿Pasa? | Quedan |
+|---|---|---|---|---|
+| 0 | | 3 | sí | 2 |
+| 0 | | 2 | sí | 1 |
+| 0 | | 1 | sí | 0 |
+| 0 | | 0 | **no** | 0 |
+| 1 | 1 | 1 | sí | 0 |
+| 1 | | 0 | **no** | 0 |
+| 5 | 4 | 3, no caben más | sí | 2 |
+
+## Comparación
+
+| | Memoria por persona | Precisión |
+|---|---|---|
+| Contar por minuto | 1 número | deja pasar el doble en el borde |
+| Apuntar cada una | hasta el límite | exacta |
+| **Cubo de fichas** | **2 números** | permite ráfagas cortas, a propósito |
+
+El cubo es muy usado en la práctica. Permitir una ráfaga es bueno: al abrir una página se piden veinte cosas a la vez, y después nada.
+
+## Lo que preguntan después
+
+**«¿Y si hay varios servidores?»** Cada uno tendría su cubo, y alguien repartiendo sus peticiones pasaría de más. Hace falta un sitio común con los números. Y ahí dos servidores pueden leer «queda 1» a la vez: leer y restar tiene que ser **un solo paso**.
+
+**«¿Qué haces con quien no pasa?»** Rechazar diciendo **cuánto esperar**. En la web hay un código para eso: el 429.
+
+**«¿Y los cubos de quien ya no vuelve?»** Se borran al cabo de un rato. Un cubo que ya estaría lleno es igual que no tener cubo.
+
+## Inténtalo
+
+La versión exacta: pasan como mucho `limite` en los últimos `ventana` segundos.
+
+<Construyelo ejercicio="ventana-de-peticiones" pide="Una cola con las que han pasado. Al llegar una, tira del principio las que ya estén fuera: momento − ventana o antes. Si quedan menos que el límite, pasa y se apunta." />
+
+Es una [ventana deslizante](/patrones-de-entrevista/ventana-deslizante/reto) en la vida real. Las rechazadas no se apuntan.
+
+## Dudas frecuentes
+
+**¿Por qué pasar el momento como parámetro?** Para poder **probarlo**. Si la clase mira el reloj por dentro, la prueba tendría que esperar cinco segundos. Es un detalle que gusta mucho.
+
+**¿Fichas con decimales?** Sí: con 1 cada 10 segundos, en 3 segundos caen 0,3. Muchos sistemas trabajan en milisegundos con enteros, para evitar redondeos.
+
+<Ojo>
+
+**Actualiza el momento aunque la petición no pase.** Ya has sumado esas fichas. Si no mueves «la última vez», las sumarás de nuevo en la siguiente.
+
+</Ojo>
+
+## En resumen
+
+- **Dos números** por persona: fichas y última vez.
+- Las fichas se calculan **al llegar**, sin reloj.
+- El tiempo, **como parámetro**: así se prueba.

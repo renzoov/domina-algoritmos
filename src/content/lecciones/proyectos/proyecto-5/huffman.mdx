@@ -1,0 +1,104 @@
+---
+minutos: 16
+resumen: "Códigos cortos para lo que sale mucho. Y un truco para no tener que guardar el árbol: con los largos basta."
+preguntas:
+  - pregunta: "¿Qué hay que guardar para poder descifrar?"
+    opciones:
+      - texto: "El árbol entero"
+      - texto: "El largo del código de cada byte"
+        bien: true
+      - texto: "Los códigos"
+    explica: "Con los largos y una regla fija, los códigos salen solos."
+  - pregunta: "Un archivo tiene un único byte repetido. ¿Cuánto mide su código?"
+    opciones:
+      - texto: "0 bits"
+      - texto: "1 bit"
+        bien: true
+      - texto: "8 bits"
+    explica: "Con 0 bits no quedaría nada que contar."
+  - pregunta: "¿Por qué hace falta una regla para los empates?"
+    opciones:
+      - texto: "Para que quien comprime y quien descomprime hagan lo mismo"
+        bien: true
+      - texto: "Para que ocupe menos"
+      - texto: "Para ir más rápido"
+    explica: "Cualquier regla vale, si es la misma."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+En «abracadabra» hay cinco aes y una ce. Con 8 bits para cada una, la a paga lo mismo que la c. Son 88 bits.
+
+[Huffman](/cadenas/compresion/huffman) da códigos **cortos a lo frecuente**. Con un detalle nuevo: aquí hay que **guardar** lo necesario para descifrar, y que ocupe poco.
+
+## Míralo paso a paso
+
+<Dibujo id="vor-huffman" />
+
+## La idea, en dos pasos
+
+**1. Los largos.** Se juntan una y otra vez los dos grupos menos frecuentes. Cada vez que un byte entra en una unión, su código crece **un bit**. No hace falta construir el árbol: basta con llevar esa cuenta.
+
+Con abracadabra: a 5, b 2, r 2, c 1, d 1.
+
+- c + d → 2. Llevan 1 bit cada una.
+- Ahora hay tres grupos que valen 2: b, r y (cd). Manda el más antiguo: b + r → 4. Llevan 1 bit.
+- (cd) + (br) → 6. Las cuatro suben a **2**.
+- a + (cdbr) → 11. Las cuatro suben a **3**, y la a se queda en **1**.
+
+**2. Los códigos.** Con los largos a = 1 y los otros cuatro = 3, se reparten por orden, **sumando uno**. Al pasar a un largo mayor, se añaden ceros detrás:
+
+| Byte | Largo | Código |
+|---|---|---|
+| a | 1 | 0 |
+| b | 3 | 100 |
+| c | 3 | 101 |
+| d | 3 | 110 |
+| r | 3 | 111 |
+
+Son los códigos **canónicos**. Quien descomprime hace la misma cuenta y obtiene los mismos. Así solo se guardan los **largos**: dos bytes por símbolo. Es lo que hace ZIP.
+
+Total: 5 × 1 + 6 × 3 = **23** bits, en vez de 88.
+
+## El código
+
+<Parte proyecto="proyecto-5" parte="huffman" />
+
+## En el programa
+
+<Consola proyecto="proyecto-5" prueba="2-huffman" />
+
+## Tu turno
+
+La orden `huffman texto`: una línea por byte, de código más corto a más largo, y al final los bits. Prueba 2.
+
+Practica antes el segundo paso, que es el nuevo:
+
+<Construyelo ejercicio="de-largos-a-codigos" pide="Lleva un número. Al cambiar de largo, multiplícalo por 2 por cada bit de más. Escríbelo en binario y rellena con ceros delante." />
+
+Para que tus largos coincidan, los empates del montículo: primero **menos veces**, y si empatan, el **más antiguo**. Los bytes sueltos cuentan como los más antiguos, por orden de número; los grupos, según se crean.
+
+## Dudas frecuentes
+
+**¿Y si solo hay un byte distinto?** No hay nada que juntar y su código mediría 0. Se le da **1 bit** a la fuerza.
+
+**¿Puede salir un código muy largo?** Sí, si las frecuencias crecen muy deprisa. Con archivos normales no pasa de 20 bits. ZIP pone el tope en 15 para que descifrar sea más rápido.
+
+**¿Es el mejor código posible?** El mejor de los que dan un número **entero** de bits a cada símbolo. Hay métodos que reparten fracciones de bit y ganan un poco más.
+
+<Ojo>
+
+**Huffman no se entera de las repeticiones.** «abcabcabc» y «aabbccabc» le parecen iguales: cuenta letras, no mira el orden. Para eso está la siguiente lección.
+
+</Ojo>
+
+## En resumen
+
+- Juntar los dos menos frecuentes suma **un bit** a todos los suyos.
+- Con los **largos** se reconstruyen los códigos.
+- La misma regla de **empates** a los dos lados.

@@ -1,0 +1,109 @@
+---
+minutos: 9
+resumen: "Diez iguales seguidos se cuentan una vez. El compresor más sencillo que existe, y cuándo sale caro."
+preguntas:
+  - pregunta: "¿Con qué datos funciona bien?"
+    opciones:
+      - texto: "Con muchos iguales seguidos"
+        bien: true
+      - texto: "Con texto normal"
+      - texto: "Con datos al azar"
+    explica: "Un dibujo con fondo liso, por ejemplo."
+  - pregunta: "¿Qué pasa con «casa»?"
+    opciones:
+      - texto: "Se queda en 4 signos"
+      - texto: "Crece hasta 8"
+        bien: true
+      - texto: "Se queda en 2"
+    explica: "Cada racha mide 1, y gasta dos signos."
+  - pregunta: "¿Por qué hay que leer el número con cuidado?"
+    opciones:
+      - texto: "Puede ser negativo"
+      - texto: "Puede tener varias cifras"
+        bien: true
+      - texto: "Puede faltar siempre"
+    explica: "12a son doce letras a, no una 1 y dos a."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Una página escaneada es casi toda blanca. Si guardas cada punto por separado, escribes «blanco» mil veces seguidas. ¿No bastaría con escribir «mil blancos»?
+
+Comprimir es eso: **decir lo mismo con menos**. Y poder volver al original.
+
+## Míralo paso a paso
+
+<Dibujo id="com-rachas" />
+
+## La idea
+
+Una **racha** es un grupo de iguales seguidos. De cada una se guardan dos cosas: **cuántas y cuál**. Se llama codificación por longitud de racha, y en inglés **RLE**.
+
+La viste en el [reto de cadenas](/estructuras-lineales/cadenas/reto), donde solo había que comprimir. Ahora falta lo importante: **volver**, y saber **cuándo merece la pena**.
+
+## El código
+
+<ElCodigo algoritmo="comprime-rachas" />
+
+Al comprimir, `i` marca dónde empieza la racha y `j` avanza hasta donde acaba. Con `.....##....#`:
+
+| i | j | Racha | Se escribe |
+|---|---|---|---|
+| 0 | 5 | 5 puntos | 5. |
+| 5 | 7 | 2 almohadillas | 2# |
+| 7 | 11 | 4 puntos | 4. |
+| 11 | 12 | 1 almohadilla | 1# |
+
+Doce signos se quedan en ocho.
+
+Al descomprimir, lo delicado es el número. Puede tener **varias cifras**, así que se acumula: `veces × 10 + cifra`. Al llegar al signo, se repite y se pone a cero.
+
+## Cuánto cuesta
+
+**`O(n)`** en los dos sentidos. El ciclo de dentro parece otro nivel, pero `j` nunca retrocede: entre todas las vueltas avanza n veces.
+
+Al juntar las piezas, usa una lista o un constructor de texto. Sumar cadenas en un ciclo puede costar [`O(n²)`](/estructuras-lineales/cadenas/construir-cadenas-sin-gastar-de-mas).
+
+## Cuándo sale caro
+
+Prueba «casa» en el dibujo. Cuatro letras, cuatro rachas de una: `1c1a1s1a`. **El doble**. El texto normal casi no tiene rachas.
+
+Hay tres arreglos habituales:
+
+1. **Escribir solo las rachas largas**, y copiar lo demás tal cual con una marca que lo avise.
+2. **No escribir el 1**: «casa» se queda igual. Pero hay que distinguir después un número de una cifra del texto.
+3. **Preparar antes los datos** para que haya más rachas. Es lo que hace la [transformación de Burrows-Wheeler](/cadenas/cadenas-avanzadas/reto): reordena las letras y los iguales quedan juntos.
+
+## Dónde se usa
+
+- El **fax**: cada línea, en rachas de blanco y de negro.
+- Dentro de **JPEG**, para las largas filas de ceros.
+- En **bases de datos por columnas**: en una columna «país» ordenada, un millón de filas pueden ser 50 rachas.
+
+## Inténtalo
+
+En un archivo, el número suele ocupar un solo byte, y no puede pasar de 255. Una racha de 300 hay que partirla en dos.
+
+<Construyelo ejercicio="rle-con-limite" pide="El ciclo de la lección, con una condición más: la racha también se corta al llegar al máximo." />
+
+## Dudas frecuentes
+
+**¿Y si el texto tiene números?** «333a» daría `331a`, y al leerlo saldrían 331 letras a. Con este formato no se puede. En la práctica el número va en un byte aparte, siempre en el mismo sitio, y no hay confusión.
+
+**¿Pueden varias rachas cruzarse?** No. Cada una empieza justo donde acaba la anterior.
+
+<Ojo>
+
+**No olvides la última racha.** Si escribes la pieza «cuando cambia la letra», la última no cambia nunca y se pierde. Con el ciclo de dos índices no pasa, porque se escribe al acabar cada racha, sea por cambio o por fin.
+
+</Ojo>
+
+## En resumen
+
+- De cada racha, **cuántas y cuál**.
+- `O(n)` para ir y para volver.
+- Sin rachas, **crece**: mide antes de usarlo.

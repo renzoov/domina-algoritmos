@@ -1,0 +1,97 @@
+---
+minutos: 12
+resumen: "Una base de datos que pierde un dato de cada millón es una base de datos rota. Compárala con una que no se equivoca."
+preguntas:
+  - pregunta: "¿Contra qué se comparan los tres motores?"
+    opciones:
+      - texto: "Entre ellos"
+      - texto: "Contra el diccionario del propio lenguaje"
+        bien: true
+      - texto: "Contra una base de datos"
+    explica: "Simple, y probado por millones de personas."
+  - pregunta: "¿Por qué las páginas de la prueba son de 256 bytes?"
+    opciones:
+      - texto: "Para que se partan enseguida y haya varios niveles"
+        bien: true
+      - texto: "Para que quepan"
+      - texto: "Porque van más rápido"
+    explica: "Con 4.096 no se partiría ninguna."
+  - pregunta: "¿Por qué cerrar y abrir a mitad?"
+    opciones:
+      - texto: "Para comprobar que lo que está en el archivo es todo"
+        bien: true
+      - texto: "Para vaciar la memoria"
+      - texto: "Por limpieza"
+    explica: "Una página sucia olvidada saldría ahí."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+Tu árbol funciona con siete ciudades. ¿Y después de seis mil operaciones mezcladas, con hojas partidas, borradas y vueltas a llenar? Los fallos de una base de datos no salen al empezar. Salen un martes, con datos de verdad.
+
+## La idea: un espejo
+
+Haz cada operación **dos veces**: en tu almacén y en el diccionario de tu lenguaje. Tienen que contestar siempre lo mismo.
+
+<Parte proyecto="proyecto-8" parte="azar" />
+
+<Consola proyecto="proyecto-8" prueba="7-azar" />
+
+## Los detalles que la hacen buena
+
+- **Pocas claves**: solo 150 posibles. Así se repiten, y hay cambios y borrados de verdad.
+- **Más poner que borrar**: 11 de cada 20 contra 4. El árbol crece, pero se mueve.
+- **Páginas de 256 y una caché de 3**. Todo se parte pronto y las páginas entran y salen sin parar. Es la peor vida posible para un árbol.
+- **Cerrar y abrir** de vez en cuando. Si algo no se escribió, se nota.
+- **Rangos**: si dos hojas quedan mal enlazadas, `dame` funciona y el rango no.
+
+Y después de **cada** operación se compara cuántas hay. Un fallo se ve en el momento en que ocurre, no mil operaciones después.
+
+## Revisar por dentro
+
+El espejo mira desde fuera. Un árbol B+ puede contestar bien y estar **mal** por dentro, esperando. Escribe un `revisa` que recorra todas las páginas y compruebe:
+
+| Regla | Si falla |
+|---|---|
+| Las claves de cada página, en orden | te equivocas de sitio al meter |
+| Las de cada hijo, entre los dos carteles que tiene al lado | partes mal |
+| Todas las hojas a la misma altura | creces por donde no es |
+| Siguiendo las hojas enlazadas salen todas | olvidaste un enlace |
+| Ninguna página pasa de su tope | no partes a tiempo |
+
+Llámalo cada cien operaciones de la prueba al azar.
+
+## Pruebas de estropicio
+
+Las que casi nadie hace:
+
+1. **Corta el archivo** a la mitad y ábrelo. ¿Avisa o contesta tonterías?
+2. **Abre algo que no es tuyo**, una foto. La firma del principio debería delatarlo. Nuestra solución la guarda y **no** la comprueba: arréglalo tú.
+3. **Mata el programa** a mitad de una carga de diez mil. ¿Qué queda? Sin registro, puede quedar roto. Está bien saberlo, y decirlo.
+
+Una suma de comprobación al final de cada página descubre los tres casos. Muchas bases de datos la llevan.
+
+## Tu turno
+
+La orden `azar semilla n`: n operaciones con cada motor. Prueba 7, y todas: `sh probar.sh`.
+
+El archivo de prueba, `temporal.db`, se borra al acabar. Que no toque **nunca** uno de verdad.
+
+## Dudas frecuentes
+
+**Falla en la operación 4.317. ¿Y ahora?** Con la semilla, siempre fallará en la misma. Baja a 20 claves posibles y busca una semilla que falle antes. Con treinta operaciones ya se puede dibujar.
+
+<Ojo>
+
+**Prueba también lo que no cabe.** Una clave de 15 bytes y otra de 16. Un valor vacío. Una clave con acentos, donde letras y bytes no coinciden. Los límites son donde se escribe encima del vecino.
+
+</Ojo>
+
+## En resumen
+
+- Todo **dos veces**: la tuya y la del lenguaje.
+- Condiciones crueles: páginas **diminutas** y poca caché.
+- Cerrar, abrir y **volver a preguntar**.

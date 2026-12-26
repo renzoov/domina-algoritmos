@@ -12,3 +12,12 @@ export function reportarLeccion(ruta: string, titulo: string): string {
   const q = new URLSearchParams({ template: '1-error-leccion.yml', title: `[Lección] ${titulo}: `, pagina: `${SITIO}${ruta}` });
   return `${REPO}/issues/new?${q}`;
 }
+
+/** Las páginas que no son lecciones. Salen en la barra lateral y en el buscador */
+export const PAGINAS = [
+  { url: '/problemas', titulo: 'Problemas', que: 'Banco de 150 problemas con pistas, pruebas y repaso espaciado.' },
+  { url: '/glosario', titulo: 'Diccionario', que: 'Cada término en una frase, con su lección.' },
+  { url: '/costos', titulo: 'Tabla de costos', que: 'Cuánto cuestan las estructuras, los ordenamientos y los algoritmos de grafos.' },
+  { url: '/progreso', titulo: 'Mi progreso', que: 'Tus lecciones, problemas y repasos, con copia de seguridad.' },
+  { url: '/buscar', titulo: 'Buscar', que: 'Busca en lecciones, problemas y diccionario.' },
+] as const;

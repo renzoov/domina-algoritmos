@@ -1,0 +1,66 @@
+---
+titulo: "Reto: un laberinto con forma"
+minutos: 40
+resumen: "Quita celdas antes de empezar y dibuja un corazón, una letra o tu inicial. El algoritmo ni se entera."
+preguntas:
+  - pregunta: "¿Qué hay que cambiar para que haya celdas prohibidas?"
+    opciones:
+      - texto: "Solo la función que da las vecinas"
+        bien: true
+      - texto: "El DFS entero"
+      - texto: "La unión-búsqueda"
+    explica: "Si no las devuelve nadie, no existen."
+  - pregunta: "Kruskal con celdas prohibidas acaba con dos zonas. ¿Qué significa?"
+    opciones:
+      - texto: "Un fallo de la baraja"
+      - texto: "Que la forma tiene dos trozos separados"
+        bien: true
+      - texto: "Que faltan paredes"
+    explica: "Ningún algoritmo puede unir lo que no se toca."
+  - pregunta: "¿Por qué hay n − 1 pasillos?"
+    opciones:
+      - texto: "Porque cada uno une dos trozos, y al final queda uno"
+        bien: true
+      - texto: "Porque así se diseñó"
+      - texto: "Por la entrada"
+    explica: "Es lo que tiene un árbol."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+
+Tienes generadores, un buscador de salidas y un resolvedor de sudokus. Ahora, algo que enseñar.
+
+## Primera parte
+
+<Clasifica titulo="¿DFS, BFS, Kruskal o vuelta atrás?" pide="¿Qué usarías?" opciones={["DFS", "BFS", "Kruskal", "Vuelta atrás"]} casos={[{ texto: "Un laberinto con pasillos larguísimos.", es: "DFS", porque: "Cava hasta chocar." }, { texto: "La salida más corta en uno con vueltas.", es: "BFS", porque: "Avanza por distancias." }, { texto: "Un laberinto con muchos desvíos cortos.", es: "Kruskal", porque: "Une trozos por todo el tablero." }, { texto: "Colocar ocho reinas que no se ataquen.", es: "Vuelta atrás", porque: "Pones una, sigues, y si no cabe, borras." }, { texto: "Cuántos pasos hay desde la entrada a cada celda.", es: "BFS", porque: "Da todas las distancias de una pasada." }]} />
+
+## Segunda parte: en tu ordenador
+
+La orden `forma metodo semilla dibujo`, donde el dibujo son filas separadas por comas y `#` son las celdas que existen:
+
+```text
+forma dfs 7 .##.##.,#######,#######,.#####.,..###..,...#...
+```
+
+**Pista 1.** Guarda un arreglo de «existe o no». `vecinas` solo devuelve las que existen.
+
+**Pista 2.** DFS empieza en la **primera** que exista, no en la 0.
+
+**Pista 3.** Al dibujar, una pared se pinta si a **alguno** de sus dos lados hay una celda que existe. Entre dos que no existen, un espacio.
+
+**Pista 4.** Comprueba al final: pasillos = celdas que existen − 1. Si salen menos, tu forma tiene dos trozos.
+
+La entrada y la salida, donde más luzca: haz BFS desde una celda cualquiera, coge la **más lejana**, y repite desde ella. Esas dos son las más separadas de todo el laberinto.
+
+## Tercera parte: tu generador de sudokus
+
+Sigue los pasos de [la lección de la poda](/proyectos/proyecto-7/poda-para-ir-mas-rapido) y crea tres: fácil, medio y difícil. La dificultad, con tu propia medida: números puestos menos huecos.
+
+Dáselos a alguien que juegue. Si te dice que el «fácil» era el difícil, has aprendido algo sobre medir.
+
+## Lo que te llevas
+
+- Un laberinto **es** un árbol, y un generador de árboles es un generador de laberintos.
+- Elegir bien **por dónde empezar** vale más que ir deprisa.
+- Contar los pasos en texto sirve para **probar** y para **enseñar**.
+
+Siguiente: guardar datos de verdad, en memoria y en disco. [Proyecto 8, base de datos clave-valor](/proyectos/proyecto-8/tabla-hash-en-memoria).

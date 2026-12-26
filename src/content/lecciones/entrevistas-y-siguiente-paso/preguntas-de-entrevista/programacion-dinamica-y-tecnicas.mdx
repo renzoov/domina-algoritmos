@@ -1,0 +1,81 @@
+---
+minutos: 19
+resumen: "¿Voraz, dinámica o probar todo? Cómo decidirlo en dos minutos y explicarlo."
+preguntas:
+  - pregunta: "¿Qué se define primero en programación dinámica?"
+    opciones:
+      - texto: "Qué significa exactamente cada estado"
+        bien: true
+      - texto: "El tamaño de la tabla"
+      - texto: "El bucle"
+    explica: "Si la frase no está clara, lo demás no encaja."
+  - pregunta: "Crees que un método voraz sirve. ¿Qué haces antes de escribirlo?"
+    opciones:
+      - texto: "Confiar"
+      - texto: "Buscar un ejemplo pequeño en el que falle"
+        bien: true
+      - texto: "Medir el tiempo"
+    explica: "Un contraejemplo de tres números ahorra veinte minutos."
+  - pregunta: "n llega a 20. ¿Qué te están diciendo?"
+    opciones:
+      - texto: "Que es muy fácil"
+      - texto: "Que probar 2ⁿ opciones es aceptable"
+        bien: true
+      - texto: "Que hay que ordenar"
+    explica: "2²⁰ es un millón. Los límites son una pista."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Tarjetas from '../../../../components/leccion/Tarjetas.astro';
+
+## El problema
+
+Es la parte que más asusta. Casi siempre por lo mismo: se intenta recordar **la solución** en lugar de seguir **el método**.
+
+## La idea
+
+Cuando hay que tomar decisiones una detrás de otra, hay tres caminos. Se prueban en este orden:
+
+1. **¿Voraz?** ¿Hay una elección que nunca estorba? Busca un contraejemplo pequeño. Si lo encuentras, descartado.
+2. **¿Se repiten los subproblemas?** Si después de decidir llegas a la misma situación por dos caminos, **programación dinámica**.
+3. **Si no**, hay que probar: **backtracking** con poda. Mira que n sea pequeño.
+
+## Un ejemplo resuelto
+
+> Tienes trabajos con inicio, fin y sueldo. No puedes hacer dos a la vez. ¿Cuánto puedes ganar?
+
+**¿Voraz?** Si todos pagaran lo mismo, elegir el que antes acaba. Aquí no: con (1–3, paga 10), (2–9, paga 100) y (4–8, paga 20), el que antes acaba lleva a 10 + 20 = 30. El mejor son 100. **Descartado**, con tres trabajos.
+
+**¿Se repite algo?** Ordena por el final. Mirando el último trabajo, o **no** lo haces, y quedan los anteriores; o **sí**, y quedan los que acaban antes de que empiece. En los dos casos, «lo mejor con los primeros i». Se repite.
+
+- **Estado**: `mejor[i]`, lo máximo con los i primeros, ordenados por final.
+- **Paso**: `mejor[i] = max(mejor[i − 1], sueldo + mejor[j])`, con j = cuántos acaban antes de que empiece este.
+- **Base**: `mejor[0] = 0`.
+- **Costo**: ordenar, y una búsqueda binaria por trabajo para j: O(n log n).
+
+Con los números: ordenados por final, 10 (1–3), 20 (4–8) y 100 (2–9). `mejor` = 0, **10**, max(10, 20 + 10) = **30**, max(30, 100 + 0) = **100**. Correcto.
+
+Ese orden de frases, estado, paso, base y costo, es lo que quieren oír. Con eso dicho, el código son seis líneas.
+
+## Las tarjetas
+
+<Tarjetas grupo="tecnicas" />
+
+## Dudas frecuentes
+
+**¿Empiezo por la tabla o por la recursión?** Por la recursión. Es más fácil de explicar y de acertar. Añade la memoria, y si sobra tiempo pásala a tabla.
+
+**No veo el estado. ¿Qué hago?** Pregúntate: si alguien siguiera desde aquí, ¿qué **necesitaría saber**? Eso, y nada más, es el estado.
+
+**¿Y si me sale O(n²) y piden mejor?** Dilo y sigue. Una solución de n² escrita y correcta vale más que una de n log n a medias.
+
+<Ojo>
+
+**«Lo máximo» no quiere decir programación dinámica.** También puede ser voraz, búsqueda binaria sobre la respuesta o un montículo. Sigue las tres preguntas en orden y no te saltes la primera.
+
+</Ojo>
+
+## En resumen
+
+- **Voraz, dinámica, probar**: en ese orden.
+- Un contraejemplo pequeño es la herramienta más barata.
+- Di **estado, paso, base y costo** antes de escribir.

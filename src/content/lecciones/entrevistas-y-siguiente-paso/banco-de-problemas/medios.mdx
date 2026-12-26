@@ -1,0 +1,93 @@
+---
+minutos: 13
+resumen: "Setenta problemas al nivel de una entrevista de verdad. Aquí se decide casi todo."
+preguntas:
+  - pregunta: "¿Qué cambia de un fácil a un medio?"
+    opciones:
+      - texto: "Hay que elegir la técnica, o juntar dos"
+        bien: true
+      - texto: "El código es mucho más largo"
+      - texto: "Las pruebas"
+    explica: "El código sigue siendo corto. La idea ya no salta a la vista."
+  - pregunta: "«El tramo más largo que…» te hace pensar en…"
+    opciones:
+      - texto: "Un montículo"
+      - texto: "Una ventana deslizante o prefijos con un mapa"
+        bien: true
+      - texto: "Un trie"
+    explica: "Tramos seguidos: ventana si al crecer solo empeora; si no, prefijos."
+  - pregunta: "¿Qué haces si no reconoces el patrón?"
+    opciones:
+      - texto: "Abandonar"
+      - texto: "Resolverlo por fuerza bruta y mirar qué se repite"
+        bien: true
+      - texto: "Probar técnicas al azar"
+    explica: "El método funciona también cuando la memoria falla."
+---
+import Banco from '../../../../components/leccion/Banco.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+La mayoría de las entrevistas técnicas usan un problema medio, o un fácil seguido de «¿y si ahora…?». Si vas a dedicar tiempo a un solo grupo, que sea este.
+
+## Lo que hay que aprender: reconocer
+
+En los enunciados hay palabras que casi delatan la técnica:
+
+| Si lees… | Piensa en… |
+|---|---|
+| tramo seguido, el más largo, el más corto | ventana, prefijos |
+| ordenada, primero que, lo mínimo que basta | búsqueda binaria |
+| los k mayores, el siguiente más urgente | montículo |
+| pasos mínimos, cambios mínimos | anchura |
+| requisitos, antes que | orden topológico |
+| cuántas maneras, lo mejor eligiendo | programación dinámica |
+| todas las combinaciones | backtracking |
+| siguiente mayor, anterior menor | pila monótona |
+| reuniones, horarios | ordenar intervalos |
+
+Son **sospechas**, no reglas. Compruébalas con un ejemplo pequeño antes de escribir.
+
+## Un ejemplo resuelto
+
+[Tramos múltiplos de k](/problemas/tramos-multiplos): 4, 5, 0, −2, −3, 1, con k = 5.
+
+**Sospecha 1**: «tramos seguidos» suena a ventana. Pero hay **negativos**: al crecer, la suma puede subir o bajar, y no sé cuándo encoger. Descartada.
+
+**Sospecha 2**: prefijos. La suma de un tramo es la resta de dos sumas desde el principio. Es múltiplo de 5 cuando las dos dejan **el mismo resto**.
+
+- Sumas: 0, 4, 9, 9, 7, 4, 5.
+- Restos entre 5: 0, 4, 4, 4, 2, 4, 0.
+- El 0 sale 2 veces: **1** pareja. El 4 sale 4 veces: 4 × 3 / 2 = **6** parejas. El 2, ninguna.
+- Total: **7** tramos.
+
+Lo importante no es el truco del resto, sino cómo se llegó: una sospecha, una razón para tirarla y otra sospecha.
+
+## Los 70
+
+<Banco dificultad="medio" />
+
+## Cómo hacerlos
+
+- **Uno o dos al día.** Cuarenta y cinco minutos cada uno, con reloj.
+- Los primeros 30, por patrón. Los otros 40, con «Uno al azar».
+- Si te salen tres seguidos del mismo patrón, déjalo y cambia.
+
+## Dudas frecuentes
+
+**Me sale, pero en hora y media.** Es una fase. La velocidad llega repitiendo los que ya hiciste, no haciendo nuevos. Repite uno de la semana pasada: tardarás la mitad.
+
+**¿Vale una solución distinta de la del banco?** Claro. Si tiene el mismo costo, compara cuál explicarías mejor. Si es más lenta, busca qué trabajo repite.
+
+<Ojo>
+
+**No memorices soluciones.** Las preguntas cambian un detalle a propósito: que haya negativos, que la lista no quepa en memoria. Quien memorizó, se cae. Quien entendió por qué, se adapta.
+
+</Ojo>
+
+## En resumen
+
+- Los medios son **la** entrevista.
+- Reconocer es sospechar y **comprobar** con un ejemplo.
+- Repetir los viejos da más velocidad que hacer nuevos.

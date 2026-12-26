@@ -1,0 +1,121 @@
+---
+minutos: 12
+resumen: "Aquí la ventana se rinde, porque hay negativos. Un mapa con las sumas ya vistas lo resuelve en una pasada."
+preguntas:
+  - pregunta: "¿Por qué no sirve la ventana deslizante?"
+    opciones:
+      - texto: "Con negativos, crecer puede bajar la suma"
+        bien: true
+      - texto: "Porque la lista es larga"
+      - texto: "Porque k puede ser cero"
+    explica: "No se sabe cuándo encoger."
+  - pregunta: "¿Qué se busca en el mapa?"
+    opciones:
+      - texto: "La suma actual"
+      - texto: "k"
+      - texto: "La suma actual menos k"
+        bien: true
+    explica: "Desde un sitio con esa suma hasta aquí hay justo k."
+  - pregunta: "¿Para qué se empieza con el 0 apuntado una vez?"
+    opciones:
+      - texto: "Para contar los tramos que empiezan en el primer elemento"
+        bien: true
+      - texto: "Para evitar un error"
+      - texto: "Para que no salgan negativos"
+    explica: "Antes de empezar, la suma es 0."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+`2 3 −1 4 1 −2`. ¿**Cuántos tramos** seguidos suman exactamente **4**?
+
+Con una ventana no se puede: al llegar al 3 la suma es 5, te pasas y encoges. Pero el siguiente es −1, y 2 + 3 − 1 = 4 **sí valía**.
+
+Probar todos los tramos es `O(n²)`. ¿Hay algo mejor?
+
+## Míralo paso a paso
+
+<Dibujo id="pre-suman" />
+
+## La idea
+
+Un tramo es una **resta de dos prefijos**: lo acumulado hasta el final menos lo acumulado antes de empezar.
+
+`suma hasta aquí − suma de antes = k`
+
+Dale la vuelta:
+
+`suma de antes = suma hasta aquí − k`
+
+Al llegar a cada sitio, la pregunta es: **¿cuántas veces ha salido ya la suma que me falta?** Un [mapa](/estructuras-lineales/tablas-hash/conjuntos-y-mapas) responde al instante.
+
+Es el problema de la **pareja que suma un valor**, pero entre prefijos.
+
+## El código
+
+<ElCodigo algoritmo="prefijo-suman-k" />
+
+| Número | Suma | Se busca | ¿Está? | Total | Mapa |
+|---|---|---|---|---|---|
+| | 0 | | | 0 | 0 |
+| 2 | 2 | −2 | no | 0 | 0, 2 |
+| 3 | 5 | 1 | no | 0 | 0, 2, 5 |
+| −1 | 4 | **0** | sí | 1 | 0, 2, 5, 4 |
+| 4 | 8 | **4** | sí | 2 | …, 8 |
+| 1 | 9 | **5** | sí | 3 | …, 9 |
+| −2 | 7 | 3 | no | **3** | …, 7 |
+
+Los tres tramos son «2 3 −1», «4» y «−1 4 1».
+
+## El cero del principio
+
+¿Por qué el mapa empieza con `{0: 1}`? El tramo «2 3 −1» empieza en el **primer** elemento. Antes de él, la suma es 0. Si ese 0 no está apuntado, se pierden todos los tramos que empiezan al principio.
+
+Es el error más frecuente de este problema. Pruébalo con una lista de un solo elemento: `4`, con k = 4. Debe dar 1.
+
+## Por qué guardar cuántas veces
+
+Una misma suma puede salir **varias veces**, si hay ceros o negativos. Cada una es un comienzo distinto, y por tanto un tramo distinto. Con `0 0` y k = 0 hay **tres** tramos: cada cero, y los dos juntos. Un conjunto diría menos.
+
+## Primero se busca, después se apunta
+
+Si apuntas la suma actual antes de buscar, con k = 0 te encontrarás **a ti mismo**: un tramo vacío. Mira hacia atrás y luego apúntate.
+
+## Cuánto cuesta
+
+Una pasada con consultas al mapa: **`O(n)`** de tiempo y **`O(n)`** de memoria.
+
+| Situación | Herramienta |
+|---|---|
+| Todos positivos | Ventana: O(n), sin memoria |
+| Con negativos o ceros | **Prefijos y mapa** |
+
+## Inténtalo
+
+¿Cuántos tramos suman un **múltiplo de k**? La resta de dos prefijos es múltiplo de k cuando los dos dejan **el mismo resto**. Guarda restos en vez de sumas.
+
+<Construyelo ejercicio="tramos-multiplos" pide="El mapa guarda cuántas veces salió cada resto. Cuidado con el resto de los negativos: en muchos lenguajes sale negativo. Suma k y vuelve a sacar el resto." />
+
+Ese cuidado es real: −2 % 5 da −2 en JavaScript, Java, C#, Go, Rust y PHP, y 3 en Python. Con `((s % k) + k) % k` da 3 en todos.
+
+## Dudas frecuentes
+
+**¿Y si quiero saber cuáles son, y no cuántos?** Guarda en el mapa la **lista de posiciones** de cada suma. Ojo: puede haber n² tramos, y listarlos cuesta eso.
+
+**¿Vale para matrices?** Sí. Es el reto de esta sección.
+
+<Ojo>
+
+**Se busca `suma − k`, no `k − suma`.** Se escriben casi igual y solo uno es correcto. Si dudas, repite la frase: «lo de antes es lo de ahora menos k».
+
+</Ojo>
+
+## En resumen
+
+- Un tramo es una **resta de prefijos**.
+- Busca en el mapa **suma − k** y después apunta la suma.
+- Empieza con el **0 apuntado una vez**.

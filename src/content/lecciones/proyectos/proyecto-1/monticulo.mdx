@@ -1,0 +1,103 @@
+---
+minutos: 13
+resumen: "Siempre a mano el menor, con un arreglo y dos movimientos: subir lo que entra y bajar lo que queda."
+preguntas:
+  - pregunta: "El padre de la posición 9 está en…"
+    opciones:
+      - texto: "8"
+      - texto: "4"
+        bien: true
+      - texto: "3"
+    explica: "(9 − 1) / 2, sin decimales."
+  - pregunta: "Al sacar el menor, ¿quién ocupa la cima?"
+    opciones:
+      - texto: "El último del arreglo"
+        bien: true
+      - texto: "Su hijo menor"
+      - texto: "El segundo menor"
+    explica: "Y desde ahí baja hasta su sitio."
+  - pregunta: "¿El arreglo de un montículo está ordenado?"
+    opciones:
+      - texto: "Sí"
+      - texto: "No: solo cada padre va antes que sus hijos"
+        bien: true
+      - texto: "Solo la primera mitad"
+    explica: "1 4 2 9 8 7 es un montículo válido."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+Quieres sacar siempre **el menor**, mientras siguen llegando datos. Ordenar cada vez cuesta demasiado. Buscar el menor en un arreglo es O(n).
+
+El [montículo](/arboles/monticulos-y-colas-de-prioridad/que-es-un-monticulo) lo hace en O(log n), y sin un solo nodo: cabe en un arreglo.
+
+## Míralo paso a paso
+
+<Consola proyecto="proyecto-1" prueba="4-monticulo" />
+
+## La idea
+
+El arreglo **es** un árbol, leído por niveles. No hacen falta flechas porque se calculan:
+
+- Padre de `i`: `(i − 1) / 2`, sin decimales.
+- Hijos de `i`: `2i + 1` y `2i + 2`.
+
+Con una sola regla: **ningún padre es mayor que sus hijos**. Así, el menor de todos está en la posición 0.
+
+- **Meter:** ponlo al final y que **suba** mientras sea menor que su padre.
+- **Sacar:** guarda el primero, pon el **último** en su sitio y que **baje**, cambiándose con el menor de sus dos hijos.
+
+## Un ejemplo con números
+
+Metes 9, 4, 7, 1, 8, 2:
+
+1. `9`
+2. Entra 4, menor que 9: sube → `4 9`
+3. Entra 7: se queda → `4 9 7`
+4. Entra 1: pasa por delante de 9 y de 4 → `1 4 7 9`
+5. Entra 8: su padre es 4, se queda → `1 4 7 9 8`
+6. Entra 2: su padre es 7, sube → `1 4 2 9 8 7`
+
+Al sacar el 1, el 7 va a la cima: `7 4 2 9 8`. Su hijo menor es 2: se cambian → `2 4 7 9 8`.
+
+## El código
+
+<Parte proyecto="proyecto-1" parte="monticulo" />
+
+Un detalle: al sacar se quita **primero** el último. Si solo había uno, el arreglo ya está vacío y se acabó. Es el caso que más se olvida.
+
+## Tu turno
+
+La orden `monticulo`:
+
+- `mete 9 4 7`: los añade, sin contestar.
+- `mira`: el menor, sin quitarlo.
+- `saca`: el menor, y lo quita.
+- `muestra`: el arreglo **tal como está**.
+
+`sh probar.sh 4`. Como la prueba enseña el arreglo, tienes que seguir las mismas reglas: comparar con «menor» **estricto** al subir, y al bajar elegir el hijo menor.
+
+Los datos llegan como **texto**. Conviértelos en números: como textos, «10» va antes que «9».
+
+## Dudas frecuentes
+
+**¿Y si quiero el mayor?** Cambia la comparación. O mete los números con el signo cambiado.
+
+**¿Puede haber repetidos?** Sí. La prueba mete dos veces el 4 y salen los dos.
+
+**¿Cómo guardo tareas con prioridad?** Guarda parejas y compara por la prioridad. Si te importa que a igual prioridad salga la que llegó antes, añade el turno como segundo dato.
+
+<Ojo>
+
+**Al bajar, compara los dos hijos antes de cambiar.** Si cambias con el primero que sea menor que tú, puede quedar un padre mayor que su otro hijo. Funciona con los primeros ejemplos y falla más adelante.
+
+</Ojo>
+
+## En resumen
+
+- Un árbol **dentro de un arreglo**, sin flechas.
+- Entra por el final y **sube**; sale la cima y el último **baja**.
+- El arreglo **no** está ordenado, y no hace falta.

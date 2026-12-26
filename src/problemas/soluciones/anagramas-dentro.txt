@@ -1,0 +1,117 @@
+%% python
+from collections import Counter
+
+def anagramas_dentro(texto, palabra):
+    faltan, i, salida = Counter(palabra), 0, []
+    for j, c in enumerate(texto):
+        faltan[c] -= 1
+        while faltan[c] < 0:                # sobra una c: se encoge por la izquierda
+            faltan[texto[i]] += 1
+            i += 1
+        if j - i + 1 == len(palabra):       # mide lo justo y no sobra nada
+            salida.append(i)
+    return salida
+%% javascript
+function anagramasDentro(texto, palabra) {
+  const faltan = new Map(), salida = [];
+  const suma = (c, n) => faltan.set(c, (faltan.get(c) ?? 0) + n);
+  for (const c of palabra) suma(c, 1);
+  for (let i = 0, j = 0; j < texto.length; j++) {
+    suma(texto[j], -1);
+    while (faltan.get(texto[j]) < 0) suma(texto[i++], 1); // sobra una: se encoge
+    if (j - i + 1 === palabra.length) salida.push(i); // mide lo justo y no sobra nada
+  }
+  return salida;
+}
+%% typescript
+function anagramasDentro(texto: string, palabra: string): number[] {
+  const faltan = new Map<string, number>(), salida: number[] = [];
+  const suma = (c: string, n: number) => faltan.set(c, (faltan.get(c) ?? 0) + n);
+  for (const c of palabra) suma(c, 1);
+  for (let i = 0, j = 0; j < texto.length; j++) {
+    suma(texto[j], -1);
+    while (faltan.get(texto[j])! < 0) suma(texto[i++], 1); // sobra una: se encoge
+    if (j - i + 1 === palabra.length) salida.push(i); // mide lo justo y no sobra nada
+  }
+  return salida;
+}
+%% java
+import java.util.*;
+
+static List<Integer> anagramasDentro(String texto, String palabra) {
+    int[] faltan = new int[128];            // una casilla por letra
+    for (char c : palabra.toCharArray()) faltan[c]++;
+    var salida = new ArrayList<Integer>();
+    for (int i = 0, j = 0; j < texto.length(); j++) {
+        char c = texto.charAt(j);
+        faltan[c]--;
+        while (faltan[c] < 0) faltan[texto.charAt(i++)]++;      // sobra una: se encoge
+        if (j - i + 1 == palabra.length()) salida.add(i);       // mide lo justo y no sobra nada
+    }
+    return salida;
+}
+%% csharp
+static List<int> AnagramasDentro(string texto, string palabra)
+{
+    var faltan = new int[128];              // una casilla por letra
+    foreach (char c in palabra) faltan[c]++;
+    var salida = new List<int>();
+    for (int i = 0, j = 0; j < texto.Length; j++)
+    {
+        faltan[texto[j]]--;
+        while (faltan[texto[j]] < 0) faltan[texto[i++]]++;      // sobra una: se encoge
+        if (j - i + 1 == palabra.Length) salida.Add(i);         // mide lo justo y no sobra nada
+    }
+    return salida;
+}
+%% go
+func anagramasDentro(texto, palabra string) []int {
+	faltan := [256]int{} // una casilla por letra
+	for i := range len(palabra) {
+		faltan[palabra[i]]++
+	}
+	salida, i := []int{}, 0
+	for j := range len(texto) {
+		faltan[texto[j]]--
+		for faltan[texto[j]] < 0 { // sobra una: se encoge por la izquierda
+			faltan[texto[i]]++
+			i++
+		}
+		if j-i+1 == len(palabra) { // mide lo justo y no sobra nada
+			salida = append(salida, i)
+		}
+	}
+	return salida
+}
+%% rust
+fn anagramas_dentro(texto: &str, palabra: &str) -> Vec<usize> {
+    let t = texto.as_bytes();
+    let mut faltan = [0; 256];              // una casilla por letra
+    for c in palabra.bytes() {
+        faltan[c as usize] += 1;
+    }
+    let (mut i, mut salida) = (0, vec![]);
+    for (j, &c) in t.iter().enumerate() {
+        faltan[c as usize] -= 1;
+        while faltan[c as usize] < 0 {      // sobra una: se encoge por la izquierda
+            faltan[t[i] as usize] += 1;
+            i += 1;
+        }
+        if j + 1 - i == palabra.len() {     // mide lo justo y no sobra nada
+            salida.push(i);
+        }
+    }
+    salida
+}
+%% php
+function anagramasDentro(string $texto, string $palabra): array {
+    $faltan = count_chars($palabra);        // una casilla por letra
+    $salida = [];
+    for ($i = $j = 0; $j < strlen($texto); $j++) {
+        $c = ord($texto[$j]);
+        $faltan[$c]--;
+        while ($faltan[$c] < 0) $faltan[ord($texto[$i++])]++; // sobra una: se encoge
+        if ($j - $i + 1 === strlen($palabra)) $salida[] = $i; // mide lo justo
+    }
+    return $salida;
+}

@@ -1,0 +1,77 @@
+---
+titulo: "Reto: las menos emisoras posibles"
+minutos: 25
+resumen: "Un problema NP-completo de verdad, pequeño a propósito. Resuélvelo exacto y mira cómo se equivoca la forma rápida."
+preguntas:
+  - pregunta: "¿Qué está en NP?"
+    opciones:
+      - texto: "Lo que no se puede resolver"
+      - texto: "Aquello cuyo sí se comprueba rápido"
+        bien: true
+      - texto: "Lo que es exponencial"
+    explica: "Incluye todo P."
+  - pregunta: "Para demostrar que lo tuyo es difícil, reduces…"
+    opciones:
+      - texto: "un problema difícil al tuyo"
+        bien: true
+      - texto: "el tuyo a uno difícil"
+      - texto: "el tuyo a uno fácil"
+    explica: "Si el tuyo fuera fácil, el otro también."
+  - pregunta: "¿Qué tiene una aproximación que no tiene una heurística?"
+    opciones:
+      - texto: "Velocidad"
+      - texto: "Una garantía"
+        bien: true
+      - texto: "Azar"
+    explica: "Un límite demostrado al error."
+  - pregunta: "2ᵏ × n, con k = 5. ¿Es usable con n de un millón?"
+    opciones:
+      - texto: "Sí: 32 millones de pasos"
+        bien: true
+      - texto: "No, es exponencial"
+      - texto: "Solo con suerte"
+    explica: "Lo exponencial depende solo de k."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Ya no te asusta oír «NP-completo». Sabes qué quiere decir, qué no, y qué hacer después.
+
+## Primera parte
+
+<Clasifica titulo="¿De qué lado cae?" pide="Con los datos creciendo sin límite, y sin nada especial." opciones={["Tratable", "Difícil"]} casos={[{ texto: "El camino más corto entre dos ciudades.", es: "Tratable", porque: "Dijkstra." }, { texto: "El recorrido más corto que pasa por todas las ciudades.", es: "Difícil", porque: "Es el viajante." }, { texto: "Colorear un mapa cualquiera con dos colores.", es: "Tratable", porque: "Se colorea en anchura: cada vecino está obligado." }, { texto: "Colorear un mapa cualquiera con tres colores.", es: "Difícil", porque: "Un color más, y es NP-completo." }, { texto: "Partir una lista de números enormes en dos grupos de igual suma.", es: "Difícil", porque: "Es la suma exacta con otro nombre." }, { texto: "El mayor número de charlas que caben en una sala.", es: "Tratable", porque: "Elegir siempre la que acaba antes." }]} />
+
+## Segunda parte
+
+Cada **emisora** llega a unos cuantos barrios. ¿Cuántas hacen falta, **como mínimo**, para llegar a todos? Se llama **cobertura de conjuntos**, y es uno de los 21 de Karp.
+
+**Pista 1.** Son 12 emisoras como mucho. ¿Cuántos grupos de emisoras hay? 2¹² = 4.096. Pruébalos todos.
+
+**Pista 2.** Los números de 0 a 4.095, en binario, son todos los grupos. Para cada uno, junta los barrios y mira si están todos.
+
+**Pista 3.** Guarda el tamaño del menor grupo que sirve. Si ninguno sirve, −1.
+
+<Construyelo ejercicio="emisoras-minimas" pide="Un conjunto con los barrios de las emisoras elegidas. Si tiene tantos como barrios, ese grupo vale." />
+
+## La forma rápida se equivoca
+
+Lo natural: elegir siempre la emisora que llega a **más barrios nuevos**. Pruébalo con el segundo ejemplo:
+
+| Emisora | Barrios |
+|---|---|
+| 1 | 0, 1, 2, 3 |
+| 2 | 0, 1, 4 |
+| 3 | 2, 3, 5 |
+
+La glotona coge la 1, con cuatro barrios. Le faltan el 4 y el 5, y están en emisoras distintas: **3** en total. La mejor son la 2 y la 3: **2**.
+
+¿Es mala? No tanto. Está demostrado que nunca se aleja más que un factor de unos **ln(n)**, y que ningún método rápido puede hacerlo mucho mejor, salvo que P y NP sean iguales. Con 100.000 emisoras, es lo que usarías.
+
+## Lo que te llevas
+
+- Entre **polinomial** y **exponencial** hay una frontera que el equipo no cruza.
+- **NP**: el sí se comprueba rápido. **NP-completo**: el más difícil de ahí.
+- **Reducir** sirve para aprovechar lo hecho y para demostrar lo difícil.
+- La mejor, rápida, para todos los casos: **elige dos**.
+
+Siguiente sección: cuando los datos ya no caben en una sola máquina. [Hashing consistente](/mas-alla/algoritmos-en-sistemas-distribuidos/hashing-consistente).

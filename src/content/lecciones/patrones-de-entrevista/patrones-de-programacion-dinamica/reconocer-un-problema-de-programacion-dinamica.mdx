@@ -1,0 +1,115 @@
+---
+minutos: 13
+resumen: "Dos preguntas para saber si lo es, y cinco pasos para resolverlo aunque nunca lo hayas visto."
+preguntas:
+  - pregunta: "¿Qué dos cosas tiene que haber?"
+    opciones:
+      - texto: "Se elige algo en cada paso, y se repiten los mismos subproblemas"
+        bien: true
+      - texto: "Una matriz y un bucle doble"
+      - texto: "Números y un total"
+    explica: "Sin repetición basta con divide y vencerás. Sin elección, con un bucle."
+  - pregunta: "¿Qué es lo primero que hay que escribir?"
+    opciones:
+      - texto: "La tabla"
+      - texto: "El bucle"
+      - texto: "Una frase que diga qué significa d[i]"
+        bien: true
+    explica: "Si no puedes decirla en una línea, todavía no tienes la solución."
+  - pregunta: "Tomar siempre la palabra más larga, ¿funciona para separar un texto?"
+    opciones:
+      - texto: "Sí"
+      - texto: "No: puede dejar un resto imposible"
+        bien: true
+      - texto: "Solo si están ordenadas"
+    explica: "«panal» deja «tos», que no es ninguna palabra."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un texto sin espacios: `panaltos`. Y unas palabras permitidas: pan, panal, al, altos. ¿Se puede **separar** en palabras? ¿Cómo?
+
+Es de los problemas que mejor enseñan a **reconocer** la programación dinámica, porque a primera vista parece de textos.
+
+## Míralo paso a paso
+
+<Dibujo id="pdi-palabras" />
+
+## Las dos preguntas
+
+**1. ¿En cada paso hay que elegir, y no sabes qué conviene?** Al principio puedes tomar «pan» o «panal». Tomar la más larga parece buena idea, pero deja `tos`, que no es nada. No hay regla fácil: hay que probar.
+
+**2. ¿Probando, acabas en el mismo sitio por caminos distintos?** «pan» + «al» y «panal» dejan los dos el mismo resto: `tos`. Resolverlo dos veces es tirar el trabajo.
+
+Dos síes: [programación dinámica](/tecnicas-de-diseno/programacion-dinamica/subproblemas-que-se-repiten).
+
+## Las palabras que la delatan
+
+| Dice | Suele ser |
+|---|---|
+| «¿De **cuántas maneras**…?» | sumar las de cada elección |
+| «El **mínimo**» o «el **máximo**» | el mejor de cada elección |
+| «¿**Se puede**…?» | alguna elección funciona |
+
+Y las que la descartan: si piden **todas** las soluciones escritas, es [backtracking](/tecnicas-de-diseno/backtracking/la-plantilla). Si hay una regla que siempre acierta, es [voraz](/tecnicas-de-diseno/algoritmos-voraces/la-idea). Si piden un **tramo seguido**, mira antes si basta con una [ventana](/patrones-de-entrevista/ventana-deslizante/reto).
+
+## Los cinco pasos
+
+1. **La frase.** `d[i]`: ¿se pueden separar las i primeras letras?
+2. **La última decisión.** ¿Cuál fue la última palabra? Empezaba en algún `j`.
+3. **La regla.** `d[i]` es sí, si para algún `j`, `d[j]` es sí y `texto[j..i]` es una palabra.
+4. **El principio.** `d[0]` es sí: no hay nada que separar.
+5. **El orden.** `d[i]` mira a los de antes: de izquierda a derecha.
+
+El paso que más ayuda es el 2. No pienses en toda la solución: piensa **solo en la última pieza** y qué quedaba antes de ella.
+
+## El código
+
+En vez de guardar solo sí o no, guarda **dónde empezaba** la última palabra. Con eso se puede volver atrás y dar la separación.
+
+<ElCodigo algoritmo="pdin-palabras" />
+
+| i | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|---|
+| ¿se puede? | sí | no | no | sí | no | sí | no | no | **sí** |
+| última palabra | | | | pan | | panal | | | altos |
+
+## Cuánto cuesta
+
+**Número de casillas × lo que cuesta cada una.** Siempre se calcula así. Aquí hay n casillas y cada una prueba n comienzos: `O(n²)` trozos, y cortar y buscar cada trozo cuesta hasta n. Total **`O(n³)`**, o `O(n × L²)` si ninguna palabra pasa de L letras y solo se prueban esos comienzos.
+
+## ¿De arriba abajo o de abajo arriba?
+
+En una entrevista, lo más seguro es: escribe la **recursión** que prueba todo, compruébala, y añade una [memoria](/tecnicas-de-diseno/programacion-dinamica/memoizacion). Es la misma solución. Pasa a la [tabla](/tecnicas-de-diseno/programacion-dinamica/tabulacion) si te sobra tiempo o te piden ahorrar memoria.
+
+## Inténtalo
+
+¿Cuántos números **cuadrados** hacen falta, como mínimo, para sumar n? 12 = 4 + 4 + 4: tres.
+
+Haz los cinco pasos. La última decisión: ¿cuál fue el **último cuadrado**?
+
+<Construyelo ejercicio="pocos-cuadrados" pide="d[i] es el mínimo para sumar i. Prueba cada cuadrado r × r que no pase de i: 1 + d[i − r × r]." />
+
+Comprueba lo voraz con el 12: tomando el mayor, 9 + 1 + 1 + 1, son cuatro. Falla.
+
+## Dudas frecuentes
+
+**¿Y si no se me ocurre la frase?** Prueba con las más comunes: «lo mejor usando los i primeros», «lo mejor acabando justo en i», «lo mejor con capacidad c», «lo mejor en la casilla (f, c)». Las verás todas en esta sección.
+
+**¿Tengo que llegar a la tabla?** No. Una recursión con memoria correcta vale igual.
+
+<Ojo>
+
+**No empieces por la tabla.** El error más común es escribir dos bucles y ver qué sale. Primero la frase, después la regla. Los bucles salen solos.
+
+</Ojo>
+
+## En resumen
+
+- **Elegir** en cada paso + **subproblemas repetidos**.
+- Primero la **frase**, después la **última decisión**.
+- Coste = casillas × trabajo por casilla.

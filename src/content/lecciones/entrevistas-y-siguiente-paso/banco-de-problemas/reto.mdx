@@ -1,0 +1,63 @@
+---
+titulo: "Reto: cinco problemas sin saber el patrón"
+minutos: 60
+resumen: "Cinco enunciados sin pista ninguna. Primero, di qué usarías. Después, hazlo."
+preguntas:
+  - pregunta: "¿Por qué se practica sin saber el patrón?"
+    opciones:
+      - texto: "Porque en la entrevista nadie te lo dice"
+        bien: true
+      - texto: "Porque es más rápido"
+      - texto: "Porque así no hay pruebas"
+    explica: "Reconocer es la mitad del trabajo."
+  - pregunta: "Tu primera sospecha falla con un ejemplo. ¿Qué has conseguido?"
+    opciones:
+      - texto: "Perder tiempo"
+      - texto: "Descartar un camino antes de escribirlo"
+        bien: true
+      - texto: "Nada"
+    explica: "Descartar barato es una habilidad."
+  - pregunta: "¿Qué escribes al acabar cada problema?"
+    opciones:
+      - texto: "El código otra vez"
+      - texto: "La idea, el costo y dónde te atascaste"
+        bien: true
+      - texto: "La fecha"
+    explica: "Tres frases que se leen en diez segundos."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+
+Hasta ahora sabías qué tocaba: lo decía el título de la lección. Se acabó.
+
+## Primera parte: solo reconocer
+
+<Clasifica titulo="¿Qué técnica es?" pide="No lo resuelvas. Di qué probarías primero." opciones={["Ventana deslizante", "Búsqueda binaria", "Programación dinámica", "Búsqueda en anchura", "Montículo"]} casos={[{ texto: "Tienes que leer varios libros en d días, en orden y sin partir ninguno. ¿Cuál es el menor número de páginas al día que basta?", es: "Búsqueda binaria", porque: "Si con 50 páginas llegas, con 60 también: la respuesta cambia una sola vez." }, { texto: "¿Cuál es el trozo más corto de un texto que contiene todas las vocales?", es: "Ventana deslizante", porque: "Un trozo seguido que crece hasta tenerlas todas y encoge mientras las conserve." }, { texto: "Un robot gira o avanza, y cada orden tarda un segundo. ¿Lo mínimo para llegar mirando al norte?", es: "Búsqueda en anchura", porque: "Pasos que cuestan lo mismo. El estado es la casilla y hacia dónde mira." }, { texto: "¿De cuántas maneras se llena un suelo de 2 × n con baldosas de 2 × 1?", es: "Programación dinámica", porque: "Cuántas maneras, y el final depende de los dos tamaños anteriores." }, { texto: "Llegan ofertas sin parar. Después de cada una, enseña la tercera más alta.", es: "Montículo", porque: "Uno de tamaño 3 con la menor arriba: esa es la tercera." }]} />
+
+## Segunda parte: a resolver
+
+Abre el [banco](/problemas), pon el estado en «Sin hacer» y pulsa **«Uno al azar»**. Cinco veces, en días distintos si quieres. Reglas:
+
+1. No mires la columna del patrón. Lee solo el enunciado.
+2. **Antes de escribir**, apunta tu sospecha y una razón.
+3. Cuarenta minutos por problema, con reloj.
+4. Al acabar, tus tres frases.
+
+Después cuenta: de cinco, ¿en cuántos acertaste la técnica **a la primera**? Tres es muy buen resultado.
+
+**Pista 1.** Mira los límites y las palabras del enunciado antes que los ejemplos.
+
+**Pista 2.** ¿Dudas entre dos técnicas? Busca un ejemplo de tres o cuatro números en el que una de ellas falle.
+
+**Pista 3.** Si no sospechas nada, escribe la fuerza bruta en tres líneas. El bucle que sobra te dirá qué falta.
+
+## Para seguir
+
+Repite el reto cada dos semanas y apunta el número. Es una de las mejores medidas de tu avance: no depende de la suerte de un solo problema. Si siempre fallas el mismo patrón, ya sabes qué sección te toca repasar esta semana.
+
+## Lo que te llevas
+
+- Reconocer se entrena **aparte** de resolver.
+- Una sospecha necesita una razón y un ejemplo que intente romperla.
+- Tus tres frases valen más que la solución guardada.
+
+Siguiente sección: con reloj y en voz alta. [Un problema de arreglos](/entrevistas-y-siguiente-paso/entrevistas-simuladas/un-problema-de-arreglos).

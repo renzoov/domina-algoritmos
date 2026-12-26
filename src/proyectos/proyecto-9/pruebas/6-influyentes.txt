@@ -1,0 +1,11 @@
+> carga extra/barrio.txt
+13 personas, 15 amistades, 12 seguimientos
+> influyentes 4
+elena 425
+gema 397
+julia 35
+mario 24
+> amigos zoe ana
+> influyentes 2
+elena 420
+gema 392

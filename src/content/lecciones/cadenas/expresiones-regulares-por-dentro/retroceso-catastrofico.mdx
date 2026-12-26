@@ -1,0 +1,124 @@
+---
+minutos: 11
+resumen: "Una expresión inocente y 30 letras pueden bloquear un servidor. Por qué pasa, y cómo evitarlo."
+preguntas:
+  - pregunta: "¿Qué hace un motor con retroceso cuando un camino falla?"
+    opciones:
+      - texto: "Se rinde"
+      - texto: "Vuelve atrás y prueba otro reparto"
+        bien: true
+      - texto: "Sigue todos a la vez"
+    explica: "Uno detrás de otro, aunque muchos lleguen al mismo sitio."
+  - pregunta: "¿Qué señal avisa del peligro?"
+    opciones:
+      - texto: "Una repetición dentro de otra, como (a+)+"
+        bien: true
+      - texto: "Una expresión muy larga"
+      - texto: "Usar corchetes"
+    explica: "El mismo texto se puede repartir de muchísimas maneras."
+  - pregunta: "¿Cuándo se dispara?"
+    opciones:
+      - texto: "Cuando el texto encaja"
+      - texto: "Cuando casi encaja y falla al final"
+        bien: true
+      - texto: "Cuando el texto está vacío"
+    explica: "Si encaja, se detiene en el primer acierto."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+El 2 de julio de 2019, buena parte de las webs del mundo dejó de responder durante casi media hora. Cloudflare había publicado una regla nueva en su cortafuegos. Contenía **una expresión regular** que puso sus procesadores al 100 %.
+
+¿Cómo puede una línea hacer eso?
+
+## Míralo paso a paso
+
+<Dibujo id="aut-retroceso" />
+
+## La idea
+
+En la lección anterior se seguían todos los caminos a la vez. Pero la mayoría de los lenguajes no lo hace así. Usan **retroceso**: eligen un camino, y si falla, vuelven atrás y prueban otro. Es el [backtracking](/tecnicas-de-diseno/backtracking/la-plantilla) de siempre.
+
+Mira `(a+)+b`: grupos de una o más aes, uno o más grupos, y una b. Con «aaab» encaja a la primera. Con «aaa!» no hay ninguna b. Tú lo ves enseguida. El motor prueba:
+
+1. Un grupo de 3. No sigue una b.
+2. Un grupo de 2 y otro de 1. No sigue una b.
+3. Un grupo de 1 y otro de 2. No sigue.
+4. Tres grupos de 1. Tampoco.
+
+Son todas las maneras de **partir** las aes en grupos. Entre cada dos letras hay una decisión: cortar o no. Con n letras, unas 2ⁿ maneras.
+
+## El código
+
+Esto cuenta los intentos, haciendo lo mismo que el motor:
+
+<ElCodigo algoritmo="automata-retroceso" />
+
+| Letras | Pasos |
+|---|---|
+| 5 | 31 |
+| 10 | 1023 |
+| 20 | 1 048 575 |
+| 30 | más de mil millones |
+| 40 | más de un billón |
+
+Cada letra **duplica** el trabajo. Con 30 son varios segundos. Con 40, horas.
+
+## Por qué el otro método no sufre
+
+Los dos primeros grupos «2 y 1» y «1 y 2» llegan **al mismo sitio**: la tercera letra, en el mismo estado. El retroceso los trata como caminos distintos y los sigue por separado. El conjunto de estados los une en uno.
+
+Es la diferencia entre la recursión sin memoria y la [memoización](/tecnicas-de-diseno/programacion-dinamica/memoizacion): 2ⁿ contra n × m.
+
+## Expresiones peligrosas
+
+La señal es que **el mismo trozo se pueda repartir de varias maneras**:
+
+| Peligrosa | Por qué | Mejor |
+|---|---|---|
+| `(a+)+` | Repetición dentro de repetición | `a+` |
+| `(a\|a)*` | Dos opciones iguales | `a*` |
+| `(\w+\s?)*$` | Sin espacio, `\w+` se parte de mil formas | `[\w\s]*$` |
+| `\s+$` | Prueba desde cada espacio | Función de recortar |
+
+La última cuesta «solo» n². En 2016, un mensaje con 20 000 espacios seguidos bastó para tumbar Stack Overflow media hora.
+
+## Es también un ataque
+
+Si tu web comprueba un correo con una expresión peligrosa, cualquiera puede enviar un texto preparado y dejar el servidor ocupado. Se llama **ReDoS**, denegación de servicio por expresión regular. Para defenderte:
+
+1. **Limita el largo** del texto antes de comprobarlo. Un correo no mide 10 000 letras.
+2. **Quita la ambigüedad**: que cada texto encaje de una sola manera.
+3. **Pon un tiempo máximo**, si tu lenguaje lo permite.
+4. **Usa un motor sin retroceso**. Está en la próxima lección.
+5. No aceptes **expresiones** escritas por desconocidos.
+
+## Inténtalo
+
+El problema de los nombres de archivo, `foto*.png`, tiene la misma trampa. Con muchos asteriscos, probar todos los repartos no acaba nunca.
+
+<Construyelo ejercicio="encaja-con-comodines" pide="Al fallar, basta con volver al último asterisco y hacer que tome una letra más. O usa una tabla, como en la distancia de edición." />
+
+¿Por qué basta con el último? Porque si los anteriores ya encajaron lo antes posible, cambiarlos solo dejaría **menos** texto para los demás.
+
+## Dudas frecuentes
+
+**¿Por qué usan retroceso, si es peor?** Porque permite cosas que un autómata no puede. Por ejemplo, `(\w+) \1` encuentra una palabra repetida dos veces: hay que recordar **qué palabra** era. Y en el uso normal va muy rápido.
+
+**¿Cómo sé si la mía es peligrosa?** Pruébala con un texto que **casi** encaje, de 25 letras, y después de 30. Si el tiempo se multiplica, lo es.
+
+<Ojo>
+
+**Tus pruebas no lo verán.** Con textos correctos, la expresión va perfecta. El desastre aparece con textos **largos que fallan al final**. Añade uno a tus pruebas.
+
+</Ojo>
+
+## En resumen
+
+- El **retroceso** prueba los repartos de uno en uno: hasta 2ⁿ.
+- Peligro: **repetición dentro de repetición**.
+- Limita el largo, quita la ambigüedad o usa un motor **sin retroceso**.

@@ -1,0 +1,98 @@
+---
+minutos: 16
+resumen: "«Gatp» no existe, pero «gato» está a una letra. Medir la distancia es fácil; hacerlo contra un diccionario entero, sin tardar, es lo bonito."
+preguntas:
+  - pregunta: "¿Cuál es la distancia entre casa y calle?"
+    opciones:
+      - texto: "2"
+      - texto: "3"
+        bien: true
+      - texto: "4"
+    explica: "s por l, a por l y una e más."
+  - pregunta: "¿Cuándo se puede abandonar una rama del trie?"
+    opciones:
+      - texto: "Cuando toda la fila pasa del tope"
+        bien: true
+      - texto: "Cuando la última casilla pasa del tope"
+      - texto: "Nunca"
+    explica: "El mínimo de la fila ya no puede bajar."
+  - pregunta: "Dos palabras quedan a la misma distancia. ¿Cuál se sugiere?"
+    opciones:
+      - texto: "La más larga"
+      - texto: "La más usada"
+        bien: true
+      - texto: "Ninguna"
+    explica: "Es la más probable."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+Alguien busca `gatp`. No hay nada. Un mal buscador contesta «sin resultados». Uno bueno: **¿quisiste decir «gato»?**
+
+Hay que encontrar, entre todas las palabras conocidas, la más parecida.
+
+## Medir el parecido
+
+La [distancia de edición](/tecnicas-de-diseno/programacion-dinamica-clasica/distancia-de-edicion): cuántas letras hay que **cambiar, poner o quitar**. De «casa» a «calle», 3: la s por una l, la a por otra l, y una e al final.
+
+Se calcula con una tabla, fila a fila. Cada casilla sale de tres vecinas:
+
+- la de la **izquierda**, más 1,
+- la de **arriba**, más 1,
+- la **diagonal**, más 1 si las letras son distintas.
+
+Para una fila solo hace falta la anterior. Eso va a ser la clave.
+
+## Contra todo el diccionario
+
+Con 100.000 palabras, 100.000 tablas. Son demasiadas para cada tecla.
+
+Pero fíjate: «arbol», «arboles» y «arboleda» empiezan igual. Sus tablas tienen **las mismas primeras filas**. ¿Para qué calcularlas tres veces?
+
+Baja por el **trie**. En cada letra, una fila nueva a partir de la del padre. Todo lo que cuelga de `arb` aprovecha las tres primeras.
+
+Y una poda: si en una fila **todos** los números pasan del tope, los de más abajo también pasarán. Esa rama se abandona entera. Buscando `gato`, nada que empiece por `murc` merece un paso más.
+
+## El código
+
+<Parte proyecto="proyecto-3" parte="distancia" />
+
+## Míralo paso a paso
+
+<Consola proyecto="proyecto-3" prueba="3-corrige" />
+
+- `gatp` → `gato`: cambiar una letra.
+- `rato` → `pato`, no `gato`. Las dos están a distancia 1, pero «pato» salió **dos** veces.
+- `murcielago` → `nada`. A distancia 2 no hay nada, y es mejor callar que proponer un disparate.
+- `algoritmso` → `algoritmo`. Está a 1: sobra la s. «Algoritmos» está a **2**, porque cruzar dos letras cuenta como dos cambios. No es lo que uno espera, ¿verdad? Lo arreglarás en el [reto](/proyectos/proyecto-3/reto).
+
+## Tu turno
+
+`distancia a b` y `corrige palabra`, con tope 2. Prueba 3.
+
+Desempate, en este orden: más **cerca**, más **usada**, antes en el **alfabeto**.
+
+Empieza por la versión tonta: calcular la distancia a todas las palabras. Es corta y pasa la prueba. Luego haz la del trie y comprueba que dan **lo mismo** con cien palabras al azar.
+
+## Dudas frecuentes
+
+**¿Por qué tope 2?** Casi todas las faltas son de una letra, y casi todas las demás, de dos. Con 3, «gato» se parece a media lengua. Para palabras de tres o cuatro letras, incluso 1 es mejor.
+
+**¿Y si la palabra existe pero es rara?** Si existe, no se corrige: distancia 0. Los buscadores grandes sí avisan cuando otra a distancia 1 es mil veces más usada.
+
+**¿Y las faltas que suenan igual?** «Baca» por «vaca» es una letra. Para «ojo» y «hojo», también. Se puede afinar haciendo que cambiar b por v cueste menos.
+
+<Ojo>
+
+**La poda mira el mínimo de la fila, no la última casilla.** La última puede ser grande solo porque aún faltan letras por leer. Si podas con ella, pierdes palabras buenas.
+
+</Ojo>
+
+## En resumen
+
+- Una **fila** por letra, a partir de la anterior.
+- El **trie** comparte las filas de los prefijos comunes.
+- Si toda la fila pasa del **tope**, se corta la rama.

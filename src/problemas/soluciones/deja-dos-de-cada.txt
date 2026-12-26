@@ -1,0 +1,74 @@
+%% python
+def deja_dos(numeros):
+    n = 0                                   # cuántos se han quedado
+    for x in numeros:
+        if n < 2 or x != numeros[n - 2]:    # distinto del que quedó dos sitios antes
+            numeros[n] = x
+            n += 1
+    return numeros[:n]
+%% javascript
+function dejaDos(numeros) {
+  let n = 0; // cuántos se han quedado
+  for (const x of numeros) {
+    if (n < 2 || x !== numeros[n - 2]) numeros[n++] = x; // distinto del de dos sitios antes
+  }
+  return numeros.slice(0, n);
+}
+%% typescript
+function dejaDos(numeros: number[]): number[] {
+  let n = 0;                                // cuántos se han quedado
+  for (const x of numeros) {
+    if (n < 2 || x !== numeros[n - 2]) numeros[n++] = x; // distinto del de dos sitios antes
+  }
+  return numeros.slice(0, n);
+}
+%% java
+import java.util.*;
+
+static int[] dejaDos(int[] numeros) {
+    int n = 0;                              // cuántos se han quedado
+    for (int x : numeros)
+        if (n < 2 || x != numeros[n - 2]) numeros[n++] = x; // distinto del de dos sitios antes
+    return Arrays.copyOf(numeros, n);
+}
+%% csharp
+static int[] DejaDos(int[] numeros)
+{
+    int n = 0;                              // cuántos se han quedado
+    foreach (int x in numeros)
+        if (n < 2 || x != numeros[n - 2]) numeros[n++] = x; // distinto del de dos sitios antes
+    return numeros[..n];
+}
+%% go
+func dejaDos(numeros []int) []int {
+	n := 0 // cuántos se han quedado
+	for _, x := range numeros {
+		if n < 2 || x != numeros[n-2] { // distinto del que quedó dos sitios antes
+			numeros[n] = x
+			n++
+		}
+	}
+	return numeros[:n]
+}
+%% rust
+fn deja_dos(numeros: &[i32]) -> Vec<i32> {
+    let mut numeros = numeros.to_vec();
+    let mut n = 0;                          // cuántos se han quedado
+    for i in 0..numeros.len() {
+        if n < 2 || numeros[i] != numeros[n - 2] { // distinto del de dos sitios antes
+            numeros[n] = numeros[i];
+            n += 1;
+        }
+    }
+    numeros.truncate(n);
+    numeros
+}
+%% php
+function dejaDos(array $numeros): array {
+    $n = 0;                                 // cuántos se han quedado
+    foreach ($numeros as $x) {
+        // Distinto del que quedó dos sitios antes
+        if ($n < 2 || $x !== $numeros[$n - 2]) $numeros[$n++] = $x;
+    }
+    return array_slice($numeros, 0, $n);
+}

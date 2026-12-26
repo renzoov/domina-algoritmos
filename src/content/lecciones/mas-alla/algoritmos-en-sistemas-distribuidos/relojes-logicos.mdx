@@ -1,0 +1,109 @@
+---
+minutos: 12
+resumen: "Cada máquina tiene su reloj y ninguno coincide. Para saber qué pasó antes, a veces basta con contar."
+preguntas:
+  - pregunta: "Una máquina recibe un mensaje con la hora 7 y su reloj marca 4. ¿Qué hora pone?"
+    opciones:
+      - texto: "5"
+      - texto: "7"
+      - texto: "8"
+        bien: true
+    explica: "El mayor de los dos, más 1."
+  - pregunta: "El suceso X tiene hora 3 y el Y, hora 9. ¿X fue antes?"
+    opciones:
+      - texto: "Seguro"
+      - texto: "Puede que no tengan nada que ver"
+        bien: true
+      - texto: "No"
+    explica: "Si X causó Y, su hora es menor. Al revés no vale."
+  - pregunta: "¿Por qué no usar la hora normal del equipo?"
+    opciones:
+      - texto: "Porque los relojes se desajustan"
+        bien: true
+      - texto: "Porque es lenta de leer"
+      - texto: "Porque ocupa mucho"
+    explica: "Unas milésimas bastan para poner la respuesta antes que la pregunta."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Ana escribe «¿cenamos?» y Luis contesta «sí». Los mensajes pasan por máquinas distintas. El reloj de la de Ana va dos segundos **adelantado**. Al ordenar por hora, el «sí» sale **antes** que la pregunta.
+
+Los relojes de verdad se desajustan, se corrigen y hasta van hacia atrás. ¿Cómo se ordena lo que pasa en máquinas distintas?
+
+## Míralo paso a paso
+
+<Dibujo id="dst-relojes" />
+
+## La idea
+
+En 1978, **Leslie Lamport** se dio cuenta de que muchas veces no importa **a qué hora** pasó algo, sino qué pudo **causar** qué. Y eso se puede seguir sin relojes, con un **contador** en cada máquina:
+
+1. **Pasa algo** en ti: suma 1.
+2. **Envías** un mensaje: suma 1 y mete tu número dentro.
+3. **Recibes** uno: quédate con el **mayor** entre el tuyo y el que viene. Y suma 1.
+
+La regla 3 es la clave. Un mensaje no se puede recibir antes de enviarlo, así que recibirlo tiene que llevar un número **más alto**.
+
+## El código
+
+<ElCodigo algoritmo="distri-reloj" />
+
+| Suceso | Reloj antes | Llega | Hora |
+|---|---|---|---|
+| A: algo | 0 | | 1 |
+| A: envía m1 | 1 | | 2 |
+| B: algo | 0 | | 1 |
+| B: recibe m1 | 1 | 2 | **3** |
+| C: algo | 0 | | 1 |
+| B: envía m2 | 3 | | 4 |
+| C: recibe m2 | 1 | 4 | **5** |
+
+## Qué promete, y qué no
+
+Si X pudo causar Y, entonces hora(X) es **menor** que hora(Y). Siempre.
+
+**Al revés no vale.** El «algo» de C tiene hora 1 y el envío de A, hora 2. ¿Fue antes? Nadie lo sabe: ninguno pudo enterarse del otro. Se dice que son **concurrentes**.
+
+¿Necesitas un orden único para todos? Ordena por hora y, si empatan, por nombre de máquina. No es «el verdadero», pero es **el mismo en todas partes**, y nunca pone la respuesta antes que la pregunta.
+
+## Relojes vectoriales
+
+¿Y si quieres saber cuándo dos cosas **no se conocían**? Hace falta más información: cada máquina lleva **un contador por cada una**. La hora de B es algo como (2, 3, 0): «he visto 2 cosas de A, 3 mías y ninguna de C».
+
+- ¿Todos los números de X son menores o iguales que los de Y, y alguno menor? X fue **antes**.
+- ¿Unos mayores y otros menores? **Concurrentes**.
+
+Sirve para detectar **conflictos**: dos personas cambiaron el mismo dato sin saber la una de la otra. Lo malo es el tamaño: un número por máquina en cada mensaje. Lo escribirás en el [reto](/mas-alla/algoritmos-en-sistemas-distribuidos/reto).
+
+## Cuánto cuesta
+
+Lamport, `O(1)` y un número por mensaje. Vectorial, `O(m)` con m máquinas.
+
+## Inténtalo
+
+Aquí cada mensaje se recibe al momento.
+
+<Construyelo ejercicio="la-hora-del-mensaje" pide="Primero sube el reloj de quien envía. Después, el que recibe: el mayor de los dos, más 1." />
+
+## Dudas frecuentes
+
+**¿No se pueden sincronizar los relojes de verdad?** Se intenta, y se llega a milésimas o menos. Google usa relojes atómicos en su base de datos Spanner, y aun así trabaja con un **margen de error** y espera a que pase antes de confirmar.
+
+**¿Qué hago si dos cambios son concurrentes?** Lo decide tu programa: quedarse con uno, juntar los dos o preguntar. Git, por ejemplo, te pregunta: es un conflicto.
+
+<Ojo>
+
+**«Gana el último» con la hora del equipo pierde datos en silencio.** Si un reloj va adelantado, sus cambios ganan aunque sean viejos. Es un error muy común, y no deja rastro.
+
+</Ojo>
+
+## En resumen
+
+- Contar y tomar el **mayor más 1** al recibir.
+- Si X causó Y, su hora es **menor**. Al revés, no se sabe.
+- Un contador **por máquina** detecta lo concurrente.

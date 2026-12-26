@@ -1,0 +1,100 @@
+---
+minutos: 14
+resumen: "¿A cuántas personas estás de cualquiera? Una onda que sale de ti y crece mucho más rápido de lo que parece."
+preguntas:
+  - pregunta: "¿Por qué BFS y no DFS?"
+    opciones:
+      - texto: "Porque BFS encuentra primero el camino más corto"
+        bien: true
+      - texto: "Porque DFS no termina"
+      - texto: "Porque usa menos memoria"
+    explica: "DFS llega por cualquier camino."
+  - pregunta: "Con 10 amistades de media, ¿a cuánta gente se llega en 4 pasos, más o menos?"
+    opciones:
+      - texto: "40"
+      - texto: "400"
+      - texto: "Casi 10.000"
+        bien: true
+    explica: "Cada paso multiplica."
+  - pregunta: "¿Cómo se acorta la búsqueda entre dos personas?"
+    opciones:
+      - texto: "Saliendo desde las dos a la vez"
+        bien: true
+      - texto: "Empezando por la famosa"
+      - texto: "Ordenando"
+    explica: "Dos ondas de 3 pasos son mucho menos que una de 6."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+Dicen que entre dos personas cualesquiera del mundo hay unos **seis** pasos. Suena imposible. ¿Lo es?
+
+En 2016, Facebook calculó la media entre sus más de mil quinientos millones de usuarios: **3,57** personas intermedias.
+
+## Míralo paso a paso
+
+<Dibujo id="pro-red" />
+
+## La idea
+
+Es [BFS](/grafos/busqueda-en-anchura/camino-mas-corto-sin-pesos). Una onda que sale de Ana: primero sus amistades, luego las amistades de esas, y así. La primera vez que toca a alguien, ese es el camino más corto.
+
+`viene` guarda **por quién** se llegó. Con eso no solo sabes cuántos pasos hay, sino quién te presentaría.
+
+## El código
+
+<Parte proyecto="proyecto-9" parte="grados" />
+
+`alcance` es la misma onda, pero sin meta. Cuenta cuántas personas hay en cada una.
+
+## En el programa
+
+<Consola proyecto="proyecto-9" prueba="3-grados" />
+
+Ana y Hugo están a **5**, y todo pasa por Diego y Elena. `alcance ana` da `1 2 1 1 2 1`: ella, dos a un paso, una a dos… Suman 8, justo su grupo.
+
+## Por qué es un mundo pequeño
+
+En una red inventada de 20.000 personas, con unas 10 amistades cada una:
+
+| Pasos | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|---|
+| Personas | 1 | 15 | 164 | 1.553 | **9.909** | 8.301 | 55 |
+
+Cada paso **multiplica por diez**. En cuatro ya has visto más de la mitad. Y entonces se frena de golpe, porque casi todo el mundo que encuentras ya había salido.
+
+En las redes reales tus amistades se conocen entre sí, y eso la frena un poco. Pero bastan unos pocos enlaces **lejanos**, como alguien que se mudó de país, para que el mundo siga siendo pequeño.
+
+## Por los dos lados
+
+Si cada paso multiplica por diez, seis pasos son un millón de personas. Pero **tres** desde cada lado son mil y mil. La búsqueda [desde los dos extremos](/grafos/busqueda-en-anchura/bfs-bidireccional) hace que una pregunta entre desconocidos se conteste al instante.
+
+Agranda siempre la onda **más pequeña** y para cuando se toquen.
+
+## Tu turno
+
+`grados a b` y `alcance a`. Prueba 3. Si no hay camino, `no estan unidos`.
+
+Hay muchos caminos igual de cortos. Para que salga el nuestro, visita las amistades por **orden alfabético**.
+
+## Dudas frecuentes
+
+**¿Cinco grados son cinco personas en medio?** No. Cinco pasos son **cuatro** intermediarias. Cuando leas una cifra, mira cuál de las dos cuenta. La de Facebook son personas en medio.
+
+**¿Hace falta ordenar?** Para acertar, no. Solo para que el resultado sea siempre el mismo. En `alcance` no se ordena, porque un número no cambia con el orden.
+
+<Ojo>
+
+**Marca a cada persona al meterla en la cola.** En una red, la misma persona es amiga de muchas de la onda. Si la marcas al sacarla, puede entrar cientos de veces.
+
+</Ojo>
+
+## En resumen
+
+- BFS da el camino **más corto** y quién hay en medio.
+- Cada paso **multiplica**, y por eso el mundo es pequeño.
+- Entre dos personas, una onda **desde cada lado**.

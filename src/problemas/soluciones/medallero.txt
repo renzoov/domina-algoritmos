@@ -1,0 +1,79 @@
+%% python
+def medallero(paises, medallas):
+    # Las medallas, en negativo: así el orden normal pone antes al que tiene más
+    filas = sorted(zip(medallas, paises), key=lambda f: ([-n for n in f[0]], f[1]))
+    return [pais for _, pais in filas]
+%% javascript
+function medallero(paises, medallas) {
+  return paises
+    .map((pais, i) => ({ pais, m: medallas[i] }))
+    // Con ||, cada criterio solo cuenta si el anterior ha empatado
+    .sort((a, b) => b.m[0] - a.m[0] || b.m[1] - a.m[1] || b.m[2] - a.m[2] || (a.pais < b.pais ? -1 : 1))
+    .map((x) => x.pais);
+}
+%% typescript
+function medallero(paises: string[], medallas: number[][]): string[] {
+  return paises
+    .map((pais, i) => ({ pais, m: medallas[i] }))
+    // Con ||, cada criterio solo cuenta si el anterior ha empatado
+    .sort((a, b) => b.m[0] - a.m[0] || b.m[1] - a.m[1] || b.m[2] - a.m[2] || (a.pais < b.pais ? -1 : 1))
+    .map((x) => x.pais);
+}
+%% java
+import java.util.*;
+import java.util.stream.*;
+
+static List<String> medallero(String[] paises, int[][] medallas) {
+    return IntStream.range(0, paises.length).boxed()
+        .sorted(Comparator.comparingInt((Integer i) -> -medallas[i][0])     // más oros, antes
+            .thenComparingInt(i -> -medallas[i][1])
+            .thenComparingInt(i -> -medallas[i][2])
+            .thenComparing(i -> paises[i]))
+        .map(i -> paises[i]).toList();
+}
+%% csharp
+static string[] Medallero(string[] paises, int[][] medallas) =>
+    paises.Zip(medallas)
+        .OrderByDescending(x => x.Second[0])
+        .ThenByDescending(x => x.Second[1])
+        .ThenByDescending(x => x.Second[2])
+        .ThenBy(x => x.First, StringComparer.Ordinal)
+        .Select(x => x.First)
+        .ToArray();
+%% go
+import (
+	"cmp"
+	"slices"
+)
+
+func medallero(paises []string, medallas [][]int) []string {
+	filas := make([]int, len(paises))
+	for i := range filas {
+		filas[i] = i
+	}
+	slices.SortFunc(filas, func(a, b int) int {
+		// Primero las medallas, de más a menos; si empatan, el nombre
+		return cmp.Or(slices.Compare(medallas[b], medallas[a]), cmp.Compare(paises[a], paises[b]))
+	})
+	salida := make([]string, len(paises))
+	for i, f := range filas {
+		salida[i] = paises[f]
+	}
+	return salida
+}
+%% rust
+use std::cmp::Reverse;
+
+fn medallero(paises: &[&str], medallas: &[Vec<i32>]) -> Vec<String> {
+    let mut filas: Vec<_> = medallas.iter().zip(paises).collect();
+    // Reverse da la vuelta a las medallas; el nombre queda de la A a la Z
+    filas.sort_by_key(|&(m, pais)| (Reverse(m), pais));
+    filas.iter().map(|(_, pais)| pais.to_string()).collect()
+}
+%% php
+function medallero(array $paises, array $medallas): array {
+    $filas = array_keys($paises);
+    // <=> compara las listas número a número; si empatan, ?: pasa al nombre
+    usort($filas, fn (int $a, int $b): int => $medallas[$b] <=> $medallas[$a] ?: strcmp($paises[$a], $paises[$b]));
+    return array_map(fn (int $i): string => $paises[$i], $filas);
+}

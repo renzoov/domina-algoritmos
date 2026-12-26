@@ -1,0 +1,101 @@
+%% python
+def donde_empezar(gasolina, gasto):
+    total = tanque = salida = 0
+    for i in range(len(gasolina)):
+        total += gasolina[i] - gasto[i]
+        tanque += gasolina[i] - gasto[i]
+        if tanque < 0:                      # de las que van hasta aquí, no sirve ninguna
+            tanque, salida = 0, i + 1
+    return salida if total >= 0 else -1
+%% javascript
+function dondeEmpezar(gasolina, gasto) {
+  let total = 0, tanque = 0, salida = 0;
+  for (let i = 0; i < gasolina.length; i++) {
+    total += gasolina[i] - gasto[i];
+    tanque += gasolina[i] - gasto[i];
+    if (tanque < 0) { // de las que van hasta aquí, no sirve ninguna
+      tanque = 0;
+      salida = i + 1;
+    }
+  }
+  return total >= 0 ? salida : -1;
+}
+%% typescript
+function dondeEmpezar(gasolina: number[], gasto: number[]): number {
+  let total = 0, tanque = 0, salida = 0;
+  for (let i = 0; i < gasolina.length; i++) {
+    total += gasolina[i] - gasto[i];
+    tanque += gasolina[i] - gasto[i];
+    if (tanque < 0) {                       // de las que van hasta aquí, no sirve ninguna
+      tanque = 0;
+      salida = i + 1;
+    }
+  }
+  return total >= 0 ? salida : -1;
+}
+%% java
+static int dondeEmpezar(int[] gasolina, int[] gasto) {
+    int total = 0, tanque = 0, salida = 0;
+    for (int i = 0; i < gasolina.length; i++) {
+        total += gasolina[i] - gasto[i];
+        tanque += gasolina[i] - gasto[i];
+        if (tanque < 0) {                   // de las que van hasta aquí, no sirve ninguna
+            tanque = 0;
+            salida = i + 1;
+        }
+    }
+    return total >= 0 ? salida : -1;
+}
+%% csharp
+static int DondeEmpezar(int[] gasolina, int[] gasto)
+{
+    int total = 0, tanque = 0, salida = 0;
+    for (int i = 0; i < gasolina.Length; i++)
+    {
+        total += gasolina[i] - gasto[i];
+        tanque += gasolina[i] - gasto[i];
+        if (tanque < 0) (tanque, salida) = (0, i + 1);  // hasta aquí, no sirve ninguna
+    }
+    return total >= 0 ? salida : -1;
+}
+%% go
+func dondeEmpezar(gasolina, gasto []int) int {
+	total, tanque, salida := 0, 0, 0
+	for i := range gasolina {
+		total += gasolina[i] - gasto[i]
+		tanque += gasolina[i] - gasto[i]
+		if tanque < 0 { // de las que van hasta aquí, no sirve ninguna
+			tanque, salida = 0, i+1
+		}
+	}
+	if total < 0 {
+		return -1
+	}
+	return salida
+}
+%% rust
+fn donde_empezar(gasolina: &[i32], gasto: &[i32]) -> i32 {
+    let (mut total, mut tanque, mut salida) = (0, 0, 0);
+    for (i, (g, x)) in gasolina.iter().zip(gasto).enumerate() {
+        total += g - x;
+        tanque += g - x;
+        if tanque < 0 {                     // de las que van hasta aquí, no sirve ninguna
+            tanque = 0;
+            salida = i as i32 + 1;
+        }
+    }
+    if total >= 0 { salida } else { -1 }
+}
+%% php
+function dondeEmpezar(array $gasolina, array $gasto): int {
+    $total = $tanque = $salida = 0;
+    foreach ($gasolina as $i => $g) {
+        $total += $g - $gasto[$i];
+        $tanque += $g - $gasto[$i];
+        if ($tanque < 0) {                  // de las que van hasta aquí, no sirve ninguna
+            $tanque = 0;
+            $salida = $i + 1;
+        }
+    }
+    return $total >= 0 ? $salida : -1;
+}

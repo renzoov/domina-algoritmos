@@ -1,0 +1,84 @@
+%% python
+def mezcla_en_su_sitio(a, n, b):
+    i, j = n - 1, len(b) - 1
+    for k in range(n + len(b) - 1, -1, -1):
+        if j < 0:                           # ya no queda b: lo demás está en su sitio
+            break
+        if i >= 0 and a[i] > b[j]:
+            a[k] = a[i]
+            i -= 1
+        else:
+            a[k] = b[j]
+            j -= 1
+    return a
+%% javascript
+function mezclaEnSuSitio(a, n, b) {
+  let i = n - 1, j = b.length - 1, k = n + b.length - 1;
+  while (j >= 0) { // cuando no queda b, lo demás está en su sitio
+    a[k--] = i >= 0 && a[i] > b[j] ? a[i--] : b[j--];
+  }
+  return a;
+}
+%% typescript
+function mezclaEnSuSitio(a: number[], n: number, b: number[]): number[] {
+  let i = n - 1, j = b.length - 1, k = n + b.length - 1;
+  while (j >= 0) {                          // cuando no queda b, lo demás está en su sitio
+    a[k--] = i >= 0 && a[i] > b[j] ? a[i--] : b[j--];
+  }
+  return a;
+}
+%% java
+static int[] mezclaEnSuSitio(int[] a, int n, int[] b) {
+    int i = n - 1, j = b.length - 1, k = n + b.length - 1;
+    while (j >= 0)                          // cuando no queda b, lo demás está en su sitio
+        a[k--] = i >= 0 && a[i] > b[j] ? a[i--] : b[j--];
+    return a;
+}
+%% csharp
+static int[] MezclaEnSuSitio(int[] a, int n, int[] b)
+{
+    int i = n - 1, j = b.Length - 1, k = n + b.Length - 1;
+    while (j >= 0)                          // cuando no queda b, lo demás está en su sitio
+        a[k--] = i >= 0 && a[i] > b[j] ? a[i--] : b[j--];
+    return a;
+}
+%% go
+func mezclaEnSuSitio(a []int, n int, b []int) []int {
+	i, j := n-1, len(b)-1
+	for k := n + len(b) - 1; j >= 0; k-- { // sin b, lo demás ya está en su sitio
+		if i >= 0 && a[i] > b[j] {
+			a[k] = a[i]
+			i--
+		} else {
+			a[k] = b[j]
+			j--
+		}
+	}
+	return a
+}
+%% rust
+fn mezcla_en_su_sitio(a: &[i32], n: i32, b: &[i32]) -> Vec<i32> {
+    let mut a = a.to_vec();
+    let (mut i, mut j) = (n as usize, b.len()); // cuántos quedan de cada una
+    while j > 0 {
+        // El hueco libre está siempre en i + j - 1
+        if i > 0 && a[i - 1] > b[j - 1] {
+            a[i + j - 1] = a[i - 1];
+            i -= 1;
+        } else {
+            a[i + j - 1] = b[j - 1];
+            j -= 1;
+        }
+    }
+    a
+}
+%% php
+function mezclaEnSuSitio(array $a, int $n, array $b): array {
+    $i = $n - 1;
+    $j = count($b) - 1;
+    $k = $n + count($b) - 1;
+    while ($j >= 0) {                       // cuando no queda $b, lo demás está en su sitio
+        $a[$k--] = $i >= 0 && $a[$i] > $b[$j] ? $a[$i--] : $b[$j--];
+    }
+    return $a;
+}

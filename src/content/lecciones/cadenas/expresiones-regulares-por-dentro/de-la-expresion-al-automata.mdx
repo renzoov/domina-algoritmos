@@ -1,0 +1,111 @@
+---
+minutos: 13
+resumen: "Una expresión regular es una receta para construir un autómata. Cuatro piezas bastan para todas."
+preguntas:
+  - pregunta: "¿Qué es una flecha gratis?"
+    opciones:
+      - texto: "Una que se sigue sin gastar ninguna letra"
+        bien: true
+      - texto: "Una que acepta cualquier letra"
+      - texto: "Una que lleva al final"
+    explica: "Sirve para unir piezas entre sí."
+  - pregunta: "¿Qué forma tienen todas las piezas de la construcción?"
+    opciones:
+      - texto: "Tres estados"
+      - texto: "Un solo inicio y un solo final"
+        bien: true
+      - texto: "Un final por cada letra"
+    explica: "Por eso se pueden encajar unas en otras sin mirar dentro."
+  - pregunta: "¿Cómo se representa el asterisco?"
+    opciones:
+      - texto: "Copiando la pieza muchas veces"
+      - texto: "Con una pila"
+      - texto: "Con una flecha que vuelve y otra que se salta la pieza"
+        bien: true
+    explica: "Volver es repetir; saltarla es el caso de cero veces."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Escribes `(a|b)*c` y el programa encuentra textos como «c», «abc» o «bbac». ¿Cómo pasa de esos siete signos a una máquina que lee?
+
+Una **expresión regular** describe un conjunto de textos. Solo hacen falta cuatro ideas:
+
+| Se escribe | Significa | Ejemplo |
+|---|---|---|
+| `a` | Esa letra | a |
+| `ab` | Una **detrás** de otra | ab |
+| `a\|b` | Una **u** otra | a, b |
+| `a*` | **Cero o más** veces | nada, a, aa, aaa… |
+
+Lo demás son abreviaturas: `a+` es `aa*`, `a?` es «a o nada», y `[0-9]` es `0|1|2…|9`.
+
+## Míralo paso a paso
+
+<Dibujo id="aut-thompson" />
+
+## La idea
+
+Ken Thompson, uno de los creadores de Unix, publicó en 1968 una manera de hacerlo **por piezas**. Cada parte de la expresión se convierte en un trozo de autómata con **un solo inicio y un solo final**. Como todos los trozos tienen la misma forma, se enchufan sin mirar qué hay dentro.
+
+Para unirlos se usan **flechas gratis**, que se siguen sin gastar ninguna letra. En los libros se escriben con la letra griega ε.
+
+- **Una letra**: dos estados y una flecha.
+- **Una detrás de otra**: el final de la primera, unido al inicio de la segunda.
+- **Una u otra**: un inicio nuevo con dos flechas gratis, y un final nuevo al que llegan las dos.
+- **Cero o más**: una flecha gratis que **vuelve** al inicio, y otra que **se salta** la pieza.
+
+## El código
+
+¿En qué orden se montan? En el mismo que se calcula `(2 + 3) × 4`: lo de dentro primero. Ya sabes hacerlo con una [pila y notación posfija](/estructuras-lineales/pilas/evaluar-expresiones). La expresión `(a|b)*c` se escribe `ab|*c.`, donde el punto quiere decir «una detrás de otra».
+
+<ElCodigo algoritmo="automata-compila" />
+
+| Lee | Hace | Estados nuevos | Pila de trozos |
+|---|---|---|---|
+| a | pieza de letra | 0, 1 | 0→1 |
+| b | pieza de letra | 2, 3 | 0→1, 2→3 |
+| \| | une las dos | 4, 5 | 4→5 |
+| * | añade la vuelta | 6, 7 | 6→7 |
+| c | pieza de letra | 8, 9 | 6→7, 8→9 |
+| . | une 7 con 8 | ninguno | **6→9** |
+
+El autómata empieza en el 6 y acepta en el 9. En la salida, cada línea es un estado: su letra, si la tiene, y hasta dos salidas.
+
+Recorre «ac» a mano: 6 → 4 → 0, lee **a** → 1 → 5 → 6 → 7 → 8, lee **c** → 9. ¡Final!
+
+## Por qué funciona
+
+Cada estado tiene **una letra con una salida**, o **ninguna letra y hasta dos salidas gratis**. Nunca más. Y cada signo de la expresión añade como mucho dos estados. Con una expresión de m signos, el autómata tiene **2m estados o menos**. Crece despacio, por retorcida que sea.
+
+## Cuánto cuesta
+
+Construirlo, **`O(m)`**: un paso por signo. Por eso los lenguajes dejan **compilar** la expresión una sola vez y usarla muchas. Usarlo es el tema de la próxima lección.
+
+## Inténtalo
+
+Antes de pasar a posfija hay que hacer visible el punto. En `a(b|c)*d` nadie lo escribe, pero está: `a.(b|c)*.d`.
+
+<Construyelo ejercicio="pon-los-puntos" pide="Mira cada pareja de signos vecinos. ¿Cuándo no va un punto? Detrás de un paréntesis que abre o de una barra, y delante de uno que cierra, de una barra o de un asterisco." />
+
+## Dudas frecuentes
+
+**¿Qué se aplica antes?** El asterisco, después «una detrás de otra» y al final la barra. Por eso `ab*` es una a y varias b, y `a|bc` es «a» o «bc». Con paréntesis se cambia, como en las sumas y productos.
+
+**¿Los lenguajes lo hacen así?** Go y la caja `regex` de Rust, con la misma idea de fondo. Otros recorren la expresión de otra manera, y tiene consecuencias. Las verás en la 54.4.
+
+<Ojo>
+
+**Al sacar de la pila, primero sale la segunda pieza.** Es el mismo error que al restar en posfija. Con `|` no se nota, porque da igual el orden. Con el punto, `ab` se convertiría en `ba`.
+
+</Ojo>
+
+## En resumen
+
+- Letra, **detrás**, **u otra** y **cero o más**: con cuatro piezas salen todas.
+- Cada pieza tiene **un inicio y un final**.
+- Se montan con una **pila**, y salen 2m estados como mucho.

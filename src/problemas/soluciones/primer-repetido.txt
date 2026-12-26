@@ -1,0 +1,70 @@
+%% python
+def primer_repetido(lista):
+    vistos = set()
+    for x in lista:
+        if x in vistos:
+            return x
+        vistos.add(x)
+    return None
+%% javascript
+function primerRepetido(lista) {
+  const vistos = new Set();
+  for (const x of lista) {
+    if (vistos.has(x)) return x;
+    vistos.add(x);
+  }
+  return null;
+}
+%% typescript
+function primerRepetido(lista: number[]): number | null {
+  const vistos = new Set<number>();
+  for (const x of lista) {
+    if (vistos.has(x)) return x;
+    vistos.add(x);
+  }
+  return null;
+}
+%% java
+import java.util.*;
+
+static Integer primerRepetido(int[] lista) {
+    var vistos = new HashSet<Integer>();
+    for (int x : lista)
+        if (!vistos.add(x)) return x;       // add devuelve false si ya estaba
+    return null;
+}
+%% csharp
+static int? PrimerRepetido(int[] lista)
+{
+    var vistos = new HashSet<int>();
+    foreach (int x in lista)
+        if (!vistos.Add(x)) return x;       // Add devuelve false si ya estaba
+    return null;
+}
+%% go
+func primerRepetido(lista []int) *int {
+	vistos := map[int]bool{}
+	for _, x := range lista {
+		if vistos[x] {
+			return &x
+		}
+		vistos[x] = true
+	}
+	return nil
+}
+%% rust
+use std::collections::HashSet;
+
+fn primer_repetido(lista: &[i32]) -> Option<i32> {
+    let mut vistos = HashSet::new();
+    lista.iter().copied().find(|&x| !vistos.insert(x)) // insert da false si ya estaba
+}
+%% php
+function primerRepetido(array $lista): ?int {
+    $vistos = [];
+    foreach ($lista as $x) {
+        if (isset($vistos[$x])) return $x;
+        $vistos[$x] = true;
+    }
+    return null;
+}

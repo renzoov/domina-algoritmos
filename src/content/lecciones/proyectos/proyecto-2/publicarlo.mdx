@@ -1,0 +1,107 @@
+---
+minutos: 13
+resumen: "Del texto a la animación, y de tu ordenador a una dirección que puedes enviar."
+preguntas:
+  - pregunta: "¿Qué necesita la página para animar?"
+    opciones:
+      - texto: "Tu programa funcionando dentro"
+      - texto: "Solo el texto que escribió"
+        bien: true
+      - texto: "Un servidor"
+    explica: "Por eso da igual el lenguaje."
+  - pregunta: "¿Qué debe llamarse el archivo principal de una web?"
+    opciones:
+      - texto: "ver.html"
+      - texto: "index.html"
+        bien: true
+      - texto: "principal.html"
+    explica: "Es el que se abre si no dices ninguno."
+  - pregunta: "¿Por qué se anima con temporizador y no con un bucle?"
+    opciones:
+      - texto: "Porque el navegador no dibuja hasta que tu código le devuelve el control"
+        bien: true
+      - texto: "Porque los bucles son lentos"
+      - texto: "Por gusto"
+    explica: "Con un bucle solo verías el final."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tu programa escribe cientos de líneas perfectas que nadie va a leer. Falta el último paso: **que se vea**.
+
+## De tu programa a la página
+
+1. Guarda la salida en un archivo. En la terminal, `<` es de dónde lee y `>` adónde escribe:
+
+```text
+python principal.py < datos.txt > pasos.txt
+```
+
+En `datos.txt` va una línea: `ordena rapido 5 2 8 1 9 3 7 4`.
+
+2. Abre `extra/ver.html` con doble clic.
+3. Elige `pasos.txt`, o pega el texto. Pulsa **Animar**.
+
+Amarillo, se comparan. Verde lima, se mueven. Al acabar, todo verde.
+
+Para que luzca, usa 40 o 60 datos: `datos azar 2026 50` te los da.
+
+## Cómo funciona por dentro
+
+Ábrela con tu editor: son unas cien líneas, y ya sabes leerlas.
+
+- **Lee** el texto, línea a línea, y guarda los datos y los pasos.
+- **`paso()`** aplica el siguiente: es tu ejercicio de repetir pasos.
+- **`pinta()`** dibuja una barra por número. La altura es `100 × x / mayor` por ciento.
+- **`sigue()`** da un paso y se pide a sí misma otra vez dentro de un rato, con `setTimeout`.
+
+Ese último punto confunde a todo el mundo. ¿Por qué no un bucle? Porque el navegador **no dibuja** mientras tu código está trabajando. Un bucle haría los mil pasos de golpe y solo verías el final. Hay que dar un paso, **soltar** el control y volver.
+
+## Publícalo
+
+Es un solo archivo, sin servidor ni nada que instalar. Cualquier alojamiento de páginas sirve. Con **GitHub Pages**, gratis:
+
+1. Crea un repositorio y sube `ver.html` con el nombre **`index.html`**.
+2. En *Settings*, *Pages*, elige la rama `main` y guarda.
+3. En un minuto o dos tendrás una dirección para enviar.
+
+Pon también un `README`: qué es, una captura y cómo se ejecuta tu programa. Es lo primero, y a menudo lo único, que se lee.
+
+## Hazlo tuyo
+
+La página es un punto de partida. De menos a más:
+
+- Un **menú** con ejemplos ya cargados: los siete algoritmos con los mismos datos.
+- Un botón de **paso atrás**. Pista: vuelve a empezar y da `n − 1` pasos sin dibujar.
+- **Dos a la vez**, uno al lado del otro, con los mismos datos. Es la forma más clara de ver por qué unos ganan.
+- **Sonido**: un tono según la altura de la barra que se mueve.
+
+Si sabes TypeScript, pasa el código a un archivo aparte, con tipos: `type Paso = ['compara' | 'cambia' | 'pon', number, number]`. El editor te avisará de más de un despiste.
+
+## Antes de enviarlo
+
+| Mira | Por qué |
+|---|---|
+| En el móvil | la mitad de la gente la abrirá ahí |
+| Con un solo dato, y con dos | los bordes de siempre |
+| Con un texto que no es | debe avisar, no romperse |
+| Con 200 barras | ¿se sigue viendo algo? |
+
+## Dudas frecuentes
+
+**¿Puedo hacer que mi programa en Python funcione dentro de la página?** Se puede, pero no hace falta: la página solo necesita el texto. Separarlos es lo que permite que cualquiera use el lenguaje que quiera.
+
+**¿Por qué no la hago desde cero?** Hazlo si te apetece aprender web. Aquí lo importante son los pasos.
+
+<Ojo>
+
+**Mira qué subes.** Un repositorio público lo ve cualquiera. Nada de contraseñas, llaves ni datos de otras personas en los archivos.
+
+</Ojo>
+
+## En resumen
+
+- El **texto** une tu programa con la página.
+- Animar es dar un paso, **soltar el control** y volver.
+- Un archivo `index.html` y un alojamiento gratis: ya está publicado.

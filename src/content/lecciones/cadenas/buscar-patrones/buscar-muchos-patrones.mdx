@@ -1,0 +1,120 @@
+---
+minutos: 13
+resumen: "Miles de palabras buscadas en una sola pasada. Es un trie con los enlaces de KMP."
+preguntas:
+  - pregunta: "¿Con qué dos ideas se construye Aho-Corasick?"
+    opciones:
+      - texto: "Un trie y los bordes de KMP"
+        bien: true
+      - texto: "Una tabla hash y una pila"
+      - texto: "Un montículo y una cola"
+    explica: "El trie reúne las palabras; los enlaces evitan volver atrás."
+  - pregunta: "¿A dónde lleva el enlace de un nodo?"
+    opciones:
+      - texto: "A su nodo padre"
+      - texto: "Siempre a la raíz"
+      - texto: "Al final más largo de lo leído que también está en el trie"
+        bien: true
+    explica: "Igual que el borde, pero entre palabras distintas."
+  - pregunta: "¿En qué orden se calculan los enlaces?"
+    opciones:
+      - texto: "En profundidad"
+      - texto: "Por niveles, de arriba abajo"
+        bien: true
+      - texto: "Da igual"
+    explica: "El enlace de un nodo siempre es más corto: tiene que estar ya hecho."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un filtro de mensajes tiene 10 000 palabras prohibidas. Buscarlas de una en una, aunque sea con KMP, son **10 000 lecturas** del mismo mensaje. ¿Se pueden buscar todas en una sola?
+
+## Míralo paso a paso
+
+<Dibujo id="pat-varios" />
+
+## La idea
+
+Primero, mete todas las palabras en un [trie](/arboles/tries/insertar-y-buscar). Al leer el texto vas bajando por él. Si llegas al final de una palabra, la has encontrado.
+
+El problema llega cuando la letra siguiente **no sigue** por ninguna rama. Con un trie normal habría que volver atrás en el texto y empezar de nuevo desde la raíz. Lo mismo que le pasaba a la búsqueda directa.
+
+Y se arregla igual que en KMP. Has leído «cela» y ahora llega una «r». No hay «celar» en el trie. Pero lo último leído **acaba en «la»**, y «la» sí es un camino del trie. Desde ahí, con la «r», se llega a «lar».
+
+Cada nodo guarda un **enlace** al final más largo de su texto que también está en el trie:
+
+| Nodo | Enlace |
+|---|---|
+| cel | el |
+| cela | la |
+| ce | e |
+| lar | la raíz |
+
+Es exactamente el borde de KMP. La diferencia es que el principio puede ser de **otra palabra**.
+
+Lo publicaron Alfred Aho y Margaret Corasick en 1975.
+
+## El código
+
+Tiene tres partes, y puedes leerlas por separado:
+
+<ElCodigo algoritmo="patron-varios" />
+
+**1. El trie**, como siempre, apuntando qué palabra acaba en cada nodo.
+
+**2. Los enlaces.** Se recorren los nodos [por niveles](/arboles/arboles/por-niveles). ¿Por qué? El enlace de un nodo apunta siempre a un texto **más corto**, y los más cortos están más arriba. Al llegar a un nodo, los que necesita ya están hechos.
+
+Además, el nodo hereda las palabras de su enlace. En «cel» acaba también «el». Sin esa línea, el programa pasaría por encima y no la vería.
+
+**3. La búsqueda.** Por cada letra: si se puede bajar, se baja; si no, se siguen enlaces hasta poder.
+
+| Letra | Nodo | Encuentra |
+|---|---|---|
+| c | c | |
+| e | ce | |
+| l | cel | **el**, heredada |
+| a | cela | **cela** y **la**, heredada |
+| r | de cela a la, y a lar | **lar** |
+
+## Cuánto cuesta
+
+Con n letras de texto, L letras sumando todas las palabras y k apariciones:
+
+**`O(n + L + k)`**
+
+No depende de **cuántas** palabras haya. Con 10 000 prohibidas, el mensaje se lee una vez. El argumento es el de KMP: seguir un enlace sube en el trie, y no se puede subir más de lo que se bajó.
+
+La k está ahí porque hay que escribir las apariciones. Si las palabras son a, aa, aaa… y el texto es todo «a», hay muchísimas.
+
+## Dónde se usa
+
+- **Antivirus y detectores de intrusos**: miles de firmas en cada archivo o paquete de red.
+- **Filtros** de mensajes y de publicidad.
+- **ADN**: muchos fragmentos conocidos en una secuencia muy larga.
+- `grep -F -f lista.txt`, que busca todas las líneas de un archivo a la vez.
+
+## Inténtalo
+
+<Construyelo ejercicio="tapa-las-palabras" pide="Primero marca qué letras hay que tapar y después construye el texto. Puedes buscar de una en una; si te atreves, hazlo con enlaces." />
+
+## Dudas frecuentes
+
+**¿Por qué no Rabin-Karp?** También busca muchas a la vez, pero todas tienen que medir **lo mismo**. Con largos distintos, hace falta una huella para cada largo.
+
+**¿Es lo mismo que un autómata?** Sí: los nodos son estados y las letras llevan de uno a otro. En la sección 54 verás los autómatas en general.
+
+<Ojo>
+
+**Copiar las palabras heredadas puede gastar mucha memoria** si hay muchas palabras que acaban igual. En programas grandes, cada nodo guarda un segundo enlace, «la siguiente palabra que acaba aquí», y se recorren al encontrarlas.
+
+</Ojo>
+
+## En resumen
+
+- **Trie** con todas las palabras, y un **enlace** por nodo.
+- Los enlaces se calculan **por niveles**.
+- Una sola pasada, sean 10 palabras o 10 000.

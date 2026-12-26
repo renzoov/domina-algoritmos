@@ -1,0 +1,102 @@
+---
+minutos: 13
+resumen: "Lo que siempre se repite, escrito y probado de antes. Y la mejor herramienta que existe: un programa que busca tus fallos por ti."
+preguntas:
+  - pregunta: "¿Para qué sirve el programa lento?"
+    opciones:
+      - texto: "Para enviarlo"
+      - texto: "Para saber la respuesta correcta en casos pequeños"
+        bien: true
+      - texto: "Para nada"
+    explica: "Es el juez que tienes en casa."
+  - pregunta: "¿Por qué se empieza por casos diminutos?"
+    opciones:
+      - texto: "Porque son más rápidos de escribir"
+      - texto: "Porque si falla con dos números, se entiende por qué"
+        bien: true
+      - texto: "Porque los grandes no fallan"
+    explica: "Un caso de mil números no dice nada."
+  - pregunta: "¿Qué debe llevar una plantilla?"
+    opciones:
+      - texto: "Pocas piezas que entiendes y has probado"
+        bien: true
+      - texto: "Todo lo que encuentres"
+      - texto: "Código de quien va primero"
+    explica: "Lo que no entiendes no lo sabrás arreglar con prisa."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Envías. «Respuesta incorrecta en la prueba 7.» No sabes qué hay en la prueba 7. Relees el código veinte veces y te parece perfecto.
+
+Puedes seguir mirándolo. O puedes hacer que **la máquina encuentre el fallo**.
+
+## Míralo paso a paso
+
+<Dibujo id="con-compara" />
+
+## La idea
+
+1. Escribe la solución **más tonta posible**, la que prueba todo. Es lenta, pero segura.
+2. Genera casos **al azar y diminutos**: de 1 a 6 números, entre −3 y 3.
+3. Pasa los dos programas y **compara**.
+4. En cuanto no coincidan, para y enseña el caso.
+
+¿Por qué diminutos? Porque los fallos están en los **bordes**, y con números pequeños los bordes salen todo el rato: repetidos, ceros, todos negativos. Y porque un fallo con un solo número se entiende **al verlo**.
+
+## El código
+
+<ElCodigo algoritmo="com-compara" />
+
+La salida es `[-2] -2 0`. Con un solo número, −2, la respuesta correcta es −2, y el rápido dice 0: empieza en 0, como si pudiera no elegir nada. Con todos negativos, falla siempre.
+
+El arreglo es empezar por el primero. En el dibujo, elige «Corregido».
+
+El azar lleva **semilla**: si vuelves a ejecutarlo, sale el mismo caso. Sin eso, el fallo aparece una vez y se esfuma.
+
+## Y si el caso que falla es grande
+
+**Encógelo.** Quita un elemento. ¿Sigue fallando? Déjalo fuera. ¿Ya no falla? Devuélvelo y prueba con el siguiente. Al final queda uno donde **todo es necesario**.
+
+<Construyelo ejercicio="encoge-el-caso" pide="Recorre con un índice. Si sin ese elemento sigue habiendo repetidos, quítalo y no avances: ahora hay otro en su sitio." />
+
+## La plantilla
+
+Un archivo que abres al empezar cada problema. Lo justo:
+
+- **Leer y escribir** rápido, como en la [lección anterior](/mas-alla/programacion-competitiva/entrada-y-salida-rapidas).
+- El **bucle de casos**.
+- Una función `resuelve` vacía.
+
+Y aparte, una **biblioteca** de piezas largas de escribir y fáciles de fallar:
+
+- [Unión-búsqueda](/arboles/union-busqueda/reto).
+- Un [árbol de Fenwick](/arboles/arboles-para-rangos/arbol-de-fenwick).
+- [Dijkstra](/grafos/caminos-mas-cortos/dijkstra-con-monticulo).
+- [Potencia modular](/tecnicas-de-diseno/algoritmos-con-numeros/potencia-modular) y la [criba](/tecnicas-de-diseno/algoritmos-con-numeros/numeros-primos).
+
+En los concursos por equipos suele dejarse llevar un cuaderno **impreso** con todo esto.
+
+## Dudas frecuentes
+
+**¿Y si el lento también está mal?** Puede pasar, si entendiste mal el enunciado: los dos coinciden y los dos fallan. Pasa siempre el **ejemplo** primero por el lento.
+
+**¿Sirve fuera de los concursos?** Muchísimo. Cuando reescribas algo para que vaya más rápido, la versión vieja es el juez perfecto. Se conoce como **prueba diferencial**.
+
+**¿Copio la biblioteca de otra persona?** Para mirar, sí. Pero escribe la tuya: en el concurso tendrás que cambiarla, y para eso hay que entenderla.
+
+<Ojo>
+
+**Mil casos sin diferencias no demuestran nada sobre los grandes.** Los pequeños no detectan un desbordamiento ni un bucle lento. Prueba también **uno** del tamaño máximo y míralo con el reloj.
+
+</Ojo>
+
+## En resumen
+
+- Lento y seguro contra rápido y dudoso, con casos **diminutos al azar**.
+- Al fallar, **encoge** el caso.
+- Plantilla: poca, tuya y **probada**.

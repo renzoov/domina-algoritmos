@@ -1,0 +1,135 @@
+%% python
+import heapq
+
+def rango(listas):
+    cola = [(xs[0], k, 0) for k, xs in enumerate(listas)]   # uno de cada lista
+    heapq.heapify(cola)
+    mayor = max(x for x, _, _ in cola)
+    mejor = [cola[0][0], mayor]
+    while True:
+        menor, k, i = cola[0]
+        if mayor - menor < mejor[1] - mejor[0]:
+            mejor = [menor, mayor]
+        if i + 1 == len(listas[k]):         # sin esa lista ya no se puede
+            return mejor
+        x = listas[k][i + 1]                # solo se mejora moviendo el menor
+        mayor = max(mayor, x)
+        heapq.heapreplace(cola, (x, k, i + 1))
+%% javascript
+function rango(listas) {
+  const pos = listas.map(() => 0); // uno de cada lista
+  let mejor = [-Infinity, Infinity];
+  while (true) {
+    const xs = listas.map((lista, k) => lista[pos[k]]);
+    const a = Math.min(...xs), b = Math.max(...xs), k = xs.indexOf(a);
+    if (b - a < mejor[1] - mejor[0]) mejor = [a, b];
+    if (++pos[k] === listas[k].length) return mejor; // solo se mejora moviendo el menor
+  }
+}
+%% typescript
+function rango(listas: number[][]): [number, number] {
+  const pos = listas.map(() => 0);          // uno de cada lista
+  let mejor: [number, number] = [-Infinity, Infinity];
+  while (true) {
+    const xs = listas.map((lista, k) => lista[pos[k]]);
+    const a = Math.min(...xs), b = Math.max(...xs), k = xs.indexOf(a);
+    if (b - a < mejor[1] - mejor[0]) mejor = [a, b];
+    if (++pos[k] === listas[k].length) return mejor; // solo se mejora moviendo el menor
+  }
+}
+%% java
+import java.util.*;
+
+static int[] rango(int[][] listas) {
+    var cola = new PriorityQueue<int[]>((a, b) -> Integer.compare(a[0], b[0]));     // [número, lista, posición]
+    int mayor = Integer.MIN_VALUE;
+    for (int k = 0; k < listas.length; k++) {
+        cola.add(new int[]{listas[k][0], k, 0});
+        mayor = Math.max(mayor, listas[k][0]);
+    }
+    int[] mejor = null;
+    while (true) {
+        int[] p = cola.poll();
+        if (mejor == null || mayor - p[0] < mejor[1] - mejor[0]) mejor = new int[]{p[0], mayor};
+        int[] lista = listas[p[1]];
+        int i = p[2] + 1;                   // solo se mejora moviendo el menor
+        if (i == lista.length) return mejor;
+        mayor = Math.max(mayor, lista[i]);
+        cola.add(new int[]{lista[i], p[1], i});
+    }
+}
+%% csharp
+static int[] Rango(int[][] listas)
+{
+    var cola = new PriorityQueue<(int k, int i), int>(listas.Select((xs, k) => ((k, 0), xs[0])));
+    int mayor = listas.Max(xs => xs[0]);
+    int[] mejor = null;
+    while (cola.TryDequeue(out var p, out int menor))
+    {
+        if (mejor is null || mayor - menor < mejor[1] - mejor[0]) mejor = [menor, mayor];
+        if (p.i + 1 == listas[p.k].Length) break;   // sin esa lista ya no se puede
+        int x = listas[p.k][p.i + 1];               // solo se mejora moviendo el menor
+        mayor = Math.Max(mayor, x);
+        cola.Enqueue((p.k, p.i + 1), x);
+    }
+    return mejor;
+}
+%% go
+import "slices"
+
+func rango(listas [][]int) []int {
+	todos := [][2]int{} // {número, lista}, todos juntos y en orden
+	for k, xs := range listas {
+		for _, x := range xs {
+			todos = append(todos, [2]int{x, k})
+		}
+	}
+	slices.SortFunc(todos, func(a, b [2]int) int { return a[0] - b[0] })
+	veces, i, mejor := map[int]int{}, 0, []int(nil)
+	for _, t := range todos {
+		veces[t[1]]++
+		for ; len(veces) == len(listas); i++ { // están todas: se encoge mientras sigan
+			a, k := todos[i][0], todos[i][1]
+			if mejor == nil || t[0]-a < mejor[1]-mejor[0] {
+				mejor = []int{a, t[0]}
+			}
+			if veces[k]--; veces[k] == 0 {
+				delete(veces, k)
+			}
+		}
+	}
+	return mejor
+}
+%% rust
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+fn rango(listas: &[Vec<i32>]) -> (i32, i32) {
+    let mut cola: BinaryHeap<_> = listas.iter().enumerate().map(|(k, xs)| Reverse((xs[0], k, 0))).collect();
+    let mut mayor = listas.iter().map(|xs| xs[0]).max().unwrap();
+    let mut mejor: Option<(i32, i32)> = None;
+    while let Some(Reverse((menor, k, i))) = cola.pop() {
+        if mejor.is_none_or(|(a, b)| mayor - menor < b - a) {
+            mejor = Some((menor, mayor));
+        }
+        let Some(&x) = listas[k].get(i + 1) else { break }; // sin esa lista ya no se puede
+        mayor = mayor.max(x);
+        cola.push(Reverse((x, k, i + 1)));  // solo se mejora moviendo el menor
+    }
+    mejor.unwrap()
+}
+%% php
+function rango(array $listas): array {
+    $cola = new SplMinHeap();               // [número, lista, posición]
+    foreach ($listas as $k => $xs) $cola->insert([$xs[0], $k, 0]);
+    $mayor = max(array_column($listas, 0));
+    $mejor = null;
+    while (true) {
+        [$menor, $k, $i] = $cola->extract();
+        if ($mejor === null || $mayor - $menor < $mejor[1] - $mejor[0]) $mejor = [$menor, $mayor];
+        if (!isset($listas[$k][$i + 1])) return $mejor; // sin esa lista ya no se puede
+        $x = $listas[$k][$i + 1];           // solo se mejora moviendo el menor
+        $mayor = max($mayor, $x);
+        $cola->insert([$x, $k, $i + 1]);
+    }
+}

@@ -1,0 +1,108 @@
+---
+minutos: 9
+resumen: "Al pasar de un tramo al siguiente, entra uno y sale otro. No hace falta volver a sumarlo todo."
+preguntas:
+  - pregunta: "¿Cuánto cuesta mover la ventana un sitio?"
+    opciones:
+      - texto: "O(1): una suma y una resta"
+        bien: true
+      - texto: "O(k)"
+      - texto: "O(n)"
+    explica: "No depende de lo ancha que sea."
+  - pregunta: "¿Qué elemento sale cuando entra xs[i]?"
+    opciones:
+      - texto: "xs[i − 1]"
+      - texto: "xs[i − k]"
+        bien: true
+      - texto: "xs[0]"
+    explica: "La ventana tiene siempre k elementos."
+  - pregunta: "¿Para qué sirve este patrón?"
+    opciones:
+      - texto: "Para cualquier subconjunto"
+      - texto: "Para elementos seguidos"
+        bien: true
+      - texto: "Solo para sumas"
+    explica: "Subarreglos o subcadenas: siempre contiguos."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Las ventas de seis días: `2 1 5 1 3 2`. ¿Cuáles son los **3 días seguidos** con más ventas?
+
+Hay cuatro tramos. Puedes sumar cada uno: 2+1+5, 1+5+1, 5+1+3, 1+3+2. Pero mira los dos primeros. El **1 + 5** lo has sumado dos veces.
+
+Con 3 da igual. Con tramos de 1000 días en un año de datos por minuto, repites casi todo el trabajo en cada paso.
+
+## Míralo paso a paso
+
+<Dibujo id="ven-fija" />
+
+## La idea
+
+Imagina un marco de cartón que deja ver 3 números. Al moverlo un sitio a la derecha solo cambian dos cosas: **entra uno** por delante y **sale uno** por detrás. Lo del medio es lo mismo.
+
+`suma nueva = suma vieja + el que entra − el que sale`
+
+## El código
+
+<ElCodigo algoritmo="ventana-fija" />
+
+| Entra | Sale | Suma | Mejor |
+|---|---|---|---|
+| 2, 1 y 5 | | 8 | 8 |
+| 1 | 2 | 7 | 8 |
+| 3 | 1 | **9** | **9** |
+| 2 | 5 | 6 | 9 |
+
+Dos partes: la **primera ventana** se calcula entera, y las demás salen de la anterior.
+
+## Cuánto cuesta
+
+La primera, k pasos. Cada una de las otras, uno: **`O(n)`**, por ancha que sea. Sumar cada tramo desde cero sería `O(n × k)`.
+
+## Sirve para más que sumas
+
+Lo que llevas de una ventana a otra puede ser cualquier cosa que sepas **actualizar al entrar y al salir**:
+
+| Guardas | Al entrar | Al salir |
+|---|---|---|
+| Una suma | + x | − x |
+| Cuántos cumplen algo | + 1 si cumple | − 1 si cumple |
+| Cuántas veces sale cada letra | cuenta + 1 | cuenta − 1 |
+| La huella de un texto | multiplicar y sumar | restar la primera |
+
+La última es [Rabin-Karp](/cadenas/buscar-patrones/rabin-karp): ya usaste una ventana fija sin saberlo.
+
+¿Y el **máximo**? Al entrar es fácil. Pero si sale el máximo, ¿cuál es el siguiente? Con un número no basta. Eso se resuelve con una cola monótona, en la [sección 59](/patrones-de-entrevista/pila-y-cola-monotonas/cola-monotona).
+
+## Cómo reconocerlo
+
+«**k seguidos**», «cada 7 días», «todos los trozos de largo k». La palabra clave es **seguidos**. Si se pueden elegir salteados, no es una ventana.
+
+## Inténtalo
+
+¿Dónde aparece un [anagrama](/cadenas/problemas-con-cadenas/anagramas) de «abc» dentro de «cbaxabc»? Los anagramas miden lo mismo que la palabra: ventana fija de 3, con una cuenta por letra.
+
+<Construyelo ejercicio="anagramas-dentro" pide="Lleva la cuenta de letras de la ventana y compárala con la de la palabra. Compararlas cuesta 26, no k." />
+
+## Dudas frecuentes
+
+**¿Y si k es mayor que la lista?** No hay ninguna ventana. El código de la lección lo da por supuesto; en una entrevista, pregúntalo y devuelve lo acordado.
+
+**¿Con decimales?** Sumar y restar millones de veces acumula pequeños errores. Si importa, vuelve a sumar la ventana entera de vez en cuando.
+
+<Ojo>
+
+**La primera ventana también cuenta.** Si empiezas con `mejor = 0` y solo comparas dentro del ciclo, te saltas la primera. Y con todos negativos, 0 sería mentira.
+
+</Ojo>
+
+## En resumen
+
+- **Entra uno, sale otro**: `O(1)` por paso.
+- La primera se calcula entera.
+- Solo para elementos **seguidos**.

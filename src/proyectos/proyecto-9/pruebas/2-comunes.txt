@@ -1,0 +1,10 @@
+> carga extra/barrio.txt
+13 personas, 15 amistades, 12 seguimientos
+> comunes ana diego
+bruno carla
+> comunes ana hugo
+ninguna
+> comunes elena hugo
+fabio gema
+> comunes ana nadie
+no conozco a nadie

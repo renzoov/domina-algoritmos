@@ -1,0 +1,111 @@
+---
+minutos: 11
+resumen: "La misma expresión, ocho lenguajes y dos clases de motor. Qué escribir en el tuyo y qué puedes esperar."
+preguntas:
+  - pregunta: "¿Qué lenguajes garantizan tiempo lineal por defecto?"
+    opciones:
+      - texto: "Python y Java"
+      - texto: "Go, y Rust con la caja regex"
+        bien: true
+      - texto: "JavaScript y PHP"
+    explica: "Sus motores siguen todos los caminos a la vez."
+  - pregunta: "¿Qué pierden a cambio?"
+    opciones:
+      - texto: "Las referencias a un grupo anterior, como \\1"
+        bien: true
+      - texto: "Los corchetes"
+      - texto: "El asterisco"
+    explica: "Eso necesita recordar un texto, y un autómata no puede."
+  - pregunta: "¿Por qué se compila la expresión fuera del ciclo?"
+    opciones:
+      - texto: "Para que sea más corta"
+      - texto: "Porque dentro no funciona"
+      - texto: "Porque construir el autómata cuesta, y sirve para muchos textos"
+        bien: true
+    explica: "Se construye una vez y se usa mil."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tienes «del 2026-12-25 al 2027-01-06» y quieres las fechas sueltas, y el mismo texto con el día delante. A mano son treinta líneas. Con una expresión regular, dos.
+
+## Míralo paso a paso
+
+Lee estas tres expresiones pieza a pieza:
+
+<Dibujo id="aut-piezas" />
+
+## El código
+
+<ElCodigo algoritmo="automata-lenguaje" />
+
+La expresión es la misma en todos: cuatro cifras, un guion, dos, un guion, dos. Los **paréntesis** tienen un segundo trabajo: guardan lo que encajó en ellos. El 1 es el año, el 2 el mes y el 3 el día. Al reemplazar, `$3/$2/$1` los pone en otro orden.
+
+Rust es la excepción. Su biblioteca estándar no trae expresiones regulares, y casi todo el mundo usa la caja `regex`. El ejemplo lo hace a mano, para que veas qué se ahorra.
+
+## Los dos tipos de motor
+
+| Lenguaje | Motor | ¿Tiempo garantizado? |
+|---|---|---|
+| Go | Autómata | **Sí** |
+| Rust, caja `regex` | Autómata | **Sí** |
+| C# | Retroceso; con `NonBacktracking`, autómata | Si lo pides |
+| Python | Retroceso | No |
+| JavaScript y TypeScript | Retroceso | No |
+| Java | Retroceso | No |
+| PHP | Retroceso, con un máximo de pasos | No: si lo pasa, falla |
+
+En C# puedes además poner un tiempo máximo al crear la expresión. En PHP, `preg_match` devuelve `false` si se pasa del límite: no lo confundas con «no encaja», que es 0.
+
+A cambio, los de autómata no aceptan **referencias** como `\1`, ni mirar hacia delante con `(?=…)`.
+
+## Las piezas de cada día
+
+| Pieza | Encaja con |
+|---|---|
+| `.` | Cualquier carácter, menos el salto de línea |
+| `\d`, `\w`, `\s` | Cifra; letra, cifra o _; espacio |
+| `[abc]`, `[^abc]` | Una de esas; ninguna de esas |
+| `+`, `*`, `?`, `{2,4}` | 1 o más, 0 o más, 0 o 1, de 2 a 4 |
+| `^`, `$` | Principio y final |
+| `\.` | Un punto de verdad |
+
+### Encajar todo o encontrar dentro
+
+Es la confusión más habitual. `\d{4}` **encuentra** cuatro cifras dentro de «tel. 123456». Si quieres que el texto **entero** sea eso, ponle los extremos: `^\d{4}$`. Python tiene `fullmatch`, y en Java `matches` ya comprueba todo.
+
+### Glotonas y perezosas
+
+En `<b>uno</b> y <b>dos</b>`, la expresión `<b>.*</b>` encuentra… todo, desde el primer `<b>` hasta el último `</b>`. El asterisco toma **lo máximo posible**. Con `.*?` toma **lo mínimo**, y encuentra las dos por separado.
+
+## Inténtalo
+
+<Construyelo ejercicio="es-una-hora" pide="Una expresión con principio y final. Las horas tienen dos formas: de 00 a 19, y de 20 a 23." />
+
+## Cuándo no usarlas
+
+- **Buscar un texto fijo**: usa la función de buscar. Más rápida y más clara.
+- **HTML, JSON o código**: tienen partes dentro de partes, y eso un autómata no lo cuenta. Usa un analizador.
+- **Correos perfectos**: la norma es enorme. Comprueba que haya una @ con algo a cada lado, y manda un mensaje de confirmación.
+
+## Dudas frecuentes
+
+**¿`\d` son solo del 0 al 9?** Depende. En Python y C# incluye las cifras de otros alfabetos. Por eso el ejemplo de C# usa `[0-9]`, y el de Python, `re.ASCII`.
+
+**¿Y `\w` con la ñ?** En JavaScript y Java, por defecto, la ñ no entra. En Python y C#, sí.
+
+<Ojo>
+
+**En JavaScript, una expresión con `g` recuerda dónde se quedó.** Si llamas dos veces a `test` con la misma, la segunda empieza a mitad del texto y puede decir que no. Para comprobar, úsala sin la `g`.
+
+</Ojo>
+
+## En resumen
+
+- La misma expresión sirve en casi todos. Cambia el **motor**.
+- **Go y Rust**: tiempo garantizado. Los demás, con cuidado.
+- Compila **una vez**, y pon `^` y `$` si quieres el texto entero.

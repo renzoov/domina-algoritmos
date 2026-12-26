@@ -1,0 +1,109 @@
+---
+minutos: 45
+resumen: "El problema que más nervios da, con un orden de frases que casi lo resuelve solo."
+preguntas:
+  - pregunta: "¿Qué frase abre una solución de programación dinámica?"
+    opciones:
+      - texto: "«Llamo f(i) a…» y qué significa exactamente"
+        bien: true
+      - texto: "«Creo que es una tabla»"
+      - texto: "«Esto es difícil»"
+    explica: "Con el estado claro, el paso se ve."
+  - pregunta: "¿Cómo encuentras el paso?"
+    opciones:
+      - texto: "Mirando el código de otros"
+      - texto: "Preguntando cuál fue la última decisión"
+        bien: true
+      - texto: "Probando fórmulas"
+    explica: "Las opciones de la última decisión son los términos de la suma o del máximo."
+  - pregunta: "¿Qué suele fallar en este tipo de problemas?"
+    opciones:
+      - texto: "El lenguaje"
+      - texto: "Los casos base y los datos que no valen"
+        bien: true
+      - texto: "El reloj"
+    explica: "Aquí, los ceros."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Simulacro from '../../../../components/leccion/Simulacro.astro';
+
+## Cómo va
+
+Antes de empezar, recuerda el orden: **estado, paso, base, costo**. Si te quedas en blanco, escribe la recursión sin preocuparte de lo que tarda. Después se arregla.
+
+<Simulacro ejercicio="mensajes-cifrados" enunciado="Un mensaje cambia cada letra por su número: A es 1, B es 2… y Z es 26. Todo se escribe seguido, sin separaciones, así que un mismo mensaje se puede leer de varias maneras. Dadas las cifras, ¿de cuántas maneras se puede leer? Ninguna letra empieza por 0." />
+
+---
+
+## La entrevista resuelta
+
+**Entender.** «Con 12 hay dos: AB, o L. Con 06, ninguna: 0 no es letra y 06 no se escribe así. ¿Puede llegar vacío? Digamos que no. ¿Muy largo? Hasta cien cifras: entonces no puedo probar todas las maneras.»
+
+**Pensar.** «Directo, con recursión: tomo una cifra o tomo dos, y sigo. Son dos ramas cada vez: 2ⁿ.»
+
+«¿Se repite algo? Después de leer 2, 2 o de leer 22, me queda **el mismo resto**. Sí. Programación dinámica.»
+
+- **Estado**: f(i), de cuántas maneras se leen las **primeras i** cifras.
+- **Paso**: ¿cuál fue la última letra? Si ocupa una cifra y no es 0, sumo f(i − 1). Si ocupa dos y están entre 10 y 26, sumo f(i − 2).
+- **Base**: f(0) = 1. Una manera de no leer nada.
+- **Costo**: n estados, dos opciones: O(n).
+
+**Un ejemplo antes de escribir**, con 2101:
+
+| i | Cifra | Sola | Con la anterior | f(i) |
+|---|---|---|---|---|
+| 0 | | | | 1 |
+| 1 | 2 | sí: 1 | | 1 |
+| 2 | 1 | sí: 1 | 21: 1 | 2 |
+| 3 | 0 | no | 10: f(1) = 1 | 1 |
+| 4 | 1 | sí: 1 | 01: no | **1** |
+
+**Escribir.** «Solo uso los dos anteriores: dos variables.»
+
+```text
+antes = 1 (f(i-2)), ahora = 1 si la primera no es 0, si no 0
+para i desde la segunda cifra:
+    nuevo = 0
+    si la cifra no es 0: nuevo += ahora
+    si las dos últimas forman de 10 a 26: nuevo += antes
+    antes = ahora; ahora = nuevo
+devuelve ahora
+```
+
+**Probar.** «226: 1, después 2 (2-2, 22), después 2 + 1 = 3. Correcto. 06: ahora = 0; el 6 suma 0; 06 no está entre 10 y 26: 0. 130: el 0 no va solo y 30 no vale: 0.»
+
+**Cerrar.** «O(n) de tiempo y O(1) de memoria.»
+
+## Compara
+
+- El estado se dijo en **una frase completa**. «Las primeras i cifras» evita dudar después entre i e i − 1.
+- El paso salió de preguntar por la **última** letra, no por la primera.
+- La tabla pequeña se hizo **antes** del código. Dos minutos que ahorran diez.
+
+¿Notas algo familiar? Sin los ceros ni el 26, es Fibonacci: con 1111111111 salen 89. Decirlo está muy bien; darlo por hecho, no.
+
+Está en [el banco](/problemas/mensajes-cifrados).
+
+## Si no te sale el estado
+
+Tres preguntas que desatascan:
+
+1. ¿Cuál fue la **última** decisión?
+2. Si alguien siguiera desde aquí, ¿qué necesitaría **saber**?
+3. ¿Qué respuesta me gustaría tener ya hecha para un problema **un poco más pequeño**?
+
+## Dudas frecuentes
+
+**¿Y si solo llego a la recursión con memoria?** Es una solución completa, con el mismo costo. Di que se puede pasar a tabla para ahorrar pila.
+
+<Ojo>
+
+**f(0) = 1 sorprende.** Pero si pones 0, todo da cero. Cuando la base te haga dudar, calcula a mano f(1) y f(2) y mira qué base los hace salir.
+
+</Ojo>
+
+## En resumen
+
+- **Estado, paso, base, costo**, en voz alta y en orden.
+- Pregunta por la **última** decisión.
+- Una tabla pequeña a mano, antes de escribir.

@@ -1,0 +1,157 @@
+%% python
+import heapq
+
+def aviso(n, cables, inicio):
+    sale = [[] for _ in range(n)]
+    for a, b, t in cables:
+        sale[a].append((b, t))
+    llega, cola = {}, [(0, inicio)]
+    while cola:
+        t, x = heapq.heappop(cola)          # Dijkstra: siempre el que antes lo recibe
+        if x in llega:
+            continue
+        llega[x] = t
+        for y, tarda in sale[x]:
+            heapq.heappush(cola, (t + tarda, y))
+    return max(llega.values()) if len(llega) == n else -1
+%% javascript
+function aviso(n, cables, inicio) {
+  const llega = Array(n).fill(Infinity), listo = new Set();
+  llega[inicio] = 0;
+  while (listo.size < n) { // Dijkstra sin montículo: O(n²)
+    let x = -1;
+    for (let i = 0; i < n; i++) if (!listo.has(i) && (x < 0 || llega[i] < llega[x])) x = i;
+    listo.add(x);
+    for (const [a, b, t] of cables) if (a === x) llega[b] = Math.min(llega[b], llega[x] + t);
+  }
+  const ultimo = Math.max(...llega);
+  return ultimo === Infinity ? -1 : ultimo;
+}
+%% typescript
+function aviso(n: number, cables: number[][], inicio: number): number {
+  const llega: number[] = Array(n).fill(Infinity), listo = new Set<number>();
+  llega[inicio] = 0;
+  while (listo.size < n) {                  // Dijkstra sin montículo: O(n²)
+    let x = -1;
+    for (let i = 0; i < n; i++) if (!listo.has(i) && (x < 0 || llega[i] < llega[x])) x = i;
+    listo.add(x);
+    for (const [a, b, t] of cables) if (a === x) llega[b] = Math.min(llega[b], llega[x] + t);
+  }
+  const ultimo = Math.max(...llega);
+  return ultimo === Infinity ? -1 : ultimo;
+}
+%% java
+import java.util.*;
+
+static int aviso(int n, int[][] cables, int inicio) {
+    var sale = new ArrayList<List<int[]>>();
+    for (int i = 0; i < n; i++) sale.add(new ArrayList<>());
+    for (int[] c : cables) sale.get(c[0]).add(c);
+    var visto = new boolean[n];
+    var cola = new PriorityQueue<int[]>((a, b) -> a[0] - b[0]);     // [cuándo, nodo]
+    cola.add(new int[]{0, inicio});
+    int faltan = n;
+    while (!cola.isEmpty()) {
+        int[] p = cola.poll();              // Dijkstra: siempre el que antes lo recibe
+        if (visto[p[1]]) continue;
+        visto[p[1]] = true;
+        if (--faltan == 0) return p[0];     // este era el último
+        for (int[] c : sale.get(p[1])) cola.add(new int[]{p[0] + c[2], c[1]});
+    }
+    return -1;
+}
+%% csharp
+static int Aviso(int n, int[][] cables, int inicio)
+{
+    var sale = cables.ToLookup(c => c[0]);
+    var vistos = new HashSet<int>();
+    var cola = new PriorityQueue<int, int>([(inicio, 0)]);
+    while (cola.TryDequeue(out int x, out int t))   // Dijkstra: siempre el que antes lo recibe
+    {
+        if (!vistos.Add(x)) continue;
+        if (vistos.Count == n) return t;            // este era el último
+        foreach (var c in sale[x]) cola.Enqueue(c[1], t + c[2]);
+    }
+    return -1;
+}
+%% go
+import "container/heap"
+
+type cola [][2]int // {cuándo, nodo}
+
+func (c cola) Len() int           { return len(c) }
+func (c cola) Less(i, j int) bool { return c[i][0] < c[j][0] }
+func (c cola) Swap(i, j int)      { c[i], c[j] = c[j], c[i] }
+func (c *cola) Push(x any)        { *c = append(*c, x.([2]int)) }
+func (c *cola) Pop() any {
+	n := len(*c) - 1
+	x := (*c)[n]
+	*c = (*c)[:n]
+	return x
+}
+
+func aviso(n int, cables [][]int, inicio int) int {
+	sale := make([][][]int, n)
+	for _, c := range cables {
+		sale[c[0]] = append(sale[c[0]], c)
+	}
+	vistos, espera := map[int]bool{}, &cola{{0, inicio}}
+	for espera.Len() > 0 {
+		p := heap.Pop(espera).([2]int) // Dijkstra: siempre el que antes lo recibe
+		t, x := p[0], p[1]
+		if vistos[x] {
+			continue
+		}
+		vistos[x] = true
+		if len(vistos) == n { // este era el último
+			return t
+		}
+		for _, c := range sale[x] {
+			heap.Push(espera, [2]int{t + c[2], c[1]})
+		}
+	}
+	return -1
+}
+%% rust
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+fn aviso(n: i32, cables: &[Vec<i32>], inicio: i32) -> i32 {
+    let mut sale = vec![vec![]; n as usize];
+    for c in cables {
+        sale[c[0] as usize].push((c[1] as usize, c[2]));
+    }
+    let mut visto = vec![false; n as usize];
+    let mut faltan = n;
+    let mut cola = BinaryHeap::from([Reverse((0, inicio as usize))]);
+    while let Some(Reverse((t, x))) = cola.pop() { // Dijkstra: siempre el que antes lo recibe
+        if visto[x] {
+            continue;
+        }
+        visto[x] = true;
+        faltan -= 1;
+        if faltan == 0 {
+            return t;                       // este era el último
+        }
+        for &(y, tarda) in &sale[x] {
+            cola.push(Reverse((t + tarda, y)));
+        }
+    }
+    -1
+}
+%% php
+function aviso(int $n, array $cables, int $inicio): int {
+    $sale = array_fill(0, $n, []);
+    foreach ($cables as [$a, $b, $t]) $sale[$a][] = [$b, $t];
+    $vistos = [];
+    $cola = new SplMinHeap();               // compara listas: primero el tiempo
+    $cola->insert([0, $inicio]);
+    while (!$cola->isEmpty()) {
+        [$t, $x] = $cola->extract();        // Dijkstra: siempre el que antes lo recibe
+        if (isset($vistos[$x])) continue;
+        $vistos[$x] = true;
+        if (count($vistos) === $n) return $t; // este era el último
+        foreach ($sale[$x] as [$y, $tarda]) $cola->insert([$t + $tarda, $y]);
+    }
+    return -1;
+}

@@ -1,0 +1,66 @@
+---
+// La lista del banco de problemas, con filtros por patrón, dificultad y estado. «dificultad» deja solo una.
+import { DIFICULTADES, PATRONES, type Dificultad } from '../../data/problemas';
+import { PROBLEMAS } from '../../lib/problemas';
+interface Props { dificultad?: Dificultad }
+const { dificultad } = Astro.props;
+const lista = PROBLEMAS.filter((p) => !dificultad || p.dificultad === dificultad);
+const patrones = Object.entries(PATRONES).filter(([k]) => lista.some((p) => p.patron === k));
+---
+<div class="banco" data-banco>
+  <div class="filtros">
+    <label>Patrón<select data-f="patron"><option value="">Todos</option>{patrones.map(([k, v]) => <option value={k}>{v}</option>)}</select></label>
+    {!dificultad && <label>Dificultad<select data-f="dificultad"><option value="">Todas</option>{Object.entries(DIFICULTADES).map(([k, v]) => <option value={k}>{v}</option>)}</select></label>}
+    <label>Estado<select data-f="estado"><option value="">Todos</option><option value="nuevo">Sin hacer</option><option value="hecho">Resueltos</option><option value="toca">Toca repasar</option></select></label>
+    <button type="button" data-azar>Uno al azar</button>
+  </div>
+  <p class="cuenta" role="status" data-cuenta></p>
+  <ol>
+    {lista.map((p) => (
+      <li data-id={p.id} data-patron={p.patron} data-dificultad={p.dificultad}>
+        <a href={`/problemas/${p.id}`}><i class="n">{p.n}</i><span class="t"><b>{p.titulo}</b>{p.ingles && <small lang="en">{p.ingles}</small>}</span><span class="p">{PATRONES[p.patron]}</span><span class={`d ${p.dificultad}`}>{DIFICULTADES[p.dificultad]}</span><span class="e" data-estado></span></a>
+      </li>
+    ))}
+  </ol>
+</div>
+<script>
+  import { AL_REPASAR, DOMINADO, leerRepasos, toca } from '../../scripts/repaso';
+  document.querySelectorAll<HTMLElement>('[data-banco]').forEach((b) => {
+    const filas = [...b.querySelectorAll<HTMLElement>('li')], filtros = [...b.querySelectorAll<HTMLSelectElement>('[data-f]')], cuenta = b.querySelector('[data-cuenta]')!, azar = b.querySelector<HTMLButtonElement>('[data-azar]')!;
+    const pinta = () => {
+      const r = leerRepasos(), f = Object.fromEntries(filtros.map((s) => [s.dataset.f!, s.value]));
+      let hechos = 0;
+      for (const l of filas) {
+        const x = r[`p:${l.dataset.id}`], hoy = toca(x);
+        if (x) hechos++;
+        l.querySelector('[data-estado]')!.textContent = !x ? '' : hoy ? '↻ Toca repasar' : x.n >= DOMINADO ? '★ Dominado' : '✓ Resuelto';
+        l.hidden = !!(f.patron && l.dataset.patron !== f.patron) || !!(f.dificultad && l.dataset.dificultad !== f.dificultad) || (f.estado === 'nuevo' && !!x) || (f.estado === 'hecho' && !x) || (f.estado === 'toca' && !hoy);
+      }
+      const ven = filas.filter((l) => !l.hidden).length;
+      cuenta.textContent = ven ? `${ven} ${ven === 1 ? 'problema' : 'problemas'} a la vista. Llevas ${hechos} de ${filas.length} resueltos.` : 'Ningún problema cumple esos filtros.';
+      azar.disabled = !ven;
+    };
+    filtros.forEach((s) => { s.onchange = pinta; });
+    azar.onclick = () => { const v = filas.filter((l) => !l.hidden); location.href = v[Math.floor(Math.random() * v.length)].querySelector('a')!.href; };
+    document.addEventListener(AL_REPASAR, pinta);
+    addEventListener('pageshow', pinta);
+    pinta();
+  });
+</script>
+<style>
+  .banco { margin: 18px 0; }
+  .filtros { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+  label { display: grid; gap: 4px; font-weight: 600; }
+  .cuenta { margin: 16px 0 10px; color: var(--violeta-texto); font-weight: 600; }
+  ol { margin: 0; padding: 0; list-style: none; border: 1px solid var(--borde); background: var(--panel); }
+  li + li { border-top: 1px solid var(--borde); }
+  a { display: grid; grid-template-columns: 46px minmax(0, 1fr) 190px 74px 132px; gap: 12px; align-items: center; min-height: 56px; padding: 8px 16px; text-decoration: none; line-height: 1.3; }
+  a:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--lima) 12%, transparent); }
+  .n { font: 900 1.25rem/1 var(--titulo); color: var(--violeta-texto); }
+  .t b { display: block; } small { font-size: .88rem; color: var(--texto2); }
+  .p { color: var(--texto2); font-size: .95rem; }
+  .d { font-weight: 700; } .facil { color: var(--lima); } .medio { color: #ffd500; } .dificil { color: #ff7cc4; }
+  .e { font-weight: 700; color: var(--celeste); font-size: .94rem; }
+  .banco { container-type: inline-size; }
+  @container (max-width: 700px) { a { grid-template-columns: 38px minmax(0, 1fr) auto; } .p { display: none; } .e:not(:empty) { grid-column: 2 / -1; } .e:empty { display: none; } }
+</style>

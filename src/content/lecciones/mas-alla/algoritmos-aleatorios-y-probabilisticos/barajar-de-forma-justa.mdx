@@ -1,0 +1,115 @@
+---
+minutos: 12
+resumen: "Una letra de diferencia en el código decide si tu baraja es justa o hace trampas. Y se puede demostrar contando."
+preguntas:
+  - pregunta: "¿Entre cuántos puestos elige la baraja justa en el primer paso, con n cartas?"
+    opciones:
+      - texto: "n"
+        bien: true
+      - texto: "n − 1"
+      - texto: "2"
+    explica: "Y en el siguiente, entre n − 1. Nunca vuelve atrás."
+  - pregunta: "¿Por qué falla elegir siempre entre los n puestos?"
+    opciones:
+      - texto: "Porque tarda más"
+      - texto: "Porque nⁿ suertes no se reparten por igual entre n! órdenes"
+        bien: true
+      - texto: "Porque repite cartas"
+    explica: "27 entre 6 no es exacto."
+  - pregunta: "Ordenar con una comparación al azar, ¿es una buena baraja?"
+    opciones:
+      - texto: "Sí, es lo más corto"
+      - texto: "No: unos órdenes salen mucho más que otros"
+        bien: true
+      - texto: "Solo con listas grandes"
+    explica: "Y la función de ordenar espera respuestas coherentes."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Barajar es dejar las cartas en un orden al azar en el que **todos los órdenes sean igual de probables**. Con 3 cartas hay 6 órdenes: cada uno, una vez de cada seis.
+
+Aquí tienes dos formas de hacerlo. Las dos cambian cartas al azar y las dos **parecen** barajar bien:
+
+1. Para cada puesto, cámbialo con **cualquier** puesto.
+2. Para cada puesto, cámbialo con uno **de los que quedan**: él mismo o los siguientes.
+
+Una hace trampas. ¿Cuál?
+
+## Míralo paso a paso
+
+<Dibujo id="aza-baraja" />
+
+## La idea
+
+No hace falta tirar los dados un millón de veces. Con 3 cartas se pueden recorrer **todas las suertes posibles** y contar a qué orden lleva cada una.
+
+- La primera forma tiene 3 × 3 × 3 = **27** suertes. Hay 6 órdenes. 27 entre 6 **no es exacto**: es imposible que todos salgan igual.
+- La segunda tiene 3 × 2 × 1 = **6** suertes, una para cada orden.
+
+La segunda es la justa. Es el método de **Fisher y Yates**, de 1938, que se hacía con papel y lápiz. La versión para computadora, con cambios en el sitio, la publicó **Richard Durstenfeld** en 1964. Ya la usaste en [números aleatorios](/tecnicas-de-diseno/algoritmos-con-numeros/numeros-aleatorios); aquí ves **por qué** es así.
+
+## El código
+
+<ElCodigo algoritmo="azar-baraja" />
+
+Este programa no baraja: recorre todas las suertes y cuenta. La única diferencia entre las dos barajas es la línea de `desde`.
+
+| Orden | 123 | 132 | 213 | 231 | 312 | 321 |
+|---|---|---|---|---|---|---|
+| Tramposa | 4 | 5 | 5 | 5 | 4 | 4 |
+| Justa | 1 | 1 | 1 | 1 | 1 | 1 |
+
+## Por qué la justa es justa
+
+Piensa en una bolsa. Sacas una carta entre 3, y va al primer puesto. Quedan 2: sacas una, al segundo. La que queda, al tercero.
+
+La probabilidad de un orden concreto es 1/3 × 1/2 × 1/1 = **1/6**. Y es la misma para todos, porque la cuenta no mira **qué** cartas son. El intercambio es solo la forma de tener la bolsa y lo ya sacado en la misma lista.
+
+Con más cartas la trampa empeora. Con 52 hay 52! órdenes, un número de 68 cifras, y la tramposa favorece unos sobre otros.
+
+## Cuánto cuesta
+
+`O(n)` tiempo y `O(1)` memoria. No hay nada que ganar haciéndolo mal.
+
+## El dado también puede hacer trampas
+
+Falta una pieza: elegir un número entre `c` opciones. Lo normal es coger un número al azar grande y quedarse con el **resto**. Si el número va de 0 a 7 y quieres 6 opciones:
+
+| Número | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|---|---|---|---|---|---|---|---|---|
+| Resto entre 6 | 0 | 1 | 2 | 3 | 4 | 5 | **0** | **1** |
+
+El 0 y el 1 salen el **doble**. La solución es **rechazar**: si sale 6 o 7, se tira otra vez.
+
+Con números hasta dos mil millones y seis opciones, el sesgo es minúsculo y no se nota. En un casino o en criptografía, sí importa.
+
+## Inténtalo
+
+Un dado justo a partir de números del 0 al 7.
+
+<Construyelo ejercicio="dado-justo" pide="Recorre los números. Menor que caras: suma 1 y apúntalo. Si no, sáltalo." />
+
+## Dudas frecuentes
+
+**¿Y ordenar con una comparación al azar?** Es un truco muy visto: `lista.sort(() => Math.random() - 0.5)`. **No lo uses.** Los elementos tienden a quedarse cerca de donde estaban, y el resultado depende de cómo ordene cada lenguaje.
+
+**¿Puedo asignar un número al azar a cada carta y ordenar por él?** Sí, eso es justo, salvo empates. Cuesta `O(n log n)` en vez de `O(n)`.
+
+**¿Y las funciones del lenguaje?** Son Fisher-Yates bien hecho. Úsalas.
+
+<Ojo>
+
+**La semilla limita la baraja.** Un generador con semilla de 32 bits solo puede dar unos 4.300 millones de barajas distintas, de las 52! que existen. Para juegos con dinero hace falta un generador **criptográfico**.
+
+</Ojo>
+
+## En resumen
+
+- Elige solo entre **los que quedan**.
+- Si las suertes no se reparten entre los órdenes, **no puede** ser justa.
+- El resto de dividir también sesga: **rechaza** y repite.

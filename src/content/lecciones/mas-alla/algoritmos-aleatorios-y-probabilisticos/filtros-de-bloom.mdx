@@ -1,0 +1,116 @@
+---
+minutos: 13
+resumen: "Ya sabes cómo funciona un filtro de Bloom. Ahora, a diseñarlo: cuántos bits, cuántas funciones y cuándo se queda pequeño."
+preguntas:
+  - pregunta: "¿Cuántos bits por elemento hacen falta para un 1 % de falsas alarmas?"
+    opciones:
+      - texto: "Uno"
+      - texto: "Unos diez"
+        bien: true
+      - texto: "Los que ocupe el elemento"
+    explica: "Da igual que guardes palabras o vídeos."
+  - pregunta: "¿Qué pasa si metes el doble de elementos de los previstos?"
+    opciones:
+      - texto: "Da error"
+      - texto: "Sube mucho la falsa alarma"
+        bien: true
+      - texto: "Empieza a olvidar los primeros"
+    explica: "Nunca olvida: el problema es que dice «quizá» a todo."
+  - pregunta: "Con el tamaño bien elegido, ¿cómo de lleno queda el filtro?"
+    opciones:
+      - texto: "A la mitad"
+        bien: true
+      - texto: "Casi vacío"
+      - texto: "Lleno"
+    explica: "Es el punto en el que cada bit da más información."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+En [filtro de Bloom](/arboles/mas-estructuras/filtro-de-bloom) viste la idea: unos bits y varias funciones hash. Dice «**no está**, seguro» o «**quizá** está». Si no la recuerdas, repásala antes.
+
+Quedaba la pregunta práctica. Vas a guardar mil direcciones y aceptas una falsa alarma de cada cien. ¿**Cuántos bits**? ¿**Cuántas funciones**?
+
+## Míralo paso a paso
+
+<Dibujo id="aza-bloom" />
+
+## La idea
+
+Una falsa alarma ocurre cuando las k casillas de alguien que no está resultan estar **todas encendidas**. Si está encendida una parte p del filtro, la probabilidad es, más o menos, p multiplicado k veces.
+
+Hay un tira y afloja con k:
+
+- **Pocas funciones**: es fácil que coincidan todas por casualidad.
+- **Muchas funciones**: cada elemento enciende muchos bits y el filtro se llena enseguida.
+
+El punto justo deja el filtro **medio lleno**. Ahí cada función es como tirar una moneda, y la falsa alarma es un medio multiplicado k veces. Con 7 funciones: 1 de cada 128, algo menos del 1 %.
+
+## Las dos fórmulas
+
+Con n elementos y una falsa alarma f:
+
+- bits = n × ln(1 / f) / (ln 2)²
+- funciones = (bits / n) × ln 2
+
+No hay que aprenderlas. Sí conviene recordar esta tabla:
+
+| Falsa alarma | Bits por elemento | Funciones |
+|---|---|---|
+| 10 % | 4,8 | 3 |
+| 1 % | 9,6 | 7 |
+| 0,1 % | 14,4 | 10 |
+| 0,01 % | 19,2 | 13 |
+
+Cada **diez veces menos** error cuesta unos **5 bits más** por elemento. Y no importa si el elemento es una palabra o una película: no se guarda.
+
+## El código
+
+<ElCodigo algoritmo="azar-bloom" />
+
+Mil elementos al 1 % son 9.586 bits: **1,2 kB**. Mil direcciones web enteras ocuparían unas cincuenta veces más.
+
+## Siete funciones con dos
+
+¿Hay que inventar siete funciones hash? No. Calcula **dos**, h1 y h2, y saca las demás así: h1, h1 + h2, h1 + 2 × h2… Es lo que hace `casillas`. Con h1 = 5, h2 = 7 y 20 bits: 5, 12, 19 y 26, que da la vuelta y es 6.
+
+Adam Kirsch y Michael Mitzenmacher demostraron en 2006 que la falsa alarma se queda prácticamente igual.
+
+## Dónde se usa de verdad
+
+- **Bases de datos** como Cassandra o RocksDB guardan los datos en muchos archivos. Antes de abrir uno, preguntan a su filtro. «No está» ahorra una lectura de disco, que es lentísima.
+- **Cachés**: no guardar algo hasta la **segunda** vez que se pide. Un filtro recuerda quién ya vino una vez.
+
+El patrón es siempre el mismo: algo **pequeño y rápido** delante de algo **lento**, cuando la respuesta suele ser «no».
+
+## Inténtalo
+
+El filtro normal no puede **borrar**: un bit puede ser de varios. Cámbialo por un **contador** y sí se puede.
+
+<Construyelo ejercicio="bloom-que-borra" pide="Meter suma 1 en cada posición; quitar resta 1. Está «quizá» si ninguna es 0." />
+
+El precio: contadores de 4 bits en vez de 1, cuatro veces más memoria.
+
+## Dudas frecuentes
+
+**¿Se puede agrandar un filtro lleno?** No: haría falta volver a meter todos los elementos, y no los tiene. O se prevé el tamaño, o se añade otro filtro al lado y se pregunta a los dos.
+
+**¿Se pueden juntar dos filtros?** Sí, si tienen el mismo tamaño y funciones: un «o» bit a bit. Equivale a haber metido todos en uno.
+
+**¿Hay algo mejor?** Los filtros **cuckoo**, de 2014, permiten borrar y con errores muy bajos ocupan menos. Bloom sigue ganando en sencillez.
+
+<Ojo>
+
+**Quitar algo que nunca metiste estropea el filtro con contadores.** Restas a casillas de otros, y entonces sí puede decir «no está» de algo que **está**. Se pierde la única garantía.
+
+</Ojo>
+
+## En resumen
+
+- **10 bits** por elemento, 1 % de falsas alarmas.
+- Lo mejor es que quede **medio lleno**.
+- **Dos** hashes bastan para fabricar los demás.

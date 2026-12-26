@@ -1,0 +1,10 @@
+tarea idea 4
+tarea textos 10 idea
+tarea diseno 16 idea
+tarea fotos 6 diseno
+tarea maqueta 20 diseno
+tarea servidor 8 idea
+tarea datos 12 servidor
+tarea montar 15 maqueta datos textos
+tarea probar 8 montar fotos
+tarea publicar 2 probar

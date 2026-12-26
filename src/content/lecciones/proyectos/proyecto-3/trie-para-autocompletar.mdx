@@ -1,0 +1,95 @@
+---
+minutos: 13
+resumen: "Escribes «arb» y aparece «árbol». Un árbol de letras baja hasta donde vas y enseña lo que cuelga de ahí."
+preguntas:
+  - pregunta: "¿Qué cuesta llegar al nodo de un prefijo de 4 letras?"
+    opciones:
+      - texto: "4 pasos, haya las palabras que haya"
+        bien: true
+      - texto: "Depende de cuántas palabras hay"
+      - texto: "O(log n)"
+    explica: "Una letra, un paso."
+  - pregunta: "¿Cómo se sabe que en un nodo acaba una palabra?"
+    opciones:
+      - texto: "Porque no tiene hijos"
+      - texto: "Porque su contador es mayor que cero"
+        bien: true
+      - texto: "Porque es una vocal"
+    explica: "«arbol» acaba y a la vez sigue en «arboles»."
+  - pregunta: "¿En qué orden se sugieren?"
+    opciones:
+      - texto: "Primero las más usadas"
+        bien: true
+      - texto: "Por longitud"
+      - texto: "Como salgan"
+    explica: "Es lo que la gente espera."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+La persona ha escrito `arb`. Tienes que sugerir en menos de lo que tarda en pulsar otra tecla: unas **cien milésimas**, y mejor la mitad.
+
+Recorrer todas las palabras mirando si empiezan así funciona… hasta que hay un millón.
+
+## Míralo paso a paso
+
+<Dibujo id="trie-completar" />
+
+## La idea
+
+Un [trie](/arboles/tries/que-es-un-trie) es un árbol donde cada flecha es una **letra**. Todas las palabras que empiezan por `arb` cuelgan del mismo nodo. Así que:
+
+1. **Baja** letra a letra por el prefijo. Si falta alguna, no hay nada.
+2. **Recorre** todo lo que cuelga de ahí.
+3. **Ordena** por lo usadas que son y quédate con cinco.
+
+En cada nodo se guarda cuántas veces ha acabado ahí una palabra. Con `0`, es solo un lugar de paso.
+
+## El código
+
+<Parte proyecto="proyecto-3" parte="trie" />
+
+## En el programa
+
+<Consola proyecto="proyecto-3" prueba="2-completa" />
+
+En los tres documentos, «arbol» sale 2 veces, una en el primero y otra en el segundo; «arboles» y «arboleda», una. Por eso `completa arb` empieza por `arbol`, y las otras dos van por orden alfabético: `arboleda` antes que `arboles`.
+
+## Cuánto cuesta
+
+- Bajar: tantos pasos como letras. Nada.
+- Recorrer: tantos nodos como cuelguen. Con `arb`, unos pocos. Con `a`, **miles**.
+
+Justo cuando la persona ha escrito menos es cuando más trabajo hay. La solución es **guardar en cada nodo sus cinco mejores**, y actualizarlas al agregar. Cuesta memoria, y responder pasa a ser solo bajar.
+
+Hazlo como mejora: el resultado de la prueba 2 no debe cambiar.
+
+## Tu turno
+
+La orden `completa prefijo`: hasta **5** palabras separadas por espacios, de la más usada a la menos. Los empates, por orden alfabético. Si no hay, `nada`. Prueba 2.
+
+No olvides que `doc` ahora también tiene que meter cada palabra en el trie.
+
+## Dudas frecuentes
+
+**¿No bastaba con una lista ordenada y búsqueda binaria?** Para buscar, sí: las que empiezan por `arb` están seguidas. Es una solución muy buena si las palabras **no cambian**. El trie admite palabras nuevas en cualquier momento, y en la lección siguiente le sacaremos otro provecho.
+
+**¿Y completar la consulta entera, «gato ne…»?** Completa solo la **última** palabra. Mejor aún: mete en el trie las búsquedas enteras que hace la gente. Así sugieres frases.
+
+**¿Ocupa mucho?** Un nodo por letra, con su tabla de hijos. Bastante. Un [trie comprimido](/arboles/tries/tries-comprimidos) junta las cadenas sin ramas.
+
+<Ojo>
+
+**El prefijo también se normaliza.** Si la persona escribe `Árb`, tu trie solo conoce `arb`. En la prueba el prefijo ya viene limpio; en un programa de verdad, no.
+
+</Ojo>
+
+## En resumen
+
+- Baja por el **prefijo** y recorre lo que cuelga.
+- Un **contador** dice si ahí acaba una palabra, y cuánto se usa.
+- Si va lento con prefijos cortos, guarda **las mejores en cada nodo**.

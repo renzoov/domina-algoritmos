@@ -1,0 +1,4 @@
+> compara 2026 10
+dijkstra mira 46, a* mira 13, mismos metros
+> compara 2026 40
+dijkstra mira 762, a* mira 215, mismos metros

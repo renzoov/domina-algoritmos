@@ -1,0 +1,114 @@
+---
+minutos: 11
+resumen: "El lento y el rápido también sirven cuando no hay ninguna lista a la vista. Basta con que cada cosa lleve a otra."
+preguntas:
+  - pregunta: "¿Qué hace falta para poder usar el lento y el rápido?"
+    opciones:
+      - texto: "Que cada elemento lleve siempre a un único siguiente"
+        bien: true
+      - texto: "Que haya una lista enlazada"
+      - texto: "Que los valores estén ordenados"
+    explica: "La «flecha» puede ser una cuenta."
+  - pregunta: "¿Por qué el recorrido de los números acaba repitiéndose?"
+    opciones:
+      - texto: "Porque los números se acaban"
+      - texto: "Porque solo puede pasar por una cantidad limitada de números"
+        bien: true
+      - texto: "Porque siempre llega a 1"
+    explica: "Si hay pocos sitios y no paras de moverte, repites alguno."
+  - pregunta: "¿Qué ventaja tiene sobre guardar los vistos en un conjunto?"
+    opciones:
+      - texto: "Es más corto"
+      - texto: "Hace menos cuentas"
+      - texto: "Usa O(1) de memoria"
+        bien: true
+    explica: "En tiempo suele hacer algo más de trabajo."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Toma un número. Suma los **cuadrados de sus cifras**. Repite con el resultado.
+
+19 → 1² + 9² = 82 → 8² + 2² = 68 → 100 → 1 → 1 → 1…
+
+El 19 llega a **1** y ahí se queda. ¿Llegan todos? ¿Cómo sabes que uno **no va a llegar nunca**, si no puedes seguir para siempre?
+
+## Míralo paso a paso
+
+<Dibujo id="enl-feliz" />
+
+Prueba con el 4.
+
+## La idea
+
+En el enunciado no aparece ninguna lista enlazada. Pero cada número **lleva a otro**, y siempre al mismo. Eso es un nodo con su flecha.
+
+¿Y tiene final? No: siempre hay otro cuadrado que sumar. Entonces solo puede **dar vueltas**. Con tres cifras, lo máximo es 9² + 9² + 9² = 243. Los números no crecen sin límite: acaban atrapados por debajo de 243. Pasas una y otra vez por un sitio con pocas casillas, así que alguna se repite.
+
+La pregunta cambia: ¿el ciclo es **el del 1**, que se señala a sí mismo, u **otro**?
+
+En las [listas enlazadas](/estructuras-lineales/listas-enlazadas/puntero-lento-y-rapido) ya viste cómo se descubre un ciclo sin memoria: uno va de uno en uno, otro de dos en dos, y dentro del ciclo la distancia baja de uno en uno hasta que se encuentran.
+
+## El código
+
+<ElCodigo algoritmo="enlace-feliz" />
+
+Con el 19:
+
+| Vuelta | Lento | Rápido |
+|---|---|---|
+| inicio | 19 | 19 |
+| 1 | 82 | 68 |
+| 2 | 68 | 1 |
+| 3 | 100 | 1 |
+| 4 | **1** | **1** |
+
+Con el 4, los dos se encuentran otra vez en el 4. No es 1: no llega.
+
+## Por qué aquí se avanza antes de comparar
+
+Al principio los dos están en el **mismo sitio**. Si comparas antes de moverte, dirás que hay ciclo sin haber dado un paso. Por eso se usa un `do … while`, o se empieza con el rápido ya adelantado.
+
+## Cuánto cuesta
+
+Cada número grande baja enseguida a tres cifras. Desde ahí hay menos de 243 sitios. Es un número fijo de pasos, muy pequeño.
+
+En general, si hay `a` pasos hasta el ciclo y el ciclo mide `c`, el encuentro llega en menos de `a + c` pasos: **`O(n)`** de tiempo y **`O(1)`** de memoria.
+
+## Dónde se esconde este patrón
+
+- **Una lista de números que son posiciones**: `xs[i]` te dice dónde ir. Es el ejercicio de la próxima lección.
+- **Un juego con reglas fijas**: si el tablero se repite, se repetirá para siempre.
+- **Números al azar de mentira**: cada uno sale del anterior, así que tarde o temprano dan la vuelta.
+
+La señal: «repite este proceso», sin decir cuándo parar.
+
+## Inténtalo
+
+Ya sabes si hay ciclo. ¿Cuántos nodos lo forman?
+
+Cuando el lento y el rápido se encuentren, deja uno quieto y da una vuelta con el otro, contando.
+
+<Construyelo ejercicio="largo-del-ciclo" pide="siguiente es la lista de flechas, con −1 para el final. Primero el encuentro; después, la vuelta contando." />
+
+## Dudas frecuentes
+
+**¿Puedo usar un conjunto con los vistos?** Sí, y es la primera respuesta que deberías dar: se escribe en un minuto y es `O(n)`. Después di que se puede bajar la memoria a `O(1)`, y cómo.
+
+**¿Y si el rápido fuera de tres en tres?** También se encontrarían en un ciclo, aunque el razonamiento es más largo. De dos en dos es lo más sencillo de demostrar.
+
+<Ojo>
+
+**En una lista con final, comprueba dos nodos antes de saltar dos.** Primero que el rápido exista y después que exista su siguiente. Aquí no hace falta porque siempre hay siguiente. En una lista normal, sin esa comprobación el programa se rompe.
+
+</Ojo>
+
+## En resumen
+
+- «Cada cosa lleva a otra» **es** una lista enlazada.
+- Lento y rápido: si hay ciclo, **se encuentran**.
+- Avanza **antes** de comparar.

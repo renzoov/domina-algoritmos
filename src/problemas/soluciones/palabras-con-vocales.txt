@@ -1,0 +1,71 @@
+%% python
+def con_vocales(palabras, preguntas):
+    hasta = [0]                             # hasta[i]: cuántas hay entre las i primeras
+    for p in palabras:
+        hasta.append(hasta[-1] + (p[0] in "aeiou" and p[-1] in "aeiou"))
+    return [hasta[b + 1] - hasta[a] for a, b in preguntas]
+%% javascript
+function conVocales(palabras, preguntas) {
+  const hasta = [0]; // hasta[i]: cuántas hay entre las i primeras
+  for (const p of palabras) hasta.push(hasta.at(-1) + (/^[aeiou](.*[aeiou])?$/.test(p) ? 1 : 0));
+  return preguntas.map(([a, b]) => hasta[b + 1] - hasta[a]);
+}
+%% typescript
+function conVocales(palabras: string[], preguntas: [number, number][]): number[] {
+  const hasta = [0];                        // hasta[i]: cuántas hay entre las i primeras
+  for (const p of palabras) hasta.push(hasta.at(-1)! + (/^[aeiou](.*[aeiou])?$/.test(p) ? 1 : 0));
+  return preguntas.map(([a, b]) => hasta[b + 1] - hasta[a]);
+}
+%% java
+static int[] conVocales(String[] palabras, int[][] preguntas) {
+    int[] hasta = new int[palabras.length + 1]; // cuántas hay entre las i primeras
+    for (int i = 0; i < palabras.length; i++)
+        hasta[i + 1] = hasta[i] + (palabras[i].matches("[aeiou](.*[aeiou])?") ? 1 : 0);
+    int[] salida = new int[preguntas.length];
+    for (int i = 0; i < salida.length; i++)
+        salida[i] = hasta[preguntas[i][1] + 1] - hasta[preguntas[i][0]];
+    return salida;
+}
+%% csharp
+static int[] ConVocales(string[] palabras, int[][] preguntas)
+{
+    var hasta = new int[palabras.Length + 1];   // cuántas hay entre las i primeras
+    for (int i = 0; i < palabras.Length; i++)
+        hasta[i + 1] = hasta[i] + ("aeiou".Contains(palabras[i][0]) && "aeiou".Contains(palabras[i][^1]) ? 1 : 0);
+    return preguntas.Select(p => hasta[p[1] + 1] - hasta[p[0]]).ToArray();
+}
+%% go
+import "strings"
+
+func conVocales(palabras []string, preguntas [][]int) []int {
+	vocal := func(c byte) bool { return strings.IndexByte("aeiou", c) >= 0 }
+	hasta := make([]int, len(palabras)+1) // cuántas hay entre las i primeras
+	for i, p := range palabras {
+		hasta[i+1] = hasta[i]
+		if vocal(p[0]) && vocal(p[len(p)-1]) {
+			hasta[i+1]++
+		}
+	}
+	salida := []int{}
+	for _, p := range preguntas {
+		salida = append(salida, hasta[p[1]+1]-hasta[p[0]])
+	}
+	return salida
+}
+%% rust
+fn con_vocales(palabras: &[&str], preguntas: &[Vec<i32>]) -> Vec<i32> {
+    let vocal = |c: char| "aeiou".contains(c);
+    let mut hasta = vec![0];                // hasta[i]: cuántas hay entre las i primeras
+    for (i, p) in palabras.iter().enumerate() {
+        hasta.push(hasta[i] + (p.starts_with(vocal) && p.ends_with(vocal)) as i32);
+    }
+    preguntas.iter().map(|p| hasta[p[1] as usize + 1] - hasta[p[0] as usize]).collect()
+}
+%% php
+function conVocales(array $palabras, array $preguntas): array {
+    $hasta = [0];                           // $hasta[$i]: cuántas hay entre las $i primeras
+    foreach ($palabras as $i => $p) {
+        $hasta[] = $hasta[$i] + preg_match('/^[aeiou](.*[aeiou])?$/', $p);
+    }
+    return array_map(fn (array $p): int => $hasta[$p[1] + 1] - $hasta[$p[0]], $preguntas);
+}

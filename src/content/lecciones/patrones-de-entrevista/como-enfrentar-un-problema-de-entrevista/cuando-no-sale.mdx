@@ -1,0 +1,125 @@
+---
+minutos: 12
+resumen: "Te vas a atascar. Lo que marca la diferencia es tener un plan para ese momento."
+preguntas:
+  - pregunta: "¿Qué es lo primero que se prueba al atascarse?"
+    opciones:
+      - texto: "Un ejemplo pequeño, a mano"
+        bien: true
+      - texto: "Otro lenguaje"
+      - texto: "Pedir la solución"
+    explica: "Con casos pequeños suele aparecer la regla."
+  - pregunta: "¿Qué hace que 1 × 2 × … × n acabe en cero?"
+    opciones:
+      - texto: "Los múltiplos de 3"
+      - texto: "Que haya un 2 y un 5 entre los factores"
+        bien: true
+      - texto: "Que n sea par"
+    explica: "Doses sobran: hay que contar los cincos."
+  - pregunta: "Quedan cinco minutos y no hay solución. ¿Qué haces?"
+    opciones:
+      - texto: "Quedarte en silencio"
+      - texto: "Entregar la fuerza bruta y contar cómo la mejorarías"
+        bien: true
+      - texto: "Empezar otra de cero"
+    explica: "Algo que funciona vale mucho más que media idea."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+«¿Con cuántos **ceros** acaba 1 × 2 × 3 × … × n?» Con n = mil millones. No se puede hacer la multiplicación. No se parece a nada que conozcas. Mente en blanco.
+
+Le pasa a **todo el mundo**. Lo que se entrena no es no atascarse: es salir.
+
+## La escalera
+
+Cuando no salga, baja por aquí **en orden**:
+
+1. **Vuelve a leer.** ¿Hay un dato que no has usado? Si dicen que está ordenada y no lo aprovechas, ahí está.
+2. **Hazlo a mano** con un ejemplo pequeño. ¿Qué ha hecho tu mano?
+3. **Casos seguidos**: n = 1, 2, 3… en una tabla. Busca la regla.
+4. **Hazlo más fácil.** ¿Y si todos fueran positivos? ¿Y si solo hubiera dos? Resuelve eso y añade lo quitado.
+5. **Dale la vuelta.** Empieza por el final. Cuenta los que **no** cumplen y resta.
+6. **Repasa las estructuras**: «¿me serviría un mapa? ¿Un montículo? ¿Ordenar?».
+
+## Míralo paso a paso
+
+El peldaño 3, con los ceros:
+
+<Dibujo id="ent-ceros" />
+
+## Un ejemplo resuelto
+
+La tabla da saltos en 5, 10, 15, 20 y salta **dos** en 25. ¿Por qué?
+
+Un cero al final es un 10, y 10 = **2 × 5**. Entre los números hay muchísimos pares, así que doses sobran. Lo que falta son **cincos**. Cada múltiplo de 5 aporta uno, y 25 = 5 × 5 aporta dos.
+
+Entonces se cuentan:
+
+- múltiplos de 5: n ÷ 5,
+- los de 25 aportan uno más: n ÷ 25,
+- los de 125, otro: n ÷ 125…
+
+Para 100: 20 + 4 = **24** ceros.
+
+De «no tengo ni idea» a una solución `O(log n)`, solo con hacer la tabla y preguntar **por qué salta ahí**.
+
+## Inténtalo
+
+<Construyelo ejercicio="ceros-al-final" pide="Suma n ÷ 5, sin decimales, y repite con el resultado hasta que sea menor que 5. Dividir otra vez entre 5 es lo mismo que contar los de 25." />
+
+## Pedir ayuda, bien
+
+A los pocos minutos sin avanzar, pide. Hay formas y formas:
+
+| Floja | Buena |
+|---|---|
+| No sé. | He probado ordenar, pero pierdo las posiciones. ¿Voy bien? |
+| ¿Me da una pista? | Creo que falta usar que los números son pequeños. ¿Va por ahí? |
+
+La buena da información y se contesta con un sí o un no.
+
+## Si no hay tiempo
+
+Entrega lo mejor que tengas, por este orden:
+
+1. La **fuerza bruta escrita**, y su coste.
+2. Cómo la **mejorarías**, aunque sea en palabras.
+3. Qué **probarías** con diez minutos más.
+
+Una solución lenta que funciona, bien explicada, es un resultado digno. Media solución brillante que no funciona, no.
+
+## Después de la entrevista
+
+Haya ido como haya ido, el mismo día:
+
+- **Termina el problema** en casa. Ahora sí, con calma.
+- Apunta **dónde** te atascaste: ¿no viste el patrón?, ¿el código?, ¿los nervios?
+- Repítelo una semana después, **sin mirar**.
+
+Cada atasco resuelto así no vuelve. Lo verás en [repasar sin olvidar](/entrevistas-y-siguiente-paso/plan-de-estudio/repasar-sin-olvidar).
+
+## Al estudiar es distinto
+
+Practicando, dale al menos **veinte minutos** antes de mirar la solución. Ese rato incómodo es cuando se aprende. Y si la miras: ciérrala, y escríbela **de memoria**. Leer y entender no es saber hacer.
+
+## Dudas frecuentes
+
+**¿Que no me salga uno quiere decir que no valgo?** No. Quien resuelve rápido suele haber visto uno parecido. Son horas de práctica, no un don.
+
+**¿Y si suspendo por eso?** Muchísima gente muy buena ha suspendido entrevistas. Una entrevista mide **una hora**, no a una persona.
+
+<Ojo>
+
+**No borres lo que tienes por una idea nueva.** Déjalo a un lado y empieza la nueva aparte. Si falla, vuelves. En una pizarra, sepáralas con una raya.
+
+</Ojo>
+
+## En resumen
+
+- Ten la **escalera** aprendida: releer, a mano, casos seguidos, más fácil, al revés.
+- Pide ayuda **contando qué has probado**.
+- Entrega **algo que funcione**.

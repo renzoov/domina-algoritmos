@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laberintos y sudokus</title>
+<style>
+  body { margin: 0 auto; max-width: 760px; padding: 20px; background: #0b090f; color: #fff; font: 17px/1.5 system-ui, sans-serif; }
+  h1 { color: #b6ff00; }
+  textarea { width: 100%; box-sizing: border-box; height: 110px; background: #17121f; color: #fff; border: 1px solid #a550ff; font: 14px/1.4 monospace; padding: 10px; }
+  button { padding: 10px 18px; border: 0; background: #b6ff00; color: #141f00; font: 700 16px system-ui, sans-serif; cursor: pointer; }
+  button:disabled { opacity: .4; }
+  canvas { display: block; width: 100%; max-width: 640px; margin: 18px 0 10px; background: #17121f; }
+  .mandos { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 12px 0; }
+</style>
+</head>
+<body>
+<h1>Laberintos y sudokus</h1>
+<p>Pega lo que escribe tu programa con <code>graba</code> o <code>graba-sudoku</code>, o elige el archivo donde lo guardaste.</p>
+<textarea id="texto" spellcheck="false">laberinto 3 3
+abre 0 1
+abre 1 4
+abre 4 3
+abre 3 6
+abre 6 7
+abre 7 8
+abre 8 5
+abre 5 2
+mira 0
+mira 1
+mira 4
+mira 3
+mira 6
+mira 7
+mira 8
+camino 0 1 4 3 6 7 8</textarea>
+<div class="mandos">
+  <input type="file" id="archivo" accept=".txt" aria-label="Archivo con los pasos">
+  <button id="empieza">Animar</button>
+  <button id="para">Pausar</button>
+  <button id="uno">Un paso</button>
+  <label>Velocidad <input type="range" id="velocidad" min="1" max="100" value="30"></label>
+</div>
+<canvas id="lienzo" width="640" height="640" role="img" aria-label="El tablero"></canvas>
+<p id="cuenta" role="status"></p>
+<script>
+  // Lee el texto, guarda los pasos y dibuja el tablero después de cada uno.
+  const $ = (id) => document.getElementById(id), g = $('lienzo').getContext('2d');
+  let que = '', filas = 0, columnas = 0, pasos = [], n = 0, abiertas, miradas, camino, tablero, dadas, ultima, reloj = 0;
+
+  function lee() {
+    const lineas = $('texto').value.split(/\r?\n/).map((l) => l.trim().split(/\s+/)).filter((p) => p[0]);
+    const cabeza = lineas.findIndex((p) => ['laberinto', 'sudoku'].includes(p[0]));
+    if (cabeza < 0) { $('cuenta').textContent = 'No encuentro la línea «laberinto» ni «sudoku».'; return false; }
+    que = lineas[cabeza][0];
+    pasos = lineas.slice(cabeza + 1).filter((p) => ['abre', 'mira', 'camino', 'pon', 'quita'].includes(p[0]));
+    [filas, columnas] = que === 'sudoku' ? [9, 9] : lineas[cabeza].slice(1).map(Number);
+    tablero = que === 'sudoku' ? [...lineas[cabeza][1]].map((x) => Number(x) || 0) : [];
+    dadas = tablero.map(Boolean);
+    abiertas = new Set(); miradas = new Set(); camino = []; n = 0; ultima = -1;
+    pinta();
+    return true;
+  }
+  function pinta() {
+    const w = Math.floor(620 / Math.max(filas, columnas));
+    $('lienzo').height = w * filas + 20;
+    g.lineWidth = 3; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 ${w * 0.6}px system-ui`;
+    const linea = (x, y, u, z) => { g.beginPath(); g.moveTo(10 + x * w, 10 + y * w); g.lineTo(10 + u * w, 10 + z * w); g.stroke(); };
+    for (let i = 0; i < filas * columnas; i++) {
+      const f = Math.floor(i / columnas), c = i % columnas, x = 10 + c * w, y = 10 + f * w;
+      g.fillStyle = camino.includes(i) ? '#b6ff00' : i === ultima ? '#ff2fa0' : miradas.has(i) ? '#4b2a7a' : '#17121f';
+      g.fillRect(x, y, w, w);
+      if (que === 'sudoku') {
+        if (tablero[i]) { g.fillStyle = dadas[i] ? '#ffffff' : '#ffd500'; g.fillText(tablero[i], x + w / 2, y + w / 2 + 2); }
+        continue;
+      }
+      g.strokeStyle = '#a550ff';
+      if (c === columnas - 1 || !abiertas.has(`${i} ${i + 1}`)) linea(c + 1, f, c + 1, f + 1);
+      if (f === filas - 1 || !abiertas.has(`${i} ${i + columnas}`)) linea(c, f + 1, c + 1, f + 1);
+    }
+    g.strokeStyle = '#a550ff';
+    linea(0, 0, columnas, 0); linea(0, 0, 0, filas);
+    if (que === 'sudoku') for (let k = 1; k <= 9; k++) { g.lineWidth = k % 3 ? 1 : 4; linea(k, 0, k, 9); linea(0, k, 9, k); }
+    $('cuenta').textContent = `Paso ${n} de ${pasos.length}.`;
+    $('uno').disabled = n === pasos.length;
+  }
+  function paso() {
+    if (n === pasos.length) return para();
+    const [orden, ...a] = pasos[n++], [x, y] = a.map(Number);
+    ultima = -1;
+    if (orden === 'abre') { abiertas.add(`${Math.min(x, y)} ${Math.max(x, y)}`); ultima = y; }
+    if (orden === 'mira') { miradas.add(x); ultima = x; }
+    if (orden === 'camino') camino = a.map(Number);
+    if (orden === 'pon') { tablero[x] = y; ultima = x; }
+    if (orden === 'quita') { tablero[x] = 0; ultima = x; }
+    pinta();
+  }
+  function para() { clearTimeout(reloj); reloj = 0; }
+  function sigue() { paso(); if (n < pasos.length) reloj = setTimeout(sigue, 900 / Number($('velocidad').value)); else reloj = 0; }
+
+  $('empieza').onclick = () => { para(); if (lee()) sigue(); };
+  $('para').onclick = () => { if (reloj) para(); else if (n < pasos.length) sigue(); };
+  $('uno').onclick = () => { para(); paso(); };
+  $('archivo').onchange = async (e) => { const f = e.target.files[0]; if (f) { $('texto').value = await f.text(); para(); lee(); } };
+  lee();
+</script>
+</body>
+</html>

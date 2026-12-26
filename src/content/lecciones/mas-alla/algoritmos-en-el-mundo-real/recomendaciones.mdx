@@ -1,0 +1,105 @@
+---
+minutos: 12
+resumen: "«A quienes les gustó esto también les gustó…». Personas como listas de números, y una forma de medir cuánto se parecen."
+preguntas:
+  - pregunta: "¿Qué mide el coseno entre dos listas de notas?"
+    opciones:
+      - texto: "Si apuntan en la misma dirección"
+        bien: true
+      - texto: "Cuál es más larga"
+      - texto: "Cuántas notas tienen"
+    explica: "1 es la misma dirección; 0, nada en común."
+  - pregunta: "Llega una persona nueva, sin ninguna nota. ¿Qué pasa?"
+    opciones:
+      - texto: "Se le recomienda lo mejor para ella"
+      - texto: "No hay con quién compararla: hay que empezar con lo popular"
+        bien: true
+      - texto: "Nada, funciona igual"
+    explica: "Es el arranque en frío."
+  - pregunta: "¿Qué dos personas se comparan bien con el parecido por conjuntos?"
+    opciones:
+      - texto: "Las que ponen notas del 1 al 5"
+      - texto: "Aquellas de las que solo sabemos qué han escuchado"
+        bien: true
+      - texto: "Ninguna"
+    explica: "Compartidas entre todas las que suman."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Has puesto nota a tres películas. Hay diez mil más. ¿Cuáles te enseño?
+
+No sé nada de cine. Pero sé lo que han puntuado **otras personas**.
+
+## Míralo paso a paso
+
+<Dibujo id="mun-gustos" />
+
+## La idea
+
+1. Busca a quien **puntúa como tú**.
+2. Mira qué le gustó y tú **no has visto**.
+3. Recomienda eso.
+
+No hace falta saber de qué va la película. A esto se le llama **filtrado colaborativo**.
+
+## Medir el parecido
+
+Cada persona es una lista de números: sus notas. Una lista de números es también una **flecha** en el espacio. Dos personas con los mismos gustos tienen flechas que apuntan **hacia el mismo lado**.
+
+El **coseno** del ángulo entre ellas lo mide:
+
+- Multiplica puesto por puesto y suma: 5×5 + 4×5 + 1×0 + 0×3 + 0×1 = **45**.
+- Divide entre los largos de las dos flechas: √42 × √60 = 50,2.
+- 45 ÷ 50,2 = **0,89**. Muy parecidas.
+
+Con notas positivas va de 0, nada en común, a 1, la misma dirección. ¿Por qué no usar la distancia? Porque el coseno **no mira el tamaño**: alguien que puntúa 2, 2, 0 y alguien que puntúa 4, 4, 0 tienen los mismos gustos, aunque uno sea más duro.
+
+## El código
+
+<ElCodigo algoritmo="real-recomienda" />
+
+La persona más parecida es la 2, con 89 de 100, y la película, la 3.
+
+## Mejorarlo
+
+- **Más de un vecino.** En lugar de uno, los veinte más parecidos, y una media con más peso para los cercanos. Es el método de los **k vecinos**.
+- **Comparar cosas, no personas.** «Quien compró esto compró aquello.» Los parecidos entre productos cambian poco, así que se calculan por la noche. Amazon lo contó en 2003.
+- **Descubrir gustos ocultos.** Resumir a cada persona y cada película en unos pocos números, de forma que al multiplicarlos salgan las notas conocidas. Nadie dice qué significan; a veces uno resulta ser «cuánta acción tiene». Se hizo famoso con el **premio Netflix**: un millón de dólares, entregado en 2009, por mejorar sus predicciones un 10 %.
+
+## A lo grande
+
+Comparar a cada persona con cien millones es imposible. Dos salidas:
+
+- Buscar vecinos **aproximados**: grafos y tablas hash que ponen juntos a los parecidos. Se pierde alguno y se gana muchísimo tiempo.
+- En dos fases, como un buscador: unos cientos de candidatas con algo barato, y ordenarlas con algo caro.
+
+## Inténtalo
+
+Si no hay notas, solo «lo escuchó», el parecido se mide con **conjuntos**: las que comparten ÷ todas las que suman.
+
+<Construyelo ejercicio="a-quien-me-parezco" pide="Comparten: cuenta. Suman: las tuyas más las suyas menos las compartidas. Si empatan, el primero." />
+
+Fíjate en la segunda prueba: quien escucha de **todo** comparte mucho contigo, pero no se te parece.
+
+## Dudas frecuentes
+
+**¿Qué se hace con alguien nuevo?** No hay con quién compararlo: es el **arranque en frío**. Lo más popular, o preguntarle por tres cosas que le gusten.
+
+**¿Un 0 es «no la vio» o «la odió»?** En nuestro código, no la vio. Pero al multiplicar cuenta como un cero, y eso castiga un poco. Una versión mejor resta antes la nota media de cada persona.
+
+<Ojo>
+
+**Recomendar solo lo parecido encierra.** Cada vez enseñas lo mismo, y los datos que recoges confirman lo que ya hacías. Hay que dejar un hueco para probar cosas distintas.
+
+</Ojo>
+
+## En resumen
+
+- Personas parecidas, gustos parecidos: **filtrado colaborativo**.
+- El **coseno** compara direcciones, no tamaños.
+- A lo grande: vecinos **aproximados** y dos fases.

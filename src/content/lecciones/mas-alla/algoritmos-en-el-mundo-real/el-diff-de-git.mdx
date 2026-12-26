@@ -1,0 +1,106 @@
+---
+minutos: 13
+resumen: "Git te enseña qué líneas cambiaron. Por debajo está la subsecuencia común más larga, la misma que hiciste con programación dinámica."
+preguntas:
+  - pregunta: "¿Qué busca un diff?"
+    opciones:
+      - texto: "Conservar el mayor número de líneas en su orden"
+        bien: true
+      - texto: "Las líneas que se parecen"
+      - texto: "La primera línea distinta"
+    explica: "Lo que no se conserva, se quita o se añade."
+  - pregunta: "¿Guarda Git las diferencias en cada commit?"
+    opciones:
+      - texto: "Sí"
+      - texto: "No: guarda el contenido entero, y calcula el diff al enseñarlo"
+        bien: true
+      - texto: "Solo la primera vez"
+    explica: "Luego empaqueta para ahorrar, pero eso es otra cosa."
+  - pregunta: "¿Qué se hace antes de comparar dos archivos grandes?"
+    opciones:
+      - texto: "Quitar el principio y el final iguales"
+        bien: true
+      - texto: "Ordenarlos"
+      - texto: "Partirlos por la mitad"
+    explica: "Casi siempre se cambia un trozo pequeño."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Cambias un archivo de mil líneas y escribes `git diff`. Te enseña tres. ¿Cómo sabe cuáles?
+
+Comparar la línea 1 con la 1, la 2 con la 2… no vale: si insertas una arriba, **todas** parecen distintas.
+
+## Míralo paso a paso
+
+<Dibujo id="mun-diff" />
+
+## La idea
+
+Busca lo que **no** ha cambiado: el mayor grupo de líneas que están en las dos versiones, **en el mismo orden**. Es la [subsecuencia común más larga](/tecnicas-de-diseno/programacion-dinamica-clasica/subsecuencia-comun-mas-larga), con líneas en lugar de letras.
+
+- Lo que está en ella: **igual**.
+- Lo que sobra de la versión vieja: **quitado**, con un menos.
+- Lo que sobra de la nueva: **añadido**, con un más.
+
+## El código
+
+<ElCodigo algoritmo="real-diff" />
+
+La tabla se rellena desde el final. `largo[i][j]` dice cuántas líneas comunes quedan. Después se camina desde el principio:
+
+- ¿Iguales? En diagonal.
+- ¿Conviene más bajar? Se quita una línea de la vieja.
+- Si no, a la derecha: se añade una de la nueva.
+
+De (pan, leche, huevos, café) a (pan, huevos, té, café): 3 iguales, 1 quitada y 1 añadida.
+
+## Cuánto cuesta
+
+La tabla es `O(n × m)`. Con dos archivos de 10.000 líneas, cien millones de casillas. Demasiado para algo que haces a cada rato.
+
+## Lo que hace Git
+
+**1. Recorta.** Si solo cambia un trozo, el principio y el final son iguales. Se quitan antes de empezar, y quedan unas pocas líneas.
+
+**2. Compara números.** A cada línea distinta le da un número. Comparar números es más barato que comparar textos.
+
+**3. Usa el método de Myers.** En 1986, **Eugene Myers** publicó otra forma de recorrer la misma cuadrícula. En vez de rellenarla, avanza por las diagonales y pregunta: con **0** cambios, ¿hasta dónde llego? ¿Y con 1? ¿Y con 2? Si hay D cambios, cuesta `O((n + m) × D)`. Cuando los archivos casi no cambian, que es lo normal, es rapidísimo.
+
+Lo escribirás en el [proyecto 6](/proyectos/proyecto-6/el-algoritmo-de-myers).
+
+## La solución más corta no siempre es la más clara
+
+A veces hay varias igual de cortas y Git elige una rara: junta una llave de cierre con la de **otra** función, porque son líneas iguales.
+
+Para eso existe `git diff --patience` y su pariente `--histogram`: primero emparejan las líneas que salen **una sola vez** en cada versión, que son las importantes, y luego rellenan los huecos.
+
+## Inténtalo
+
+El primer paso de Git: quitar lo que no cambia por arriba y por abajo.
+
+<Construyelo ejercicio="recorta-lo-que-no-cambia" pide="Avanza por el principio mientras coincidan. Después retrocede por el final, sin pisar lo que ya quitaste arriba." />
+
+## Dudas frecuentes
+
+**¿Git guarda diferencias?** Cada commit guarda el contenido **completo** de los archivos que cambian. El diff se calcula cuando lo pides. Más tarde, Git empaqueta y ahí sí guarda unos archivos como diferencia de otros parecidos, para ocupar menos.
+
+**¿Cómo junta dos ramas?** Con **tres** versiones: la tuya, la otra y la última común. Si solo una cambió un trozo, vale ese cambio. Si las dos cambiaron el mismo, es un **conflicto**, y pregunta.
+
+**¿Y cuando muevo una función de sitio?** Lo ve como quitar y añadir. `git diff --color-moved` pinta aparte las líneas movidas.
+
+<Ojo>
+
+**Los espacios y los finales de línea cuentan.** Un editor que cambia los finales de línea de Windows por los de Linux hace que **todo** el archivo salga distinto. `git diff -w` ignora los espacios.
+
+</Ojo>
+
+## En resumen
+
+- Un diff conserva **la mayor subsecuencia común**.
+- **Recortar** los extremos ahorra casi todo.
+- **Myers** cuesta según lo que **cambia**, no según lo que mide.

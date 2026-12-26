@@ -1,0 +1,117 @@
+%% python
+def tres_colores(lista):
+    i, cero, dos = 0, 0, len(lista) - 1
+    while i <= dos:
+        if lista[i] == 0:
+            lista[i], lista[cero] = lista[cero], lista[i]
+            i, cero = i + 1, cero + 1
+        elif lista[i] == 2:
+            lista[i], lista[dos] = lista[dos], lista[i]
+            dos -= 1                        # i no avanza: falta mirar lo que ha llegado
+        else:
+            i += 1
+    return lista
+%% javascript
+function tresColores(lista) {
+  const cambia = (a, b) => { [lista[a], lista[b]] = [lista[b], lista[a]]; };
+  for (let i = 0, cero = 0, dos = lista.length - 1; i <= dos;) {
+    if (lista[i] === 0) cambia(i++, cero++);
+    else if (lista[i] === 2) cambia(i, dos--); // i no avanza: falta mirar lo que ha llegado
+    else i++;
+  }
+  return lista;
+}
+%% typescript
+function tresColores(lista: number[]): number[] {
+  const cambia = (a: number, b: number) => { [lista[a], lista[b]] = [lista[b], lista[a]]; };
+  for (let i = 0, cero = 0, dos = lista.length - 1; i <= dos; ) {
+    if (lista[i] === 0) cambia(i++, cero++);
+    else if (lista[i] === 2) cambia(i, dos--); // i no avanza: falta mirar lo que ha llegado
+    else i++;
+  }
+  return lista;
+}
+%% java
+static int[] tresColores(int[] lista) {
+    int i = 0, cero = 0, dos = lista.length - 1;
+    while (i <= dos) {
+        if (lista[i] == 0) cambia(lista, i++, cero++);
+        else if (lista[i] == 2) cambia(lista, i, dos--);    // i no avanza: falta mirar
+        else i++;
+    }
+    return lista;
+}
+
+static void cambia(int[] lista, int a, int b) {
+    int x = lista[a];
+    lista[a] = lista[b];
+    lista[b] = x;
+}
+%% csharp
+static int[] TresColores(int[] lista)
+{
+    int i = 0, cero = 0, dos = lista.Length - 1;
+    void Cambia(int a, int b) => (lista[a], lista[b]) = (lista[b], lista[a]);
+    while (i <= dos)
+    {
+        if (lista[i] == 0) Cambia(i++, cero++);
+        else if (lista[i] == 2) Cambia(i, dos--);   // i no avanza: falta mirar lo que llega
+        else i++;
+    }
+    return lista;
+}
+%% go
+func tresColores(lista []int) []int {
+	i, cero, dos := 0, 0, len(lista)-1
+	for i <= dos {
+		switch lista[i] {
+		case 0:
+			lista[i], lista[cero] = lista[cero], lista[i]
+			i, cero = i+1, cero+1
+		case 2:
+			lista[i], lista[dos] = lista[dos], lista[i]
+			dos-- // i no avanza: falta mirar lo que ha llegado
+		default:
+			i++
+		}
+	}
+	return lista
+}
+%% rust
+fn tres_colores(lista: &[i32]) -> Vec<i32> {
+    let mut l = lista.to_vec();
+    let (mut i, mut cero, mut dos) = (0, 0, l.len()); // dos: el primer sitio ya ocupado por un 2
+    while i < dos {
+        match l[i] {
+            0 => {
+                l.swap(i, cero);
+                i += 1;
+                cero += 1;
+            }
+            2 => {
+                dos -= 1;
+                l.swap(i, dos);             // i no avanza: falta mirar lo que ha llegado
+            }
+            _ => i += 1,
+        }
+    }
+    l
+}
+%% php
+function tresColores(array $lista): array {
+    $i = $cero = 0;
+    $dos = count($lista) - 1;
+    while ($i <= $dos) {
+        if ($lista[$i] === 0) {
+            [$lista[$i], $lista[$cero]] = [$lista[$cero], $lista[$i]];
+            $i++;
+            $cero++;
+        } elseif ($lista[$i] === 2) {
+            [$lista[$i], $lista[$dos]] = [$lista[$dos], $lista[$i]];
+            $dos--;                         // $i no avanza: falta mirar lo que ha llegado
+        } else {
+            $i++;
+        }
+    }
+    return $lista;
+}

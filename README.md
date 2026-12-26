@@ -18,8 +18,12 @@ Una web para entender de verdad los algoritmos y llegar preparado a una entrevis
 - **Visualizador:** cada algoritmo se recorre paso a paso, con tus propios datos y la línea de código que se está ejecutando.
 - **Ocho lenguajes:** Python, JavaScript, TypeScript, Java, C#, Go, Rust y PHP. Los ejemplos se ejecutan antes de publicarse y todos dan el mismo resultado.
 - **Práctica:** código que se ejecuta en la página, ejercicios y preguntas en cada lección.
+- **Banco de 150 problemas:** con pistas de una en una, pruebas, solución en los 8 lenguajes y repaso espaciado.
+- **Diez proyectos:** de una librería de estructuras a un buscador, con las mismas pruebas en los 8 lenguajes.
+- **Para entrevistas:** tarjetas, simulacros con reloj y planes de 12 y de 4 semanas.
+- **A mano:** diccionario, tabla de costos, buscador y tu progreso, que se guarda en tu navegador.
 
-**Estado:** en construcción. El [temario](docs/temario.md) tiene 12 rutas y 590 lecciones; la primera escrita es «Búsqueda binaria».
+**Estado:** las 12 rutas del [temario](docs/temario.md) están escritas: 590 lecciones y un reto por sección. Falta la revisión final antes de publicar.
 
 Es parte de la familia **domina-\***, con domina-arquitectura, domina-csharp y domina-web.
 
@@ -34,17 +38,22 @@ npm run build      # comprueba el temario, los ejemplos y las pruebas, y compila
 npm test           # pruebas de los motores
 npm run check      # revisión de tipos
 npm run ejemplos   # ejecuta el código nuevo o cambiado en los 8 lenguajes
+npm run proyectos  # pasa las pruebas de los diez proyectos
+npm run problemas  # pasa las pruebas a las soluciones del banco, en los 8 lenguajes
 npm run temario    # actualiza src/data/temario.json desde docs/temario.md
 ```
 
-`npm run ejemplos` necesita los lenguajes instalados. Con `-- --solo=go,rust` ejecuta solo algunos.
+`ejemplos`, `proyectos` y `problemas` necesitan los lenguajes instalados. Con `-- --solo=go,rust` ejecuta solo algunos.
 
 | Carpeta | Qué hay |
 |---|---|
 | `src/algoritmos/` | Por algoritmo: el motor que genera los pasos, el código en los 8 lenguajes y sus casos |
 | `src/content/lecciones/` | Las lecciones |
+| `src/proyectos/` | Los diez proyectos: órdenes, pruebas y soluciones |
+| `src/problemas/` | El banco: enunciados, pistas y soluciones |
+| `src/tarjetas/` | Las tarjetas de las entrevistas |
 | `docs/` | Decisiones, temario y bocetos del diseño |
-| `herramientas/` | Temario, verificación de ejemplos y Pyodide |
+| `herramientas/` | Temario, verificación del código y Pyodide |
 
 ## Reportar un error
 

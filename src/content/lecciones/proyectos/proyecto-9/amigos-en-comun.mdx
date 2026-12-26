@@ -1,0 +1,108 @@
+---
+minutos: 11
+resumen: "«Tenéis 12 amistades en común.» Una cuenta sencilla que se hace millones de veces, así que mejor hacerla bien."
+preguntas:
+  - pregunta: "Ana tiene 5 amistades y una famosa, 50.000. ¿Cuál recorres?"
+    opciones:
+      - texto: "La de Ana"
+        bien: true
+      - texto: "La de la famosa"
+      - texto: "Las dos"
+    explica: "5 preguntas en vez de 50.000."
+  - pregunta: "¿Qué mide el parecido entre dos personas?"
+    opciones:
+      - texto: "Las comunes"
+      - texto: "Las comunes entre todas las que juntan"
+        bien: true
+      - texto: "Las que faltan"
+    explica: "Tener 10 en común de 12 no es como tenerlas de 10.000."
+  - pregunta: "¿Cuántas amistades en común puede haber como mucho?"
+    opciones:
+      - texto: "Las de quien menos tiene"
+        bien: true
+      - texto: "Las de quien más tiene"
+      - texto: "La suma"
+    explica: "No se puede compartir más de lo que se tiene."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+Ana es amiga de Bruno y Carla. Diego, de Bruno, Carla y Elena. ¿Qué amistades comparten? **Bruno y Carla.**
+
+Es la **intersección** de dos conjuntos. Fácil. Pero una red hace esta cuenta en cada perfil que abres, así que importa cuánto cuesta.
+
+## La idea
+
+Recorre las amistades de una y pregunta por cada una en la otra. ¿Cuál recorres? La **más corta**.
+
+- Ana, con 5, y una famosa, con 50.000.
+- Recorriendo las de Ana: **5** preguntas.
+- Recorriendo las de la famosa: **50.000**.
+
+El resultado es el mismo. Muchos lenguajes hacen esto por ti al cruzar dos conjuntos; ahora sabes por qué van tan rápido.
+
+## El código
+
+<Parte proyecto="proyecto-9" parte="comunes" />
+
+## En el programa
+
+<Consola proyecto="proyecto-9" prueba="2-comunes" />
+
+La última no es un error del programa: alguien preguntó por una persona que se llama «nadie», y no existe.
+
+## Contar no lo es todo
+
+Dos personas tienen **10** amistades en común. ¿Se parecen mucho?
+
+- Si cada una tiene 12, muchísimo. Son del mismo grupo.
+- Si cada una tiene 5.000, casi nada. Es casualidad.
+
+Por eso se mide también el **parecido de Jaccard**: comunes entre todas las que juntan las dos.
+
+| | Comunes | Juntan | Parecido |
+|---|---|---|---|
+| 12 y 12 amistades | 10 | 14 | 71 % |
+| 5.000 y 5.000 | 10 | 9.990 | 0,1 % |
+
+El total se saca sin contar dos veces: **a + b − comunes**. Con 12 y 12, 24 − 10 = 14.
+
+<Construyelo ejercicio="amistades-que-comparten" pide="Cuenta las comunes. Todas las que juntan son a + b menos las comunes. Cuidado con dividir entre cero." />
+
+## Y entre todas las parejas
+
+¿Qué dos personas de la red comparten más? Comparar todas con todas, en una red de un millón, son medio billón de cuentas. Se le da la vuelta:
+
+> Por cada persona, cada **pareja de sus amistades** tiene a esa persona en común.
+
+Se suma uno a esa pareja en una tabla. Solo se visitan las parejas que comparten **algo**. Es la idea que usarás enseguida para sugerir.
+
+El peligro son las famosas: con 50.000 amistades, son más de mil millones de parejas. Lo normal es **saltárselas**. Tener en común a alguien que conoce a todo el mundo no dice nada.
+
+## Tu turno
+
+La orden `comunes a b`, por orden alfabético. O `ninguna`. Prueba 2.
+
+Añade `parecido a b`, con el tanto por ciento.
+
+## Dudas frecuentes
+
+**¿Ana cuenta como común entre Bruno y Carla?** Claro: los dos son amigos suyos. Lo que nunca saldrá son Bruno o Carla, porque nadie está en su propio conjunto.
+
+**¿Y con listas ordenadas en vez de conjuntos?** Se recorren las dos a la vez, como al [mezclar](/patrones-de-entrevista/dos-punteros/la-idea). Con listas de tamaño parecido va muy rápido, porque los datos están juntos en memoria.
+
+<Ojo>
+
+**Ordena solo al enseñar.** Para contar no hace falta. Si ordenas dentro de una función que se llama un millón de veces, ese es tu cuello de botella.
+
+</Ojo>
+
+## En resumen
+
+- Recorre la **corta** y pregunta en la larga.
+- **Jaccard**: comunes entre todas las que juntan.
+- Las famosas no dicen nada: **sáltatelas**.

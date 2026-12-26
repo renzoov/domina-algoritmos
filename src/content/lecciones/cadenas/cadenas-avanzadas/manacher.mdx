@@ -1,0 +1,114 @@
+---
+minutos: 13
+resumen: "El palíndromo más largo en O(n). Dentro de un palíndromo grande, la mitad derecha ya se conoce: es el espejo de la izquierda."
+preguntas:
+  - pregunta: "¿Para qué se ponen barras entre las letras?"
+    opciones:
+      - texto: "Para gastar menos memoria"
+      - texto: "Para que todos los palíndromos tengan un centro"
+        bien: true
+      - texto: "Para separar palabras"
+    explica: "«noon» tiene su centro entre dos letras; con barras, en una barra."
+  - pregunta: "Un centro está dentro de un palíndromo grande. ¿Qué se consulta?"
+    opciones:
+      - texto: "Su espejo, al otro lado del centro grande"
+        bien: true
+      - texto: "La letra siguiente"
+      - texto: "El primer valor de la lista"
+    explica: "Las dos mitades son iguales, una al revés de la otra."
+  - pregunta: "¿Por qué no se copia sin más el valor del espejo?"
+    opciones:
+      - texto: "Porque siempre vale 0"
+      - texto: "Porque puede salirse de lo que ya se ha comprobado"
+        bien: true
+      - texto: "Porque está al revés"
+    explica: "Más allá del borde derecho no se ha leído nada."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+En el [reto de la sección 51](/cadenas/problemas-con-cadenas/reto) encontraste palíndromos creciendo desde cada centro. Cuesta `O(n²)`: en «aaaa…a», cada centro crece muchísimo.
+
+Pero hay algo raro. Si ya sabes que un trozo enorme es un palíndromo, su mitad derecha es **igual** que la izquierda, al revés. ¿Por qué volver a examinarla?
+
+## Míralo paso a paso
+
+<Dibujo id="suf-manacher" />
+
+## La idea
+
+**Primer paso: un solo tipo de centro.** «ana» tiene su centro en una letra, y «noon», entre dos. Para no tratar dos casos, se ponen barras:
+
+```
+noon   →   |n|o|o|n|
+```
+
+Ahora el centro de «noon» es la barra del medio. Siempre hay un centro.
+
+**Segundo paso: el espejo.** Para cada centro i se guarda `r[i]`, cuánto se puede crecer hacia cada lado. Se recuerda también el palíndromo que **llega más a la derecha**, con su centro y su final.
+
+Si i está dentro de él, tiene un espejo al otro lado: a la misma distancia del centro, por la izquierda. Es la posición `2 × centro − i`. Lo que rodea a i es lo mismo que rodea a su espejo, del revés. Y el espejo **ya está calculado**.
+
+- Si el palíndromo del espejo cabe dentro del grande, el de i mide **lo mismo**.
+- Si llega hasta el borde, i mide **al menos** hasta el borde. Más allá no se sabe nada, y se sigue comparando.
+
+Es exactamente la idea del [algoritmo Z](/cadenas/buscar-patrones/algoritmo-z), con un espejo en vez de una copia. Glenn Manacher la publicó en 1975.
+
+## El código
+
+<ElCodigo algoritmo="cadena-manacher" />
+
+Con «banana», que con barras tiene 13 posiciones, los centros del final:
+
+| Centro | Letra | Espejo | Se empieza en | Acaba en |
+|---|---|---|---|---|
+| 7 | n | fuera | 0 | **5** |
+| 8 | barra | 6, vale 0 | 0 | 0 |
+| 9 | a | 5, vale 3 | 3 | 3 |
+| 10 | barra | 4, vale 0 | 0 | 0 |
+| 11 | n | 3, vale 1 | 1 | 1 |
+
+El centro 7 llega hasta la posición 12, el final. A partir de ahí **no se compara casi nada**: todo sale de los espejos.
+
+¿Y la respuesta? Con barras, `r[i]` coincide con el **largo** del palíndromo en el texto original. El mayor es 5: «anana».
+
+## Cuánto cuesta
+
+**`O(n)`** de tiempo y de memoria. Cada comparación que acierta fuera de lo conocido empuja el final a la derecha, y nunca retrocede. Cada centro falla una vez como mucho.
+
+| Método | Tiempo | Memoria |
+|---|---|---|
+| Probar cada trozo | O(n³) | O(1) |
+| Tabla de [programación dinámica](/tecnicas-de-diseno/programacion-dinamica-avanzada/en-intervalos) | O(n²) | O(n²) |
+| Crecer desde el centro | O(n²) | O(1) |
+| Manacher | **O(n)** | O(n) |
+
+## ¿Cuál digo en una entrevista?
+
+Crecer desde el centro. Es corto, se explica bien y casi siempre es lo que esperan. Después añade: «existe Manacher, que lo hace en `O(n)` usando la simetría». Saber que existe y **por qué** funciona vale más que recitarlo.
+
+## Inténtalo
+
+<Construyelo ejercicio="hasta-donde-crece" pide="Aquí no hay barras: solo centros en las letras. Empieza creciendo desde cada uno y después intenta usar el espejo." />
+
+## Dudas frecuentes
+
+**¿La barra puede aparecer en el texto?** No pasa nada. Las barras solo se comparan con barras y las letras con letras, porque están a distancias con distinta paridad.
+
+**¿Sirve para contarlos todos?** Sí. Cada centro aporta `(r[i] + 1) ÷ 2` palíndromos, sin decimales. Se suman y ya está.
+
+<Ojo>
+
+**El espejo se calcula con el centro grande, no con el final.** Es `2 × centro − i`. Y no olvides el mínimo: sin él, copiarías un valor que habla de letras que aún no has leído.
+
+</Ojo>
+
+## En resumen
+
+- **Barras** para que siempre haya un centro.
+- Dentro de un palíndromo, se copia el **espejo**.
+- Solo se compara **más allá** de lo conocido: `O(n)`.

@@ -1,0 +1,73 @@
+%% python
+def mejor(numeros):
+    acaba = gana = numeros[0]               # el mejor tramo que acaba aquí, y el mejor de todos
+    for x in numeros[1:]:
+        acaba = max(x, acaba + x)           # seguir el de antes o empezar de nuevo
+        gana = max(gana, acaba)
+    return gana
+%% javascript
+function mejor(numeros) {
+  let acaba = -Infinity, gana = -Infinity; // el mejor que acaba aquí, y el mejor de todos
+  for (const x of numeros) {
+    acaba = Math.max(x, acaba + x); // seguir el de antes o empezar de nuevo
+    gana = Math.max(gana, acaba);
+  }
+  return gana;
+}
+%% typescript
+function mejor(numeros: number[]): number {
+  let acaba = -Infinity, gana = -Infinity;  // el mejor que acaba aquí, y el mejor de todos
+  for (const x of numeros) {
+    acaba = Math.max(x, acaba + x);         // seguir el de antes o empezar de nuevo
+    gana = Math.max(gana, acaba);
+  }
+  return gana;
+}
+%% java
+static int mejor(int[] numeros) {
+    int acaba = 0, gana = numeros[0];       // el mejor que acaba aquí, y el mejor de todos
+    for (int x : numeros) {
+        acaba = Math.max(x, acaba + x);     // seguir el de antes o empezar de nuevo
+        gana = Math.max(gana, acaba);
+    }
+    return gana;
+}
+%% csharp
+static int Mejor(int[] numeros)
+{
+    int acaba = 0, gana = numeros[0];       // el mejor que acaba aquí, y el mejor de todos
+    foreach (int x in numeros)
+    {
+        acaba = Math.Max(x, acaba + x);     // seguir el de antes o empezar de nuevo
+        gana = Math.Max(gana, acaba);
+    }
+    return gana;
+}
+%% go
+func mejor(numeros []int) int {
+	acaba, gana := 0, numeros[0] // el mejor que acaba aquí, y el mejor de todos
+	for _, x := range numeros {
+		acaba = max(x, acaba+x) // seguir el de antes o empezar de nuevo
+		gana = max(gana, acaba)
+	}
+	return gana
+}
+%% rust
+fn mejor(numeros: &[i32]) -> i32 {
+    let (mut acaba, mut gana) = (0, numeros[0]); // el mejor que acaba aquí, y el de todos
+    for &x in numeros {
+        acaba = x.max(acaba + x);           // seguir el de antes o empezar de nuevo
+        gana = gana.max(acaba);
+    }
+    gana
+}
+%% php
+function mejor(array $numeros): int {
+    $acaba = 0;                             // el mejor tramo que acaba aquí
+    $gana = $numeros[0];
+    foreach ($numeros as $x) {
+        $acaba = max($x, $acaba + $x);      // seguir el de antes o empezar de nuevo
+        $gana = max($gana, $acaba);
+    }
+    return $gana;
+}

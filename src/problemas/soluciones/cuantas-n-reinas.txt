@@ -1,0 +1,125 @@
+%% python
+def soluciones(n):
+    def pon(fila, columnas, bajan, suben):
+        if fila == n:
+            return 1
+        return sum(
+            pon(fila + 1, columnas | {c}, bajan | {fila - c}, suben | {fila + c})
+            for c in range(n)               # en cada diagonal, fila − c o fila + c no cambia
+            if c not in columnas and fila - c not in bajan and fila + c not in suben
+        )
+
+    return pon(0, frozenset(), frozenset(), frozenset())
+%% javascript
+function soluciones(n) {
+  const llena = (1 << n) - 1;
+  // Un bit por columna: las ocupadas y las que atacan las dos diagonales en esta fila
+  const pon = (columnas, izq, der) => {
+    if (columnas === llena) return 1;
+    let total = 0;
+    for (let libres = llena & ~(columnas | izq | der); libres > 0; libres &= libres - 1) {
+      const c = libres & -libres; // la primera columna libre
+      total += pon(columnas | c, (izq | c) << 1, (der | c) >> 1);
+    }
+    return total;
+  };
+  return pon(0, 0, 0);
+}
+%% typescript
+function soluciones(n: number): number {
+  const llena = (1 << n) - 1;
+  // Un bit por columna: las ocupadas y las que atacan las dos diagonales en esta fila
+  const pon = (columnas: number, izq: number, der: number): number => {
+    if (columnas === llena) return 1;
+    let total = 0;
+    for (let libres = llena & ~(columnas | izq | der); libres > 0; libres &= libres - 1) {
+      const c = libres & -libres;           // la primera columna libre
+      total += pon(columnas | c, (izq | c) << 1, (der | c) >> 1);
+    }
+    return total;
+  };
+  return pon(0, 0, 0);
+}
+%% java
+static int soluciones(int n) {
+    return pon((1 << n) - 1, 0, 0, 0);
+}
+
+// Un bit por columna: las ocupadas y las que atacan las dos diagonales en esta fila
+static int pon(int llena, int columnas, int izq, int der) {
+    if (columnas == llena) return 1;
+    int total = 0;
+    for (int libres = llena & ~(columnas | izq | der); libres > 0; libres &= libres - 1) {
+        int c = libres & -libres;           // la primera columna libre
+        total += pon(llena, columnas | c, (izq | c) << 1, (der | c) >> 1);
+    }
+    return total;
+}
+%% csharp
+static int Soluciones(int n)
+{
+    int llena = (1 << n) - 1;
+    // Un bit por columna: las ocupadas y las que atacan las dos diagonales en esta fila
+    int Pon(int columnas, int izq, int der)
+    {
+        if (columnas == llena) return 1;
+        int total = 0;
+        for (int libres = llena & ~(columnas | izq | der); libres > 0; libres &= libres - 1)
+        {
+            int c = libres & -libres;       // la primera columna libre
+            total += Pon(columnas | c, (izq | c) << 1, (der | c) >> 1);
+        }
+        return total;
+    }
+    return Pon(0, 0, 0);
+}
+%% go
+func soluciones(n int) int {
+	llena := 1<<n - 1
+	// Un bit por columna: las ocupadas y las que atacan las dos diagonales en esta fila
+	var pon func(columnas, izq, der int) int
+	pon = func(columnas, izq, der int) int {
+		if columnas == llena {
+			return 1
+		}
+		total := 0
+		for libres := llena &^ (columnas | izq | der); libres > 0; libres &= libres - 1 {
+			c := libres & -libres // la primera columna libre
+			total += pon(columnas|c, (izq|c)<<1, (der|c)>>1)
+		}
+		return total
+	}
+	return pon(0, 0, 0)
+}
+%% rust
+fn soluciones(n: i32) -> i32 {
+    // Un bit por columna: las ocupadas y las que atacan las dos diagonales en esta fila
+    fn pon(llena: u32, columnas: u32, izq: u32, der: u32) -> i32 {
+        if columnas == llena {
+            return 1;
+        }
+        let (mut libres, mut total) = (llena & !(columnas | izq | der), 0);
+        while libres > 0 {
+            let c = libres & libres.wrapping_neg(); // la primera columna libre
+            total += pon(llena, columnas | c, (izq | c) << 1, (der | c) >> 1);
+            libres ^= c;
+        }
+        total
+    }
+    pon((1 << n) - 1, 0, 0, 0)
+}
+%% php
+function soluciones(int $n): int {
+    $llena = (1 << $n) - 1;
+    // Un bit por columna: las ocupadas y las que atacan las dos diagonales en esta fila
+    $pon = function (int $columnas, int $izq, int $der) use (&$pon, $llena): int {
+        if ($columnas === $llena) return 1;
+        $total = 0;
+        for ($libres = $llena & ~($columnas | $izq | $der); $libres > 0; $libres &= $libres - 1) {
+            $c = $libres & -$libres;        // la primera columna libre
+            $total += $pon($columnas | $c, ($izq | $c) << 1, ($der | $c) >> 1);
+        }
+        return $total;
+    };
+    return $pon(0, 0, 0);
+}

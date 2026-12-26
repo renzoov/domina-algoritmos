@@ -1,0 +1,118 @@
+---
+minutos: 12
+resumen: "Dos recorridos sin huecos bastan para rehacer un árbol. Uno dice quién manda; el otro, quién va a cada lado."
+preguntas:
+  - pregunta: "¿Qué dice el primer elemento del preorden?"
+    opciones:
+      - texto: "La raíz"
+        bien: true
+      - texto: "La hoja de más a la izquierda"
+      - texto: "El menor"
+    explica: "Se visita antes que nadie."
+  - pregunta: "Conoces la raíz. ¿Cómo sabes qué nodos van a su izquierda?"
+    opciones:
+      - texto: "Son los que siguen en el preorden"
+      - texto: "Son los que están antes que ella en el inorden"
+        bien: true
+      - texto: "Los menores que ella"
+    explica: "El inorden recorre todo el lado izquierdo antes de la raíz."
+  - pregunta: "¿Para qué sirve el mapa de posiciones?"
+    opciones:
+      - texto: "Para no repetir valores"
+      - texto: "Para ordenar"
+      - texto: "Para encontrar la raíz en el inorden sin buscarla cada vez"
+        bien: true
+    explica: "Sin él, un árbol en fila cuesta O(n²)."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Alguien recorrió un árbol de dos maneras y apuntó los resultados:
+
+- **Preorden** (nodo, izquierda, derecha): `3 9 1 2 7`
+- **Inorden** (izquierda, nodo, derecha): `1 9 2 3 7`
+
+No hay valores repetidos. Reconstruye el árbol.
+
+## Míralo paso a paso
+
+<Dibujo id="ram-construye" />
+
+## La idea
+
+Con uno solo no se puede: falta saber por qué lado va cada uno. Con los dos, cada uno cuenta la mitad de la historia.
+
+1. El **primero** del preorden es la raíz: el 3.
+2. Búscalo en el **inorden**. Lo que tiene antes, `1 9 2`, es su lado izquierdo. Lo de después, `7`, el derecho.
+3. Repite con cada lado.
+
+¿Quién es la raíz del lado izquierdo? El **siguiente** del preorden: el 9. Porque después de la raíz, el preorden recorre todo el lado izquierdo, empezando por su propia raíz.
+
+## El código
+
+<ElCodigo algoritmo="rama-construye" />
+
+| Raíz | Trozo del inorden | Izquierda | Derecha |
+|---|---|---|---|
+| 3 | 1 9 2 **3** 7 | 1 9 2 | 7 |
+| 9 | 1 **9** 2 | 1 | 2 |
+| 1 | **1** | | |
+| 2 | **2** | | |
+| 7 | **7** | | |
+
+El programa escribe el árbol en postorden para comprobarlo: `1 2 9 7 3`.
+
+## Un solo cursor para el preorden
+
+No hace falta calcular qué trozo del preorden toca a cada lado. Un cursor avanza de uno en uno, y las llamadas van en el **mismo orden** que el preorden: primero la izquierda entera, después la derecha. Cuando le toca al lado derecho, el cursor ya está en su raíz.
+
+Por eso **hay que construir la izquierda antes**. Si cambias el orden de las dos llamadas, el árbol sale mal.
+
+## Cuánto cuesta
+
+Buscar la raíz en el inorden recorriéndolo cuesta `O(n)` cada vez: **`O(n²)`** si el árbol es una fila. Con un **mapa** de valor a posición, cada búsqueda es `O(1)` y el total, **`O(n)`**.
+
+Las versiones de Java y Rust buscan sin mapa, para que se lea mejor. En los demás está el mapa. Lo correcto en una entrevista es escribir la sencilla y mejorarla, diciendo por qué.
+
+Pasar **índices** en vez de copiar trozos de lista también evita `O(n²)` de copias.
+
+## ¿Qué parejas sirven?
+
+| Recorridos | ¿Se puede? |
+|---|---|
+| Preorden e inorden | sí |
+| Postorden e inorden | sí: la raíz es la **última** |
+| Preorden y postorden | no siempre: si un nodo tiene un solo hijo, no se sabe de qué lado |
+| Preorden solo, árbol de búsqueda | sí: ordenando sale el inorden |
+
+El **inorden** es el que separa los lados. Sin él, falta información.
+
+## Inténtalo
+
+Ahora con inorden y **postorden**. Devuelve el preorden.
+
+El postorden acaba en la raíz. Si vas de atrás hacia delante, después de la raíz viene el lado **derecho**.
+
+<Construyelo ejercicio="preorden-desde-dos" pide="Raíz = último del postorden. Córtalo en el inorden: el lado izquierdo tiene tantos nodos como haya antes de la raíz." />
+
+## Dudas frecuentes
+
+**¿Y si hay repetidos?** Con dos nueves en el inorden no se sabe cuál es la raíz, y puede haber varios árboles posibles. Por eso el enunciado dice que no los hay.
+
+**¿Para qué sirve esto de verdad?** Como problema práctico, poco: para guardar un árbol se usa la lección anterior. Sirve para demostrar que entiendes qué dice cada recorrido.
+
+<Ojo>
+
+**Los límites.** Decide si `hasta` se incluye o no, y mantenlo. Aquí **no** se incluye: el trozo vacío es `desde == hasta`, la izquierda es `desde … corte` y la derecha, `corte + 1 … hasta`.
+
+</Ojo>
+
+## En resumen
+
+- El **preorden** dice quién es la raíz.
+- El **inorden** reparte los lados.
+- Un cursor, un mapa y la **izquierda primero**.

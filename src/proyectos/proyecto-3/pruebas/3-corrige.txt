@@ -1,0 +1,21 @@
+> distancia gato gato
+0
+> distancia gato pato
+1
+> distancia casa calle
+3
+> distancia algoritmso algoritmos
+2
+> doc 1 algoritmo algoritmos arbol gato pato pato perro
+> corrige algoritmso
+algoritmo
+> corrige gatp
+gato
+> corrige gto
+gato
+> corrige perro
+perro
+> corrige rato
+pato
+> corrige murcielago
+nada

@@ -1,0 +1,137 @@
+%% python
+def encaja(patron, texto):
+    va = [True] + [False] * len(texto)      # va[j]: lo visto del patrón encaja con j letras
+    for p in patron:
+        nueva = [va[0] and p == "*"]
+        for j, c in enumerate(texto):
+            if p == "*":
+                nueva.append(va[j + 1] or nueva[j])     # no coge nada, o coge una letra más
+            else:
+                nueva.append(va[j] and p in ("?", c))
+        va = nueva
+    return va[-1]
+%% javascript
+function encaja(patron, texto) {
+  let i = 0, j = 0, estrella = -1, desde = 0;
+  while (j < texto.length) {
+    if (patron[i] === "*") { // de momento, el asterisco no coge nada
+      estrella = i++;
+      desde = j;
+    } else if (i < patron.length && (patron[i] === "?" || patron[i] === texto[j])) {
+      i++;
+      j++;
+    } else if (estrella >= 0) { // no va: el último asterisco coge una letra más
+      i = estrella + 1;
+      j = ++desde;
+    } else return false;
+  }
+  return /^\**$/.test(patron.slice(i)); // lo que quede del patrón, solo asteriscos
+}
+%% typescript
+function encaja(patron: string, texto: string): boolean {
+  let i = 0, j = 0, estrella = -1, desde = 0;
+  while (j < texto.length) {
+    if (patron[i] === "*") {                // de momento, el asterisco no coge nada
+      estrella = i++;
+      desde = j;
+    } else if (i < patron.length && (patron[i] === "?" || patron[i] === texto[j])) {
+      i++;
+      j++;
+    } else if (estrella >= 0) {             // no va: el último asterisco coge una letra más
+      i = estrella + 1;
+      j = ++desde;
+    } else return false;
+  }
+  return /^\**$/.test(patron.slice(i));     // lo que quede del patrón, solo asteriscos
+}
+%% java
+static boolean encaja(String patron, String texto) {
+    int i = 0, j = 0, estrella = -1, desde = 0;
+    while (j < texto.length()) {
+        char p = i < patron.length() ? patron.charAt(i) : 0;
+        if (p == '*') {                     // de momento, el asterisco no coge nada
+            estrella = i++;
+            desde = j;
+        } else if (p == '?' || p == texto.charAt(j)) {
+            i++;
+            j++;
+        } else if (estrella >= 0) {         // no va: el último asterisco coge una letra más
+            i = estrella + 1;
+            j = ++desde;
+        } else return false;
+    }
+    return patron.substring(i).matches("\\**");     // lo que quede, solo asteriscos
+}
+%% csharp
+static bool Encaja(string patron, string texto)
+{
+    int i = 0, j = 0, estrella = -1, desde = 0;
+    while (j < texto.Length)
+    {
+        char p = i < patron.Length ? patron[i] : '\0';
+        if (p == '*') (estrella, desde, i) = (i, j, i + 1);     // de momento, no coge nada
+        else if (p == '?' || p == texto[j]) (i, j) = (i + 1, j + 1);
+        else if (estrella >= 0)             // no va: el último asterisco coge una letra más
+        {
+            i = estrella + 1;
+            j = ++desde;
+        }
+        else return false;
+    }
+    return patron[i..].All(c => c == '*');  // lo que quede del patrón, solo asteriscos
+}
+%% go
+import "strings"
+
+func encaja(patron, texto string) bool {
+	i, j, estrella, desde := 0, 0, -1, 0
+	for j < len(texto) {
+		switch {
+		case i < len(patron) && patron[i] == '*': // de momento, el asterisco no coge nada
+			estrella, desde = i, j
+			i++
+		case i < len(patron) && (patron[i] == '?' || patron[i] == texto[j]):
+			i, j = i+1, j+1
+		case estrella >= 0: // no va: el último asterisco coge una letra más
+			desde++
+			i, j = estrella+1, desde
+		default:
+			return false
+		}
+	}
+	return strings.Trim(patron[i:], "*") == "" // lo que quede del patrón, solo asteriscos
+}
+%% rust
+fn encaja(patron: &str, texto: &str) -> bool {
+    let texto: Vec<char> = texto.chars().collect();
+    let mut va = vec![false; texto.len() + 1]; // lo visto del patrón encaja con j letras
+    va[0] = true;
+    for p in patron.chars() {
+        let mut nueva = vec![va[0] && p == '*'];
+        for (j, &c) in texto.iter().enumerate() {
+            nueva.push(match p {
+                '*' => va[j + 1] || nueva[j], // no coge nada, o coge una letra más
+                _ => va[j] && (p == '?' || p == c),
+            });
+        }
+        va = nueva;
+    }
+    va[texto.len()]
+}
+%% php
+function encaja(string $patron, string $texto): bool {
+    $n = strlen($texto);
+    $va = array_fill(0, $n + 1, false);     // lo visto del patrón encaja con $j letras
+    $va[0] = true;
+    for ($i = 0; $i < strlen($patron); $i++) {
+        $p = $patron[$i];
+        $nueva = [$va[0] && $p === '*'];
+        for ($j = 0; $j < $n; $j++) {
+            $nueva[] = $p === '*'
+                ? $va[$j + 1] || $nueva[$j] // no coge nada, o coge una letra más
+                : $va[$j] && ($p === '?' || $p === $texto[$j]);
+        }
+        $va = $nueva;
+    }
+    return $va[$n];
+}

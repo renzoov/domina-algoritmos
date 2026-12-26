@@ -1,0 +1,103 @@
+---
+minutos: 14
+resumen: "Empieza un buscador de verdad. Primero, que «GATO,» y «gato» sean lo mismo; después, un índice que va de cada palabra a sus documentos."
+preguntas:
+  - pregunta: "¿Por qué se normaliza también lo que escribe la persona?"
+    opciones:
+      - texto: "Porque si no, «GATO» no coincidiría con el «gato» guardado"
+        bien: true
+      - texto: "Para que vaya más rápido"
+      - texto: "No hace falta"
+    explica: "Las dos partes pasan por la misma función."
+  - pregunta: "¿Por qué se empieza por la palabra más rara?"
+    opciones:
+      - texto: "Porque su lista es la más corta y hay menos que comprobar"
+        bien: true
+      - texto: "Porque es la más importante"
+      - texto: "Por orden alfabético"
+    explica: "Todo resultado tiene que estar en ella."
+  - pregunta: "¿Qué se mira al buscar dos palabras?"
+    opciones:
+      - texto: "Todos los documentos"
+      - texto: "Solo las dos listas de esas palabras"
+        bien: true
+      - texto: "Todas las palabras"
+    explica: "Lo demás ni se toca."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Descarga from '../../../../components/leccion/Descarga.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## Qué vas a construir
+
+Un buscador que:
+
+- encuentra los documentos que hablan de algo,
+- los pone en **orden**,
+- **completa** lo que estás escribiendo,
+- y te entiende aunque escribas **mal**.
+
+Es lo que hay detrás de la lupa de cualquier tienda, en un solo programa.
+
+<Descarga proyecto="proyecto-3" />
+
+## Míralo paso a paso
+
+<Consola proyecto="proyecto-3" prueba="1-indice" />
+
+## Primero, limpiar
+
+«Corrió», «CORRIO» y «corrió,» son la misma palabra para una persona. Para un programa, tres textos distintos. Antes de guardar nada, se **normaliza**:
+
+1. Todo en minúsculas.
+2. Fuera los acentos. Unicode permite separar la `á` en dos: la `a` y su tilde. Se separan y se tira la tilde.
+3. Todo lo que no sea letra o número, un espacio.
+
+<Parte proyecto="proyecto-3" parte="normaliza" />
+
+La `ñ` se convierte en `n`, porque para Unicode también es una letra con una marca encima. En un buscador en español es discutible: «ano» y «año» quedarían iguales. ¿Cómo lo evitarías? Una pista: cambia la `ñ` por otra cosa antes de separar, y devuélvela después.
+
+## Después, el índice
+
+Para cada palabra, en qué documentos sale y cuántas veces. Con «el gato y el perro» como documento 2:
+
+| Palabra | Documentos |
+|---|---|
+| el | 2 (dos veces) |
+| gato | 2 |
+| perro | 2 |
+
+Es el [índice invertido](/mas-alla/algoritmos-en-el-mundo-real/buscadores-y-pagerank): una tabla hash de tablas hash.
+
+<Parte proyecto="proyecto-3" parte="indice" />
+
+Al buscar varias palabras se quieren los que tienen **todas**. Coge la lista más corta y quédate con los que estén en las demás. Si «gato» sale en un millón de documentos y «esfinge» en tres, se comprueban tres.
+
+## Tu turno
+
+Las órdenes `normaliza`, `doc` y `con`. Prueba 1.
+
+- `doc 7 texto…` guarda el documento 7 y no contesta.
+- `con el gato` contesta los números, de menor a mayor, o `nada`.
+- Si una palabra no existe, el resultado es `nada`: nadie puede tenerlas todas.
+
+## Dudas frecuentes
+
+**¿Y las palabras como «el» o «de»?** Salen en todos los documentos, ocupan mucho y no ayudan. Muchos buscadores las tiran. Aquí las dejamos: al ordenar, ya valdrán poco.
+
+**¿Cómo borro un documento?** Con este índice, mirando todas las palabras. Si lo necesitas, guarda también el camino directo: de cada documento, sus palabras.
+
+**¿Cabe en memoria?** Unos miles de textos, de sobra. Los grandes lo guardan en disco y con las listas comprimidas.
+
+<Ojo>
+
+**Las tildes pueden venir de dos formas.** Una `á` puede ser un solo carácter o dos: la letra y la marca. Se ven idénticas y no son iguales. Por eso se normaliza **siempre**, aunque parezca que tus textos ya están limpios.
+
+</Ojo>
+
+## En resumen
+
+- **Normaliza** igual lo que guardas y lo que te preguntan.
+- De cada palabra, **sus documentos**.
+- Para varias, empieza por **la más rara**.

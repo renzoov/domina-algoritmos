@@ -1,0 +1,14 @@
+> tarea masa 1
+> tarea horno 2 masa salsa
+> falta
+salsa
+> orden
+falta definir: salsa
+> tarea salsa 1
+> falta
+nada
+> tarea masa 3
+> carga extra/web.txt
+10 tareas, 101 horas
+> falta
+nada

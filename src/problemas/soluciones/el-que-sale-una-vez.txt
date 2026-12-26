@@ -1,0 +1,77 @@
+%% python
+def unico(numeros):
+    n = 0
+    for bit in range(30):
+        veces = sum(x >> bit & 1 for x in numeros)
+        n |= veces % 3 << bit               # los que salen tres veces suman múltiplo de 3
+    return n
+%% javascript
+function unico(numeros) {
+  let n = 0;
+  for (let bit = 0; bit < 30; bit++) {
+    const veces = numeros.filter((x) => (x >> bit) & 1).length;
+    if (veces % 3 !== 0) n |= 1 << bit; // los que salen tres veces suman múltiplo de 3
+  }
+  return n;
+}
+%% typescript
+function unico(numeros: number[]): number {
+  let n = 0;
+  for (let bit = 0; bit < 30; bit++) {
+    const veces = numeros.filter((x) => (x >> bit) & 1).length;
+    if (veces % 3 !== 0) n |= 1 << bit;     // los que salen tres veces suman múltiplo de 3
+  }
+  return n;
+}
+%% java
+static int unico(int[] numeros) {
+    int n = 0;
+    for (int bit = 0; bit < 30; bit++) {
+        int veces = 0;
+        for (int x : numeros) veces += x >> bit & 1;
+        n |= veces % 3 << bit;              // los que salen tres veces suman múltiplo de 3
+    }
+    return n;
+}
+%% csharp
+static int Unico(int[] numeros)
+{
+    int n = 0;
+    for (int bit = 0; bit < 30; bit++)
+    {
+        int veces = numeros.Sum(x => x >> bit & 1);
+        n |= veces % 3 << bit;              // los que salen tres veces suman múltiplo de 3
+    }
+    return n;
+}
+%% go
+func unico(numeros []int) int {
+	n := 0
+	for bit := range 30 {
+		veces := 0
+		for _, x := range numeros {
+			veces += x >> bit & 1
+		}
+		n |= veces % 3 << bit // los que salen tres veces suman múltiplo de 3
+	}
+	return n
+}
+%% rust
+fn unico(numeros: &[i32]) -> i32 {
+    (0..30)
+        .map(|bit| {
+            let veces: i32 = numeros.iter().map(|x| x >> bit & 1).sum();
+            (veces % 3) << bit              // los que salen tres veces suman múltiplo de 3
+        })
+        .sum()
+}
+%% php
+function unico(array $numeros): int {
+    $n = 0;
+    for ($bit = 0; $bit < 30; $bit++) {
+        $veces = 0;
+        foreach ($numeros as $x) $veces += ($x >> $bit) & 1;
+        $n |= ($veces % 3) << $bit;         // los que salen tres veces suman múltiplo de 3
+    }
+    return $n;
+}

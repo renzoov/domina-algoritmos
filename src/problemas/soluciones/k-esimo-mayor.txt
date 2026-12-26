@@ -1,0 +1,87 @@
+%% python
+import heapq
+
+def k_mayor(lista, k):
+    monton = []                             # los k mayores; arriba, el menor de ellos
+    for x in lista:
+        heapq.heappush(monton, x)
+        if len(monton) > k:
+            heapq.heappop(monton)
+    return monton[0]
+%% javascript
+function kMayor(lista, k) {
+  // Quickselect: se parte por un pivote y se sigue solo por el lado que interesa
+  const pivote = lista[Math.floor(Math.random() * lista.length)];
+  const mayores = lista.filter((x) => x > pivote), menores = lista.filter((x) => x < pivote);
+  if (k <= mayores.length) return kMayor(mayores, k);
+  const iguales = lista.length - menores.length; // mayores o iguales que el pivote
+  return k <= iguales ? pivote : kMayor(menores, k - iguales);
+}
+%% typescript
+function kMayor(lista: number[], k: number): number {
+  // Quickselect: se parte por un pivote y se sigue solo por el lado que interesa
+  const pivote = lista[Math.floor(Math.random() * lista.length)];
+  const mayores = lista.filter((x) => x > pivote), menores = lista.filter((x) => x < pivote);
+  if (k <= mayores.length) return kMayor(mayores, k);
+  const iguales = lista.length - menores.length;  // mayores o iguales que el pivote
+  return k <= iguales ? pivote : kMayor(menores, k - iguales);
+}
+%% java
+import java.util.*;
+
+static int kMayor(int[] lista, int k) {
+    var monton = new PriorityQueue<Integer>();  // los k mayores; arriba, el menor de ellos
+    for (int x : lista) {
+        monton.add(x);
+        if (monton.size() > k) monton.poll();
+    }
+    return monton.peek();
+}
+%% csharp
+static int KMayor(int[] lista, int k)
+{
+    var monton = new PriorityQueue<int, int>(); // los k mayores; arriba, el menor de ellos
+    foreach (int x in lista)
+    {
+        monton.Enqueue(x, x);
+        if (monton.Count > k) monton.Dequeue();
+    }
+    return monton.Peek();
+}
+%% go
+import "math/rand/v2"
+
+func kMayor(lista []int, k int) int {
+	// Quickselect: se parte por un pivote y se sigue solo por el lado que interesa
+	pivote := lista[rand.IntN(len(lista))]
+	var mayores, menores []int
+	for _, x := range lista {
+		if x > pivote {
+			mayores = append(mayores, x)
+		} else if x < pivote {
+			menores = append(menores, x)
+		}
+	}
+	iguales := len(lista) - len(menores) // mayores o iguales que el pivote
+	if k <= len(mayores) {
+		return kMayor(mayores, k)
+	} else if k <= iguales {
+		return pivote
+	}
+	return kMayor(menores, k-iguales)
+}
+%% rust
+fn k_mayor(lista: &[i32], k: i32) -> i32 {
+    let mut lista = lista.to_vec();
+    // Pone en su sitio solo el que se pide: quickselect ya hecho
+    *lista.select_nth_unstable_by(k as usize - 1, |a, b| b.cmp(a)).1
+}
+%% php
+function kMayor(array $lista, int $k): int {
+    $monton = new SplMinHeap();             // los k mayores; arriba, el menor de ellos
+    foreach ($lista as $x) {
+        $monton->insert($x);
+        if (count($monton) > $k) $monton->extract();
+    }
+    return $monton->top();
+}

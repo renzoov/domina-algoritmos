@@ -1,0 +1,135 @@
+%% python
+from collections import Counter
+from math import gcd
+
+def en_linea(puntos):
+    mejor = min(len(puntos), 1)
+    for i, (x, y) in enumerate(puntos):
+        hacia = Counter()                   # dirección => cuántos hay desde este punto
+        for a, b in puntos[i + 1:]:
+            dx, dy = a - x, b - y
+            d = gcd(dx, dy)                 # 2/4 y 1/2 son la misma dirección
+            if dx < 0 or dx == 0 and dy < 0:
+                d = -d                      # y la contraria también
+            hacia[dx // d, dy // d] += 1
+        if hacia:
+            mejor = max(mejor, max(hacia.values()) + 1)
+    return mejor
+%% javascript
+function enLinea(puntos) {
+  const mcd = (a, b) => (b === 0 ? Math.abs(a) : mcd(b, a % b));
+  let mejor = Math.min(puntos.length, 1);
+  puntos.forEach(([x, y], i) => {
+    const hacia = new Map(); // dirección => cuántos hay desde este punto
+    for (const [a, b] of puntos.slice(i + 1)) {
+      const dx = a - x, dy = b - y;
+      // 2/4 y 1/2 son la misma dirección, y la contraria también
+      const d = mcd(dx, dy) * (dx < 0 || (dx === 0 && dy < 0) ? -1 : 1);
+      const clave = `${dx / d},${dy / d}`, n = (hacia.get(clave) ?? 1) + 1;
+      hacia.set(clave, n);
+      mejor = Math.max(mejor, n);
+    }
+  });
+  return mejor;
+}
+%% typescript
+function enLinea(puntos: [number, number][]): number {
+  const mcd = (a: number, b: number): number => (b === 0 ? Math.abs(a) : mcd(b, a % b));
+  let mejor = Math.min(puntos.length, 1);
+  puntos.forEach(([x, y], i) => {
+    const hacia = new Map<string, number>(); // dirección => cuántos hay desde este punto
+    for (const [a, b] of puntos.slice(i + 1)) {
+      const dx = a - x, dy = b - y;
+      // 2/4 y 1/2 son la misma dirección, y la contraria también
+      const d = mcd(dx, dy) * (dx < 0 || (dx === 0 && dy < 0) ? -1 : 1);
+      const clave = `${dx / d},${dy / d}`, n = (hacia.get(clave) ?? 1) + 1;
+      hacia.set(clave, n);
+      mejor = Math.max(mejor, n);
+    }
+  });
+  return mejor;
+}
+%% java
+static int enLinea(int[][] puntos) {
+    int n = puntos.length, mejor = Math.min(n, 2);
+    for (int i = 0; i < n; i++)
+        for (int j = i + 1; j < n; j++) {   // la línea que pasa por i y por j
+            int[] a = puntos[i], b = puntos[j];
+            int cuantos = 2;
+            for (int k = j + 1; k < n; k++) {
+                int[] c = puntos[k];        // sin dividir: así no hay decimales
+                if ((long) (b[0] - a[0]) * (c[1] - a[1]) == (long) (b[1] - a[1]) * (c[0] - a[0])) cuantos++;
+            }
+            mejor = Math.max(mejor, cuantos);
+        }
+    return mejor;
+}
+%% csharp
+static int EnLinea(int[][] puntos)
+{
+    int n = puntos.Length, mejor = Math.Min(n, 2);
+    for (int i = 0; i < n; i++)
+        for (int j = i + 1; j < n; j++)     // la línea que pasa por i y por j
+        {
+            int[] a = puntos[i], b = puntos[j];
+            // Sin dividir: así no hay decimales
+            int cuantos = 2 + puntos.Skip(j + 1).Count(c =>
+                (long)(b[0] - a[0]) * (c[1] - a[1]) == (long)(b[1] - a[1]) * (c[0] - a[0]));
+            mejor = Math.Max(mejor, cuantos);
+        }
+    return mejor;
+}
+%% go
+func enLinea(puntos [][]int) int {
+	mejor := min(len(puntos), 2)
+	for i, a := range puntos {
+		for j := i + 1; j < len(puntos); j++ { // la línea que pasa por i y por j
+			b, cuantos := puntos[j], 2
+			for _, c := range puntos[j+1:] {
+				if (b[0]-a[0])*(c[1]-a[1]) == (b[1]-a[1])*(c[0]-a[0]) { // sin dividir: sin decimales
+					cuantos++
+				}
+			}
+			mejor = max(mejor, cuantos)
+		}
+	}
+	return mejor
+}
+%% rust
+use std::collections::HashMap;
+
+fn en_linea(puntos: &[Vec<i32>]) -> usize {
+    fn mcd(a: i32, b: i32) -> i32 {
+        if b == 0 { a.abs() } else { mcd(b, a % b) }
+    }
+    let mut mejor = puntos.len().min(1);
+    for (i, p) in puntos.iter().enumerate() {
+        let mut hacia = HashMap::new();     // dirección => cuántos hay desde este punto
+        for q in &puntos[i + 1..] {
+            let (dx, dy) = (q[0] - p[0], q[1] - p[1]);
+            // 2/4 y 1/2 son la misma dirección, y la contraria también
+            let d = if (dx, dy) < (0, 0) { -mcd(dx, dy) } else { mcd(dx, dy) };
+            let n = hacia.entry((dx / d, dy / d)).or_insert(1);
+            *n += 1;
+            mejor = mejor.max(*n);
+        }
+    }
+    mejor
+}
+%% php
+function enLinea(array $puntos): int {
+    $n = count($puntos);
+    $mejor = min($n, 2);
+    for ($i = 0; $i < $n; $i++) {
+        for ($j = $i + 1; $j < $n; $j++) {  // la línea que pasa por $i y por $j
+            [$x, $y] = $puntos[$i];
+            [$dx, $dy] = [$puntos[$j][0] - $x, $puntos[$j][1] - $y];
+            $cuantos = 2;
+            for ($k = $j + 1; $k < $n; $k++) { // sin dividir: así no hay decimales
+                if ($dx * ($puntos[$k][1] - $y) === $dy * ($puntos[$k][0] - $x)) $cuantos++;
+            }
+            $mejor = max($mejor, $cuantos);
+        }
+    }
+    return $mejor;
+}

@@ -1,0 +1,68 @@
+---
+titulo: "Reto: termina tu librería"
+minutos: 40
+resumen: "Cuenta las copias de tu arreglo sin ejecutarlo, y añade lo que falta para que tu librería esté completa."
+preguntas:
+  - pregunta: "¿Qué estructura usas para «dame los que valen entre 20 y 50»?"
+    opciones:
+      - texto: "Tabla hash"
+      - texto: "Árbol de búsqueda"
+        bien: true
+      - texto: "Montículo"
+    explica: "Solo el árbol tiene orden completo."
+  - pregunta: "¿Qué dos estructuras juntas dan una caché LRU?"
+    opciones:
+      - texto: "Tabla hash y lista doble"
+        bien: true
+      - texto: "Dos montículos"
+      - texto: "Árbol y arreglo"
+    explica: "Una encuentra el nodo; la otra lo mueve."
+  - pregunta: "Tus pruebas pasan pero con n grande tarda muchísimo. ¿Qué herramienta te lo enseña?"
+    opciones:
+      - texto: "Más pruebas de texto"
+      - texto: "Medir duplicando n"
+        bien: true
+      - texto: "Leer el código otra vez"
+    explica: "El tiempo por cuatro delata lo cuadrático."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Tienes cinco estructuras tuyas, probadas y medidas. Falta rematarlas.
+
+## Primera parte
+
+<Clasifica titulo="¿Cuál de tus piezas?" pide="Elige la estructura para cada trabajo." opciones={["Tabla hash", "Montículo", "Árbol balanceado", "Lista doble", "Arreglo dinámico"]} casos={[{ texto: "Contar cuántas veces sale cada palabra.", es: "Tabla hash", porque: "Llave a contador, sin orden." }, { texto: "Atender siempre al paciente más grave.", es: "Montículo", porque: "Entran sin parar y sale el más urgente." }, { texto: "La hora libre más cercana después de las 16:00.", es: "Árbol balanceado", porque: "Hace falta buscar en orden." }, { texto: "Una lista de canciones donde quitas la que suena.", es: "Lista doble", porque: "Tienes el nodo en la mano: dos flechas." }, { texto: "Guardar un millón de medidas y leerlas por posición.", es: "Arreglo dinámico", porque: "Juntas en memoria y acceso directo." }]} />
+
+## Segunda parte
+
+Sin ejecutar nada: ¿cuántos datos **copia** tu arreglo dinámico al agregar n, uno a uno?
+
+**Pista 1.** Empieza con 4 casillas. El quinto dato obliga a copiar 4. El noveno, 8.
+
+**Pista 2.** Copia cada vez que se llena y llega otro: 4, 8, 16, 32…
+
+**Pista 3.** Con exactamente 4 no copia nada: está lleno, pero no ha llegado el quinto.
+
+<Construyelo ejercicio="cuantas-copias" pide="Suma las capacidades por las que pasa: mientras la capacidad sea menor que n." />
+
+Con 1.000 datos son 1.020 copias. Nunca llega a **dos por dato**: ahí tienes el costo amortizado, contado.
+
+## Tercera parte: en tu ordenador
+
+Elige al menos una:
+
+1. **Borrar en el árbol.** Los tres casos de siempre y, al volver, los mismos giros. Añádelo a la prueba del azar: sin ella, no te fíes.
+2. **Encoger** el arreglo al llegar a un cuarto.
+3. **Una caché LRU** con tu tabla y tu lista: orden `cache pon`, `cache lee`, con capacidad 3. Está explicada en [caché LRU](/arboles/mas-estructuras/cache-lru).
+4. **Por rango** en el árbol: `arbol entre 20 50`, sin recorrer lo que no hace falta.
+
+Escribe **antes** su archivo de prueba, con lo que debería salir. Pensar la prueba ya es pensar la solución.
+
+## Lo que te llevas
+
+- Las estructuras de tu lenguaje **no tienen magia**.
+- Pruebas claras, pruebas al **azar** y **medidas**: tres redes distintas.
+- Un buen detalle, como la guardia o devolver la raíz, borra casos especiales.
+
+Siguiente: ver cómo se mueven los datos. [Proyecto 2, visualizador de ordenamientos](/proyectos/proyecto-2/dibujar-el-arreglo).

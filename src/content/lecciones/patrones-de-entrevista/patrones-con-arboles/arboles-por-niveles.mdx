@@ -1,0 +1,111 @@
+---
+minutos: 10
+resumen: "Procesar el árbol piso a piso. La clave es saber dónde acaba cada nivel."
+preguntas:
+  - pregunta: "¿Cómo se sabe dónde acaba un nivel?"
+    opciones:
+      - texto: "Se procesa la lista del nivel entera antes de pasar a la siguiente"
+        bien: true
+      - texto: "Por el valor de los nodos"
+      - texto: "No se puede saber"
+    explica: "O contando cuántos había en la cola al empezar."
+  - pregunta: "Desde la derecha, ¿qué nodo se ve en cada nivel?"
+    opciones:
+      - texto: "El mayor"
+      - texto: "El hijo derecho de la raíz"
+      - texto: "El último del nivel"
+        bien: true
+    explica: "Aunque cuelgue del lado izquierdo del árbol."
+  - pregunta: "¿Qué memoria usa?"
+    opciones:
+      - texto: "La altura del árbol"
+      - texto: "La del nivel más ancho"
+        bien: true
+      - texto: "O(1)"
+    explica: "En un árbol lleno, la mitad de los nodos están abajo."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Te pones a la **derecha** de un árbol y lo miras de lado. ¿Qué nodos ves? En cada piso, el de más a la derecha tapa a los demás.
+
+## Míralo paso a paso
+
+<Dibujo id="ram-lado" />
+
+## La idea
+
+El recorrido [por niveles](/arboles/arboles/por-niveles) usa una cola: sale un nodo y entran sus hijos. Así los nodos salen en orden, pero **todos seguidos**: no se nota dónde acaba un piso.
+
+Muchas preguntas necesitan ese corte. Dos formas de conseguirlo:
+
+- **Dos listas**: la del nivel actual y la del siguiente. Cuando se acaba una, se cambia. Es la del ejemplo.
+- **Contar**: al empezar un nivel, mira cuántos hay en la cola. Saca justo esos. Todo lo que entre mientras tanto es del nivel siguiente.
+
+## El código
+
+<ElCodigo algoritmo="rama-lado" />
+
+| Nivel | Nodos | Se ve |
+|---|---|---|
+| 0 | 1 | 1 |
+| 1 | 2 3 | 3 |
+| 2 | 5 | 5 |
+| 3 | 6 | 6 |
+
+El 5 y el 6 cuelgan del lado **izquierdo**. Se ven porque el 3 no tiene hijos que los tapen. Por eso no vale con «bajar siempre a la derecha»: es el error clásico de este problema.
+
+## Un nivel, muchas preguntas
+
+Con los niveles separados, cada pregunta es una línea dentro del ciclo:
+
+| Pregunta | Qué se hace con el nivel |
+|---|---|
+| Vista desde la derecha | el último |
+| Vista desde la izquierda | el primero |
+| Media de cada piso | sumar y dividir |
+| El mayor de cada piso | el máximo |
+| Profundidad **mínima** | parar en la primera hoja |
+| Enlazar cada nodo con su vecino | del i al i + 1 |
+
+La profundidad mínima merece un comentario. Por niveles se para en la primera hoja que aparezca. En profundidad habría que mirar el árbol **entero**. Cuando buscas lo **más cercano** a la raíz, por niveles.
+
+## Cuánto cuesta
+
+Cada nodo entra y sale una vez: **`O(n)`**. Memoria: el nivel más ancho. En un árbol lleno, `n / 2`.
+
+En profundidad la memoria es la **altura**. Un árbol ancho y bajo favorece la profundidad; uno alto y flaco, los niveles.
+
+## También en profundidad
+
+Se puede resolver sin cola: recorre primero el lado derecho y lleva la profundidad. El **primer** nodo que veas de cada profundidad es el que se ve desde la derecha.
+
+Más corto, y sorprende a quien pregunta. Las dos son `O(n)`.
+
+## Inténtalo
+
+En **zigzag**: el primer nivel de izquierda a derecha, el segundo de derecha a izquierda, y así.
+
+<Construyelo ejercicio="niveles-en-zigzag" pide="Recorre los niveles siempre igual y dale la vuelta a la lista en los niveles impares. Es más seguro que cambiar el orden en que entran los hijos." />
+
+## Dudas frecuentes
+
+**¿Meto los huecos en la cola?** Mejor no: así no tienes que comprobar al sacar. Mete solo hijos que existan, y cuida el caso del árbol vacío al principio.
+
+**¿Puedo usar `shift` o `pop(0)`?** Mueven todos los demás elementos. Con las dos listas no hace falta sacar del principio: se recorre y ya está.
+
+<Ojo>
+
+**Si cuentas, guarda el tamaño antes del ciclo.** `for i in range(len(cola))` en Python lo calcula una vez, y va bien. En JavaScript o Java, `i < cola.length` se vuelve a mirar en cada vuelta, la cola crece, y los niveles se mezclan.
+
+</Ojo>
+
+## En resumen
+
+- Separa los niveles: **dos listas** o **contar**.
+- Lo más cercano a la raíz, **por niveles**.
+- Desde la derecha se ve **el último** de cada uno.

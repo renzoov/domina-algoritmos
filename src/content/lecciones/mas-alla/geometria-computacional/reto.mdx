@@ -1,0 +1,74 @@
+---
+titulo: "Reto: la recta con más puntos"
+minutos: 30
+resumen: "Muchos puntos y una pregunta de colegio. Con decimales falla; con el producto cruzado, no."
+preguntas:
+  - pregunta: "El producto cruzado de tres puntos da 0. ¿Qué significa?"
+    opciones:
+      - texto: "Están en la misma recta"
+        bien: true
+      - texto: "Son el mismo punto"
+      - texto: "Forman un ángulo recto"
+    explica: "El triángulo no tiene área."
+  - pregunta: "¿Qué dos cosas se comprueban para saber si dos segmentos se cruzan?"
+    opciones:
+      - texto: "Sus pendientes y su largo"
+      - texto: "Que cada uno separe las puntas del otro"
+        bien: true
+      - texto: "Que tengan una punta común"
+    explica: "Y, si sale cero, que la punta caiga entre medias."
+  - pregunta: "Un rayo desde el punto cruza 4 bordes. ¿Dónde está el punto?"
+    opciones:
+      - texto: "Dentro"
+      - texto: "Fuera"
+        bien: true
+      - texto: "No se sabe"
+    explica: "Par: entró tantas veces como salió."
+  - pregunta: "¿Qué se quita de la pila en la envolvente?"
+    opciones:
+      - texto: "El más lejano"
+      - texto: "El primero"
+      - texto: "Los que no hacen girar a la izquierda"
+        bien: true
+    explica: "Quedaban hacia dentro."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Una sola operación ha servido para girar, cruzar, rodear y medir. Eso es lo que hay que llevarse de esta sección.
+
+## Primera parte
+
+<Clasifica titulo="¿Qué herramienta?" pide="Elige lo que lo resuelve de forma más directa." opciones={["Producto cruzado", "Envolvente", "Rayo", "Rejilla"]} casos={[{ texto: "En un juego, ¿el ratón está encima de una estrella de cinco puntas?", es: "Rayo", porque: "Es un punto y una figura con entrantes." }, { texto: "¿La rampa sube más que la barandilla?", es: "Producto cruzado", porque: "Compara dos inclinaciones sin dividir." }, { texto: "Las dos ciudades más separadas de un mapa con miles.", es: "Envolvente", porque: "Las más lejanas son esquinas: quedan muy pocas por comparar." }, { texto: "Mil personas con un teléfono. ¿Quién tiene a alguien a menos de 10 metros?", es: "Rejilla", porque: "Solo hay que mirar las casillas vecinas." }, { texto: "¿Este cable gira más de lo permitido hacia la derecha?", es: "Producto cruzado", porque: "El signo dice el lado." }]} />
+
+## Segunda parte
+
+Muchos puntos. ¿Cuántos, como máximo, están en **la misma recta**?
+
+**Pista 1.** Dos puntos siempre forman una recta. Elige una pareja y cuenta cuántos más están en ella. ¿Cómo sabes si un tercero está? Producto cruzado igual a **0**.
+
+**Pista 2.** Eso es probar todas las parejas y, para cada una, todos los puntos: `O(n³)`. Con doscientos puntos, vale.
+
+**Pista 3.** Para bajar a `O(n²)`: fija **un** punto. Todos los que estén con él en la misma recta tienen la **misma dirección**. Agrúpalos con un mapa por dirección, y quédate con el grupo mayor, más uno.
+
+<Construyelo ejercicio="mas-puntos-en-linea" pide="Empieza con la versión de tres bucles. Después, la del mapa: la dirección (dx, dy) dividida entre su máximo común divisor, y con el signo siempre igual." />
+
+## La trampa de los decimales
+
+Lo primero que se le ocurre a casi todo el mundo es usar la **pendiente** como llave: dy ÷ dx. Dos problemas:
+
+- Las rectas **verticales** dividen entre cero.
+- Dos pendientes muy parecidas, con números grandes, pueden dar **el mismo decimal** sin ser iguales.
+
+La dirección **reducida** no falla: (4, 6) y (6, 9) son las dos (2, 3). Y para que (2, 3) y (−2, −3) sean la misma, se cambia el signo si la primera es negativa, o si es 0 y la segunda es negativa.
+
+Un mapa con decimales como llave es casi siempre un error. Aquí y en cualquier sitio.
+
+## Lo que te llevas
+
+- El **producto cruzado** es la navaja suiza: lado, cruce, esquina, área, en línea.
+- **Enteros** siempre que se pueda. Cuadrados en vez de raíces, productos en vez de divisiones.
+- Los casos raros —en línea, verticales, repetidos— **son** el problema.
+- Una **rejilla** convierte «buscar cerca» en mirar nueve casillas.
+
+Siguiente sección: algoritmos que [tiran los dados](/mas-alla/algoritmos-aleatorios-y-probabilisticos/quicksort-aleatorio), y salen ganando.

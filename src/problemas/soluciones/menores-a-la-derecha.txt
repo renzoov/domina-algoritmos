@@ -1,0 +1,121 @@
+%% python
+from bisect import bisect_left, insort
+
+def menores(xs):
+    vistos, salida = [], []                 # los de la derecha, siempre en orden
+    for x in reversed(xs):
+        salida.append(bisect_left(vistos, x))   # su sitio dice cuántos son menores
+        insort(vistos, x)
+    return salida[::-1]
+%% javascript
+function menores(xs) {
+  const salida = Array(xs.length).fill(0);
+  const ordena = (pos) => { // ordenar por mezcla, contando al juntar
+    if (pos.length < 2) return pos;
+    const m = pos.length >> 1, a = ordena(pos.slice(0, m)), b = ordena(pos.slice(m));
+    const junto = [];
+    for (let i = 0, j = 0; i < a.length || j < b.length;) {
+      if (i === a.length || (j < b.length && xs[b[j]] < xs[a[i]])) junto.push(b[j++]);
+      else {
+        salida[a[i]] += j; // los j de la derecha que ya salieron son menores
+        junto.push(a[i++]);
+      }
+    }
+    return junto;
+  };
+  ordena([...xs.keys()]);
+  return salida;
+}
+%% typescript
+function menores(xs: number[]): number[] {
+  const salida: number[] = Array(xs.length).fill(0);
+  const ordena = (pos: number[]): number[] => { // ordenar por mezcla, contando al juntar
+    if (pos.length < 2) return pos;
+    const m = pos.length >> 1, a = ordena(pos.slice(0, m)), b = ordena(pos.slice(m));
+    const junto: number[] = [];
+    for (let i = 0, j = 0; i < a.length || j < b.length; ) {
+      if (i === a.length || (j < b.length && xs[b[j]] < xs[a[i]])) junto.push(b[j++]);
+      else {
+        salida[a[i]] += j;                  // los j de la derecha que ya salieron son menores
+        junto.push(a[i++]);
+      }
+    }
+    return junto;
+  };
+  ordena([...xs.keys()]);
+  return salida;
+}
+%% java
+import java.util.*;
+
+static int[] menores(int[] xs) {
+    int[] orden = Arrays.stream(xs).sorted().distinct().toArray();
+    int[] arbol = new int[orden.length + 1], salida = new int[xs.length];   // árbol de Fenwick
+    for (int i = xs.length - 1; i >= 0; i--) {
+        int puesto = Arrays.binarySearch(orden, xs[i]) + 1;
+        for (int p = puesto - 1; p > 0; p -= p & -p) salida[i] += arbol[p];     // los menores
+        for (int p = puesto; p < arbol.length; p += p & -p) arbol[p]++;         // se apunta él
+    }
+    return salida;
+}
+%% csharp
+static int[] Menores(int[] xs)
+{
+    int[] orden = xs.Distinct().Order().ToArray();
+    int[] arbol = new int[orden.Length + 1], salida = new int[xs.Length];       // árbol de Fenwick
+    for (int i = xs.Length - 1; i >= 0; i--)
+    {
+        int puesto = Array.BinarySearch(orden, xs[i]) + 1;
+        for (int p = puesto - 1; p > 0; p -= p & -p) salida[i] += arbol[p];     // los menores
+        for (int p = puesto; p < arbol.Length; p += p & -p) arbol[p]++;         // se apunta él
+    }
+    return salida;
+}
+%% go
+import "slices"
+
+func menores(xs []int) []int {
+	orden := slices.Compact(slices.Sorted(slices.Values(xs)))
+	arbol, salida := make([]int, len(orden)+1), make([]int, len(xs)) // árbol de Fenwick
+	for i, x := range slices.Backward(xs) {
+		k, _ := slices.BinarySearch(orden, x)
+		for p := k; p > 0; p -= p & -p { // los menores que ya están a la derecha
+			salida[i] += arbol[p]
+		}
+		for p := k + 1; p < len(arbol); p += p & -p { // se apunta él
+			arbol[p]++
+		}
+	}
+	return salida
+}
+%% rust
+fn menores(xs: &[i32]) -> Vec<usize> {
+    let mut vistos = vec![];                // los de la derecha, siempre en orden
+    let mut salida: Vec<usize> = xs
+        .iter()
+        .rev()
+        .map(|x| {
+            let sitio = vistos.partition_point(|v| v < x); // cuántos son menores
+            vistos.insert(sitio, *x);
+            sitio
+        })
+        .collect();
+    salida.reverse();
+    salida
+}
+%% php
+function menores(array $xs): array {
+    $orden = array_values(array_unique($xs));
+    sort($orden);
+    $puesto = array_flip($orden);           // número => su puesto, desde 0
+    $n = count($orden);
+    $arbol = array_fill(0, $n + 1, 0);      // árbol de Fenwick
+    $salida = [];
+    foreach (array_reverse($xs) as $x) {
+        $cuantos = 0;
+        for ($p = $puesto[$x]; $p > 0; $p -= $p & -$p) $cuantos += $arbol[$p]; // los menores
+        for ($p = $puesto[$x] + 1; $p <= $n; $p += $p & -$p) $arbol[$p]++;     // se apunta él
+        $salida[] = $cuantos;
+    }
+    return array_reverse($salida);
+}

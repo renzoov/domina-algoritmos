@@ -1,0 +1,98 @@
+%% python
+def minimos(operaciones):
+    pila, salida = [], []                   # en la pila, el mínimo hasta cada altura
+    for x in operaciones:
+        if x:
+            pila.append(min(x, pila[-1]) if pila else x)
+        elif pila:
+            pila.pop()
+        salida.append(pila[-1] if pila else -1)
+    return salida
+%% javascript
+function minimos(operaciones) {
+  const pila = []; // el mínimo hasta cada altura
+  return operaciones.map((x) => {
+    if (x > 0) pila.push(Math.min(x, pila.at(-1) ?? x));
+    else pila.pop();
+    return pila.at(-1) ?? -1;
+  });
+}
+%% typescript
+function minimos(operaciones: number[]): number[] {
+  const pila: number[] = [];                // el mínimo hasta cada altura
+  return operaciones.map((x) => {
+    if (x > 0) pila.push(Math.min(x, pila.at(-1) ?? x));
+    else pila.pop();
+    return pila.at(-1) ?? -1;
+  });
+}
+%% java
+import java.util.*;
+
+static int[] minimos(int[] operaciones) {
+    var pila = new ArrayDeque<Integer>();   // el mínimo hasta cada altura
+    int[] salida = new int[operaciones.length];
+    for (int i = 0; i < salida.length; i++) {
+        int x = operaciones[i];
+        if (x > 0) pila.push(pila.isEmpty() ? x : Math.min(x, pila.peek()));
+        else pila.poll();                   // poll no falla si está vacía
+        salida[i] = pila.isEmpty() ? -1 : pila.peek();
+    }
+    return salida;
+}
+%% csharp
+static int[] Minimos(int[] operaciones)
+{
+    var pila = new Stack<int>();            // el mínimo hasta cada altura
+    return operaciones.Select(x =>
+    {
+        if (x > 0) pila.Push(pila.TryPeek(out int m) ? Math.Min(x, m) : x);
+        else pila.TryPop(out _);
+        return pila.TryPeek(out int minimo) ? minimo : -1;
+    }).ToArray();
+}
+%% go
+func minimos(operaciones []int) []int {
+	pila, salida := []int{}, []int{} // en la pila, el mínimo hasta cada altura
+	for _, x := range operaciones {
+		if n := len(pila); x > 0 && n > 0 {
+			pila = append(pila, min(x, pila[n-1]))
+		} else if x > 0 {
+			pila = append(pila, x)
+		} else if n > 0 {
+			pila = pila[:n-1]
+		}
+		if n := len(pila); n > 0 {
+			salida = append(salida, pila[n-1])
+		} else {
+			salida = append(salida, -1)
+		}
+	}
+	return salida
+}
+%% rust
+fn minimos(operaciones: &[i32]) -> Vec<i32> {
+    let mut pila: Vec<i32> = vec![];        // el mínimo hasta cada altura
+    operaciones
+        .iter()
+        .map(|&x| {
+            if x > 0 {
+                pila.push(pila.last().map_or(x, |&m| m.min(x)));
+            } else {
+                pila.pop();
+            }
+            *pila.last().unwrap_or(&-1)
+        })
+        .collect()
+}
+%% php
+function minimos(array $operaciones): array {
+    $pila = [];                             // el mínimo hasta cada altura
+    $salida = [];
+    foreach ($operaciones as $x) {
+        if ($x > 0) $pila[] = $pila ? min($x, end($pila)) : $x;
+        else array_pop($pila);
+        $salida[] = $pila ? end($pila) : -1;
+    }
+    return $salida;
+}

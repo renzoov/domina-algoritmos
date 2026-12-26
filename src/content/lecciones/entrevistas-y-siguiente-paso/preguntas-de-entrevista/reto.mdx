@@ -1,0 +1,69 @@
+---
+titulo: "Reto: diez minutos de preguntas"
+minutos: 25
+resumen: "Diez preguntas seguidas, en voz alta y grabándote. Oírte es la mejor corrección."
+preguntas:
+  - pregunta: "¿Para qué sirve grabarse?"
+    opciones:
+      - texto: "Para oír las dudas y las muletillas que no notas al hablar"
+        bien: true
+      - texto: "Para enviarlo"
+      - texto: "Para tardar más"
+    explica: "Al escucharte cambias más que con diez lecturas."
+  - pregunta: "Contestas bien, pero tardas dos minutos por pregunta. ¿Qué mejoras?"
+    opciones:
+      - texto: "Nada"
+      - texto: "Empezar por la respuesta y recortar"
+        bien: true
+      - texto: "Hablar más deprisa"
+    explica: "Diez o veinte segundos, y que pregunten más si quieren."
+  - pregunta: "¿Qué parte de la respuesta se olvida más?"
+    opciones:
+      - texto: "El nombre del algoritmo"
+      - texto: "La memoria que usa y cuándo no conviene"
+        bien: true
+      - texto: "El lenguaje"
+    explica: "Son las dos que separan una respuesta buena de una normal."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+
+Las tarjetas dicen si lo **sabes**. Este reto dice si lo **cuentas**.
+
+## Primera parte
+
+Antes de hablar, clasifica. Para cada situación, ¿qué usarías?
+
+<Clasifica titulo="¿Qué usarías?" pide="Elige la herramienta que mejor encaja con lo que se repite." opciones={["Tabla hash", "Montículo", "Árbol equilibrado", "Trie"]} casos={[{ texto: "Contar cuántas veces sale cada palabra de un libro", es: "Tabla hash", porque: "Buscar y sumar uno por llave, sin ningún orden." }, { texto: "Atender siempre al paciente más grave de los que esperan", es: "Montículo", porque: "Se saca el más urgente una y otra vez, y van llegando más." }, { texto: "Citas de una agenda: ¿cuál es la siguiente a las 15:00?", es: "Árbol equilibrado", porque: "«La siguiente» pide orden, y la agenda cambia." }, { texto: "Completar lo que alguien escribe en un buscador", es: "Trie", porque: "Se pregunta por el comienzo de la palabra." }, { texto: "Los 100 productos más vendidos de diez millones", es: "Montículo", porque: "Uno de tamaño 100 con el peor arriba, y una sola pasada." }, { texto: "¿Este usuario ya ha votado?", es: "Tabla hash", porque: "Un conjunto: está o no está." }]} />
+
+## Segunda parte: la grabación
+
+1. Elige **dos** preguntas de cada mazo de esta sección, sin pensarlo mucho. Diez en total.
+2. Pon el móvil a grabar.
+3. Contéstalas seguidas, sin parar la grabación. Veinte segundos cada una, un minuto como máximo.
+4. Escúchate con un papel delante.
+
+Por cada respuesta, un punto por cada «sí»:
+
+- ¿La respuesta llegó en la **primera frase**?
+- ¿Dijiste **por qué**?
+- ¿Dijiste un matiz: peor caso, memoria o cuándo no?
+
+De 30, menos de 15 es lo normal la primera vez. Repítelo dentro de una semana, con las mismas preguntas, y compara las dos grabaciones.
+
+**Pista 1.** Si empiezas con «bueno, pues, depende…», para y empieza otra vez por el dato.
+
+**Pista 2.** «Depende» es una gran respuesta si la acabas: «depende de si los datos caben en memoria; si caben…».
+
+**Pista 3.** Si no te sale una, no pares la grabación. Di «no lo recuerdo, pero lo pensaría así» y sigue. Esa frase también se entrena.
+
+## Para seguir
+
+Busca a alguien que también estudie y haceos diez preguntas por videollamada. Preguntar enseña tanto como contestar: descubres qué se entiende y qué no.
+
+## Lo que te llevas
+
+- Saber y **contar** son dos habilidades.
+- La respuesta primero. El porqué, después.
+- Diez minutos a la semana de voz alta cambian una entrevista.
+
+Siguiente sección: 150 problemas para practicar. [Cómo usar el banco](/entrevistas-y-siguiente-paso/banco-de-problemas/como-usar-el-banco).

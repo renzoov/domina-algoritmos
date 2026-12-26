@@ -1,0 +1,104 @@
+---
+minutos: 14
+resumen: "Un guion de dos mil pasos no lo lee nadie. Enseña solo lo que cambia, con un poco de alrededor."
+preguntas:
+  - pregunta: "¿Para qué sirven las líneas de contexto?"
+    opciones:
+      - texto: "Para situarse, y para encontrar el sitio al aplicar el parche"
+        bien: true
+      - texto: "Para llenar"
+      - texto: "Para que sea más rápido"
+    explica: "Las leen las personas y las usan los programas."
+  - pregunta: "¿Qué dice «@@ -4,14 +4,15 @@»?"
+    opciones:
+      - texto: "Que hay 14 cambios"
+      - texto: "Que el trozo ocupa 14 líneas desde la 4 en el viejo, y 15 desde la 4 en el nuevo"
+        bien: true
+      - texto: "Que se cambió la línea 14"
+    explica: "Menos es el viejo; más, el nuevo."
+  - pregunta: "¿Cuándo comparten trozo dos cambios?"
+    opciones:
+      - texto: "Nunca"
+      - texto: "Cuando sus contextos se tocarían"
+        bien: true
+      - texto: "Siempre"
+    explica: "Así no se repiten líneas."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+Tienes el guion: `===-=+===…`, una marca por cada línea. En un archivo de 2.000 líneas, 1.980 son «igual». Hay que enseñar **solo lo interesante**.
+
+## Míralo paso a paso
+
+<Consola proyecto="proyecto-6" prueba="3-diff" />
+
+## El formato unificado
+
+Es el que usa Git, y también el programa `patch`. Cada renglón empieza por una marca:
+
+| Marca | Significa |
+|---|---|
+| espacio | igual, está para situarte |
+| `-` | estaba y ya no |
+| `+` | es nueva |
+
+Y cada **trozo** lleva una cabecera:
+
+```text
+@@ -4,14 +4,15 @@
+```
+
+En el viejo empieza en la línea 4 y ocupa 14. En el nuevo, también en la 4, y ocupa 15. Se lee «menos» para el viejo y «más» para el nuevo.
+
+## Formar los trozos
+
+1. Apunta en qué pasos del guion hay cambios.
+2. Junta los que estén **cerca**: si entre dos hay como mucho el doble del contexto, sus alrededores se tocan. Un solo trozo.
+3. A cada trozo, añádele por delante y por detrás las líneas de contexto. Lo normal son **tres**.
+4. Cuenta para la cabecera.
+
+Contar es lo delicado. Una línea quitada cuenta en el viejo y no en el nuevo. Una añadida, al revés. Una igual, en los dos.
+
+## Una cuenta entera
+
+En la lista de la compra, con contexto 0, el tercer trozo es `@@ -5,0 +6,1 @@`. Quiere decir: en el viejo, **cero** líneas, después de la 5. En el nuevo, una, la 6: la miel.
+
+Es la rareza del formato. Si ocupa cero líneas, el número no es «la primera», sino **la de antes**. Con contexto casi no se ve; sin él, sale siempre que solo añades.
+
+## El código
+
+<Parte proyecto="proyecto-6" parte="diff" />
+
+## Tu turno
+
+La orden `diff contexto`. Prueba 3. Si no hay diferencias, `sin cambios`.
+
+Escribe siempre las cuatro cifras, también cuando el trozo ocupa una sola línea. Git en ese caso se ahorra el «,1», pero entiende las dos formas.
+
+Y ahora, la prueba de fuego. Con `crea` guardarás el resultado en un archivo; el programa `patch` de cualquier Linux, Mac o Git Bash tiene que entenderlo. El nuestro lo hace.
+
+## Ponle color
+
+En una consola, los colores son textos especiales. Rojo es `ESC[31m`, verde `ESC[32m` y volver a lo normal `ESC[0m`, donde ESC es el carácter 27. Pinta los `-` y los `+`. Que sea **opcional**: en un archivo, esos códigos estorban, y las pruebas no los esperan.
+
+## Dudas frecuentes
+
+**¿Por qué tres líneas de contexto?** Costumbre que funciona. Con menos, no sabes dónde estás. Con más, los cambios se pierden entre lo igual.
+
+**A veces el diff es correcto y feo.** Sí: marca como nueva la llave de cierre de otra función, por ejemplo. Hay varios guiones igual de cortos y a veces sale el menos natural. Git tiene métodos para elegir mejor, como el llamado `patience`, que se agarra primero a las líneas que salen **una sola vez**.
+
+<Ojo>
+
+**Se cuenta desde 1.** Tus arreglos empiezan en 0 y las líneas de un archivo, en 1. Un despiste aquí y el parche se aplica una línea más arriba. O peor: casi siempre bien.
+
+</Ojo>
+
+## En resumen
+
+- **Trozos** con lo que cambia y tres líneas alrededor.
+- Los cambios **cercanos** van juntos.
+- La cabecera: dónde empieza y **cuántas** ocupa, en cada versión.

@@ -1,0 +1,123 @@
+---
+minutos: 11
+resumen: "Dos cabezas, un centinela y un puntero al último. La plantilla para construir una lista a partir de otras."
+preguntas:
+  - pregunta: "¿Quién puede ser el siguiente de la mezcla?"
+    opciones:
+      - texto: "La cabeza de una de las dos listas"
+        bien: true
+      - texto: "Cualquier nodo"
+      - texto: "El menor de los últimos"
+    explica: "Cada lista está en orden: su menor va delante."
+  - pregunta: "Una lista se ha acabado. ¿Qué se hace con la otra?"
+    opciones:
+      - texto: "Se recorre nodo a nodo"
+      - texto: "Se engancha entera con una sola flecha"
+        bien: true
+      - texto: "Se vuelve a ordenar"
+    explica: "Ya está en orden y ya está enlazada."
+  - pregunta: "¿Qué se devuelve al terminar?"
+    opciones:
+      - texto: "El centinela"
+      - texto: "El último"
+      - texto: "El siguiente del centinela"
+        bien: true
+    explica: "El centinela era un nodo de mentira."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Dos listas ordenadas: `1 → 4 → 6` y `2 → 3 → 7`. Júntalas en una sola, también ordenada, **reutilizando los mismos nodos**.
+
+## Míralo paso a paso
+
+<Dibujo id="enl-mezcla" />
+
+## La idea
+
+El menor de todos tiene que ser una de las **dos cabezas**. Se engancha la menor, su lista avanza, y se repite.
+
+Con arreglos es el paso central del [ordenamiento por mezcla](/buscar-y-ordenar/ordenamiento-por-mezcla/dividir-y-mezclar). Con listas enlazadas hay dos regalos:
+
+- **No hace falta otra lista**: basta con cambiar flechas.
+- Cuando una se acaba, el resto de la otra se engancha **de golpe**, con una flecha.
+
+## El código
+
+<ElCodigo algoritmo="enlace-mezcla" />
+
+| a | b | Se engancha | Resultado |
+|---|---|---|---|
+| 1 | 2 | 1 | 1 |
+| 4 | 2 | 2 | 1 2 |
+| 4 | 3 | 3 | 1 2 3 |
+| 4 | 7 | 4 | 1 2 3 4 |
+| 6 | 7 | 6 | 1 2 3 4 6 |
+| — | 7 | el resto | 1 2 3 4 6 **7** |
+
+Fíjate en el intercambio: si el menor está en `b`, se cambian los nombres. Así el cuerpo del ciclo se escribe **una vez**, y no dos veces con las letras cambiadas.
+
+## La plantilla para construir listas
+
+Apréndete el centinela y el último. Sirve cada vez que la respuesta es una lista **nueva**:
+
+```
+centinela = Nodo(0)
+ultimo = centinela
+mientras haya algo:
+    ultimo.sig = el que toque
+    ultimo = ultimo.sig
+devolver centinela.sig
+```
+
+Sin centinela, el primer nodo es un caso aparte: «si la lista está vacía, el inicio es este; si no, engánchalo al último». Con él, todos son iguales.
+
+## Cuánto cuesta
+
+Cada vuelta engancha un nodo: **`O(n + m)`**. Memoria **`O(1)`**.
+
+La versión recursiva, la de Rust aquí, es preciosa y corta. Usa una llamada por nodo: `O(n + m)` de pila. Con cien mil nodos puede fallar. Dilo si la eliges.
+
+## ¿Y si hay más de dos?
+
+Con k listas hay tres caminos:
+
+| Camino | Tiempo |
+|---|---|
+| Mezclar la primera con la segunda, el resultado con la tercera… | O(k × n) |
+| Mezclar de dos en dos, como un torneo | O(n log k) |
+| Un montículo con las k cabezas | O(n log k) |
+
+Aquí n es el total de nodos. Los dos últimos los verás en [mezclar k listas](/patrones-de-entrevista/los-k-mejores-con-monticulos/mezclar-k-listas).
+
+## Inténtalo
+
+Dos números muy largos, cada uno como lista de cifras **empezando por las unidades**. Súmalos.
+
+La plantilla es la misma: dos cabezas que avanzan y una lista que se construye. Cambia lo que se hace con ellas: sumar y llevar una.
+
+<Construyelo ejercicio="suma-en-listas" pide="El ciclo sigue mientras quede algo en a, en b, o quede una llevada. Lo que falte en la lista corta vale 0." />
+
+Que empiecen por las unidades es un regalo: es el orden en que se suma a mano.
+
+## Dudas frecuentes
+
+**¿Con valores iguales, cuál va antes?** Da igual para el orden. Si quieres que la mezcla sea [estable](/buscar-y-ordenar/ordenar-en-el-mundo-real/estabilidad), primero el de la primera lista. Con el truco de intercambiar `a` y `b` los nombres bailan, y eso puede romperse: para una mezcla estable, usa dos ramas.
+
+**¿Y si una lista está vacía?** El ciclo no entra y se engancha la otra. Sin ningún `if` especial.
+
+<Ojo>
+
+**Después de mezclar, las dos listas originales ya no existen.** Sus nodos están ahora repartidos por la nueva. Si alguien guardaba la cabeza de una, al recorrerla verá también nodos de la otra.
+
+</Ojo>
+
+## En resumen
+
+- El siguiente es siempre **una de las cabezas**.
+- **Centinela + último** para construir listas.
+- Lo que quede se engancha **entero**.

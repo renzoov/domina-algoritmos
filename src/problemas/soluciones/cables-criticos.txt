@@ -1,0 +1,222 @@
+%% python
+def criticos(n, cables):
+    de = [[] for _ in range(n)]
+    for a, b in cables:
+        de[a].append(b)
+        de[b].append(a)
+    llegada, salida = {}, []
+
+    def mira(x, padre):
+        llegada[x] = bajo = len(llegada)    # lo más atrás que se llega desde x
+        for y in de[x]:
+            if y == padre:
+                continue
+            if y in llegada:
+                bajo = min(bajo, llegada[y])
+            else:
+                suyo = mira(y, x)
+                if suyo > llegada[x]:       # y no tiene otra forma de volver
+                    salida.append([min(x, y), max(x, y)])
+                bajo = min(bajo, suyo)
+        return bajo
+
+    mira(0, -1)
+    return sorted(salida)
+%% javascript
+function criticos(n, cables) {
+  const de = Array.from({ length: n }, () => []);
+  for (const [a, b] of cables) {
+    de[a].push(b);
+    de[b].push(a);
+  }
+  const llegada = new Map(), salida = [];
+  const mira = (x, padre) => {
+    const hora = llegada.size;
+    let bajo = hora; // lo más atrás que se llega desde x
+    llegada.set(x, hora);
+    for (const y of de[x]) {
+      if (y === padre) continue;
+      const vista = llegada.get(y), suyo = vista ?? mira(y, x);
+      if (vista === undefined && suyo > hora) salida.push([Math.min(x, y), Math.max(x, y)]); // no vuelve
+      bajo = Math.min(bajo, suyo);
+    }
+    return bajo;
+  };
+  mira(0, -1);
+  return salida.sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+}
+%% typescript
+function criticos(n: number, cables: number[][]): number[][] {
+  const de: number[][] = Array.from({ length: n }, () => []);
+  for (const [a, b] of cables) {
+    de[a].push(b);
+    de[b].push(a);
+  }
+  const llegada = new Map<number, number>(), salida: number[][] = [];
+  const mira = (x: number, padre: number): number => {
+    const hora = llegada.size;
+    let bajo = hora;                        // lo más atrás que se llega desde x
+    llegada.set(x, hora);
+    for (const y of de[x]) {
+      if (y === padre) continue;
+      const vista = llegada.get(y), suyo = vista ?? mira(y, x);
+      if (vista === undefined && suyo > hora) salida.push([Math.min(x, y), Math.max(x, y)]); // no vuelve
+      bajo = Math.min(bajo, suyo);
+    }
+    return bajo;
+  };
+  mira(0, -1);
+  return salida.sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+}
+%% java
+import java.util.*;
+
+static List<int[]> criticos(int n, int[][] cables) {
+    var de = new ArrayList<List<Integer>>();
+    for (int i = 0; i < n; i++) de.add(new ArrayList<>());
+    for (int[] c : cables) {
+        de.get(c[0]).add(c[1]);
+        de.get(c[1]).add(c[0]);
+    }
+    var salida = new ArrayList<int[]>();
+    mira(0, -1, 1, de, new int[n], salida);
+    salida.sort(Comparator.<int[]>comparingInt(c -> c[0]).thenComparingInt(c -> c[1]));
+    return salida;
+}
+
+// Devuelve lo más atrás que se llega desde x. En llegada, 0 es sin visitar
+static int mira(int x, int padre, int hora, List<List<Integer>> de, int[] llegada, List<int[]> salida) {
+    llegada[x] = hora;
+    int bajo = hora;
+    for (int y : de.get(x)) {
+        if (y == padre) continue;
+        if (llegada[y] > 0) bajo = Math.min(bajo, llegada[y]);
+        else {
+            int suyo = mira(y, x, hora + 1, de, llegada, salida);
+            if (suyo > hora) salida.add(new int[]{Math.min(x, y), Math.max(x, y)});     // no vuelve
+            bajo = Math.min(bajo, suyo);
+        }
+    }
+    return bajo;
+}
+%% csharp
+static List<int[]> Criticos(int n, int[][] cables)
+{
+    var de = cables.Concat(cables.Select(c => new[] { c[1], c[0] })).ToLookup(c => c[0], c => c[1]);
+    var llegada = new Dictionary<int, int>();
+    var salida = new List<int[]>();
+    int Mira(int x, int padre)              // lo más atrás que se llega desde x
+    {
+        int hora = llegada.Count, bajo = hora;
+        llegada[x] = hora;
+        foreach (int y in de[x])
+        {
+            if (y == padre) continue;
+            if (!llegada.TryGetValue(y, out int suyo))
+            {
+                suyo = Mira(y, x);
+                if (suyo > hora) salida.Add([Math.Min(x, y), Math.Max(x, y)]);  // no vuelve
+            }
+            bajo = Math.Min(bajo, suyo);
+        }
+        return bajo;
+    }
+    Mira(0, -1);
+    return salida.OrderBy(c => c[0]).ThenBy(c => c[1]).ToList();
+}
+%% go
+import "slices"
+
+func criticos(n int, cables [][]int) [][]int {
+	de := make([][]int, n)
+	for _, c := range cables {
+		a, b := c[0], c[1]
+		de[a], de[b] = append(de[a], b), append(de[b], a)
+	}
+	llegada, salida := map[int]int{}, [][]int{}
+	var mira func(x, padre int) int // lo más atrás que se llega desde x
+	mira = func(x, padre int) int {
+		hora := len(llegada)
+		bajo := hora
+		llegada[x] = hora
+		for _, y := range de[x] {
+			if y == padre {
+				continue
+			}
+			suyo, vista := llegada[y]
+			if !vista {
+				if suyo = mira(y, x); suyo > hora { // no tiene otra forma de volver
+					salida = append(salida, []int{min(x, y), max(x, y)})
+				}
+			}
+			bajo = min(bajo, suyo)
+		}
+		return bajo
+	}
+	mira(0, -1)
+	slices.SortFunc(salida, slices.Compare[[]int])
+	return salida
+}
+%% rust
+fn criticos(n: i32, cables: &[Vec<i32>]) -> Vec<(usize, usize)> {
+    struct Red {
+        de: Vec<Vec<usize>>,
+        llegada: Vec<usize>,                // 0: sin visitar
+        salida: Vec<(usize, usize)>,
+    }
+    // Devuelve lo más atrás que se llega desde x
+    fn mira(r: &mut Red, x: usize, padre: usize, hora: usize) -> usize {
+        r.llegada[x] = hora;
+        let mut bajo = hora;
+        for y in r.de[x].clone() {
+            if y == padre {
+                continue;
+            }
+            let mut suyo = r.llegada[y];
+            if suyo == 0 {
+                suyo = mira(r, y, x, hora + 1);
+                if suyo > hora {            // no tiene otra forma de volver
+                    r.salida.push((x.min(y), x.max(y)));
+                }
+            }
+            bajo = bajo.min(suyo);
+        }
+        bajo
+    }
+    let n = n as usize;
+    let mut r = Red { de: vec![vec![]; n], llegada: vec![0; n], salida: vec![] };
+    for c in cables {
+        let (a, b) = (c[0] as usize, c[1] as usize);
+        r.de[a].push(b);
+        r.de[b].push(a);
+    }
+    mira(&mut r, 0, usize::MAX, 1);
+    r.salida.sort();
+    r.salida
+}
+%% php
+function criticos(int $n, array $cables): array {
+    $de = array_fill(0, $n, []);
+    foreach ($cables as [$a, $b]) {
+        $de[$a][] = $b;
+        $de[$b][] = $a;
+    }
+    $llegada = $salida = [];
+    $mira = function (int $x, int $padre) use (&$mira, &$llegada, &$salida, $de): int {
+        $hora = $bajo = count($llegada);    // $bajo: lo más atrás que se llega desde $x
+        $llegada[$x] = $hora;
+        foreach ($de[$x] as $y) {
+            if ($y === $padre) continue;
+            $suyo = $llegada[$y] ?? null;
+            if ($suyo === null) {
+                $suyo = $mira($y, $x);
+                if ($suyo > $hora) $salida[] = [min($x, $y), max($x, $y)]; // no vuelve
+            }
+            $bajo = min($bajo, $suyo);
+        }
+        return $bajo;
+    };
+    $mira(0, -1);
+    sort($salida);
+    return $salida;
+}

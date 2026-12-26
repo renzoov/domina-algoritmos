@@ -1,0 +1,109 @@
+---
+minutos: 13
+resumen: "«No puedo montar hasta que esté la maqueta.» Un proyecto entero cabe en frases así, y esas frases son un grafo."
+preguntas:
+  - pregunta: "¿Qué es una dependencia?"
+    opciones:
+      - texto: "Una tarea que tiene que acabar antes de que otra empiece"
+        bien: true
+      - texto: "Una tarea difícil"
+      - texto: "Una persona ocupada"
+    explica: "Una flecha de la que va antes a la que va después."
+  - pregunta: "¿Por qué se guarda también el grafo al revés?"
+    opciones:
+      - texto: "Para saber a quién desbloquea cada tarea al acabar"
+        bien: true
+      - texto: "Para ocupar más"
+      - texto: "Por si falla el otro"
+    explica: "Con uno preguntas «¿a quién espero?»; con el otro, «¿quién me espera?»."
+  - pregunta: "Alguien depende de «salsa» y nadie la ha definido. ¿Qué haces?"
+    opciones:
+      - texto: "Suponer que dura 0"
+      - texto: "Decirlo y no calcular nada"
+        bien: true
+      - texto: "Borrar la dependencia"
+    explica: "Un plan con un agujero da respuestas falsas."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Descarga from '../../../../components/leccion/Descarga.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## Qué vas a construir
+
+El último proyecto. Un planificador: le das las tareas, cuánto dura cada una y cuáles van antes. Te dice **en qué orden**, **cuándo acabas**, **qué no puede retrasarse**, **quién hace qué** y en qué ratos libres del **calendario**.
+
+<Descarga proyecto="proyecto-10" />
+
+## El problema
+
+Una página web. Diez tareas y 101 horas de trabajo:
+
+```text
+tarea idea 4
+tarea diseno 16 idea
+tarea maqueta 20 diseno
+tarea montar 15 maqueta datos textos
+…
+```
+
+La última línea dice: montar son 15 horas, y no puede empezar hasta que acaben la maqueta, los datos **y** los textos.
+
+¿Cuánto se tarda? No son 101 horas, si sois varias personas. Tampoco 101 entre las que seáis. Depende de las **flechas**.
+
+## La idea
+
+Es un [grafo dirigido](/grafos/grafos/dirigidos-y-no-dirigidos). Cada tarea, un nodo con sus horas. Cada «va antes que», una flecha.
+
+Hacen falta las dos direcciones:
+
+- `antes`: a quién **espero**. Es lo que escribe la persona.
+- `despues`: a quién **desbloqueo**. Se saca dándole la vuelta al otro.
+
+## El código
+
+<Parte proyecto="proyecto-10" parte="tareas" />
+
+Si alguien escribe dos veces la misma dependencia, se guarda **una**. Si no, más tarde se esperaría a que acabase dos veces.
+
+## En el programa
+
+<Consola proyecto="proyecto-10" prueba="1-tareas" />
+
+`horno` necesita `salsa`, y nadie ha dicho qué es. El programa lo cuenta y **no calcula nada**. Es mejor que inventarse un cero: una respuesta falsa con buena pinta es lo peor que puede dar un planificador.
+
+## Tu turno
+
+Las órdenes `tarea`, `falta` y `carga`. Prueba 1.
+
+- `tarea` con un nombre que ya existe la **cambia** entera.
+- Se puede nombrar una tarea antes de definirla. Es cómodo: se escribe en cualquier orden.
+- Escribe **una** función que compruebe el plan antes de cada cálculo. Si falta algo: `falta definir: salsa`.
+
+`orden` llega en la lección siguiente. En la prueba 1 aparece solo para enseñar ese aviso.
+
+## Cómo partir un proyecto en tareas
+
+El programa no lo hará por ti. Tres consejos que cambian el resultado:
+
+1. **Que se pueda decir «está hecha».** «Avanzar con el diseño» no acaba nunca.
+2. **Entre dos horas y dos días.** Más pequeñas, te pasas la vida apuntando. Más grandes, no sabes cómo van.
+3. **Solo las flechas de verdad.** «Primero los textos porque sí» no es una dependencia. Cada flecha de más alarga el plan.
+
+## Dudas frecuentes
+
+**¿Y si una tarea puede empezar con la otra a medias?** Pártela. «Diseño de la portada» y «diseño del resto» son dos tareas, y la maqueta puede esperar solo a la primera.
+
+**¿Horas o días?** Una unidad cualquiera, pero la misma para todas. Aquí horas enteras.
+
+<Ojo>
+
+**Las estimaciones salen mal, y casi siempre cortas.** Apunta lo que tardaste de verdad y compáralo. En unas semanas sabrás por cuánto multiplicar las tuyas.
+
+</Ojo>
+
+## En resumen
+
+- Tareas con horas y **flechas**: un grafo dirigido.
+- Guarda **a quién espero** y **a quién desbloqueo**.
+- Si falta algo, dilo y **no calcules**.

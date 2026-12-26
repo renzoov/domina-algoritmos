@@ -1,0 +1,118 @@
+---
+minutos: 13
+resumen: "Contar mil millones de visitantes distintos con 12 kB. La clave es una pregunta: ¿cuál es la racha más larga de ceros?"
+preguntas:
+  - pregunta: "¿Por qué no cambia nada que una persona vuelva?"
+    opciones:
+      - texto: "Porque su hash es el mismo y el máximo ya lo tenía en cuenta"
+        bien: true
+      - texto: "Porque se guarda su nombre"
+      - texto: "Sí cambia"
+    explica: "El máximo de lo mismo es lo mismo."
+  - pregunta: "Has visto una racha de 10 ceros seguidos. ¿Cuántos distintos habrán pasado, más o menos?"
+    opciones:
+      - texto: "10"
+      - texto: "100"
+      - texto: "Unos mil"
+        bien: true
+    explica: "Un medio, diez veces, es 1 de cada 1024."
+  - pregunta: "¿Para qué se reparten en grupos?"
+    opciones:
+      - texto: "Para ir más rápido"
+      - texto: "Para que una racha con suerte no estropee la cuenta"
+        bien: true
+      - texto: "Para no repetir"
+    explica: "Una sola medida es muy ruidosa; muchas, no."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+¿Cuántas personas **distintas** han entrado hoy en una web? La que entra diez veces cuenta una.
+
+Lo directo es un **conjunto** con todos los nombres. Con cien millones de visitantes son varios gigas, y eso para una página y un día. ¿Y si basta con saberlo con un 1 % de error?
+
+## Míralo paso a paso
+
+<Dibujo id="aza-hyperloglog" />
+
+## La idea, con monedas
+
+Alguien ha tirado monedas muchas veces y solo te cuenta su **mejor racha** de caras seguidas.
+
+- «Mi mejor racha es 2.» Habrá jugado pocas partidas.
+- «Mi mejor racha es 15.» Ha tenido que jugar **miles**: una racha así sale una vez de cada 32.768.
+
+La mejor racha dice **cuántas partidas** hubo, más o menos.
+
+Un buen [hash](/estructuras-lineales/tablas-hash/funciones-hash) convierte cada nombre en ceros y unos que parecen al azar. Cuenta los ceros antes del primer 1: es una racha. Y si el mismo nombre vuelve, da el **mismo hash**: la mejor racha no cambia. Los repetidos no cuentan, **sin recordar a nadie**.
+
+## Muchos grupos
+
+Una sola racha engaña: alguien con mucha suerte en la primera persona, y dirías «mil». El arreglo es repartir en **m grupos** con los primeros bits del hash, guardar la mejor racha de cada uno y hacer una media.
+
+La media es especial, la **armónica**: apenas hace caso de los grupos con una racha exagerada. De ahí el nombre del método, que mejora a uno anterior llamado LogLog.
+
+## El código
+
+<ElCodigo algoritmo="azar-hyperloglog" />
+
+Aquí el grupo sale del **final** del hash, con un resto, y los ceros se cuentan también por el final. Es lo mismo, y más cómodo en todos los lenguajes. El 0,7183 es una corrección calculada para 256 grupos.
+
+| De verdad | Dice | Error |
+|---|---|---|
+| 1.000 | 1.043 | 4,3 % |
+| 20.000 | 19.246 | 3,8 % |
+
+Cada nombre entró **dos veces**, y no lo ha notado. Y todo cabe en 256 números menores que 25.
+
+## Cuando hay pocos
+
+Con diez visitas y 256 grupos, casi todos están vacíos y la fórmula falla. Entonces se usa otra pista: **cuántos grupos siguen vacíos**. Es la línea de `vacios`.
+
+## Cuánto cuesta y cuánto se equivoca
+
+`O(1)` por visita. El error típico es 1,04 / √m:
+
+| Grupos | Memoria | Error típico |
+|---|---|---|
+| 256 | 192 bytes | 6,5 % |
+| 1.024 | 768 bytes | 3,3 % |
+| 16.384 | 12 kB | 0,8 % |
+
+Para la mitad de error hacen falta **cuatro veces** más grupos. Pero **no importa cuántos visitantes haya**: con 12 kB se cuentan mil millones.
+
+Lo publicaron **Philippe Flajolet**, Éric Fusy, Olivier Gandouet y Frédéric Meunier en 2007. Hoy está en Redis y en muchas bases de datos, detrás de funciones con nombres como «cuenta aproximada de distintos».
+
+## Lo mejor: se pueden sumar
+
+Tienes los visitantes del lunes y los del martes. ¿Cuántos distintos en los **dos días**? Sumar los dos números cuenta doble a quien vino ambos.
+
+Con las rachas es inmediato: para cada grupo, el **máximo** de los dos. Es exactamente lo que habría salido juntando todas las visitas. Por eso encanta en sistemas con muchas máquinas.
+
+## Inténtalo
+
+Haz la parte central: las rachas de cada grupo.
+
+<Construyelo ejercicio="la-mejor-racha" pide="Los dos primeros caracteres, en binario, dan el grupo. En los otros seis busca el primer 1." />
+
+## Dudas frecuentes
+
+**¿Puedo preguntar si alguien vino?** No. Solo sabe **cuántos**. Para «¿vino Ana?», un [filtro de Bloom](/mas-alla/algoritmos-aleatorios-y-probabilisticos/filtros-de-bloom).
+
+**¿Y restar? ¿Los que vinieron el lunes y no el martes?** Directamente no. Se puede estimar con cuentas, pero el error crece mucho.
+
+<Ojo>
+
+**Todo depende del hash.** Si sus bits no parecen al azar, las rachas mienten. Por eso `mezcla` da tres vueltas al final: sin ellas, «visita1» y «visita2» darían hashes demasiado parecidos.
+
+</Ojo>
+
+## En resumen
+
+- La **mejor racha de ceros** dice cuántos distintos hay.
+- **Muchos grupos** y una media quitan la suerte.
+- Memoria **fija**, y dos cuentas se juntan con el **máximo**.

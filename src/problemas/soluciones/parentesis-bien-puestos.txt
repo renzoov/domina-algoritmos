@@ -1,0 +1,109 @@
+%% python
+def parentesis(n):
+    salida = []
+
+    def sigue(texto, abiertos, cerrados):
+        if cerrados == n:
+            salida.append(texto)
+        if abiertos < n:
+            sigue(texto + "(", abiertos + 1, cerrados)
+        if cerrados < abiertos:             # nunca más cerrados que abiertos
+            sigue(texto + ")", abiertos, cerrados + 1)
+
+    sigue("", 0, 0)
+    return salida
+%% javascript
+function parentesis(n) {
+  const salida = [];
+  const sigue = (texto, abiertos, cerrados) => {
+    if (cerrados === n) salida.push(texto);
+    if (abiertos < n) sigue(texto + "(", abiertos + 1, cerrados);
+    if (cerrados < abiertos) sigue(texto + ")", abiertos, cerrados + 1); // nunca más que abiertos
+  };
+  sigue("", 0, 0);
+  return salida;
+}
+%% typescript
+function parentesis(n: number): string[] {
+  const salida: string[] = [];
+  const sigue = (texto: string, abiertos: number, cerrados: number) => {
+    if (cerrados === n) salida.push(texto);
+    if (abiertos < n) sigue(texto + "(", abiertos + 1, cerrados);
+    if (cerrados < abiertos) sigue(texto + ")", abiertos, cerrados + 1); // nunca más que abiertos
+  };
+  sigue("", 0, 0);
+  return salida;
+}
+%% java
+import java.util.*;
+
+static List<String> parentesis(int n) {
+    var salida = new ArrayList<String>();
+    sigue("", n, n, salida);
+    return salida;
+}
+
+static void sigue(String texto, int abrir, int cerrar, List<String> salida) {
+    if (cerrar == 0) salida.add(texto);
+    if (abrir > 0) sigue(texto + "(", abrir - 1, cerrar, salida);
+    if (cerrar > abrir) sigue(texto + ")", abrir, cerrar - 1, salida);  // hay alguno abierto
+}
+%% csharp
+static List<string> Parentesis(int n)
+{
+    var salida = new List<string>();
+    void Sigue(string texto, int abrir, int cerrar)
+    {
+        if (cerrar == 0) salida.Add(texto);
+        if (abrir > 0) Sigue(texto + "(", abrir - 1, cerrar);
+        if (cerrar > abrir) Sigue(texto + ")", abrir, cerrar - 1);  // hay alguno abierto
+    }
+    Sigue("", n, n);
+    return salida;
+}
+%% go
+func parentesis(n int) []string {
+	salida := []string{}
+	var sigue func(texto string, abrir, cerrar int)
+	sigue = func(texto string, abrir, cerrar int) {
+		if cerrar == 0 {
+			salida = append(salida, texto)
+		}
+		if abrir > 0 {
+			sigue(texto+"(", abrir-1, cerrar)
+		}
+		if cerrar > abrir { // hay alguno abierto
+			sigue(texto+")", abrir, cerrar-1)
+		}
+	}
+	sigue("", n, n)
+	return salida
+}
+%% rust
+fn parentesis(n: i32) -> Vec<String> {
+    fn sigue(texto: String, abrir: i32, cerrar: i32, salida: &mut Vec<String>) {
+        if abrir > 0 {
+            sigue(format!("{texto}("), abrir - 1, cerrar, salida);
+        }
+        if cerrar > abrir {                 // hay alguno abierto
+            sigue(format!("{texto})"), abrir, cerrar - 1, salida);
+        }
+        if cerrar == 0 {
+            salida.push(texto);
+        }
+    }
+    let mut salida = vec![];
+    sigue(String::new(), n, n, &mut salida);
+    salida
+}
+%% php
+function parentesis(int $n): array {
+    $salida = [];
+    $sigue = function (string $texto, int $abrir, int $cerrar) use (&$sigue, &$salida): void {
+        if ($cerrar === 0) $salida[] = $texto;
+        if ($abrir > 0) $sigue($texto . '(', $abrir - 1, $cerrar);
+        if ($cerrar > $abrir) $sigue($texto . ')', $abrir, $cerrar - 1); // hay alguno abierto
+    };
+    $sigue('', $n, $n);
+    return $salida;
+}

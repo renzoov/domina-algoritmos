@@ -1,0 +1,24 @@
+---
+// Una parte de la solución de un proyecto. Está en Python, TypeScript y Java; en los demás lenguajes se avisa y se ve la de Python.
+import Lineas from './Lineas.astro';
+import SelectorLenguaje from '../SelectorLenguaje.astro';
+import { parte } from '../../lib/proyectos';
+import { LENGUAJES } from '../../data/lenguajes';
+interface Props { proyecto: string; parte: string }
+const { proyecto } = Astro.props;
+const codigos = await parte(proyecto, Astro.props.parte);
+const faltan = LENGUAJES.filter((l) => !codigos.some((c) => c.lenguaje === l.id));
+const de = (l: string) => codigos.find((c) => c.lenguaje === (l === 'javascript' ? 'typescript' : 'python'))!;
+---
+<div class="caja">
+  <SelectorLenguaje tipo="pestanas" />
+  {faltan.map((l) => <p class="aviso" data-l={l.id}>La solución en {l.nombre} todavía no está. Esta es la de {de(l.id).nombre}: la idea es la misma, y tu punto de partida y las pruebas sí están en {l.nombre}.</p>)}
+  {codigos.map((c) => <Lineas codigo={c} numeros />)}
+  {faltan.map((l) => <div data-l={l.id}><Lineas codigo={de(l.id)} numeros siempre /></div>)}
+  {codigos.map((c) => <p class="version" data-l={c.lenguaje}>Pasa todas las pruebas con {c.nombre} {c.version}</p>)}
+</div>
+<style>
+  .caja { margin: 14px 0; border: 1px solid var(--borde); background: var(--panel); }
+  .aviso { padding: 12px 18px; border-bottom: 1px solid var(--borde); color: #ffd500; }
+  .version { padding: 0 18px 12px; font-size: .9rem; color: var(--texto2); }
+</style>

@@ -1,0 +1,107 @@
+---
+minutos: 15
+resumen: "¿Quién está unida con quién? Y una pregunta más fina: ¿qué amistad, si se rompe, separa a un grupo entero?"
+preguntas:
+  - pregunta: "¿Qué hace unión-búsqueda con cada amistad?"
+    opciones:
+      - texto: "Junta los grupos de las dos personas"
+        bien: true
+      - texto: "Las compara"
+      - texto: "Crea un grupo nuevo"
+    explica: "Si ya eran el mismo, no pasa nada."
+  - pregunta: "¿Qué es un puente?"
+    opciones:
+      - texto: "Una persona con muchas amistades"
+      - texto: "Una amistad sin la que un grupo se parte en dos"
+        bien: true
+      - texto: "Un grupo pequeño"
+    explica: "No hay otro camino que lo rodee."
+  - pregunta: "¿Por qué unión-búsqueda no vale para deshacer amistades?"
+    opciones:
+      - texto: "Porque no recuerda qué amistad unió cada cosa"
+        bien: true
+      - texto: "Sí vale"
+      - texto: "Porque es lenta"
+    explica: "Se vuelve a calcular desde cero."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+¿Cuántos grupos hay que no se conozcan **de nada**? En el barrio de prueba se ven a ojo. En una red de verdad, no.
+
+## Míralo paso a paso
+
+<Dibujo id="pro-red" />
+
+Elige **Los grupos**.
+
+## La idea
+
+Al principio, cada persona es un grupo. Por cada amistad, los dos grupos se **juntan**. Al final, quienes tienen el mismo jefe están unidas. Es la [unión-búsqueda](/arboles/union-busqueda/unir-y-buscar).
+
+<Parte proyecto="proyecto-9" parte="grupos" />
+
+También valdría lanzar un BFS desde cada persona que no se haya visto. La ventaja de esta: si llega una amistad **nueva**, se actualiza al momento, sin recalcular.
+
+## ¿Y si se rompe una?
+
+Al revés no funciona. Juntar es fácil; separar, no, porque no recuerda qué unió a quién. Al borrar una amistad se calcula todo otra vez.
+
+Pero casi siempre daría **lo mismo**. ¿Qué amistades importan de verdad? Los [puentes](/grafos/conectividad-avanzada/puentes): las que, si se rompen, parten un grupo.
+
+## Encontrar puentes
+
+Un recorrido en profundidad va numerando a las personas según las visita. De cada una se guarda además **hasta dónde puede subir** sin volver por donde vino.
+
+Si desde Elena, y todo lo que cuelga de ella, no se puede volver más arriba de Diego por otro lado, la amistad Diego–Elena es la **única** unión. Puente.
+
+<Parte proyecto="proyecto-9" parte="puentes" />
+
+Va con pila y no con recursión: en 20.000 personas, el recorrido puede bajar miles de niveles.
+
+## En el programa
+
+<Consola proyecto="proyecto-9" prueba="5-grupos" />
+
+Dos puentes. Al romper Diego–Elena, el grupo de 8 se queda en dos de 4.
+
+## Estar unidas no es ser comunidad
+
+En cuanto la red crece, casi todo el mundo acaba en **un** grupo gigante. Con 20.000 personas al azar salieron 3 grupos: uno enorme y dos personas sueltas. No dice mucho.
+
+Una **comunidad** de verdad es gente con muchas amistades **entre sí** y pocas hacia fuera. Un modo sencillo de encontrarlas, la propagación de etiquetas:
+
+1. Cada persona empieza con una etiqueta propia.
+2. Por turnos, cada una adopta la **más repetida** entre sus amistades.
+3. Tras unas pocas vueltas, casi nadie cambia. Cada etiqueta es una comunidad.
+
+Pruébalo en el barrio: separará a Ana, Bruno, Carla y Diego de los otros cuatro, aunque el puente los una.
+
+## Tu turno
+
+- `grupos`: del mayor al menor, y si empatan, por la primera persona. Dentro, por orden alfabético.
+- `puentes`: cada pareja en orden, y las parejas también. O `ninguno`.
+
+Prueba 5. Después, la orden `comunidades`, con etiquetas.
+
+## Dudas frecuentes
+
+**¿Para qué sirve saber los puentes?** Para ver qué es frágil. Con cables en vez de amistades, un puente es el que, si se corta, deja a medio país sin internet.
+
+**¿Una persona puede ser «puente»?** Sí: se llama [punto de articulación](/grafos/conectividad-avanzada/puntos-de-articulacion). En el barrio lo son Diego, Elena y nadie más.
+
+<Ojo>
+
+**Al subir, no cuentes por donde viniste.** Desde Elena, Diego ya está visitado, pero es justo de donde vienes. Si lo tomas como un segundo camino, no encontrarás **ningún** puente.
+
+</Ojo>
+
+## En resumen
+
+- Unión-búsqueda: juntar grupos **al momento**.
+- Un **puente** no tiene camino que lo rodee.
+- Una comunidad es más que estar unidas: muchas amistades **dentro** y pocas fuera.

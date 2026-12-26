@@ -1,0 +1,38 @@
+> carga extra/web.txt
+10 tareas, 101 horas
+> reparte 1
+0-4 persona 1: idea
+4-20 persona 1: diseno
+20-40 persona 1: maqueta
+40-48 persona 1: servidor
+48-60 persona 1: datos
+60-70 persona 1: textos
+70-85 persona 1: montar
+85-91 persona 1: fotos
+91-99 persona 1: probar
+99-101 persona 1: publicar
+acaba en 101
+> reparte 2
+0-4 persona 1: idea
+4-20 persona 1: diseno
+4-12 persona 2: servidor
+12-24 persona 2: datos
+20-40 persona 1: maqueta
+24-34 persona 2: textos
+34-40 persona 2: fotos
+40-55 persona 1: montar
+55-63 persona 1: probar
+63-65 persona 1: publicar
+acaba en 65
+> reparte 3
+0-4 persona 1: idea
+4-20 persona 1: diseno
+4-12 persona 2: servidor
+4-14 persona 3: textos
+12-24 persona 2: datos
+20-40 persona 1: maqueta
+20-26 persona 3: fotos
+40-55 persona 1: montar
+55-63 persona 1: probar
+63-65 persona 1: publicar
+acaba en 65

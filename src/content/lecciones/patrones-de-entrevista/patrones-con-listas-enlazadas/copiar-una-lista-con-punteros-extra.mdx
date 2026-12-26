@@ -1,0 +1,111 @@
+---
+minutos: 12
+resumen: "Copiar nodos es fácil; copiar flechas, no. Un mapa de cada original a su copia lo resuelve en dos pasadas."
+preguntas:
+  - pregunta: "¿Por qué no se puede copiar todo en una sola pasada sencilla?"
+    opciones:
+      - texto: "Un atajo puede ir a un nodo cuya copia aún no existe"
+        bien: true
+      - texto: "Porque los valores se repiten"
+      - texto: "Porque la lista es larga"
+    explica: "Primero se crean todos y después se enganchan."
+  - pregunta: "¿Qué guarda el mapa?"
+    opciones:
+      - texto: "De cada valor, su nodo"
+      - texto: "De cada nodo original, su copia"
+        bien: true
+      - texto: "De cada nodo, su posición"
+    explica: "Con los valores fallaría: pueden repetirse."
+  - pregunta: "Una copia tiene un atajo que va a un nodo original. ¿Está bien?"
+    opciones:
+      - texto: "Sí, si el valor es el mismo"
+      - texto: "No: la copia tiene que ser independiente"
+        bien: true
+      - texto: "Solo si no se modifica"
+    explica: "Cambiar una lista no debe afectar a la otra."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Cada nodo tiene, además de su siguiente, un **atajo** a cualquier nodo de la lista, o a ninguno. Haz una **copia completa**: nodos nuevos, con las mismas flechas **entre ellos**.
+
+La copia no puede señalar a ningún nodo original. Si después alguien cambia el original, la copia no se entera.
+
+## Míralo paso a paso
+
+<Dibujo id="enl-copia" />
+
+## La idea
+
+Copiar los valores es fácil. Lo difícil son los atajos. El del 7 va al 9. Cuando copias el 7, la copia del 9 **todavía no existe**.
+
+Así que se hace en **dos pasadas**:
+
+1. Crea una copia de cada nodo, sin flechas. Apunta en un **mapa**: original → copia.
+2. Recorre otra vez y **traduce** cada flecha. Si el original señala a X, su copia señala a `mapa[X]`.
+
+## El código
+
+<ElCodigo algoritmo="enlace-copia" />
+
+| Original | Su atajo | La copia señala a |
+|---|---|---|
+| 7 | 9 | mapa[9]: el **9 nuevo** |
+| 3 | 3 | mapa[3]: el **3 nuevo** |
+| 9 | 7 | mapa[7]: el **7 nuevo** |
+
+El programa pone a 0 los valores del original después de copiar. La copia sigue diciendo `7-9 3-3 9-7`: son nodos distintos.
+
+## La clave es el nodo, no el valor
+
+El mapa va de **nodo** a nodo. Si usas el valor como clave y hay dos nodos con un 5, el segundo pisa al primero y los atajos se mezclan.
+
+En cada lenguaje hay que asegurarse de comparar **identidad**. En Python y JavaScript, un objeto normal ya funciona así. En Java, si alguien define `equals` en el nodo, usa `IdentityHashMap`. En PHP, `SplObjectStorage`.
+
+## Cuánto cuesta
+
+Dos pasadas: **`O(n)`** de tiempo. El mapa, **`O(n)`** de memoria.
+
+## ¿Y sin mapa?
+
+Suele ser la pregunta siguiente. El mapa sirve para ir de un original a su copia. ¿Y si la copia estuviera siempre **en un sitio conocido**?
+
+1. Mete cada copia **justo detrás** de su original: 7 → 7' → 3 → 3' → 9 → 9'.
+2. La copia de cualquier nodo es **su siguiente**. Así que `copia.atajo = original.atajo.sig`.
+3. Separa las dos listas.
+
+`O(1)` de memoria extra. A cambio, son tres pasadas, se toca el original durante un rato y es más fácil equivocarse. Explícala; escribe la del mapa salvo que te pidan la otra.
+
+## Es copiar un grafo
+
+Nodos con flechas a cualquier parte: eso es un **grafo**. La misma técnica, con el mismo mapa, sirve para [clonar un grafo](/patrones-de-entrevista/patrones-con-grafos/clonar-un-grafo). Y es lo que hacen por dentro las funciones que copian un objeto entero con todo lo que cuelga de él.
+
+## Inténtalo
+
+Otra lista con punteros de más: cada nodo señala al siguiente y, quizá, a **otra lista que cuelga debajo**. Hay que recorrerlo todo: antes de seguir, se baja.
+
+Al bajar tienes que recordar por dónde ibas. Y si allí se vuelve a bajar, otra vez. Lo último que dejaste es lo primero que retomas: una **pila**.
+
+<Construyelo ejercicio="aplana-los-pisos" pide="Saca un nodo de la pila y apúntalo. Mete primero su siguiente y después el de abajo: así el de abajo sale antes." />
+
+## Dudas frecuentes
+
+**¿No basta con la copia que trae el lenguaje?** Muchas copian solo el primer nodo, y sus flechas siguen yendo a los originales: una copia **superficial**. La completa, `copy.deepcopy` en Python o `structuredClone` en JavaScript, hace justo lo de esta lección. En la entrevista quieren verte hacerlo.
+
+**¿Qué pasa con las flechas a nadie?** Se traducen a nadie. En Python y JavaScript se mete `None` o `null` en el mapa para no escribir un `if`.
+
+<Ojo>
+
+**No crees un nodo nuevo cada vez que encuentras una flecha.** Si dos atajos van al 9, los dos tienen que ir al **mismo** 9 nuevo. Por eso se mira el mapa. Sin él acabas con varios nueves sueltos.
+
+</Ojo>
+
+## En resumen
+
+- Primero **los nodos**, después **las flechas**.
+- Un mapa **original → copia**, con el nodo como clave.
+- Es lo mismo que copiar un **grafo**.

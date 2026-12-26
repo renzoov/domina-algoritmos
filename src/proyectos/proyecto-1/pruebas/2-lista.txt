@@ -1,0 +1,24 @@
+> lista muestra
+vacia
+> lista final b
+> lista final c
+> lista inicio a
+> lista muestra
+a b c
+> lista quita b
+si
+> lista quita z
+no
+> lista reves
+c a
+> lista quita a
+si
+> lista quita c
+si
+> lista muestra
+vacia
+> lista final d
+> lista muestra
+d
+> lista reves
+d

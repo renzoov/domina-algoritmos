@@ -1,0 +1,109 @@
+---
+minutos: 12
+resumen: "Una sola operación, dos multiplicaciones y una resta, contesta a «¿izquierda o derecha?». Con ella se hace casi toda la geometría."
+preguntas:
+  - pregunta: "¿Qué dice el signo del producto cruzado?"
+    opciones:
+      - texto: "A qué lado queda el tercer punto"
+        bien: true
+      - texto: "A qué distancia está"
+      - texto: "El ángulo en grados"
+    explica: "Positivo, izquierda; negativo, derecha; cero, en línea."
+  - pregunta: "¿Cómo se saca el vector de a hasta b?"
+    opciones:
+      - texto: "Sumando las coordenadas"
+      - texto: "Restando: b menos a"
+        bien: true
+      - texto: "Multiplicándolas"
+    explica: "Lo que hay que moverse para ir de a hasta b."
+  - pregunta: "¿Por qué no usar ángulos?"
+    opciones:
+      - texto: "Porque no existen en programación"
+      - texto: "Porque dan decimales, y los decimales traen errores"
+        bien: true
+      - texto: "Porque son más cortos de escribir"
+    explica: "Con enteros, el producto cruzado es exacto."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Vas de un punto `a` a un punto `b`. Ahora quieres ir a `c`. ¿Giras a la **izquierda**, a la **derecha** o sigues **recto**?
+
+Con los ojos es inmediato. Una computadora solo tiene seis números.
+
+## Míralo paso a paso
+
+<Dibujo id="geo-giro" />
+
+## Puntos y vectores
+
+Un **punto** es un sitio: (4, 1). Un **vector** es un movimiento: «4 a la derecha y 1 arriba». Para saber qué movimiento lleva de a hasta b, se **resta**:
+
+b − a = (4 − 0, 1 − 0) = (4, 1)
+
+Se escriben igual, con dos números, pero son cosas distintas. Restar dos puntos da un vector; sumar un vector a un punto da otro punto.
+
+## El producto cruzado
+
+Con los vectores ab = (ux, uy) y ac = (vx, vy):
+
+ux × vy − uy × vx
+
+| Resultado | c está |
+|---|---|
+| positivo | a la **izquierda** |
+| negativo | a la **derecha** |
+| cero | en la misma **recta** |
+
+El número, sin el signo, es el **doble del área** del triángulo abc. Por eso da cero cuando están en línea: ese triángulo está aplastado.
+
+## Un ejemplo resuelto
+
+a = (0, 0), b = (4, 1), c = (5, 4):
+
+1. ab = (4, 1). ac = (5, 4).
+2. 4 × 4 − 1 × 5 = 16 − 5 = **11**. Positivo: izquierda.
+
+Con c = (6, 0): 4 × 0 − 1 × 6 = **−6**. Derecha.
+
+## El código
+
+<ElCodigo algoritmo="geo-giro" />
+
+## Por qué funciona
+
+Piensa en pendientes. ab sube uy por cada ux. ac sube vy por cada vx. c está a la izquierda si ac es **más empinado**: vy / vx mayor que uy / ux. Multiplica en cruz para quitar las divisiones y queda ux × vy mayor que uy × vx. Justo la resta de antes.
+
+La versión sin dividir tiene premio: funciona también con líneas **verticales**, donde la división sería entre cero, y en todas las direcciones.
+
+## Cuánto cuesta
+
+`O(1)`: cinco restas y dos multiplicaciones. Y con coordenadas enteras, el resultado es **exacto**.
+
+## Inténtalo
+
+Un camino de punto en punto. ¿Cuántos giros a la izquierda y cuántos a la derecha?
+
+<Construyelo ejercicio="giros-del-camino" pide="Mira cada tres puntos seguidos. Suma en un contador o en otro según el signo." />
+
+## Dudas frecuentes
+
+**¿Y si la y crece hacia abajo, como en una pantalla?** Izquierda y derecha **se cambian**. El dibujo está visto en un espejo. Es una fuente clásica de confusiones.
+
+**¿Y el producto escalar?** Es el hermano: ux × vx + uy × vy. Dice si los vectores apuntan más o menos hacia el mismo lado, y vale 0 cuando forman un ángulo recto. El cruzado responde «¿a qué lado?»; el escalar, «¿hacia delante o hacia atrás?».
+
+<Ojo>
+
+**Cuidado con el tamaño.** Multiplicar dos coordenadas de un millón da un billón: no cabe en un entero de 32 bits. Usa de 64. Por eso el código en Java, C# y Rust los lleva.
+
+</Ojo>
+
+## En resumen
+
+- Vector = **restar** puntos.
+- El **signo** del producto cruzado dice el lado.
+- Sin ángulos, sin divisiones, sin decimales.

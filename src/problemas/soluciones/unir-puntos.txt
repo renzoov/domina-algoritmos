@@ -1,0 +1,140 @@
+%% python
+def costo(puntos):
+    faltan = {i: float("inf") for i in range(len(puntos))}  # punto => lo que cuesta unirlo
+    faltan[0], total = 0, 0
+    while faltan:                           # Prim: siempre el más barato de unir
+        i = min(faltan, key=faltan.get)
+        total += faltan.pop(i)
+        for j in faltan:
+            d = abs(puntos[i][0] - puntos[j][0]) + abs(puntos[i][1] - puntos[j][1])
+            faltan[j] = min(faltan[j], d)
+    return total
+%% javascript
+function costo(puntos) {
+  const cuesta = puntos.map((_, i) => (i === 0 ? 0 : Infinity)); // lo que cuesta unir cada uno
+  const faltan = new Set(puntos.keys());
+  let total = 0;
+  while (faltan.size > 0) { // Prim: siempre el más barato de unir
+    const i = [...faltan].reduce((a, b) => (cuesta[b] < cuesta[a] ? b : a));
+    faltan.delete(i);
+    total += cuesta[i];
+    for (const j of faltan) {
+      const d = Math.abs(puntos[i][0] - puntos[j][0]) + Math.abs(puntos[i][1] - puntos[j][1]);
+      cuesta[j] = Math.min(cuesta[j], d);
+    }
+  }
+  return total;
+}
+%% typescript
+function costo(puntos: number[][]): number {
+  const cuesta = puntos.map((_, i) => (i === 0 ? 0 : Infinity)); // lo que cuesta unir cada uno
+  const faltan = new Set(puntos.keys());
+  let total = 0;
+  while (faltan.size > 0) {                 // Prim: siempre el más barato de unir
+    const i = [...faltan].reduce((a, b) => (cuesta[b] < cuesta[a] ? b : a));
+    faltan.delete(i);
+    total += cuesta[i];
+    for (const j of faltan) {
+      const d = Math.abs(puntos[i][0] - puntos[j][0]) + Math.abs(puntos[i][1] - puntos[j][1]);
+      cuesta[j] = Math.min(cuesta[j], d);
+    }
+  }
+  return total;
+}
+%% java
+import java.util.*;
+
+static int costo(int[][] puntos) {
+    int n = puntos.length, total = 0;
+    int[] cuesta = new int[n];              // lo que cuesta unir cada uno
+    var unido = new boolean[n];
+    Arrays.fill(cuesta, Integer.MAX_VALUE);
+    cuesta[0] = 0;
+    for (int k = 0; k < n; k++) {           // Prim: siempre el más barato de unir
+        int i = -1;
+        for (int j = 0; j < n; j++) if (!unido[j] && (i < 0 || cuesta[j] < cuesta[i])) i = j;
+        unido[i] = true;
+        total += cuesta[i];
+        for (int j = 0; j < n; j++) {
+            int d = Math.abs(puntos[i][0] - puntos[j][0]) + Math.abs(puntos[i][1] - puntos[j][1]);
+            if (!unido[j]) cuesta[j] = Math.min(cuesta[j], d);
+        }
+    }
+    return total;
+}
+%% csharp
+static int Costo(int[][] puntos)
+{
+    var faltan = Enumerable.Range(0, puntos.Length).ToDictionary(i => i, i => i == 0 ? 0 : int.MaxValue);
+    int total = 0;
+    while (faltan.Count > 0)                // Prim: siempre el más barato de unir
+    {
+        var (i, cuesta) = faltan.MinBy(p => p.Value);
+        faltan.Remove(i);
+        total += cuesta;
+        foreach (int j in faltan.Keys)
+        {
+            int d = Math.Abs(puntos[i][0] - puntos[j][0]) + Math.Abs(puntos[i][1] - puntos[j][1]);
+            faltan[j] = Math.Min(faltan[j], d);
+        }
+    }
+    return total;
+}
+%% go
+import "math"
+
+func costo(puntos [][]int) int {
+	abs := func(x int) int { return max(x, -x) }
+	cuesta := map[int]int{} // los que faltan, y lo que cuesta unir cada uno
+	for i := range puntos {
+		cuesta[i] = math.MaxInt
+	}
+	cuesta[0] = 0
+	total := 0
+	for len(cuesta) > 0 { // Prim: siempre el más barato de unir
+		i := -1
+		for j, d := range cuesta {
+			if i < 0 || d < cuesta[i] {
+				i = j
+			}
+		}
+		total += cuesta[i]
+		delete(cuesta, i)
+		for j := range cuesta {
+			d := abs(puntos[i][0]-puntos[j][0]) + abs(puntos[i][1]-puntos[j][1])
+			cuesta[j] = min(cuesta[j], d)
+		}
+	}
+	return total
+}
+%% rust
+fn costo(puntos: &[Vec<i32>]) -> i32 {
+    // Los que faltan, y lo que cuesta unir cada uno
+    let mut faltan: Vec<(i32, usize)> = (0..puntos.len()).map(|i| (if i == 0 { 0 } else { i32::MAX }, i)).collect();
+    let mut total = 0;
+    while !faltan.is_empty() {              // Prim: siempre el más barato de unir
+        let k = (0..faltan.len()).min_by_key(|&k| faltan[k]).unwrap();
+        let (cuesta, i) = faltan.swap_remove(k);
+        total += cuesta;
+        for (c, j) in &mut faltan {
+            let d = (puntos[i][0] - puntos[*j][0]).abs() + (puntos[i][1] - puntos[*j][1]).abs();
+            *c = d.min(*c);
+        }
+    }
+    total
+}
+%% php
+function costo(array $puntos): int {
+    $faltan = array_fill(0, count($puntos), INF); // punto => lo que cuesta unirlo
+    $faltan[0] = 0;
+    $total = 0;
+    while ($faltan) {                       // Prim: siempre el más barato de unir
+        $i = array_search(min($faltan), $faltan);
+        $total += $faltan[$i];
+        unset($faltan[$i]);
+        foreach ($faltan as $j => $d) {
+            $faltan[$j] = min($d, abs($puntos[$i][0] - $puntos[$j][0]) + abs($puntos[$i][1] - $puntos[$j][1]));
+        }
+    }
+    return $total;
+}

@@ -1,0 +1,105 @@
+---
+minutos: 11
+resumen: "Los enunciados están incompletos a propósito. Cinco minutos de preguntas ahorran resolver el problema equivocado."
+preguntas:
+  - pregunta: "¿Por qué faltan datos en el enunciado?"
+    opciones:
+      - texto: "Porque quieren ver si preguntas"
+        bien: true
+      - texto: "Por descuido, siempre"
+      - texto: "Para que falles"
+    explica: "En el trabajo los encargos también llegan incompletos."
+  - pregunta: "¿Qué es lo primero después de oírlo?"
+    opciones:
+      - texto: "Escribir código"
+      - texto: "Repetirlo con tus palabras"
+        bien: true
+      - texto: "Decir el coste"
+    explica: "Si lo has entendido mal, te corrigen ahí."
+  - pregunta: "¿Qué pregunta es mejor?"
+    opciones:
+      - texto: "«¿Me puede dar más detalles?»"
+      - texto: "«Si la lista está vacía, ¿devuelvo 0?»"
+        bien: true
+      - texto: "«¿Es difícil?»"
+    explica: "Concreta, y con una propuesta."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+«Resume una lista de números en rangos: que 1, 2, 3, 5 quede 1-3, 5.»
+
+Parece claro. ¿Lo es? ¿Vienen en orden? ¿Puede haber repetidos? ¿Dos seguidos son un rango, `8-9`, o se escriben sueltos? ¿Qué devuelvo si no hay ninguno? ¿Hay negativos? Con `-3--1`, el guion se lee fatal.
+
+Cinco dudas en una línea. Si las resuelves **tú solo**, puedes acertar o no. Si preguntas, aciertas.
+
+## La idea
+
+Los primeros minutos tienen tres partes:
+
+1. **Repite** el problema con tus palabras. «Entonces, me dan números y devuelvo un texto donde los seguidos van juntos.»
+2. **Pregunta** lo que cambie el código.
+3. **Haz un ejemplo** y pide que te lo confirmen.
+
+## Qué preguntar
+
+| Sobre | Preguntas |
+|---|---|
+| **Los datos** | ¿Vienen en orden? ¿Hay repetidos? ¿Negativos? ¿Decimales? |
+| **El tamaño** | ¿Cuántos, más o menos? ¿Caben en memoria? |
+| **Lo raro** | ¿Puede estar vacío? ¿Y si no hay solución? |
+| **La salida** | ¿El valor o las posiciones? ¿Una solución o todas? ¿Cualquiera si empatan? |
+| **Las reglas** | ¿Puedo cambiar la entrada? ¿Puedo usar la biblioteca del lenguaje? |
+
+No hay que hacerlas todas. Pregunta las que **cambien tu solución**. «¿Vienen en orden?» cambia todo. «¿Cómo se llama la función?», nada.
+
+## Pregunta con propuesta
+
+| Floja | Buena |
+|---|---|
+| ¿Qué hago si está vacía? | Si está vacía devolvería un texto vacío. ¿Bien? |
+| ¿Es muy grande? | Si son millones, evitaría dos bucles. ¿De qué tamaño hablamos? |
+| ¿Hay casos raros? | ¿Puede haber negativos? El guion sería confuso. |
+
+La buena enseña que ya estás pensando, y se contesta con un «sí».
+
+## El ejemplo propio
+
+Inventa uno que **aclare dudas**, no uno fácil. `1, 2, 3` no aclara nada. Con `1, 2, 3, 5, 8, 9` se ve un rango largo, uno suelto y un rango de dos:
+
+«Esto daría `1-3,5,8-9`. ¿Es así?»
+
+Ese ejemplo te servirá después para probar el código. No lo borres.
+
+## Inténtalo
+
+¿Qué preguntarías **antes de empezar** en cada caso?
+
+<Clasifica titulo="¿Cambia la solución?" pide="¿La respuesta a esta pregunta cambia el código que escribirías?" opciones={["Sí, pregúntala", "No, déjala"]} casos={[{ texto: "Encuentra dos números que sumen 10. «¿Puedo usar el mismo número dos veces?»", es: "Sí, pregúntala", porque: "Con un solo 5, la respuesta cambia." }, { texto: "Ordena un millón de edades. «¿Las edades van de 0 a 120?»", es: "Sí, pregúntala", porque: "Si es así, se puede contar en vez de comparar." }, { texto: "Invierte una lista. «¿Las variables en español o en inglés?»", es: "No, déjala", porque: "Elige una y sigue." }, { texto: "Los 5 productos más vendidos. «¿Y si empatan el quinto y el sexto?»", es: "Sí, pregúntala", porque: "Hay que saber cuál va antes." }, { texto: "Busca una palabra en un texto. «¿Importan las mayúsculas?»", es: "Sí, pregúntala", porque: "Cambia cómo se compara." }, { texto: "Suma una lista. «¿Uso for o while?»", es: "No, déjala", porque: "Es cosa tuya." }]} />
+
+Y ahora el problema del principio, con todas las dudas ya resueltas en el enunciado:
+
+<Construyelo ejercicio="resume-en-rangos" pide="Guarda dónde empieza el rango. Avanza mientras el siguiente sea justo uno más. Al parar, escribe uno o dos números." />
+
+## Dudas frecuentes
+
+**¿Y si me dicen «lo que tú creas»?** Elige lo más sencillo, dilo en voz alta y apúntalo: «Supongo que no hay repetidos». Decidir también es lo que se mide.
+
+**¿No parece que no sé?** Al contrario. Empezar a escribir a los diez segundos preocupa mucho más.
+
+**¿Y en una prueba en línea, sin nadie?** Lee los límites y los ejemplos con el mismo cuidado: ahí están las respuestas.
+
+<Ojo>
+
+**No conviertas las preguntas en una forma de ganar tiempo.** Cinco minutos bastan. Si sigues preguntando a los diez, es que no quieres empezar.
+
+</Ojo>
+
+## En resumen
+
+- **Repite, pregunta, haz un ejemplo.**
+- Solo lo que **cambie el código**.
+- Pregunta con una **propuesta**.

@@ -1,0 +1,69 @@
+---
+titulo: "Reto: ¿quisiste decir…?"
+minutos: 35
+resumen: "Haz que cruzar dos letras cuente como una sola falta, y junta todas las piezas en una búsqueda que perdona."
+preguntas:
+  - pregunta: "¿Qué pieza usas mientras la persona escribe?"
+    opciones:
+      - texto: "El índice"
+      - texto: "El trie"
+        bien: true
+      - texto: "El filtro de Bloom"
+    explica: "Por prefijo."
+  - pregunta: "¿Y cuando pulsa Intro?"
+    opciones:
+      - texto: "El índice y los puntos"
+        bien: true
+      - texto: "El trie"
+      - texto: "La distancia"
+    explica: "Encontrar y ordenar."
+  - pregunta: "¿Y si no sale nada?"
+    opciones:
+      - texto: "Se rinde"
+      - texto: "Corrige cada palabra que no existe y prueba otra vez"
+        bien: true
+      - texto: "Busca más lento"
+    explica: "La corrección es el plan B."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Ordena from '../../../../components/graficos/Ordena.astro';
+
+Tienes las cinco piezas. Falta la que todo el mundo recuerda de un buen buscador: que te **perdone**.
+
+## Primera parte
+
+<Ordena titulo="Una búsqueda, de principio a fin" pide="Pon los pasos en orden." primera="Alguien escribe «Gatp négro» y pulsa Intro. ¿Qué es lo primero?" sigue="Bien. ¿Y después?" fallo="Todavía no: a ese paso le falta algo de antes." fin="Eso es: limpiar, dudar, corregir, buscar y ordenar." cosas={[{ titulo: "Normalizar", que: "gatp negro" }, { titulo: "Preguntar al filtro", que: "«gatp» no está, seguro" }, { titulo: "Corregir la que falta", que: "gatp → gato" }, { titulo: "Buscar en el índice", que: "los que tienen gato y negro" }, { titulo: "Ordenar por puntos", que: "el mejor, primero" }]} />
+
+## Segunda parte
+
+Cruzar dos letras es de las faltas más comunes al teclear deprisa: `algoritmso`. Con la distancia normal cuenta como **dos**. Haz que cuente **una**.
+
+**Pista 1.** Empieza por la tabla entera de siempre, con todas sus filas. Ahora no basta con guardar la anterior.
+
+**Pista 2.** Si la letra de aquí es igual a la **anterior** de la otra palabra, y al revés, se han cruzado.
+
+**Pista 3.** En ese caso, hay una cuarta opción: la casilla **dos** en diagonal, más 1.
+
+<Construyelo ejercicio="distancia-con-cruce" pide="Calcula la casilla como siempre. Después, si las dos últimas letras están cruzadas, mira si mejora desde dos atrás." />
+
+Se la conoce como distancia de **Damerau**, por Frederick Damerau, que en 1964 vio que casi todas las faltas eran de una sola de estas cuatro clases.
+
+## Tercera parte: en tu ordenador
+
+1. Lleva el cruce a `corrige`. Al bajar por el trie, pasa también la fila del **abuelo** y la letra del padre.
+2. Orden nueva `pregunta palabra…`: hace los cinco pasos. Si corrigió algo, escribe antes `quisiste decir gato negro`.
+3. Escribe su prueba **antes** de programarla.
+
+¿Y si `algoritmo` y `algoritmos` quedan las dos a distancia 1? Gana la más usada. Con textos de verdad, el desempate acierta casi siempre.
+
+## Para presumir
+
+Cárgalo con algo tuyo: tus apuntes, tus recetas, los subtítulos de una serie. Un buscador con **tus** textos, que entiende tus faltas y responde al momento.
+
+## Lo que te llevas
+
+- Cada estructura, para **un momento**: trie al escribir, índice al buscar, filtro para descartar, distancia para perdonar.
+- Los fallos **silenciosos** se cazan comparando con un juez lento.
+- El orden se decide con **ejemplos**, no con fórmulas.
+
+Siguiente: calles de verdad y el camino más corto entre dos esquinas. [Proyecto 4](/proyectos/proyecto-4/cargar-calles-de-openstreetmap).

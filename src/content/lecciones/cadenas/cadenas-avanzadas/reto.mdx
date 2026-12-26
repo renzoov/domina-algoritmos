@@ -1,0 +1,80 @@
+---
+titulo: "Reto: lo que tienen en común"
+minutos: 25
+resumen: "El trozo más largo que comparten varios textos. Es lo que hacen los biólogos con el ADN de distintas especies."
+preguntas:
+  - pregunta: "¿Cuál se construye ordenando?"
+    opciones:
+      - texto: "El arreglo de sufijos"
+        bien: true
+      - texto: "El trie de sufijos"
+      - texto: "La tabla de huellas"
+    explica: "Se ordenan las posiciones por el sufijo que empieza en ellas."
+  - pregunta: "Un LCP de 0 entre dos vecinos quiere decir…"
+    opciones:
+      - texto: "Que son iguales"
+      - texto: "Que empiezan por letras distintas"
+        bien: true
+      - texto: "Que uno está vacío"
+    explica: "No comparten ni la primera."
+  - pregunta: "¿Qué aprovecha Manacher?"
+    opciones:
+      - texto: "El orden alfabético"
+      - texto: "Las huellas"
+      - texto: "La simetría de un palíndromo ya encontrado"
+        bien: true
+    explica: "Su mitad derecha es el espejo de la izquierda."
+  - pregunta: "¿Cuál puede equivocarse?"
+    opciones:
+      - texto: "El arreglo de sufijos"
+      - texto: "Manacher"
+      - texto: "Comparar solo huellas"
+        bien: true
+    explica: "Dos textos distintos pueden tener la misma."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Estas herramientas tienen fama de difíciles. Pero todas salen de una frase: **un texto se puede comparar consigo mismo**.
+
+## Primera parte
+
+<Clasifica titulo="¿Con qué lo harías?" pide="Piensa qué se pregunta y cuántas veces." opciones={["Arreglo de sufijos", "LCP", "Manacher", "Huellas"]} casos={[{ texto: "Miles de búsquedas de frases en una enciclopedia que no cambia.", es: "Arreglo de sufijos", porque: "Se prepara el texto una vez, y cada búsqueda es binaria." }, { texto: "El párrafo más largo que un alumno ha copiado y pegado dos veces en su trabajo.", es: "LCP", porque: "El trozo repetido más largo es el mayor valor." }, { texto: "La secuencia simétrica más larga de una cadena de diez millones de letras.", es: "Manacher", porque: "Palíndromo más largo, y con ese tamaño hace falta O(n)." }, { texto: "Cien mil preguntas: ¿son iguales estos dos tramos?", es: "Huellas", porque: "Cada respuesta es O(1)." }, { texto: "¿Cuántos trozos distintos tiene un texto?", es: "LCP", porque: "La suma de los largos de los sufijos menos la suma de los LCP." }]} />
+
+## Segunda parte
+
+Te dan varios textos. ¿Cuál es el trozo **seguido** más largo que está en **todos**? Con «caminante», «examinar» y «lamina»: **amina**.
+
+**Pista 1.** La respuesta es un trozo del primer texto. Así que basta con probar los suyos y comprobar que estén en los demás. Con textos cortos, funciona.
+
+**Pista 2.** Elige el **más corto** como punto de partida: tiene menos trozos, y la respuesta no puede ser más larga que él.
+
+**Pista 3.** Si un trozo de 5 letras está en todos, también lo están sus trozos de 4. Otra vez **sí, sí, no, no**: se puede buscar el largo con búsqueda binaria.
+
+<Construyelo ejercicio="en-todos-los-textos" pide="Empieza por la versión directa. Cuidado con los empates: gana el primero en orden alfabético." />
+
+## Tres soluciones para el mismo problema
+
+Con k textos que suman N letras, y el más corto de m:
+
+| Solución | Tiempo |
+|---|---|
+| Probar cada trozo del más corto | O(m² × N), o más |
+| Búsqueda binaria por el largo, con huellas | **O(N log m)** |
+| Arreglo de sufijos de todos juntos, con LCP | O(N log N) |
+
+La segunda funciona así. Para un largo L, se meten en un conjunto las huellas de los trozos de L letras del primer texto. Se hace lo mismo con el segundo, y se guardan solo las que están en los dos. Y así con todos. Si queda alguna, L es posible: prueba uno mayor.
+
+Son unas quince líneas, y cada pieza la conocías: huellas que ruedan, conjuntos y búsqueda binaria.
+
+## ¿Merece la pena aprenderlas?
+
+En una entrevista normal casi nunca te pedirán construir un arreglo de sufijos. Sí es fácil que te pidan un problema que se resuelve **comparando trozos**, y ahí las huellas con búsqueda binaria son un comodín excelente.
+
+## Lo que te llevas
+
+- Todo trozo es el **principio de un sufijo**: ordénalos o mételos en un trie.
+- Lo **repetido** queda junto al ordenar.
+- La **simetría** y las **huellas** ahorran volver a leer.
+
+Hasta aquí has buscado textos exactos. ¿Y «tres cifras, un guion y dos letras»? Para describir **formas** de textos están las expresiones regulares. En la próxima sección las abrimos para ver qué hay dentro.

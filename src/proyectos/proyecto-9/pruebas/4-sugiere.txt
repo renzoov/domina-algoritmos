@@ -1,0 +1,10 @@
+> carga extra/barrio.txt
+13 personas, 15 amistades, 12 seguimientos
+> sugiere ana 3
+diego 2
+> sugiere elena 5
+hugo 2
+bruno 1
+carla 1
+> sugiere ivan 3
+nadie

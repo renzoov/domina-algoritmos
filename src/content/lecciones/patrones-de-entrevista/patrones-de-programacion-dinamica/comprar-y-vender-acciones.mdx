@@ -1,0 +1,119 @@
+---
+minutos: 13
+resumen: "Media docena de preguntas famosas que son la misma. Se dibujan las situaciones posibles y las flechas entre ellas."
+preguntas:
+  - pregunta: "¿Qué son los estados?"
+    opciones:
+      - texto: "Las situaciones en que puedes acabar el día"
+        bien: true
+      - texto: "Los días"
+      - texto: "Los precios"
+    explica: "Tengo una, la vendo hoy, o estoy libre."
+  - pregunta: "¿Por qué se calculan los tres a la vez?"
+    opciones:
+      - texto: "Para ir más rápido"
+      - texto: "Porque cada uno usa los valores del día anterior"
+        bien: true
+      - texto: "Porque son iguales"
+    explica: "Si se cambia uno antes, el siguiente usaría el de hoy."
+  - pregunta: "¿Por qué empieza «tengo» en menos infinito?"
+    opciones:
+      - texto: "Porque comprar cuesta mucho"
+      - texto: "Porque es imposible tener una acción antes del primer día"
+        bien: true
+      - texto: "Para que sea negativo"
+    explica: "Así nunca gana en un máximo."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+El precio de una acción, día a día: `3 5 1 4 6 2 7`. Puedes comprar y vender **cuantas veces quieras**, pero solo tener una a la vez. Y después de vender hay que **descansar un día**. ¿Cuál es la mayor ganancia?
+
+## Míralo paso a paso
+
+<Dibujo id="pdi-acciones" />
+
+## La idea: estados
+
+No pienses en «qué días compro». Piensa en **cómo puedes acabar cada día**:
+
+- **Tengo**: tengo una acción.
+- **Vendo**: la he vendido hoy mismo.
+- **Libre**: no tengo nada y puedo comprar.
+
+Y ahora, cómo se pasa de uno a otro:
+
+| Hoy acabo en | Ayer estaba en | Cambia |
+|---|---|---|
+| Tengo | tengo, o libre y compro | nada, o − precio |
+| Vendo | tengo | + precio |
+| Libre | libre, o vendo | nada |
+
+El descanso está en el dibujo: de «vendo» **no hay flecha** a «tengo». Hay que pasar por «libre».
+
+Eso es una [máquina de estados](/cadenas/expresiones-regulares-por-dentro/automatas-finitos), y en cada estado se guarda el **mejor dinero** posible.
+
+## El código
+
+<ElCodigo algoritmo="pdin-acciones" />
+
+| Precio | 3 | 5 | 1 | 4 | 6 | 2 | 7 |
+|---|---|---|---|---|---|---|---|
+| Tengo | −3 | −3 | −1 | −1 | −1 | 1 | 1 |
+| Vendo | — | 2 | −2 | 3 | 5 | 1 | **8** |
+| Libre | 0 | 0 | 2 | 2 | 3 | 5 | 5 |
+
+El 8 sale de comprar a 1, vender a **4**, descansar, comprar a 2 y vender a 7: 3 + 5. Fíjate: vender a 6 daba más en esa venta, pero el descanso habría caído en el día barato. Por eso lo voraz no sirve.
+
+## Todas las variantes
+
+| Regla | Qué cambia |
+|---|---|
+| **Una** sola compra | «tengo» = máximo(tengo, −precio) |
+| Sin límite | sin estado «vendo»: vender lleva a libre |
+| Con **comisión** | − comisión al vender |
+| Con **descanso** | tres estados, como aquí |
+| Como mucho **k** ventas | un par (tengo, libre) por cada venta |
+
+Aprende a hacer el dibujo y tienes las cinco. Memorizar cinco soluciones es más difícil y se olvida.
+
+Dos tienen un atajo. **Una compra**: recorre guardando el precio más bajo visto. **Sin límite**: suma todas las subidas de un día al siguiente. Aquí, 2 + 3 + 2 + 5 = 12.
+
+## Cuánto cuesta
+
+Cada día, tres cuentas: **`O(n)`**, y `O(1)` de memoria. Con k ventas, `O(n × k)`.
+
+## Inténtalo
+
+Como mucho **k ventas**, sin descanso. Hacen falta dos valores por cada venta i:
+
+- `tengo[i]`: lo mejor teniendo la acción de la compra número i.
+- `libre[i]`: lo mejor habiendo hecho hasta i ventas.
+
+Para la compra i se parte de `libre[i − 1]`.
+
+<Construyelo ejercicio="como-mucho-k-ventas" pide="Cada día, para i de 1 a k: tengo[i] = máximo(tengo[i], libre[i − 1] − precio), y libre[i] = máximo(libre[i], tengo[i] + precio)." />
+
+Un detalle de nivel alto: si k pasa de la mitad de los días, el límite no molesta. Usa la versión sin límite y ahorras tiempo.
+
+## Dudas frecuentes
+
+**¿Por qué no se mira «tengo» al final?** Tener una acción sin vender es haber pagado por nada. Siempre es igual o mejor no haberla comprado.
+
+**¿Dónde más sirve?** Donde lo que puedes hacer hoy dependa de lo que hiciste ayer: pintar casas sin repetir color con la vecina, turnos con descanso obligatorio, robar sin saltar dos alarmas seguidas.
+
+<Ojo>
+
+**Actualiza los tres a la vez.** Si cambias `tengo` y después calculas `vendo` con el nuevo, comprarías y venderías el mismo día. En lenguajes sin asignación múltiple, guarda los valores nuevos aparte.
+
+</Ojo>
+
+## En resumen
+
+- Un **estado** por cada forma de acabar el día.
+- Las reglas son **flechas**; lo prohibido, flechas que no están.
+- Lo imposible empieza en **menos infinito**.

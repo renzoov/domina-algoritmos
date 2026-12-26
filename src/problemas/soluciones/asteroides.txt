@@ -1,0 +1,123 @@
+%% python
+def asteroides(rocas):
+    pila = []
+    for r in rocas:
+        # Solo chocan una que va a la derecha y otra que viene hacia la izquierda
+        while pila and pila[-1] > 0 > r and pila[-1] < -r:
+            pila.pop()                      # la nueva es mayor: rompe y sigue
+        if pila and pila[-1] > 0 > r:
+            if pila[-1] == -r:
+                pila.pop()                  # iguales: se rompen las dos
+        else:
+            pila.append(r)
+    return pila
+%% javascript
+function asteroides(rocas) {
+  const pila = [];
+  for (const r of rocas) {
+    // Solo chocan una que va a la derecha y otra que viene hacia la izquierda
+    const choca = () => r < 0 && (pila.at(-1) ?? 0) > 0;
+    while (choca() && pila.at(-1) < -r) pila.pop(); // la nueva es mayor: rompe y sigue
+    if (!choca()) pila.push(r);
+    else if (pila.at(-1) === -r) pila.pop(); // iguales: se rompen las dos
+  }
+  return pila;
+}
+%% typescript
+function asteroides(rocas: number[]): number[] {
+  const pila: number[] = [];
+  for (const r of rocas) {
+    // Solo chocan una que va a la derecha y otra que viene hacia la izquierda
+    const choca = () => r < 0 && (pila.at(-1) ?? 0) > 0;
+    while (choca() && pila.at(-1)! < -r) pila.pop(); // la nueva es mayor: rompe y sigue
+    if (!choca()) pila.push(r);
+    else if (pila.at(-1) === -r) pila.pop(); // iguales: se rompen las dos
+  }
+  return pila;
+}
+%% java
+import java.util.*;
+
+static List<Integer> asteroides(int[] rocas) {
+    var pila = new ArrayList<Integer>();
+    for (int r : rocas) {
+        boolean viva = true;
+        // Solo chocan una que va a la derecha y otra que viene hacia la izquierda
+        while (viva && r < 0 && !pila.isEmpty() && pila.getLast() > 0) {
+            int otra = pila.getLast();
+            if (otra <= -r) pila.removeLast();
+            viva = otra < -r;               // si eran iguales, se rompen las dos
+        }
+        if (viva) pila.add(r);
+    }
+    return pila;
+}
+%% csharp
+static int[] Asteroides(int[] rocas)
+{
+    var pila = new Stack<int>();
+    foreach (int r in rocas)
+    {
+        bool viva = true;
+        // Solo chocan una que va a la derecha y otra que viene hacia la izquierda
+        while (viva && r < 0 && pila.TryPeek(out int otra) && otra > 0)
+        {
+            if (otra <= -r) pila.Pop();
+            viva = otra < -r;               // si eran iguales, se rompen las dos
+        }
+        if (viva) pila.Push(r);
+    }
+    return pila.Reverse().ToArray();
+}
+%% go
+func asteroides(rocas []int) []int {
+	pila := []int{}
+	for _, r := range rocas {
+		viva := true
+		// Solo chocan una que va a la derecha y otra que viene hacia la izquierda
+		for n := len(pila); viva && r < 0 && n > 0 && pila[n-1] > 0; n = len(pila) {
+			otra := pila[n-1]
+			if otra <= -r {
+				pila = pila[:n-1]
+			}
+			viva = otra < -r // si eran iguales, se rompen las dos
+		}
+		if viva {
+			pila = append(pila, r)
+		}
+	}
+	return pila
+}
+%% rust
+fn asteroides(rocas: &[i32]) -> Vec<i32> {
+    let mut pila: Vec<i32> = vec![];
+    for &r in rocas {
+        let mut viva = true;
+        // Solo chocan una que va a la derecha y otra que viene hacia la izquierda
+        while let (true, Some(&otra @ 1..)) = (viva && r < 0, pila.last()) {
+            if otra <= -r {
+                pila.pop();
+            }
+            viva = otra < -r;               // si eran iguales, se rompen las dos
+        }
+        if viva {
+            pila.push(r);
+        }
+    }
+    pila
+}
+%% php
+function asteroides(array $rocas): array {
+    $pila = [];
+    foreach ($rocas as $r) {
+        $viva = true;
+        // Solo chocan una que va a la derecha y otra que viene hacia la izquierda
+        while ($viva && $r < 0 && $pila && end($pila) > 0) {
+            $otra = end($pila);
+            if ($otra <= -$r) array_pop($pila);
+            $viva = $otra < -$r;            // si eran iguales, se rompen las dos
+        }
+        if ($viva) $pila[] = $r;
+    }
+    return $pila;
+}

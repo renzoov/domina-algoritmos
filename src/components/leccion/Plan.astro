@@ -1,0 +1,56 @@
+---
+// Calendario por semanas: se pone la fecha de inicio y cada semana se llena con las lecciones marcadas.
+import { PLANES } from '../../data/plan';
+import { RUTAS, direccion, escritas } from '../../data/temario';
+interface Props { plan: '12' | '4' }
+const { plan } = Astro.props;
+const todas = await escritas(), secciones = RUTAS.flatMap((ruta) => ruta.secciones.map((s) => ({ ruta, s })));
+const semanas = PLANES[plan].map((w) => ({ ...w, partes: w.secciones.map((n) => { const { ruta, s } = secciones.find((x) => x.s.n === n)!, suyas = todas.filter((e) => e.seccion === s); return { n, titulo: s.titulo, url: `/${ruta.slug}#${s.slug}`, ids: suyas.map((e) => direccion(e.ruta, e.seccion, e.leccion)), min: suyas.reduce((a, e) => a + e.entrada.data.minutos, 0) }; }) }));
+const horas = (m: number) => `${Math.round(m / 60)} h`;
+---
+<section class="plan" data-plan={plan} aria-label={`Plan de ${plan} semanas`}>
+  <div class="arriba"><label>Empiezo el <input type="date" data-inicio /></label><p role="status" data-dice>Pon una fecha y te digo por qué semana vas.</p></div>
+  <ol>
+    {semanas.map((w, i) => (
+      <li data-semana data-ids={JSON.stringify(w.partes.flatMap((p) => p.ids))}>
+        <p class="cab"><b>{i + 1}</b><span>{w.titulo}<small data-fechas></small></span></p>
+        <div class="barra"><i data-barra></i></div>
+        <p class="va"><span data-va></span><span>{horas(w.partes.reduce((a, p) => a + p.min, 0))} de lecciones</span></p>
+        <ul>{w.partes.map((p) => <li><a href={p.url}>{p.n}. {p.titulo}</a></li>)}</ul>
+        <p class="pr"><a href="/problemas">Banco</a>: {w.practica}</p>
+      </li>
+    ))}
+  </ol>
+</section>
+<script>
+  import { AL_AVANZAR, leerProgreso } from '../../scripts/guardado';
+  import { dia } from '../../scripts/repaso';
+  import { semanaActual } from '../../data/plan';
+  document.querySelectorAll<HTMLElement>('[data-plan]').forEach((p) => {
+    const clave = `domina-algoritmos-plan-${p.dataset.plan}`, inicio = p.querySelector<HTMLInputElement>('[data-inicio]')!, dice = p.querySelector('[data-dice]')!, semanas = [...p.querySelectorAll<HTMLElement>('[data-semana]')];
+    try { inicio.value = localStorage.getItem(clave) ?? ''; } catch { /* sin almacenamiento */ }
+    const pinta = () => {
+      const hechas = leerProgreso(), va = inicio.value ? semanaActual(inicio.value, dia(new Date()), semanas.length) : -1;
+      semanas.forEach((s, i) => {
+        const ids: string[] = JSON.parse(s.dataset.ids!), n = ids.filter((x) => hechas.has(x)).length;
+        s.querySelector<HTMLElement>('[data-barra]')!.style.width = `${(n / ids.length) * 100}%`; s.querySelector('[data-va]')!.textContent = `${n} de ${ids.length}`;
+        s.classList.toggle('ahora', va === i + 1); s.classList.toggle('lista', n === ids.length);
+        let f = '';
+        if (inicio.value) { const [a, m, d] = inicio.value.split('-').map(Number), t = (k: number) => new Date(a, m - 1, d + k).toLocaleDateString('es', { day: 'numeric', month: 'short' }); f = `${t(i * 7)} – ${t(i * 7 + 6)}`; }
+        s.querySelector('[data-fechas]')!.textContent = f;
+      });
+      dice.textContent = va < 0 ? 'Pon una fecha y te digo por qué semana vas.' : va === 0 ? 'Todavía no has empezado. ¡Descansa hasta entonces!' : va > semanas.length ? 'El plan ha terminado. Quédate con los repasos.' : `Vas por la semana ${va} de ${semanas.length}.`;
+    };
+    inicio.onchange = () => { try { localStorage.setItem(clave, inicio.value); } catch { /* sin almacenamiento */ } pinta(); };
+    document.addEventListener(AL_AVANZAR, pinta); pinta();
+  });
+</script>
+<style>
+  .plan { margin: 18px 0; } .arriba { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; margin-bottom: 14px; } .arriba p { font-weight: 700; color: var(--lima); } label { display: flex; gap: 10px; align-items: center; font-weight: 600; }
+  ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+  ol > li { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border: 1px solid var(--borde); background: var(--panel); line-height: 1.4; }
+  ol > li:global(.ahora) { border: 2px solid var(--lima); box-shadow: 0 0 26px color-mix(in srgb, var(--lima) 25%, transparent); } ol > li:global(.lista) .cab b { color: var(--lima); }
+  .cab { display: flex; gap: 12px; align-items: center; font-weight: 700; } .cab b { font: 900 2.1rem/1 var(--titulo); color: var(--violeta-texto); } small { display: block; font-weight: 400; color: var(--texto2); }
+  .barra { height: 8px; background: var(--sup2); } .barra i { display: block; width: 0; height: 100%; background: var(--lima); }
+  .va { display: flex; justify-content: space-between; font-size: .88rem; color: var(--texto2); } ul { margin: 0; padding-left: 1.1em; font-size: .95rem; } a { color: var(--celeste); } .pr { margin-top: auto; padding-top: 8px; border-top: 1px dashed var(--borde); font-size: .92rem; }
+</style>

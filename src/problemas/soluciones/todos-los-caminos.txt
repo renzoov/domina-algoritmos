@@ -1,0 +1,105 @@
+%% python
+def caminos(vecinos, fin):
+    salida = []
+
+    def sigue(camino):
+        if camino[-1] == fin:
+            salida.append(camino)
+            return
+        for v in vecinos[camino[-1]]:       # sin ciclos, no hace falta marcar
+            sigue(camino + [v])
+
+    sigue([0])
+    return salida
+%% javascript
+function caminos(vecinos, fin) {
+  const desde = (x) =>
+    // Los caminos desde x: x delante de los de cada vecino. Sin ciclos, no hace falta marcar
+    x === fin ? [[fin]] : vecinos[x].flatMap((v) => desde(v).map((c) => [x, ...c]));
+  return desde(0);
+}
+%% typescript
+function caminos(vecinos: number[][], fin: number): number[][] {
+  const desde = (x: number): number[][] =>
+    // Los caminos desde x: x delante de los de cada vecino. Sin ciclos, no hace falta marcar
+    x === fin ? [[fin]] : vecinos[x].flatMap((v) => desde(v).map((c) => [x, ...c]));
+  return desde(0);
+}
+%% java
+import java.util.*;
+
+static List<List<Integer>> caminos(int[][] vecinos, int fin) {
+    var salida = new ArrayList<List<Integer>>();
+    sigue(0, fin, vecinos, new ArrayList<>(), salida);
+    return salida;
+}
+
+static void sigue(int x, int fin, int[][] vecinos, List<Integer> camino, List<List<Integer>> salida) {
+    camino.add(x);
+    if (x == fin) salida.add(List.copyOf(camino));
+    else for (int v : vecinos[x]) sigue(v, fin, vecinos, camino, salida);   // sin ciclos, no se marca
+    camino.removeLast();                    // se deshace al volver
+}
+%% csharp
+static List<int[]> Caminos(int[][] vecinos, int fin)
+{
+    var salida = new List<int[]>();
+    void Sigue(int[] camino)
+    {
+        if (camino[^1] == fin) { salida.Add(camino); return; }
+        foreach (int v in vecinos[camino[^1]]) Sigue([.. camino, v]);   // sin ciclos, no se marca
+    }
+    Sigue([0]);
+    return salida;
+}
+%% go
+import "slices"
+
+func caminos(vecinos [][]int, fin int) [][]int {
+	salida, camino := [][]int{}, []int{}
+	var sigue func(x int)
+	sigue = func(x int) {
+		camino = append(camino, x)
+		if x == fin {
+			salida = append(salida, slices.Clone(camino))
+		} else {
+			for _, v := range vecinos[x] { // sin ciclos, no hace falta marcar
+				sigue(v)
+			}
+		}
+		camino = camino[:len(camino)-1] // se deshace al volver
+	}
+	sigue(0)
+	return salida
+}
+%% rust
+fn caminos(vecinos: &[Vec<i32>], fin: i32) -> Vec<Vec<i32>> {
+    fn sigue(x: i32, fin: i32, vecinos: &[Vec<i32>], camino: &mut Vec<i32>, salida: &mut Vec<Vec<i32>>) {
+        camino.push(x);
+        if x == fin {
+            salida.push(camino.clone());
+        } else {
+            for &v in &vecinos[x as usize] { // sin ciclos, no hace falta marcar
+                sigue(v, fin, vecinos, camino, salida);
+            }
+        }
+        camino.pop();                       // se deshace al volver
+    }
+    let mut salida = vec![];
+    sigue(0, fin, vecinos, &mut vec![], &mut salida);
+    salida
+}
+%% php
+function caminos(array $vecinos, int $fin): array {
+    $salida = [];
+    $sigue = function (array $camino) use (&$sigue, &$salida, $vecinos, $fin): void {
+        $x = end($camino);
+        if ($x === $fin) {
+            $salida[] = $camino;
+            return;
+        }
+        foreach ($vecinos[$x] as $v) $sigue([...$camino, $v]); // sin ciclos, no se marca
+    };
+    $sigue([0]);
+    return $salida;
+}

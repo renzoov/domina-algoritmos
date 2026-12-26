@@ -1,0 +1,106 @@
+%% python
+def cambios(a, b):
+    fila = list(range(len(b) + 1))          # de nada a b[:j], j letras añadidas
+    for i, x in enumerate(a, 1):
+        nueva = [i]
+        for j, y in enumerate(b, 1):
+            nueva.append(min(fila[j] + 1, nueva[-1] + 1, fila[j - 1] + (x != y)))   # borrar, añadir, cambiar
+        fila = nueva
+    return fila[-1]
+%% javascript
+function cambios(a, b) {
+  let fila = Array.from({ length: b.length + 1 }, (_, j) => j); // de nada a j letras de b
+  for (let i = 1; i <= a.length; i++) {
+    const nueva = [i];
+    for (let j = 1; j <= b.length; j++) {
+      const cambia = fila[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1);
+      nueva.push(Math.min(fila[j] + 1, nueva[j - 1] + 1, cambia)); // borrar, añadir, cambiar
+    }
+    fila = nueva;
+  }
+  return fila[b.length];
+}
+%% typescript
+function cambios(a: string, b: string): number {
+  let fila = Array.from({ length: b.length + 1 }, (_, j) => j); // de nada a j letras de b
+  for (let i = 1; i <= a.length; i++) {
+    const nueva = [i];
+    for (let j = 1; j <= b.length; j++) {
+      const cambia = fila[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1);
+      nueva.push(Math.min(fila[j] + 1, nueva[j - 1] + 1, cambia)); // borrar, añadir, cambiar
+    }
+    fila = nueva;
+  }
+  return fila[b.length];
+}
+%% java
+static int cambios(String a, String b) {
+    int[][] t = new int[a.length() + 1][b.length() + 1];
+    for (int i = 0; i <= a.length(); i++)
+        for (int j = 0; j <= b.length(); j++)
+            if (i == 0 || j == 0) t[i][j] = i + j;      // de nada a algo, o al revés
+            else {
+                int cambia = t[i - 1][j - 1] + (a.charAt(i - 1) == b.charAt(j - 1) ? 0 : 1);
+                t[i][j] = Math.min(cambia, 1 + Math.min(t[i - 1][j], t[i][j - 1]));     // o borrar, o añadir
+            }
+    return t[a.length()][b.length()];
+}
+%% csharp
+static int Cambios(string a, string b)
+{
+    var t = new int[a.Length + 1, b.Length + 1];
+    for (int i = 0; i <= a.Length; i++)
+        for (int j = 0; j <= b.Length; j++)
+            if (i == 0 || j == 0) t[i, j] = i + j;      // de nada a algo, o al revés
+            else
+            {
+                int cambia = t[i - 1, j - 1] + (a[i - 1] == b[j - 1] ? 0 : 1);
+                t[i, j] = Math.Min(cambia, 1 + Math.Min(t[i - 1, j], t[i, j - 1]));     // o borrar, o añadir
+            }
+    return t[a.Length, b.Length];
+}
+%% go
+func cambios(a, b string) int {
+	fila := make([]int, len(b)+1)
+	for j := range fila {
+		fila[j] = j // de nada a j letras de b
+	}
+	for i := range len(a) {
+		nueva := []int{i + 1}
+		for j := range len(b) {
+			cambia := fila[j]
+			if a[i] != b[j] {
+				cambia++
+			}
+			nueva = append(nueva, min(cambia, fila[j+1]+1, nueva[j]+1)) // cambiar, borrar, añadir
+		}
+		fila = nueva
+	}
+	return fila[len(b)]
+}
+%% rust
+fn cambios(a: &str, b: &str) -> usize {
+    let mut fila: Vec<usize> = (0..=b.chars().count()).collect(); // de nada a j letras de b
+    for (i, x) in a.chars().enumerate() {
+        let mut nueva = vec![i + 1];
+        for (j, y) in b.chars().enumerate() {
+            let cambia = fila[j] + (x != y) as usize;
+            nueva.push(cambia.min(fila[j + 1] + 1).min(nueva[j] + 1)); // o borrar, o añadir
+        }
+        fila = nueva;
+    }
+    fila[fila.len() - 1]
+}
+%% php
+function cambios(string $a, string $b): int {
+    $fila = range(0, strlen($b));           // de nada a $j letras de $b
+    for ($i = 1; $i <= strlen($a); $i++) {
+        $nueva = [$i];
+        for ($j = 1; $j <= strlen($b); $j++) {
+            $cambia = $fila[$j - 1] + ($a[$i - 1] === $b[$j - 1] ? 0 : 1);
+            $nueva[] = min($cambia, $fila[$j] + 1, $nueva[$j - 1] + 1); // o borrar, o añadir
+        }
+        $fila = $nueva;
+    }
+    return end($fila);
+}

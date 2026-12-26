@@ -1,0 +1,115 @@
+---
+minutos: 12
+resumen: "Un grafo que nadie te da: hay que descubrir quién es vecino de quién. Los moldes lo hacen sin comparar todas las parejas."
+preguntas:
+  - pregunta: "¿Por qué anchura y no profundidad?"
+    opciones:
+      - texto: "Porque se pide la escalera más corta"
+        bien: true
+      - texto: "Porque usa menos memoria"
+      - texto: "Porque las palabras son cortas"
+    explica: "La primera vez que se llega es por el camino más corto."
+  - pregunta: "¿Qué es un molde?"
+    opciones:
+      - texto: "Una palabra del diccionario"
+      - texto: "La palabra con una letra tapada"
+        bien: true
+      - texto: "La palabra al revés"
+    explica: "Dos palabras con un molde en común se diferencian en una letra."
+  - pregunta: "¿Qué se gana con los moldes?"
+    opciones:
+      - texto: "Escaleras más cortas"
+      - texto: "Menos memoria"
+      - texto: "No comparar cada palabra con todas las demás"
+        bien: true
+    explica: "Se buscan los vecinos en un mapa."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+De «masa» a «peso», cambiando **una letra cada vez**. Todas las palabras intermedias tienen que estar en el diccionario. ¿Cuántas palabras tiene la escalera **más corta**?
+
+masa → mesa → pesa → peso: **4**.
+
+## Míralo paso a paso
+
+<Dibujo id="con-palabras" />
+
+## La idea
+
+Dos traducciones:
+
+- «Palabras» y «cambiar una letra» → **nodos y aristas**.
+- «La más corta», y cada paso cuesta igual → **[anchura](/grafos/busqueda-en-anchura/camino-mas-corto-sin-pesos)**.
+
+Ya está el algoritmo. Lo que queda es el **coste de encontrar vecinos**, y ahí se decide este problema.
+
+## Encontrar a los vecinos
+
+Sea n el número de palabras y L su largo.
+
+| Forma | Cómo | Coste total |
+|---|---|---|
+| Comparar todas | cada palabra con cada otra | O(n² × L) |
+| Probar letras | cambia cada letra por las 26 y mira si existe | O(n × L² × 26) |
+| **Moldes** | agrupa las palabras que comparten molde | O(n × L²) |
+
+Con 5000 palabras, la primera son 25 millones de comparaciones. Las otras dos, unos cientos de miles de pasos.
+
+Un **molde** es la palabra con una letra tapada: `masa` da `*asa`, `m*sa`, `ma*a` y `mas*`. «mesa» también da `m*sa`. Mismo molde: son vecinas.
+
+Se construye un mapa de molde a lista de palabras. Los vecinos de una palabra son los que están en sus moldes.
+
+## El código
+
+<ElCodigo algoritmo="grafo-palabras" />
+
+| Sale | Peldaño | Entran |
+|---|---|---|
+| masa | 1 | casa, mesa |
+| casa | 2 | cosa |
+| mesa | 2 | pesa |
+| cosa | 3 | coso |
+| pesa | 3 | **peso** |
+
+## Cada molde, una sola vez
+
+Fíjate en que, después de usar un molde, **se borra**. Todas sus palabras ya se han visto: volver a recorrerlo sería perder el tiempo. Sin eso, si mil palabras comparten un molde, cada una recorrería a las mil: un millón de pasos.
+
+Este truco aparece mucho: cuando un **grupo** une a muchos nodos entre sí, visita el grupo una vez y olvídalo.
+
+## Desde los dos lados
+
+La siguiente pregunta suele ser cómo hacerlo más rápido. Respuesta: [anchura desde los dos extremos](/grafos/busqueda-en-anchura/bfs-bidireccional). Dos círculos pequeños cubren menos que uno grande.
+
+## Inténtalo
+
+Líneas de autobús, cada una con sus paradas. ¿Cuántos **autobuses** hay que tomar, como mínimo?
+
+El error es hacer un nodo por parada y unirlas todas entre sí. Con una línea de mil paradas son medio millón de aristas. Usa la **línea** como el molde de esta lección: al subirte a una, llegas a todas sus paradas, y esa línea **no se vuelve a mirar**.
+
+<Construyelo ejercicio="cuantos-autobuses" pide="Un mapa de parada a líneas. Anchura sobre las paradas, marcando las paradas vistas y las líneas usadas." />
+
+## Dudas frecuentes
+
+**¿La palabra inicial tiene que estar en el diccionario?** Normalmente no; la final, sí. Pregúntalo. Aquí, si la final no está, la respuesta es 0.
+
+**¿Se cuentan palabras o cambios?** Lee el enunciado: 4 palabras son 3 cambios. Es el fallo más tonto y el más común.
+
+**¿Y si piden todas las escaleras más cortas?** Anchura para apuntar la distancia de cada palabra, guardando **todos** los anteriores posibles, y después vuelta atrás desde el final.
+
+<Ojo>
+
+**Marca la palabra al meterla en la cola.** Si la marcas al sacarla, puede entrar muchas veces, y con diccionarios grandes la cola se dispara.
+
+</Ojo>
+
+## En resumen
+
+- «El menor número de pasos» → **anchura**.
+- El trabajo está en **encontrar vecinos**: usa moldes.
+- Un grupo ya usado **se borra**.

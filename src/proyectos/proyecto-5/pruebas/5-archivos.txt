@@ -1,0 +1,13 @@
+> etapas extra/texto.txt
+original 2996 bytes, 100%
+solo lz77 1918 bytes, 64%
+solo huffman 1908 bytes, 63%
+los dos 2107 bytes, 70%
+> guarda extra/texto.txt texto.da
+2996 -> 2107 bytes
+> abre texto.da vuelta.txt
+2996 bytes
+> iguales extra/texto.txt vuelta.txt
+si
+> abre extra/texto.txt nada.txt
+no es un archivo de este programa

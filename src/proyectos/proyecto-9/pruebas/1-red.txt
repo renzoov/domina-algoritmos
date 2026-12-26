@@ -1,0 +1,21 @@
+> amigos ana bruno
+> amigos ana carla
+> amigos bruno ana
+> amigos ana ana
+> de ana
+bruno carla
+> de pepe
+no conozco a pepe
+> datos
+3 personas, 2 amistades, 0 seguimientos
+> fuera ana bruno
+si
+> fuera ana bruno
+no
+> de bruno
+nadie
+> sigue ana elena
+> datos
+4 personas, 1 amistades, 1 seguimientos
+> carga extra/barrio.txt
+13 personas, 15 amistades, 12 seguimientos

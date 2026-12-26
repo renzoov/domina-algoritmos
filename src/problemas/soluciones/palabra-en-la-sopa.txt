@@ -1,0 +1,140 @@
+%% python
+def existe(sopa, palabra):
+    usadas = set()
+
+    def sigue(f, c, i):
+        if i == len(palabra):
+            return True
+        if not (0 <= f < len(sopa) and 0 <= c < len(sopa[0])) or sopa[f][c] != palabra[i] or (f, c) in usadas:
+            return False
+        usadas.add((f, c))
+        va = any(sigue(x, y, i + 1) for x, y in ((f + 1, c), (f - 1, c), (f, c + 1), (f, c - 1)))
+        usadas.remove((f, c))               # al volver, queda libre para otro camino
+        return va
+
+    return any(sigue(f, c, 0) for f in range(len(sopa)) for c in range(len(sopa[0])))
+%% javascript
+function existe(sopa, palabra) {
+  const s = sopa.map((fila) => [...fila]);
+  const sigue = (f, c, i) => {
+    if (i === palabra.length) return true;
+    if (s[f]?.[c] !== palabra[i]) return false;
+    s[f][c] = ""; // ocupada mientras dura este camino
+    const va = sigue(f + 1, c, i + 1) || sigue(f - 1, c, i + 1) || sigue(f, c + 1, i + 1) || sigue(f, c - 1, i + 1);
+    s[f][c] = palabra[i]; // al volver, queda libre para otro
+    return va;
+  };
+  return s.some((fila, f) => fila.some((_, c) => sigue(f, c, 0)));
+}
+%% typescript
+function existe(sopa: string[], palabra: string): boolean {
+  const s = sopa.map((fila) => [...fila]);
+  const sigue = (f: number, c: number, i: number): boolean => {
+    if (i === palabra.length) return true;
+    if (s[f]?.[c] !== palabra[i]) return false;
+    s[f][c] = "";                           // ocupada mientras dura este camino
+    const va = sigue(f + 1, c, i + 1) || sigue(f - 1, c, i + 1) || sigue(f, c + 1, i + 1) || sigue(f, c - 1, i + 1);
+    s[f][c] = palabra[i];                   // al volver, queda libre para otro
+    return va;
+  };
+  return s.some((fila, f) => fila.some((_, c) => sigue(f, c, 0)));
+}
+%% java
+import java.util.*;
+
+static boolean existe(String[] sopa, String palabra) {
+    char[][] s = Arrays.stream(sopa).map(String::toCharArray).toArray(char[][]::new);
+    for (int f = 0; f < s.length; f++)
+        for (int c = 0; c < s[0].length; c++)
+            if (sigue(s, palabra, f, c, 0)) return true;
+    return false;
+}
+
+static boolean sigue(char[][] s, String palabra, int f, int c, int i) {
+    if (i == palabra.length()) return true;
+    if (f < 0 || c < 0 || f == s.length || c == s[0].length || s[f][c] != palabra.charAt(i)) return false;
+    s[f][c] = 0;                            // ocupada mientras dura este camino
+    boolean va = sigue(s, palabra, f + 1, c, i + 1) || sigue(s, palabra, f - 1, c, i + 1)
+        || sigue(s, palabra, f, c + 1, i + 1) || sigue(s, palabra, f, c - 1, i + 1);
+    s[f][c] = palabra.charAt(i);            // al volver, queda libre para otro
+    return va;
+}
+%% csharp
+static bool Existe(string[] sopa, string palabra)
+{
+    char[][] s = sopa.Select(fila => fila.ToCharArray()).ToArray();
+    bool Sigue(int f, int c, int i)
+    {
+        if (i == palabra.Length) return true;
+        if (f < 0 || c < 0 || f == s.Length || c == s[0].Length || s[f][c] != palabra[i]) return false;
+        s[f][c] = '\0';                     // ocupada mientras dura este camino
+        bool va = Sigue(f + 1, c, i + 1) || Sigue(f - 1, c, i + 1) || Sigue(f, c + 1, i + 1) || Sigue(f, c - 1, i + 1);
+        s[f][c] = palabra[i];               // al volver, queda libre para otro
+        return va;
+    }
+    for (int f = 0; f < s.Length; f++)
+        for (int c = 0; c < s[0].Length; c++)
+            if (Sigue(f, c, 0)) return true;
+    return false;
+}
+%% go
+func existe(sopa []string, palabra string) bool {
+	s := make([][]byte, len(sopa))
+	for f, fila := range sopa {
+		s[f] = []byte(fila)
+	}
+	var sigue func(f, c, i int) bool
+	sigue = func(f, c, i int) bool {
+		if i == len(palabra) {
+			return true
+		}
+		if f < 0 || c < 0 || f == len(s) || c == len(s[0]) || s[f][c] != palabra[i] {
+			return false
+		}
+		s[f][c] = 0                                // ocupada mientras dura este camino
+		defer func() { s[f][c] = palabra[i] }() // al volver, queda libre para otro
+		return sigue(f+1, c, i+1) || sigue(f-1, c, i+1) || sigue(f, c+1, i+1) || sigue(f, c-1, i+1)
+	}
+	for f := range s {
+		for c := range s[f] {
+			if sigue(f, c, 0) {
+				return true
+			}
+		}
+	}
+	return false
+}
+%% rust
+fn existe(sopa: &[&str], palabra: &str) -> bool {
+    fn sigue(s: &mut [Vec<u8>], f: usize, c: usize, palabra: &[u8]) -> bool {
+        let [letra, resto @ ..] = palabra else { return true };
+        if s.get(f).and_then(|fila| fila.get(c)) != Some(letra) {
+            return false;
+        }
+        s[f][c] = 0;                        // ocupada mientras dura este camino
+        let va = sigue(s, f + 1, c, resto)
+            || sigue(s, f.wrapping_sub(1), c, resto)
+            || sigue(s, f, c + 1, resto)
+            || sigue(s, f, c.wrapping_sub(1), resto);
+        s[f][c] = *letra;                   // al volver, queda libre para otro
+        va
+    }
+    let mut s: Vec<Vec<u8>> = sopa.iter().map(|f| f.bytes().collect()).collect();
+    (0..s.len()).any(|f| (0..s[f].len()).any(|c| sigue(&mut s, f, c, palabra.as_bytes())))
+}
+%% php
+function existe(array $sopa, string $palabra): bool {
+    $sigue = function (int $f, int $c, int $i) use (&$sigue, &$sopa, $palabra): bool {
+        if ($i === strlen($palabra)) return true;
+        if ($c < 0 || ($sopa[$f][$c] ?? '') !== $palabra[$i]) return false;
+        $sopa[$f][$c] = '.';                // ocupada mientras dura este camino
+        $va = $sigue($f + 1, $c, $i + 1) || $sigue($f - 1, $c, $i + 1)
+            || $sigue($f, $c + 1, $i + 1) || $sigue($f, $c - 1, $i + 1);
+        $sopa[$f][$c] = $palabra[$i];       // al volver, queda libre para otro
+        return $va;
+    };
+    for ($f = 0; $f < count($sopa); $f++) {
+        for ($c = 0; $c < strlen($sopa[0]); $c++) if ($sigue($f, $c, 0)) return true;
+    }
+    return false;
+}

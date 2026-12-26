@@ -1,0 +1,86 @@
+---
+titulo: "Reto: la silueta de la ciudad"
+minutos: 35
+resumen: "Los edificios de una ciudad, vistos de lejos. Una línea de barrido que pregunta quién es el más alto."
+preguntas:
+  - pregunta: "¿Cuándo chocan dos intervalos?"
+    opciones:
+      - texto: "Cuando tienen el mismo principio"
+      - texto: "Cuando cada uno empieza antes de que acabe el otro"
+        bien: true
+      - texto: "Cuando están seguidos"
+    explica: "Vale para todos los casos."
+  - pregunta: "Al fusionar, ¿por qué se usa el máximo de los finales?"
+    opciones:
+      - texto: "Porque uno que empezó antes puede acabar después"
+        bien: true
+      - texto: "Para ordenar"
+      - texto: "Para ahorrar memoria"
+    explica: "Uno largo contiene a los siguientes."
+  - pregunta: "¿Por qué se ordena por el final para ir al máximo de charlas?"
+    opciones:
+      - texto: "Porque es más rápido"
+      - texto: "Porque la que antes acaba deja más sitio"
+        bien: true
+      - texto: "Porque son más cortas"
+    explica: "Es la elección voraz."
+  - pregunta: "¿Qué se ordena en una línea de barrido?"
+    opciones:
+      - texto: "Los intervalos por duración"
+      - texto: "Nada"
+      - texto: "Los sucesos: entradas y salidas"
+        bien: true
+    explica: "Entre dos sucesos no cambia nada."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+
+Principio y fin. Casi siempre, el primer paso es ordenar; la pregunta es **por qué**.
+
+## Primera parte
+
+<Clasifica titulo="¿Por dónde se empieza?" pide="Elige el primer paso más natural." opciones={["Ordenar por el principio", "Ordenar por el final", "Sucesos +1 y −1"]} casos={[{ texto: "Una sola sala y muchas peticiones. Aceptar las más posibles.", es: "Ordenar por el final", porque: "La que antes acaba deja más sitio a las demás." }, { texto: "Juntar los tramos de una carretera en obras que se pisan.", es: "Ordenar por el principio", porque: "Es fusionar: cada uno se compara con el último juntado." }, { texto: "A qué hora hubo más llamadas a la vez en una centralita.", es: "Sucesos +1 y −1", porque: "Se cuenta cuántas hay en marcha en cada momento." }, { texto: "¿Puede una persona ir a todas sus citas?", es: "Ordenar por el principio", porque: "Basta con mirar si chocan las vecinas." }, { texto: "Pinchar globos, que ocupan un tramo cada uno, con las menos flechas.", es: "Ordenar por el final", porque: "La flecha va al final del primero: pincha a todos los que lleguen hasta ahí." }]} />
+
+## Segunda parte
+
+Cada edificio es un rectángulo apoyado en el suelo: **[desde, hasta, alto]**. De lejos solo se ve la **silueta** de todos juntos.
+
+Devuelve los puntos donde cambia la altura: `[x, alto]`.
+
+<Dibujo id="int-horizonte" />
+
+Con `[1, 5, 3]`, `[3, 7, 5]` y `[9, 11, 2]`: `[1,3] [3,5] [7,0] [9,2] [11,0]`.
+
+**Pista 1.** La altura solo puede cambiar donde **empieza o acaba** un edificio. No hay que mirar ningún otro sitio.
+
+**Pista 2.** En cada uno de esos sitios, la pregunta es: de los edificios que están **abiertos**, ¿cuál es el más alto? Si no hay ninguno, 0.
+
+**Pista 3.** Si la altura es la misma que antes, **no hay punto**. Y si en la misma `x` pasan varias cosas, solo cuenta cómo queda al final.
+
+<Construyelo ejercicio="horizonte" pide="Empieza por la versión sencilla: para cada x distinta, en orden, el máximo de los altos con desde ≤ x < hasta. Apunta solo si cambia." />
+
+## De n² a n log n
+
+La versión sencilla mira todos los edificios en cada x: `O(n²)`. Es un buen punto de partida, y está bien decirlo.
+
+Para mejorarla hace falta saber el más alto de los abiertos **sin mirarlos todos**: un [montículo](/arboles/monticulos-y-colas-de-prioridad/sacar-y-bajar) de máximos. El problema es que un edificio que acaba puede estar **en medio** del montículo, y sacarlo de ahí cuesta.
+
+El truco: **no lo saques**. Déjalo. Guarda junto a cada altura dónde acaba el edificio. Cuando mires el de arriba, si ya ha acabado, tíralo entonces y mira el siguiente. Se llama **borrado perezoso**: `O(n log n)`.
+
+## Los fallos típicos
+
+- **Dos edificios pegados de la misma altura.** `[0,2,3]` y `[2,5,3]` dan una sola línea. Si procesas la salida y apuntas enseguida, sale un punto falso a altura 0.
+- **Dos que empiezan juntos.** Solo cuenta el más alto.
+- **El final.** El último punto siempre tiene altura 0.
+
+Los tres se arreglan igual: aplica **todos** los cambios de una x antes de apuntar.
+
+## Lo que te llevas
+
+- Chocan si **cada uno empieza antes de que acabe el otro**.
+- Por el **principio** para juntar; por el **final** para elegir.
+- La línea de barrido solo se para donde **cambia algo**.
+- Lo que caduca dentro de un montículo se tira **al llegar arriba**.
+
+Siguiente sección: vuelven las [listas enlazadas](/patrones-de-entrevista/patrones-con-listas-enlazadas/detectar-un-ciclo), ahora como preguntas de entrevista.

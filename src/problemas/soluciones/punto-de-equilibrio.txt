@@ -1,0 +1,85 @@
+%% python
+def equilibrio(xs):
+    total, izquierda = sum(xs), 0
+    for i, x in enumerate(xs):
+        if izquierda == total - izquierda - x:  # lo que queda es la derecha
+            return i
+        izquierda += x
+    return -1
+%% javascript
+function equilibrio(xs) {
+  const total = xs.reduce((a, x) => a + x, 0);
+  let izquierda = 0;
+  for (let i = 0; i < xs.length; i++) {
+    if (izquierda === total - izquierda - xs[i]) return i; // lo que queda es la derecha
+    izquierda += xs[i];
+  }
+  return -1;
+}
+%% typescript
+function equilibrio(xs: number[]): number {
+  const total = xs.reduce((a, x) => a + x, 0);
+  let izquierda = 0;
+  for (let i = 0; i < xs.length; i++) {
+    if (izquierda === total - izquierda - xs[i]) return i; // lo que queda es la derecha
+    izquierda += xs[i];
+  }
+  return -1;
+}
+%% java
+static int equilibrio(int[] xs) {
+    int total = 0, izquierda = 0;
+    for (int x : xs) total += x;
+    for (int i = 0; i < xs.length; i++) {
+        if (izquierda == total - izquierda - xs[i]) return i;   // lo que queda es la derecha
+        izquierda += xs[i];
+    }
+    return -1;
+}
+%% csharp
+static int Equilibrio(int[] xs)
+{
+    int total = xs.Sum(), izquierda = 0;
+    for (int i = 0; i < xs.Length; i++)
+    {
+        if (izquierda == total - izquierda - xs[i]) return i;   // lo que queda es la derecha
+        izquierda += xs[i];
+    }
+    return -1;
+}
+%% go
+func equilibrio(xs []int) int {
+	total, izquierda := 0, 0
+	for _, x := range xs {
+		total += x
+	}
+	for i, x := range xs {
+		if izquierda == total-izquierda-x { // lo que queda es la derecha
+			return i
+		}
+		izquierda += x
+	}
+	return -1
+}
+%% rust
+fn equilibrio(xs: &[i32]) -> i32 {
+    let total: i32 = xs.iter().sum();
+    let mut izquierda = 0;
+    for (i, &x) in xs.iter().enumerate() {
+        if izquierda == total - izquierda - x { // lo que queda es la derecha
+            return i as i32;
+        }
+        izquierda += x;
+    }
+    -1
+}
+%% php
+function equilibrio(array $xs): int {
+    $total = array_sum($xs);
+    $izquierda = 0;
+    foreach ($xs as $i => $x) {
+        if ($izquierda === $total - $izquierda - $x) return $i; // lo que queda es la derecha
+        $izquierda += $x;
+    }
+    return -1;
+}

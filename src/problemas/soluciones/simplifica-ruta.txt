@@ -1,0 +1,87 @@
+%% python
+def simplificar(ruta):
+    pila = []
+    for parte in ruta.split("/"):
+        if parte == "..":
+            if pila:
+                pila.pop()                  # sube una carpeta
+        elif parte and parte != ".":
+            pila.append(parte)
+    return "/" + "/".join(pila)
+%% javascript
+function simplificar(ruta) {
+  const pila = [];
+  for (const parte of ruta.split("/")) {
+    if (parte === "..") pila.pop(); // sube una carpeta
+    else if (parte && parte !== ".") pila.push(parte);
+  }
+  return "/" + pila.join("/");
+}
+%% typescript
+function simplificar(ruta: string): string {
+  const pila: string[] = [];
+  for (const parte of ruta.split("/")) {
+    if (parte === "..") pila.pop();         // sube una carpeta
+    else if (parte && parte !== ".") pila.push(parte);
+  }
+  return "/" + pila.join("/");
+}
+%% java
+import java.util.*;
+
+static String simplificar(String ruta) {
+    var pila = new ArrayDeque<String>();
+    for (String parte : ruta.split("/")) {
+        if (parte.equals("..")) pila.pollLast();    // sube una carpeta
+        else if (!parte.isEmpty() && !parte.equals(".")) pila.addLast(parte);
+    }
+    return "/" + String.join("/", pila);
+}
+%% csharp
+static string Simplificar(string ruta)
+{
+    var pila = new List<string>();
+    foreach (string parte in ruta.Split('/', StringSplitOptions.RemoveEmptyEntries))
+    {
+        if (parte != ".." && parte != ".") pila.Add(parte);
+        else if (parte == ".." && pila.Count > 0) pila.RemoveAt(pila.Count - 1);    // sube una
+    }
+    return "/" + string.Join("/", pila);
+}
+%% go
+import "strings"
+
+func simplificar(ruta string) string {
+	pila := []string{}
+	for _, parte := range strings.Split(ruta, "/") {
+		switch parte {
+		case "", ".":
+		case "..":
+			pila = pila[:max(0, len(pila)-1)] // sube una carpeta
+		default:
+			pila = append(pila, parte)
+		}
+	}
+	return "/" + strings.Join(pila, "/")
+}
+%% rust
+fn simplificar(ruta: &str) -> String {
+    let mut pila = vec![];
+    for parte in ruta.split('/') {
+        match parte {
+            "" | "." => {}
+            ".." => { pila.pop(); }         // sube una carpeta
+            _ => pila.push(parte),
+        }
+    }
+    format!("/{}", pila.join("/"))
+}
+%% php
+function simplificar(string $ruta): string {
+    $pila = [];
+    foreach (explode('/', $ruta) as $parte) {
+        if ($parte === '..') array_pop($pila);  // sube una carpeta
+        elseif ($parte !== '' && $parte !== '.') $pila[] = $parte;
+    }
+    return '/' . implode('/', $pila);
+}

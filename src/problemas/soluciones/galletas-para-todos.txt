@@ -1,0 +1,86 @@
+%% python
+def contentos(hambre, galletas):
+    hambre = sorted(hambre)
+    n = 0
+    for g in sorted(galletas):
+        if n < len(hambre) and g >= hambre[n]:  # la más pequeña que le basta
+            n += 1
+    return n
+%% javascript
+function contentos(hambre, galletas) {
+  hambre.sort((a, b) => a - b);
+  galletas.sort((a, b) => a - b);
+  let n = 0;
+  for (const g of galletas) {
+    if (n < hambre.length && g >= hambre[n]) n++; // la más pequeña que le basta
+  }
+  return n;
+}
+%% typescript
+function contentos(hambre: number[], galletas: number[]): number {
+  hambre.sort((a, b) => a - b);
+  galletas.sort((a, b) => a - b);
+  let n = 0;
+  for (const g of galletas) {
+    if (n < hambre.length && g >= hambre[n]) n++; // la más pequeña que le basta
+  }
+  return n;
+}
+%% java
+import java.util.*;
+
+static int contentos(int[] hambre, int[] galletas) {
+    Arrays.sort(hambre);
+    Arrays.sort(galletas);
+    int n = 0;
+    for (int g : galletas)
+        if (n < hambre.length && g >= hambre[n]) n++;   // la más pequeña que le basta
+    return n;
+}
+%% csharp
+static int Contentos(int[] hambre, int[] galletas)
+{
+    Array.Sort(hambre);
+    Array.Sort(galletas);
+    int n = 0;
+    foreach (int g in galletas)
+        if (n < hambre.Length && g >= hambre[n]) n++;   // la más pequeña que le basta
+    return n;
+}
+%% go
+import "slices"
+
+func contentos(hambre, galletas []int) int {
+	slices.Sort(hambre)
+	slices.Sort(galletas)
+	n := 0
+	for _, g := range galletas {
+		if n < len(hambre) && g >= hambre[n] { // la más pequeña que le basta
+			n++
+		}
+	}
+	return n
+}
+%% rust
+fn contentos(hambre: &[i32], galletas: &[i32]) -> usize {
+    let (mut hambre, mut galletas) = (hambre.to_vec(), galletas.to_vec());
+    hambre.sort();
+    galletas.sort();
+    let mut n = 0;
+    for g in galletas {
+        if n < hambre.len() && g >= hambre[n] { // la más pequeña que le basta
+            n += 1;
+        }
+    }
+    n
+}
+%% php
+function contentos(array $hambre, array $galletas): int {
+    sort($hambre);
+    sort($galletas);
+    $n = 0;
+    foreach ($galletas as $g) {
+        if ($n < count($hambre) && $g >= $hambre[$n]) $n++; // la más pequeña que le basta
+    }
+    return $n;
+}

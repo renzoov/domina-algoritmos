@@ -1,0 +1,89 @@
+%% python
+def raiz_entera(n):
+    i, j = 0, n
+    while i < j:
+        m = (i + j + 1) // 2                # hacia arriba, para que siempre avance
+        if m * m <= n:
+            i = m
+        else:
+            j = m - 1
+    return i
+%% javascript
+function raizEntera(n) {
+  let i = 0, j = n;
+  while (i < j) {
+    const m = Math.ceil((i + j) / 2); // hacia arriba, para que siempre avance
+    if (m <= n / m) i = m; // sin multiplicar: m · m podría ser enorme
+    else j = m - 1;
+  }
+  return i;
+}
+%% typescript
+function raizEntera(n: number): number {
+  let i = 0, j = n;
+  while (i < j) {
+    const m = Math.ceil((i + j) / 2);       // hacia arriba, para que siempre avance
+    if (m <= n / m) i = m;                  // sin multiplicar: m · m podría ser enorme
+    else j = m - 1;
+  }
+  return i;
+}
+%% java
+static long raizEntera(long n) {
+    long i = 0, j = n;
+    while (i < j) {
+        long m = i + (j - i + 1) / 2;       // hacia arriba, para que siempre avance
+        if (m <= n / m) i = m;              // sin multiplicar, no se desborda
+        else j = m - 1;
+    }
+    return i;
+}
+%% csharp
+static long RaizEntera(long n)
+{
+    long i = 0, j = n;
+    while (i < j)
+    {
+        long m = i + (j - i + 1) / 2;       // hacia arriba, para que siempre avance
+        if (m <= n / m) i = m;              // sin multiplicar, no se desborda
+        else j = m - 1;
+    }
+    return i;
+}
+%% go
+func raizEntera(n int) int {
+	i, j := 0, n
+	for i < j {
+		m := i + (j-i+1)/2 // hacia arriba, para que siempre avance
+		if m <= n/m {      // sin multiplicar, no se desborda
+			i = m
+		} else {
+			j = m - 1
+		}
+	}
+	return i
+}
+%% rust
+fn raiz_entera(n: i64) -> i64 {
+    let (mut i, mut j) = (0, n);
+    while i < j {
+        let m = i + (j - i + 1) / 2;        // hacia arriba, para que siempre avance
+        if m <= n / m {                     // sin multiplicar, no se desborda
+            i = m;
+        } else {
+            j = m - 1;
+        }
+    }
+    i
+}
+%% php
+function raizEntera(int $n): int {
+    $i = 0;
+    $j = $n;
+    while ($i < $j) {
+        $m = $i + intdiv($j - $i + 1, 2);   // hacia arriba, para que siempre avance
+        if ($m <= intdiv($n, $m)) $i = $m;  // sin multiplicar, no se desborda
+        else $j = $m - 1;
+    }
+    return $i;
+}

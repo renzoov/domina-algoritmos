@@ -1,0 +1,22 @@
+> viejo leche
+> viejo pan
+> viejo huevos
+> viejo arroz
+> viejo sal
+> nuevo leche
+> nuevo huevos
+> nuevo queso
+> nuevo arroz
+> nuevo sal
+> nuevo miel
+> comun
+4
+leche
+huevos
+arroz
+sal
+> limpia
+> viejo a
+> nuevo b
+> comun
+0

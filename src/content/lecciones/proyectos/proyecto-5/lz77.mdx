@@ -1,0 +1,105 @@
+---
+minutos: 16
+resumen: "«Copia cinco letras de hace diez». Encontrar esas copias deprisa es la parte interesante."
+preguntas:
+  - pregunta: "¿Por qué no se aprovechan copias de dos letras?"
+    opciones:
+      - texto: "Porque la copia ocupa dos bytes: no se gana nada"
+        bien: true
+      - texto: "Porque no existen"
+      - texto: "Porque son difíciles de buscar"
+    explica: "El mínimo útil es tres."
+  - pregunta: "¿Qué significa (1,18)?"
+    opciones:
+      - texto: "Copia 1 letra de hace 18"
+      - texto: "Copia 18 letras empezando 1 atrás"
+        bien: true
+      - texto: "18 copias"
+    explica: "Con una sola letra detrás, se va repitiendo."
+  - pregunta: "¿Cómo se encuentran las copias sin mirar toda la ventana?"
+    opciones:
+      - texto: "Con una tabla de tríos de bytes a posiciones"
+        bien: true
+      - texto: "Con búsqueda binaria"
+      - texto: "Con Huffman"
+    explica: "Si no comparte tres bytes, no sirve."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+«tres tristes tigres» repite trozos: `tr`, `tres`, `t`… Huffman no los ve. [LZ77](/cadenas/compresion/lz77), sí: donde algo ya salió, escribe **de dónde copiarlo**.
+
+## Míralo paso a paso
+
+<Dibujo id="com-lz77" />
+
+## La idea
+
+El archivo se convierte en **fichas** de dos clases:
+
+- un **byte suelto**,
+- una **copia** (distancia, largo): vuelve atrás tantos y copia tantos.
+
+En «tres tristes tigres»: `t r e s 20 t r i s t (8,4) i g (15,3)`. La primera copia, (8,4), vuelve 8 atrás y trae cuatro bytes: `es t`, con su espacio.
+
+## Encontrarlas deprisa
+
+En cada posición habría que comparar con las 4.096 anteriores. Con un archivo de un mega, miles de millones de pruebas.
+
+Una copia útil comparte **al menos tres bytes**. Así que guarda una tabla: de cada **trío**, en qué posiciones salió. Solo se prueban esas. Y como un trío muy común puede salir mil veces, se miran **las 64 más recientes** y ya está.
+
+Eso último es un trato: a cambio de tiempo, quizá se pierda alguna copia un poco más larga.
+
+## El código
+
+<Parte proyecto="proyecto-5" parte="lz77" />
+
+Tres números mandan:
+
+- **Ventana** 4.096: hasta dónde se puede volver.
+- **Mínimo** 3, **máximo** 18: lo que puede medir una copia.
+
+No son casuales. La distancia cabe en **12 bits** y el largo menos tres, en **4**. Doce y cuatro, dieciséis: **dos bytes** exactos por copia.
+
+## Deshacer
+
+Es la parte fácil y rapidísima: escribir y copiar. Con una trampa. En `a (1,18)` se copian 18 bytes desde uno atrás… y ahí solo hay **uno**. Se hace **byte a byte**: cada letra copiada sirve para la siguiente. Si copiaras el trozo de golpe, faltarían diecisiete.
+
+<Consola proyecto="proyecto-5" prueba="3-lz77" />
+
+25 aes: una suelta, una copia de 18 y otra de 6.
+
+## Tu turno
+
+La orden `lz77 texto`. Prueba 3. Para que coincida:
+
+- Se queda la copia **más larga**; si empatan, la **más cercana**.
+- Al avanzar por encima de una copia, se apuntan en la tabla **todas** sus posiciones, no solo la primera.
+
+Y escribe ya `deshace`. Compruébalo: `deshace(fichas(x))` tiene que ser `x`, siempre.
+
+## Una mejora
+
+Antes de aceptar una copia, mira si empezando **una letra más tarde** sale otra más larga. Si es así, deja la letra suelta y espera. Se llama búsqueda perezosa, y es lo que hace gzip.
+
+## Dudas frecuentes
+
+**¿Por qué no una ventana enorme?** La distancia ocuparía más bits en **cada** copia. Y buscar costaría más. Gzip usa 32.768; los modernos, megas.
+
+**¿Y si nada se repite?** Todo son bytes sueltos, y el resultado ocupa un poco **más** que el original. No hay compresor que lo evite.
+
+<Ojo>
+
+**Cerca del final no hay tres bytes que mirar.** En las dos últimas posiciones no puedes formar un trío. Es el fallo clásico: se sale del arreglo, o en Python hace algo raro sin avisar.
+
+</Ojo>
+
+## En resumen
+
+- Fichas: **byte suelto** o **copia** (distancia, largo).
+- Una tabla de **tríos** dice dónde buscar.
+- Se deshace **byte a byte**, porque la copia puede pisarse.

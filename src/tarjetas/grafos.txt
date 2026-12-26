@@ -1,0 +1,15 @@
+¿Matriz o lista de adyacencia? | La lista ocupa n + m y es la elección normal. La matriz ocupa n², pero dice en O(1) si existe una arista. | /grafos/grafos/lista-de-adyacencia
+¿BFS o DFS? | En anchura para el camino con menos pasos. En profundidad para explorar, ciclos, componentes y orden topológico. Los dos cuestan O(n + m). | /grafos/busqueda-en-profundidad/bfs-o-dfs
+¿Cuándo se marca un nodo en BFS? | Al meterlo en la cola, no al sacarlo. Si no, el mismo nodo entra muchas veces. | /grafos/busqueda-en-anchura/la-cola
+¿Por qué BFS da el camino más corto? | Porque visita primero todo lo que está a 1 paso, luego a 2… La primera vez que llega es con el mínimo. Solo vale si todas las aristas cuestan lo mismo. | /grafos/busqueda-en-anchura/camino-mas-corto-sin-pesos
+¿Cómo se detecta un ciclo en un grafo dirigido? | Kahn: si al quitar nodos sin entradas quedan algunos, hay ciclo. O en profundidad, si llegas a un nodo que sigue abierto. | /grafos/orden-topologico/detectar-dependencias-circulares
+¿Y en uno no dirigido? | En profundidad, si llegas a un visitado que no es de donde vienes. O con unión-búsqueda, si una arista une dos nodos del mismo grupo. | /grafos/busqueda-en-profundidad/detectar-ciclos
+¿Qué es un orden topológico? | Una fila en la que cada tarea va después de las que necesita. Solo existe si no hay ciclos, y suele haber varios. | /grafos/orden-topologico/algoritmo-de-kahn
+¿Cuándo falla Dijkstra? | Con pesos negativos: da por cerrado un nodo que aún podía mejorar. Entonces, Bellman-Ford. | /grafos/caminos-mas-cortos/bellman-ford-y-ciclos-negativos
+¿Cuánto cuesta Dijkstra? | Con montículo, O((n + m) log n). Con un arreglo, O(n²), que gana si el grafo tiene casi todas las aristas. | /grafos/caminos-mas-cortos/dijkstra-con-monticulo
+¿Qué añade A*? | Una pista de cuánto falta. Si nunca exagera, el camino sigue siendo el mejor y se miran menos nodos. | /grafos/caminos-mas-cortos/a
+¿Kruskal o Prim? | Kruskal ordena las aristas y une con unión-búsqueda: bien con pocas aristas. Prim crece desde un nodo: bien con muchas. | /grafos/arboles-de-expansion-minima/kruskal
+¿Un árbol de expansión mínima da caminos más cortos? | No. Hace mínimo el total de los cables, no la distancia entre dos nodos. Es una confusión muy común. | /grafos/arboles-de-expansion-minima/el-problema
+¿Cómo se cuentan las islas de un mapa? | Se recorre el mapa y cada tierra sin visitar abre una isla nueva y se inunda. O(filas × columnas). | /patrones-de-entrevista/patrones-con-grafos/contar-islas
+¿Cuándo es bipartito un grafo? | Cuando se puede pintar con dos colores sin vecinos iguales. Equivale a no tener ciclos de largo impar. | /grafos/problemas-clasicos-de-grafos/grafos-bipartitos
+¿Qué haces si el grafo no cabe en memoria? | Preguntar si se puede calcular: a veces los vecinos salen de una regla. Si no, buscar desde los dos extremos o repartirlo entre máquinas. | /grafos/busqueda-en-anchura/bfs-bidireccional

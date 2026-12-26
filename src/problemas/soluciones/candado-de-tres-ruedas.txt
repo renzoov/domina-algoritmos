@@ -1,0 +1,191 @@
+%% python
+def abrir(prohibidas, clave):
+    vistas = set(prohibidas)                # las prohibidas, como si ya se hubieran visto
+    if "000" in vistas:
+        return -1
+    capa, pasos = ["000"], 0
+    vistas.add("000")
+    while capa:
+        if clave in capa:
+            return pasos
+        nueva = []
+        for x in capa:
+            for i in range(3):
+                for giro in (1, 9):         # +9 es lo mismo que −1 en una rueda de diez
+                    y = x[:i] + str((int(x[i]) + giro) % 10) + x[i + 1:]
+                    if y not in vistas:
+                        vistas.add(y)
+                        nueva.append(y)
+        capa, pasos = nueva, pasos + 1
+    return -1
+%% javascript
+function abrir(prohibidas, clave) {
+  const vistas = new Set(prohibidas); // las prohibidas, como si ya se hubieran visto
+  if (vistas.has("000")) return -1;
+  let capa = ["000"];
+  vistas.add("000");
+  for (let pasos = 0; capa.length > 0; pasos++) {
+    if (capa.includes(clave)) return pasos;
+    const nueva = [];
+    for (const x of capa) for (let i = 0; i < 3; i++) for (const giro of [1, 9]) { // +9 es −1
+      const y = x.slice(0, i) + ((Number(x[i]) + giro) % 10) + x.slice(i + 1);
+      if (!vistas.has(y)) {
+        vistas.add(y);
+        nueva.push(y);
+      }
+    }
+    capa = nueva;
+  }
+  return -1;
+}
+%% typescript
+function abrir(prohibidas: string[], clave: string): number {
+  const vistas = new Set(prohibidas);       // las prohibidas, como si ya se hubieran visto
+  if (vistas.has("000")) return -1;
+  let capa = ["000"];
+  vistas.add("000");
+  for (let pasos = 0; capa.length > 0; pasos++) {
+    if (capa.includes(clave)) return pasos;
+    const nueva: string[] = [];
+    for (const x of capa) for (let i = 0; i < 3; i++) for (const giro of [1, 9]) { // +9 es −1
+      const y = x.slice(0, i) + ((Number(x[i]) + giro) % 10) + x.slice(i + 1);
+      if (!vistas.has(y)) {
+        vistas.add(y);
+        nueva.push(y);
+      }
+    }
+    capa = nueva;
+  }
+  return -1;
+}
+%% java
+import java.util.*;
+
+static int abrir(String[] prohibidas, String clave) {
+    int[] pasos = new int[1000];            // 0: sin ver; −1: prohibida
+    for (String p : prohibidas) pasos[Integer.parseInt(p)] = -1;
+    if (pasos[0] == -1) return -1;
+    pasos[0] = 1;                           // se cuenta desde 1 y al final se resta
+    var cola = new ArrayDeque<>(List.of(0));
+    while (!cola.isEmpty()) {
+        int x = cola.poll();
+        if (x == Integer.parseInt(clave)) return pasos[x] - 1;
+        for (int rueda = 1; rueda < 1000; rueda *= 10)
+            for (int giro : new int[]{1, 9}) {      // +9 es lo mismo que −1
+                int cifra = x / rueda % 10, y = x + ((cifra + giro) % 10 - cifra) * rueda;
+                if (pasos[y] != 0) continue;
+                pasos[y] = pasos[x] + 1;
+                cola.add(y);
+            }
+    }
+    return -1;
+}
+%% csharp
+static int Abrir(string[] prohibidas, string clave)
+{
+    var pasos = new int[1000];              // 0: sin ver; −1: prohibida
+    foreach (string p in prohibidas) pasos[int.Parse(p)] = -1;
+    if (pasos[0] == -1) return -1;
+    pasos[0] = 1;                           // se cuenta desde 1 y al final se resta
+    var cola = new Queue<int>([0]);
+    while (cola.TryDequeue(out int x))
+    {
+        if (x == int.Parse(clave)) return pasos[x] - 1;
+        for (int rueda = 1; rueda < 1000; rueda *= 10)
+            foreach (int giro in new[] { 1, 9 })    // +9 es lo mismo que −1
+            {
+                int cifra = x / rueda % 10, y = x + ((cifra + giro) % 10 - cifra) * rueda;
+                if (pasos[y] != 0) continue;
+                pasos[y] = pasos[x] + 1;
+                cola.Enqueue(y);
+            }
+    }
+    return -1;
+}
+%% go
+import "strconv"
+
+func abrir(prohibidas []string, clave string) int {
+	pasos := [1000]int{} // 0: sin ver; −1: prohibida
+	for _, p := range prohibidas {
+		n, _ := strconv.Atoi(p)
+		pasos[n] = -1
+	}
+	if pasos[0] == -1 {
+		return -1
+	}
+	meta, _ := strconv.Atoi(clave)
+	pasos[0] = 1 // se cuenta desde 1 y al final se resta
+	for cola := []int{0}; len(cola) > 0; cola = cola[1:] {
+		x := cola[0]
+		if x == meta {
+			return pasos[x] - 1
+		}
+		for rueda := 1; rueda < 1000; rueda *= 10 {
+			for _, giro := range []int{1, 9} { // +9 es lo mismo que −1
+				cifra := x / rueda % 10
+				y := x + ((cifra+giro)%10-cifra)*rueda
+				if pasos[y] == 0 {
+					pasos[y] = pasos[x] + 1
+					cola = append(cola, y)
+				}
+			}
+		}
+	}
+	return -1
+}
+%% rust
+use std::collections::VecDeque;
+
+fn abrir(prohibidas: &[&str], clave: &str) -> i32 {
+    let mut vistas = [false; 1000];         // las prohibidas, como si ya se hubieran visto
+    for p in prohibidas {
+        vistas[p.parse::<usize>().unwrap()] = true;
+    }
+    if vistas[0] {
+        return -1;
+    }
+    let meta: usize = clave.parse().unwrap();
+    let mut cola = VecDeque::from([(0, 0)]);
+    vistas[0] = true;
+    while let Some((x, pasos)) = cola.pop_front() {
+        if x == meta {
+            return pasos;
+        }
+        for rueda in [1, 10, 100] {
+            for giro in [1, 9] {            // +9 es lo mismo que −1
+                let cifra = x / rueda % 10;
+                let y = x - cifra * rueda + (cifra + giro) % 10 * rueda;
+                if !vistas[y] {
+                    vistas[y] = true;
+                    cola.push_back((y, pasos + 1));
+                }
+            }
+        }
+    }
+    -1
+}
+%% php
+function abrir(array $prohibidas, string $clave): int {
+    $vistas = array_fill_keys($prohibidas, true); // como si ya se hubieran visto
+    if (isset($vistas['000'])) return -1;
+    $capa = ['000'];
+    $vistas['000'] = true;
+    for ($pasos = 0; $capa; $pasos++) {
+        $nueva = [];
+        foreach ($capa as $x) {
+            if ($x === $clave) return $pasos;
+            for ($i = 0; $i < 3; $i++) {
+                foreach ([1, 9] as $giro) { // +9 es lo mismo que −1
+                    $y = $x;
+                    $y[$i] = (string) (($x[$i] + $giro) % 10);
+                    if (isset($vistas[$y])) continue;
+                    $vistas[$y] = true;
+                    $nueva[] = $y;
+                }
+            }
+        }
+        $capa = $nueva;
+    }
+    return -1;
+}

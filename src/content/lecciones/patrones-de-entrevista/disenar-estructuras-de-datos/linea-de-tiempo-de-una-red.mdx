@@ -1,0 +1,121 @@
+---
+minutos: 13
+resumen: "Seguir, publicar y ver lo más nuevo. Un diseño pequeño que abre la puerta a los grandes."
+preguntas:
+  - pregunta: "¿Cómo se guardan los mensajes de cada persona?"
+    opciones:
+      - texto: "En una lista suya, en orden de llegada"
+        bien: true
+      - texto: "En un montículo"
+      - texto: "Todos juntos en un mapa por texto"
+    explica: "Los nuevos van al final: ya queda ordenada sola."
+  - pregunta: "Para dar los 10 más nuevos entre 500 personas, ¿qué se hace?"
+    opciones:
+      - texto: "Juntar todo y ordenar"
+      - texto: "Mezclar las listas por el final y parar en 10"
+        bien: true
+      - texto: "Recorrer todos los mensajes"
+    explica: "Solo se miran las cabezas."
+  - pregunta: "Alguien con diez millones de seguidores publica. ¿Qué diseño sufre?"
+    opciones:
+      - texto: "El que mezcla al leer"
+      - texto: "El que copia el mensaje a cada seguidor"
+        bien: true
+      - texto: "Ninguno"
+    explica: "Un mensaje serían diez millones de copias."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Una red social mínima, con tres acciones:
+
+- `publica(quien, texto)`
+- `sigue(a, b)`
+- `linea(quien, k)`: los k mensajes **más nuevos**, suyos y de quienes sigue.
+
+## Míralo paso a paso
+
+<Dibujo id="dis-linea" />
+
+## El método, otra vez
+
+**¿Qué se usa más?** Se lee mucho más de lo que se publica. Pero publicar también tiene que ser rápido.
+
+**¿Qué se guarda?**
+
+| Dato | Estructura | Por qué |
+|---|---|---|
+| Mensajes de cada persona | mapa a **lista** | van llegando en orden: no hay que ordenar |
+| A quién sigue | mapa a **conjunto** | seguir y dejar, O(1), sin repetidos |
+| Un reloj que solo sube | un número | para comparar mensajes de personas distintas |
+
+¿Por qué un contador y no la hora? Dos mensajes pueden tener la misma hora. El contador nunca empata.
+
+## La línea de tiempo
+
+Cada persona tiene su lista en orden. Hay que **juntar varias listas ordenadas** y quedarse con los k últimos. Es [mezclar k listas](/patrones-de-entrevista/los-k-mejores-con-monticulos/mezclar-k-listas), empezando por el final de cada una.
+
+Y no hay que recorrerlas: con k = 3 salen tres mensajes y se para, aunque haya un millón.
+
+## El código
+
+<ElCodigo algoritmo="disena-linea" />
+
+| Compiten | Sale | Después compite |
+|---|---|---|
+| m4, m2, m5 | m5 | nadie más de Ana |
+| m4, m2 | m4 | m1 |
+| m1, m2 | m2 | |
+
+El `m3`, de Sara, ni se mira: Ana no la sigue.
+
+En JavaScript, TypeScript y Go se busca la mejor cabeza mirándolas **todas** en cada paso, para no escribir un montículo. En los demás va con montículo. Las dos dan lo mismo.
+
+## Cuánto cuesta
+
+Sea s cuántas personas sigue:
+
+| Acción | Con montículo | Mirando todas |
+|---|---|---|
+| Publicar | O(1) | O(1) |
+| Seguir, dejar | O(1) | O(1) |
+| Línea | O(s log s + k log s) | O(s × k) |
+
+## La pregunta grande
+
+«¿Y con cien millones de personas?» Aquí la entrevista cambia de tipo, y conviene conocer las dos ideas:
+
+- **Mezclar al leer**, como aquí. Publicar es gratis; leer cuesta más cuanta más gente sigues.
+- **Repartir al publicar.** Cada persona tiene su línea ya preparada, y al publicar se copia el mensaje a la de cada seguidor. Leer es inmediato. Pero si te siguen diez millones, un mensaje son diez millones de copias.
+
+La respuesta habitual es **las dos**: repartir para la gente normal y mezclar al leer para las cuentas enormes.
+
+No hay una respuesta correcta. Se valora que digas **qué se gana y qué se pierde** con cada una.
+
+## Inténtalo
+
+Añade dejar de seguir, y responde a una lista de acciones. Al dejar a alguien, sus mensajes **desaparecen** de la línea, también los viejos. Con este diseño sale solo: no hay copias que borrar.
+
+<Construyelo ejercicio="los-ultimos-que-ves" pide="Lo más corto: una sola lista con todos los mensajes, recorrida desde el final hasta juntar k. Después, si quieres, la de verdad: una lista por persona." />
+
+## Dudas frecuentes
+
+**¿Por qué no una sola lista con todos los mensajes?** Para el ejercicio vale. Con millones de personas, buscarías entre miles de mensajes ajenos para encontrar tres.
+
+**¿Cada persona se ve a sí misma?** Aquí sí. En el enunciado puede no decirlo: pregunta. Y cuida no contarla dos veces si se sigue a sí misma.
+
+<Ojo>
+
+**Comprueba las personas sin mensajes.** Alguien nuevo no tiene lista. Muchos programas fallan justo ahí, al pedir el último de una lista vacía.
+
+</Ojo>
+
+## En resumen
+
+- Lista por persona, conjunto de seguidos y un **contador**.
+- La línea es **mezclar por el final** y parar en k.
+- A lo grande: **mezclar al leer** o **repartir al publicar**.

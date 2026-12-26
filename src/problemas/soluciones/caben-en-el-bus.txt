@@ -1,0 +1,91 @@
+%% python
+from itertools import accumulate
+
+def caben(viajes, plazas):
+    cambio = [0] * 1001                     # cuántas suben menos cuántas bajan en cada parada
+    for personas, sube, baja in viajes:
+        cambio[sube] += personas
+        cambio[baja] -= personas
+    return max(accumulate(cambio)) <= plazas
+%% javascript
+function caben(viajes, plazas) {
+  const cambio = Array(1001).fill(0); // las que suben menos las que bajan
+  for (const [personas, sube, baja] of viajes) {
+    cambio[sube] += personas;
+    cambio[baja] -= personas;
+  }
+  let van = 0;
+  return cambio.every((c) => (van += c) <= plazas);
+}
+%% typescript
+function caben(viajes: [number, number, number][], plazas: number): boolean {
+  const cambio: number[] = Array(1001).fill(0); // las que suben menos las que bajan
+  for (const [personas, sube, baja] of viajes) {
+    cambio[sube] += personas;
+    cambio[baja] -= personas;
+  }
+  let van = 0;
+  return cambio.every((c) => (van += c) <= plazas);
+}
+%% java
+static boolean caben(int[][] viajes, int plazas) {
+    int[] cambio = new int[1001];           // las que suben menos las que bajan
+    for (int[] v : viajes) {
+        cambio[v[1]] += v[0];
+        cambio[v[2]] -= v[0];
+    }
+    int van = 0;
+    for (int c : cambio) if ((van += c) > plazas) return false;
+    return true;
+}
+%% csharp
+static bool Caben(int[][] viajes, int plazas)
+{
+    var cambio = new int[1001];             // las que suben menos las que bajan
+    foreach (var v in viajes)
+    {
+        cambio[v[1]] += v[0];
+        cambio[v[2]] -= v[0];
+    }
+    int van = 0;
+    return cambio.All(c => (van += c) <= plazas);
+}
+%% go
+func caben(viajes [][]int, plazas int) bool {
+	cambio := [1001]int{} // las que suben menos las que bajan
+	for _, v := range viajes {
+		cambio[v[1]] += v[0]
+		cambio[v[2]] -= v[0]
+	}
+	van := 0
+	for _, c := range cambio {
+		if van += c; van > plazas {
+			return false
+		}
+	}
+	return true
+}
+%% rust
+fn caben(viajes: &[Vec<i32>], plazas: i32) -> bool {
+    let mut cambio = [0; 1001];             // las que suben menos las que bajan
+    for v in viajes {
+        cambio[v[1] as usize] += v[0];
+        cambio[v[2] as usize] -= v[0];
+    }
+    let mut van = 0;
+    cambio.iter().all(|c| {
+        van += c;
+        van <= plazas
+    })
+}
+%% php
+function caben(array $viajes, int $plazas): bool {
+    $cambio = array_fill(0, 1001, 0);       // las que suben menos las que bajan
+    foreach ($viajes as [$personas, $sube, $baja]) {
+        $cambio[$sube] += $personas;
+        $cambio[$baja] -= $personas;
+    }
+    $van = 0;
+    foreach ($cambio as $c) if (($van += $c) > $plazas) return false;
+    return true;
+}

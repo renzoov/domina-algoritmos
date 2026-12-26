@@ -1,0 +1,90 @@
+---
+minutos: 20
+resumen: "«¿Y cuánto cuesta?» Una pregunta de diez segundos que mucha gente contesta en dos minutos, y mal."
+preguntas:
+  - pregunta: "¿Qué forma tiene una buena explicación del costo?"
+    opciones:
+      - texto: "El dato, de dónde sale y de qué depende"
+        bien: true
+      - texto: "Una demostración completa"
+      - texto: "Solo el dato"
+    explica: "Una frase para cada cosa."
+  - pregunta: "Un bucle de n que dentro hace `si x en lista`. ¿Costo?"
+    opciones:
+      - texto: "O(n)"
+      - texto: "O(n²)"
+        bien: true
+      - texto: "O(log n)"
+    explica: "Buscar en una lista recorre la lista."
+  - pregunta: "¿Qué dices de una recursión con memoria?"
+    opciones:
+      - texto: "«Es recursiva, así que 2ⁿ»"
+      - texto: "Cuántos estados distintos hay, por lo que cuesta cada uno"
+        bien: true
+      - texto: "«Depende»"
+    explica: "Cada estado se calcula una sola vez."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Has escrito una buena solución. Te preguntan el costo y dices: «eh… creo que n. Bueno, n log n. O n cuadrado en el peor caso, quizá». Todo lo anterior acaba de perder brillo.
+
+## La idea
+
+Una plantilla de tres frases:
+
+> **Es O(…).** Porque [quién se repite] pasa [cuántas veces], y cada vez cuesta [cuánto]. **De memoria, O(…)**, por [qué guardas].
+
+## Cuatro ejemplos resueltos
+
+**1. Dos punteros sobre una lista ordenada.**
+
+> «O(n log n) por ordenar. El bucle de después es O(n): entre los dos punteros recorren la lista **una vez**. De memoria, O(1), sin contar lo que use el ordenamiento.»
+
+**2. Anchura en una cuadrícula.**
+
+> «O(filas × columnas). Cada casilla entra en la cola **una vez** y mira cuatro vecinas. La memoria es la misma, por la cola y las visitadas.»
+
+**3. Un montículo de tamaño k.**
+
+> «O(n log k). Pasan n elementos, y cada uno cuesta como mucho la altura del montículo, que es log k. Memoria, O(k).»
+
+**4. Backtracking que genera subconjuntos.**
+
+> «O(n × 2ⁿ). Hay 2ⁿ subconjuntos y copiar cada uno cuesta hasta n. La pila solo llega a n.»
+
+En las cuatro, el motivo es una **cuenta**: cuántas veces por cuánto. Nada de «porque es un bucle».
+
+## Practica
+
+<Clasifica titulo="¿Cuánto cuesta?" pide="n es el tamaño de la lista. Elige el costo en el peor caso." opciones={["O(log n)", "O(n)", "O(n log n)", "O(n²)"]} casos={[{ texto: "Ordenar y después recorrer una vez", es: "O(n log n)", porque: "Manda ordenar. El recorrido se pierde en la suma." }, { texto: "Un bucle que divide n entre 2 hasta llegar a 1", es: "O(log n)", porque: "Es cuántas veces se puede partir por la mitad." }, { texto: "Para cada elemento, borrar el primero de un arreglo", es: "O(n²)", porque: "Borrar el primero mueve a todos los demás: n veces n." }, { texto: "Una ventana: el final avanza y el principio lo sigue", es: "O(n)", porque: "Cada puntero avanza n veces como mucho. Son 2n pasos." }, { texto: "Meter todo en un conjunto y preguntar una vez por cada elemento", es: "O(n)", porque: "En promedio, cada operación es O(1). Di «en promedio»." }, { texto: "Pegar una letra al final de un texto inmutable, n veces", es: "O(n²)", porque: "Cada vez se copia todo lo anterior: 1 + 2 + … + n." }]} />
+
+## Las preguntas que vienen después
+
+- **«¿Se puede mejorar?»** Piensa en el mínimo: si hay que leer todos los datos, nada baja de O(n). Si ya estás ahí, dilo: «no, porque hay que mirarlos todos al menos una vez».
+- **«¿Y en la práctica?»** Habla de constantes, de caché y del tamaño real. Con cien elementos, da igual casi todo.
+- **«¿Es el peor caso o el promedio?»** Con tablas hash y quicksort, los dos no coinciden. Adelántate.
+
+## Ensaya
+
+Elige tres problemas que ya hayas resuelto en [el banco](/problemas). Sin mirar, explica su costo en **quince segundos** cada uno, con reloj. Si te pasas, sobra algo. Si te falta el motivo, falta lo importante.
+
+## Dudas frecuentes
+
+**¿Y si no estoy seguro?** Cuenta en voz alta: «este bucle da n vueltas; dentro hay una búsqueda binaria, log n; total, n log n». Verte contar es mejor que oírte adivinar.
+
+**¿Hay que nombrar las letras?** Sí. «Donde n es el número de palabras y m, el largo de la más larga.» Sin eso, O(n·m) no dice nada.
+
+<Ojo>
+
+**La salida también cuesta.** Si devuelves todos los subconjuntos, no puedes bajar de 2ⁿ: hay que escribirlos. Distingue la memoria **extra** de lo que ocupa la respuesta.
+
+</Ojo>
+
+## En resumen
+
+- **Dato, motivo y memoria**: tres frases.
+- El motivo es una cuenta: **cuántas veces** por **cuánto**.
+- Di qué es cada letra.

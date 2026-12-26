@@ -1,0 +1,119 @@
+---
+minutos: 12
+resumen: "Un solo número resume un archivo enorme. Y con unos pocos más encuentras qué trozo cambió, o demuestras que uno es auténtico."
+preguntas:
+  - pregunta: "Las raíces de dos árboles son iguales. ¿Qué sabes?"
+    opciones:
+      - texto: "Que los archivos son iguales, casi con total seguridad"
+        bien: true
+      - texto: "Que tienen el mismo tamaño"
+      - texto: "Nada"
+    explica: "Cualquier cambio abajo cambia la raíz."
+  - pregunta: "Un archivo de un millón de bloques, con uno distinto. ¿Cuántos niveles se bajan?"
+    opciones:
+      - texto: "Un millón"
+      - texto: "Mil"
+      - texto: "Unos 20"
+        bien: true
+    explica: "Es la altura del árbol."
+  - pregunta: "¿Qué necesitas para comprobar un bloque suelto?"
+    opciones:
+      - texto: "El archivo entero"
+      - texto: "La raíz y un hermano por nivel"
+        bien: true
+      - texto: "Solo la raíz"
+    explica: "Con ellos recalculas el camino hasta arriba."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Dos copias de un archivo de un terabyte, en dos países. ¿Son **iguales**? Y si no, ¿**qué** trozo cambió?
+
+Enviar una copia para compararla lleva horas. Un hash del archivo entero contesta la primera pregunta, pero no la segunda: solo dice «algo es distinto».
+
+## Míralo paso a paso
+
+<Dibujo id="dst-merkle" />
+
+## La idea
+
+Un **árbol de hashes**, de abajo arriba:
+
+1. Parte el archivo en **bloques** y calcula el hash de cada uno.
+2. Junta los hashes **de dos en dos** y calcula el hash de la pareja.
+3. Repite hasta que quede **uno**: la raíz.
+
+Si cambia una letra de un bloque, cambia su hash, el de su padre, el de su abuelo… y la **raíz**. Un número resume todo el archivo.
+
+La idea es de **Ralph Merkle**, de 1979.
+
+## Uso 1: encontrar el cambio
+
+Compara las raíces. ¿Iguales? Fin. ¿Distintas? Baja a los hijos y sigue **solo por los que no coinciden**.
+
+Es una [búsqueda](/arboles/arboles/recorrido-preorden) que se salta ramas enteras. Con un millón de bloques y uno cambiado, baja 20 niveles y mira dos hashes en cada uno: unos **40 números** en vez de un terabyte.
+
+## El código
+
+<ElCodigo algoritmo="distri-merkle" />
+
+Las raíces no coinciden, y el distinto es el bloque **5**: «pez» contra «pes».
+
+El hash de aquí es **de juguete**: es fácil fabricar otro bloque con el mismo resultado. En serio se usa uno como **SHA-256**.
+
+## Uso 2: probar que un bloque es auténtico
+
+Descargas un archivo a trozos, de gente que no conoces. Solo tienes la **raíz**, sacada de un sitio de confianza. Llega el bloque 2. ¿Es el bueno?
+
+Te mandan también el **hermano** en cada nivel. Tú calculas:
+
+- hash del bloque, con su hermano → el padre;
+- el padre, con el suyo → el abuelo;
+- … hasta arriba. ¿Coincide con la raíz? **Auténtico**.
+
+Con un millón de bloques, son 20 hashes. Y no hace falta tener el archivo.
+
+¿Por qué no se puede engañar? Habría que encontrar otro bloque que diera el mismo hash. Con uno bueno, nadie sabe hacerlo.
+
+## Cuánto cuesta
+
+| Operación | Coste |
+|---|---|
+| Construir | `O(n)` |
+| Cambiar un bloque | `O(log n)`: solo su camino |
+| Encontrar d diferencias | `O(d × log n)` |
+| Probar un bloque | `O(log n)` hashes |
+
+## Dónde está
+
+- **Git**: cada carpeta es un hash de los hashes de sus archivos. Por eso ve enseguida qué carpetas **no** han cambiado.
+- **Bitcoin** y parecidas: un teléfono comprueba que un pago está en un bloque sin descargarlo.
+- **Bases de datos** como Cassandra: dos copias se ponen al día enviando solo lo distinto.
+
+## Inténtalo
+
+Comprueba un bloque con sus hermanos.
+
+<Construyelo ejercicio="sube-hasta-la-raiz" pide="Empieza con el hash del bloque. En cada paso, júntalo con el hermano, cuidando el lado: si está a la izquierda, va delante." />
+
+## Dudas frecuentes
+
+**¿Y si el número de bloques es impar?** El último se empareja consigo mismo, como hace el código, o sube solo. Hay que decidirlo y que **todos** hagan lo mismo.
+
+**¿Y si alguien inserta un byte al principio?** Todos los bloques se desplazan y todos los hashes cambian. Para eso se corta por **contenido**, no por tamaño: por ejemplo, donde un [hash rodante](/cadenas/buscar-patrones/rabin-karp) termina en ciertos ceros.
+
+<Ojo>
+
+**El orden importa.** El hash de (a, b) no es el de (b, a). Si guardas los hermanos sin decir en qué lado están, la prueba falla la mitad de las veces.
+
+</Ojo>
+
+## En resumen
+
+- La **raíz** resume todo el archivo.
+- Bajando solo por lo que **no coincide** se encuentra el cambio.
+- Un hermano por nivel **prueba** que un bloque es auténtico.

@@ -1,0 +1,107 @@
+---
+minutos: 12
+resumen: "«Espero a que acabes.» «Yo te espero a ti.» Encuentra el círculo y, sobre todo, enséñalo."
+preguntas:
+  - pregunta: "¿Cómo se sabe que hay un círculo?"
+    opciones:
+      - texto: "Kahn acaba y quedan tareas sin hacer"
+        bien: true
+      - texto: "Una tarea tiene muchas flechas"
+      - texto: "El programa se cuelga"
+    explica: "Todas las que quedan esperan a alguna de las que quedan."
+  - pregunta: "¿Están en el círculo todas las tareas atascadas?"
+    opciones:
+      - texto: "Sí"
+      - texto: "No: algunas solo esperan a una que sí está"
+        bien: true
+      - texto: "Ninguna"
+    explica: "«Montar» no tiene culpa, pero tampoco puede empezar."
+  - pregunta: "¿Por qué el paseo hacia atrás siempre encuentra el círculo?"
+    opciones:
+      - texto: "Porque cada atascada espera a otra atascada, y no son infinitas"
+        bien: true
+      - texto: "Porque se empieza en él"
+      - texto: "Por suerte"
+    explica: "Tarde o temprano se repite una."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+Alguien escribe que la `idea` necesita que se haya **publicado** ya. Ahora publicar espera a probar, probar a las fotos, las fotos al diseño, el diseño a la idea… y la idea a publicar. Nadie puede empezar.
+
+Decir «hay un error» no ayuda. En un plan de doscientas tareas hay que decir **cuál es el círculo**.
+
+## Míralo paso a paso
+
+<Dibujo id="topo-circular" />
+
+## La idea
+
+**Saber que lo hay** ya lo tienes: si Kahn acaba y quedan tareas, están atascadas.
+
+**Encontrarlo** es un paseo:
+
+1. Empieza en cualquier atascada.
+2. Pasa a una de las que **espera** que también esté atascada. Siempre hay: si no, no estaría atascada.
+3. Repite. Como son un número limitado, en algún momento **vuelves a pisar** una.
+4. Desde esa hasta el final del paseo: el círculo.
+
+Lo que hayas andado **antes** de esa se tira. Eran tareas que esperan al círculo, no parte de él.
+
+## Una cuenta entera
+
+Supón que A espera a B, B a C, C a D, y D a **B**. Atascadas, las cuatro.
+
+- Paseo desde A: A, B, C, D, y otra vez **B**.
+- La primera vez que salió B fue en el puesto 2.
+- Del puesto 2 en adelante: **B, C, D**. Ese es el círculo. A solo tenía mala suerte.
+
+## El código
+
+<Parte proyecto="proyecto-10" parte="circulo" />
+
+Un círculo no tiene principio. Para que el resultado sea siempre el mismo, se gira hasta que empiece por la primera en orden alfabético.
+
+## En el programa
+
+<Consola proyecto="proyecto-10" prueba="3-circulo" />
+
+Se lee «diseno espera a idea, idea espera a publicar…», y se cierra con la primera para que se **vea** que vuelve. El último caso es el más corto posible: una tarea que se espera a sí misma.
+
+## Tu turno
+
+La orden `circulo`. Prueba 3. Y que las demás órdenes, si hay uno, digan lo mismo en vez de calcular.
+
+Cuando haya varias atascadas entre las que elegir, coge la primera por orden alfabético.
+
+## Avisar antes
+
+Es más útil decirlo **al escribir la flecha** que al final. Cuando alguien añade «idea espera a publicar», pregunta: ¿se puede llegar ya desde idea hasta publicar? Un [recorrido](/grafos/busqueda-en-profundidad/detectar-ciclos) lo dice. Si se puede, esa flecha cerraría el círculo: no la aceptes y explica por qué.
+
+## Qué hacer con un círculo
+
+El programa lo enseña y una persona lo rompe. Casi siempre, por uno de estos tres motivos:
+
+- La flecha estaba **al revés**. Lo más común.
+- Una de las dos **no era necesaria**.
+- Una tarea eran **dos**. «Diseño» y «textos» se esperan porque en realidad hay un borrador de los textos, luego el diseño y luego los textos definitivos.
+
+## Dudas frecuentes
+
+**¿Y si hay varios círculos?** Sale uno. Arréglalo y vuelve a pedirlo. Para verlos todos de golpe están las [componentes fuertemente conexas](/grafos/conectividad-avanzada/componentes-fuertemente-conexas).
+
+<Ojo>
+
+**No pasees hacia delante.** De las que **desbloqueas** puede que ninguna te lleve al círculo: saldrías por el otro lado y acabarías en `publicar`. Hacia atrás, en cambio, siempre hay otra atascada.
+
+</Ojo>
+
+## En resumen
+
+- Si Kahn deja tareas, hay un **círculo**.
+- Un paseo **hacia atrás** entre atascadas acaba repitiendo: ahí está.
+- Enséñalo **entero**, y mejor al escribirlo que al final.

@@ -1,0 +1,32 @@
+---
+// Buscador: el índice se descarga al abrir la página y se busca en el navegador.
+import Pagina from '../components/Pagina.astro';
+---
+<Pagina titulo="Buscar" descripcion="Busca en las lecciones, los problemas y el diccionario de domina-algoritmos.">
+  <form role="search" data-form><label class="solo-lector" for="q">Qué buscas</label><input id="q" name="q" type="search" autocomplete="off" placeholder="montículo, ventana deslizante, skyline…" /></form>
+  <p role="status" data-dice>Escribe algo: un tema, un problema o su nombre en inglés.</p>
+  <ol data-sale></ol>
+</Pagina>
+<script>
+  import { busca, prepara, type Ficha } from '../scripts/busca';
+  const caja = document.querySelector<HTMLInputElement>('#q')!, dice = document.querySelector('[data-dice]')!, sale = document.querySelector('[data-sale]')!;
+  let listas: ReturnType<typeof prepara> | undefined;
+  const pinta = () => {
+    const q = caja.value.trim();
+    history.replaceState(null, '', q ? `?q=${encodeURIComponent(q)}` : location.pathname);
+    if (!listas) return;
+    const r = q ? busca(listas, q) : [];
+    dice.textContent = !q ? 'Escribe algo: un tema, un problema o su nombre en inglés.' : r.length === 0 ? `«${q}» no sale en la web. Prueba con otra palabra o con su comienzo.` : r.length === 30 ? 'Los 30 mejores resultados:' : `${r.length} ${r.length === 1 ? 'resultado' : 'resultados'}:`;
+    sale.replaceChildren(...r.map((f) => { const li = document.createElement('li'), a = document.createElement('a'), k = document.createElement('span'), b = document.createElement('b'), s = document.createElement('small'); a.href = f.u; k.textContent = f.k; k.className = 'k'; b.textContent = f.o ? `${f.t} (${f.o})` : f.t; s.textContent = f.s; a.append(k, b, s); li.append(a); return li; }));
+  };
+  caja.value = new URLSearchParams(location.search).get('q') ?? '';
+  caja.oninput = pinta; caja.focus();
+  document.querySelector<HTMLFormElement>('[data-form]')!.onsubmit = (e) => { e.preventDefault(); sale.querySelector('a')?.focus(); };
+  fetch('/buscar.json').then((r) => { if (!r.ok) throw new Error(); return r.json() as Promise<Ficha[]>; }).then((f) => { listas = prepara(f); pinta(); }).catch(() => { dice.textContent = 'No se pudo cargar el buscador. Revisa tu conexión y recarga la página.'; });
+</script>
+<style>
+  input { width: 100%; max-width: 640px; min-height: 58px; padding: 10px 18px; border: 2px solid var(--lima); font-size: 1.2rem; } [data-dice] { margin: 16px 0 10px; font-weight: 600; color: var(--violeta-texto); }
+  ol { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; max-width: 900px; } ol :global(a) { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 2px 14px; padding: 12px 16px; border: 1px solid var(--borde); background: var(--panel); text-decoration: none; line-height: 1.4; } ol :global(a:is(:hover, :focus-visible)) { border-color: var(--lima); }
+  ol :global(.k) { grid-row: span 2; color: var(--celeste); font-weight: 700; font-size: .92rem; } ol :global(b) { font-size: 1.1rem; } ol :global(small) { color: var(--texto2); font-size: .94rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  @media (max-width: 600px) { ol :global(a) { grid-template-columns: minmax(0, 1fr); } ol :global(.k) { grid-row: auto; } }
+</style>

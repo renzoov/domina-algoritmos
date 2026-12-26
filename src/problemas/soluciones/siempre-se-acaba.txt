@@ -1,0 +1,117 @@
+%% python
+def siempre_se_acaba(salidas):
+    seguro = {}                             # mientras se mira, cuenta como no seguro
+
+    def mira(i):
+        if i not in seguro:
+            seguro[i] = False               # si se vuelve aquí antes de acabar, hay ciclo
+            seguro[i] = all(mira(v) for v in salidas[i])
+        return seguro[i]
+
+    return [i for i in range(len(salidas)) if mira(i)]
+%% javascript
+function siempreSeAcaba(salidas) {
+  const seguro = new Map();
+  const mira = (i) => {
+    if (!seguro.has(i)) {
+      seguro.set(i, false); // si se vuelve aquí antes de acabar, hay ciclo
+      seguro.set(i, salidas[i].every(mira));
+    }
+    return seguro.get(i);
+  };
+  return [...salidas.keys()].filter(mira);
+}
+%% typescript
+function siempreSeAcaba(salidas: number[][]): number[] {
+  const seguro = new Map<number, boolean>();
+  const mira = (i: number): boolean => {
+    if (!seguro.has(i)) {
+      seguro.set(i, false);                 // si se vuelve aquí antes de acabar, hay ciclo
+      seguro.set(i, salidas[i].every(mira));
+    }
+    return seguro.get(i)!;
+  };
+  return [...salidas.keys()].filter(mira);
+}
+%% java
+import java.util.*;
+import java.util.stream.*;
+
+static List<Integer> siempreSeAcaba(int[][] salidas) {
+    var seguro = new Boolean[salidas.length];
+    return IntStream.range(0, salidas.length).filter(i -> mira(i, salidas, seguro)).boxed().toList();
+}
+
+static boolean mira(int i, int[][] salidas, Boolean[] seguro) {
+    if (seguro[i] == null) {
+        seguro[i] = false;                  // si se vuelve aquí antes de acabar, hay ciclo
+        seguro[i] = Arrays.stream(salidas[i]).allMatch(v -> mira(v, salidas, seguro));
+    }
+    return seguro[i];
+}
+%% csharp
+static int[] SiempreSeAcaba(int[][] salidas)
+{
+    var seguro = new bool?[salidas.Length];
+    bool Mira(int i)
+    {
+        if (seguro[i] is null)
+        {
+            seguro[i] = false;              // si se vuelve aquí antes de acabar, hay ciclo
+            seguro[i] = salidas[i].All(Mira);
+        }
+        return seguro[i].Value;
+    }
+    return Enumerable.Range(0, salidas.Length).Where(Mira).ToArray();
+}
+%% go
+func siempreSeAcaba(salidas [][]int) []int {
+	seguro, visto := make([]bool, len(salidas)), make([]bool, len(salidas))
+	var mira func(i int) bool
+	mira = func(i int) bool {
+		if visto[i] {
+			return seguro[i] // si se vuelve aquí antes de acabar, es false: hay ciclo
+		}
+		visto[i] = true
+		for _, v := range salidas[i] {
+			if !mira(v) {
+				return false
+			}
+		}
+		seguro[i] = true
+		return true
+	}
+	salida := []int{}
+	for i := range salidas {
+		if mira(i) {
+			salida = append(salida, i)
+		}
+	}
+	return salida
+}
+%% rust
+fn siempre_se_acaba(salidas: &[Vec<i32>]) -> Vec<usize> {
+    fn mira(i: usize, salidas: &[Vec<i32>], seguro: &mut [Option<bool>]) -> bool {
+        if seguro[i].is_none() {
+            seguro[i] = Some(false);        // si se vuelve aquí antes de acabar, hay ciclo
+            seguro[i] = Some(salidas[i].iter().all(|&v| mira(v as usize, salidas, seguro)));
+        }
+        seguro[i].unwrap()
+    }
+    let mut seguro = vec![None; salidas.len()];
+    (0..salidas.len()).filter(|&i| mira(i, salidas, &mut seguro)).collect()
+}
+%% php
+function siempreSeAcaba(array $salidas): array {
+    $seguro = [];
+    $mira = function (int $i) use (&$mira, &$seguro, $salidas): bool {
+        if (!isset($seguro[$i])) {
+            $seguro[$i] = false;            // si se vuelve aquí antes de acabar, hay ciclo
+            $bien = true;
+            foreach ($salidas[$i] as $v) if (!$mira($v)) { $bien = false; break; }
+            $seguro[$i] = $bien;
+        }
+        return $seguro[$i];
+    };
+    return array_values(array_filter(array_keys($salidas), $mira));
+}

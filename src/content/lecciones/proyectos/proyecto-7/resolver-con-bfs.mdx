@@ -1,0 +1,108 @@
+---
+minutos: 14
+resumen: "Echa agua en la entrada. La primera gota que llega a la salida ha ido por el camino más corto."
+preguntas:
+  - pregunta: "En un laberinto perfecto, ¿DFS y BFS dan caminos distintos?"
+    opciones:
+      - texto: "No: solo hay uno"
+        bien: true
+      - texto: "Sí, BFS da uno más corto"
+      - texto: "Depende de la semilla"
+    explica: "La diferencia sale cuando hay vueltas."
+  - pregunta: "¿Qué se guarda para reconstruir el camino?"
+    opciones:
+      - texto: "De qué celda se llegó a cada una"
+        bien: true
+      - texto: "Todas las rutas"
+      - texto: "Los callejones"
+    explica: "Y se sigue hacia atrás desde la meta."
+  - pregunta: "¿En cuál mira BFS una parte mayor del tablero?"
+    opciones:
+      - texto: "En los de DFS"
+      - texto: "En los de Kruskal"
+        bien: true
+      - texto: "Igual"
+    explica: "88 % contra 57 % en los de 100 por 100."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+Tienes el laberinto. Falta la salida, y no una cualquiera: **la más corta**.
+
+## Míralo paso a paso
+
+<Dibujo id="bfs-laberinto" />
+
+## La idea
+
+[BFS](/grafos/busqueda-en-anchura/la-idea) avanza como el agua: primero las celdas a un paso, luego las que están a dos, a tres… Cuando moja la meta, no puede haber un camino más corto, porque ya habría llegado antes.
+
+1. Una **cola** con la entrada.
+2. Saca la primera. ¿Es la meta? Para.
+3. Mete sus vecinas nuevas, apuntando **de dónde vienen**.
+
+Al final, desde la meta, se tira del hilo hacia atrás.
+
+## El código
+
+<Parte proyecto="proyecto-7" parte="bfs" />
+
+El mismo `viene` hace dos trabajos: guarda el camino y dice qué celdas ya se vieron.
+
+## En el programa
+
+<Consola proyecto="proyecto-7" prueba="3-bfs" />
+
+El camino del primero mide 22 celdas; el del segundo, 12. El mismo tablero y la misma semilla. Ahí se ve la personalidad de cada generador.
+
+## Los números
+
+La orden `compara` genera veinte de cada clase y saca la media. Con tableros mayores:
+
+<Parte proyecto="proyecto-7" parte="compara" />
+
+| Tablero | | Camino | Callejones | Celdas miradas |
+|---|---|---|---|---|
+| 20 × 20 | DFS | 150 | 10 % | 237 |
+| | Kruskal | 56 | 29 % | 342 |
+| 100 × 100 | DFS | 2.495 | 10 % | 5.663 de 10.000 |
+| | Kruskal | 418 | 30 % | 8.884 de 10.000 |
+
+Dos cosas curiosas:
+
+- En el de DFS el camino es **seis veces** más largo en 100 × 100. Ir en línea casi recta serían 199 celdas.
+- En el de Kruskal, BFS mira casi **todo** el tablero para un camino más corto. Hay tantos desvíos que el agua se reparte por todas partes.
+
+## Tu turno
+
+Las órdenes `resuelve` y `compara`. Prueba 3. Se cuentan como miradas las celdas que **salen** de la cola, con la meta incluida. El camino se cuenta en celdas, no en pasos.
+
+En `compara` se generan primero los veinte de DFS y luego los veinte de Kruskal, sin volver a poner la semilla.
+
+## Mirar menos
+
+- **Tapar callejones.** Un callejón nunca es parte del camino, salvo que sea la entrada o la meta. Tápalo; quizá su vecina ahora también lo sea. Repite. En un laberinto perfecto, lo que queda **es** el camino.
+- **Desde los dos lados.** Dos manchas de agua que se encuentran en medio.
+- **[A\*](/grafos/caminos-mas-cortos/a)**, con la distancia en filas y columnas. En un laberinto ayuda poco: la dirección buena suele acabar en una pared.
+
+## Dudas frecuentes
+
+**¿Y la regla de la mano en la pared?** Funciona en los perfectos: pegado siempre a la misma pared, acabas saliendo. No necesita memoria, y no da el camino más corto a la primera. Si el laberinto tiene vueltas y empiezas dentro, puedes girar para siempre.
+
+**¿Para qué BFS, si solo hay un camino?** Para que siga valiendo cuando tires paredes de más. Y con DFS, en uno con vueltas, llegarías por un camino cualquiera.
+
+<Ojo>
+
+**Marca la celda al meterla en la cola, no al sacarla.** Si esperas, la misma celda entra varias veces. El resultado es bueno, pero la cuenta de miradas no te cuadrará.
+
+</Ojo>
+
+## En resumen
+
+- BFS llega por el camino **más corto**.
+- `viene` guarda el camino **y** lo ya visto.
+- El generador decide cuánto hay que **mirar**.

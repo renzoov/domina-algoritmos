@@ -1,0 +1,110 @@
+---
+minutos: 14
+resumen: "65 horas de trabajo no son 65 horas de reloj. Hay noches, reuniones y fines de semana."
+preguntas:
+  - pregunta: "¿Qué se hace primero con los ratos ocupados?"
+    opciones:
+      - texto: "Contarlos"
+      - texto: "Ordenarlos y juntar los que se pisan"
+        bien: true
+      - texto: "Buscar huecos"
+    explica: "Después, los huecos son lo que queda entre ellos."
+  - pregunta: "Una reunión de 40 a 60 y una noche de 32 a 48. ¿Qué queda?"
+    opciones:
+      - texto: "Dos ratos ocupados"
+      - texto: "Uno, de 32 a 60"
+        bien: true
+      - texto: "De 40 a 48"
+    explica: "Se pisan: se juntan."
+  - pregunta: "Una tarea acaba justo cuando empieza la noche. ¿Cuándo acaba en el calendario?"
+    opciones:
+      - texto: "Al empezar la noche"
+        bien: true
+      - texto: "A la mañana siguiente"
+      - texto: "A mitad de la noche"
+    explica: "Terminar y empezar no se tratan igual."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+El reparto dice: `montar`, de la 40 a la 55. Pero esas son horas **de trabajo**. Con jornadas de 8, noches y una reunión, la hora 40 es… ¿qué día?
+
+## Míralo paso a paso
+
+<Dibujo id="int-huecos" />
+
+## Primero, los huecos
+
+Los ratos ocupados llegan desordenados y se pisan. Es el [problema de los intervalos](/patrones-de-entrevista/intervalos/lineas-de-barrido):
+
+1. Ordénalos por dónde empiezan.
+2. Si el siguiente empieza **antes o cuando** acaba el último, júntalos.
+3. Lo que queda **entre** ellos es tiempo libre.
+
+<Parte proyecto="proyecto-10" parte="huecos" />
+
+Al juntar, el final es el **mayor** de los dos, no el del segundo. Una reunión corta dentro de otra larga no la acorta.
+
+## Una cuenta entera
+
+Noches de 8 a 24, de 32 a 48 y de 56 a 72, y una reunión de 40 a 60:
+
+- 32–48 y 40–60 se pisan: 32–60.
+- 32–60 y 56–72 también: **32–72**.
+- Huecos: 0–8, 24–32, 72–80…
+
+Esa reunión se ha comido un día entero, el de la 48 a la 56.
+
+## Del trabajo al reloj
+
+¿A qué hora de reloj corresponde la hora de trabajo 12? Empieza en 12 y ve sumando los ratos ocupados que queden **delante**:
+
+- El primero es 8–24. 12 no es menor que 8: suma 16. Llevas **28**.
+- El siguiente es 32–72. 28 es menor que 32: para.
+
+La hora de trabajo 12 es la **28**. Y es verdad: ocho horas el primer día y cuatro el segundo.
+
+<Parte proyecto="proyecto-10" parte="calendario" />
+
+## El detalle que más duele
+
+La hora de trabajo 8 es dos cosas. Si algo **acaba** ahí, acaba a las 8, justo al terminar la jornada. Si algo **empieza** ahí, empieza a las 24, a la mañana siguiente. Mismo número, dos respuestas.
+
+Por eso la función pregunta si es un final. Sin eso, el programa diría que una tarea acabó a las cuatro de la madrugada.
+
+## En el programa
+
+<Consola proyecto="proyecto-10" prueba="6-calendario" />
+
+65 horas de trabajo acaban en la **217** del reloj: el décimo día, en la primera hora.
+
+## Tu turno
+
+`ocupado`, `huecos` y `calendario`. Prueba 6. Todo son horas desde el principio del proyecto: la 0 es el primer día al empezar la jornada.
+
+## Para que sea de verdad
+
+- **Fechas.** Guarda cuándo empieza el proyecto y suma. Usa la biblioteca de fechas de tu lenguaje, nunca restes horas a mano: hay días de 23 y de 25 horas, cuando cambia la hora.
+- **Fines de semana**: un rato ocupado de 48 horas cada siete días. Genera tantos como hagan falta.
+- **Cada persona con su calendario.** El cambio grande: ya no basta con traducir al final, hay que mirarlo **al repartir**.
+- **Exportar.** El formato iCalendar es texto y lo leen casi todas las agendas. Un `BEGIN:VEVENT`, dos fechas y un título por tarea.
+
+## Dudas frecuentes
+
+**¿Por qué los finales no se incluyen?** 0–8 y 8–16 no se pisan, aunque compartan el 8. Con los dos extremos dentro, dos reuniones seguidas chocarían.
+
+<Ojo>
+
+**Ordena antes de juntar.** Sin orden, un rato temprano que llegue tarde se queda suelto, y tendrás huecos donde hay una reunión.
+
+</Ojo>
+
+## En resumen
+
+- Ordenar, **juntar** y mirar entre medias.
+- Del trabajo al reloj: **saltar** los ratos ocupados.
+- Un mismo instante, para **acabar** y para **empezar**, no es la misma hora.

@@ -1,0 +1,78 @@
+---
+titulo: "Reto: el palíndromo por delante"
+minutos: 25
+resumen: "Añade las menos letras posibles para que un texto sea un palíndromo. La tabla de KMP lo resuelve de un vistazo."
+preguntas:
+  - pregunta: "¿Cuál lee el texto letra a letra sin guardarlo?"
+    opciones:
+      - texto: "KMP"
+        bien: true
+      - texto: "Z"
+      - texto: "Boyer-Moore"
+    explica: "Solo necesita la letra actual y su tabla."
+  - pregunta: "¿Cuál puede no mirar todas las letras del texto?"
+    opciones:
+      - texto: "KMP"
+      - texto: "Boyer-Moore"
+        bien: true
+      - texto: "Z"
+    explica: "Salta según la última letra de la ventana."
+  - pregunta: "¿Qué pasa en Rabin-Karp si dos huellas coinciden?"
+    opciones:
+      - texto: "Se ha encontrado, seguro"
+      - texto: "Se cambia el primo"
+      - texto: "Se comparan los textos"
+        bien: true
+    explica: "Puede ser una colisión."
+  - pregunta: "¿Cuál es el borde más largo de «ABCAB»?"
+    opciones:
+      - texto: "A"
+      - texto: "AB"
+        bien: true
+      - texto: "ABC"
+    explica: "Empieza y acaba en AB."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Cinco formas de buscar, y todas evitan repetir trabajo. Primero, a elegir.
+
+## Primera parte
+
+<Clasifica titulo="¿Cuál usarías?" pide="Mira cuántos patrones hay, cómo llega el texto y qué tan largo es lo que buscas." opciones={["KMP", "Rabin-Karp", "Boyer-Moore", "Aho-Corasick"]} casos={[{ texto: "Una lista de 5000 palabras de distinto largo, en cada comentario de una web.", es: "Aho-Corasick", porque: "Muchos patrones de distinto largo en una sola pasada." }, { texto: "Una frase de 60 letras en una novela.", es: "Boyer-Moore", porque: "Patrón largo y alfabeto grande: saltos enormes." }, { texto: "Una señal en datos que llegan por la red y no se guardan.", es: "KMP", porque: "Nunca vuelve atrás en el texto." }, { texto: "Trozos de 50 letras que estén en dos trabajos de clase.", es: "Rabin-Karp", porque: "Se guardan las huellas de uno y se buscan las del otro." }, { texto: "Un patrón con muchas letras repetidas, y no puede haber sorpresas de tiempo.", es: "KMP", porque: "O(n + m) garantizado, sin depender de la suerte." }]} />
+
+## Segunda parte
+
+Te dan un texto. Puedes añadir letras, pero **solo por delante**. ¿Cuál es el palíndromo más corto que consigues?
+
+Con «anasol»: añadiendo «los» queda «losanasol».
+
+**Pista 1.** Siempre hay una respuesta: pon delante todo el texto del revés, menos una letra. Pero es demasiado largo. ¿Qué parte **no** necesita ayuda?
+
+**Pista 2.** El principio que ya es un palíndromo. En «anasol» es «ana». Lo que queda detrás, «sol», es lo que hay que poner delante, del revés. Así que el problema es: **¿cuál es el principio más largo que es un palíndromo?**
+
+**Pista 3.** Probar cada principio cuesta `O(n²)`. Pero escribe el texto, un separador y el texto del revés:
+
+```
+anasol#losana
+```
+
+Un trozo que está al principio **y también al final** es… un borde. Y si un principio es igual a un final del texto del revés, es que se lee igual en los dos sentidos.
+
+<Construyelo ejercicio="palindromo-por-delante" pide="Calcula la tabla de bordes del texto + # + su reverso. El último valor es el largo del principio que ya es palíndromo." />
+
+Con «anasol#losana», el borde más largo es «ana»: 3. Sobran 6 − 3 = 3 letras, «sol». Del revés, «los». Delante: **losanasol**.
+
+¿Para qué el separador? Prueba con «aaa». Sin él, el texto sería «aaaaaa», y el borde mediría 5: más que el propio texto.
+
+## Por qué merece la pena
+
+El enunciado no habla de buscar nada, ni de patrones. Y aun así la tabla de KMP lo resuelve en `O(n)`. Es lo que ocurre con las buenas herramientas: lo que se aprende no es «buscar una palabra», sino **comparar un texto consigo mismo**.
+
+## Lo que te llevas
+
+- **KMP**: garantías y sin volver atrás. **Boyer-Moore**: saltos.
+- **Rabin-Karp**: números en lugar de textos. **Aho-Corasick**: muchos a la vez.
+- **Z** y los **bordes** describen un texto por dentro.
+
+Todos preparan el **patrón**. ¿Y si el texto es siempre el mismo, como un genoma o una enciclopedia, y las búsquedas son miles? Entonces conviene preparar **el texto**. Es la próxima sección.

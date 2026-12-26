@@ -1,0 +1,44 @@
+%% python
+def siguiente(n):
+    return 1 << (n - 1).bit_length()        # con n - 1, una potencia se queda igual
+%% javascript
+function siguiente(n) {
+  let potencia = 1;
+  while (potencia < n) potencia *= 2; // con * 2, y no con <<, pasa de 32 bits
+  return potencia;
+}
+%% typescript
+function siguiente(n: number): number {
+  let potencia = 1;
+  while (potencia < n) potencia *= 2;       // con * 2, y no con <<, pasa de 32 bits
+  return potencia;
+}
+%% java
+static long siguiente(long n) {
+    long potencia = 1;
+    while (potencia < n) potencia <<= 1;    // como mucho, 63 vueltas
+    return potencia;
+}
+%% csharp
+static long Siguiente(long n)
+{
+    long potencia = 1;
+    while (potencia < n) potencia <<= 1;    // como mucho, 63 vueltas
+    return potencia;
+}
+%% go
+import "math/bits"
+
+func siguiente(n int) int {
+	return 1 << bits.Len(uint(n-1)) // con n - 1, una potencia se queda igual
+}
+%% rust
+fn siguiente(n: i64) -> u64 {
+    (n as u64).next_power_of_two()          // ya viene hecha
+}
+%% php
+function siguiente(int $n): int {
+    $potencia = 1;
+    while ($potencia < $n) $potencia <<= 1; // como mucho, 63 vueltas
+    return $potencia;
+}

@@ -1,0 +1,19 @@
+{
+  "titulo": "Planificador de tareas y dependencias",
+  "resumen": "Ordena las tareas de un proyecto, avisa de los círculos, encuentra lo que no puede retrasarse, reparte el trabajo y lo pone en el calendario.",
+  "ordenes": [
+    { "nombre": "carga", "uso": "carga archivo", "que": "lee un archivo con órdenes tarea, y contesta cuántas hay" },
+    { "nombre": "tarea", "uso": "tarea nombre horas [antes…]", "que": "añade o cambia una tarea y las que tienen que acabar antes" },
+    { "nombre": "falta", "uso": "falta", "que": "dependencias que nadie ha definido" },
+    { "nombre": "orden", "uso": "orden", "que": "un orden en el que se pueden hacer, o el círculo que lo impide" },
+    { "nombre": "tandas", "uso": "tandas", "que": "lo que se puede hacer a la vez, tanda a tanda" },
+    { "nombre": "circulo", "uso": "circulo", "que": "un círculo de tareas que se esperan, o ninguno" },
+    { "nombre": "critica", "uso": "critica", "que": "el mínimo de horas y las tareas que no pueden retrasarse" },
+    { "nombre": "holgura", "uso": "holgura", "que": "de cada tarea, cuándo puede empezar, cuándo debe y cuánto le sobra" },
+    { "nombre": "reparte", "uso": "reparte personas", "que": "quién hace qué y a qué horas" },
+    { "nombre": "ocupado", "uso": "ocupado desde hasta", "que": "un rato del calendario que no está libre" },
+    { "nombre": "huecos", "uso": "huecos desde hasta", "que": "los ratos libres entre esas dos horas" },
+    { "nombre": "calendario", "uso": "calendario personas", "que": "el reparto, saltando los ratos ocupados" },
+    { "nombre": "azar", "uso": "azar semilla n", "que": "comprueba n proyectos inventados" }
+  ]
+}

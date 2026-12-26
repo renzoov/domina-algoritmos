@@ -1,0 +1,96 @@
+---
+minutos: 15
+resumen: "Claves en orden y búsquedas rápidas, sin equilibrar ningún árbol. El secreto: lanzar una moneda."
+preguntas:
+  - pregunta: "¿Qué decide el alto de cada clave?"
+    opciones:
+      - texto: "Su tamaño"
+      - texto: "El azar: cara, un nivel más"
+        bien: true
+      - texto: "El orden de llegada"
+    explica: "La mitad sube un nivel, la cuarta parte dos…"
+  - pregunta: "¿Por qué nivel se empieza a buscar?"
+    opciones:
+      - texto: "Por el más alto"
+        bien: true
+      - texto: "Por el de abajo"
+      - texto: "Por uno al azar"
+    explica: "Los de arriba saltan más lejos."
+  - pregunta: "¿Qué se necesita saber para meter una clave nueva?"
+    opciones:
+      - texto: "Cuántas hay"
+      - texto: "La anterior en cada nivel"
+        bien: true
+      - texto: "La última"
+    explica: "Son las que tendrán que apuntar a ella."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+Quieres las claves entre la b y la m. Con una lista **ordenada** sería empezar en la b y seguir. Pero meter algo en medio de un arreglo mueve a todos los de detrás, y en una lista enlazada no puedes saltar al centro para buscar.
+
+## Míralo paso a paso
+
+<Dibujo id="mas-skip" />
+
+## La idea
+
+Una lista enlazada con **atajos**. La de abajo tiene todas las claves. La de encima, más o menos la mitad. La siguiente, la cuarta parte. Como una línea de metro con trenes que paran en todas y otros exprés.
+
+**Buscar.** Arriba del todo, avanza mientras la siguiente sea menor. Cuando te pasarías, baja un nivel. Repite hasta el suelo.
+
+**¿Y cómo se reparte quién sube?** A cara o cruz. Al meter una clave, lanza una moneda: cara, un nivel más, y otra vez. Nadie reorganiza nada nunca. La viste en [skip list](/arboles/mas-estructuras/skip-list).
+
+## El código
+
+<Parte proyecto="proyecto-8" parte="skip" />
+
+Todo se apoya en `antes`: el último nodo **menor** en cada nivel. Con eso:
+
+- `dame`: el siguiente del nivel 0, ¿es la clave?
+- `pon`: en cada nivel que ocupa el nuevo, se cuela entre el anterior y su siguiente.
+- `borra`: en cada nivel que ocupaba, el anterior apunta al de detrás.
+
+## En el programa
+
+<Consola proyecto="proyecto-8" prueba="2-skip" />
+
+## Cuánto cuesta
+
+Con 2.000 claves, cada búsqueda miró unas **20**. Con 50.000, unas 30. 25 veces más datos y solo diez comparaciones más: crece como el [logaritmo](/fundamentos-y-analisis/las-matematicas-que-necesitas/potencias-y-logaritmos).
+
+Es **de media**. Con muy mala suerte, todas las monedas saldrían cruz y tendrías una lista normal. Con mil claves, eso pasa menos veces que nada.
+
+## ¿Por qué no un árbol?
+
+Un [árbol rojinegro](/arboles/arboles-balanceados/arboles-rojinegros) hace lo mismo y garantiza el peor caso. Pero la skip list es más corta, y sobre todo es fácil de usar por **varios hilos** a la vez: un cambio toca unos pocos enlaces. Redis la usa para sus conjuntos ordenados, y LevelDB, para los datos recientes en memoria.
+
+## Tu turno
+
+El motor `skip` con las mismas órdenes. Prueba 2.
+
+Para que `datos` diga los mismos niveles: la semilla vuelve a 2026 en cada `crea`, el alto empieza en 1 y sube mientras `azar(2)` dé 1, con un tope de 16. La moneda se lanza **solo** si la clave es nueva.
+
+## Dudas frecuentes
+
+**¿Para qué la cabeza?** Es un nodo falso al principio, con todos los niveles. Sin ella, meter una clave en primer lugar sería un caso especial en cada función.
+
+**¿Por qué un tope de 16?** Con media de dos por nivel, 16 niveles bastan para unas 65.000 claves con comodidad, y siguen yendo bien con muchas más. Evita que una racha de caras cree una torre inútil.
+
+**¿Ocupa mucho?** De media, dos enlaces por clave. La mitad tiene uno, la cuarta parte dos… y la suma da 2.
+
+<Ojo>
+
+**Enlaza el nuevo antes que el viejo.** Primero el nuevo apunta a donde apuntaba el anterior; luego el anterior apunta al nuevo. Al revés, pierdes el resto de la lista.
+
+</Ojo>
+
+## En resumen
+
+- Una lista ordenada con **niveles** de atajos.
+- El alto de cada clave, a **cara o cruz**.
+- Buscar mira unas **2 × log n** claves, y el orden viene gratis.

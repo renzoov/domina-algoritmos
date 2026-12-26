@@ -1,0 +1,97 @@
+%% python
+def caminos(mapa):
+    llegan = [1] + [0] * (len(mapa[0]) - 1) # cuántos caminos llegan a cada columna
+    for fila in mapa:
+        for c, x in enumerate(fila):
+            if x == "#":
+                llegan[c] = 0
+            elif c > 0:
+                llegan[c] += llegan[c - 1]  # los de arriba más los de la izquierda
+    return llegan[-1]
+%% javascript
+function caminos(mapa) {
+  const llegan = Array(mapa[0].length).fill(0); // caminos que llegan a cada columna
+  llegan[0] = 1;
+  for (const fila of mapa) {
+    for (let c = 0; c < fila.length; c++) {
+      if (fila[c] === "#") llegan[c] = 0;
+      else if (c > 0) llegan[c] += llegan[c - 1]; // los de arriba más los de la izquierda
+    }
+  }
+  return llegan.at(-1);
+}
+%% typescript
+function caminos(mapa: string[]): number {
+  const llegan: number[] = Array(mapa[0].length).fill(0); // caminos que llegan a cada columna
+  llegan[0] = 1;
+  for (const fila of mapa) {
+    for (let c = 0; c < fila.length; c++) {
+      if (fila[c] === "#") llegan[c] = 0;
+      else if (c > 0) llegan[c] += llegan[c - 1]; // los de arriba más los de la izquierda
+    }
+  }
+  return llegan.at(-1)!;
+}
+%% java
+static int caminos(String[] mapa) {
+    int[] llegan = new int[mapa[0].length()];   // cuántos caminos llegan a cada columna
+    llegan[0] = 1;
+    for (String fila : mapa)
+        for (int c = 0; c < llegan.length; c++)
+            if (fila.charAt(c) == '#') llegan[c] = 0;
+            else if (c > 0) llegan[c] += llegan[c - 1];     // los de arriba más los de la izquierda
+    return llegan[llegan.length - 1];
+}
+%% csharp
+static int Caminos(string[] mapa)
+{
+    var llegan = new int[mapa[0].Length];       // cuántos caminos llegan a cada columna
+    llegan[0] = 1;
+    foreach (string fila in mapa)
+        for (int c = 0; c < fila.Length; c++)
+            if (fila[c] == '#') llegan[c] = 0;
+            else if (c > 0) llegan[c] += llegan[c - 1];     // los de arriba más los de la izquierda
+    return llegan[^1];
+}
+%% go
+func caminos(mapa []string) int {
+	llegan := make([]int, len(mapa[0])) // cuántos caminos llegan a cada columna
+	llegan[0] = 1
+	for _, fila := range mapa {
+		for c := range llegan {
+			if fila[c] == '#' {
+				llegan[c] = 0
+			} else if c > 0 {
+				llegan[c] += llegan[c-1] // los de arriba más los de la izquierda
+			}
+		}
+	}
+	return llegan[len(llegan)-1]
+}
+%% rust
+fn caminos(mapa: &[&str]) -> i32 {
+    let mut llegan = vec![0; mapa[0].len()]; // cuántos caminos llegan a cada columna
+    llegan[0] = 1;
+    for fila in mapa {
+        for (c, x) in fila.chars().enumerate() {
+            if x == '#' {
+                llegan[c] = 0;
+            } else if c > 0 {
+                llegan[c] += llegan[c - 1]; // los de arriba más los de la izquierda
+            }
+        }
+    }
+    llegan[llegan.len() - 1]
+}
+%% php
+function caminos(array $mapa): int {
+    $llegan = array_fill(0, strlen($mapa[0]), 0); // cuántos caminos llegan a cada columna
+    $llegan[0] = 1;
+    foreach ($mapa as $fila) {
+        for ($c = 0; $c < strlen($fila); $c++) {
+            if ($fila[$c] === '#') $llegan[$c] = 0;
+            elseif ($c > 0) $llegan[$c] += $llegan[$c - 1]; // arriba más izquierda
+        }
+    }
+    return end($llegan);
+}

@@ -1,0 +1,17 @@
+---
+// Botones para bajar el punto de partida de un proyecto en los 8 lenguajes. Destaca el elegido.
+import { LENGUAJES } from '../../data/lenguajes';
+import { PROYECTOS, carpeta } from '../../lib/proyectos';
+interface Props { proyecto: string }
+const { proyecto } = Astro.props, p = PROYECTOS[proyecto], n = carpeta(proyecto, 'pruebas').length;
+if (!p) throw new Error(`No existe el proyecto «${proyecto}»`);
+---
+<aside class="baja">
+  <p><b>Tu punto de partida</b> Un programa que ya lee las órdenes, {n} pruebas y cómo pasarlas.</p>
+  {LENGUAJES.map((l) => <a class="boton" data-l={l.id} href={`/descargas/${proyecto}-${l.id}.zip`} download>Descargar en {l.nombre}</a>)}
+</aside>
+<style>
+  .baja { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; margin: 18px 0; padding: 16px 18px; border: 1px solid color-mix(in srgb, var(--lima) 45%, transparent); background: color-mix(in srgb, var(--lima) 7%, var(--fondo)); }
+  .baja a.boton { color: var(--sobre-lima); }
+  p { max-width: 46ch; margin: 0; } p b { display: block; color: var(--lima); }
+</style>

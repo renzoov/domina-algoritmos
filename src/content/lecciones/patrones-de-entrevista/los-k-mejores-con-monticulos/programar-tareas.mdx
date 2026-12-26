@@ -1,0 +1,119 @@
+---
+minutos: 12
+resumen: "Repartir tareas repetidas con descanso entre ellas. Se puede simular con un montículo, o calcular con una cuenta."
+preguntas:
+  - pregunta: "¿Qué tarea manda en el resultado?"
+    opciones:
+      - texto: "La que más se repite"
+        bien: true
+      - texto: "La más larga"
+      - texto: "La primera"
+    explica: "Sus repeticiones obligan a dejar huecos."
+  - pregunta: "Con tres A y descanso 2, ¿cuántos turnos hay de la primera a la última A?"
+    opciones:
+      - texto: "6"
+      - texto: "7"
+        bien: true
+      - texto: "9"
+    explica: "A · · A · · A."
+  - pregunta: "¿Cuándo no hay ninguna pausa?"
+    opciones:
+      - texto: "Cuando todas son distintas, y solo entonces"
+      - texto: "Nunca"
+      - texto: "Cuando hay tareas de sobra para rellenar los huecos"
+        bien: true
+    explica: "Entonces el resultado es el número de tareas."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Una máquina hace una tarea por turno. Entre dos tareas **iguales** tienen que pasar al menos 2 turnos. Con `AAABBC`, ¿cuántos turnos hacen falta, como mínimo?
+
+`A B C A B · A`: **7**. El punto es un turno parado.
+
+## Míralo paso a paso
+
+<Dibujo id="kme-tareas" />
+
+## Primera solución: simular
+
+En cada turno, haz la tarea disponible que **más repeticiones** tenga pendientes. ¿Por qué esa? Porque es la que más problemas dará si se deja para el final: quedarían varias iguales juntas.
+
+«La que más tenga» es un **montículo de máximos**. Las que están descansando esperan en una **cola**, con el turno en que vuelven.
+
+Esa pareja, montículo para elegir y cola para lo que espera, es un patrón muy útil: aparece en los planificadores de los sistemas operativos.
+
+Coste: `O(turnos × log letras)`. Funciona, y da también **el orden**.
+
+## Segunda: una cuenta
+
+Si solo piden **cuántos turnos**, se puede pensar en bloques. La A sale 3 veces:
+
+```
+A _ _ | A _ _ | A
+```
+
+Dos bloques enteros de 3 turnos, y el último con solo la A. En general:
+
+(más repetida − 1) × (descanso + 1) + 1
+
+¿Y si otra se repite **lo mismo** que A? También cae en el último bloque: suma 1 por cada una que empate.
+
+Las demás van **rellenando** los huecos. Si caben, no cambian nada.
+
+## ¿Y si no caben?
+
+`AAABBBCDE`: la cuenta da 2 × 3 + 2 = 8. Pero hay **9** tareas, y no se hacen 9 en 8 turnos. Los bloques crecen: `A B C E | A B D | A B`. Cada bloque más largo sigue respetando el descanso, así que no hay pausas. El resultado es el número de tareas.
+
+Por eso la respuesta es **el mayor de los dos**.
+
+## El código
+
+<ElCodigo algoritmo="mejores-tareas" />
+
+| Tareas | Más | Empatadas | Cuenta | Tareas | Turnos |
+|---|---|---|---|---|---|
+| AAABBC | 3 | 1 | 2 × 3 + 1 = 7 | 6 | **7** |
+| AAABBBCDE | 3 | 2 | 2 × 3 + 2 = 8 | 9 | **9** |
+
+## Cuánto cuesta
+
+`O(n)` para contar. Lo demás depende de cuántas letras distintas haya.
+
+## ¿Cuál digo?
+
+Las dos, en este orden. La simulación demuestra que sabes elegir la estructura. La cuenta, que sabes ver la forma del problema. Y si te cambian el enunciado —«cada tarea tiene un descanso distinto», «dame el orden»—, la cuenta ya no sirve y la **simulación sí**.
+
+Es una regla general: las fórmulas son frágiles; las simulaciones aguantan los cambios.
+
+## Inténtalo
+
+Una máquina y tareas que **van llegando**, cada una con su duración. Cuando queda libre, hace la **más corta** de las que esperan. ¿En qué orden?
+
+Ordena por la hora de llegada. Un montículo guarda las que ya han llegado, por duración. Si está vacío, el reloj **salta** a la próxima llegada.
+
+<Construyelo ejercicio="la-mas-corta-primero" pide="Guarda (duración, posición) en el montículo: los empates se resuelven solos. Antes de elegir, mete todas las que hayan llegado hasta ahora." />
+
+Hacer primero la más corta hace que, de media, se espere menos. Tiene un problema: una tarea larga puede **no llegar nunca** a hacerse si no paran de llegar cortas.
+
+## Dudas frecuentes
+
+**¿Y con descanso 0?** La cuenta da (más − 1) + empatadas, que nunca pasa del número de tareas. Gana n. Correcto.
+
+**¿Por qué mirar solo la que más se repite?** Porque obliga a tener al menos esos bloques. Cualquier otra se repite igual o menos, y cabe en ellos.
+
+<Ojo>
+
+**No des la fórmula sin explicarla.** Es un problema muy conocido y la fórmula, también. Si la sueltas sin decir de dónde sale, parece memorizada. Dibuja los bloques.
+
+</Ojo>
+
+## En resumen
+
+- **Montículo + cola de espera** para simular.
+- La cuenta: bloques de **la más repetida**.
+- Con tareas de sobra, **no hay pausas**.

@@ -1,0 +1,132 @@
+%% python
+from collections import defaultdict
+
+def viaje(billetes):
+    quedan = defaultdict(list)
+    for desde, hasta in sorted(billetes, reverse=True):
+        quedan[desde].append(hasta)         # al final de cada lista, el primero por alfabeto
+    pila, ruta = ["LIM"], []
+    while pila:
+        if quedan[pila[-1]]:
+            pila.append(quedan[pila[-1]].pop())
+        else:
+            ruta.append(pila.pop())         # sin billetes: es el final de lo que falta
+    return ruta[::-1]
+%% javascript
+function viaje(billetes) {
+  const quedan = new Map();
+  for (const [desde, hasta] of billetes) quedan.set(desde, [...(quedan.get(desde) ?? []), hasta]);
+  for (const destinos of quedan.values()) destinos.sort().reverse(); // al final, el primero
+  const pila = ["LIM"], ruta = [];
+  while (pila.length > 0) {
+    const sigue = quedan.get(pila.at(-1))?.pop();
+    if (sigue !== undefined) pila.push(sigue);
+    else ruta.push(pila.pop()); // sin billetes: es el final de lo que falta
+  }
+  return ruta.reverse();
+}
+%% typescript
+function viaje(billetes: string[][]): string[] {
+  const quedan = new Map<string, string[]>();
+  for (const [desde, hasta] of billetes) quedan.set(desde, [...(quedan.get(desde) ?? []), hasta]);
+  for (const destinos of quedan.values()) destinos.sort().reverse(); // al final, el primero
+  const pila = ["LIM"], ruta: string[] = [];
+  while (pila.length > 0) {
+    const sigue = quedan.get(pila.at(-1)!)?.pop();
+    if (sigue !== undefined) pila.push(sigue);
+    else ruta.push(pila.pop()!);            // sin billetes: es el final de lo que falta
+  }
+  return ruta.reverse();
+}
+%% java
+import java.util.*;
+
+static List<String> viaje(String[][] billetes) {
+    var quedan = new HashMap<String, PriorityQueue<String>>();
+    for (String[] b : billetes) quedan.computeIfAbsent(b[0], k -> new PriorityQueue<>()).add(b[1]);
+    var ruta = new LinkedList<String>();
+    vuela("LIM", quedan, ruta);
+    return ruta;
+}
+
+static void vuela(String ciudad, Map<String, PriorityQueue<String>> quedan, LinkedList<String> ruta) {
+    var destinos = quedan.getOrDefault(ciudad, new PriorityQueue<>());
+    while (!destinos.isEmpty()) vuela(destinos.poll(), quedan, ruta);
+    ruta.addFirst(ciudad);                  // sin billetes: va delante de lo que ya está
+}
+%% csharp
+static List<string> Viaje(string[][] billetes)
+{
+    // En cada ciudad, los destinos por orden alfabético
+    var quedan = billetes.GroupBy(b => b[0], b => b[1])
+        .ToDictionary(g => g.Key, g => new Queue<string>(g.Order(StringComparer.Ordinal)));
+    var ruta = new List<string>();
+    void Vuela(string ciudad)
+    {
+        while (quedan.TryGetValue(ciudad, out var q) && q.TryDequeue(out var destino)) Vuela(destino);
+        ruta.Add(ciudad);                   // sin billetes: es el final de lo que falta
+    }
+    Vuela("LIM");
+    ruta.Reverse();
+    return ruta;
+}
+%% go
+import "slices"
+
+func viaje(billetes [][]string) []string {
+	quedan := map[string][]string{}
+	for _, b := range billetes {
+		quedan[b[0]] = append(quedan[b[0]], b[1])
+	}
+	for _, destinos := range quedan {
+		slices.Sort(destinos)
+	}
+	ruta := []string{}
+	var vuela func(ciudad string)
+	vuela = func(ciudad string) {
+		for len(quedan[ciudad]) > 0 {
+			destino := quedan[ciudad][0] // el primero por orden alfabético
+			quedan[ciudad] = quedan[ciudad][1:]
+			vuela(destino)
+		}
+		ruta = append(ruta, ciudad) // sin billetes: es el final de lo que falta
+	}
+	vuela("LIM")
+	slices.Reverse(ruta)
+	return ruta
+}
+%% rust
+use std::collections::HashMap;
+
+fn viaje(billetes: &[Vec<&str>]) -> Vec<String> {
+    let mut quedan: HashMap<&str, Vec<&str>> = HashMap::new();
+    for b in billetes {
+        quedan.entry(b[0]).or_default().push(b[1]);
+    }
+    for destinos in quedan.values_mut() {
+        destinos.sort_by(|a, b| b.cmp(a));  // al final, el primero por alfabeto
+    }
+    let (mut pila, mut ruta) = (vec!["LIM"], vec![]);
+    while let Some(ciudad) = pila.last() {
+        match quedan.get_mut(ciudad).and_then(|d| d.pop()) {
+            Some(destino) => pila.push(destino),
+            None => ruta.push(pila.pop().unwrap().to_string()), // el final de lo que falta
+        }
+    }
+    ruta.reverse();
+    ruta
+}
+%% php
+function viaje(array $billetes): array {
+    rsort($billetes);                       // así, al final de cada lista queda el primero
+    $quedan = [];
+    foreach ($billetes as [$desde, $hasta]) $quedan[$desde][] = $hasta;
+    $pila = ['LIM'];
+    $ruta = [];
+    while ($pila) {
+        $ciudad = end($pila);
+        if (!empty($quedan[$ciudad])) $pila[] = array_pop($quedan[$ciudad]);
+        else $ruta[] = array_pop($pila);    // sin billetes: es el final de lo que falta
+    }
+    return array_reverse($ruta);
+}

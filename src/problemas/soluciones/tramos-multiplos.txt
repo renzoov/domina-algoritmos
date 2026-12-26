@@ -1,0 +1,89 @@
+%% python
+def tramos_multiplos(numeros, k):
+    veces, suma, total = [1] + [0] * (k - 1), 0, 0
+    for x in numeros:
+        suma = (suma + x) % k
+        total += veces[suma]                # dos prefijos con el mismo resto: un tramo que vale
+        veces[suma] += 1
+    return total
+%% javascript
+function tramosMultiplos(numeros, k) {
+  const veces = Array(k).fill(0);
+  veces[0] = 1; // el prefijo vacío
+  let resto = 0, total = 0;
+  for (const x of numeros) {
+    resto = (((resto + x) % k) + k) % k; // nunca negativo
+    total += veces[resto]++; // dos prefijos con el mismo resto: un tramo que vale
+  }
+  return total;
+}
+%% typescript
+function tramosMultiplos(numeros: number[], k: number): number {
+  const veces: number[] = Array(k).fill(0);
+  veces[0] = 1;                             // el prefijo vacío
+  let resto = 0, total = 0;
+  for (const x of numeros) {
+    resto = (((resto + x) % k) + k) % k;    // nunca negativo
+    total += veces[resto]++;                // dos prefijos con el mismo resto: un tramo que vale
+  }
+  return total;
+}
+%% java
+static int tramosMultiplos(int[] numeros, int k) {
+    int[] veces = new int[k];
+    veces[0] = 1;                           // el prefijo vacío
+    int resto = 0, total = 0;
+    for (int x : numeros) {
+        resto = Math.floorMod(resto + x, k);    // nunca negativo
+        total += veces[resto]++;            // dos prefijos con el mismo resto: un tramo que vale
+    }
+    return total;
+}
+%% csharp
+static int TramosMultiplos(int[] numeros, int k)
+{
+    var veces = new int[k];
+    veces[0] = 1;                           // el prefijo vacío
+    int resto = 0, total = 0;
+    foreach (int x in numeros)
+    {
+        resto = ((resto + x) % k + k) % k;  // nunca negativo
+        total += veces[resto]++;            // dos prefijos con el mismo resto: un tramo que vale
+    }
+    return total;
+}
+%% go
+func tramosMultiplos(numeros []int, k int) int {
+	veces := make([]int, k)
+	veces[0] = 1 // el prefijo vacío
+	resto, total := 0, 0
+	for _, x := range numeros {
+		resto = ((resto+x)%k + k) % k // nunca negativo
+		total += veces[resto]         // dos prefijos con el mismo resto: un tramo que vale
+		veces[resto]++
+	}
+	return total
+}
+%% rust
+fn tramos_multiplos(numeros: &[i32], k: i32) -> i32 {
+    let mut veces = vec![0; k as usize];
+    veces[0] = 1;                           // el prefijo vacío
+    let (mut resto, mut total) = (0, 0);
+    for x in numeros {
+        resto = (resto + x).rem_euclid(k);  // nunca negativo
+        total += veces[resto as usize];     // dos prefijos con el mismo resto: un tramo que vale
+        veces[resto as usize] += 1;
+    }
+    total
+}
+%% php
+function tramosMultiplos(array $numeros, int $k): int {
+    $veces = array_fill(0, $k, 0);
+    $veces[0] = 1;                          // el prefijo vacío
+    $resto = $total = 0;
+    foreach ($numeros as $x) {
+        $resto = (($resto + $x) % $k + $k) % $k; // nunca negativo
+        $total += $veces[$resto]++;         // dos con el mismo resto: un tramo que vale
+    }
+    return $total;
+}

@@ -1,0 +1,71 @@
+---
+titulo: "Reto: la más rápida, no la más corta"
+minutos: 40
+resumen: "Cambia metros por segundos. El algoritmo no se entera; la ruta, sí."
+preguntas:
+  - pregunta: "¿Qué cambia en Dijkstra para buscar la ruta más rápida?"
+    opciones:
+      - texto: "La cola"
+      - texto: "Solo lo que pesa cada tramo"
+        bien: true
+      - texto: "Todo"
+    explica: "Segundos en lugar de metros."
+  - pregunta: "En A* con segundos, ¿qué velocidad se usa para la recta que falta?"
+    opciones:
+      - texto: "La máxima de todo el mapa"
+        bien: true
+      - texto: "La media"
+      - texto: "La de la calle actual"
+    explica: "Con otra podría pasarse."
+  - pregunta: "¿Por qué ir y volver no miden lo mismo?"
+    opciones:
+      - texto: "Por las calles de un solo sentido"
+        bien: true
+      - texto: "Por los redondeos"
+      - texto: "Siempre miden lo mismo"
+    explica: "El grafo es dirigido."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Tu programa encuentra el camino más corto. Casi nadie quiere el más corto: quiere **llegar antes**.
+
+## Primera parte
+
+<Clasifica titulo="¿Qué hay que cambiar?" pide="Alguien te pide algo nuevo. ¿Dónde se toca?" opciones={["El peso de cada tramo", "Qué tramos entran", "La estimación de A*", "Nada del algoritmo"]} casos={[{ texto: "Quiero la ruta que menos tarde.", es: "El peso de cada tramo", porque: "Segundos en vez de metros." }, { texto: "Voy en bicicleta: nada de autopistas.", es: "Qué tramos entran", porque: "Otra lista de tipos de calle permitidos." }, { texto: "A* da a veces una ruta un poco peor que Dijkstra.", es: "La estimación de A*", porque: "Se está pasando de lo que falta." }, { texto: "Quiero el mapa con las calles en azul.", es: "Nada del algoritmo", porque: "Solo cambia el dibujo." }, { texto: "Prefiero evitar los peajes, aunque tarde más.", es: "El peso de cada tramo", porque: "A los de peaje se les suma un castigo." }]} />
+
+## Segunda parte
+
+¿Cuánto se tarda en un camino? Cada tramo tiene sus metros y su velocidad.
+
+**Pista 1.** De kilómetros por hora a metros por segundo: por mil y entre 3.600.
+
+**Pista 2.** Los segundos son metros entre velocidad: `metros × 3600 / (kmh × 1000)`. Redondea **cada tramo** hacia arriba.
+
+**Pista 3.** El sentido cuenta: un tramo de 1 a 2 no sirve para ir de 2 a 1.
+
+<Construyelo ejercicio="cuanto-se-tarda" pide="Recorre el camino de dos en dos, busca su tramo y suma. Si falta uno, no se puede pasar." />
+
+500 metros a 50 por hora son 36 segundos. 100 a 30, 12. Total, **48**.
+
+## Tercera parte: en tu ordenador
+
+1. Al cargar, guarda la velocidad: `maxspeed` si está y es un número, o una según el tipo de calle.
+2. Órdenes `prisa a b` y `prisa-rapida a b`, en segundos, con Dijkstra y con A*.
+3. En A*, lo que falta es la recta entre la **velocidad máxima** de todo el mapa.
+4. Dibuja en el mismo mapa la más corta y la más rápida, en dos colores.
+
+En casi todas las ciudades hay un par de sitios donde se separan mucho. Búscalos: son los que hacen dudar a quien conduce.
+
+## Para seguir
+
+- **Paradas en medio**: pasa por tres sitios en el mejor orden. Es el [viajante](/grafos/problemas-clasicos-de-grafos/el-viajante), con pocas paradas.
+- **¿Hasta dónde llego en 10 minutos?** Dijkstra sin destino, parando al pasar de 600 segundos. Pinta los cruces alcanzados.
+
+## Lo que te llevas
+
+- El mundo real se convierte en grafo, y el **algoritmo ya lo tenías**.
+- Una función que recibe `falta` son **dos** algoritmos.
+- Cambiar la pregunta casi siempre es cambiar el **peso**, no el código.
+
+Siguiente: hacer que los archivos ocupen menos. [Proyecto 5, compresor](/proyectos/proyecto-5/leer-bytes).

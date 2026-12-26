@@ -1,0 +1,86 @@
+%% python
+def hay_ciclo(siguiente, inicio):
+    lento = rapido = inicio
+    while rapido != -1 and siguiente[rapido] != -1:
+        lento = siguiente[lento]
+        rapido = siguiente[siguiente[rapido]]
+        if lento == rapido:                 # solo se encuentran si dan vueltas
+            return True
+    return False
+%% javascript
+function hayCiclo(siguiente, inicio) {
+  let lento = inicio, rapido = inicio;
+  while (rapido !== -1 && siguiente[rapido] !== -1) {
+    lento = siguiente[lento];
+    rapido = siguiente[siguiente[rapido]];
+    if (lento === rapido) return true; // solo se encuentran si dan vueltas
+  }
+  return false;
+}
+%% typescript
+function hayCiclo(siguiente: number[], inicio: number): boolean {
+  let lento = inicio, rapido = inicio;
+  while (rapido !== -1 && siguiente[rapido] !== -1) {
+    lento = siguiente[lento];
+    rapido = siguiente[siguiente[rapido]];
+    if (lento === rapido) return true;      // solo se encuentran si dan vueltas
+  }
+  return false;
+}
+%% java
+static boolean hayCiclo(int[] siguiente, int inicio) {
+    int lento = inicio, rapido = inicio;
+    while (rapido != -1 && siguiente[rapido] != -1) {
+        lento = siguiente[lento];
+        rapido = siguiente[siguiente[rapido]];
+        if (lento == rapido) return true;   // solo se encuentran si dan vueltas
+    }
+    return false;
+}
+%% csharp
+static bool HayCiclo(int[] siguiente, int inicio)
+{
+    int lento = inicio, rapido = inicio;
+    while (rapido != -1 && siguiente[rapido] != -1)
+    {
+        lento = siguiente[lento];
+        rapido = siguiente[siguiente[rapido]];
+        if (lento == rapido) return true;   // solo se encuentran si dan vueltas
+    }
+    return false;
+}
+%% go
+func hayCiclo(siguiente []int, inicio int) bool {
+	lento, rapido := inicio, inicio
+	for rapido != -1 && siguiente[rapido] != -1 {
+		lento = siguiente[lento]
+		rapido = siguiente[siguiente[rapido]]
+		if lento == rapido { // solo se encuentran si dan vueltas
+			return true
+		}
+	}
+	return false
+}
+%% rust
+fn hay_ciclo(siguiente: &[i32], inicio: i32) -> bool {
+    let sigue = |i: i32| if i == -1 { -1 } else { siguiente[i as usize] };
+    let (mut lento, mut rapido) = (inicio, sigue(inicio));
+    while rapido != -1 {
+        if lento == rapido {                // solo se encuentran si dan vueltas
+            return true;
+        }
+        lento = sigue(lento);
+        rapido = sigue(sigue(rapido));
+    }
+    false
+}
+%% php
+function hayCiclo(array $siguiente, int $inicio): bool {
+    $lento = $rapido = $inicio;
+    while ($rapido !== -1 && $siguiente[$rapido] !== -1) {
+        $lento = $siguiente[$lento];
+        $rapido = $siguiente[$siguiente[$rapido]];
+        if ($lento === $rapido) return true; // solo se encuentran si dan vueltas
+    }
+    return false;
+}

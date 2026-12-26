@@ -1,0 +1,115 @@
+---
+minutos: 11
+resumen: "El máximo de cada ventana sin volver a buscarlo. Se tira por detrás lo que nunca ganará y por delante lo que ya salió."
+preguntas:
+  - pregunta: "¿Dónde está siempre el mayor de la ventana?"
+    opciones:
+      - texto: "Al frente de la cola"
+        bien: true
+      - texto: "Al final de la cola"
+      - texto: "Hay que buscarlo"
+    explica: "La cola va de mayor a menor."
+  - pregunta: "¿Por qué se puede echar a uno menor que el nuevo?"
+    opciones:
+      - texto: "Porque ya ha salido de la ventana"
+      - texto: "Porque el nuevo es mayor y se quedará más tiempo"
+        bien: true
+      - texto: "Porque está repetido"
+    explica: "Nunca volverá a ser el mayor."
+  - pregunta: "¿Por qué no basta una pila?"
+    opciones:
+      - texto: "Es más lenta"
+      - texto: "No se puede ordenar"
+      - texto: "Hay que sacar por los dos lados"
+        bien: true
+    explica: "Por detrás a los que pierden; por delante a los que caducan."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Mediciones cada minuto: `4 2 1 5 3 2 1`. Quieres el **mayor de cada 3 seguidos**: `4 5 5 5 3`.
+
+En la [ventana fija](/patrones-de-entrevista/ventana-deslizante/ventana-fija) quedó pendiente. La suma se actualiza al entrar y al salir. Pero si sale el **máximo**, ¿quién es el siguiente? Buscarlo otra vez es `O(n × k)`.
+
+## Míralo paso a paso
+
+<Dibujo id="mon-cola" />
+
+## La idea
+
+No guardes solo el máximo. Guarda también a sus **posibles sustitutos**.
+
+¿Quién puede llegar a ser el máximo? Si llega un 5 y detrás había un 1, un 2 y un 4, ninguno de los tres lo será **jamás**: el 5 es mayor y, además, saldrá de la ventana **más tarde**. Se tiran.
+
+Queda una lista de **mayor a menor**. El de delante es el máximo. Los demás, sus sustitutos en orden.
+
+Dos cosas que hacer en cada paso:
+
+- **Por detrás**: echar a los que pierden contra el nuevo.
+- **Por delante**: echar al máximo si ya **salió de la ventana**.
+
+Sacar por los dos lados es una [cola doble](/estructuras-lineales/colas/cola-doble).
+
+## El código
+
+<ElCodigo algoritmo="monotona-cola" />
+
+| Entra | Echa por detrás | Sale por delante | Cola | Mayor |
+|---|---|---|---|---|
+| 4 | | | 4 | |
+| 2 | | | 4 2 | |
+| 1 | | | 4 2 1 | **4** |
+| 5 | 1, 2 y 4 | | 5 | **5** |
+| 3 | | | 5 3 | **5** |
+| 2 | | | 5 3 2 | **5** |
+| 1 | | 5 | 3 2 1 | **3** |
+
+## Por qué se guardan posiciones
+
+Para saber si el de delante **ha caducado**: su posición tiene que ser mayor que `i − k`. Con el valor solo no se sabría. Y basta con mirar **a uno** en cada paso, porque la ventana avanza de uno en uno.
+
+## Cuánto cuesta
+
+Cada número entra una vez y sale una vez, por un lado o por el otro: **`O(n)`**, sin importar k. Memoria: **`O(k)`**.
+
+| Solución | Tiempo |
+|---|---|
+| Buscar en cada ventana | O(n × k) |
+| Un montículo, tirando los caducados | O(n log n) |
+| **Cola monótona** | **O(n)** |
+
+La del [montículo](/arboles/monticulos-y-colas-de-prioridad/cola-de-prioridad) es más fácil de inventar y está bien como paso intermedio.
+
+## La cola de tu lenguaje
+
+Sacar del principio de una lista normal **mueve todo lo demás**. Con `shift` en JavaScript o `pop(0)` en Python se estropea el `O(n)`. Usa `deque`, `ArrayDeque`, `VecDeque`… o un índice que avance, como hace el ejemplo de JavaScript.
+
+## Inténtalo
+
+El tramo más largo en que el mayor y el menor se llevan **como mucho** el límite. Es una **ventana variable** que necesita saber el máximo y el mínimo en cada momento: dos colas.
+
+<Construyelo ejercicio="tramo-parecido" pide="Una cola de mayor a menor y otra de menor a mayor. Mientras la resta de los dos frentes pase del límite, avanza la izquierda y saca del frente los que se queden fuera." />
+
+Con `10 1 2 4 7 2` y límite 5: el tramo «2 4 7 2» va de 2 a 7. Mide 4.
+
+## Dudas frecuentes
+
+**¿Y el menor de cada ventana?** Dale la vuelta a la comparación. Lo demás es igual.
+
+**¿Sirve para programación dinámica?** Sí, y mucho. Cuando cada casilla es el máximo de las k anteriores más algo, la cola quita un factor k. Es una de las [optimizaciones conocidas](/tecnicas-de-diseno/programacion-dinamica-avanzada/optimizaciones-conocidas).
+
+<Ojo>
+
+**Mete el nuevo antes de leer el máximo.** El nuevo también está en la ventana. Si lees el frente antes de meterlo, cuando el nuevo sea el mayor darás la respuesta de la ventana anterior.
+
+</Ojo>
+
+## En resumen
+
+- Por **detrás** salen los que pierden; por **delante**, los que caducan.
+- El máximo está **siempre delante**.
+- `O(n)`, sea k grande o pequeño.

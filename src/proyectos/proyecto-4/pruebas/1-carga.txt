@@ -1,0 +1,4 @@
+> carga extra/barrio.osm
+9 calles
+> estado
+20 cruces, 45 tramos

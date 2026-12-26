@@ -1,0 +1,15 @@
+{
+  "titulo": "Buscador con autocompletado y corrector",
+  "resumen": "Guarda textos, encuentra los que hablan de algo, ordena los resultados, completa lo que escribes y corrige las faltas.",
+  "ordenes": [
+    { "nombre": "normaliza", "uso": "normaliza texto…", "que": "el texto en minúsculas, sin acentos ni signos, con un espacio entre palabras" },
+    { "nombre": "doc", "uso": "doc numero texto…", "que": "guarda un documento. No contesta" },
+    { "nombre": "con", "uso": "con palabra…", "que": "los números de los documentos que tienen todas las palabras" },
+    { "nombre": "busca", "uso": "busca palabra…", "que": "esos documentos del mejor al peor, uno por línea con sus puntos" },
+    { "nombre": "completa", "uso": "completa prefijo", "que": "hasta 5 palabras que empiezan así, de la más usada a la menos" },
+    { "nombre": "distancia", "uso": "distancia palabra palabra", "que": "cuántas letras hay que cambiar, poner o quitar" },
+    { "nombre": "corrige", "uso": "corrige palabra", "que": "la palabra conocida más parecida, a distancia 2 como mucho" },
+    { "nombre": "quiza", "uso": "quiza palabra", "que": "pregunta solo al filtro de Bloom: no, o quiza" },
+    { "nombre": "mide", "uso": "mide n", "que": "con n documentos inventados, cuánto tarda en buscar con índice y sin él" }
+  ]
+}

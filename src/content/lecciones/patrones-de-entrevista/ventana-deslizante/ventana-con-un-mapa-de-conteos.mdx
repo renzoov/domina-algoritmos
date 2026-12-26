@@ -1,0 +1,116 @@
+---
+minutos: 13
+resumen: "El trozo más corto que contiene unas letras. Un problema difícil que son dos ideas fáciles juntas."
+preguntas:
+  - pregunta: "¿Qué quiere decir un número negativo en «debe»?"
+    opciones:
+      - texto: "Que de esa letra sobran"
+        bien: true
+      - texto: "Que hay un error"
+      - texto: "Que la letra no existe"
+    explica: "Se han metido más de las que hacían falta."
+  - pregunta: "¿Para qué sirve «faltan»?"
+    opciones:
+      - texto: "Para saber cuánto mide la ventana"
+      - texto: "Para saber si están todas sin mirar el mapa entero"
+        bien: true
+      - texto: "Para contar las letras del texto"
+    explica: "Comparar mapas en cada paso sería mucho más lento."
+  - pregunta: "¿Cuándo aumenta «faltan»?"
+    opciones:
+      - texto: "Siempre que sale una letra"
+      - texto: "Cuando entra una repetida"
+      - texto: "Cuando sale una letra que hacía falta justo"
+        bien: true
+    explica: "Si sobraba alguna, sacarla no cambia nada."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+En «xaybzcab», ¿cuál es el trozo más corto que tiene una **a**, una **b** y una **c**, en cualquier orden y con otras letras por medio?
+
+Está marcado como «difícil» en todas las listas de problemas. Pero mira: buscas el **más corto que vale**. Es la lección anterior. Solo cambia saber si la ventana vale.
+
+## Míralo paso a paso
+
+<Dibujo id="ven-todas" />
+
+## La idea
+
+Lleva una **lista de la compra**: cuántas te faltan de cada letra. Al principio, a = 1, b = 1, c = 1.
+
+- **Entra** una letra: réstale uno. Si estaba en más de 0, hacía falta.
+- **Sale** una letra: súmale uno. Si queda en más de 0, vuelve a faltar.
+
+Los números pueden ser **negativos**: quiere decir que **sobran**. Las letras que no pediste, como la x, empiezan en 0 y al entrar pasan a −1. Sobran desde el principio. No hace falta tratarlas aparte.
+
+### Un solo número para saber si vale
+
+Mirar toda la lista en cada paso sería lento. Basta con llevar `faltan`, el **total** que queda por conseguir. Baja solo cuando entra una que hacía falta. Cuando es **0**, están todas.
+
+## El código
+
+<ElCodigo algoritmo="ventana-conteos" />
+
+| Pasa | faltan | Ventana | Mejor |
+|---|---|---|---|
+| Entran x, a, y, b, z | 1 | xaybz | |
+| Entra c | **0** | xaybzc | xaybzc |
+| Sale x: sobraba | 0 | aybzc | aybzc |
+| Sale a: hacía falta | 1 | ybzc | |
+| Entra a | **0** | ybzca | |
+| Sale y: sobraba | 0 | bzca | bzca |
+| Sale b: hacía falta | 1 | zca | |
+| Entra b | **0** | zcab | |
+| Sale z: sobraba | 0 | cab | **cab** |
+| Sale c | 1 | ab | |
+
+## Cuánto cuesta
+
+Cada letra entra y sale una vez, y cada paso toca una casilla del mapa: **`O(n + m)`**, con m el largo de lo pedido. Comparar los mapas enteros en cada paso costaría 26 veces más, o peor si hay muchos símbolos.
+
+## Con letras repetidas
+
+Si piden «aab», la lista empieza con a = 2, b = 1, y `faltan` = **3**, no 2. Al entrar la primera a, faltan 2; al entrar la segunda, 1; una tercera ya no baja nada, porque la a está en 0.
+
+Funciona sin cambiar una línea. Quien usa un conjunto en vez de un mapa falla justo aquí.
+
+## Dónde más sirve
+
+Con la misma lista de la compra:
+
+- **Anagramas dentro de un texto**: ventana fija y `faltan` igual a 0.
+- **¿Contiene un texto una mezcla de otro?** Lo mismo.
+- **El trozo más corto con todas las palabras clave**: el resumen que un buscador enseña bajo cada resultado. En vez de letras, palabras.
+
+## Inténtalo
+
+Una ventana en la que la cuenta decide de otra manera. Puedes cambiar k letras. ¿Cuál es el trozo más largo de una sola?
+
+¿Cuándo vale un trozo? Se queda la letra **más repetida** y se cambian las demás: `largo − la más repetida`. Vale si eso no pasa de k.
+
+<Construyelo ejercicio="cambia-y-repite" pide="Lleva la cuenta de cada letra. Mientras largo − mayor cuenta sea más que k, saca por la izquierda." />
+
+Buscar el mayor de 26 cuentas en cada paso es `O(26 × n)`: está bien.
+
+## Dudas frecuentes
+
+**¿Y si hay varios igual de cortos?** Con `<` se queda el primero. Con `<=`, el último. Pregunta cuál quieren.
+
+**¿Mapa o arreglo?** Si son letras normales, un arreglo de 26 o de 256 es más rápido: el ejemplo de Rust lo usa. El mapa sirve para cualquier cosa.
+
+<Ojo>
+
+**El orden importa.** Al **entrar**, mira si es mayor que 0 **antes** de restar. Al **salir**, suma primero y mira **después**. Cambiar uno de los dos órdenes es el error más habitual, y la ventana se queda pequeña o no para nunca.
+
+</Ojo>
+
+## En resumen
+
+- Una lista de lo que **falta**; negativo es que **sobra**.
+- `faltan` dice en un paso si están **todas**.
+- Es el **más corto**, con otra manera de saber si vale.

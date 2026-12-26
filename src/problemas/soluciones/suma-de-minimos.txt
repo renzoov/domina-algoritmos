@@ -1,0 +1,110 @@
+%% python
+def suma_de_minimos(numeros):
+    total, pila = 0, [(-1, float("-inf"), 0)]   # (posición, número, suma de los que acaban ahí)
+    for i, x in enumerate(numeros):
+        while pila[-1][1] >= x:
+            pila.pop()
+        j, _, antes = pila[-1]              # hasta j manda otro menor; después, manda x
+        pila.append((i, x, antes + x * (i - j)))
+        total += pila[-1][2]
+    return total
+%% javascript
+function sumaDeMinimos(numeros) {
+  const pila = [], suma = []; // suma[i]: los mínimos de los que acaban en i
+  let total = 0;
+  numeros.forEach((x, i) => {
+    while (pila.length > 0 && numeros[pila.at(-1)] >= x) pila.pop();
+    const j = pila.at(-1) ?? -1; // hasta j manda otro menor; después, manda x
+    suma[i] = (suma[j] ?? 0) + x * (i - j);
+    pila.push(i);
+    total += suma[i];
+  });
+  return total;
+}
+%% typescript
+function sumaDeMinimos(numeros: number[]): number {
+  const pila: number[] = [], suma: number[] = []; // suma[i]: los mínimos de los que acaban en i
+  let total = 0;
+  numeros.forEach((x, i) => {
+    while (pila.length > 0 && numeros[pila.at(-1)!] >= x) pila.pop();
+    const j = pila.at(-1) ?? -1;            // hasta j manda otro menor; después, manda x
+    suma[i] = (suma[j] ?? 0) + x * (i - j);
+    pila.push(i);
+    total += suma[i];
+  });
+  return total;
+}
+%% java
+import java.util.*;
+
+static long sumaDeMinimos(int[] numeros) {
+    var pila = new ArrayDeque<Integer>();
+    long[] suma = new long[numeros.length + 1];     // suma[i + 1]: los que acaban en i
+    long total = 0;
+    for (int i = 0; i < numeros.length; i++) {
+        while (!pila.isEmpty() && numeros[pila.peek()] >= numeros[i]) pila.pop();
+        int j = pila.isEmpty() ? -1 : pila.peek();  // hasta j manda otro menor; después, este
+        suma[i + 1] = suma[j + 1] + (long) numeros[i] * (i - j);
+        pila.push(i);
+        total += suma[i + 1];
+    }
+    return total;
+}
+%% csharp
+static long SumaDeMinimos(int[] numeros)
+{
+    var pila = new Stack<int>();
+    var suma = new long[numeros.Length + 1];        // suma[i + 1]: los que acaban en i
+    for (int i = 0; i < numeros.Length; i++)
+    {
+        while (pila.TryPeek(out int p) && numeros[p] >= numeros[i]) pila.Pop();
+        int j = pila.Count > 0 ? pila.Peek() : -1;  // hasta j manda otro menor; después, este
+        suma[i + 1] = suma[j + 1] + (long)numeros[i] * (i - j);
+        pila.Push(i);
+    }
+    return suma.Sum();
+}
+%% go
+func sumaDeMinimos(numeros []int) int {
+	pila, suma := []int{-1}, make([]int, len(numeros)+1) // suma[i+1]: los que acaban en i
+	total := 0
+	for i, x := range numeros {
+		for len(pila) > 1 && numeros[pila[len(pila)-1]] >= x {
+			pila = pila[:len(pila)-1]
+		}
+		j := pila[len(pila)-1] // hasta j manda otro menor; después, manda x
+		suma[i+1] = suma[j+1] + x*(i-j)
+		pila = append(pila, i)
+		total += suma[i+1]
+	}
+	return total
+}
+%% rust
+fn suma_de_minimos(numeros: &[i32]) -> i64 {
+    let mut pila: Vec<(i64, i64, i64)> = vec![]; // (posición, número, suma de los que acaban ahí)
+    let mut total = 0;
+    for (i, &x) in numeros.iter().enumerate() {
+        let (i, x) = (i as i64, x as i64);
+        while pila.last().is_some_and(|p| p.1 >= x) {
+            pila.pop();
+        }
+        // Hasta j manda otro menor; después, manda x
+        let (j, _, antes) = pila.last().copied().unwrap_or((-1, 0, 0));
+        let suma = antes + x * (i - j);
+        pila.push((i, x, suma));
+        total += suma;
+    }
+    total
+}
+%% php
+function sumaDeMinimos(array $numeros): int {
+    $pila = [];
+    $suma = [-1 => 0];                      // $suma[$i]: los mínimos de los que acaban en $i
+    foreach ($numeros as $i => $x) {
+        while ($pila && $numeros[end($pila)] >= $x) array_pop($pila);
+        $j = $pila ? end($pila) : -1;       // hasta $j manda otro menor; después, manda $x
+        $suma[$i] = $suma[$j] + $x * ($i - $j);
+        $pila[] = $i;
+    }
+    return array_sum($suma);
+}

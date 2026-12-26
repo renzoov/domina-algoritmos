@@ -1,0 +1,115 @@
+---
+minutos: 11
+resumen: "Cada nodo pregunta a sus dos lados. Si los dos contestan que sí, la respuesta es él."
+preguntas:
+  - pregunta: "¿Cuándo es un nodo el ancestro común más bajo?"
+    opciones:
+      - texto: "Cuando cada uno de los dos está por un lado"
+        bien: true
+      - texto: "Cuando los dos están por el mismo lado"
+      - texto: "Cuando es la raíz"
+    explica: "Es el punto donde los caminos se separan."
+  - pregunta: "Uno de los dos está debajo del otro. ¿Cuál es la respuesta?"
+    opciones:
+      - texto: "El padre de los dos"
+      - texto: "El de arriba"
+        bien: true
+      - texto: "La raíz"
+    explica: "Un nodo cuenta como ancestro de sí mismo, salvo que digan lo contrario."
+  - pregunta: "Llega algo solo por un lado. ¿Qué hace el nodo?"
+    opciones:
+      - texto: "Contesta que no"
+      - texto: "Contesta con su valor"
+      - texto: "Pasa hacia arriba lo que le ha llegado"
+        bien: true
+    explica: "Puede ser uno de los dos, o la respuesta ya encontrada."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Dos nodos de un árbol. ¿Cuál es el nodo **más bajo** que está por encima de los dos? En una empresa: el primer jefe que tienen en común dos personas.
+
+## Míralo paso a paso
+
+<Dibujo id="ram-comun" />
+
+## La idea
+
+Cada nodo pregunta a sus dos lados: «¿habéis visto a alguno de los dos?».
+
+- Si contestan **los dos lados**, es que uno está a la izquierda y otro a la derecha. Los caminos se separan **aquí**: es la respuesta.
+- Si contesta **uno**, pasa hacia arriba lo que le han dicho.
+- Si ninguno, dice que nada.
+
+Lo bonito es que «lo que se pasa hacia arriba» sirve para dos cosas: al principio es uno de los buscados, y más arriba es la respuesta ya encontrada. El código no necesita distinguirlas.
+
+## El código
+
+<ElCodigo algoritmo="rama-comun" />
+
+Buscando 7 y 6:
+
+| Nodo | Izquierda | Derecha | Contesta |
+|---|---|---|---|
+| 6 | | | 6 |
+| 2 | 7 | nada | 7 |
+| 5 | 6 | 7 | **5** |
+| 1 | nada | nada | nada |
+| 3 | 5 | nada | 5 |
+
+## ¿Y si uno está debajo del otro?
+
+Busca 5 y 4. El 5 contesta «soy yo» y **ni mira hacia abajo**. ¿No se pierde el 4?
+
+No hace falta encontrarlo. Si el 4 está en el árbol y no aparece por ningún otro lado, tiene que estar debajo del 5. La respuesta es 5.
+
+Pero fíjate en lo que se da por hecho: que los dos **están**. Si alguien pregunta por 5 y 99, contestará 5, que es mentira. Pregúntalo. Si pueden faltar, cuenta cuántos has encontrado y no pares antes de tiempo.
+
+## Cuánto cuesta
+
+**`O(n)`** de tiempo, `O(h)` de memoria.
+
+## Elige según lo que te den
+
+| Situación | Solución | Coste |
+|---|---|---|
+| Árbol cualquiera, una pregunta | esta | O(n) |
+| Árbol **de búsqueda** | baja mientras los dos estén al mismo lado | O(h) |
+| Cada nodo conoce a su **padre** | dos listas que se juntan | O(h) |
+| **Muchas** preguntas sobre el mismo árbol | [saltos de potencias de dos](/arboles/arboles-para-rangos/ancestro-comun-con-saltos-binarios) | O(log n) cada una |
+
+La tercera es bonita: subir por los padres es recorrer una lista enlazada. Es justo el [reto de la sección anterior](/patrones-de-entrevista/patrones-con-listas-enlazadas/reto).
+
+En el árbol de búsqueda ni siquiera hace falta recursión: si los dos son menores que el nodo, a la izquierda; si los dos son mayores, a la derecha; si no, es ese.
+
+## Inténtalo
+
+¿Cuántas ramas hay que recorrer para ir de un nodo a otro? El camino sube hasta el ancestro común y vuelve a bajar.
+
+ramas = profundidad(a) + profundidad(b) − 2 × profundidad(común)
+
+<Construyelo ejercicio="ramas-entre-dos" pide="El árbol viene por niveles: el padre de la posición i está en (i − 1) ÷ 2. Sube siempre el que tenga la posición mayor, contando, hasta que coincidan." />
+
+De 7 a 0 en el árbol del dibujo: 7 → 2 → 5 → 3 → 1 → 0. Son **5**.
+
+## Dudas frecuentes
+
+**¿Comparo valores o nodos?** En este código, valores, porque no se repiten. Si pueden repetirse, te darán los nodos: compara nodos.
+
+**¿Y el ancestro común de tres o más?** Lo mismo: calcula el de los dos primeros, y el de ese con el tercero. O cuenta en cada nodo cuántos de los buscados tiene debajo.
+
+<Ojo>
+
+**No busques primero con dos recorridos «¿está a aquí?, ¿está b aquí?» desde cada nodo.** Es correcto, y en un árbol que es una fila cuesta `O(n²)`. La recursión de abajo arriba lo averigua todo en un solo viaje.
+
+</Ojo>
+
+## En resumen
+
+- La respuesta es donde los caminos **se separan**.
+- Llega por los dos lados: **soy yo**. Por uno: **lo paso**.
+- Pregunta si los dos **están** en el árbol.

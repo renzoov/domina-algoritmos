@@ -1,0 +1,106 @@
+---
+minutos: 9
+resumen: "Una va seguida y la otra puede saltarse letras. Confundirlas cambia el problema por completo."
+preguntas:
+  - pregunta: "«sol» en «solar» es…"
+    opciones:
+      - texto: "Una subcadena, y también una subsecuencia"
+        bien: true
+      - texto: "Solo una subsecuencia"
+      - texto: "Ninguna de las dos"
+    explica: "Toda subcadena es también una subsecuencia que no salta nada."
+  - pregunta: "¿Cuántas subsecuencias tiene un texto de n letras, contando la vacía?"
+    opciones:
+      - texto: "n²"
+      - texto: "n"
+      - texto: "2ⁿ"
+        bien: true
+    explica: "Cada letra se queda o se va: dos opciones por letra."
+  - pregunta: "Para comprobar una subsecuencia, ¿qué aparición de cada letra se toma?"
+    opciones:
+      - texto: "La última"
+      - texto: "La primera que aparezca"
+        bien: true
+      - texto: "Hay que probarlas todas"
+    explica: "Cuanto antes la encuentres, más texto queda para las demás."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+«Encuentra la secuencia más larga sin letras repetidas». ¿Tiene que ir **seguida**, o puede saltarse letras? Una sola palabra del enunciado decide si el problema es fácil, difícil o imposible de resolver a tiempo.
+
+## Míralo paso a paso
+
+<Dibujo id="tex-subsecuencia" />
+
+## La idea
+
+- Una **subcadena** es un trozo **seguido**. De «murcielago»: «cielo» no, pero «ciel» sí. Para señalarla bastan dos números, dónde empieza y dónde acaba.
+- Una **subsecuencia** mantiene el orden, pero **puede saltarse letras**. «cielo» sí lo es: c, i, e, l… y la o del final.
+
+Si no fueran letras sino números de un arreglo, se diría **subarreglo** y subsecuencia. Es lo mismo.
+
+La gran diferencia es **cuántas hay**:
+
+| Con n letras | Subcadenas | Subsecuencias |
+|---|---|---|
+| 3 | 6 | 8 |
+| 10 | 55 | 1024 |
+| 30 | 465 | más de mil millones |
+| En general | n × (n + 1) ÷ 2 | 2ⁿ, con la vacía |
+
+Las subcadenas se pueden recorrer todas: son del orden de n². Las subsecuencias, **no**. Por eso los problemas de subcadenas suelen acabar en una [ventana deslizante](/patrones-de-entrevista/ventana-deslizante/ventana-fija) o dos marcadores, y los de subsecuencias, en [programación dinámica](/tecnicas-de-diseno/programacion-dinamica-clasica/subsecuencia-comun-mas-larga).
+
+## El código
+
+Comprobar **una** subsecuencia concreta sí es fácil. Se recorre el texto largo, buscando la siguiente letra que falta:
+
+<ElCodigo algoritmo="texto-subsecuencia" />
+
+Con «lomo» en «murcielago»:
+
+| Busca | La encuentra en |
+|---|---|
+| l | posición 6 |
+| o | posición 9, la última |
+| m | ya no queda texto: **no** |
+
+Hay una «m» en «murcielago», pero está al principio. El orden manda.
+
+## Por qué vale la primera
+
+Al buscar la «l» se toma **la primera** que aparece, sin dudar. ¿Y si convenía esperar a otra? No puede convenir. Cuanto antes la encuentres, **más texto queda** para las siguientes. Todo lo que se podía hacer con la segunda «l» se puede hacer con la primera.
+
+Es una decisión [voraz](/tecnicas-de-diseno/algoritmos-voraces/demostrar-que-lo-voraz-es-correcto), y se demuestra cambiando una por otra.
+
+Cuesta `O(n)`, con n el largo del texto. Y puede parar en cuanto encuentra la última letra.
+
+## Inténtalo
+
+<Construyelo ejercicio="la-palabra-mas-larga" pide="Comprueba cada palabra con la función de arriba, y quédate con la más larga." />
+
+## Muchas preguntas sobre el mismo texto
+
+Si hay un millón de palabras que comprobar y el texto es enorme, recorrerlo cada vez es demasiado. Apunta una vez, para cada letra, **en qué posiciones** está. En «murcielago», la i está en la 4 y la o en la 9. Para cada letra que falta, una [búsqueda binaria](/buscar-y-ordenar/busqueda/insertar-en-orden) da la primera posición después de la anterior. Cada palabra de m letras cuesta `O(m log n)`.
+
+## Dudas frecuentes
+
+**¿Y «subconjunto»?** Ahí no hay orden. «lum» es un subconjunto de letras de «mulo», pero no una subsecuencia.
+
+**¿El texto vacío cuenta?** Es subcadena y subsecuencia de cualquiera. En la tabla, las subcadenas se cuentan sin él, y las subsecuencias, con él.
+
+<Ojo>
+
+**Lee el enunciado dos veces.** «Contigua», «seguida», «trozo» o «subarreglo» quieren decir sin saltos. «En el mismo orden» o «borrando letras» quieren decir con saltos. En la duda, pregunta con un ejemplo: «¿en "casa", vale "cs"?».
+
+</Ojo>
+
+## En resumen
+
+- **Subcadena**: seguida, unas n². **Subsecuencia**: con saltos, 2ⁿ.
+- Para comprobar una, la **primera** letra que sirva.
+- Seguida apunta a **ventanas**. Con saltos, a **tablas**.

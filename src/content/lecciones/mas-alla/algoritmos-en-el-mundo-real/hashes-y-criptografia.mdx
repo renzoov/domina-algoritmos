@@ -1,0 +1,104 @@
+---
+minutos: 14
+resumen: "Ponerse de acuerdo en un secreto con alguien que no conoces, mientras todos escuchan. Se puede, y lo haces cada vez que abres una web."
+preguntas:
+  - pregunta: "¿Cómo se guardan bien las contraseñas?"
+    opciones:
+      - texto: "Tal cual, en un archivo seguro"
+      - texto: "Cifradas"
+      - texto: "Con un hash lento y una sal distinta para cada una"
+        bien: true
+    explica: "Así ni el dueño del sitio las conoce."
+  - pregunta: "¿Qué ve quien espía el acuerdo de Ana y Luis?"
+    opciones:
+      - texto: "p, g y lo que envía cada uno"
+        bien: true
+      - texto: "La clave"
+      - texto: "Los secretos"
+    explica: "Volver de ahí al secreto es lo difícil."
+  - pregunta: "¿En qué se diferencia un hash de un cifrado?"
+    opciones:
+      - texto: "En nada"
+      - texto: "El hash no tiene vuelta atrás; lo cifrado se descifra con la clave"
+        bien: true
+      - texto: "El hash es más seguro"
+    explica: "Resumir no es esconder."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Escribes tu tarjeta en una web. El mensaje pasa por el wifi del bar y por diez empresas. Lo cifras, vale. Pero ¿con qué **clave**? Nunca has hablado con esa web, y si le envías la clave, quien escucha también la tiene.
+
+Durante siglos pareció imposible. En 1976, **Whitfield Diffie** y **Martin Hellman** publicaron cómo hacerlo.
+
+## Míralo paso a paso
+
+<Dibujo id="mun-secreto" />
+
+## La idea
+
+Hace falta una operación **fácil de hacer y difícil de deshacer**. Como mezclar pinturas. Aquí, elevar y quedarse con el resto:
+
+- 5 elevado a 6, y el resto entre 23: **8**. Fácil, con [potencia rápida](/tecnicas-de-diseno/algoritmos-con-numeros/potencia-modular).
+- ¿A qué hay que elevar 5 para que el resto sea 8? Con números pequeños se prueba. Con uno de **600 cifras**, nadie sabe hacerlo.
+
+El acuerdo:
+
+1. Dos números **públicos**: p = 23 y g = 5.
+2. Ana piensa 6 y envía 5⁶ → **8**. Luis piensa 15 y envía 5¹⁵ → **19**.
+3. Ana hace 19⁶ → **2**. Luis hace 8¹⁵ → **2**.
+
+¿Por qué les da lo mismo? Porque (5¹⁵)⁶ y (5⁶)¹⁵ son los dos 5⁹⁰. Quien escucha tiene 23, 5, 8 y 19, y con eso no llega al 2.
+
+## El código
+
+<ElCodigo algoritmo="real-secreto" />
+
+Es **de juguete**. En serio, p tiene cientos de cifras, o se usan **curvas elípticas**, que hacen lo mismo con números mucho más cortos.
+
+## Tres herramientas distintas
+
+| | Qué hace | ¿Vuelve atrás? | Ejemplo |
+|---|---|---|---|
+| **Hash** | resume | no | SHA-256 |
+| **Cifrado** | esconde | con la clave | AES |
+| **Firma** | prueba quién lo escribió | se comprueba con la clave pública | Ed25519 |
+
+Un **hash criptográfico** es como el de las [tablas hash](/estructuras-lineales/tablas-hash/funciones-hash), pero con una exigencia más: que nadie sepa **fabricar** dos textos con el mismo resultado. Cambia una letra y cambia la mitad de los bits.
+
+Al abrir una web segura se usan todas: el acuerdo de Diffie y Hellman para la clave, una **firma** para saber que hablas con quien crees, y un **cifrado** rápido para el resto.
+
+## Guardar contraseñas
+
+Nunca las guardes tal cual. Guarda su **hash**, y al entrar compara. Pero no con cualquiera:
+
+- **Lento a propósito.** SHA-256 es tan rápido que se prueban miles de millones por segundo. Se usan **Argon2** o **bcrypt**, que tardan una décima.
+- **Con sal.** Un texto al azar, distinto para cada persona, que se añade antes. Así dos contraseñas iguales dan hashes distintos, y nadie puede traer una tabla ya calculada.
+
+## Inténtalo
+
+Si el sello de cada página incluye el de la anterior, no se puede cambiar una **sin rehacer todas las siguientes**. Es la idea de una cadena de bloques, y también la del historial de Git.
+
+<Construyelo ejercicio="quien-ha-tocado-el-libro" pide="Dos comprobaciones por página: que el previo sea el sello de la anterior y que su propio sello salga bien." />
+
+## Dudas frecuentes
+
+**¿Y si alguien se mete en medio y habla con los dos?** El acuerdo solo no lo impide: Ana pactaría con el intruso sin saberlo. Por eso hace falta la **firma** de la web, con un certificado.
+
+**¿Las computadoras cuánticas romperán esto?** Una lo bastante grande rompería este acuerdo. Todavía no existe, pero ya se están cambiando los sistemas por otros preparados.
+
+<Ojo>
+
+**No inventes tu propia criptografía.** Ni programes la conocida para algo real. Un algoritmo correcto mal escrito filtra la clave por lo que **tarda**. Usa la biblioteca de siempre.
+
+</Ojo>
+
+## En resumen
+
+- Fácil de hacer, **difícil de deshacer**: ahí se apoya todo.
+- **Hash** resume, **cifrado** esconde, **firma** identifica.
+- Contraseñas: hash **lento** y con **sal**.

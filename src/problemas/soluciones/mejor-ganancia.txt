@@ -1,0 +1,75 @@
+%% python
+def mejor_ganancia(precios):
+    mejor, barato = 0, float("inf")
+    for p in precios:
+        barato = min(barato, p)             # el mejor día para haber comprado
+        mejor = max(mejor, p - barato)
+    return mejor
+%% javascript
+function mejorGanancia(precios) {
+  let mejor = 0, barato = Infinity;
+  for (const p of precios) {
+    barato = Math.min(barato, p); // el mejor día para haber comprado
+    mejor = Math.max(mejor, p - barato);
+  }
+  return mejor;
+}
+%% typescript
+function mejorGanancia(precios: number[]): number {
+  let mejor = 0, barato = Infinity;
+  for (const p of precios) {
+    barato = Math.min(barato, p);           // el mejor día para haber comprado
+    mejor = Math.max(mejor, p - barato);
+  }
+  return mejor;
+}
+%% java
+static int mejorGanancia(int[] precios) {
+    int mejor = 0, barato = Integer.MAX_VALUE;
+    for (int p : precios) {
+        barato = Math.min(barato, p);       // el mejor día para haber comprado
+        mejor = Math.max(mejor, p - barato);
+    }
+    return mejor;
+}
+%% csharp
+static int MejorGanancia(int[] precios)
+{
+    int mejor = 0, barato = int.MaxValue;
+    foreach (int p in precios)
+    {
+        barato = Math.Min(barato, p);       // el mejor día para haber comprado
+        mejor = Math.Max(mejor, p - barato);
+    }
+    return mejor;
+}
+%% go
+func mejorGanancia(precios []int) int {
+	mejor := 0
+	for i, barato := 0, 0; i < len(precios); i++ {
+		if precios[i] < precios[barato] {
+			barato = i // el mejor día para haber comprado
+		}
+		mejor = max(mejor, precios[i]-precios[barato])
+	}
+	return mejor
+}
+%% rust
+fn mejor_ganancia(precios: &[i32]) -> i32 {
+    let (mut mejor, mut barato) = (0, i32::MAX);
+    for &p in precios {
+        barato = barato.min(p);             // el mejor día para haber comprado
+        mejor = mejor.max(p - barato);
+    }
+    mejor
+}
+%% php
+function mejorGanancia(array $precios): int {
+    $mejor = 0;
+    $barato = PHP_INT_MAX;
+    foreach ($precios as $p) {
+        $barato = min($barato, $p);         // el mejor día para haber comprado
+        $mejor = max($mejor, $p - $barato);
+    }
+    return $mejor;
+}

@@ -1,0 +1,103 @@
+%% python
+def desde_el_final(valores, siguiente, inicio, k):
+    delante = detras = inicio
+    for _ in range(k):                      # el de delante saca k nodos de ventaja
+        if delante == -1:
+            return -1
+        delante = siguiente[delante]
+    while delante != -1:
+        delante, detras = siguiente[delante], siguiente[detras]
+    return valores[detras]
+%% javascript
+function desdeElFinal(valores, siguiente, inicio, k) {
+  let delante = inicio, detras = inicio;
+  for (let i = 0; i < k; i++) { // el de delante saca k nodos de ventaja
+    if (delante === -1) return -1;
+    delante = siguiente[delante];
+  }
+  while (delante !== -1) {
+    delante = siguiente[delante];
+    detras = siguiente[detras];
+  }
+  return valores[detras];
+}
+%% typescript
+function desdeElFinal(valores: number[], siguiente: number[], inicio: number, k: number): number {
+  let delante = inicio, detras = inicio;
+  for (let i = 0; i < k; i++) {             // el de delante saca k nodos de ventaja
+    if (delante === -1) return -1;
+    delante = siguiente[delante];
+  }
+  while (delante !== -1) {
+    delante = siguiente[delante];
+    detras = siguiente[detras];
+  }
+  return valores[detras];
+}
+%% java
+static int desdeElFinal(int[] valores, int[] siguiente, int inicio, int k) {
+    int delante = inicio, detras = inicio;
+    for (int i = 0; i < k; i++) {           // el de delante saca k nodos de ventaja
+        if (delante == -1) return -1;
+        delante = siguiente[delante];
+    }
+    while (delante != -1) {
+        delante = siguiente[delante];
+        detras = siguiente[detras];
+    }
+    return valores[detras];
+}
+%% csharp
+static int DesdeElFinal(int[] valores, int[] siguiente, int inicio, int k)
+{
+    int delante = inicio, detras = inicio;
+    for (int i = 0; i < k; i++)             // el de delante saca k nodos de ventaja
+    {
+        if (delante == -1) return -1;
+        delante = siguiente[delante];
+    }
+    while (delante != -1) (delante, detras) = (siguiente[delante], siguiente[detras]);
+    return valores[detras];
+}
+%% go
+func desdeElFinal(valores, siguiente []int, inicio, k int) int {
+	delante, detras := inicio, inicio
+	for range k { // el de delante saca k nodos de ventaja
+		if delante == -1 {
+			return -1
+		}
+		delante = siguiente[delante]
+	}
+	for delante != -1 {
+		delante, detras = siguiente[delante], siguiente[detras]
+	}
+	return valores[detras]
+}
+%% rust
+fn desde_el_final(valores: &[i32], siguiente: &[i32], inicio: i32, k: i32) -> i32 {
+    let (mut delante, mut detras) = (inicio, inicio);
+    for _ in 0..k {                         // el de delante saca k nodos de ventaja
+        if delante == -1 {
+            return -1;
+        }
+        delante = siguiente[delante as usize];
+    }
+    while delante != -1 {
+        delante = siguiente[delante as usize];
+        detras = siguiente[detras as usize];
+    }
+    valores[detras as usize]
+}
+%% php
+function desdeElFinal(array $valores, array $siguiente, int $inicio, int $k): int {
+    $delante = $detras = $inicio;
+    for ($i = 0; $i < $k; $i++) {           // el de delante saca k nodos de ventaja
+        if ($delante === -1) return -1;
+        $delante = $siguiente[$delante];
+    }
+    while ($delante !== -1) {
+        $delante = $siguiente[$delante];
+        $detras = $siguiente[$detras];
+    }
+    return $valores[$detras];
+}

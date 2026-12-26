@@ -1,0 +1,76 @@
+---
+titulo: "Reto: ¿quién fue antes?"
+minutos: 25
+resumen: "Dos personas cambian el mismo documento sin conexión. Averigua si uno conocía el cambio del otro o si hay un conflicto."
+preguntas:
+  - pregunta: "Con 7 servidores, ¿cuántos hacen falta para decidir?"
+    opciones:
+      - texto: "3"
+      - texto: "4"
+        bien: true
+      - texto: "5"
+    explica: "Más de la mitad del total."
+  - pregunta: "¿Qué se muda al añadir un servidor a un anillo?"
+    opciones:
+      - texto: "Todo"
+      - texto: "Solo la parte que se queda el nuevo"
+        bien: true
+      - texto: "Nada"
+    explica: "Son claves de los servidores que tiene delante."
+  - pregunta: "En un reloj de Lamport, X tiene 3 e Y tiene 5. ¿Qué es imposible?"
+    opciones:
+      - texto: "Que Y causara X"
+        bien: true
+      - texto: "Que X causara Y"
+      - texto: "Que no se conozcan"
+    explica: "Lo que causa algo siempre lleva un número menor."
+  - pregunta: "¿Qué no se puede combinar por partes sin más?"
+    opciones:
+      - texto: "El máximo"
+      - texto: "La suma"
+      - texto: "La media"
+        bien: true
+    explica: "Hay que enviar la suma y la cuenta."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Varias máquinas, ningún reloj común, mensajes que se pierden. Y aun así, reparten, se ponen de acuerdo y cuentan. Todo con ideas pequeñas.
+
+## Primera parte
+
+<Clasifica titulo="¿Qué idea lo resuelve?" pide="Una por caso." opciones={["Anillo", "Consenso", "Map-reduce", "Merkle"]} casos={[{ texto: "Sincronizar una carpeta con otra igual en un 99,9 %.", es: "Merkle", porque: "Las ramas que coinciden no se miran." }, { texto: "Elegir qué máquina da los números de factura.", es: "Consenso", porque: "Tiene que haber una sola, y todas de acuerdo." }, { texto: "La venta total de cada tienda, con los tiques en cien máquinas.", es: "Map-reduce", porque: "Tienda como clave, y sumar." }, { texto: "Repartir sesiones de usuarios entre cachés que van y vienen.", es: "Anillo", porque: "Al llegar o irse una, se mueven pocas." }, { texto: "Comprobar un trozo de una película descargado de un desconocido.", es: "Merkle", porque: "Basta la raíz y un hermano por nivel." }]} />
+
+## Segunda parte
+
+Cada cambio lleva un **reloj vectorial**: un contador por máquina. Compara dos y di qué pasó: «antes», «despues», «a la vez» o «el mismo».
+
+**Pista 1.** Mira puesto por puesto. ¿Hay alguno en que a sea **menor**? ¿Y alguno en que sea **mayor**?
+
+**Pista 2.** Son dos síes o noes. Cuatro combinaciones, cuatro respuestas.
+
+**Pista 3.** (2, 0, 0) y (0, 0, 1): el primero ha visto dos cosas de A que el segundo no conoce, y el segundo, una de C que el primero no conoce. Ninguno pudo influir en el otro: **a la vez**.
+
+<Construyelo ejercicio="quien-fue-antes" pide="Dos variables: hay alguno menor, hay alguno mayor. Después, los cuatro casos." />
+
+## Para qué sirve
+
+Trabajas en un documento en el avión y otra persona lo cambia en casa. Al volver la conexión:
+
+- Tu versión es **antes** que la suya: ella ya había visto la tuya. Vale la suya.
+- **Después**: al revés.
+- **A la vez**: ninguna vio a la otra. **Conflicto**, y hay que juntarlas.
+
+Con «gana la última hora», uno de los dos perdería su trabajo sin saberlo.
+
+Una advertencia de tamaño: con mil personas, mil números en cada cambio. Por eso los sistemas reales guardan solo los de quienes han **escrito**, y olvidan los más antiguos.
+
+## Lo que te llevas
+
+- Reparte de forma que un cambio **mueva poco**: el anillo.
+- Ordena por **causa**, no por hora.
+- Decide por **mayoría**, y si no la hay, espera.
+- Lleva el **cálculo a los datos**, no los datos al cálculo.
+- Compara **resúmenes** antes que contenidos.
+
+Siguiente sección: [los algoritmos que usas cada día sin verlos](/mas-alla/algoritmos-en-el-mundo-real/indices-de-bases-de-datos).

@@ -1,0 +1,46 @@
+%% python
+def trasponer(matriz):
+    return [[fila[c] for fila in matriz] for c in range(len(matriz[0]))]
+%% javascript
+function trasponer(matriz) {
+  return matriz[0].map((_, c) => matriz.map((fila) => fila[c]));
+}
+%% typescript
+function trasponer(matriz: number[][]): number[][] {
+  return matriz[0].map((_, c) => matriz.map((fila) => fila[c]));
+}
+%% java
+static int[][] trasponer(int[][] matriz) {
+    int[][] nueva = new int[matriz[0].length][matriz.length];
+    for (int f = 0; f < matriz.length; f++)
+        for (int c = 0; c < matriz[0].length; c++) nueva[c][f] = matriz[f][c];
+    return nueva;
+}
+%% csharp
+static int[][] Trasponer(int[][] matriz) =>
+    Enumerable.Range(0, matriz[0].Length)
+        .Select(c => matriz.Select(fila => fila[c]).ToArray())
+        .ToArray();
+%% go
+func trasponer(matriz [][]int) [][]int {
+	nueva := make([][]int, len(matriz[0]))
+	for c := range nueva {
+		nueva[c] = make([]int, len(matriz))
+		for f := range matriz {
+			nueva[c][f] = matriz[f][c]
+		}
+	}
+	return nueva
+}
+%% rust
+fn trasponer(matriz: &[Vec<i32>]) -> Vec<Vec<i32>> {
+    (0..matriz[0].len()).map(|c| matriz.iter().map(|fila| fila[c]).collect()).collect()
+}
+%% php
+function trasponer(array $matriz): array {
+    $nueva = [];
+    foreach ($matriz as $f => $fila) {
+        foreach ($fila as $c => $x) $nueva[$c][$f] = $x;
+    }
+    return $nueva;
+}

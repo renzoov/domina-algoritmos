@@ -1,0 +1,11 @@
+---
+// Banco de problemas: 150, con filtros y repaso espaciado.
+import Pagina from '../../components/Pagina.astro';
+import Banco from '../../components/leccion/Banco.astro';
+import { RUTAS } from '../../data/temario';
+import { PROBLEMAS } from '../../lib/problemas';
+---
+<Pagina titulo="Banco de problemas" descripcion={`${PROBLEMAS.length} problemas de algoritmos en español, por patrón y dificultad, con pistas, pruebas en la página y repaso espaciado.`} ruta={RUTAS[11]}>
+  <p>{PROBLEMAS.length} problemas ordenados de fácil a difícil. Cada uno trae ejemplos, pistas de una en una, un editor con pruebas y la idea explicada. Lo que resuelves vuelve a los pocos días, para que no se olvide. ¿Primera vez? Lee <a href="/entrevistas-y-siguiente-paso/banco-de-problemas/como-usar-el-banco">cómo usar el banco</a>.</p>
+  <Banco />
+</Pagina>

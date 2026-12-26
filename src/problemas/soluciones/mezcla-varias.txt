@@ -1,0 +1,116 @@
+%% python
+import heapq
+
+def mezcla_varias(listas):
+    cola = [(xs[0], k, 0) for k, xs in enumerate(listas) if xs]    # el primero de cada lista
+    heapq.heapify(cola)
+    salida = []
+    while cola:
+        x, k, i = heapq.heappop(cola)
+        salida.append(x)
+        if i + 1 < len(listas[k]):          # entra el siguiente de la misma lista
+            heapq.heappush(cola, (listas[k][i + 1], k, i + 1))
+    return salida
+%% javascript
+function mezclaVarias(listas) {
+  if (listas.length < 2) return listas[0] ?? [];
+  const mitad = listas.length >> 1; // la mitad de las listas y la otra mitad
+  const a = mezclaVarias(listas.slice(0, mitad)), b = mezclaVarias(listas.slice(mitad));
+  const salida = [];
+  for (let i = 0, j = 0; i < a.length || j < b.length;) {
+    if (j === b.length || a[i] <= b[j]) salida.push(a[i++]);
+    else salida.push(b[j++]);
+  }
+  return salida;
+}
+%% typescript
+function mezclaVarias(listas: number[][]): number[] {
+  if (listas.length < 2) return listas[0] ?? [];
+  const mitad = listas.length >> 1;         // la mitad de las listas y la otra mitad
+  const a = mezclaVarias(listas.slice(0, mitad)), b = mezclaVarias(listas.slice(mitad));
+  const salida: number[] = [];
+  for (let i = 0, j = 0; i < a.length || j < b.length; ) {
+    if (j === b.length || a[i] <= b[j]) salida.push(a[i++]);
+    else salida.push(b[j++]);
+  }
+  return salida;
+}
+%% java
+import java.util.*;
+
+static List<Integer> mezclaVarias(int[][] listas) {
+    // [lista, posición], y delante la que tenga el número menor
+    var cola = new PriorityQueue<int[]>((a, b) -> Integer.compare(listas[a[0]][a[1]], listas[b[0]][b[1]]));
+    for (int k = 0; k < listas.length; k++) if (listas[k].length > 0) cola.add(new int[]{k, 0});
+    var salida = new ArrayList<Integer>();
+    while (!cola.isEmpty()) {
+        int[] p = cola.poll();
+        salida.add(listas[p[0]][p[1]]);
+        if (p[1] + 1 < listas[p[0]].length) cola.add(new int[]{p[0], p[1] + 1});    // el siguiente
+    }
+    return salida;
+}
+%% csharp
+static List<int> MezclaVarias(int[][] listas)
+{
+    var cola = new PriorityQueue<(int k, int i), int>();
+    for (int k = 0; k < listas.Length; k++) if (listas[k].Length > 0) cola.Enqueue((k, 0), listas[k][0]);
+    var salida = new List<int>();
+    while (cola.TryDequeue(out var p, out int x))
+    {
+        salida.Add(x);
+        // Entra el siguiente de la misma lista
+        if (p.i + 1 < listas[p.k].Length) cola.Enqueue((p.k, p.i + 1), listas[p.k][p.i + 1]);
+    }
+    return salida;
+}
+%% go
+func mezclaVarias(listas [][]int) []int {
+	switch len(listas) {
+	case 0:
+		return []int{}
+	case 1:
+		return listas[0]
+	}
+	mitad := len(listas) / 2 // la mitad de las listas y la otra mitad
+	a, b := mezclaVarias(listas[:mitad]), mezclaVarias(listas[mitad:])
+	salida := make([]int, 0, len(a)+len(b))
+	for len(a) > 0 && len(b) > 0 {
+		if a[0] <= b[0] {
+			salida, a = append(salida, a[0]), a[1:]
+		} else {
+			salida, b = append(salida, b[0]), b[1:]
+		}
+	}
+	return append(append(salida, a...), b...) // lo que quede de una de las dos
+}
+%% rust
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+fn mezcla_varias(listas: &[Vec<i32>]) -> Vec<i32> {
+    // El primero de cada lista que tenga alguno
+    let mut cola: BinaryHeap<_> =
+        listas.iter().enumerate().filter_map(|(k, xs)| Some(Reverse((*xs.first()?, k, 0)))).collect();
+    let mut salida = vec![];
+    while let Some(Reverse((x, k, i))) = cola.pop() {
+        salida.push(x);
+        if let Some(&y) = listas[k].get(i + 1) {
+            cola.push(Reverse((y, k, i + 1))); // entra el siguiente de la misma lista
+        }
+    }
+    salida
+}
+%% php
+function mezclaVarias(array $listas): array {
+    $cola = new SplMinHeap();               // [número, lista, posición]
+    foreach ($listas as $k => $xs) if ($xs) $cola->insert([$xs[0], $k, 0]);
+    $salida = [];
+    while (!$cola->isEmpty()) {
+        [$x, $k, $i] = $cola->extract();
+        $salida[] = $x;
+        // Entra el siguiente de la misma lista
+        if (isset($listas[$k][$i + 1])) $cola->insert([$listas[$k][$i + 1], $k, $i + 1]);
+    }
+    return $salida;
+}

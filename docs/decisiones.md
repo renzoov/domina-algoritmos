@@ -129,12 +129,18 @@ Cada lección con algoritmo lleva uno o dos, además de las preguntas. El **Reto
 - [ ] **Ruta 4, Buscar y ordenar:** escrita entera, secciones 18 a 23 (41 lecciones y 6 retos), el 2026-12-23. A la 18.2, ya aprobada, se le añadieron ejemplos resueltos y «Dudas frecuentes». **Falta la revisión del autor.**
 - [ ] **Ruta 5, Árboles:** escrita entera, secciones 24 a 32 (70 lecciones y 9 retos), el 2026-12-23. No cambia ninguna lección de las rutas 1 a 4. **Falta la revisión del autor.**
 - [ ] **Ruta 6, Grafos:** escrita entera, secciones 33 a 41 (59 lecciones y 9 retos), el 2026-12-23. No cambia ninguna lección de las rutas 1 a 5. **Falta la revisión del autor.**
-- [ ] **Ruta 7, Técnicas de diseño:** escrita entera, secciones 42 a 50 (63 lecciones y 9 retos), el 2026-12-23. Cambia una lección anterior: la 41.5, «El viajante», decía que la programación dinámica estaba en la ruta 8, y está en la 7. **Falta la revisión del autor.** Sigue la ruta 8, Cadenas (sección 51).
+- [ ] **Ruta 7, Técnicas de diseño:** escrita entera, secciones 42 a 50 (63 lecciones y 9 retos), el 2026-12-23. Cambia una lección anterior: la 41.5, «El viajante», decía que la programación dinámica estaba en la ruta 8, y está en la 7. **Falta la revisión del autor.**
+- [ ] **Ruta 8, Cadenas:** escrita entera, secciones 51 a 55 (27 lecciones y 5 retos), el 2026-12-25. No cambia ninguna lección de las rutas 1 a 7. **Falta la revisión del autor.**
+- [ ] **Ruta 9, Patrones de entrevista:** escrita entera, secciones 56 a 67 (69 lecciones y 12 retos), el 2026-12-25. No cambia ninguna lección de las rutas 1 a 8. **Falta la revisión del autor.**
+- [ ] **Ruta 10, Más allá:** escrita entera, secciones 68 a 73 (39 lecciones y 6 retos), el 2026-12-25. No cambia ninguna lección de las rutas 1 a 9. **Falta la revisión del autor.**
+- [ ] **Ruta 11, Proyectos:** escrita entera, secciones 74 a 83, los 10 proyectos (con un reto cada uno), el 2026-12-25. Cada proyecto vive en `src/proyectos/proyecto-N` (órdenes, pruebas, solución en Python, TypeScript y Java, y archivos de ejemplo) y se baja en `.zip` en los ocho lenguajes. `npm run proyectos` ejecuta las tres soluciones contra las pruebas. No cambia ninguna lección de las rutas 1 a 10. **Falta la revisión del autor.**
+- [ ] **Ruta 12, Entrevistas y siguiente paso:** escrita entera, secciones 84 a 88 (25 lecciones y 5 retos), el 2026-12-25. Trae 80 tarjetas (`src/tarjetas/`), simulacros con reloj, dos planes de estudio (`src/data/plan.ts`) y el banco de problemas. No cambia ninguna lección de las rutas 1 a 11. **Falta la revisión del autor.**
+- [ ] **Banco y páginas** (2026-12-25): 150 problemas en `src/problemas/` (50 fáciles, 70 medios y 30 difíciles), con repaso a los 1, 3, 7, 14 y 30 días. `npm run problemas` pasa las pruebas a las 150 soluciones en los 8 lenguajes (1200 programas). Hechas `/problemas`, `/glosario`, `/costos`, `/progreso`, `/buscar`, el buscador de la barra lateral (como en las otras webs, con la tecla `/`), la 404, los `.zip` por sección, `robots.txt` y la imagen para compartir. **Falta la revisión del autor.**
 - [ ] Primera entrega: secciones **4, 18, 25 y 34** (30 lecciones y 4 retos), con sus problemas y páginas.
 - [ ] Publicar y seguir con las rutas en orden, de la 1 a la 12. Lo que falte aparece como «próximamente».
 
 ## Por comprobar
 
-- [ ] Pyodide en la página: peso, tiempo de carga y límites.
+- [x] Pyodide en la página (2026-12-25): unos 13,5 MB sin comprimir, solo al ejecutar Python; menos de 3 s en local la primera vez y menos de 1 s después. Corta a los 5 s un ciclo sin fin. Falta medirlo con internet real.
 - [ ] Nombre libre en Cloudflare Pages.
 - [x] Datos históricos de Al-Juarismi y de Dijkstra, comprobados al escribir la sección 0.

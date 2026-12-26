@@ -1,0 +1,118 @@
+---
+minutos: 10
+resumen: "Lo contrario de los prefijos. Mil cambios sobre tramos enteros, con dos toques cada uno."
+preguntas:
+  - pregunta: "¿Cuántas casillas se tocan para sumar 5 del 10 al 90?"
+    opciones:
+      - texto: "Dos"
+        bien: true
+      - texto: "Ochenta y una"
+      - texto: "Una"
+    explica: "La 10 y la 91."
+  - pregunta: "¿Cómo se recupera el resultado?"
+    opciones:
+      - texto: "Restando los vecinos"
+      - texto: "Con una suma de prefijos"
+        bien: true
+      - texto: "Ordenando"
+    explica: "Cada casilla acumula lo que empezó y no ha terminado."
+  - pregunta: "¿Cuándo no conviene?"
+    opciones:
+      - texto: "Cuando hay muchos cambios"
+      - texto: "Cuando los tramos son largos"
+      - texto: "Cuando se pregunta después de cada cambio"
+        bien: true
+    explica: "Habría que volver a acumular cada vez."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un hotel tiene habitaciones ocupadas por tramos de días. Llegan miles de reservas: «del día 3 al 40, dos personas más». Al final quieres saber **cuántas personas hay cada día**.
+
+Sumar en cada día de cada reserva es `O(reservas × días)`. Mucho trabajo repetido.
+
+## Míralo paso a paso
+
+<Dibujo id="pre-diferencias" />
+
+## La idea
+
+No apuntes cuántos hay cada día. Apunta **cuánto cambia** respecto al anterior.
+
+Una reserva del 1 al 3 con dos personas cambia algo solo en dos sitios:
+
+- el día 1 **entran** 2: +2;
+- el día **4** ya no están: −2.
+
+Entre medias no hay ningún cambio. **Dos toques**, dure lo que dure.
+
+Al final se acumula de izquierda a derecha, y sale el total de cada día.
+
+## El código
+
+<ElCodigo algoritmo="prefijo-diferencias" />
+
+| Cambio | 0 | 1 | 2 | 3 | 4 | 5 | (6) |
+|---|---|---|---|---|---|---|---|
+| +2 del 1 al 3 | | +2 | | | −2 | | |
+| +3 del 2 al 5 | | | +3 | | | | −3 |
+| −1 del 0 al 1 | −1 | | +1 | | | | |
+| **Diferencias** | −1 | 2 | 4 | 0 | −2 | 0 | −3 |
+| **Acumulado** | **−1** | **1** | **5** | **5** | **3** | **3** | |
+
+Comprueba el día 2: le tocan el +2 y el +3, pero no el −1. Total, 5. ✓
+
+## Prefijos y diferencias, frente a frente
+
+| | Prefijos | Diferencias |
+|---|---|---|
+| Muchas | **preguntas** sobre tramos | **cambios** sobre tramos |
+| Preparar | acumular antes | nada |
+| Cada operación | una resta | dos toques |
+| Al final | nada | acumular una vez |
+
+Son operaciones **opuestas**: si acumulas las diferencias de una lista, vuelve la lista.
+
+## Cuánto cuesta
+
+Con m cambios y n casillas: **`O(m + n)`**, en vez de `O(m × n)`.
+
+Si los cambios y las preguntas **se mezclan**, esto no sirve, porque habría que acumular antes de cada pregunta. Para eso están las [actualizaciones perezosas](/arboles/arboles-para-rangos/actualizaciones-perezosas).
+
+## El hueco de más
+
+El −3 del segundo cambio cae en la casilla 6, que **no existe** en el resultado. Por eso el arreglo tiene un hueco más. La otra opción es comprobar si `hasta + 1` cabe, y no escribir si no. El hueco es más limpio.
+
+## Cómo reconocerlo
+
+«Sumar x a todos los de i a j», «cuántos hay **a la vez**», «reservas», «turnos», «viajes». Si hay muchos tramos que se superponen y solo importa el resultado final, son diferencias.
+
+## Inténtalo
+
+Un autobús con un número de plazas y una lista de viajes. ¿Caben todos en cada momento?
+
+<Construyelo ejercicio="caben-en-el-bus" pide="Suma al subir y resta al bajar. Aquí quien baja en la parada 4 ya no ocupa sitio en la 4: se resta en «baja», no en «baja + 1»." />
+
+Fíjate en esa diferencia. Todo depende de si el último día **cuenta** o no. En el hotel del ejemplo, sí; en el autobús, no. Es lo primero que hay que preguntar.
+
+## Dudas frecuentes
+
+**¿Y si las posiciones llegan a mil millones?** No crees un arreglo tan grande. Guarda solo los sitios donde algo cambia, ordénalos y recórrelos. Eso es la [línea de barrido](/patrones-de-entrevista/intervalos/lineas-de-barrido).
+
+**¿Funciona en matrices?** Sí: cuatro toques por rectángulo, y acumular por filas y por columnas.
+
+<Ojo>
+
+**Se resta en `hasta + 1`, no en `hasta`.** Si restas en `hasta`, el último día se queda sin contar. Comprueba con un tramo de un solo día: +2 en el 5 y −2 en el 6.
+
+</Ojo>
+
+## En resumen
+
+- Apunta **dónde empieza** y **dónde deja** de estar.
+- Al final, **una** suma de prefijos.
+- `O(m + n)`, si las preguntas van **después** de los cambios.

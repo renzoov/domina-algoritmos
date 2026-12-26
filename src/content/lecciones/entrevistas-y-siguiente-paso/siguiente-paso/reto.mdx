@@ -1,0 +1,66 @@
+---
+titulo: "\"Reto: el último, y el primero tuyo\""
+minutos: 30
+resumen: "Inventa un problema, resuélvelo de dos maneras y enséñaselo a alguien. Ya sabes hacerlo."
+preguntas:
+  - pregunta: "¿Qué se aprende inventando un problema?"
+    opciones:
+      - texto: "A ver qué lo hace fácil, difícil o ambiguo"
+        bien: true
+      - texto: "Nada nuevo"
+      - texto: "A escribir bonito"
+    explica: "Al otro lado de la mesa todo se ve distinto."
+  - pregunta: "¿Cómo sabes que tu solución rápida es correcta?"
+    opciones:
+      - texto: "Porque lo parece"
+      - texto: "Comparándola con la lenta en miles de casos al azar"
+        bien: true
+      - texto: "Preguntando"
+    explica: "Lo has hecho en los diez proyectos."
+  - pregunta: "¿Qué haces mañana?"
+    opciones:
+      - texto: "Nada: ya está todo"
+      - texto: "Lo que elegiste en el mapa, empezando por algo pequeño"
+        bien: true
+      - texto: "Empezar la web otra vez"
+    explica: "El siguiente paso, cuanto más pequeño, mejor."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+
+Empezaste preguntando qué es un algoritmo. El último reto es que lo preguntes **tú**.
+
+## Primera parte: ¿qué camino?
+
+<Clasifica titulo="El siguiente paso de cada persona" pide="¿Qué le recomendarías primero?" opciones={["Un curso o un libro", "Problemas y simulacros", "Un proyecto", "Un concurso"]} casos={[{ texto: "Tiene una entrevista dentro de un mes y conoce la teoría", es: "Problemas y simulacros", porque: "Le falta soltura y voz, no más teoría." }, { texto: "Sabe resolver, pero quiere entender por qué funcionan las demostraciones", es: "Un curso o un libro", porque: "Roughgarden, Erickson o el 6.006 del MIT." }, { texto: "Busca su primer trabajo y no tiene nada que enseñar", es: "Un proyecto", porque: "Uno terminado, con su léeme. Se mira en dos minutos." }, { texto: "Le encanta resolver contra el reloj y quiere medirse", es: "Un concurso", porque: "Y al día siguiente, el primer problema que no le salió." }]} />
+
+## Segunda parte: tu problema
+
+1. **Mira a tu alrededor.** Repartir gastos entre amigos. Elegir qué series caben en un fin de semana. El orden de los recados. Ahí hay un algoritmo.
+2. **Escribe el enunciado** en tres líneas. Qué entra, qué sale, qué pasa si no se puede o si hay empate.
+3. **Dos ejemplos** y un caso borde, hechos a mano.
+4. **La fuerza bruta.** Seguro que es correcta.
+5. **La buena**, con su costo.
+6. **Enfréntalas** con mil casos pequeños al azar.
+7. **Dáselo a alguien.** Apunta lo que pregunte: es lo que faltaba en tu enunciado.
+
+**Pista 1.** Si no se te ocurre nada, cambia una sola regla de un problema del [banco](/problemas). ¿Y si el agua atrapada pudiera salir por un agujero?
+
+**Pista 2.** Si no encuentras una solución rápida, quizá no la haya. Ya sabes [qué hacer entonces](/mas-alla/problemas-dificiles/que-hacer-ante-un-problema-dificil).
+
+## Lo que te llevas de todo esto
+
+No son los cientos de algoritmos. Son cinco preguntas:
+
+- ¿Qué me piden **exactamente**?
+- ¿Cuál es la solución más **tonta** que funciona?
+- ¿Qué trabajo se **repite**?
+- ¿Cuánto **cuesta**?
+- ¿Cómo sé que está **bien**?
+
+Con ellas se empieza cualquier problema, también los que nadie ha resuelto.
+
+## Gracias
+
+Por llegar hasta aquí. Doce rutas son muchas tardes. Si algo te ayudó, pásaselo a alguien que esté empezando. Y si encontraste un error, avísame con el enlace de abajo: la próxima persona lo agradecerá.
+
+Todo encaja, punto por punto.

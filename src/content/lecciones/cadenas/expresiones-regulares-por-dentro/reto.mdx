@@ -1,0 +1,81 @@
+---
+titulo: "Reto: tu propio motor"
+minutos: 30
+resumen: "Un motor de expresiones regulares con punto y asterisco, que además no se atasque."
+preguntas:
+  - pregunta: "¿Qué memoria usa un autómata determinista al leer?"
+    opciones:
+      - texto: "Un estado"
+        bien: true
+      - texto: "Todo el texto"
+      - texto: "Un estado por letra"
+    explica: "Por eso puede leer textos sin fin."
+  - pregunta: "¿Qué hace la barra en una expresión regular?"
+    opciones:
+      - texto: "Una detrás de otra"
+      - texto: "Una u otra"
+        bien: true
+      - texto: "Cero o más veces"
+    explica: "a|b es a o b."
+  - pregunta: "En un no determinista, ¿qué pasa si dos caminos llegan al mismo estado?"
+    opciones:
+      - texto: "Se cuentan dos"
+      - texto: "Se rechaza"
+      - texto: "Se siguen como uno solo"
+        bien: true
+    explica: "Desde ahí les pasará lo mismo."
+  - pregunta: "¿Cuál encaja solo con un texto que sea entero de cifras?"
+    opciones:
+      - texto: "\\d+"
+      - texto: "^\\d+$"
+        bien: true
+      - texto: "\\d*"
+    explica: "Sin los extremos basta con que haya cifras en algún sitio."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Ya sabes qué hay dentro. Es hora de construir uno.
+
+## Primera parte
+
+<Clasifica titulo="¿Se puede con una expresión regular?" pide="Recuerda qué no puede hacer un autómata: contar sin límite y recordar textos." opciones={["Sí", "Mejor otra cosa"]} casos={[{ texto: "Comprobar que una matrícula son cuatro cifras y tres letras.", es: "Sí", porque: "Una cantidad fija de cada cosa." }, { texto: "Comprobar que cada etiqueta de un documento HTML está bien cerrada, a cualquier profundidad.", es: "Mejor otra cosa", porque: "Hay partes dentro de partes: hace falta una pila." }, { texto: "Encontrar todas las palabras que empiezan por mayúscula.", es: "Sí", porque: "Una mayúscula y después letras." }, { texto: "Saber si un texto contiene la palabra «error».", es: "Mejor otra cosa", porque: "Es un texto fijo: la función de buscar es más rápida y más clara." }, { texto: "Calcular el resultado de (2 + 3) × 4.", es: "Mejor otra cosa", porque: "Hay que respetar paréntesis y operar: dos pilas, o un árbol." }]} />
+
+## Segunda parte
+
+Escribe `encaja(expresion, texto)`. Solo hay dos signos especiales: el **punto**, que es una letra cualquiera, y el **asterisco**, que es cero o más de **lo que tiene justo delante**. El texto entero tiene que encajar.
+
+Es un problema muy famoso en las entrevistas, y tiene fama de difícil. Se vuelve corto si haces la pregunta adecuada.
+
+**Pista 1.** Define `f(i, j)`: ¿encaja la expresión desde i con el texto desde j? La respuesta es f(0, 0). Si la expresión se acabó, solo encaja si el texto también.
+
+**Pista 2.** Mira si **detrás** de la letra i viene un asterisco. Si no viene, la primera letra tiene que encajar, y se sigue con f(i + 1, j + 1).
+
+**Pista 3.** Si viene, hay dos caminos:
+- **Cero veces**: olvida la letra y el asterisco. f(i + 2, j).
+- **Una más**: si la letra encaja, gástala y quédate en el mismo sitio. f(i, j + 1).
+
+<Construyelo ejercicio="punto-y-asterisco" pide="Escribe f con esas tres reglas. La última prueba tiene truco: sin memoria, no acabará nunca." />
+
+Con «a*a» y «aaa»:
+
+| Se pregunta | Qué hace |
+|---|---|
+| f(a*a, aaa) | Cero veces: f(a, aaa). No: sobran dos |
+| | Una más: f(a*a, aa) |
+| f(a*a, aa) | Cero veces: f(a, aa). No. Una más: f(a*a, a) |
+| f(a*a, a) | Cero veces: f(a, a). **Sí** |
+
+## La última prueba
+
+«a*a*a*…b» con 40 aes. Es el retroceso catastrófico, y te acaba de pasar a ti. Pero ¿cuántas preguntas **distintas** hay? Una por cada i y cada j: 22 × 41, unas 900. Las demás son repetidas.
+
+Guarda cada respuesta y todo se arregla. Es [memoización](/tecnicas-de-diseno/programacion-dinamica/memoizacion), y el costo pasa de exponencial a **`O(n × m)`**. Lo mismo que cuesta seguir un conjunto de estados, y no es casualidad: **cada i es un estado del autómata**.
+
+## Lo que te llevas
+
+- **Estados y flechas** reconocen formas con memoria fija.
+- Las expresiones regulares **se compilan** a eso.
+- Seguir todos los caminos **a la vez** es lineal. De uno en uno, puede ser exponencial.
+
+Ya sabes buscar en los textos y describirlos. Falta una cosa: **que ocupen menos**. La próxima sección encoge textos y los recupera sin perder ni una letra.

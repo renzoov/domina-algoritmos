@@ -1,0 +1,86 @@
+%% python
+def equilibrado(arbol):
+    def altura(i):                          # -2 quiere decir «ya no está equilibrado»
+        if i >= len(arbol) or arbol[i] is None:
+            return -1
+        a, b = altura(2 * i + 1), altura(2 * i + 2)
+        return -2 if a == -2 or b == -2 or abs(a - b) > 1 else 1 + max(a, b)
+
+    return altura(0) != -2
+%% javascript
+function equilibrado(arbol) {
+  const altura = (i) => { // -2 quiere decir «ya no está equilibrado»
+    if (arbol[i] == null) return -1;
+    const a = altura(2 * i + 1), b = altura(2 * i + 2);
+    return a === -2 || b === -2 || Math.abs(a - b) > 1 ? -2 : 1 + Math.max(a, b);
+  };
+  return altura(0) !== -2;
+}
+%% typescript
+function equilibrado(arbol: (number | null)[]): boolean {
+  const altura = (i: number): number => {   // -2 quiere decir «ya no está equilibrado»
+    if (arbol[i] == null) return -1;
+    const a = altura(2 * i + 1), b = altura(2 * i + 2);
+    return a === -2 || b === -2 || Math.abs(a - b) > 1 ? -2 : 1 + Math.max(a, b);
+  };
+  return altura(0) !== -2;
+}
+%% java
+static boolean equilibrado(Integer[] arbol) {
+    return altura(arbol, 0) != -2;
+}
+
+// -2 quiere decir «ya no está equilibrado»
+static int altura(Integer[] arbol, int i) {
+    if (i >= arbol.length || arbol[i] == null) return -1;
+    int a = altura(arbol, 2 * i + 1), b = altura(arbol, 2 * i + 2);
+    return a == -2 || b == -2 || Math.abs(a - b) > 1 ? -2 : 1 + Math.max(a, b);
+}
+%% csharp
+static bool Equilibrado(int?[] arbol)
+{
+    int Altura(int i)                       // -2 quiere decir «ya no está equilibrado»
+    {
+        if (i >= arbol.Length || arbol[i] is null) return -1;
+        int a = Altura(2 * i + 1), b = Altura(2 * i + 2);
+        return a == -2 || b == -2 || Math.Abs(a - b) > 1 ? -2 : 1 + Math.Max(a, b);
+    }
+    return Altura(0) != -2;
+}
+%% go
+func equilibrado(arbol []*int) bool {
+	var altura func(i int) int // -2 quiere decir «ya no está equilibrado»
+	altura = func(i int) int {
+		if i >= len(arbol) || arbol[i] == nil {
+			return -1
+		}
+		a, b := altura(2*i+1), altura(2*i+2)
+		if a == -2 || b == -2 || max(a, b)-min(a, b) > 1 {
+			return -2
+		}
+		return 1 + max(a, b)
+	}
+	return altura(0) != -2
+}
+%% rust
+fn equilibrado(arbol: &[Option<i32>]) -> bool {
+    // None quiere decir «no está equilibrado»: el ? lo pasa hacia arriba
+    fn altura(arbol: &[Option<i32>], i: usize) -> Option<i32> {
+        if arbol.get(i).copied().flatten().is_none() {
+            return Some(-1);
+        }
+        let (a, b) = (altura(arbol, 2 * i + 1)?, altura(arbol, 2 * i + 2)?);
+        ((a - b).abs() <= 1).then_some(1 + a.max(b))
+    }
+    altura(arbol, 0).is_some()
+}
+%% php
+function equilibrado(array $arbol): bool {
+    $altura = function (int $i) use (&$altura, $arbol): int { // -2: ya no está equilibrado
+        if (!isset($arbol[$i])) return -1;
+        $a = $altura(2 * $i + 1);
+        $b = $altura(2 * $i + 2);
+        return $a === -2 || $b === -2 || abs($a - $b) > 1 ? -2 : 1 + max($a, $b);
+    };
+    return $altura(0) !== -2;
+}

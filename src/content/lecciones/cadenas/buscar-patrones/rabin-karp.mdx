@@ -1,0 +1,123 @@
+---
+minutos: 11
+resumen: "Convertir cada ventana en un número y comparar números. El truco es calcular el siguiente sin empezar de nuevo."
+preguntas:
+  - pregunta: "Al mover la ventana un puesto, ¿cómo se calcula la huella nueva?"
+    opciones:
+      - texto: "Sumando otra vez todas las letras"
+      - texto: "Quitando la que sale y añadiendo la que entra"
+        bien: true
+      - texto: "Ordenando las letras"
+    explica: "Por eso cuesta O(1) por ventana."
+  - pregunta: "Las huellas son iguales. ¿Seguro que los textos también?"
+    opciones:
+      - texto: "Sí, siempre"
+      - texto: "No: hay que compararlos"
+        bien: true
+      - texto: "Solo si miden lo mismo"
+    explica: "Hay más textos que huellas: alguna se repite."
+  - pregunta: "¿En qué destaca?"
+    opciones:
+      - texto: "En buscar muchos patrones del mismo largo a la vez"
+        bien: true
+      - texto: "En no usar multiplicaciones"
+      - texto: "En tener el mejor peor caso"
+    explica: "Cada ventana se busca en un conjunto de huellas."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Comparar dos textos de mil letras cuesta hasta mil pasos. Comparar dos **números** cuesta uno. ¿Y si cada trozo del texto tuviera su número?
+
+## Míralo paso a paso
+
+Con cifras se ve mejor. Prueba después con «926»: hay una sorpresa.
+
+<Dibujo id="pat-rabin" />
+
+## La idea
+
+La **huella** de un texto es un número calculado a partir de sus letras. Es una [función hash](/estructuras-lineales/tablas-hash/funciones-hash). La búsqueda queda así:
+
+1. Calcula la huella del patrón.
+2. Calcula la huella de cada ventana del texto, de m letras.
+3. Si son **distintas**, los textos también lo son. Se pasa a la siguiente.
+4. Si son **iguales**, quizá lo sean. Se comprueba letra a letra.
+
+Dicho así no se gana nada: calcular cada huella cuesta m pasos. El truco de Rabin y Karp es que la huella **rueda**: la de una ventana sale de la anterior en un solo paso.
+
+Mira los números 314 y 141, dos ventanas seguidas de «3141592653»:
+
+- Quita el 3, que vale 300: 314 − 300 = 14.
+- Corre un puesto a la izquierda: 14 × 10 = 140.
+- Añade el 1 que entra: 140 + 1 = **141**.
+
+Tres operaciones, mida lo que mida la ventana.
+
+Con letras es igual, pero en vez de base 10 se usa base 256, porque cada letra es un código de 0 a 255. Y como saldrían números enormes, se trabaja siempre con el **resto** de dividir por un número primo. Es la [aritmética modular](/tecnicas-de-diseno/algoritmos-con-numeros/aritmetica-modular).
+
+## El código
+
+<ElCodigo algoritmo="patron-rabin" />
+
+`alta` es lo que vale la letra de más a la izquierda: BASE elevado a m − 1. Hace falta para quitarla. Se calcula una vez.
+
+En el dibujo, con cifras, base 10 y resto entre 13, la huella de 265 es 5:
+
+| Ventana | 314 | 141 | 415 | 159 | 592 | 926 | 265 |
+|---|---|---|---|---|---|---|---|
+| Huella | 2 | 11 | 12 | 3 | 7 | 3 | **5** |
+
+Con siete ventanas, solo se ha comparado letra a letra **una**.
+
+## Las falsas alarmas
+
+Busca 926, con huella 3. La ventana 159 también tiene huella 3. Son distintas, pero su resto coincide: es una **colisión**. Por eso, con huellas iguales, hay que comprobar.
+
+Con 13 restos posibles, una de cada 13 ventanas dará una falsa alarma. Con un primo de mil millones, una de cada mil millones. **El primo grande es lo que hace rápido el algoritmo.**
+
+## Cuánto cuesta
+
+| Caso | Tiempo |
+|---|---|
+| Lo normal | O(n + m) |
+| Todo son colisiones | O(n × m) |
+
+El peor caso se puede provocar si alguien conoce tu base y tu primo. La defensa es elegir la base **al azar** al arrancar el programa.
+
+## Dónde gana
+
+Para un solo patrón, KMP da más garantías. Rabin-Karp brilla en otras cosas:
+
+- **Muchos patrones del mismo largo.** Guarda sus huellas en un conjunto. Cada ventana se busca en `O(1)`, haya 10 patrones o 10 000.
+- **Copias entre documentos.** Se comparan las huellas de los trozos de los dos textos.
+- **Trozos que se repiten** dentro del mismo texto.
+- **Imágenes**: la huella también rueda en dos dimensiones.
+
+## Inténtalo
+
+<Construyelo ejercicio="trozos-repetidos" pide="Recorre las ventanas de k letras y cuenta cuántas veces sale cada una. Puedes usar el propio trozo como clave." />
+
+Guardar cada trozo entero cuesta k por ventana. Con huellas que ruedan sería 1. Con k = 4 no se nota; con k = 10 000, muchísimo.
+
+## Dudas frecuentes
+
+**¿Puedo fiarme de la huella y no comprobar?** Con un primo enorme, o con dos huellas a la vez, el riesgo es minúsculo y a veces se acepta. Entonces el algoritmo es rápido siempre, y **casi** siempre correcto. Volverás a ver ese cambio en la ruta 10.
+
+**¿Por qué un primo?** Porque reparte mejor los restos. Con 256 de base y 256 de divisor, la huella sería solo la última letra.
+
+<Ojo>
+
+**Al restar, el número puede quedar negativo.** En muchos lenguajes, −3 % 13 es −3, no 10. Suma el primo antes de sacar el resto. Y cuida el **desbordamiento**: con un primo de mil millones, el producto necesita 64 bits.
+
+</Ojo>
+
+## En resumen
+
+- Compara **números** en vez de textos.
+- La huella **rueda**: sale una letra y entra otra.
+- Huellas iguales es «quizá»: siempre **se comprueba**.

@@ -1,0 +1,100 @@
+%% python
+def mayoria(votos):
+    candidato, ventaja = None, 0
+    for v in votos:
+        if ventaja == 0:
+            candidato = v
+        ventaja += 1 if v == candidato else -1  # cada voto en contra anula uno a favor
+    # El que queda es el único posible, pero hay que contarlo
+    return candidato if votos.count(candidato) * 2 > len(votos) else None
+%% javascript
+function mayoria(votos) {
+  let candidato = null, ventaja = 0;
+  for (const v of votos) {
+    if (ventaja === 0) candidato = v;
+    ventaja += v === candidato ? 1 : -1; // cada voto en contra anula uno a favor
+  }
+  // El que queda es el único posible, pero hay que contarlo
+  return votos.filter((v) => v === candidato).length * 2 > votos.length ? candidato : null;
+}
+%% typescript
+function mayoria(votos: string[]): string | null {
+  let candidato: string | null = null, ventaja = 0;
+  for (const v of votos) {
+    if (ventaja === 0) candidato = v;
+    ventaja += v === candidato ? 1 : -1;    // cada voto en contra anula uno a favor
+  }
+  // El que queda es el único posible, pero hay que contarlo
+  return votos.filter((v) => v === candidato).length * 2 > votos.length ? candidato : null;
+}
+%% java
+static String mayoria(String[] votos) {
+    String candidato = null;
+    int ventaja = 0, n = 0;
+    for (String v : votos) {
+        if (ventaja == 0) candidato = v;
+        ventaja += v.equals(candidato) ? 1 : -1;    // cada voto en contra anula uno a favor
+    }
+    for (String v : votos) if (v.equals(candidato)) n++;
+    return n * 2 > votos.length ? candidato : null; // era el único posible: se comprueba
+}
+%% csharp
+static string Mayoria(string[] votos)
+{
+    string candidato = null;
+    int ventaja = 0;
+    foreach (string v in votos)
+    {
+        if (ventaja == 0) candidato = v;
+        ventaja += v == candidato ? 1 : -1; // cada voto en contra anula uno a favor
+    }
+    // El que queda es el único posible, pero hay que contarlo
+    return votos.Count(v => v == candidato) * 2 > votos.Length ? candidato : null;
+}
+%% go
+func mayoria(votos []string) *string {
+	candidato, ventaja, n := "", 0, 0
+	for _, v := range votos {
+		if ventaja == 0 {
+			candidato = v
+		}
+		if v == candidato {
+			ventaja++
+		} else {
+			ventaja-- // cada voto en contra anula uno a favor
+		}
+	}
+	for _, v := range votos {
+		if v == candidato {
+			n++
+		}
+	}
+	if n*2 > len(votos) { // era el único posible: se comprueba
+		return &candidato
+	}
+	return nil
+}
+%% rust
+fn mayoria(votos: &[&str]) -> Option<String> {
+    let (mut candidato, mut ventaja) = (*votos.first()?, 0);
+    for &v in votos {
+        if ventaja == 0 {
+            candidato = v;
+        }
+        ventaja += if v == candidato { 1 } else { -1 }; // cada voto en contra anula uno a favor
+    }
+    // El que queda es el único posible, pero hay que contarlo
+    let n = votos.iter().filter(|&&v| v == candidato).count();
+    (n * 2 > votos.len()).then(|| candidato.to_string())
+}
+%% php
+function mayoria(array $votos): ?string {
+    $candidato = null;
+    $ventaja = 0;
+    foreach ($votos as $v) {
+        if ($ventaja === 0) $candidato = $v;
+        $ventaja += $v === $candidato ? 1 : -1; // cada voto en contra anula uno a favor
+    }
+    // El que queda es el único posible, pero hay que contarlo
+    return count(array_keys($votos, $candidato, true)) * 2 > count($votos) ? $candidato : null;
+}

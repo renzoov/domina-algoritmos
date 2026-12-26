@@ -1,0 +1,102 @@
+---
+minutos: 16
+resumen: "De fichas a bytes, de bytes a bits, y un archivo que se explica a sí mismo. Aquí se junta todo."
+preguntas:
+  - pregunta: "¿Para qué es el byte de marca?"
+    opciones:
+      - texto: "Dice cuáles de las 8 fichas siguientes son copias"
+        bien: true
+      - texto: "Es la firma del archivo"
+      - texto: "Guarda el largo"
+    explica: "Un bit por ficha."
+  - pregunta: "¿Por qué se guarda cuántos bytes hay, si están los bits?"
+    opciones:
+      - texto: "Porque el último byte lleva relleno y se leerían símbolos de más"
+        bien: true
+      - texto: "Por si acaso"
+      - texto: "Para la firma"
+    explica: "Hay que saber cuándo parar."
+  - pregunta: "¿Para qué sirve la firma del principio?"
+    opciones:
+      - texto: "Para cifrar"
+      - texto: "Para saber si el archivo es de los nuestros"
+        bien: true
+      - texto: "Para que ocupe menos"
+    explica: "Casi todos los formatos la llevan."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+Tienes fichas en memoria. En el archivo solo hay bytes, sin comas ni paréntesis. Y quien lo abra mañana no tiene tus variables: **todo** lo que haga falta para deshacerlo tiene que ir dentro.
+
+## Paso 1: fichas a bytes
+
+Un byte suelto y el principio de una copia son iguales a la vista. Hace falta **un bit** que los distinga. Se agrupan de ocho en ocho, con un byte de **marca** delante:
+
+- bit a 0: byte suelto, ocupa uno.
+- bit a 1: copia, ocupa dos.
+
+Los dos bytes de la copia son la distancia y el largo pegados. Con (7,4), de abracadabra: distancia 7 − 1 = 6, largo 4 − 3 = 1. Pegados, 6 × 16 + 1 = 97: los bytes `00 61`.
+
+Se resta 1 a la distancia porque la 0 no existe, y 3 al largo porque nunca es menor. Así se aprovechan los 16 bits enteros.
+
+## Paso 2: bytes a bits
+
+El resultado pasa por Huffman. Delante va lo necesario para deshacerlo:
+
+| Trozo | Bytes |
+|---|---|
+| Firma `DA1` | 3 |
+| Cuántos bytes salen de Huffman | 4 |
+| Cuántos símbolos hay, menos uno | 1 |
+| Por símbolo: el byte y su largo | 2 cada uno |
+| Los bits | lo que ocupen |
+
+«Menos uno» porque puede haber 256 símbolos y en un byte solo cabe hasta 255. Y nunca hay cero.
+
+Los bits se escriben de ocho en ocho. Si al final faltan, se rellena con ceros. Por eso hay que guardar **cuántos** bytes salen: sin eso, el relleno se leería como un símbolo más.
+
+## El código
+
+<Parte proyecto="proyecto-5" parte="junta" />
+
+Para descifrar se lee bit a bit. En cuanto lo que llevas **es** un código, ya tienes el byte. No hay dudas: ningún código es el principio de otro.
+
+## Míralo
+
+<Consola proyecto="proyecto-5" prueba="4-junta" />
+
+El primero empieza por `444131`: es «DA1» en hexadecimal. Y sale **más largo** que «abracadabra»: 26 bytes contra 11. La cabecera no compensa en algo tan pequeño. Con sesenta aes, 21 bytes.
+
+## Tu turno
+
+`comprime` y `descomprime`. Prueba 4. Después, `guarda`, `abre` e `iguales`, que son lo mismo con archivos: prueba 5.
+
+Hazlo por capas y comprueba cada una antes de seguir:
+
+1. `bytes_a_lz(lz_a_bytes(x)) = x`
+2. `bytes_a_huff(huff_a_bytes(x)) = x`
+3. `descomprime(comprime(x)) = x`
+
+Si falla la tercera y las dos primeras están bien, solo puede ser el pegamento.
+
+## Dudas frecuentes
+
+**¿Por qué un texto de ceros y unos, y no bits de verdad?** Porque se entiende y se depura. Es lento. Cuando funcione, cámbialo por un número al que le vas metiendo bits por la derecha, como hace ya la versión de Java.
+
+**¿Y si alguien abre un archivo que no es?** La firma lo delata: se avisa y no se toca nada. ¿Y uno nuestro, pero **estropeado**? No nos enteraríamos. ZIP guarda además una suma de comprobación, la CRC. Es un buen añadido.
+
+<Ojo>
+
+**El archivo vacío.** Cero bytes, cero símbolos. Escribe un cuatro veces cero y para. Si no lo tratas aparte, algo dividirá entre cero o pedirá el primero de una lista vacía.
+
+</Ojo>
+
+## En resumen
+
+- Un **bit** distingue byte suelto de copia.
+- El archivo lleva **dentro** lo que hace falta para deshacerlo.
+- Comprueba **capa a capa**.

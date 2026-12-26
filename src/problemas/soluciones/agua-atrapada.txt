@@ -1,0 +1,125 @@
+%% python
+def agua_atrapada(alturas):
+    i, j = 0, len(alturas) - 1
+    izq = der = agua = 0
+    while i < j:
+        if alturas[i] < alturas[j]:         # manda el lado más bajo
+            izq = max(izq, alturas[i])
+            agua += izq - alturas[i]
+            i += 1
+        else:
+            der = max(der, alturas[j])
+            agua += der - alturas[j]
+            j -= 1
+    return agua
+%% javascript
+function aguaAtrapada(alturas) {
+  let i = 0, j = alturas.length - 1, izq = 0, der = 0, agua = 0;
+  while (i < j) {
+    if (alturas[i] < alturas[j]) { // manda el lado más bajo
+      izq = Math.max(izq, alturas[i]);
+      agua += izq - alturas[i++];
+    } else {
+      der = Math.max(der, alturas[j]);
+      agua += der - alturas[j--];
+    }
+  }
+  return agua;
+}
+%% typescript
+function aguaAtrapada(alturas: number[]): number {
+  let i = 0, j = alturas.length - 1, izq = 0, der = 0, agua = 0;
+  while (i < j) {
+    if (alturas[i] < alturas[j]) {          // manda el lado más bajo
+      izq = Math.max(izq, alturas[i]);
+      agua += izq - alturas[i++];
+    } else {
+      der = Math.max(der, alturas[j]);
+      agua += der - alturas[j--];
+    }
+  }
+  return agua;
+}
+%% java
+static int aguaAtrapada(int[] alturas) {
+    int i = 0, j = alturas.length - 1, izq = 0, der = 0, agua = 0;
+    while (i < j) {
+        if (alturas[i] < alturas[j]) {      // manda el lado más bajo
+            izq = Math.max(izq, alturas[i]);
+            agua += izq - alturas[i++];
+        } else {
+            der = Math.max(der, alturas[j]);
+            agua += der - alturas[j--];
+        }
+    }
+    return agua;
+}
+%% csharp
+static int AguaAtrapada(int[] alturas)
+{
+    int i = 0, j = alturas.Length - 1, izq = 0, der = 0, agua = 0;
+    while (i < j)
+    {
+        if (alturas[i] < alturas[j])        // manda el lado más bajo
+        {
+            izq = Math.Max(izq, alturas[i]);
+            agua += izq - alturas[i++];
+        }
+        else
+        {
+            der = Math.Max(der, alturas[j]);
+            agua += der - alturas[j--];
+        }
+    }
+    return agua;
+}
+%% go
+func aguaAtrapada(alturas []int) int {
+	i, j := 0, len(alturas)-1
+	izq, der, agua := 0, 0, 0
+	for i < j {
+		if alturas[i] < alturas[j] { // manda el lado más bajo
+			izq = max(izq, alturas[i])
+			agua += izq - alturas[i]
+			i++
+		} else {
+			der = max(der, alturas[j])
+			agua += der - alturas[j]
+			j--
+		}
+	}
+	return agua
+}
+%% rust
+fn agua_atrapada(alturas: &[i32]) -> i32 {
+    let (mut i, mut j) = (0, alturas.len().saturating_sub(1));
+    let (mut izq, mut der, mut agua) = (0, 0, 0);
+    while i < j {
+        if alturas[i] < alturas[j] {        // manda el lado más bajo
+            izq = izq.max(alturas[i]);
+            agua += izq - alturas[i];
+            i += 1;
+        } else {
+            der = der.max(alturas[j]);
+            agua += der - alturas[j];
+            j -= 1;
+        }
+    }
+    agua
+}
+%% php
+function aguaAtrapada(array $alturas): int {
+    $i = 0;
+    $j = count($alturas) - 1;
+    $izq = $der = $agua = 0;
+    while ($i < $j) {
+        if ($alturas[$i] < $alturas[$j]) {  // manda el lado más bajo
+            $izq = max($izq, $alturas[$i]);
+            $agua += $izq - $alturas[$i++];
+        } else {
+            $der = max($der, $alturas[$j]);
+            $agua += $der - $alturas[$j--];
+        }
+    }
+    return $agua;
+}

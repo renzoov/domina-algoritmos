@@ -1,0 +1,17 @@
+{
+  "titulo": "Compresor de archivos",
+  "resumen": "Comprime cualquier archivo con LZ77 y Huffman, lo recupera sin perder un bit y se compara con gzip.",
+  "ordenes": [
+    { "nombre": "bytes", "uso": "bytes texto…", "que": "los bytes del texto en UTF-8, en hexadecimal" },
+    { "nombre": "huffman", "uso": "huffman texto…", "que": "de cada byte, cuántas veces sale y su código; al final, los bits de antes y de después" },
+    { "nombre": "lz77", "uso": "lz77 texto…", "que": "el texto en letras sueltas y copias (distancia,largo)" },
+    { "nombre": "comprime", "uso": "comprime texto…", "que": "el texto comprimido con todo, en hexadecimal" },
+    { "nombre": "descomprime", "uso": "descomprime hexadecimal", "que": "el texto original" },
+    { "nombre": "guarda", "uso": "guarda archivo destino", "que": "comprime un archivo y contesta los bytes de antes y de después" },
+    { "nombre": "abre", "uso": "abre archivo destino", "que": "descomprime un archivo" },
+    { "nombre": "iguales", "uso": "iguales archivo archivo", "que": "si los dos tienen exactamente los mismos bytes" },
+    { "nombre": "etapas", "uso": "etapas archivo", "que": "cuánto ocupa solo con LZ77, solo con Huffman y con los dos" },
+    { "nombre": "azar", "uso": "azar semilla n", "que": "comprime y recupera n trozos inventados, y comprueba que vuelven iguales" },
+    { "nombre": "gzip", "uso": "gzip archivo", "que": "compara tamaño y tiempo con el gzip de tu lenguaje" }
+  ]
+}

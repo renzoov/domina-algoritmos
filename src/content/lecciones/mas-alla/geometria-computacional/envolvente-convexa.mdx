@@ -1,0 +1,114 @@
+---
+minutos: 13
+resumen: "La goma elástica alrededor de unos clavos. Ordenar y una pila bastan."
+preguntas:
+  - pregunta: "¿Qué es la envolvente convexa?"
+    opciones:
+      - texto: "La figura más pequeña sin entrantes que contiene todos los puntos"
+        bien: true
+      - texto: "El círculo que los rodea"
+      - texto: "El camino más corto que pasa por todos"
+    explica: "La forma que toma una goma elástica soltada alrededor."
+  - pregunta: "¿Cuándo se quita el último punto de la pila?"
+    opciones:
+      - texto: "Cuando está lejos"
+      - texto: "Cuando para llegar al nuevo no se gira a la izquierda en él"
+        bien: true
+      - texto: "Cuando está repetido"
+    explica: "Se quedaba hacia dentro."
+  - pregunta: "¿Qué parte cuesta más?"
+    opciones:
+      - texto: "Ordenar los puntos"
+        bien: true
+      - texto: "Recorrer la pila"
+      - texto: "Las dos lo mismo"
+    explica: "Cada punto entra y sale de la pila una vez como mucho."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Siete árboles y quieres **una valla** que los encierre a todos, gastando lo menos posible. ¿En cuáles hace esquina?
+
+Imagina cada árbol como un clavo y suelta una **goma elástica** alrededor. La forma que toma es la **envolvente convexa**.
+
+## Míralo paso a paso
+
+<Dibujo id="geo-envolvente" />
+
+## La idea
+
+Recorre la valla en sentido contrario a las agujas del reloj. En cada esquina se gira **a la izquierda**. Siempre. Si en alguna se gira a la derecha, esa esquina está hundida: sobra.
+
+1. **Ordena** los puntos de izquierda a derecha.
+2. Haz la mitad **de abajo**: añade los puntos uno a uno a una pila.
+3. Antes de añadir, mira los dos últimos y el nuevo. ¿No se gira a la izquierda? **Quita el último**. Y vuelve a mirar.
+4. Haz la mitad **de arriba** igual, recorriendo al revés.
+5. Junta las dos.
+
+Es la [pila monótona](/patrones-de-entrevista/pila-y-cola-monotonas/pila-monotona) de las entrevistas, con «gira a la izquierda» en lugar de «es menor».
+
+## El código
+
+<ElCodigo algoritmo="geo-envolvente" />
+
+La mitad de abajo, paso a paso:
+
+| Llega | Pila antes | Se quita | Pila después |
+|---|---|---|---|
+| 0,1 | | | 0,1 |
+| 1,4 | 0,1 | | 0,1 · 1,4 |
+| 2,0 | 0,1 · 1,4 | 1,4 | 0,1 · 2,0 |
+| 2,2 | 0,1 · 2,0 | | 0,1 · 2,0 · 2,2 |
+| 4,2 | 0,1 · 2,0 · 2,2 | 2,2 | 0,1 · 2,0 · 4,2 |
+| 5,4 | 0,1 · 2,0 · 4,2 | | 0,1 · 2,0 · 4,2 · 5,4 |
+| 6,1 | 0,1 · 2,0 · 4,2 · 5,4 | 5,4 y 4,2 | 0,1 · 2,0 · **6,1** |
+
+En la última fila se quitan **dos** seguidos. Por eso es un «mientras», y no un «si».
+
+## Por qué es correcto
+
+Un punto que se quita está **por encima** de la línea entre su anterior y el nuevo. Esa línea forma parte de cualquier valla posible o la valla va aún más abajo. En los dos casos, el punto queda dentro: nunca volverá a ser esquina de la mitad de abajo.
+
+## Cuánto cuesta
+
+Ordenar, `O(n log n)`. La pila, `O(n)`: cada punto entra una vez y sale una vez como mucho. Total, **`O(n log n)`**.
+
+Y no se puede hacer mejor en general: con una envolvente rapidísima podrías **ordenar números** más deprisa de lo posible. Se ponen los números sobre una curva con forma de cuenco, y la valla los devuelve en orden.
+
+## De dónde viene
+
+En 1972, **Ronald Graham** publicó un método que ordena los puntos por ángulo y usa la misma pila. En 1979, **A. M. Andrew** lo cambió por ordenar por la x y hacer dos mitades, sin ángulos. Es el de esta lección, y el más fácil de escribir bien.
+
+## Para qué se usa
+
+- Detectar choques en juegos: comparar formas sin entrantes es mucho más fácil.
+- Los **dos puntos más lejanos** de un conjunto son siempre esquinas de la envolvente.
+- Encontrar el contorno de un objeto en una imagen, o la zona por la que se mueve un animal.
+
+## Inténtalo
+
+Las esquinas de la valla, en orden. Cuidado: los árboles en medio de un lado **no** son esquina.
+
+<Construyelo ejercicio="esquinas-de-la-valla" pide="Quita también cuando el producto da 0: así se van los que están en medio de un lado. Ordena el resultado al final." />
+
+## Dudas frecuentes
+
+**¿Y si quiero conservar los de en medio del lado?** Quita solo cuando el producto sea **menor** que 0. Entonces cuida el caso de todos en línea: saldrían dos veces.
+
+**¿Y si están todos en línea?** Con `<= 0` quedan solo las dos puntas. Es lo correcto.
+
+<Ojo>
+
+**Quita los repetidos antes.** Dos puntos iguales dan productos de 0 y pueden dejar una esquina doble en los bordes. Es el fallo que aparece solo con algunos datos.
+
+</Ojo>
+
+## En resumen
+
+- Una valla sin entrantes **solo gira a la izquierda**.
+- **Ordenar** y una **pila**, dos veces.
+- `O(n log n)`, y no se puede bajar.

@@ -23,7 +23,7 @@ export function nodos(ns: N[], fl: F[], alto = 130): string {
   };
   const punta = (id: string, c: string) => `<marker id="p-${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10z" fill="${c}"/></marker>`;
   const relleno = { '': '#1f1433', actual: LIMA, encontrado: '#00e676', fuera: 'none' };
-  const cuerpo = ns.map((n, i) => { const { x, y } = p[i], e = n.e ?? '', oscuro = e === 'actual' || e === 'encontrado'; return `<circle cx="${x}" cy="${y}" r="${R}" fill="${relleno[e]}" stroke="${e === 'fuera' ? '#ff7cc4' : VIOLETA}" stroke-width="2.5" ${e === 'fuera' ? 'stroke-dasharray="4 4"' : ''}/><text x="${x}" y="${y}" font-size="16" fill="${oscuro ? '#101800' : '#fff'}">${n.v}</text>${n.marca ? `<text x="${x}" y="${y + 38}" font-size="13" fill="${AMARILLO}">${n.marca}</text>` : ''}`; }).join('');
+  const cuerpo = ns.map((n, i) => { const { x, y } = p[i], e = n.e ?? '', oscuro = e === 'actual' || e === 'encontrado'; return `<circle cx="${x}" cy="${y}" r="${R}" fill="${relleno[e]}" stroke="${e === 'fuera' ? '#ff7cc4' : VIOLETA}" stroke-width="2.5" ${e === 'fuera' ? 'stroke-dasharray="4 4"' : ''}/><text x="${x}" y="${y}" font-size="16" fill="${oscuro ? '#101800' : '#fff'}">${n.v}</text>${n.marca ? `<text x="${x}" y="${y + 38}" font-size="13" fill="${AMARILLO}" stroke="#0b0712" stroke-width="5" style="paint-order:stroke">${n.marca}</text>` : ''}`; }).join('');
   return svg(`0 0 430 ${alto}`, `<defs>${punta('si', LIMA)}${punta('nueva', AMARILLO)}${punta('fuera', '#ff7cc4')}</defs>${fl.map(flecha).join('')}${cuerpo}`, 'mapa');
 }
 const seguidas = (n: number): F[] => Array.from({ length: n - 1 }, (_, i) => [i, i + 1]);

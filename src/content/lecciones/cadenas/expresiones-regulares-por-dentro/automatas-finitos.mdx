@@ -1,0 +1,115 @@
+---
+minutos: 10
+resumen: "Una máquina que solo recuerda en qué estado está. Con eso basta para reconocer números, fechas y mucho más."
+preguntas:
+  - pregunta: "¿Qué recuerda un autómata finito?"
+    opciones:
+      - texto: "Solo el estado en el que está"
+        bien: true
+      - texto: "Todo lo que ha leído"
+      - texto: "Las últimas diez letras"
+    explica: "Por eso gasta siempre la misma memoria."
+  - pregunta: "¿Cuándo acepta un texto?"
+    opciones:
+      - texto: "Si pasa por un estado final en algún momento"
+      - texto: "Si al acabar el texto está en un estado final"
+        bien: true
+      - texto: "Si visita todos los estados"
+    explica: "Con «4-2» pasa por «número», pero después no puede seguir."
+  - pregunta: "¿Qué no puede hacer?"
+    opciones:
+      - texto: "Comprobar una fecha"
+      - texto: "Contar hasta tres"
+      - texto: "Comprobar que los paréntesis estén emparejados, a cualquier profundidad"
+        bien: true
+    explica: "Haría falta recordar cuántos hay abiertos, y no hay límite."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un formulario pide un número entero. Puede llevar signo delante. «42» vale, «-42» vale. «4-2», «-» y «» no. ¿Cómo lo compruebas sin enredarte en condiciones?
+
+La primera idea es un ciclo con banderas: ya vi el signo, ya vi una cifra, estoy al principio… Con dos reglas se aguanta. Con seis, no hay quien lo entienda.
+
+## Míralo paso a paso
+
+<Dibujo id="aut-entero" />
+
+## La idea
+
+En vez de banderas, pregunta: **¿en qué situación estoy?** Aquí solo hay tres:
+
+- **inicio**: no he leído nada.
+- **signo**: he leído un + o un −.
+- **número**: he leído al menos una cifra.
+
+Cada carácter te lleva de una a otra. Si para un carácter no hay flecha, el texto está mal. Y al acabar, solo está bien si estás en **número**.
+
+Eso es un **autómata finito**. Tiene cuatro cosas:
+
+1. Unos **estados**, en cantidad fija.
+2. Uno de ellos es el **inicial**.
+3. Algunos son **finales**: los del doble círculo.
+4. **Flechas** con la letra que las activa.
+
+## El código
+
+<ElCodigo algoritmo="automata-simple" />
+
+| Texto | Estados | Resultado |
+|---|---|---|
+| -42 | inicio → signo → número → número | Acaba en final: **sí** |
+| 4-2 | inicio → número → no hay flecha | **no** |
+| - | inicio → signo | Acaba, pero no en final: **no** |
+
+Las reglas están en una **tabla**, y el ciclo no las conoce. ¿Quieres aceptar decimales? Añades estados y flechas. El código que lee no se toca.
+
+## Cuánto cuesta
+
+Una flecha por carácter: tiempo **`O(n)`**. Y memoria **`O(1)`**, porque solo recuerda el estado. Lee un archivo de 10 GB con un número en la mano.
+
+Además, nunca vuelve atrás. Puede trabajar con datos que llegan poco a poco por la red.
+
+## Los que ya conoces
+
+Has usado autómatas sin llamarlos así:
+
+- **KMP** tiene un estado por cada letra que coincide. La tabla dice a dónde ir si falla.
+- **Aho-Corasick** es un autómata con forma de trie.
+- Un **semáforo**, una **puerta automática** o un **pedido** en una tienda: recibido, pagado, enviado. Un pedido enviado no puede volver a «recibido», porque no hay flecha.
+
+Ese último uso es muy práctico. Cuando un dato pasa por fases, dibuja los estados y las flechas permitidas. Los errores se ven en el dibujo.
+
+## Lo que no pueden
+
+Un autómata no sabe **contar sin límite**. ¿Están bien puestos los paréntesis de `((()))`? Hace falta saber cuántos hay abiertos: podrían ser mil. Con una cantidad fija de estados, siempre hay un número que no cabe. Por eso para los paréntesis usaste una [pila](/estructuras-lineales/pilas/parentesis-balanceados).
+
+Contar hasta un número fijo sí se puede: exactamente 4 cifras son 5 estados.
+
+## Inténtalo
+
+Un ejemplo sorprendente. ¿Es múltiplo de 3 un número binario de un millón de cifras? No cabe en un entero. Pero solo importa su **resto al dividir entre 3**: tres estados. Añadir un bit al final duplica el número y suma ese bit.
+
+<Construyelo ejercicio="multiplo-de-tres" pide="Guarda solo el resto. Al leer un bit, el resto nuevo es (resto × 2 + bit) % 3." />
+
+## Dudas frecuentes
+
+**¿Tabla o `switch`?** Lo que se lea mejor. La tabla se puede cargar de un archivo y dibujar. El `switch` permite que el compilador avise si falta un caso.
+
+**¿Qué pasa con el texto vacío?** Acaba donde empieza. Si «inicio» no es final, se rechaza. Es una pregunta típica en estos ejercicios.
+
+<Ojo>
+
+**Comprueba el final después del ciclo, no dentro.** El error habitual es devolver «sí» en cuanto se llega a un estado final. Entonces «4-2» se aceptaría al leer el 4.
+
+</Ojo>
+
+## En resumen
+
+- **Estados** y **flechas**: cada letra lleva de uno a otro.
+- Tiempo `O(n)`, memoria **fija**, y nunca vuelve atrás.
+- No puede contar **sin límite**: para eso está la pila.

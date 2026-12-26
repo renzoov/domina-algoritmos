@@ -1,0 +1,115 @@
+%% python
+import heapq
+
+def costo_de_unir(largos):
+    heapq.heapify(largos)
+    costo = 0
+    while len(largos) > 1:                  # siempre las dos más cortas
+        nueva = heapq.heappop(largos) + heapq.heappop(largos)
+        costo += nueva
+        heapq.heappush(largos, nueva)
+    return costo
+%% javascript
+function costoDeUnir(largos) {
+  // Sin montículo en JavaScript: dos filas ordenadas, las de antes y las que se van uniendo
+  const viejas = largos.toSorted((a, b) => a - b), nuevas = [];
+  let i = 0, j = 0, costo = 0;
+  const menor = () => (j >= nuevas.length || viejas[i] <= nuevas[j] ? viejas[i++] : nuevas[j++]);
+  for (let quedan = largos.length; quedan > 1; quedan--) {
+    const a = menor(), b = menor(); // siempre las dos más cortas
+    costo += a + b;
+    nuevas.push(a + b); // salen de menor a mayor: no hay que ordenar
+  }
+  return costo;
+}
+%% typescript
+function costoDeUnir(largos: number[]): number {
+  // Sin montículo en JavaScript: dos filas ordenadas, las de antes y las que se van uniendo
+  const viejas = largos.toSorted((a, b) => a - b), nuevas: number[] = [];
+  let i = 0, j = 0, costo = 0;
+  const menor = () => (j >= nuevas.length || viejas[i] <= nuevas[j] ? viejas[i++] : nuevas[j++]);
+  for (let quedan = largos.length; quedan > 1; quedan--) {
+    const a = menor(), b = menor();         // siempre las dos más cortas
+    costo += a + b;
+    nuevas.push(a + b);                     // salen de menor a mayor: no hay que ordenar
+  }
+  return costo;
+}
+%% java
+import java.util.*;
+
+static int costoDeUnir(int[] largos) {
+    var cola = new PriorityQueue<Integer>();
+    for (int x : largos) cola.add(x);
+    int costo = 0;
+    while (cola.size() > 1) {               // siempre las dos más cortas
+        int nueva = cola.poll() + cola.poll();
+        costo += nueva;
+        cola.add(nueva);
+    }
+    return costo;
+}
+%% csharp
+static int CostoDeUnir(int[] largos)
+{
+    var cola = new PriorityQueue<int, int>(largos.Select(x => (x, x)));
+    int costo = 0;
+    while (cola.Count > 1)                  // siempre las dos más cortas
+    {
+        int nueva = cola.Dequeue() + cola.Dequeue();
+        costo += nueva;
+        cola.Enqueue(nueva, nueva);
+    }
+    return costo;
+}
+%% go
+import (
+	"container/heap"
+	"sort"
+)
+
+type cola struct{ sort.IntSlice }
+
+func (c *cola) Push(x any) { c.IntSlice = append(c.IntSlice, x.(int)) }
+func (c *cola) Pop() any {
+	x := c.IntSlice[c.Len()-1]
+	c.IntSlice = c.IntSlice[:c.Len()-1]
+	return x
+}
+
+func costoDeUnir(largos []int) int {
+	c, costo := &cola{largos}, 0
+	heap.Init(c)
+	for c.Len() > 1 { // siempre las dos más cortas
+		nueva := heap.Pop(c).(int) + heap.Pop(c).(int)
+		costo += nueva
+		heap.Push(c, nueva)
+	}
+	return costo
+}
+%% rust
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+fn costo_de_unir(largos: &[i32]) -> i32 {
+    // BinaryHeap saca el mayor: Reverse le da la vuelta
+    let mut cola: BinaryHeap<_> = largos.iter().map(|&x| Reverse(x)).collect();
+    let mut costo = 0;
+    while let (Some(Reverse(a)), Some(Reverse(b))) = (cola.pop(), cola.pop()) {
+        costo += a + b;                     // siempre las dos más cortas
+        cola.push(Reverse(a + b));
+    }
+    costo
+}
+%% php
+function costoDeUnir(array $largos): int {
+    $cola = new SplMinHeap();
+    foreach ($largos as $x) $cola->insert($x);
+    $costo = 0;
+    while (count($cola) > 1) {              // siempre las dos más cortas
+        $nueva = $cola->extract() + $cola->extract();
+        $costo += $nueva;
+        $cola->insert($nueva);
+    }
+    return $costo;
+}

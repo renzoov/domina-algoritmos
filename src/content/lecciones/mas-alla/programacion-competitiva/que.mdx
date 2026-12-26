@@ -1,0 +1,116 @@
+---
+minutos: 11
+resumen: "Un enunciado, un reloj y un juez que no perdona. Un deporte raro que enseña a pensar rápido y a no fallar en los bordes."
+preguntas:
+  - pregunta: "¿Qué significa «límite de tiempo superado»?"
+    opciones:
+      - texto: "Que no enviaste a tiempo"
+      - texto: "Que tu programa es demasiado lento con las pruebas grandes"
+        bien: true
+      - texto: "Que la respuesta es incorrecta"
+    explica: "Suele querer decir que hace falta otra complejidad."
+  - pregunta: "¿Qué sabes de las pruebas del juez?"
+    opciones:
+      - texto: "Las ves todas"
+      - texto: "Casi nunca las ves: solo el veredicto"
+        bien: true
+      - texto: "Son las del ejemplo"
+    explica: "Por eso hay que imaginar los casos difíciles."
+  - pregunta: "¿Por qué se desborda un entero en el ejemplo de 200.000 números?"
+    opciones:
+      - texto: "Porque hay unos 4.000 millones de parejas y un entero de 32 bits llega a unos 2.147 millones"
+        bien: true
+      - texto: "Porque hay 200.000 números"
+      - texto: "Porque se divide"
+    explica: "La entrada cabe; la respuesta, no."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Te dan un enunciado. Escribes un programa. Un **juez automático** lo ejecuta con pruebas que no ves y contesta con una sola palabra.
+
+No hay puntos por la idea, ni por el estilo, ni por haber estado cerca. Eso es la programación competitiva.
+
+## Míralo paso a paso
+
+<Dibujo id="con-veredicto" />
+
+Prueba las dos soluciones. Las dos aciertan el ejemplo. Solo una llega a tiempo.
+
+## La idea
+
+Un problema de concurso trae siempre lo mismo:
+
+1. **Enunciado**, a menudo con una historia que tapa el problema.
+2. **Entrada y salida** exactas.
+3. **Límites**: cuánto puede valer n, cuánto tiempo y cuánta memoria.
+4. **Un ejemplo**.
+
+Y el juez responde:
+
+| Veredicto | Qué suele pasar |
+|---|---|
+| Aceptado | todo bien |
+| Respuesta incorrecta | un caso del borde, o entendiste otra cosa |
+| Límite de tiempo | complejidad equivocada, o lectura lenta |
+| Error al ejecutar | te sales del arreglo, divides entre cero, recursión muy honda |
+| Límite de memoria | una tabla demasiado grande |
+
+En inglés los verás como AC, WA, TLE, RTE y MLE.
+
+## Un problema entero
+
+*Cuenta las parejas que suman un múltiplo de 5. Hasta 200.000 números, un segundo.*
+
+**Primera idea:** todas las parejas. Son 20.000 millones. No.
+
+**Segunda idea:** ¿qué importa de cada número? Solo su **resto** entre 5. Un número con resto 2 necesita otro con resto 3. Así que, al pasar, pregunta cuántos con resto 3 has visto ya.
+
+Con 3, 1, 4, 1, 5, 9, 2, 6 los restos son 3, 1, 4, 1, 0, 4, 2, 1:
+
+- Restos 1 y 4: hay tres y dos → 6 parejas.
+- Restos 2 y 3: uno y uno → 1 pareja.
+- Resto 0: solo uno, y necesita otro igual → 0.
+
+Total, **7**.
+
+## El código
+
+<ElCodigo algoritmo="com-pares" />
+
+Mira la segunda salida: **3.999.980.000**. Los números de entrada son pequeños, pero la respuesta no cabe en un entero de 32 bits. En Java o C#, con `int`, saldría un disparate y el veredicto sería «incorrecta» sin más pistas.
+
+## ¿Para qué sirve?
+
+- **Sirve** para reconocer patrones deprisa, medir bien y cuidar los bordes. Se nota en las entrevistas.
+- **No enseña** a trabajar en equipo, a nombrar bien ni a mantener un programa diez años. El código de concurso se tira al acabar.
+
+No hace falta competir para aprovecharlo. Mucha gente usa los problemas como gimnasio y nunca mira la clasificación.
+
+## Inténtalo
+
+Un problema corto, de los de calentar. En los concursos por equipos se cuelga un globo por cada problema resuelto.
+
+<Construyelo ejercicio="globos-del-concurso" pide="Un globo por resolver, y uno más si eres la primera persona en resolver esa letra. ¿Cuántas letras distintas hay?" />
+
+## Dudas frecuentes
+
+**¿Qué lenguaje uso?** El que mejor sepas. Muchos usan los más rápidos, pero la mayoría de los problemas salen en cualquiera. Con Python, vigila los bucles grandes.
+
+**¿Tengo que ser bueno en matemáticas?** Para empezar, no. Restos, divisores y contar, y ya los tienes.
+
+<Ojo>
+
+**El ejemplo es demasiado amable.** Casi nunca incluye el caso difícil. Antes de enviar, prueba a mano: n = 1, todos iguales, el mayor tamaño y los valores más grandes.
+
+</Ojo>
+
+## En resumen
+
+- Un **juez** ejecuta tu programa con pruebas que no ves.
+- Los **límites** te dicen qué complejidad hace falta.
+- Mira si la **respuesta** cabe en el tipo, no solo la entrada.

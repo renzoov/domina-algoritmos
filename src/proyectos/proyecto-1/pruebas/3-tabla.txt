@@ -1,0 +1,36 @@
+> tabla estado
+0 de 8
+> tabla pon lima 10
+nueva
+> tabla pon quito 20
+nueva
+> tabla pon lima 11
+cambiada
+> tabla lee lima
+11
+> tabla lee cusco
+no esta
+> tabla pon a 1
+nueva
+> tabla pon b 2
+nueva
+> tabla pon c 3
+nueva
+> tabla pon d 4
+nueva
+> tabla estado
+6 de 8
+> tabla pon e 5
+nueva
+> tabla estado
+7 de 16
+> tabla lee quito
+20
+> tabla borra quito
+si
+> tabla borra quito
+no
+> tabla lee quito
+no esta
+> tabla estado
+6 de 16

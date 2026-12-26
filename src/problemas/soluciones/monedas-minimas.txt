@@ -1,0 +1,146 @@
+%% python
+def pagar(monedas, total):
+    INF = float("inf")
+    menos = [0] + [INF] * total             # menos[t]: con cuántas monedas se paga t
+    ultima = [0] * (total + 1)
+    for t in range(1, total + 1):
+        for m in monedas:
+            if m <= t and menos[t - m] + 1 < menos[t]:
+                menos[t], ultima[t] = menos[t - m] + 1, m
+    if menos[total] == INF:
+        return []
+    pago = []
+    while total:                            # se vuelve atrás por la última moneda de cada uno
+        pago.append(ultima[total])
+        total -= ultima[total]
+    return sorted(pago, reverse=True)
+%% javascript
+function pagar(monedas, total) {
+  const menos = [0], ultima = [0]; // menos[t]: con cuántas monedas se paga t
+  for (let t = 1; t <= total; t++) {
+    menos[t] = Infinity;
+    for (const m of monedas) {
+      if (m <= t && menos[t - m] + 1 < menos[t]) {
+        menos[t] = menos[t - m] + 1;
+        ultima[t] = m;
+      }
+    }
+  }
+  if (menos[total] === Infinity) return [];
+  const pago = [];
+  for (let t = total; t > 0; t -= ultima[t]) pago.push(ultima[t]); // se vuelve atrás
+  return pago.sort((a, b) => b - a);
+}
+%% typescript
+function pagar(monedas: number[], total: number): number[] {
+  const menos = [0], ultima = [0];          // menos[t]: con cuántas monedas se paga t
+  for (let t = 1; t <= total; t++) {
+    menos[t] = Infinity;
+    for (const m of monedas) {
+      if (m <= t && menos[t - m] + 1 < menos[t]) {
+        menos[t] = menos[t - m] + 1;
+        ultima[t] = m;
+      }
+    }
+  }
+  if (menos[total] === Infinity) return [];
+  const pago: number[] = [];
+  for (let t = total; t > 0; t -= ultima[t]) pago.push(ultima[t]); // se vuelve atrás
+  return pago.sort((a, b) => b - a);
+}
+%% java
+import java.util.*;
+
+static List<Integer> pagar(int[] monedas, int total) {
+    int INF = total + 1;                    // más monedas que esas no hacen falta nunca
+    int[] menos = new int[total + 1], ultima = new int[total + 1];
+    for (int t = 1; t <= total; t++) {      // menos[t]: con cuántas monedas se paga t
+        menos[t] = INF;
+        for (int m : monedas)
+            if (m <= t && menos[t - m] + 1 < menos[t]) {
+                menos[t] = menos[t - m] + 1;
+                ultima[t] = m;
+            }
+    }
+    var pago = new ArrayList<Integer>();
+    if (menos[total] == INF) return pago;
+    for (int t = total; t > 0; t -= ultima[t]) pago.add(ultima[t]);     // se vuelve atrás
+    pago.sort(Comparator.reverseOrder());
+    return pago;
+}
+%% csharp
+static List<int> Pagar(int[] monedas, int total)
+{
+    int INF = total + 1;                    // más monedas que esas no hacen falta nunca
+    int[] menos = new int[total + 1], ultima = new int[total + 1];
+    for (int t = 1; t <= total; t++)        // menos[t]: con cuántas monedas se paga t
+    {
+        menos[t] = INF;
+        foreach (int m in monedas)
+            if (m <= t && menos[t - m] + 1 < menos[t]) (menos[t], ultima[t]) = (menos[t - m] + 1, m);
+    }
+    var pago = new List<int>();
+    if (menos[total] == INF) return pago;
+    for (int t = total; t > 0; t -= ultima[t]) pago.Add(ultima[t]);     // se vuelve atrás
+    return pago.OrderDescending().ToList();
+}
+%% go
+import "slices"
+
+func pagar(monedas []int, total int) []int {
+	INF := total + 1 // más monedas que esas no hacen falta nunca
+	menos, ultima := make([]int, total+1), make([]int, total+1)
+	for t := 1; t <= total; t++ { // menos[t]: con cuántas monedas se paga t
+		menos[t] = INF
+		for _, m := range monedas {
+			if m <= t && menos[t-m]+1 < menos[t] {
+				menos[t], ultima[t] = menos[t-m]+1, m
+			}
+		}
+	}
+	pago := []int{}
+	if menos[total] == INF {
+		return pago
+	}
+	for t := total; t > 0; t -= ultima[t] { // se vuelve atrás
+		pago = append(pago, ultima[t])
+	}
+	slices.SortFunc(pago, func(a, b int) int { return b - a })
+	return pago
+}
+%% rust
+fn pagar(monedas: &[i32], total: i32) -> Vec<i32> {
+    // mejor[t]: con cuántas monedas se paga t, y cuál fue la última
+    let mut mejor: Vec<Option<(i32, i32)>> = vec![Some((0, 0))];
+    for t in 1..=total {
+        let opciones = monedas.iter().filter(|&&m| m <= t);
+        mejor.push(opciones.filter_map(|&m| mejor[(t - m) as usize].map(|(n, _)| (n + 1, m))).min());
+    }
+    let mut pago = vec![];
+    let mut t = total;
+    while let (true, Some((_, m))) = (t > 0, mejor[t as usize]) { // se vuelve atrás
+        pago.push(m);
+        t -= m;
+    }
+    pago.sort_by(|a, b| b.cmp(a));
+    pago
+}
+%% php
+function pagar(array $monedas, int $total): array {
+    $menos = [0];                           // $menos[$t]: con cuántas monedas se paga $t
+    $ultima = [0];
+    for ($t = 1; $t <= $total; $t++) {
+        $menos[$t] = INF;
+        foreach ($monedas as $m) {
+            if ($m <= $t && $menos[$t - $m] + 1 < $menos[$t]) {
+                $menos[$t] = $menos[$t - $m] + 1;
+                $ultima[$t] = $m;
+            }
+        }
+    }
+    if ($menos[$total] === INF) return [];
+    $pago = [];
+    for ($t = $total; $t > 0; $t -= $ultima[$t]) $pago[] = $ultima[$t]; // se vuelve atrás
+    rsort($pago);
+    return $pago;
+}

@@ -1,0 +1,109 @@
+---
+minutos: 12
+resumen: "En vez de repetir un trozo, se dice dónde está. La idea que hay dentro de zip, de PNG y de casi todo."
+preguntas:
+  - pregunta: "¿Qué significa (8,4)?"
+    opciones:
+      - texto: "Vuelve 8 atrás y copia 4"
+        bien: true
+      - texto: "Copia 8 desde el sitio 4"
+      - texto: "Repite 4 veces la letra 8"
+    explica: "Distancia y largo."
+  - pregunta: "¿Puede el largo ser mayor que la distancia?"
+    opciones:
+      - texto: "No, daría error"
+      - texto: "Sí: la copia usa letras que ella misma acaba de escribir"
+        bien: true
+      - texto: "Solo al final"
+    explica: "Una letra y (1,99) son cien letras iguales."
+  - pregunta: "¿Para qué sirve la ventana?"
+    opciones:
+      - texto: "Para que quepa en la pantalla"
+      - texto: "Para leer hacia delante"
+      - texto: "Para limitar cuánto atrás se busca"
+        bien: true
+    explica: "Ahorra tiempo y memoria, y las distancias ocupan menos."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+«tres tristes tigres» mide 19 letras, contando los espacios. Y varias se repiten **en grupo**. Huffman no lo ve: solo cuenta letras sueltas. ¿Cómo se aprovecha que «es t» ya haya salido antes?
+
+## Míralo paso a paso
+
+<Dibujo id="com-lz77" />
+
+## La idea
+
+En 1977, Abraham Lempel y Jacob Ziv propusieron algo muy sencillo: el diccionario es **el propio texto que ya has leído**.
+
+En cada sitio, busca hacia atrás el trozo **más largo** que coincida con lo que viene. Si lo hay, no lo escribas. Escribe **dónde está y cuánto mide**: `(distancia, largo)`. Si no lo hay, escribe la letra.
+
+El que descomprime también tiene ya ese texto. No hace falta enviarle nada más.
+
+## El código
+
+<ElCodigo algoritmo="comprime-lz77" />
+
+Con «tres tristes tigres»:
+
+| Sitio | Viene | Ya salió | Se escribe |
+|---|---|---|---|
+| 0 a 4 | «tres␣» | no | tres␣ |
+| 5 y 6 | «tr» | sí, pero solo 2 | tr |
+| 7 a 9 | «ist» | como mucho, 1 | ist |
+| 10 | «es t» | 8 atrás | **(8,4)** |
+| 14 y 15 | «ig» | como mucho, 1 | ig |
+| 16 | «res» | 15 atrás | **(15,3)** |
+
+Fíjate en el espacio de «es t»: para el algoritmo es una letra más. No entiende de palabras.
+
+## ¿Por qué un mínimo de 3?
+
+Una copia también ocupa sitio. Si decir «vuelve 5 y copia 2» gasta más que escribir las dos letras, no compensa. Con menos de 3, se escriben tal cual.
+
+## La copia que se pisa
+
+¿Qué hace `n a (2,6)`? Vuelve 2 y copia 6. Pero ¡solo hay 2 letras escritas!
+
+Funciona, si copias **de una en una**. Después de copiar la n y la a, ya hay cuatro letras, y las siguientes salen de las que **acabas** de escribir. El resultado es «nananana».
+
+Así, `a (1,99)` son cien aes: LZ77 hace el trabajo de las rachas sin saber que existen. Pruébalo con «nananana» en el dibujo.
+
+## Cuánto cuesta
+
+**Descomprimir** es rapidísimo: **`O(n)`**, y solo son copias.
+
+**Comprimir** es lo caro. El código de arriba compara cada sitio con toda la ventana: con ventana w, `O(n × w)` en un texto normal, y más si hay repeticiones largas. Los compresores reales usan una [tabla hash](/estructuras-lineales/tablas-hash/que-es-una-tabla-hash) con las tres letras que vienen. Solo miran los sitios donde esas tres ya salieron.
+
+De ahí viene el **nivel de compresión** que pides, de 1 a 9: es **cuántos sitios prueba** antes de conformarse. El que descomprime no lo nota.
+
+## La ventana
+
+Se busca solo en las últimas letras: 32 768 en gzip. Hacia atrás no hay más memoria, y las distancias caben en pocos bits. El precio: si algo se repite más lejos, no se ve. Compresores más nuevos, como Zstandard, pueden usar ventanas de varios megabytes.
+
+## Inténtalo
+
+<Construyelo ejercicio="copia-y-pega" pide="Guarda la salida en una lista. Cada copia toma la letra que está «atras» sitios antes del final, tantas veces como diga el largo." />
+
+## Dudas frecuentes
+
+**¿Tomar siempre la copia más larga es lo mejor?** No siempre. A veces conviene escribir una letra y empezar una copia aún más larga en la siguiente. gzip lo comprueba en sus niveles altos. Es una mejora de un algoritmo [voraz](/tecnicas-de-diseno/algoritmos-voraces/la-idea).
+
+**¿Cómo distingue el que lee una letra de una copia?** En los ejemplos, por el paréntesis. En un archivo, con una marca. En gzip, letras y largos comparten el mismo código de Huffman: del 0 al 255 es un byte, y desde el 257, un largo.
+
+<Ojo>
+
+**No copies el trozo de golpe.** Tomar «las letras desde aquí hasta allí» falla si la copia se pisa: aún no existen todas. Es un error clásico. Copia una a una.
+
+</Ojo>
+
+## En resumen
+
+- Lo repetido se cambia por **(distancia, largo)**.
+- El largo puede superar a la distancia: **se copia de una en una**.
+- Comprimir cuesta; **descomprimir es `O(n)`** y muy rápido.

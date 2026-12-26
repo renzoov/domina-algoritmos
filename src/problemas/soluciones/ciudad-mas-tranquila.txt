@@ -1,0 +1,156 @@
+%% python
+def ciudad(n, aristas, limite):
+    d = [[0 if i == j else float("inf") for j in range(n)] for i in range(n)]
+    for a, b, km in aristas:
+        d[a][b] = d[b][a] = min(d[a][b], km)
+    for k in range(n):                      # Floyd-Warshall: ¿conviene pasar por k?
+        for i in range(n):
+            for j in range(n):
+                d[i][j] = min(d[i][j], d[i][k] + d[k][j])
+    cerca = [sum(x <= limite for x in fila) for fila in d]
+    return min(range(n), key=lambda i: (cerca[i], -i))  # en un empate, el número mayor
+%% javascript
+function ciudad(n, aristas, limite) {
+  const d = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 0 : Infinity)));
+  for (const [a, b, km] of aristas) d[a][b] = d[b][a] = Math.min(d[a][b], km);
+  for (let k = 0; k < n; k++) { // Floyd-Warshall: ¿conviene pasar por k?
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < n; j++) d[i][j] = Math.min(d[i][j], d[i][k] + d[k][j]);
+    }
+  }
+  let mejor = -1, menos = Infinity;
+  d.forEach((fila, i) => {
+    const cerca = fila.filter((x) => x <= limite).length;
+    if (cerca <= menos) [mejor, menos] = [i, cerca]; // con <=, gana el número mayor
+  });
+  return mejor;
+}
+%% typescript
+function ciudad(n: number, aristas: number[][], limite: number): number {
+  const d = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 0 : Infinity)));
+  for (const [a, b, km] of aristas) d[a][b] = d[b][a] = Math.min(d[a][b], km);
+  for (let k = 0; k < n; k++) {             // Floyd-Warshall: ¿conviene pasar por k?
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < n; j++) d[i][j] = Math.min(d[i][j], d[i][k] + d[k][j]);
+    }
+  }
+  let mejor = -1, menos = Infinity;
+  d.forEach((fila, i) => {
+    const cerca = fila.filter((x) => x <= limite).length;
+    if (cerca <= menos) [mejor, menos] = [i, cerca]; // con <=, gana el número mayor
+  });
+  return mejor;
+}
+%% java
+import java.util.*;
+
+static int ciudad(int n, int[][] aristas, int limite) {
+    int[][] d = new int[n][n];
+    for (int[] fila : d) Arrays.fill(fila, 1_000_000_000);
+    for (int i = 0; i < n; i++) d[i][i] = 0;
+    for (int[] a : aristas) d[a[0]][a[1]] = d[a[1]][a[0]] = Math.min(d[a[0]][a[1]], a[2]);
+    for (int k = 0; k < n; k++)             // Floyd-Warshall: ¿conviene pasar por k?
+        for (int i = 0; i < n; i++)
+            for (int j = 0; j < n; j++) d[i][j] = Math.min(d[i][j], d[i][k] + d[k][j]);
+    int mejor = -1, menos = n + 1;
+    for (int i = 0; i < n; i++) {
+        int cerca = (int) Arrays.stream(d[i]).filter(x -> x <= limite).count();
+        if (cerca <= menos) {               // con <=, gana el número mayor
+            mejor = i;
+            menos = cerca;
+        }
+    }
+    return mejor;
+}
+%% csharp
+static int Ciudad(int n, int[][] aristas, int limite)
+{
+    var d = new int[n, n];
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < n; j++) d[i, j] = i == j ? 0 : 1_000_000_000;
+    foreach (var a in aristas) d[a[0], a[1]] = d[a[1], a[0]] = Math.Min(d[a[0], a[1]], a[2]);
+    for (int k = 0; k < n; k++)             // Floyd-Warshall: ¿conviene pasar por k?
+        for (int i = 0; i < n; i++)
+            for (int j = 0; j < n; j++) d[i, j] = Math.Min(d[i, j], d[i, k] + d[k, j]);
+    int Cerca(int i) => Enumerable.Range(0, n).Count(j => d[i, j] <= limite);
+    return Enumerable.Range(0, n).OrderBy(Cerca).ThenByDescending(i => i).First();
+}
+%% go
+func ciudad(n int, aristas [][]int, limite int) int {
+	d := make([][]int, n)
+	for i := range d {
+		d[i] = make([]int, n)
+		for j := range d[i] {
+			if i != j {
+				d[i][j] = 1 << 60
+			}
+		}
+	}
+	for _, a := range aristas {
+		x, y := a[0], a[1]
+		d[x][y] = min(d[x][y], a[2])
+		d[y][x] = d[x][y]
+	}
+	for k := range n { // Floyd-Warshall: ¿conviene pasar por k?
+		for i := range n {
+			for j := range n {
+				d[i][j] = min(d[i][j], d[i][k]+d[k][j])
+			}
+		}
+	}
+	mejor, menos := -1, n+1
+	for i, fila := range d {
+		cerca := 0
+		for _, x := range fila {
+			if x <= limite {
+				cerca++
+			}
+		}
+		if cerca <= menos { // con <=, gana el número mayor
+			mejor, menos = i, cerca
+		}
+	}
+	return mejor
+}
+%% rust
+use std::cmp::Reverse;
+
+fn ciudad(n: i32, aristas: &[Vec<i32>], limite: i32) -> usize {
+    let n = n as usize;
+    let mut d = vec![vec![1_000_000_000; n]; n];
+    for i in 0..n {
+        d[i][i] = 0;
+    }
+    for a in aristas {
+        let (x, y) = (a[0] as usize, a[1] as usize);
+        d[x][y] = d[x][y].min(a[2]);
+        d[y][x] = d[x][y];
+    }
+    for k in 0..n {                         // Floyd-Warshall: ¿conviene pasar por k?
+        for i in 0..n {
+            for j in 0..n {
+                d[i][j] = d[i][j].min(d[i][k] + d[k][j]);
+            }
+        }
+    }
+    let cerca = |i: usize| d[i].iter().filter(|&&x| x <= limite).count();
+    (0..n).min_by_key(|&i| (cerca(i), Reverse(i))).unwrap() // en un empate, el número mayor
+}
+%% php
+function ciudad(int $n, array $aristas, int $limite): int {
+    $d = array_fill(0, $n, array_fill(0, $n, INF));
+    for ($i = 0; $i < $n; $i++) $d[$i][$i] = 0;
+    foreach ($aristas as [$a, $b, $km]) $d[$a][$b] = $d[$b][$a] = min($d[$a][$b], $km);
+    for ($k = 0; $k < $n; $k++) {           // Floyd-Warshall: ¿conviene pasar por $k?
+        for ($i = 0; $i < $n; $i++) {
+            for ($j = 0; $j < $n; $j++) $d[$i][$j] = min($d[$i][$j], $d[$i][$k] + $d[$k][$j]);
+        }
+    }
+    $mejor = -1;
+    $menos = $n + 1;
+    foreach ($d as $i => $fila) {
+        $cerca = count(array_filter($fila, fn ($x): bool => $x <= $limite));
+        if ($cerca <= $menos) [$mejor, $menos] = [$i, $cerca]; // con <=, gana el mayor
+    }
+    return $mejor;
+}

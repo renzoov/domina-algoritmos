@@ -1,0 +1,92 @@
+%% python
+def agrupar(palabras):
+    grupos = {}
+    for p in palabras:
+        grupos.setdefault("".join(sorted(p)), []).append(p) # la llave: sus letras en orden
+    return list(grupos.values())            # un diccionario recuerda el orden de llegada
+%% javascript
+function agrupar(palabras) {
+  const grupos = new Map();
+  for (const p of palabras) {
+    const llave = [...p].sort().join(""); // sus letras en orden
+    const grupo = grupos.get(llave);
+    if (grupo) grupo.push(p);
+    else grupos.set(llave, [p]);
+  }
+  return [...grupos.values()]; // Map recuerda el orden de llegada
+}
+%% typescript
+function agrupar(palabras: string[]): string[][] {
+  const grupos = new Map<string, string[]>();
+  for (const p of palabras) {
+    const llave = [...p].sort().join("");   // sus letras en orden
+    const grupo = grupos.get(llave);
+    if (grupo) grupo.push(p);
+    else grupos.set(llave, [p]);
+  }
+  return [...grupos.values()];              // Map recuerda el orden de llegada
+}
+%% java
+import java.util.*;
+
+static Collection<List<String>> agrupar(String[] palabras) {
+    var grupos = new LinkedHashMap<String, List<String>>(); // recuerda el orden de llegada
+    for (String p : palabras) {
+        char[] letras = p.toCharArray();
+        Arrays.sort(letras);                // la llave: sus letras en orden
+        grupos.computeIfAbsent(new String(letras), k -> new ArrayList<>()).add(p);
+    }
+    return grupos.values();
+}
+%% csharp
+static string[][] Agrupar(string[] palabras) =>
+    palabras
+        .GroupBy(p => string.Concat(p.Order()))     // la llave: sus letras en orden
+        .Select(g => g.ToArray())                   // GroupBy respeta el orden de llegada
+        .ToArray();
+%% go
+import "slices"
+
+func agrupar(palabras []string) [][]string {
+	grupos := [][]string{}
+	donde := map[string]int{} // letras en orden => número de grupo
+	for _, p := range palabras {
+		letras := []rune(p)
+		slices.Sort(letras)
+		i, esta := donde[string(letras)]
+		if !esta {
+			i = len(grupos)
+			donde[string(letras)] = i
+			grupos = append(grupos, nil)
+		}
+		grupos[i] = append(grupos[i], p)
+	}
+	return grupos
+}
+%% rust
+use std::collections::HashMap;
+
+fn agrupar(palabras: &[&str]) -> Vec<Vec<String>> {
+    let mut grupos: Vec<Vec<String>> = vec![];
+    let mut donde = HashMap::new();         // letras en orden => número de grupo
+    for p in palabras {
+        let mut letras: Vec<char> = p.chars().collect();
+        letras.sort();
+        let i = *donde.entry(letras).or_insert(grupos.len());
+        if i == grupos.len() {
+            grupos.push(vec![]);
+        }
+        grupos[i].push(p.to_string());
+    }
+    grupos
+}
+%% php
+function agrupar(array $palabras): array {
+    $grupos = [];
+    foreach ($palabras as $p) {
+        $letras = str_split($p);
+        sort($letras);                      // la llave: sus letras en orden
+        $grupos[implode($letras)][] = $p;
+    }
+    return array_values($grupos);
+}

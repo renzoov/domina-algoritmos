@@ -1,0 +1,104 @@
+%% python
+def puntos(globos):
+    g = [1, *globos, 1]
+    n = len(g)
+    t = [[0] * n for _ in range(n)]         # t[i][j]: lo mejor con los que hay entre i y j
+    for largo in range(2, n):
+        for i in range(n - largo):
+            j = i + largo                   # k es el último en reventar: sus vecinos son i y j
+            t[i][j] = max(t[i][k] + t[k][j] + g[i] * g[k] * g[j] for k in range(i + 1, j))
+    return t[0][-1]
+%% javascript
+function puntos(globos) {
+  const g = [1, ...globos, 1], n = g.length;
+  const t = Array.from({ length: n }, () => Array(n).fill(0)); // lo mejor entre i y j
+  for (let largo = 2; largo < n; largo++) {
+    for (let i = 0, j = largo; j < n; i++, j++) {
+      // k es el último en reventar: entonces sus vecinos son i y j
+      for (let k = i + 1; k < j; k++) t[i][j] = Math.max(t[i][j], t[i][k] + t[k][j] + g[i] * g[k] * g[j]);
+    }
+  }
+  return t[0][n - 1];
+}
+%% typescript
+function puntos(globos: number[]): number {
+  const g = [1, ...globos, 1], n = g.length;
+  const t = Array.from({ length: n }, () => Array<number>(n).fill(0)); // lo mejor entre i y j
+  for (let largo = 2; largo < n; largo++) {
+    for (let i = 0, j = largo; j < n; i++, j++) {
+      // k es el último en reventar: entonces sus vecinos son i y j
+      for (let k = i + 1; k < j; k++) t[i][j] = Math.max(t[i][j], t[i][k] + t[k][j] + g[i] * g[k] * g[j]);
+    }
+  }
+  return t[0][n - 1];
+}
+%% java
+static int puntos(int[] globos) {
+    int n = globos.length + 2;
+    int[] g = new int[n];
+    g[0] = g[n - 1] = 1;
+    System.arraycopy(globos, 0, g, 1, n - 2);
+    int[][] t = new int[n][n];              // lo mejor con los que hay entre i y j
+    for (int largo = 2; largo < n; largo++)
+        for (int i = 0, j = largo; j < n; i++, j++)
+            for (int k = i + 1; k < j; k++)     // k, el último: entonces sus vecinos son i y j
+                t[i][j] = Math.max(t[i][j], t[i][k] + t[k][j] + g[i] * g[k] * g[j]);
+    return t[0][n - 1];
+}
+%% csharp
+static int Puntos(int[] globos)
+{
+    int[] g = [1, .. globos, 1];
+    int n = g.Length;
+    var t = new int[n, n];                  // lo mejor con los que hay entre i y j
+    for (int largo = 2; largo < n; largo++)
+        for (int i = 0, j = largo; j < n; i++, j++)
+            for (int k = i + 1; k < j; k++)     // k, el último: entonces sus vecinos son i y j
+                t[i, j] = Math.Max(t[i, j], t[i, k] + t[k, j] + g[i] * g[k] * g[j]);
+    return t[0, n - 1];
+}
+%% go
+func puntos(globos []int) int {
+	g := append(append([]int{1}, globos...), 1)
+	n := len(g)
+	t := make([][]int, n) // lo mejor con los que hay entre i y j
+	for i := range t {
+		t[i] = make([]int, n)
+	}
+	for largo := 2; largo < n; largo++ {
+		for i := range n - largo {
+			j := i + largo
+			for k := i + 1; k < j; k++ { // k, el último: entonces sus vecinos son i y j
+				t[i][j] = max(t[i][j], t[i][k]+t[k][j]+g[i]*g[k]*g[j])
+			}
+		}
+	}
+	return t[0][n-1]
+}
+%% rust
+fn puntos(globos: &[i32]) -> i32 {
+    let g = [&[1], globos, &[1]].concat();
+    let n = g.len();
+    let mut t = vec![vec![0; n]; n];        // lo mejor con los que hay entre i y j
+    for largo in 2..n {
+        for i in 0..n - largo {
+            let j = i + largo;              // k, el último: entonces sus vecinos son i y j
+            t[i][j] = (i + 1..j).map(|k| t[i][k] + t[k][j] + g[i] * g[k] * g[j]).max().unwrap();
+        }
+    }
+    t[0][n - 1]
+}
+%% php
+function puntos(array $globos): int {
+    $g = [1, ...$globos, 1];
+    $n = count($g);
+    $t = array_fill(0, $n, array_fill(0, $n, 0)); // lo mejor con los que hay entre $i y $j
+    for ($largo = 2; $largo < $n; $largo++) {
+        for ($i = 0, $j = $largo; $j < $n; $i++, $j++) {
+            for ($k = $i + 1; $k < $j; $k++) { // $k, el último: sus vecinos son $i y $j
+                $t[$i][$j] = max($t[$i][$j], $t[$i][$k] + $t[$k][$j] + $g[$i] * $g[$k] * $g[$j]);
+            }
+        }
+    }
+    return $t[0][$n - 1];
+}

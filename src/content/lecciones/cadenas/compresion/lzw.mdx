@@ -1,0 +1,117 @@
+---
+minutos: 11
+resumen: "Un diccionario que aprende trozos cada vez más largos. Y lo mejor: no hace falta enviarlo."
+preguntas:
+  - pregunta: "¿Cuándo se añade una entrada al diccionario?"
+    opciones:
+      - texto: "Cada diez letras"
+      - texto: "Al encontrar un trozo conocido con una letra más que no se conocía"
+        bien: true
+      - texto: "Al final"
+    explica: "La entrada nueva es lo conocido y esa letra."
+  - pregunta: "¿Por qué no se envía el diccionario?"
+    opciones:
+      - texto: "El que lee lo reconstruye igual, con un paso de retraso"
+        bien: true
+      - texto: "Es siempre el mismo"
+      - texto: "Va en otro archivo"
+    explica: "Con cada número recibe la información justa."
+  - pregunta: "¿Qué se hace si llega un código que aún no existe?"
+    opciones:
+      - texto: "Dar un error"
+      - texto: "Saltarlo"
+      - texto: "Es lo anterior más su propia primera letra"
+        bien: true
+    explica: "Solo puede ser la entrada que se está creando."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+LZ77 dice «vuelve 8 y copia 4»: dos números por copia. ¿Y si los trozos repetidos tuvieran **un número propio**, y bastara con decir «el 57»?
+
+Haría falta un diccionario. Pero enviarlo también ocupa. ¿Se puede tener uno **sin enviarlo**?
+
+## Míralo paso a paso
+
+<Dibujo id="com-lzw" />
+
+## La idea
+
+El diccionario empieza solo con las **letras sueltas**. Después aprende según lee:
+
+1. Alarga el trozo mientras esté en el diccionario.
+2. Cuando con una letra más ya no esté, **envía el número** del trozo conocido.
+3. **Añade** al diccionario ese trozo con la letra nueva.
+4. Sigue desde esa letra.
+
+Cada entrada es otra ya conocida **más una letra**. Los trozos frecuentes crecen poco a poco, y cada vez un solo número dice más.
+
+Es una mejora que Terry Welch publicó en 1984 sobre otro trabajo de Lempel y Ziv, el de 1978. Sus iniciales le dan nombre: **LZW**.
+
+## El código
+
+<ElCodigo algoritmo="comprime-lzw" />
+
+Con «ABABABA», y el diccionario A = 0, B = 1:
+
+| Trozo conocido | Con una más | Sale | Entrada nueva |
+|---|---|---|---|
+| A | AB, no está | 0 | AB = 2 |
+| B | BA, no está | 1 | BA = 3 |
+| AB | ABA, no está | 2 | ABA = 4 |
+| ABA | se acaba el texto | 4 | |
+
+Siete letras en **cuatro números**: 0, 1, 2 y 4.
+
+## Volver sin el diccionario
+
+El que descomprime recibe solo `0 1 2 4`. Pero puede **repetir los mismos pasos**. Cada entrada nueva es lo anterior más la primera letra de lo siguiente:
+
+| Llega | Es | Entrada nueva |
+|---|---|---|
+| 0 | A | |
+| 1 | B | A + B = AB, el 2 |
+| 2 | AB | B + A = BA, el 3 |
+| 4 | **¿?** | |
+
+¡El 4 no existe todavía! El que comprime acababa de crearlo y lo usó enseguida.
+
+No hay que asustarse. Si llega un código que falta, solo puede ser **el que se está creando ahora**: lo anterior, AB, más una letra. ¿Cuál? La primera de lo que viene. Y lo que viene es ese mismo trozo, que empieza por… A. Así que es **ABA**.
+
+En el código es una sola línea, `w + w[0]`. Sin ella, casi todo funciona, y de vez en cuando un archivo sale roto. Es de esos errores que solo se ven con una prueba como «ABABABA».
+
+## Cuánto cuesta
+
+Cada letra se busca una vez en el diccionario. El código de la lección junta textos para buscarlos, y con trozos largos eso se nota. Los programas de verdad guardan un [trie](/arboles/tries/que-es-un-trie), o el par «número anterior y letra»: así cada letra cuesta **`O(1)`** y el total es **`O(n)`**.
+
+El diccionario crece sin parar, y hay que limitarlo. El formato GIF se detiene en 4096 entradas. Después puede empezar uno nuevo.
+
+## Una historia con patente
+
+GIF usaba LZW desde 1987. En los años noventa, la empresa Unisys reclamó su patente sobre el algoritmo y pidió pagos a los programas que creaban GIF. En respuesta, un grupo de programadores diseñó un formato libre: **PNG**, que usa LZ77 y Huffman. La patente caducó en Estados Unidos en 2003. PNG ya estaba en todas partes.
+
+## Inténtalo
+
+<Construyelo ejercicio="codigos-de-lzw" pide="Los cuatro pasos de la idea. Acuérdate de enviar el último trozo al acabar, y de que el texto puede estar vacío." />
+
+## Dudas frecuentes
+
+**¿LZ77 o LZW?** LZ77 suele comprimir más, sobre todo con Huffman detrás. LZW es más sencillo, y no necesita buscar hacia atrás. Hoy casi todo es LZ77.
+
+**¿Cuántos bits ocupa cada número?** Los justos para el tamaño del diccionario. Con 300 entradas, 9 bits. Al pasar de 512, 10. Los dos lados cambian a la vez, porque los dos saben cuántas hay.
+
+<Ojo>
+
+**Los dos diccionarios tienen que crecer igual.** El mismo comienzo, el mismo orden y el mismo límite. Con una sola entrada de diferencia, todo lo que viene después sale mal.
+
+</Ojo>
+
+## En resumen
+
+- El diccionario **aprende**: lo conocido más una letra.
+- **No se envía**: el que lee lo reconstruye.
+- Si llega un código que falta, es **lo anterior y su primera letra**.

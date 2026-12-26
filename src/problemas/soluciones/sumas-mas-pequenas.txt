@@ -1,0 +1,127 @@
+%% python
+import heapq
+
+def sumas_mas_pequenas(a, b, k):
+    if not b:
+        return []
+    cola = [(x + b[0], i, 0) for i, x in enumerate(a)]  # cada a con la primera de b
+    heapq.heapify(cola)
+    salida = []
+    while cola and len(salida) < k:
+        suma, i, j = heapq.heappop(cola)
+        salida.append(suma)
+        if j + 1 < len(b):                  # detrás de esta, solo puede ir la misma a con otra b
+            heapq.heappush(cola, (a[i] + b[j + 1], i, j + 1))
+    return salida
+%% javascript
+function sumasMasPequenas(a, b, k) {
+  // La pareja (i, j) tiene por delante otras (i + 1)·(j + 1) − 1 más pequeñas o iguales:
+  // si son k o más, no puede estar entre las k primeras
+  const sumas = [];
+  for (let i = 0; i < a.length && i < k; i++) {
+    for (let j = 0; j < b.length && (i + 1) * (j + 1) <= k; j++) sumas.push(a[i] + b[j]);
+  }
+  return sumas.sort((x, y) => x - y).slice(0, k); // quedan unas k · log k parejas
+}
+%% typescript
+function sumasMasPequenas(a: number[], b: number[], k: number): number[] {
+  // La pareja (i, j) tiene por delante otras (i + 1)·(j + 1) − 1 más pequeñas o iguales:
+  // si son k o más, no puede estar entre las k primeras
+  const sumas: number[] = [];
+  for (let i = 0; i < a.length && i < k; i++) {
+    for (let j = 0; j < b.length && (i + 1) * (j + 1) <= k; j++) sumas.push(a[i] + b[j]);
+  }
+  return sumas.sort((x, y) => x - y).slice(0, k); // quedan unas k · log k parejas
+}
+%% java
+import java.util.*;
+
+static List<Integer> sumasMasPequenas(int[] a, int[] b, int k) {
+    var salida = new ArrayList<Integer>();
+    var cola = new PriorityQueue<int[]>((x, y) -> x[0] - y[0]);     // [suma, i, j]
+    if (b.length > 0) for (int i = 0; i < Math.min(a.length, k); i++) cola.add(new int[]{a[i] + b[0], i, 0});
+    while (!cola.isEmpty() && salida.size() < k) {
+        int[] p = cola.poll();
+        salida.add(p[0]);
+        int i = p[1], j = p[2] + 1;         // detrás de esta, la misma a con la siguiente b
+        if (j < b.length) cola.add(new int[]{a[i] + b[j], i, j});
+    }
+    return salida;
+}
+%% csharp
+static List<int> SumasMasPequenas(int[] a, int[] b, int k)
+{
+    var salida = new List<int>();
+    var cola = new PriorityQueue<(int i, int j), int>();
+    if (b.Length > 0) for (int i = 0; i < Math.Min(a.Length, k); i++) cola.Enqueue((i, 0), a[i] + b[0]);
+    while (salida.Count < k && cola.TryDequeue(out var p, out int suma))
+    {
+        salida.Add(suma);
+        // Detrás de esta, solo puede ir la misma a con la siguiente b
+        if (p.j + 1 < b.Length) cola.Enqueue((p.i, p.j + 1), a[p.i] + b[p.j + 1]);
+    }
+    return salida;
+}
+%% go
+import "container/heap"
+
+type cola [][3]int // {suma, i, j}
+
+func (c cola) Len() int           { return len(c) }
+func (c cola) Less(i, j int) bool { return c[i][0] < c[j][0] }
+func (c cola) Swap(i, j int)      { c[i], c[j] = c[j], c[i] }
+func (c *cola) Push(x any)        { *c = append(*c, x.([3]int)) }
+func (c *cola) Pop() any {
+	n := len(*c) - 1
+	x := (*c)[n]
+	*c = (*c)[:n]
+	return x
+}
+
+func sumasMasPequenas(a, b []int, k int) []int {
+	salida, c := []int{}, &cola{}
+	if len(b) > 0 {
+		for i, x := range a { // cada a con la primera de b: ya están en orden
+			*c = append(*c, [3]int{x + b[0], i, 0})
+		}
+	}
+	for c.Len() > 0 && len(salida) < k {
+		p := heap.Pop(c).([3]int)
+		salida = append(salida, p[0])
+		if i, j := p[1], p[2]+1; j < len(b) { // detrás, la misma a con la siguiente b
+			heap.Push(c, [3]int{a[i] + b[j], i, j})
+		}
+	}
+	return salida
+}
+%% rust
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+fn sumas_mas_pequenas(a: &[i32], b: &[i32], k: i32) -> Vec<i32> {
+    let (mut cola, mut salida) = (BinaryHeap::new(), vec![]);
+    if !b.is_empty() {
+        cola.extend(a.iter().enumerate().map(|(i, x)| Reverse((x + b[0], i, 0))));
+    }
+    while salida.len() < k as usize {
+        let Some(Reverse((suma, i, j))) = cola.pop() else { break };
+        salida.push(suma);
+        if j + 1 < b.len() {                // detrás de esta, la misma a con la siguiente b
+            cola.push(Reverse((a[i] + b[j + 1], i, j + 1)));
+        }
+    }
+    salida
+}
+%% php
+function sumasMasPequenas(array $a, array $b, int $k): array {
+    $cola = new SplMinHeap();               // [suma, i, j]
+    if ($b) foreach ($a as $i => $x) $cola->insert([$x + $b[0], $i, 0]);
+    $salida = [];
+    while (!$cola->isEmpty() && count($salida) < $k) {
+        [$suma, $i, $j] = $cola->extract();
+        $salida[] = $suma;
+        // Detrás de esta, solo puede ir la misma $a con la siguiente $b
+        if ($j + 1 < count($b)) $cola->insert([$a[$i] + $b[$j + 1], $i, $j + 1]);
+    }
+    return $salida;
+}

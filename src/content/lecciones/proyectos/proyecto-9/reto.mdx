@@ -1,0 +1,64 @@
+---
+titulo: "Reto: ¿cuánto vale una sugerencia?"
+minutos: 45
+resumen: "Esconde amistades, pide sugerencias y cuenta aciertos. Así se decide, con números, qué algoritmo es mejor."
+preguntas:
+  - pregunta: "¿Por qué se esconden amistades que ya existen?"
+    opciones:
+      - texto: "Porque se sabe que eran buenas sugerencias"
+        bien: true
+      - texto: "Para que la red sea más pequeña"
+      - texto: "Por privacidad"
+    explica: "Son las respuestas del examen."
+  - pregunta: "Tu algoritmo nuevo acierta 31 de 100; el viejo, 30. ¿Es mejor?"
+    opciones:
+      - texto: "Sí"
+      - texto: "No se sabe: puede ser suerte"
+        bien: true
+      - texto: "No"
+    explica: "Repite con otras semillas antes de decidir."
+  - pregunta: "¿Qué se le sugiere a quien acaba de llegar y no tiene amistades?"
+    opciones:
+      - texto: "Nada"
+      - texto: "Gente popular, o de su ciudad"
+        bien: true
+      - texto: "A sí misma"
+    explica: "No tiene amigas de amigas."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+
+Tu red contesta cinco preguntas distintas. Ahora la que de verdad importa a quien la use: ¿**acierta**?
+
+## Primera parte
+
+<Clasifica titulo="¿Qué algoritmo contesta?" pide="Relaciona cada pregunta con su herramienta" opciones={["BFS", "Contar votos", "Unión-búsqueda", "PageRank"]} casos={[{ texto: "¿Quién me podría presentar a esa persona?", es: "BFS", porque: "El camino más corto, con sus intermediarias." }, { texto: "¿Quién debería ver primero mi anuncio para que llegue lejos?", es: "PageRank", porque: "La gente a la que sigue gente influyente." }, { texto: "¿Están conectados todos los ordenadores de la oficina?", es: "Unión-búsqueda", porque: "Un solo grupo, o varios." }, { texto: "Personas que quizá conozcas.", es: "Contar votos", porque: "Amistades en común, a dos pasos." }, { texto: "¿Cuántas personas se enterarán si lo cuento y cada una se lo cuenta a sus amistades, tres veces?", es: "BFS", porque: "Las que están a tres pasos o menos." }]} />
+
+## Segunda parte: en tu ordenador
+
+La orden `acierta semilla`, sobre la red cargada:
+
+1. **Baraja** las amistades y esconde una de cada diez.
+2. Para cada persona que haya perdido alguna, pide **10** sugerencias.
+3. ¿Está ahí la que perdió? Un acierto.
+4. Contesta `aciertos de escondidas`.
+
+**Pista 1.** Quita **todas** antes de pedir la primera sugerencia. Si las vas quitando de una en una, las demás te chivan la respuesta.
+
+**Pista 2.** En una red al azar, los aciertos serán casi cero, y está bien: ahí no hay amigos de amigos. Inventa una con grupos. 40 grupos de 25 personas; dentro del grupo, muchas amistades; fuera, pocas.
+
+**Pista 3.** Compara tres: votos simples, votos de Adamic y Adar, y **parecido de Jaccard**. Con diez semillas cada una, y la media.
+
+Nadie sabe cuál ganará en tu red antes de probar. Eso es lo bonito.
+
+## Para seguir
+
+- Pinta la red: un punto por persona y los que son amigos se atraen como muelles. Se ven solas las comunidades.
+- Un **muro**: las publicaciones de quienes sigues, de más nueva a más vieja. Es mezclar k listas ordenadas con un [montículo](/arboles/monticulos-y-colas-de-prioridad/cola-de-prioridad).
+
+## Lo que te llevas
+
+- Un problema de personas, **dos grafos** y cinco algoritmos conocidos.
+- Medir si acierta es **otro programa**, y vale tanto como el primero.
+- Detrás de cada nodo hay **alguien**.
+
+Siguiente, el último: qué hacer primero, qué puede esperar y cuándo acabas. [Proyecto 10, planificador](/proyectos/proyecto-10/tareas-y-dependencias).

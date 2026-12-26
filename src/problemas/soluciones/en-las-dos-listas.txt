@@ -1,0 +1,70 @@
+%% python
+def comunes(a, b):
+    faltan, salida = set(b), []
+    for x in a:
+        if x in faltan:
+            faltan.remove(x)                # así no se repite
+            salida.append(x)
+    return salida
+%% javascript
+function comunes(a, b) {
+  const faltan = new Set(b);
+  return a.filter((x) => faltan.delete(x)); // delete da true solo la primera vez
+}
+%% typescript
+function comunes(a: number[], b: number[]): number[] {
+  const faltan = new Set(b);
+  return a.filter((x) => faltan.delete(x)); // delete da true solo la primera vez
+}
+%% java
+import java.util.*;
+
+static List<Integer> comunes(int[] a, int[] b) {
+    var faltan = new HashSet<Integer>();
+    for (int x : b) faltan.add(x);
+    var salida = new ArrayList<Integer>();
+    for (int x : a)
+        if (faltan.remove(x)) salida.add(x);    // remove da true solo la primera vez
+    return salida;
+}
+%% csharp
+static int[] Comunes(int[] a, int[] b)
+{
+    var faltan = b.ToHashSet();
+    return a.Where(faltan.Remove).ToArray();    // Remove da true solo la primera vez
+}
+%% go
+func comunes(a, b []int) []int {
+	faltan := map[int]bool{}
+	for _, x := range b {
+		faltan[x] = true
+	}
+	salida := []int{}
+	for _, x := range a {
+		if faltan[x] {
+			delete(faltan, x) // así no se repite
+			salida = append(salida, x)
+		}
+	}
+	return salida
+}
+%% rust
+use std::collections::HashSet;
+
+fn comunes(a: &[i32], b: &[i32]) -> Vec<i32> {
+    let mut faltan: HashSet<i32> = b.iter().copied().collect();
+    // remove da true solo la primera vez
+    a.iter().copied().filter(|x| faltan.remove(x)).collect()
+}
+%% php
+function comunes(array $a, array $b): array {
+    $faltan = array_flip($b);               // los números pasan a ser llaves
+    $salida = [];
+    foreach ($a as $x) {
+        if (isset($faltan[$x])) {
+            unset($faltan[$x]);             // así no se repite
+            $salida[] = $x;
+        }
+    }
+    return $salida;
+}

@@ -1,0 +1,88 @@
+---
+titulo: "Reto: vigilar un árbol"
+minutos: 35
+resumen: "El menor número de cámaras para verlo todo. Una decisión voraz, de abajo arriba, con tres mensajes."
+preguntas:
+  - pregunta: "En el diámetro, ¿qué se devuelve al padre?"
+    opciones:
+      - texto: "La suma de los dos lados"
+      - texto: "El máximo de los dos lados"
+        bien: true
+      - texto: "El mejor encontrado"
+    explica: "Un camino que sube solo puede venir de un lado."
+  - pregunta: "¿Qué hay que hacer al salir de un nodo cuando se usan sumas de prefijos?"
+    opciones:
+      - texto: "Quitar su suma del mapa"
+        bien: true
+      - texto: "Vaciar el mapa"
+      - texto: "Nada"
+    explica: "Las otras ramas no pueden usarla."
+  - pregunta: "Para reconstruir un árbol cualquiera hace falta…"
+    opciones:
+      - texto: "Solo el preorden"
+      - texto: "El preorden y el postorden"
+      - texto: "El inorden y otro más"
+        bien: true
+    explica: "El inorden separa la izquierda de la derecha."
+  - pregunta: "Buscas la hoja más cercana a la raíz. ¿Cómo recorres?"
+    opciones:
+      - texto: "Por niveles"
+        bien: true
+      - texto: "En profundidad"
+      - texto: "En inorden"
+    explica: "La primera hoja que aparece es la más cercana."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+
+Casi todo en los árboles se resuelve contestando a dos preguntas: ¿qué me dicen mis hijos?, ¿qué le digo yo a mi padre?
+
+## Primera parte
+
+<Clasifica titulo="¿Hacia dónde va la información?" pide="¿Los datos bajan desde la raíz, suben desde las hojas o van por pisos?" opciones={["Baja al recorrer", "Sube desde los hijos", "Por niveles"]} casos={[{ texto: "¿Cuántos nodos tiene cada subárbol?", es: "Sube desde los hijos", porque: "El tamaño de un nodo depende del de sus hijos." }, { texto: "Escribir la ruta completa de cada carpeta de un disco.", es: "Baja al recorrer", porque: "Cada carpeta recibe la ruta de la que la contiene." }, { texto: "La suma de los nodos que están a la misma altura del suelo de la raíz.", es: "Por niveles", porque: "Se agrupa por profundidad." }, { texto: "¿Es un árbol de búsqueda válido, comprobando límites?", es: "Baja al recorrer", porque: "Cada nodo recibe entre qué valores tiene que estar." }, { texto: "¿Cuánto pesa cada carpeta con todo lo que tiene dentro?", es: "Sube desde los hijos", porque: "Hay que sumar primero lo de dentro." }]} />
+
+## Segunda parte
+
+Pones cámaras en los nodos de un árbol. Cada una vigila **su nodo, su padre y sus hijos**. ¿Cuántas hacen falta, **como mínimo**, para vigilarlos todos?
+
+<Dibujo id="ram-camaras" />
+
+En amarillo, cámara. En verde, vigilado. En rosa, a la espera de que lo vigile el de arriba.
+
+**Pista 1.** Piensa en una hoja. Alguien tiene que vigilarla: una cámara en ella o en su padre. ¿Cuál es mejor? La del **padre** vigila también a su hermana y al abuelo. Nunca es peor.
+
+**Pista 2.** Así que en las hojas **no** se ponen cámaras. Se decide de abajo arriba, y cada nodo le dice al de arriba en qué situación está. Bastan **tres mensajes**:
+
+- **0**: «nadie me vigila».
+- **1**: «estoy vigilado, sin cámara».
+- **2**: «tengo una cámara».
+
+**Pista 3.** Con lo que dicen los hijos:
+
+| Los hijos dicen | El nodo |
+|---|---|
+| alguno **0** | pone cámara: contesta **2** |
+| ninguno 0, alguno **2** | está vigilado: **1** |
+| los dos **1** | nadie lo vigila: **0** |
+
+<Construyelo ejercicio="camaras-en-el-arbol" pide="¿Qué contesta un hueco? «Vigilado» (1): no necesita cámara ni vigila a nadie. Y mira la raíz al final: si queda en 0, una más." />
+
+## El orden de las filas importa
+
+Si un hijo dice 0 y el otro 2, ¿qué hace el nodo? Está vigilado por el segundo, sí. Pero el primero **sigue sin vigilar**, y nadie más puede ayudarlo. Hay que poner cámara. Por eso la fila del 0 va **antes**.
+
+## Por qué es correcto
+
+Es [voraz](/tecnicas-de-diseno/algoritmos-voraces/demostrar-que-lo-voraz-es-correcto). Toma una solución mínima cualquiera. Si tiene una cámara en una hoja, muévela a su padre: vigila lo mismo y quizá algo más. Sigue siendo mínima. Repitiendo eso de abajo arriba llegas justo a la nuestra.
+
+También sale con [programación dinámica en árboles](/tecnicas-de-diseno/programacion-dinamica-avanzada/en-arboles), guardando tres costes por nodo. Es más largo y sirve si cada cámara tiene **un precio distinto**. Ahí lo voraz deja de funcionar.
+
+## Lo que te llevas
+
+- Piensa en **mensajes**: qué recibo y qué contesto.
+- Lo que contestas al padre puede no ser **la respuesta** que buscas.
+- El **hueco** también contesta: elige bien su mensaje.
+- Mira la **raíz** aparte: no tiene a nadie encima.
+
+Siguiente sección: cuando los nodos se conectan sin orden, [patrones con grafos](/patrones-de-entrevista/patrones-con-grafos/contar-islas).

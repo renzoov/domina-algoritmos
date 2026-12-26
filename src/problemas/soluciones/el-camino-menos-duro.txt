@@ -1,0 +1,183 @@
+%% python
+import heapq
+
+def esfuerzo(alturas):
+    filas, columnas = len(alturas), len(alturas[0])
+    cola, vistas = [(0, 0, 0)], set()
+    while cola:
+        e, f, c = heapq.heappop(cola)       # Dijkstra, con el mayor salto en vez de la suma
+        if (f, c) == (filas - 1, columnas - 1):
+            return e
+        if (f, c) in vistas:
+            continue
+        vistas.add((f, c))
+        for x, y in ((f + 1, c), (f - 1, c), (f, c + 1), (f, c - 1)):
+            if 0 <= x < filas and 0 <= y < columnas:
+                heapq.heappush(cola, (max(e, abs(alturas[x][y] - alturas[f][c])), x, y))
+%% javascript
+function esfuerzo(alturas) {
+  const filas = alturas.length, columnas = alturas[0].length;
+  // ¿Se llega sin dar ningún salto mayor que x?
+  const llega = (x) => {
+    const vistas = new Set([0]), pila = [0];
+    while (pila.length > 0) {
+      const p = pila.pop(), f = Math.floor(p / columnas), c = p % columnas;
+      for (const [a, b] of [[f + 1, c], [f - 1, c], [f, c + 1], [f, c - 1]]) {
+        const v = a * columnas + b;
+        if (alturas[a]?.[b] === undefined || vistas.has(v) || Math.abs(alturas[a][b] - alturas[f][c]) > x) continue;
+        vistas.add(v);
+        pila.push(v);
+      }
+    }
+    return vistas.has(filas * columnas - 1);
+  };
+  // Si se llega con x, también con más: búsqueda binaria sobre la respuesta
+  let i = 0, j = Math.max(...alturas.flat()) - Math.min(...alturas.flat());
+  while (i < j) {
+    const m = (i + j) >> 1;
+    if (llega(m)) j = m;
+    else i = m + 1;
+  }
+  return i;
+}
+%% typescript
+function esfuerzo(alturas: number[][]): number {
+  const filas = alturas.length, columnas = alturas[0].length;
+  // ¿Se llega sin dar ningún salto mayor que x?
+  const llega = (x: number): boolean => {
+    const vistas = new Set([0]), pila = [0];
+    while (pila.length > 0) {
+      const p = pila.pop()!, f = Math.floor(p / columnas), c = p % columnas;
+      for (const [a, b] of [[f + 1, c], [f - 1, c], [f, c + 1], [f, c - 1]]) {
+        const v = a * columnas + b;
+        if (alturas[a]?.[b] === undefined || vistas.has(v) || Math.abs(alturas[a][b] - alturas[f][c]) > x) continue;
+        vistas.add(v);
+        pila.push(v);
+      }
+    }
+    return vistas.has(filas * columnas - 1);
+  };
+  // Si se llega con x, también con más: búsqueda binaria sobre la respuesta
+  let i = 0, j = Math.max(...alturas.flat()) - Math.min(...alturas.flat());
+  while (i < j) {
+    const m = (i + j) >> 1;
+    if (llega(m)) j = m;
+    else i = m + 1;
+  }
+  return i;
+}
+%% java
+import java.util.*;
+
+static int esfuerzo(int[][] alturas) {
+    int filas = alturas.length, columnas = alturas[0].length;
+    var vista = new boolean[filas][columnas];
+    var cola = new PriorityQueue<int[]>((a, b) -> a[0] - b[0]);     // [salto mayor, fila, columna]
+    cola.add(new int[]{0, 0, 0});
+    int[][] lados = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+    while (true) {                          // Dijkstra, con el mayor salto en vez de la suma
+        int[] p = cola.poll();
+        int f = p[1], c = p[2];
+        if (f == filas - 1 && c == columnas - 1) return p[0];
+        if (vista[f][c]) continue;
+        vista[f][c] = true;
+        for (int[] l : lados) {
+            int x = f + l[0], y = c + l[1];
+            if (x < 0 || y < 0 || x == filas || y == columnas) continue;
+            cola.add(new int[]{Math.max(p[0], Math.abs(alturas[x][y] - alturas[f][c])), x, y});
+        }
+    }
+}
+%% csharp
+static int Esfuerzo(int[][] alturas)
+{
+    int filas = alturas.Length, columnas = alturas[0].Length;
+    var vistas = new HashSet<(int, int)>();
+    var cola = new PriorityQueue<(int, int), int>([((0, 0), 0)]);
+    while (cola.TryDequeue(out var p, out int e))   // Dijkstra, con el mayor salto y no la suma
+    {
+        if (p == (filas - 1, columnas - 1)) return e;
+        if (!vistas.Add(p)) continue;
+        var (f, c) = p;
+        foreach (var (x, y) in new[] { (f + 1, c), (f - 1, c), (f, c + 1), (f, c - 1) })
+        {
+            if (x < 0 || y < 0 || x == filas || y == columnas) continue;
+            cola.Enqueue((x, y), Math.Max(e, Math.Abs(alturas[x][y] - alturas[f][c])));
+        }
+    }
+    return -1;
+}
+%% go
+import "sort"
+
+func esfuerzo(alturas [][]int) int {
+	filas, columnas := len(alturas), len(alturas[0])
+	// ¿Se llega sin dar ningún salto mayor que x?
+	llega := func(x int) bool {
+		vistas, pila := map[[2]int]bool{{0, 0}: true}, [][2]int{{0, 0}}
+		for len(pila) > 0 {
+			p := pila[len(pila)-1]
+			pila = pila[:len(pila)-1]
+			for _, v := range [][2]int{{p[0] + 1, p[1]}, {p[0] - 1, p[1]}, {p[0], p[1] + 1}, {p[0], p[1] - 1}} {
+				if v[0] < 0 || v[1] < 0 || v[0] == filas || v[1] == columnas || vistas[v] {
+					continue
+				}
+				a, b := alturas[p[0]][p[1]], alturas[v[0]][v[1]]
+				if max(a, b)-min(a, b) <= x {
+					vistas[v] = true
+					pila = append(pila, v)
+				}
+			}
+		}
+		return vistas[[2]int{filas - 1, columnas - 1}]
+	}
+	// Si se llega con x, también con más: búsqueda binaria sobre la respuesta
+	techo := 0
+	for _, fila := range alturas {
+		for _, a := range fila {
+			techo = max(techo, a)
+		}
+	}
+	return sort.Search(techo, llega)
+}
+%% rust
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+fn esfuerzo(alturas: &[Vec<i32>]) -> i32 {
+    let (filas, columnas) = (alturas.len(), alturas[0].len());
+    let mut vista = vec![vec![false; columnas]; filas];
+    let mut cola = BinaryHeap::from([Reverse((0, 0, 0))]);
+    // Dijkstra, con el mayor salto en vez de la suma
+    while let Some(Reverse((e, f, c))) = cola.pop() {
+        if (f, c) == (filas - 1, columnas - 1) {
+            return e;
+        }
+        if std::mem::replace(&mut vista[f][c], true) {
+            continue;
+        }
+        for (x, y) in [(f + 1, c), (f.wrapping_sub(1), c), (f, c + 1), (f, c.wrapping_sub(1))] {
+            if let Some(a) = alturas.get(x).and_then(|fila| fila.get(y)) {
+                cola.push(Reverse((e.max((a - alturas[f][c]).abs()), x, y)));
+            }
+        }
+    }
+    unreachable!()
+}
+%% php
+function esfuerzo(array $alturas): int {
+    $filas = count($alturas);
+    $columnas = count($alturas[0]);
+    $vistas = [];
+    $cola = new SplMinHeap();               // [salto mayor, fila, columna]
+    $cola->insert([0, 0, 0]);
+    while (true) {                          // Dijkstra, con el mayor salto en vez de la suma
+        [$e, $f, $c] = $cola->extract();
+        if ($f === $filas - 1 && $c === $columnas - 1) return $e;
+        if (isset($vistas["$f,$c"])) continue;
+        $vistas["$f,$c"] = true;
+        foreach ([[$f + 1, $c], [$f - 1, $c], [$f, $c + 1], [$f, $c - 1]] as [$x, $y]) {
+            if (isset($alturas[$x][$y])) $cola->insert([max($e, abs($alturas[$x][$y] - $alturas[$f][$c])), $x, $y]);
+        }
+    }
+}

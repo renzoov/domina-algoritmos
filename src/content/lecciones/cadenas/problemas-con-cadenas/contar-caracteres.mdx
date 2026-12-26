@@ -1,0 +1,116 @@
+---
+minutos: 9
+resumen: "Cuántas veces sale cada letra. Una tabla que se llena en una pasada y contesta muchas preguntas."
+preguntas:
+  - pregunta: "¿Cuántas veces hay que leer el texto para contar todas sus letras?"
+    opciones:
+      - texto: "Una"
+        bien: true
+      - texto: "Una por cada letra del alfabeto"
+      - texto: "Tantas como letras tenga"
+    explica: "Cada letra suma 1 en su casilla."
+  - pregunta: "Para la primera letra que no se repite, ¿cuántas pasadas?"
+    opciones:
+      - texto: "Una por letra"
+      - texto: "Dos: contar y volver a mirar"
+        bien: true
+      - texto: "Tres"
+    explica: "En la primera pasada aún no sabes si volverá a salir."
+  - pregunta: "¿Cuándo conviene un arreglo en vez de una tabla hash?"
+    opciones:
+      - texto: "Siempre"
+      - texto: "Nunca"
+      - texto: "Cuando los caracteres posibles son pocos y conocidos"
+        bien: true
+    explica: "Con 26 letras, la casilla sale de una resta."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+¿Cuál es la letra que más sale en este párrafo? ¿Hay alguna que salga una sola vez? ¿Se puede escribir una nota recortando letras de una revista?
+
+Parecen tres problemas. Es el mismo, con una pregunta distinta al final.
+
+## Míralo paso a paso
+
+<Dibujo id="tex-cuenta" />
+
+## La idea
+
+La forma ingenua es, para cada letra, recorrer el texto entero y contarla. Con n letras, n recorridos: `O(n²)`.
+
+El error es **volver a leer** lo ya leído. Basta una tabla con la letra como clave y las veces como valor:
+
+1. Lee una letra.
+2. Si no está en la tabla, entra con 1.
+3. Si está, suma 1.
+
+Una pasada, y la tabla lo sabe todo sobre el texto, menos el orden. Se llama **tabla de frecuencias**.
+
+## El código
+
+Cuenta las letras y las escribe de más a menos:
+
+<ElCodigo algoritmo="texto-cuenta" />
+
+| Letra | Tabla después |
+|---|---|
+| b | b1 |
+| a | b1 a1 |
+| n | b1 a1 n1 |
+| a | b1 a2 n1 |
+| n | b1 a2 n2 |
+| a | b1 **a3** n2 |
+
+Después se ordena: primero las que más salen y, si empatan, por orden alfabético. Sin esa segunda regla, dos letras empatadas podrían salir en cualquier orden, y el mismo programa daría **resultados distintos** según el lenguaje.
+
+## Lo que se contesta con la tabla
+
+| Pregunta | Cómo |
+|---|---|
+| ¿Cuál sale más? | El mayor valor |
+| ¿Hay repetidas? | Algún valor pasa de 1 |
+| ¿Cuántas distintas hay? | El tamaño de la tabla |
+| ¿Son anagramas? | Las dos tablas son iguales |
+| ¿Se puede formar un palíndromo con ellas? | Como mucho una letra sale un número impar de veces |
+
+La última merece una explicación. En un palíndromo cada letra tiene su pareja al otro lado, menos la del centro. Así que todas van **de dos en dos**, y solo puede sobrar una. «banana» tiene a3, n2 y b1: dos impares. No se puede. Sin la «b», sí: «anana».
+
+## La primera que no se repite
+
+En «casaca», ¿qué letra sale una sola vez, la primera? Al leer la «s» **todavía no lo sabes**: podría volver a salir. Por eso hacen falta dos pasadas:
+
+1. Contar: c2, a3, s1.
+2. Recorrer **el texto** otra vez, desde el principio, y parar en la primera que valga 1: la «s».
+
+La segunda pasada va sobre el texto, no sobre la tabla. Es el texto el que recuerda el orden.
+
+## Cuánto cuesta
+
+Contar, **`O(n)`** de tiempo y `O(k)` de memoria, con k caracteres distintos. Ordenar la tabla añade `O(k log k)`. Con un alfabeto pequeño, ni se nota.
+
+## Inténtalo
+
+<Construyelo ejercicio="nota-con-recortes" pide="Cuenta las letras de la revista. Después gasta una por cada letra de la nota." />
+
+## Dudas frecuentes
+
+**¿Arreglo o tabla hash?** Si sabes que solo hay letras de la a la z, un arreglo de 26 es más rápido: la casilla sale de una resta. Si puede haber de todo, tabla hash.
+
+**¿Tu lenguaje ya lo trae?** Python tiene `Counter`, y PHP, `array_count_values`. En una entrevista puedes usarlos, si sabes escribirlos a mano.
+
+<Ojo>
+
+**Cuenta lo que quieres contar.** «A» y «a» son caracteres distintos, y el espacio también es un carácter: en un texto en español suele ser **el que más sale**. Decide qué se cuenta antes de empezar.
+
+</Ojo>
+
+## En resumen
+
+- **Una pasada** y una tabla: letra y veces.
+- La tabla olvida el orden. Si importa, **vuelve al texto**.
+- Muchas preguntas sobre textos son una tabla de frecuencias y una frase.

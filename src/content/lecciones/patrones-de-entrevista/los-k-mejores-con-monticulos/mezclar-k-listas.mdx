@@ -1,0 +1,110 @@
+---
+minutos: 12
+resumen: "Varias listas ordenadas y una sola pregunta repetida: ¿cuál es la menor de las cabezas?"
+preguntas:
+  - pregunta: "¿Cuántos elementos hay en el montículo a la vez?"
+    opciones:
+      - texto: "Como mucho uno por lista"
+        bien: true
+      - texto: "Todos"
+      - texto: "La mitad"
+    explica: "Solo las cabezas pueden ser la siguiente."
+  - pregunta: "Sale un número de la lista 2. ¿Quién entra?"
+    opciones:
+      - texto: "El siguiente de la lista 3"
+      - texto: "El siguiente de la lista 2"
+        bien: true
+      - texto: "Nadie"
+    explica: "Así el montículo sigue teniendo la cabeza de cada lista."
+  - pregunta: "Hay n números repartidos en k listas. ¿Cuánto cuesta?"
+    opciones:
+      - texto: "O(n × k)"
+      - texto: "O(n log n)"
+      - texto: "O(n log k)"
+        bien: true
+    explica: "Cada número entra y sale de un montículo de tamaño k."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tres listas ordenadas: `1 4 9`, `2 3 8` y `5 6 7`. Júntalas en una sola, ordenada.
+
+Con dos ya sabes: [comparar las dos cabezas](/patrones-de-entrevista/patrones-con-listas-enlazadas/mezclar-listas-ordenadas). Con k listas hay k cabezas, y mirarlas todas cada vez cuesta `O(k)` por número. Con mil listas es mucho.
+
+## Míralo paso a paso
+
+<Dibujo id="kme-mezcla" />
+
+## La idea
+
+La menor de todas tiene que ser una **cabeza**. Mete las k cabezas en un [montículo](/arboles/monticulos-y-colas-de-prioridad/que-es-un-monticulo). La menor está arriba.
+
+Sácala. ¿Quién puede ser ahora candidato que antes no lo era? Solo **el siguiente de su lista**. Entra ese. El montículo vuelve a tener una cabeza por lista.
+
+Para saber de qué lista venía, en el montículo no va el número solo: va el número **con su lista y su posición**.
+
+## El código
+
+<ElCodigo algoritmo="mejores-mezcla" />
+
+| Montículo | Sale | Entra |
+|---|---|---|
+| 1 2 5 | 1 (lista 1) | 4 |
+| 2 4 5 | 2 (lista 2) | 3 |
+| 3 4 5 | 3 (lista 2) | 8 |
+| 4 5 8 | 4 (lista 1) | 9 |
+| 5 8 9 | 5 (lista 3) | 6 |
+| 6 8 9 | 6 | 7 |
+| 7 8 9 | 7, 8 y 9 | |
+
+Python, Java, C#, Go, Rust y PHP traen un montículo, o casi: en Go hay que escribir cinco funciones pequeñas. JavaScript y TypeScript no traen ninguno. En una entrevista con ellos, pregunta: «¿puedo suponer que tengo una cola de prioridad?». Suelen decir que sí.
+
+## Cuánto cuesta
+
+Cada uno de los n números entra y sale una vez de un montículo de k: **`O(n log k)`**. Memoria, `O(k)`.
+
+Compara con juntar todo y ordenar: `O(n log n)`. Si k es 8 y n es un millón, log k es 3 y log n es 20.
+
+## Sin montículo: por parejas
+
+Mezcla las listas de dos en dos, como un torneo. Con 8 listas: 4, después 2, después 1. Son `log k` rondas y en cada una se tocan los n números: **`O(n log k)`** también.
+
+No necesita ninguna estructura. Es una respuesta estupenda en JavaScript, y es [divide y vencerás](/tecnicas-de-diseno/divide-y-venceras/la-idea).
+
+Lo que **no** conviene es mezclar la primera con la segunda, el resultado con la tercera… Los primeros números se vuelven a copiar en cada paso: `O(n × k)`.
+
+## Para qué se usa
+
+- **Ordenar archivos enormes**: se ordenan trozos que quepan en memoria y se mezclan. Es el [ordenamiento externo](/buscar-y-ordenar/ordenar-en-el-mundo-real/ordenamiento-externo).
+- Juntar los **registros** de muchos servidores por hora.
+- Una **línea de tiempo** con las publicaciones de toda la gente a la que sigues. Lo harás en [la próxima sección de diseño](/patrones-de-entrevista/disenar-estructuras-de-datos/linea-de-tiempo-de-una-red).
+
+## Inténtalo
+
+El intervalo **más corto** que toca a todas las listas.
+
+Con las k cabezas en la mano tienes un candidato: de la menor a la mayor. Para acortarlo solo sirve una cosa: avanzar la **menor**. Subir otra lo alargaría o lo dejaría igual.
+
+<Construyelo ejercicio="rango-que-toca-a-todas" pide="Montículo con las cabezas y una variable con la mayor. En cada paso, anota si mejora, saca la menor y mete la siguiente de su lista. Cuando una lista se acaba, para." />
+
+## Dudas frecuentes
+
+**¿Y si dos valores son iguales?** Cualquiera puede salir antes. En Python cuidado: si empatan los números, compara lo siguiente de la tupla. Aquí es el número de la lista, y va bien. Si metes un **nodo**, dará un error, porque los nodos no se comparan.
+
+**¿Y las listas vacías?** No tienen cabeza: no se meten al principio.
+
+<Ojo>
+
+**No metas todos los números en el montículo.** Funciona y da lo mismo, pero cuesta `O(n log n)` y `O(n)` de memoria. Has perdido la única ventaja que tenías: que las listas **ya venían ordenadas**.
+
+</Ojo>
+
+## En resumen
+
+- El siguiente es siempre una de las **k cabezas**.
+- Sale uno, **entra el siguiente de su lista**.
+- `O(n log k)`, con montículo o **por parejas**.

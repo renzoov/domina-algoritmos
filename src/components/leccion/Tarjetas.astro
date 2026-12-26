@@ -1,0 +1,63 @@
+---
+// Tarjetas que se voltean: la pregunta delante y la respuesta detrás. Lo que se falla vuelve antes.
+import { direcciones } from '../../data/temario';
+interface Props { grupo: 'complejidad' | 'estructuras' | 'ordenar' | 'grafos' | 'tecnicas' }
+const { grupo } = Astro.props;
+const textos = import.meta.glob<string>('../../tarjetas/*.txt', { query: '?raw', import: 'default', eager: true });
+const listas = await direcciones();
+const cartas = textos[`../../tarjetas/${grupo}.txt`].replace(/\r/g, '').trim().split('\n').map((l) => { const [p, r, url] = l.split(' | '); if (!listas.has(url)) throw new Error(`Tarjeta «${p}»: no existe ${url}`); return { p, r, url }; });
+---
+<section class="tarjetas" data-tarjetas={grupo} aria-label="Tarjetas de preguntas">
+  <p class="arriba"><b data-va></b><label><input type="checkbox" data-solo /> Solo las que toca repasar</label></p>
+  <div class="mazo">
+    {cartas.map((c, i) => (
+      <div class="carta" data-carta={i} hidden={i > 0}>
+        <button type="button" class="cara" data-voltea aria-expanded="false"><small>Pregunta {i + 1}</small><span>{c.p}</span><em>Contéstala en voz alta y pulsa para darle la vuelta</em></button>
+        <div class="dorso" data-dorso inert><small>Respuesta {i + 1}</small><p>{c.r}</p><a href={c.url}>Repasar la lección</a></div>
+      </div>
+    ))}
+    <p class="fin" data-fin hidden></p>
+  </div>
+  <div class="abajo"><button type="button" data-mal disabled>No la sabía</button><button type="button" class="principal" data-bien disabled>La sabía</button><button type="button" data-salta>Pasar</button></div>
+</section>
+<script>
+  import { leerRepasos, repasa, toca } from '../../scripts/repaso';
+  document.querySelectorAll<HTMLElement>('[data-tarjetas]').forEach((s) => {
+    const $ = <T extends HTMLElement>(q: string) => s.querySelector<T>(q)!, cartas = [...s.querySelectorAll<HTMLElement>('[data-carta]')], fin = $('[data-fin]'), solo = $<HTMLInputElement>('[data-solo]');
+    const bien = $<HTMLButtonElement>('[data-bien]'), mal = $<HTMLButtonElement>('[data-mal]'), salta = $<HTMLButtonElement>('[data-salta]'), id = (i: number) => `t:${s.dataset.tarjetas}:${i}`;
+    let cola: number[] = [], total = 0;
+    function muestra(enfoca = true) {
+      const i = cola[0];
+      cartas.forEach((c, k) => { c.hidden = k !== i; c.classList.remove('vuelta'); c.querySelector<HTMLElement>('[data-dorso]')!.inert = true; const b = c.querySelector<HTMLButtonElement>('[data-voltea]')!; b.inert = false; b.setAttribute('aria-expanded', 'false'); });
+      bien.disabled = mal.disabled = true;
+      fin.hidden = cola.length > 0;
+      if (!cola.length) fin.textContent = total ? '¡Mazo terminado! Las que sabías volverán dentro de unos días; las otras, mañana.' : 'Hoy no te toca repasar ninguna. Quita el filtro para verlas todas.';
+      salta.textContent = cola.length ? 'Pasar' : 'Empezar otra vez';
+      $('[data-va]').textContent = cola.length ? `Quedan ${cola.length} de ${total}` : '';
+      if (enfoca && cola.length) cartas[i].querySelector<HTMLElement>('[data-voltea]')!.focus({ preventScroll: true });
+    }
+    function empieza(enfoca = true) { const r = leerRepasos(); cola = cartas.map((_, i) => i).filter((i) => !solo.checked || toca(r[id(i)])); total = cola.length; muestra(enfoca); }
+    cartas.forEach((c) => { c.querySelector<HTMLButtonElement>('[data-voltea]')!.onclick = (e) => { c.classList.add('vuelta'); const d = c.querySelector<HTMLElement>('[data-dorso]')!; d.inert = false; const b = e.currentTarget as HTMLButtonElement; b.setAttribute('aria-expanded', 'true'); b.inert = true; bien.disabled = mal.disabled = false; bien.focus({ preventScroll: true }); }; });
+    bien.onclick = () => { repasa(id(cola.shift()!), true); muestra(); };
+    // La que no sabías vuelve a salir al final de este mismo mazo
+    mal.onclick = () => { const i = cola.shift()!; repasa(id(i), false); cola.push(i); muestra(); };
+    salta.onclick = () => { if (!cola.length) { solo.checked = false; empieza(); } else { cola.push(cola.shift()!); muestra(); } };
+    solo.onchange = () => empieza(false);
+    empieza(false);
+  });
+</script>
+<style>
+  .tarjetas { margin: 18px 0 26px; max-width: 760px; }
+  .arriba { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px; min-height: 30px; margin-bottom: 10px; } .arriba b { color: var(--lima); } label { display: flex; gap: 8px; align-items: center; } input { min-height: 0; width: 18px; height: 18px; accent-color: var(--lima); }
+  .mazo { display: grid; perspective: 1400px; } .mazo > * { grid-area: 1 / 1; }
+  .carta { display: grid; transform-style: preserve-3d; transition: transform .55s cubic-bezier(.4, .1, .2, 1); } .carta > * { grid-area: 1 / 1; min-height: 270px; backface-visibility: hidden; }
+  .carta:global(.vuelta) { transform: rotateY(180deg); }
+  .cara, .dorso { display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 26px clamp(18px, 4vw, 40px); text-align: center; }
+  .cara { border: 2px solid var(--violeta); background: radial-gradient(color-mix(in srgb, var(--violeta) 40%, transparent) 1.4px, transparent 1.8px) 0 0 / 14px 14px, #120a1d; color: #fff; }
+  .cara span { font: 700 clamp(1.25rem, 2.6vw, 1.65rem)/1.35 var(--cuerpo); } .cara em { font-style: normal; font-weight: 400; color: var(--texto2); font-size: .95rem; }
+  small { font: 900 1.1rem/1 var(--titulo); color: var(--violeta-texto); }
+  .dorso { transform: rotateY(180deg); border: 2px solid var(--lima); background: #0e1503; } .dorso small { color: var(--lima); } .dorso p { font-size: 1.14rem; line-height: 1.55; } .dorso a { color: var(--celeste); font-weight: 700; }
+  .fin { display: grid; place-items: center; min-height: 270px; padding: 26px; border: 2px dashed var(--lima); background: var(--panel); text-align: center; font-size: 1.2rem; font-weight: 700; }
+  .abajo { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; } .abajo button { flex: 1 1 140px; min-height: 50px; }
+  @media (prefers-reduced-motion: reduce) { .carta { transition: none; } }
+</style>

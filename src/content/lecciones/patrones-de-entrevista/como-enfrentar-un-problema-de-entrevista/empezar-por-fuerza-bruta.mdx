@@ -1,0 +1,115 @@
+---
+minutos: 11
+resumen: "La solución lenta y segura no es una vergüenza: es el primer punto, y el sitio del que sale la buena."
+preguntas:
+  - pregunta: "¿Para qué sirve la fuerza bruta?"
+    opciones:
+      - texto: "Para tener algo correcto y ver dónde se pierde el tiempo"
+        bien: true
+      - texto: "Para nada: hay que saltársela"
+      - texto: "Solo para problemas fáciles"
+    explica: "También sirve para comprobar la solución rápida."
+  - pregunta: "¿Hay que escribirla siempre entera?"
+    opciones:
+      - texto: "Sí"
+      - texto: "No: muchas veces basta con contarla y decir su coste"
+        bien: true
+      - texto: "Nunca"
+    explica: "Pregunta: «¿la escribo o paso a mejorarla?»."
+  - pregunta: "En una lista, «¿está el 7?» dentro de un bucle. ¿Cuánto cuesta?"
+    opciones:
+      - texto: "Nada, es una línea"
+      - texto: "Otra pasada a la lista en cada vuelta"
+        bien: true
+      - texto: "O(log n)"
+    explica: "Una línea corta puede esconder un bucle."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+`8, 3, 20, 5, 4, 6`. ¿Cuántos números **seguidos** se pueden juntar, como mucho? Aquí 3, 4, 5 y 6: **cuatro**. En la lista no están juntos ni en orden.
+
+Este problema nos acompañará dos lecciones. Hoy, la peor solución posible. A propósito.
+
+## Míralo paso a paso
+
+<Dibujo id="ent-seguidos" />
+
+## La idea
+
+¿Cómo lo harías **a mano**, sin pensar en la velocidad? Desde cada número, mira si está el siguiente. Y el siguiente. Hasta que falte uno. Quédate con el más largo.
+
+Eso es la **fuerza bruta**: probar todo lo posible, sin trucos. Tiene tres ventajas:
+
+1. **Es correcta.** Se ve a simple vista.
+2. **Demuestra que has entendido** el problema.
+3. **Enseña dónde se pierde el tiempo.** De ahí sale la mejora.
+
+## El código
+
+<ElCodigo algoritmo="entrevista-bruta" />
+
+| Empieza en | Encuentra | Largo |
+|---|---|---|
+| 8 | | 1 |
+| 3 | 4, 5, 6 | **4** |
+| 20 | | 1 |
+| 5 | 6 | 2 |
+| 4 | 5, 6 | 3 |
+| 6 | | 1 |
+
+## Su coste, dicho bien
+
+Hay un bucle por fuera y otro por dentro. ¿`O(n²)`? **No.** Dentro hay un tercero escondido: preguntar si un número **está en la lista** la recorre entera.
+
+- n comienzos,
+- hasta n pasos desde cada uno,
+- n miradas en cada paso.
+
+**`O(n³)`** en el peor caso. Con mil números, mil millones de miradas.
+
+Encontrar el bucle escondido vale mucho. Los más comunes: buscar en una lista, borrar del principio, cortar un texto, juntar textos dentro de un bucle.
+
+## Cómo contarla en la entrevista
+
+> «La forma directa: desde cada número, busco el siguiente en la lista hasta que falte. Es correcta, y cuesta n al cubo, porque buscar en la lista también es recorrerla. Se puede mejorar. ¿Quiere que la escriba o paso a mejorarla?»
+
+Veinte segundos. Ya tienes algo correcto encima de la mesa. Si después te atascas, puedes volver a ella y **entregar algo que funciona**.
+
+## Úsala para comprobar
+
+En casa, la fuerza bruta es la mejor amiga de la solución rápida. Genera mil listas pequeñas al azar, pasa las dos y compara. Si alguna vez no coinciden, tienes el caso que falla, y es pequeño. Es lo que hacen quienes compiten, y lo verás en [plantillas](/mas-alla/programacion-competitiva/plantillas).
+
+## Inténtalo
+
+Multiplica **tres** números de la lista. ¿Cuál es el mayor resultado?
+
+Empieza por la fuerza bruta: tres bucles. Pásale las pruebas. Después mírala y piensa: ¿de verdad hacen falta todos los tríos?
+
+<Construyelo ejercicio="producto-de-tres" pide="Primero, tres bucles. Después: ¿y si estuviera ordenada? Cuidado, dos negativos muy grandes multiplicados dan un positivo enorme." />
+
+La buena: o los tres mayores, o los **dos más negativos** con el mayor. Es muy fácil olvidarse de lo segundo, y la fuerza bruta no se olvida nunca.
+
+## Dudas frecuentes
+
+**¿No pensarán que no sé hacerlo mejor?** No, si dices su coste y que piensas mejorarla. Lo que preocupa es presentarla como si fuera la definitiva.
+
+**¿Y si ya veo la buena?** Di la lenta en una frase, por comparar, y pasa a la buena.
+
+**¿Y si no se me ocurre ni la fuerza bruta?** Entonces no has entendido el problema. Vuelve al ejemplo y resuélvelo a mano, despacio: lo que haga tu mano es el algoritmo.
+
+<Ojo>
+
+**No te quedes en silencio buscando la solución perfecta.** Diez minutos callado son diez minutos sin nada que valorar. Habla de la lenta y ve bajando.
+
+</Ojo>
+
+## En resumen
+
+- Primero, algo **correcto**.
+- Di su coste **con los bucles escondidos**.
+- Es tu **red** si después no sale lo demás.

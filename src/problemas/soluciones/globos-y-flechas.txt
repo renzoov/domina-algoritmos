@@ -1,0 +1,97 @@
+%% python
+def flechas(globos):
+    n, tiro = 0, float("-inf")
+    for izquierda, derecha in sorted(globos, key=lambda g: g[1]):
+        if izquierda > tiro:                # la última flecha no lo toca
+            n, tiro = n + 1, derecha        # lo más a la derecha que todavía lo revienta
+    return n
+%% javascript
+function flechas(globos) {
+  let n = 0, tiro = -Infinity;
+  for (const [izquierda, derecha] of globos.toSorted((a, b) => a[1] - b[1])) {
+    if (izquierda > tiro) { // la última flecha no lo toca
+      n++;
+      tiro = derecha; // lo más a la derecha que todavía lo revienta
+    }
+  }
+  return n;
+}
+%% typescript
+function flechas(globos: number[][]): number {
+  let n = 0, tiro = -Infinity;
+  for (const [izquierda, derecha] of globos.toSorted((a, b) => a[1] - b[1])) {
+    if (izquierda > tiro) {                 // la última flecha no lo toca
+      n++;
+      tiro = derecha;                       // lo más a la derecha que todavía lo revienta
+    }
+  }
+  return n;
+}
+%% java
+import java.util.*;
+
+static int flechas(int[][] globos) {
+    Arrays.sort(globos, Comparator.comparingInt(g -> g[1]));
+    int n = 0;
+    long tiro = Long.MIN_VALUE;
+    for (int[] g : globos)
+        if (g[0] > tiro) {                  // la última flecha no lo toca
+            n++;
+            tiro = g[1];                    // lo más a la derecha que todavía lo revienta
+        }
+    return n;
+}
+%% csharp
+static int Flechas(int[][] globos)
+{
+    int n = 0;
+    long tiro = long.MinValue;
+    foreach (var g in globos.OrderBy(g => g[1]))
+        if (g[0] > tiro)                    // la última flecha no lo toca
+        {
+            n++;
+            tiro = g[1];                    // lo más a la derecha que todavía lo revienta
+        }
+    return n;
+}
+%% go
+import (
+	"math"
+	"slices"
+)
+
+func flechas(globos [][]int) int {
+	slices.SortFunc(globos, func(a, b []int) int { return a[1] - b[1] })
+	n, tiro := 0, math.MinInt
+	for _, g := range globos {
+		if g[0] > tiro { // la última flecha no lo toca
+			n, tiro = n+1, g[1] // lo más a la derecha que todavía lo revienta
+		}
+	}
+	return n
+}
+%% rust
+fn flechas(globos: &[Vec<i32>]) -> i32 {
+    let mut globos = globos.to_vec();
+    globos.sort_by_key(|g| g[1]);
+    let (mut n, mut tiro) = (0, None);
+    for g in globos {
+        if Some(g[0]) > tiro {              // la última flecha no lo toca
+            n += 1;
+            tiro = Some(g[1]);              // lo más a la derecha que todavía lo revienta
+        }
+    }
+    n
+}
+%% php
+function flechas(array $globos): int {
+    usort($globos, fn (array $a, array $b): int => $a[1] <=> $b[1]);
+    $n = 0;
+    $tiro = -INF;
+    foreach ($globos as [$izquierda, $derecha]) {
+        if ($izquierda <= $tiro) continue;  // la última flecha ya lo toca
+        $n++;
+        $tiro = $derecha;                   // lo más a la derecha que todavía lo revienta
+    }
+    return $n;
+}

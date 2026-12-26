@@ -1,0 +1,123 @@
+---
+minutos: 12
+resumen: "Los códigos ya los sabes construir. Aquí se escribe un archivo con ellos, se lee, y se ve hasta dónde pueden llegar."
+preguntas:
+  - pregunta: "¿Cómo sabe el que lee dónde acaba cada letra?"
+    opciones:
+      - texto: "Hay una coma entre códigos"
+      - texto: "Al bajar por el árbol, llega a una hoja"
+        bien: true
+      - texto: "Todos miden lo mismo"
+    explica: "Ningún código es el principio de otro."
+  - pregunta: "¿Qué hay que guardar además de los bits?"
+    opciones:
+      - texto: "Los largos de los códigos, para reconstruir el árbol"
+        bien: true
+      - texto: "El texto original"
+      - texto: "Nada más"
+    explica: "Sin el árbol, los bits no significan nada."
+  - pregunta: "¿Qué es la entropía?"
+    opciones:
+      - texto: "El tamaño del archivo"
+      - texto: "El número de letras distintas"
+      - texto: "Los bits por letra que harían falta, como mínimo, según las frecuencias"
+        bien: true
+    explica: "Huffman se queda a menos de un bit por letra."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+En [códigos de Huffman](/tecnicas-de-diseno/algoritmos-voraces/codigos-de-huffman) construiste los códigos: cortos para lo frecuente, largos para lo raro, uniendo siempre los dos grupos más pequeños.
+
+Eso es la mitad del trabajo. Para comprimir un archivo de verdad faltan tres preguntas:
+
+1. ¿Cómo se **leen** los bits de vuelta?
+2. ¿Cómo se **guarda el árbol**, si el que lee no lo tiene?
+3. ¿Se puede hacer **mejor**?
+
+## Míralo paso a paso
+
+<Dibujo id="com-leer" />
+
+## Leer de vuelta
+
+«banana» tiene tres a, dos n y una b. Los códigos son a = 0, n = 10 y b = 11. Escrita: `110100100`. Nueve bits, sin separadores.
+
+Para leer se baja por el árbol, **una rama por bit**. Al llegar a una hoja sale una letra, y se vuelve a la raíz:
+
+| Bits | Camino | Sale |
+|---|---|---|
+| 11 | derecha, derecha | b |
+| 0 | izquierda | a |
+| 10 | derecha, izquierda | n |
+| 0 | izquierda | a |
+| 10 | derecha, izquierda | n |
+| 0 | izquierda | a |
+
+No hay duda posible, porque **ningún código es el principio de otro**. Si a fuera 1, al leer el primer 1 no sabrías si es una a o el comienzo de una b.
+
+## El código
+
+<ElCodigo algoritmo="comprime-huffman" />
+
+El árbol se construye **a partir de los códigos**, como un [trie](/arboles/tries/insertar-y-buscar) de ceros y unos. Leer cuesta `O(bits)`.
+
+## Guardar el árbol
+
+El que descomprime necesita los códigos. ¿Cuánto ocupan? Hay un truco muy bonito: **basta con guardar los largos**.
+
+Aquí, a mide 1, b mide 2 y n mide 2. Con esa lista, los dos lados pueden repartir los códigos con la misma regla: primero los cortos, y a igual largo, por orden alfabético. Cada código es el anterior más uno, y se añade un cero cuando el largo crece:
+
+| Letra | Largo | Código |
+|---|---|---|
+| a | 1 | 0 |
+| b | 2 | 10 |
+| n | 2 | 11 |
+
+Han cambiado los de b y n, pero **miden lo mismo**, así que el archivo ocupa igual. Son los **códigos canónicos**, y los usan gzip, PNG y JPEG.
+
+## Hasta dónde se puede llegar
+
+En «banana», Huffman gasta 9 bits: **1,5 por letra**. ¿Hay algo mejor?
+
+Claude Shannon encontró el límite en 1948. Una letra que sale con probabilidad p «merece» `log₂(1/p)` bits:
+
+| Letra | p | Merece | × p |
+|---|---|---|---|
+| a | 1/2 | 1 bit | 0,50 |
+| n | 1/3 | 1,58 bits | 0,53 |
+| b | 1/6 | 2,58 bits | 0,43 |
+
+La suma, **1,46 bits por letra**, es la **entropía**. Dando un código a cada letra según sus frecuencias, nadie puede bajar de ahí. Huffman se queda en 1,50, muy cerca.
+
+¿Por qué no llega? Porque un código no puede medir 1,58 bits: tiene que ser 1 o 2. Los compresores modernos usan **codificación aritmética** o **ANS**, que en la práctica gastan fracciones de bit.
+
+## Lo que Huffman no ve
+
+«abababab» tiene 4 a y 4 b. Huffman gasta 8 bits. Pero tú lo dirías con «ab, cuatro veces». Huffman mira **cuántas veces** sale cada letra, no **en qué orden**. Las repeticiones son cosa de la próxima lección.
+
+## Inténtalo
+
+<Construyelo ejercicio="lee-los-bits" pide="Junta bits hasta que formen un código conocido. Como ninguno es el principio de otro, en cuanto lo sea, es ese." />
+
+## Dudas frecuentes
+
+**¿Y si solo hay una letra distinta?** El árbol es una sola hoja, y el código mediría cero bits. Hay que darle uno, por ejemplo «0». Es el caso límite que más compresores caseros rompe.
+
+**¿Los bits se guardan como texto?** No: «0» y «1» como letras ocuparían ocho veces más. Se juntan de ocho en ocho en un byte, con [operaciones de bits](/tecnicas-de-diseno/manipulacion-de-bits/encender-apagar-y-consultar-un-bit).
+
+<Ojo>
+
+**Guarda también cuántas letras hay.** Los archivos se miden en bytes: 9 bits ocupan 2 bytes, y sobran 7. Si el que lee no sabe cuándo parar, esos siete ceros de relleno le parecerán siete aes.
+
+</Ojo>
+
+## En resumen
+
+- Leer es **bajar por el árbol** y volver a la raíz en cada hoja.
+- Se guardan solo los **largos** de los códigos.
+- La **entropía** es el límite, y Huffman se queda muy cerca.

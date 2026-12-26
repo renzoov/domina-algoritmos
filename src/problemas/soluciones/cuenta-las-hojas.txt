@@ -1,0 +1,59 @@
+%% python
+def hojas(arbol):
+    def esta(i):
+        return i < len(arbol) and arbol[i] is not None
+
+    return sum(esta(i) and not esta(2 * i + 1) and not esta(2 * i + 2) for i in range(len(arbol)))
+%% javascript
+function hojas(arbol) {
+  const esta = (i) => arbol[i] != null;
+  return arbol.filter((_, i) => esta(i) && !esta(2 * i + 1) && !esta(2 * i + 2)).length;
+}
+%% typescript
+function hojas(arbol: (number | null)[]): number {
+  const esta = (i: number) => arbol[i] != null;
+  return arbol.filter((_, i) => esta(i) && !esta(2 * i + 1) && !esta(2 * i + 2)).length;
+}
+%% java
+static int hojas(Integer[] arbol) {
+    int n = 0;
+    for (int i = 0; i < arbol.length; i++)
+        if (esta(arbol, i) && !esta(arbol, 2 * i + 1) && !esta(arbol, 2 * i + 2)) n++;
+    return n;
+}
+
+static boolean esta(Integer[] arbol, int i) {
+    return i < arbol.length && arbol[i] != null;
+}
+%% csharp
+static int Hojas(int?[] arbol)
+{
+    bool Esta(int i) => i < arbol.Length && arbol[i] is not null;
+    return Enumerable.Range(0, arbol.Length)
+        .Count(i => Esta(i) && !Esta(2 * i + 1) && !Esta(2 * i + 2));
+}
+%% go
+func hojas(arbol []*int) int {
+	esta := func(i int) bool { return i < len(arbol) && arbol[i] != nil }
+	n := 0
+	for i := range arbol {
+		if esta(i) && !esta(2*i+1) && !esta(2*i+2) {
+			n++
+		}
+	}
+	return n
+}
+%% rust
+fn hojas(arbol: &[Option<i32>]) -> usize {
+    let esta = |i: usize| matches!(arbol.get(i), Some(Some(_)));
+    (0..arbol.len()).filter(|&i| esta(i) && !esta(2 * i + 1) && !esta(2 * i + 2)).count()
+}
+%% php
+function hojas(array $arbol): int {
+    $n = 0;
+    foreach ($arbol as $i => $x) {
+        // isset es falso si no existe y también si es null
+        if (isset($x) && !isset($arbol[2 * $i + 1]) && !isset($arbol[2 * $i + 2])) $n++;
+    }
+    return $n;
+}

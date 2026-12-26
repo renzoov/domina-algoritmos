@@ -1,0 +1,113 @@
+%% python
+def palindromo_por_delante(texto):
+    # El palíndromo más largo con el que empieza: prefijo de texto y sufijo de su reverso
+    vuelta = texto[::-1]
+    junto = texto + "#" + vuelta
+    borde = [0] * len(junto)                # la tabla de KMP
+    for i in range(1, len(junto)):
+        k = borde[i - 1]
+        while k and junto[i] != junto[k]:
+            k = borde[k - 1]
+        borde[i] = k + (junto[i] == junto[k])
+    return vuelta[:len(texto) - borde[-1]] + texto
+%% javascript
+function palindromoPorDelante(texto) {
+  // El palíndromo más largo con el que empieza: prefijo de texto y sufijo de su reverso
+  const vuelta = [...texto].reverse().join(""), junto = texto + "#" + vuelta;
+  const borde = [0]; // la tabla de KMP
+  for (let i = 1; i < junto.length; i++) {
+    let k = borde[i - 1];
+    while (k > 0 && junto[i] !== junto[k]) k = borde[k - 1];
+    borde.push(junto[i] === junto[k] ? k + 1 : k);
+  }
+  return vuelta.slice(0, texto.length - borde.at(-1)) + texto;
+}
+%% typescript
+function palindromoPorDelante(texto: string): string {
+  // El palíndromo más largo con el que empieza: prefijo de texto y sufijo de su reverso
+  const vuelta = [...texto].reverse().join(""), junto = texto + "#" + vuelta;
+  const borde = [0];                        // la tabla de KMP
+  for (let i = 1; i < junto.length; i++) {
+    let k = borde[i - 1];
+    while (k > 0 && junto[i] !== junto[k]) k = borde[k - 1];
+    borde.push(junto[i] === junto[k] ? k + 1 : k);
+  }
+  return vuelta.slice(0, texto.length - borde.at(-1)!) + texto;
+}
+%% java
+static String palindromoPorDelante(String texto) {
+    // El palíndromo más largo con el que empieza: prefijo de texto y sufijo de su reverso
+    String vuelta = new StringBuilder(texto).reverse().toString(), junto = texto + "#" + vuelta;
+    int[] borde = new int[junto.length()];  // la tabla de KMP
+    for (int i = 1; i < borde.length; i++) {
+        int k = borde[i - 1];
+        while (k > 0 && junto.charAt(i) != junto.charAt(k)) k = borde[k - 1];
+        borde[i] = junto.charAt(i) == junto.charAt(k) ? k + 1 : k;
+    }
+    return vuelta.substring(0, texto.length() - borde[borde.length - 1]) + texto;
+}
+%% csharp
+static string PalindromoPorDelante(string texto)
+{
+    // El palíndromo más largo con el que empieza: prefijo de texto y sufijo de su reverso
+    string vuelta = string.Concat(texto.Reverse()), junto = texto + "#" + vuelta;
+    var borde = new int[junto.Length];      // la tabla de KMP
+    for (int i = 1; i < borde.Length; i++)
+    {
+        int k = borde[i - 1];
+        while (k > 0 && junto[i] != junto[k]) k = borde[k - 1];
+        borde[i] = junto[i] == junto[k] ? k + 1 : k;
+    }
+    return vuelta[..(texto.Length - borde[^1])] + texto;
+}
+%% go
+import "slices"
+
+func palindromoPorDelante(texto string) string {
+	// El palíndromo más largo con el que empieza: prefijo de texto y sufijo de su reverso
+	letras := []byte(texto)
+	slices.Reverse(letras)
+	vuelta := string(letras)
+	junto := texto + "#" + vuelta
+	borde := make([]int, len(junto)) // la tabla de KMP
+	for i := 1; i < len(junto); i++ {
+		k := borde[i-1]
+		for k > 0 && junto[i] != junto[k] {
+			k = borde[k-1]
+		}
+		if junto[i] == junto[k] {
+			k++
+		}
+		borde[i] = k
+	}
+	return vuelta[:len(texto)-borde[len(borde)-1]] + texto
+}
+%% rust
+fn palindromo_por_delante(texto: &str) -> String {
+    // El palíndromo más largo con el que empieza: prefijo de texto y sufijo de su reverso
+    let vuelta: String = texto.chars().rev().collect();
+    let junto = format!("{texto}#{vuelta}").into_bytes();
+    let mut borde = vec![0; junto.len()];   // la tabla de KMP
+    for i in 1..junto.len() {
+        let mut k: usize = borde[i - 1];
+        while k > 0 && junto[i] != junto[k] {
+            k = borde[k - 1];
+        }
+        borde[i] = k + (junto[i] == junto[k]) as usize;
+    }
+    let sobra = texto.len() - borde[borde.len() - 1];
+    format!("{}{texto}", &vuelta[..sobra])
+}
+%% php
+function palindromoPorDelante(string $texto): string {
+    // El palíndromo más largo con el que empieza: prefijo de $texto y sufijo de su reverso
+    $vuelta = strrev($texto);
+    $junto = "$texto#$vuelta";
+    $borde = [0];                           // la tabla de KMP
+    for ($i = 1; $i < strlen($junto); $i++) {
+        $k = $borde[$i - 1];
+        while ($k > 0 && $junto[$i] !== $junto[$k]) $k = $borde[$k - 1];
+        $borde[] = $junto[$i] === $junto[$k] ? $k + 1 : $k;
+    }
+    return substr($vuelta, 0, strlen($texto) - end($borde)) . $texto;
+}

@@ -1,0 +1,118 @@
+---
+minutos: 11
+resumen: "Un texto tiene que volver idéntico. Una foto, no: basta con que no lo notes. Cambia todo."
+preguntas:
+  - pregunta: "¿Qué datos no admiten pérdida?"
+    opciones:
+      - texto: "Un programa"
+        bien: true
+      - texto: "Una foto de vacaciones"
+      - texto: "Una canción"
+    explica: "Un solo bit distinto y puede no funcionar."
+  - pregunta: "¿Puede un compresor sin pérdida encoger cualquier archivo?"
+    opciones:
+      - texto: "Sí, si es bueno"
+      - texto: "Sí, si se aplica muchas veces"
+      - texto: "No, es imposible"
+        bien: true
+    explica: "No hay bastantes archivos cortos para todos los largos."
+  - pregunta: "¿De dónde sale el ahorro con pérdida?"
+    opciones:
+      - texto: "De ordenar los datos"
+      - texto: "De tirar lo que casi no se nota, y así hay más repeticiones"
+        bien: true
+      - texto: "De usar otro alfabeto"
+    explica: "Después se aplica un método sin pérdida."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Una foto de 12 millones de puntos, con 3 bytes cada uno, son **36 MB**. En tu teléfono ocupa unos 3 o 4. Ningún método de esta sección consigue eso: los puntos vecinos se parecen, pero **no son iguales**.
+
+¿Dónde está el truco? En que no recuperas la misma foto.
+
+## Míralo paso a paso
+
+<Dibujo id="com-tonos" />
+
+## Dos familias
+
+**Sin pérdida**: el resultado es **idéntico**, bit a bit. Rachas, Huffman, LZ77 y LZW. Obligatorio en textos, programas, bases de datos y cuentas.
+
+**Con pérdida**: el resultado se **parece**. Se tira lo que casi no se nota. Sirve para fotos, música y video.
+
+| | Sin pérdida | Con pérdida |
+|---|---|---|
+| Vuelve | Igual | Parecido |
+| Fotos | PNG | JPEG, WebP, AVIF |
+| Música | FLAC | MP3, AAC, Opus |
+| Video | casi nunca | H.264, AV1 |
+| Encoge | Según los datos | **Lo que pidas** |
+
+## La idea: redondear
+
+La forma más sencilla de perder es **redondear**. Ocho tonos de gris, distintos todos. Se redondean de 32 en 32:
+
+<ElCodigo algoritmo="comprime-perdida" />
+
+| Original | 98 | 101 | 97 | 103 | 180 | 184 | 181 | 186 |
+|---|---|---|---|---|---|---|---|---|
+| Redondeado | 96 | 96 | 96 | 96 | 192 | 192 | 192 | 192 |
+
+El que más cambia, cambia **12**, de 256. Y ahora hay dos rachas de cuatro. El redondeo **no ahorra por sí solo**: crea repeticiones, y después llega un método **sin pérdida** a aprovecharlas.
+
+El **paso** es la calidad. Con 8 apenas se nota, y apenas ahorra. Con 128 todo queda del mismo gris. Es lo que mueves cuando eliges la «calidad» de un JPEG.
+
+## Qué hace JPEG
+
+Es la misma idea, con más cuidado:
+
+1. Separa el **brillo** del **color**, y guarda el color con menos detalle. El ojo lo distingue peor.
+2. Parte la foto en cuadros de **8 × 8** puntos.
+3. En cada cuadro cambia los puntos por **ondas**: cuánto hay de cambio suave y cuánto de detalle fino.
+4. **Redondea** más el detalle fino, que casi no se ve. Aquí se pierde, y muchos números quedan en **cero**.
+5. **Rachas** de ceros y **Huffman**. Sin pérdida.
+
+MP3 hace algo parecido con el sonido: quita lo que otro sonido más fuerte no te deja oír.
+
+## Lo que es imposible
+
+¿Existe un compresor **sin pérdida** que encoja **cualquier** archivo? No, y la prueba cabe en tres líneas:
+
+- Hay `2ⁿ` archivos distintos de n bits.
+- Más cortos que eso solo hay `2ⁿ − 1`, contándolos todos.
+- Si todos encogieran, dos distintos acabarían **iguales**. ¿Cuál de los dos recuperas?
+
+Es el **principio del palomar**: con más palomas que nidos, alguno tiene dos. Todo compresor que encoge unos archivos **agranda otros**. Funcionan porque los que usamos no son al azar: tienen repeticiones y orden.
+
+Así que desconfía de quien anuncie que comprime un archivo una y otra vez. La segunda vez ya no queda nada que quitar.
+
+## Preparar los datos
+
+A veces basta con **escribirlos de otra manera**, sin perder nada. Las temperaturas 20, 21, 21, 23, 22 no se repiten mucho. Sus **diferencias**, 20, +1, 0, +2, −1, son números pequeños y muy repetidos, que Huffman aprovecha mejor. PNG hace esto con los puntos vecinos antes de comprimir.
+
+<Construyelo ejercicio="guarda-las-diferencias" pide="El primero se queda. Cada uno de los demás pasa a ser lo que cambia respecto al anterior." />
+
+¿Y para volver? Una [suma de prefijos](/arboles/arboles-para-rangos/sumas-de-prefijos): cada valor es el anterior más la diferencia.
+
+## Dudas frecuentes
+
+**¿Guardar un JPEG otra vez lo empeora?** Al editarlo y volver a guardarlo, sí, un poco cada vez. Copiar el archivo, no. Para editar, trabaja con un formato sin pérdida y haz el JPEG al final.
+
+**¿Por qué una captura de pantalla va mejor en PNG?** Tiene fondos lisos y bordes nítidos. Lo liso lo encoge muy bien sin pérdida, y JPEG ensucia los bordes de las letras.
+
+<Ojo>
+
+**La pérdida no se deshace.** Guardar un MP3 como FLAC no recupera nada: solo guarda, con exactitud, un sonido ya recortado. Conserva siempre el original.
+
+</Ojo>
+
+## En resumen
+
+- **Sin pérdida**: idéntico. **Con pérdida**: parecido, y mucho más pequeño.
+- Perder es **redondear**: crea repeticiones para el paso siguiente.
+- Ningún compresor sin pérdida encoge **todos** los archivos.

@@ -1,0 +1,102 @@
+---
+minutos: 13
+resumen: "Una ruta de mil kilómetros en milésimas de segundo. Dijkstra no llega; hay que preparar el mapa antes."
+preguntas:
+  - pregunta: "¿Qué es un atajo?"
+    opciones:
+      - texto: "Una calle inventada que resume un trozo del mejor camino"
+        bien: true
+      - texto: "Una carretera nueva"
+      - texto: "Un camino que se salta la norma"
+    explica: "Al final se despliega y se ve la ruta de verdad."
+  - pregunta: "¿Por qué solo se sube a cruces más importantes?"
+    opciones:
+      - texto: "Porque son más rápidos siempre"
+      - texto: "Porque los atajos garantizan que la mejor ruta se puede ver así"
+        bien: true
+      - texto: "Para no perderse"
+    explica: "Todo camino óptimo tiene una versión que sube y luego baja."
+  - pregunta: "¿Cuándo se hace la preparación?"
+    opciones:
+      - texto: "Una vez, antes de que nadie pregunte"
+        bien: true
+      - texto: "En cada consulta"
+      - texto: "Cuando hay tráfico"
+    explica: "Tarda minutos, y sirve para millones de consultas."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Pides una ruta de Lima a Quito. El mapa de un continente tiene decenas de millones de cruces. [Dijkstra](/grafos/caminos-mas-cortos/dijkstra-con-monticulo) miraría **todos los que están más cerca** que tu destino: segundos por consulta. [A\*](/grafos/caminos-mas-cortos/a) apunta en la buena dirección y ahorra, pero no tanto.
+
+Y hay miles de personas preguntando cada segundo.
+
+## Míralo paso a paso
+
+<Dibujo id="mun-rutas" />
+
+## La idea
+
+¿Cómo piensas tú un viaje largo? No calle a calle. Sales de tu barrio a una avenida, de ahí a la **autopista**, y al final bajas otra vez a las calles. En medio, ni miras los callejones.
+
+1. **Ordena** los cruces por importancia.
+2. **Prepara**: quita los cruces de menos a más importante. Al quitar uno que unía a otros dos, deja un **atajo** entre ellos con la suma de los kilómetros.
+3. **Pregunta**: sube desde el origen y sube desde el destino, siempre a cruces **más importantes**. Donde mejor se junten las dos subidas, esa es la ruta.
+
+Se llama **jerarquías de contracción**. Lo publicaron en 2008 Robert Geisberger, Peter Sanders, Dominik Schultes y Daniel Delling.
+
+## El código
+
+<ElCodigo algoritmo="real-rutas" />
+
+Los cruces ya vienen numerados por importancia. De 0 a 3 hay **10** km. Un lado mira 6 cruces y el otro 5, y con diez cruces en total no luce. Con cincuenta millones, cada lado mira **unos cientos**. Esa es la gracia.
+
+La tabla `d` ocupa n × n: sirve para verlo claro, no para un país. En serio se guardan solo las calles que existen, y se añade el atajo **solo si hace falta**: si hay otro camino igual de corto, sobra.
+
+## Por qué no se pierde la mejor ruta
+
+Toma la mejor ruta de verdad. Mira el cruce **menos** importante de los de en medio. Al quitarlo, quedó un atajo entre sus dos vecinos, con la misma suma: cámbialo. Repite. Al final queda una ruta igual de larga que solo **sube** y después solo **baja**. Y esa es la que encuentran los dos lados.
+
+## Cuánto cuesta
+
+| | Preparar | Cada consulta en un continente |
+|---|---|---|
+| Dijkstra | nada | segundos |
+| A* | nada | algo menos |
+| Con jerarquías | minutos | menos de una milésima |
+
+Es un trato muy común: **trabajar antes** para contestar rápido después. Lo mismo que un índice.
+
+## ¿Y el tráfico?
+
+Si los tiempos cambian cada minuto, los atajos caducan. La solución es separar: el **orden** de los cruces casi nunca cambia, y es lo que más tarda. Los **números** de los atajos se recalculan en segundos.
+
+La hora de llegada mezcla más cosas: la velocidad de los teléfonos que van por esa calle, la de otros días a esa hora, los semáforos. Ahí el camino más corto es la parte fácil.
+
+## Inténtalo
+
+El paso central: quitar un cruce y dejar atajos.
+
+<Construyelo ejercicio="quita-el-cruce" pide="Separa las calles que tocan el cruce. Por cada pareja de vecinos, un atajo con la suma, si mejora lo que había." />
+
+## Dudas frecuentes
+
+**¿Cómo se decide la importancia?** No solo por el tamaño de la carretera. Se quita primero el cruce que obliga a crear **menos atajos**. Un callejón no crea ninguno.
+
+**¿Cómo sé la ruta si hay atajos?** Cada atajo recuerda qué cruce se quitó. Al final se despliegan, uno dentro de otro, hasta tener solo calles de verdad.
+
+<Ojo>
+
+**Minutos y kilómetros no dan la misma ruta.** El peso de cada calle lo decides tú: tiempo, distancia, peajes. Una preparación sirve para **un** tipo de peso.
+
+</Ojo>
+
+## En resumen
+
+- Quitar cruces y dejar **atajos**, una sola vez.
+- Buscar **subiendo** desde los dos lados.
+- Preparar antes convierte segundos en **milésimas**.

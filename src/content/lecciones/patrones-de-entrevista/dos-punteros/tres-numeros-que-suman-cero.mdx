@@ -1,0 +1,112 @@
+---
+minutos: 12
+resumen: "Fija uno y busca la pareja que falta con dos punteros. Lo difícil no es encontrarlos: es no repetirlos."
+preguntas:
+  - pregunta: "¿Cuánto cuesta la solución?"
+    opciones:
+      - texto: "O(n)"
+      - texto: "O(n²)"
+        bien: true
+      - texto: "O(n³)"
+    explica: "Para cada uno fijo, una pasada con dos punteros."
+  - pregunta: "¿Para qué se ordena?"
+    opciones:
+      - texto: "Para usar dos punteros y para que los iguales queden juntos"
+        bien: true
+      - texto: "Para que el resultado sea más bonito"
+      - texto: "No hace falta"
+    explica: "Las dos cosas a la vez."
+  - pregunta: "¿Dónde se saltan los repetidos?"
+    opciones:
+      - texto: "Solo al final"
+      - texto: "Solo en el fijo"
+      - texto: "En el fijo y después de cada acierto"
+        bien: true
+    explica: "Si falta uno de los dos sitios, salen tríos repetidos."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Con `2 -1 0 1 -1 2 -3`, encuentra **todos los tríos** que sumen cero, **sin repetir**. El trío −1, 0, 1 se puede formar de dos maneras, porque hay dos −1. Solo debe salir una vez.
+
+Es uno de los problemas más preguntados de la historia de las entrevistas. Tres ciclos lo resuelven en `O(n³)`: con mil números, 166 millones de tríos.
+
+## Míralo paso a paso
+
+<Dibujo id="dos-trios" />
+
+## La idea
+
+Convierte un problema nuevo en **uno que ya sabes**.
+
+Si fijas el primero, digamos −3, faltan dos que sumen **3**. ¡Eso es la lección de las parejas! Ordena, y para cada número fijo busca la pareja a su derecha con dos punteros.
+
+Buscar solo **a la derecha** evita encontrar el mismo trío empezando por otro de sus números.
+
+## El código
+
+<ElCodigo algoritmo="dos-trios" />
+
+Ordenada: `-3 -1 -1 0 1 2 2`.
+
+| Fijo | i, j | Suma | Qué pasa |
+|---|---|---|---|
+| −3 | −1 y 2 | −2 | Falta |
+| −3 | −1 y 2 | −2 | Falta |
+| −3 | 0 y 2 | −1 | Falta |
+| −3 | 1 y 2 | 0 | **Trío** |
+| −1 | −1 y 2 | 0 | **Trío** |
+| −1 | 0 y 2 | 1 | Sobra |
+| −1 | 0 y 1 | 0 | **Trío** |
+| −1 (el otro) | | | Se salta |
+
+## No repetir
+
+Aquí es donde se cae la gente. Hay **dos** sitios donde se cuela un repetido:
+
+1. **El fijo.** Si es igual al anterior, daría los mismos tríos. Se salta.
+2. **Después de un acierto.** Si el siguiente `i` vale lo mismo, daría el mismo trío. Se avanza hasta que cambie.
+
+¿Y `j`? No hace falta. Con el fijo y `i` distintos, el tercero tiene que ser distinto también, porque la suma es siempre cero.
+
+Fíjate en el primero: se compara con el **anterior**, no con el siguiente. Con el siguiente se perdería −1 −1 2, que usa los dos −1 a la vez y es correcto.
+
+La otra salida es meter los tríos en un conjunto. Funciona, gasta memoria, y en la entrevista te pedirán que lo hagas sin él.
+
+## Cuánto cuesta
+
+Ordenar es `O(n log n)`. Después, n veces una pasada de `O(n)`: **`O(n²)`**. Con mil números, menos de un millón de pasos en vez de 166.
+
+¿Se puede mejorar? Nadie conoce una solución claramente mejor que n². Puedes decirlo con tranquilidad.
+
+## Y un recorte gratis
+
+Si el fijo ya es **positivo**, los de su derecha también, y la suma no puede ser cero. Se puede parar. El dibujo lo hace; el código no, para que sea más corto. No cambia la O grande, pero ahorra tiempo.
+
+## Inténtalo
+
+<Construyelo ejercicio="trio-mas-cercano" pide="Mismo recorrido, pero en cada paso compara la distancia a la meta y quédate con la mejor suma. Aquí no hay que saltar repetidos: solo se pide una suma." />
+
+## Dudas frecuentes
+
+**¿Y con cuatro números?** Fija **dos** y busca la pareja: `O(n³)`. Con cinco, tres. Siempre se reduce a la pareja.
+
+**¿Se puede con un mapa?** Sí: fija uno y busca la pareja con un conjunto. También es `O(n²)`, pero evitar los repetidos es más incómodo.
+
+**¿Puedo ordenar si me piden las posiciones?** Entonces guarda cada número con su posición antes de ordenar.
+
+<Ojo>
+
+**Al saltar iguales, comprueba también `i < j`.** Con `0 0 0 0`, el ciclo que salta los iguales se saldría de la lista. Esa lista, toda de ceros, es la primera prueba que deberías hacer.
+
+</Ojo>
+
+## En resumen
+
+- **Fija uno** y busca la pareja: de tres ciclos a dos.
+- Repetidos en **dos sitios**: el fijo y después de acertar.
+- `O(n²)`, y no se conoce nada claramente mejor.

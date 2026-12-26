@@ -1,0 +1,32 @@
+> crea disco datos.db 256
+> pon lima Peru
+> pon quito Ecuador
+> pon bogota Colombia
+> pon madrid Espana
+> pon caracas Venezuela
+> pon la-paz Bolivia
+> pon santiago Chile
+> datos
+7 claves, altura 2, 4 paginas de 256
+> cierra
+> abre datos.db
+> dame lima
+Peru
+> dame paris
+no esta
+> pon lima Peru, junto al mar
+> pon montevideo Uruguay
+> pon asuncion Paraguay
+> borra quito
+si
+> datos
+8 claves, altura 2, 4 paginas de 256
+> cierra
+> abre datos.db
+> dame lima
+Peru, junto al mar
+> dame quito
+no esta
+> pon una-clave-demasiado-larga x
+no cabe
+> cierra

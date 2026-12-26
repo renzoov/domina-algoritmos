@@ -1,0 +1,116 @@
+---
+minutos: 11
+resumen: "Los seis tropiezos de siempre, y el truco para cuando piden «exactamente k»."
+preguntas:
+  - pregunta: "¿Por qué no sirve una sola ventana para «exactamente k distintos»?"
+    opciones:
+      - texto: "Al crecer se puede pasar de valer a no valer, y al encoger también"
+        bien: true
+      - texto: "Porque k es muy grande"
+      - texto: "Sí que sirve"
+    explica: "No se sabe qué puntero mover."
+  - pregunta: "¿Cómo se cuenta «exactamente k»?"
+    opciones:
+      - texto: "Probando todos los tramos"
+      - texto: "Los de k o menos, menos los de k − 1 o menos"
+        bien: true
+      - texto: "Con dos mapas a la vez"
+    explica: "Al restar quedan los que tienen justo k."
+  - pregunta: "¿Qué hay que hacer cuando una cuenta llega a cero?"
+    opciones:
+      - texto: "Nada"
+      - texto: "Ponerla en negativo"
+      - texto: "Borrarla del mapa, si se usa el tamaño del mapa"
+        bien: true
+    explica: "Si no, seguiría contando como un tipo distinto."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+La plantilla es corta, y aun así es fácil fallar. Estos son los errores que más se ven, de mayor a menor frecuencia.
+
+## 1. Usarla donde no toca
+
+La ventana pide una condición: **si un tramo no vale, uno mayor tampoco** (para el más largo), o **si vale, uno mayor también** (para el más corto).
+
+Con **negativos**, las sumas no la cumplen. Mira `5 −4 3` con límite 4:
+
+| Tramo | Suma | ¿Vale? |
+|---|---|---|
+| 5 | 5 | no |
+| 5 −4 | 1 | **sí** |
+
+El 5 no valía, y al crecer sí. La ventana ya habría echado al 5. Ahí van las [sumas de prefijos](/patrones-de-entrevista/sumas-de-prefijos-y-diferencias/subarreglos-que-suman-k).
+
+## 2. «Exactamente k»
+
+¿Cuántos tramos de `1 1 2 3 3` tienen **justo 2** números distintos? Al crecer pasas de 1 a 2, y a 3. Al encoger, al revés. Con 2 distintos, ¿crezco o encojo? Las dos cosas pueden valer: la ventana no sabe qué hacer.
+
+**El truco**: cuenta los que tienen «**como mucho** 2» y réstale los que tienen «**como mucho** 1». Lo que queda tiene justo 2.
+
+<Dibujo id="ven-hasta" />
+
+<ElCodigo algoritmo="ventana-exactos" />
+
+| Como mucho | Acaban en cada sitio | Total |
+|---|---|---|
+| 2 distintos | 1 + 2 + 3 + 2 + 3 | 11 |
+| 1 distinto | 1 + 2 + 1 + 1 + 2 | 7 |
+| **Justo 2** | | **4** |
+
+Los cuatro son «1 1 2», «1 2», «2 3» y «2 3 3». Dos ventanas sencillas en vez de una imposible. Sigue siendo `O(n)`.
+
+## 3. No borrar las cuentas a cero
+
+Si usas el **tamaño del mapa** para saber cuántos distintos hay, una letra con cuenta 0 sigue siendo una entrada. Hay que **borrarla**. El programa no da error: da un número más bajo, y cuesta mucho encontrarlo.
+
+## 4. El más uno
+
+Con los dos extremos dentro, el largo es `der − izq + 1`. Si tu derecha apunta **detrás** del último, es `der − izq`. Elige una manera y no la mezcles. Prueba con una ventana de **un** elemento: si te da 0, falta el +1.
+
+## 5. Apuntar en la línea equivocada
+
+El más largo se apunta **después** de encoger; el más corto, **mientras** se encoge. La pregunta que lo aclara: ¿en qué línea es seguro que la ventana vale?
+
+## 6. Olvidar los extremos
+
+Prueba siempre con:
+
+- la lista **vacía**;
+- **un** elemento, que valga y que no;
+- cuando vale **todo**;
+- cuando no vale **nada**.
+
+## Inténtalo
+
+<Construyelo ejercicio="justo-k-impares" pide="La misma resta: los tramos con k impares o menos, menos los tramos con k − 1 o menos. Escribe una función y llámala dos veces." />
+
+## Cómo decidir en un minuto
+
+| Pregunta | Si es que no |
+|---|---|
+| ¿Son elementos **seguidos**? | No es una ventana |
+| ¿Se puede actualizar al entrar y al salir? | Mira la [cola monótona](/patrones-de-entrevista/pila-y-cola-monotonas/cola-monotona) |
+| ¿Sé cuándo encoger, sin dudar? | Prefijos, o «como mucho» y restar |
+
+## Dudas frecuentes
+
+**¿Con k = 1, qué pasa con «como mucho 0»?** Ningún tramo con elementos tiene 0 distintos. La ventana se queda siempre vacía y da 0. Comprueba que tu código no se salga de la lista en ese caso.
+
+**¿Sirve la resta para «al menos k»?** Sí, también: todos los tramos, que son `n × (n + 1) / 2`, menos los de k − 1 o menos.
+
+<Ojo>
+
+**No memorices veinte ventanas.** Son una sola con tres huecos: qué meto, cuándo no vale y qué apunto. Si te sale un código muy distinto de la plantilla, párate a mirar por qué.
+
+</Ojo>
+
+## En resumen
+
+- Con **negativos**, no.
+- «Exactamente k» es **«como mucho k» menos «como mucho k − 1»**.
+- Borra las cuentas a **cero** y prueba los **extremos**.

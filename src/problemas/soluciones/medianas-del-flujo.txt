@@ -1,0 +1,142 @@
+%% python
+import heapq
+
+def medianas(datos):
+    bajos, altos, salida = [], [], []       # bajos guarda los números con el signo cambiado
+    for x in datos:
+        heapq.heappush(altos, -heapq.heappushpop(bajos, -x))    # pasa por bajos y sube el mayor
+        if len(altos) > len(bajos):
+            heapq.heappush(bajos, -heapq.heappop(altos))
+        salida.append(-bajos[0] if len(bajos) > len(altos) else (altos[0] - bajos[0]) / 2)
+    return salida
+%% javascript
+function medianas(datos) {
+  const orden = [];
+  return datos.map((x) => {
+    let i = 0, j = orden.length; // búsqueda binaria de su sitio
+    while (i < j) {
+      const m = (i + j) >> 1;
+      if (orden[m] < x) i = m + 1;
+      else j = m;
+    }
+    orden.splice(i, 0, x); // con muchísimos datos, usa dos montículos
+    const n = orden.length;
+    return (orden[(n - 1) >> 1] + orden[n >> 1]) / 2;
+  });
+}
+%% typescript
+function medianas(datos: number[]): number[] {
+  const orden: number[] = [];
+  return datos.map((x) => {
+    let i = 0, j = orden.length;            // búsqueda binaria de su sitio
+    while (i < j) {
+      const m = (i + j) >> 1;
+      if (orden[m] < x) i = m + 1;
+      else j = m;
+    }
+    orden.splice(i, 0, x);                  // con muchísimos datos, usa dos montículos
+    const n = orden.length;
+    return (orden[(n - 1) >> 1] + orden[n >> 1]) / 2;
+  });
+}
+%% java
+import java.util.*;
+
+static double[] medianas(int[] datos) {
+    var bajos = new PriorityQueue<Integer>(Comparator.reverseOrder());  // delante, el mayor
+    var altos = new PriorityQueue<Integer>();                           // delante, el menor
+    var salida = new double[datos.length];
+    for (int i = 0; i < datos.length; i++) {
+        bajos.add(datos[i]);
+        altos.add(bajos.poll());            // pasa por bajos y sube el mayor
+        if (altos.size() > bajos.size()) bajos.add(altos.poll());
+        salida[i] = bajos.size() > altos.size() ? bajos.peek() : (bajos.peek() + altos.peek()) / 2.0;
+    }
+    return salida;
+}
+%% csharp
+static List<double> Medianas(int[] datos)
+{
+    var bajos = new PriorityQueue<int, int>();      // delante, el mayor
+    var altos = new PriorityQueue<int, int>();      // delante, el menor
+    var salida = new List<double>();
+    foreach (int x in datos)
+    {
+        int sube = bajos.EnqueueDequeue(x, -x);     // pasa por bajos y sube el mayor
+        altos.Enqueue(sube, sube);
+        if (altos.Count > bajos.Count)
+        {
+            int baja = altos.Dequeue();
+            bajos.Enqueue(baja, -baja);
+        }
+        salida.Add(bajos.Count > altos.Count ? bajos.Peek() : (bajos.Peek() + altos.Peek()) / 2.0);
+    }
+    return salida;
+}
+%% go
+import (
+	"container/heap"
+	"sort"
+)
+
+type monton struct{ sort.IntSlice }
+
+func (m *monton) Push(x any) { m.IntSlice = append(m.IntSlice, x.(int)) }
+func (m *monton) Pop() any {
+	n := m.Len() - 1
+	x := m.IntSlice[n]
+	m.IntSlice = m.IntSlice[:n]
+	return x
+}
+
+func medianas(datos []int) []float64 {
+	bajos, altos := &monton{}, &monton{} // bajos guarda los números con el signo cambiado
+	salida := []float64{}
+	for _, x := range datos {
+		heap.Push(bajos, -x)
+		heap.Push(altos, -heap.Pop(bajos).(int)) // pasa por bajos y sube el mayor
+		if altos.Len() > bajos.Len() {
+			heap.Push(bajos, -heap.Pop(altos).(int))
+		}
+		mediana := float64(-bajos.IntSlice[0])
+		if bajos.Len() == altos.Len() {
+			mediana = float64(altos.IntSlice[0]-bajos.IntSlice[0]) / 2
+		}
+		salida = append(salida, mediana)
+	}
+	return salida
+}
+%% rust
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+fn medianas(datos: &[i32]) -> Vec<f64> {
+    let (mut bajos, mut altos) = (BinaryHeap::new(), BinaryHeap::new());
+    let mut salida = vec![];
+    for &x in datos {
+        bajos.push(x);
+        altos.push(Reverse(bajos.pop().unwrap())); // pasa por bajos y sube el mayor
+        if altos.len() > bajos.len() {
+            bajos.push(altos.pop().unwrap().0);
+        }
+        let abajo = *bajos.peek().unwrap() as f64;
+        salida.push(match altos.peek() {
+            Some(Reverse(arriba)) if altos.len() == bajos.len() => (abajo + *arriba as f64) / 2.0,
+            _ => abajo,
+        });
+    }
+    salida
+}
+%% php
+function medianas(array $datos): array {
+    $bajos = new SplMaxHeap();              // delante, el mayor
+    $altos = new SplMinHeap();              // delante, el menor
+    $salida = [];
+    foreach ($datos as $x) {
+        $bajos->insert($x);
+        $altos->insert($bajos->extract());  // pasa por bajos y sube el mayor
+        if (count($altos) > count($bajos)) $bajos->insert($altos->extract());
+        $salida[] = count($bajos) > count($altos) ? $bajos->top() : ($bajos->top() + $altos->top()) / 2;
+    }
+    return $salida;
+}

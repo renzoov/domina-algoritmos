@@ -1,0 +1,158 @@
+%% python
+def lagos(mapa):
+    filas, columnas = len(mapa), len(mapa[0])
+    agua = {(f, c) for f in range(filas) for c in range(columnas) if mapa[f][c] == "."}
+    total = 0
+    while agua:
+        pila, toca = [agua.pop()], False
+        while pila:                         # hay que recorrerlo entero aunque toque el borde
+            f, c = pila.pop()
+            toca |= f in (0, filas - 1) or c in (0, columnas - 1)
+            for v in ((f + 1, c), (f - 1, c), (f, c + 1), (f, c - 1)):
+                if v in agua:
+                    agua.remove(v)
+                    pila.append(v)
+        total += not toca
+    return total
+%% javascript
+function lagos(mapa) {
+  const m = mapa.map((fila) => [...fila]);
+  const seca = (f, c) => {
+    if (m[f]?.[c] === undefined) return false; // se sale del mapa: tocaba el borde
+    if (m[f][c] === "#") return true;
+    m[f][c] = "#";
+    // Con map se recorren los cuatro lados aunque alguno ya falle
+    return [[f + 1, c], [f - 1, c], [f, c + 1], [f, c - 1]].map(([x, y]) => seca(x, y)).every(Boolean);
+  };
+  let total = 0;
+  for (let f = 0; f < m.length; f++) {
+    for (let c = 0; c < m[0].length; c++) if (m[f][c] === "." && seca(f, c)) total++;
+  }
+  return total;
+}
+%% typescript
+function lagos(mapa: string[]): number {
+  const m = mapa.map((fila) => [...fila]);
+  const seca = (f: number, c: number): boolean => {
+    if (m[f]?.[c] === undefined) return false; // se sale del mapa: tocaba el borde
+    if (m[f][c] === "#") return true;
+    m[f][c] = "#";
+    // Con map se recorren los cuatro lados aunque alguno ya falle
+    return [[f + 1, c], [f - 1, c], [f, c + 1], [f, c - 1]].map(([x, y]) => seca(x, y)).every(Boolean);
+  };
+  let total = 0;
+  for (let f = 0; f < m.length; f++) {
+    for (let c = 0; c < m[0].length; c++) if (m[f][c] === "." && seca(f, c)) total++;
+  }
+  return total;
+}
+%% java
+import java.util.*;
+
+static int lagos(String[] mapa) {
+    char[][] m = Arrays.stream(mapa).map(String::toCharArray).toArray(char[][]::new);
+    int total = 0;
+    for (int f = 0; f < m.length; f++)
+        for (int c = 0; c < m[0].length; c++)
+            if (m[f][c] == '.' && seca(m, f, c)) total++;
+    return total;
+}
+
+// Da false si en algún punto se sale del mapa
+static boolean seca(char[][] m, int f, int c) {
+    if (f < 0 || c < 0 || f == m.length || c == m[0].length) return false;
+    if (m[f][c] == '#') return true;
+    m[f][c] = '#';
+    // Con & (y no &&) se recorren los cuatro lados aunque alguno ya falle
+    return seca(m, f + 1, c) & seca(m, f - 1, c) & seca(m, f, c + 1) & seca(m, f, c - 1);
+}
+%% csharp
+static int Lagos(string[] mapa)
+{
+    char[][] m = mapa.Select(fila => fila.ToCharArray()).ToArray();
+    bool Seca(int f, int c)                 // false si en algún punto se sale del mapa
+    {
+        if (f < 0 || c < 0 || f == m.Length || c == m[0].Length) return false;
+        if (m[f][c] == '#') return true;
+        m[f][c] = '#';
+        // Con & (y no &&) se recorren los cuatro lados aunque alguno ya falle
+        return Seca(f + 1, c) & Seca(f - 1, c) & Seca(f, c + 1) & Seca(f, c - 1);
+    }
+    int total = 0;
+    for (int f = 0; f < m.Length; f++)
+        for (int c = 0; c < m[0].Length; c++)
+            if (m[f][c] == '.' && Seca(f, c)) total++;
+    return total;
+}
+%% go
+func lagos(mapa []string) int {
+	m := make([][]byte, len(mapa))
+	for f, fila := range mapa {
+		m[f] = []byte(fila)
+	}
+	var seca func(f, c int) bool // false si en algún punto se sale del mapa
+	seca = func(f, c int) bool {
+		if f < 0 || c < 0 || f == len(m) || c == len(m[0]) {
+			return false
+		}
+		if m[f][c] == '#' {
+			return true
+		}
+		m[f][c] = '#'
+		// Primero los cuatro lados y después el &&: así se recorre entero
+		a, b, d, e := seca(f+1, c), seca(f-1, c), seca(f, c+1), seca(f, c-1)
+		return a && b && d && e
+	}
+	total := 0
+	for f := range m {
+		for c := range m[f] {
+			if m[f][c] == '.' && seca(f, c) {
+				total++
+			}
+		}
+	}
+	return total
+}
+%% rust
+fn lagos(mapa: &[&str]) -> i32 {
+    // Da false si en algún punto se sale del mapa
+    fn seca(m: &mut [Vec<u8>], f: usize, c: usize) -> bool {
+        match m.get_mut(f).and_then(|fila| fila.get_mut(c)) {
+            None => return false,
+            Some(b'#') => return true,
+            Some(x) => *x = b'#',
+        }
+        // Con & (y no &&) se recorren los cuatro lados aunque alguno ya falle
+        seca(m, f + 1, c) & seca(m, f.wrapping_sub(1), c) & seca(m, f, c + 1) & seca(m, f, c.wrapping_sub(1))
+    }
+    let mut m: Vec<Vec<u8>> = mapa.iter().map(|f| f.bytes().collect()).collect();
+    let mut total = 0;
+    for f in 0..m.len() {
+        for c in 0..m[0].len() {
+            if m[f][c] == b'.' && seca(&mut m, f, c) {
+                total += 1;
+            }
+        }
+    }
+    total
+}
+%% php
+function lagos(array $mapa): int {
+    $seca = function (int $f, int $c) use (&$seca, &$mapa): bool { // false si se sale
+        if ($c < 0 || !isset($mapa[$f][$c])) return false;
+        if ($mapa[$f][$c] === '#') return true;
+        $mapa[$f][$c] = '#';
+        $dentro = true;
+        foreach ([[$f + 1, $c], [$f - 1, $c], [$f, $c + 1], [$f, $c - 1]] as [$x, $y]) {
+            $dentro = $seca($x, $y) && $dentro; // la llamada va primero: así se recorre entero
+        }
+        return $dentro;
+    };
+    $total = 0;
+    for ($f = 0; $f < count($mapa); $f++) {
+        for ($c = 0; $c < strlen($mapa[0]); $c++) {
+            if ($mapa[$f][$c] === '.' && $seca($f, $c)) $total++;
+        }
+    }
+    return $total;
+}

@@ -1,0 +1,114 @@
+---
+minutos: 12
+resumen: "Preparar el texto una vez para buscar en él miles de veces. Basta con ordenar todos sus finales."
+preguntas:
+  - pregunta: "¿Qué es un sufijo?"
+    opciones:
+      - texto: "Un trozo cualquiera"
+      - texto: "Lo que queda del texto desde una posición hasta el final"
+        bien: true
+      - texto: "La última letra"
+    explica: "«ana» es un sufijo de «banana»; «ban», no."
+  - pregunta: "¿Qué guarda el arreglo de sufijos?"
+    opciones:
+      - texto: "Los textos de todos los sufijos"
+      - texto: "Las posiciones donde empiezan, en orden alfabético"
+        bien: true
+      - texto: "Las letras ordenadas"
+    explica: "Guardar los textos gastaría n² letras."
+  - pregunta: "¿Por qué se puede usar búsqueda binaria?"
+    opciones:
+      - texto: "Porque los sufijos están ordenados"
+        bien: true
+      - texto: "Porque el texto está ordenado"
+      - texto: "Porque miden lo mismo"
+    explica: "Los que empiezan por el patrón quedan juntos."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+El genoma humano tiene unos 3000 millones de letras, y **no cambia** mientras lo estudias. Los científicos hacen miles de búsquedas en él. KMP leería los 3000 millones **cada vez**.
+
+Cuando el texto es siempre el mismo, conviene prepararlo a él, y no al patrón. ¿Cómo se ordena un texto para buscar rápido dentro?
+
+## Míralo paso a paso
+
+<Dibujo id="suf-ordenar" />
+
+## La idea
+
+Un **sufijo** es lo que queda desde una posición hasta el final. «banana» tiene seis: banana, anana, nana, ana, na, a.
+
+La clave es esta frase: **todo trozo del texto es el principio de algún sufijo**. «nan» está en «banana» porque es el principio de «nana». Así que buscar un trozo es buscar un sufijo que **empiece** por él.
+
+Y buscar por el principio en una lista ordenada es lo que haces en un diccionario. Ordena los sufijos:
+
+| Puesto | Empieza en | Sufijo |
+|---|---|---|
+| 0 | 5 | a |
+| 1 | 3 | ana |
+| 2 | 1 | anana |
+| 3 | 0 | banana |
+| 4 | 4 | na |
+| 5 | 2 | nana |
+
+El **arreglo de sufijos** es la columna del medio: 5, 3, 1, 0, 4, 2. Solo números. El texto de cada sufijo no se guarda: se lee del original, desde esa posición.
+
+Fíjate en que los que empiezan por «ana» están **seguidos**, en los puestos 1 y 2. Con dos [búsquedas binarias](/buscar-y-ordenar/busqueda/primera-y-ultima-aparicion), una para el primero y otra para el último, tienes todas las apariciones.
+
+## El código
+
+<ElCodigo algoritmo="cadena-sufijos" />
+
+Buscar «ana», con 6 sufijos:
+
+| Tramo | Medio | Sufijo | Sus 3 primeras |
+|---|---|---|---|
+| 0 a 6 | 3 | banana | «ban» va después: a la izquierda |
+| 0 a 3 | 1 | ana | «ana» es igual: puede haber otro antes |
+| 0 a 1 | 0 | a | «a» va antes: a la derecha |
+
+El primero es el puesto 1. La otra búsqueda da el final, el 3. Los puestos 1 y 2 son las posiciones 3 y 1 del texto.
+
+## Cuánto cuesta
+
+| Operación | Costo |
+|---|---|
+| Buscar un patrón de m letras | **O(m log n)** |
+| Construir, ordenando sin más | O(n² log n) en el peor caso |
+| Construir, duplicando el largo | O(n log² n) |
+| Memoria | O(n) números |
+
+Para el genoma, log₂ de 3000 millones es **32**. Buscar 20 letras son unas 640 comparaciones de letras, en vez de 3000 millones.
+
+Construirlo es lo caro. Ordenar hace n log n comparaciones, y comparar dos sufijos puede costar n letras. La mejora consiste en ordenar primero por la primera letra, luego por las 2 primeras, por las 4, por las 8… En cada paso, comparar dos trozos es comparar **dos números** del paso anterior. Existen además algoritmos en `O(n)`, bastante más complicados.
+
+## Inténtalo
+
+Ordenar no los sufijos sino las **rotaciones** del texto da otra herramienta famosa. La última columna de esa tabla junta letras iguales, y por eso la usa el compresor bzip2. Se llama transformada de Burrows-Wheeler.
+
+<Construyelo ejercicio="ultima-columna" pide="Crea todas las rotaciones, ordénalas y quédate con la última letra de cada una." />
+
+Con «banana$» sale «annb$aa»: las aes y las enes, juntas.
+
+## Dudas frecuentes
+
+**¿Y si el texto cambia?** Hay que reconstruirlo. Esta estructura es para textos que casi no cambian.
+
+**¿No es lo mismo que un índice de palabras?** Un índice de palabras no encuentra «nan» dentro de «banana». El arreglo de sufijos encuentra **cualquier trozo**, y sirve cuando no hay palabras, como en el ADN.
+
+<Ojo>
+
+**En la búsqueda se comparan solo las m primeras letras del sufijo.** Si comparas el sufijo entero, «anana» no es igual a «ana», y el final del tramo sale mal.
+
+</Ojo>
+
+## En resumen
+
+- Todo trozo es el **principio de un sufijo**.
+- Se guardan **posiciones**, ordenadas por su sufijo.
+- Buscar cuesta **`O(m log n)`**, por grande que sea el texto.

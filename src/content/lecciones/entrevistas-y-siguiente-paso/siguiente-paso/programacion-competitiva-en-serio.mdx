@@ -1,0 +1,89 @@
+---
+minutos: 11
+resumen: "De resolver por gusto a competir de verdad: qué entrenar, dónde y cuánto tarda."
+preguntas:
+  - pregunta: "¿Qué hace subir más en competición?"
+    opciones:
+      - texto: "Terminar después del concurso los que no salieron"
+        bien: true
+      - texto: "Hacer más concursos"
+      - texto: "Escribir más rápido"
+    explica: "Ahí están justo los temas que te faltan."
+  - pregunta: "¿En qué nivel de dificultad se entrena?"
+    opciones:
+      - texto: "Muy por encima del tuyo"
+      - texto: "Un poco por encima: que salga más o menos uno de cada dos"
+        bien: true
+      - texto: "Siempre fáciles"
+    explica: "Si salen todos o ninguno, no se aprende."
+  - pregunta: "¿Quién puede ir al ICPC?"
+    opciones:
+      - texto: "Cualquiera, con cualquier edad"
+      - texto: "Equipos de tres estudiantes de una universidad"
+        bien: true
+      - texto: "Solo profesionales"
+    explica: "Para antes de la universidad están las olimpiadas de informática."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+En la [sección 73](/mas-alla/programacion-competitiva/que) probaste el formato. Si te enganchó, viene la pregunta: ¿cómo se mejora? «Haz muchos problemas» es verdad y no ayuda.
+
+## Las competiciones
+
+- **Olimpiadas de informática**, antes de la universidad. Cada país elige a su equipo para la **IOI**, la internacional.
+- **ICPC**, universitaria. Equipos de **tres** personas con **un** ordenador. Hay fases por regiones, América Latina entre ellas, y una final mundial.
+- **En línea, para todo el mundo**: [Codeforces](https://codeforces.com) y [AtCoder](https://atcoder.jp) tienen concursos muy a menudo, con puntuación que sube y baja.
+
+## Un ciclo de una semana
+
+1. **Un concurso**, entero, sin mirar nada. Dos horas o algo más.
+2. **Terminar los que faltaron**: el primero que no te salió. Inténtalo una hora más. Si no sale, lee la explicación oficial, ciérrala y escríbelo.
+3. **Un tema**, el que te faltaba en ese problema. Tres o cuatro ejercicios.
+4. **Cuatro o cinco sueltos**, un poco por encima de tu nivel.
+
+El paso 2 es el que casi nadie hace y el que más enseña. Un concurso sin él solo mide; con él, entrena.
+
+## Un ejemplo resuelto
+
+Un concurso con seis problemas, de la A a la F. Haces A y B, y en la C se acaba el tiempo.
+
+- **¿Qué te faltó?** Lees la explicación: «sumas de prefijos y búsqueda binaria sobre la respuesta». Conocías las dos y no las viste juntas.
+- **El lunes** escribes la C desde cero.
+- **El martes y el jueves**, tres problemas de búsqueda binaria sobre la respuesta.
+- **En tu cuaderno**: *«me pedían el menor X que basta y no lo reconocí»*.
+
+La D, la E y la F, **ni las mires**. Están dos pisos más arriba. Dentro de tres meses.
+
+## Qué estudiar y en qué orden
+
+1. Lo de las rutas 4 a 7, con soltura.
+2. Números, combinatoria y módulo: [sección 50](/tecnicas-de-diseno/algoritmos-con-numeros/aritmetica-modular).
+3. [Rangos](/arboles/arboles-para-rangos/arbol-de-segmentos): segmentos y Fenwick salen muchísimo.
+4. Programación dinámica [avanzada](/tecnicas-de-diseno/programacion-dinamica-avanzada/con-mascaras-de-bits).
+5. Cadenas, flujos y geometría, cuando te vayan apareciendo.
+
+Dónde mirar: [CSES](https://cses.fi/problemset/) tiene una colección ordenada por temas; [USACO Guide](https://usaco.guide), un camino por niveles; y [cp-algorithms](https://cp-algorithms.com), explicaciones con código.
+
+## ¿Y C++?
+
+La mayoría usa C++, porque es rápido y trae casi todo hecho. Python se queda corto de tiempo en algunos problemas, aunque hay competiciones que le dan más margen. Java va bien. Empieza con el tuyo. Si dentro de un año sigues, aprende el C++ justo para competir: es una parte pequeña del lenguaje.
+
+## Dudas frecuentes
+
+**¿Sirve para el trabajo?** Da soltura y calma con las entrevistas. No enseña a escribir código que otros mantengan: nombres de una letra y todo en un archivo. Son dos oficios distintos.
+
+**¿Llego tarde?** Para una medalla mundial, quizá. Para mejorar, divertirte y conocer gente, no.
+
+<Ojo>
+
+**La puntuación baja, y duele.** Todo el mundo pasa meses parado. Mira qué **temas** sabes ahora y no sabías en primavera, no el número de hoy.
+
+</Ojo>
+
+## En resumen
+
+- Concurso, **terminar los que faltaron**, un tema y algunos sueltos.
+- Un poco por encima de tu nivel: que salga uno de cada dos.
+- Lo de los otros pisos, más adelante.

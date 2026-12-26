@@ -1,0 +1,112 @@
+---
+minutos: 13
+resumen: "Empieza con algo regular y mejóralo a pequeños cambios. Sin garantías, y casi siempre con muy buen resultado."
+preguntas:
+  - pregunta: "¿En qué se diferencia una heurística de una aproximación?"
+    opciones:
+      - texto: "La heurística es más lenta"
+      - texto: "La heurística no promete nada"
+        bien: true
+      - texto: "Son lo mismo"
+    explica: "Suele ir bien, pero nadie ha puesto un límite."
+  - pregunta: "¿Qué es un óptimo local?"
+    opciones:
+      - texto: "La mejor solución de todas"
+      - texto: "Una solución que ningún cambio pequeño mejora"
+        bien: true
+      - texto: "La primera que se encuentra"
+    explica: "Puede haber otra mucho mejor, pero lejos."
+  - pregunta: "¿Cómo se sale de un óptimo local?"
+    opciones:
+      - texto: "Empezando otra vez desde otro sitio, o aceptando a veces un cambio peor"
+        bien: true
+      - texto: "Repitiendo el mismo cambio"
+      - texto: "No se puede"
+    explica: "Hay que bajar de la colina para subir a la montaña."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un reparto con ocho paradas, y volver al inicio. Es el **viajante**: con ocho se pueden probar todas las rutas, pero con cien, no.
+
+¿Qué haría una persona? Ir a la más cercana, luego a la más cercana… Y al final, mirar el dibujo y decir: «aquí hay un cruce raro, lo arreglo».
+
+## Míralo paso a paso
+
+<Dibujo id="dur-dosopt" />
+
+## La idea
+
+Una **heurística** es una regla razonable que suele dar algo bueno, sin prometerlo. Aquí hay dos:
+
+**1. Construir.** Ir siempre a la parada más cercana. Rápido, pero deja olvidadas, y volver por ellas sale caro.
+
+**2. Mejorar.** Coge un trozo de la ruta y **dale la vuelta**. ¿Es más corta? Quédatela. Repite hasta que ningún cambio ayude.
+
+Dar la vuelta a un trozo quita dos tramos y pone otros dos. Por eso se llama **2-opt**. Deshace los cruces: en línea recta, dos tramos que se cruzan siempre se pueden cambiar por dos más cortos.
+
+## El código
+
+<ElCodigo algoritmo="dificil-dosopt" />
+
+Las distancias se miden en **calles**, como en una ciudad en cuadrícula: lo que avanzas en horizontal más lo que avanzas en vertical. En el dibujo se une cada pareja con una recta para que se vea mejor.
+
+De **32** a **26**. Aquí 26 es la mejor posible: lo hemos comprobado aparte probando las 5.040 rutas. El método **no lo sabe**: solo sabe que no encuentra nada mejor cerca.
+
+## Búsqueda local
+
+Es una receta que sirve para casi todo:
+
+1. Empieza con **cualquier** solución.
+2. Define un cambio **pequeño**.
+3. Si mejora, hazlo. Repite.
+
+| Problema | Cambio pequeño |
+|---|---|
+| Ruta | dar la vuelta a un trozo |
+| Horario | cambiar dos clases de hora |
+| Equipos | intercambiar dos personas |
+
+## La niebla en la montaña
+
+Quieres subir a lo más alto con niebla. Solo ves un paso alrededor, así que subes siempre. Llegas a un sitio donde todo baja. ¿Es la cima? Es **una** cima. Puede que haya una montaña enorme al lado, pero para ir hay que **bajar** primero.
+
+Eso es un **óptimo local**. Tres formas de escapar:
+
+- **Empezar de nuevo** desde muchos sitios al azar y quedarse con el mejor. Fácil y sorprendentemente bueno.
+- **Recocido simulado**, de 1983. A veces se acepta un cambio **peor**. Al principio, con frecuencia; con el tiempo, cada vez menos. El nombre viene de enfriar metal despacio.
+- **Cambios más grandes**: quitar tres tramos en vez de dos, o una mezcla. El método de **Lin y Kernighan**, de 1973, sigue siendo la base de los mejores programas para el viajante.
+
+## Cuánto cuesta
+
+Cada vuelta mira `O(n²)` trozos. El programa mide la ruta entera en cada uno: `O(n³)` por vuelta. Se puede hacer mucho mejor: solo cambian **dos tramos**, así que basta restar los viejos y sumar los nuevos.
+
+Lo bueno es que puedes **parar cuando quieras**: siempre tienes una solución válida en la mano.
+
+## Inténtalo
+
+Sube la montaña con niebla, desde varios sitios.
+
+<Construyelo ejercicio="sube-desde-varios-sitios" pide="Desde cada salida, muévete al vecino más alto mientras lo sea más que tú. Guarda la mejor cima." />
+
+## Dudas frecuentes
+
+**¿Cómo sé si mi heurística es buena?** Con casos pequeños, compara con la solución exacta. Con grandes, compara con otras heurísticas, o con un **mínimo** que nadie pueda bajar.
+
+**¿Y los algoritmos genéticos y las hormigas?** Son de la misma familia: soluciones que cambian y compiten. Vistosos, pero prueba antes lo sencillo. Una búsqueda local con varios inicios cuesta mucho de ganar.
+
+<Ojo>
+
+**Compara siempre con lo más tonto.** Si tu método complicado no le gana a «empezar diez veces al azar y mejorar», no sirve para nada, por elegante que sea.
+
+</Ojo>
+
+## En resumen
+
+- **Construye** algo razonable y **mejora** con cambios pequeños.
+- Se para en un **óptimo local**, que quizá no es el mejor.
+- **Varios inicios** es la forma más simple de escapar.

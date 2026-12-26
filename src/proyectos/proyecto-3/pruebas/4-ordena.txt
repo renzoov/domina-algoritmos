@@ -1,0 +1,18 @@
+> doc 1 El gato duerme y el gato come.
+> doc 2 El gato y el perro
+> doc 3 Un gato negro
+> doc 4 El perro come
+> busca gato
+1 565
+2 424
+3 424
+> busca el gato
+1 1130
+2 989
+> busca gato negro
+3 1228
+> busca come
+1 549
+4 549
+> busca pez
+nada

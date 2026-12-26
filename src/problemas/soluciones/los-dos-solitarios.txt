@@ -1,0 +1,79 @@
+%% python
+def solitarios(numeros):
+    juntos = 0
+    for x in numeros:
+        juntos ^= x                         # las parejas se anulan: queda a ^ b
+    bit = juntos & -juntos                  # un bit en el que a y b son distintos
+    a = 0
+    for x in numeros:
+        if x & bit:
+            a ^= x                          # de los que lo tienen, solo sobrevive uno
+    return sorted([a, a ^ juntos])
+%% javascript
+function solitarios(numeros) {
+  const juntos = numeros.reduce((a, x) => a ^ x, 0); // las parejas se anulan: queda a ^ b
+  const bit = juntos & -juntos; // un bit en el que a y b son distintos
+  // De los que lo tienen, solo sobrevive uno
+  const a = numeros.filter((x) => x & bit).reduce((t, x) => t ^ x, 0);
+  return [a, a ^ juntos].sort((x, y) => x - y);
+}
+%% typescript
+function solitarios(numeros: number[]): number[] {
+  const juntos = numeros.reduce((a, x) => a ^ x, 0); // las parejas se anulan: queda a ^ b
+  const bit = juntos & -juntos;             // un bit en el que a y b son distintos
+  // De los que lo tienen, solo sobrevive uno
+  const a = numeros.filter((x) => x & bit).reduce((t, x) => t ^ x, 0);
+  return [a, a ^ juntos].sort((x, y) => x - y);
+}
+%% java
+static int[] solitarios(int[] numeros) {
+    int juntos = 0, a = 0;
+    for (int x : numeros) juntos ^= x;      // las parejas se anulan: queda a ^ b
+    int bit = juntos & -juntos;             // un bit en el que a y b son distintos
+    for (int x : numeros) if ((x & bit) != 0) a ^= x;   // de los que lo tienen, queda uno
+    int b = a ^ juntos;
+    return new int[]{Math.min(a, b), Math.max(a, b)};
+}
+%% csharp
+static int[] Solitarios(int[] numeros)
+{
+    int juntos = 0, a = 0;
+    foreach (int x in numeros) juntos ^= x; // las parejas se anulan: queda a ^ b
+    int bit = juntos & -juntos;             // un bit en el que a y b son distintos
+    foreach (int x in numeros) if ((x & bit) != 0) a ^= x;  // de los que lo tienen, queda uno
+    int b = a ^ juntos;
+    return [Math.Min(a, b), Math.Max(a, b)];
+}
+%% go
+func solitarios(numeros []int) []int {
+	juntos, a := 0, 0
+	for _, x := range numeros {
+		juntos ^= x // las parejas se anulan: queda a ^ b
+	}
+	bit := juntos & -juntos // un bit en el que a y b son distintos
+	for _, x := range numeros {
+		if x&bit != 0 {
+			a ^= x // de los que lo tienen, solo sobrevive uno
+		}
+	}
+	b := a ^ juntos
+	return []int{min(a, b), max(a, b)}
+}
+%% rust
+fn solitarios(numeros: &[i32]) -> [i32; 2] {
+    let juntos = numeros.iter().fold(0, |a, x| a ^ x); // las parejas se anulan: queda a ^ b
+    let bit = juntos & -juntos;             // un bit en el que a y b son distintos
+    // De los que lo tienen, solo sobrevive uno
+    let a = numeros.iter().filter(|&x| x & bit != 0).fold(0, |a, x| a ^ x);
+    let b = a ^ juntos;
+    [a.min(b), a.max(b)]
+}
+%% php
+function solitarios(array $numeros): array {
+    $juntos = $a = 0;
+    foreach ($numeros as $x) $juntos ^= $x; // las parejas se anulan: queda $a ^ $b
+    $bit = $juntos & -$juntos;              // un bit en el que son distintos
+    foreach ($numeros as $x) if ($x & $bit) $a ^= $x; // de los que lo tienen, queda uno
+    $b = $a ^ $juntos;
+    return [min($a, $b), max($a, $b)];
+}

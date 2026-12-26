@@ -1,0 +1,68 @@
+---
+titulo: "Reto: la entrevista completa"
+minutos: 60
+resumen: "Un problema al azar, otra persona, o tu móvil, y cuarenta y cinco minutos sin parar."
+preguntas:
+  - pregunta: "¿Qué se evalúa en una entrevista, además del código?"
+    opciones:
+      - texto: "Cómo preguntas, cómo piensas en voz alta y cómo pruebas"
+        bien: true
+      - texto: "La velocidad al teclear"
+      - texto: "Saberse el nombre de todo"
+    explica: "Buscan a alguien con quien trabajar."
+  - pregunta: "Te dan una pista. ¿Qué haces?"
+    opciones:
+      - texto: "Ignorarla, para demostrar que puedes"
+      - texto: "Usarla y decir en voz alta qué cambia"
+        bien: true
+      - texto: "Enfadarte"
+    explica: "Aceptar bien una pista es parte de la nota."
+  - pregunta: "Al terminar te dicen «¿tienes preguntas?»."
+    opciones:
+      - texto: "«No»"
+      - texto: "Dos preguntas sobre el trabajo del equipo"
+        bien: true
+      - texto: "Preguntar si has aprobado"
+    explica: "Tú también estás eligiendo."
+---
+import Ordena from '../../../../components/graficos/Ordena.astro';
+
+Has hecho cinco con el guion delante. Ahora, uno sin guion.
+
+## Primera parte: el orden
+
+<Ordena titulo="Cuarenta y cinco minutos" pide="¿En qué orden pasan las cosas en una buena entrevista?" primera="¿Por dónde se empieza?" sigue="¿Y después?" fallo="Todavía no: hay algo que conviene hacer antes." fin="Eso es. Si te pierdes, vuelve a este orden." cosas={[{titulo:"Repetir el problema y preguntar", que:"Tamaños, casos raros, empates."},{titulo:"Hacer un ejemplo a mano", que:"Uno pequeño, inventado por ti."},{titulo:"Decir la fuerza bruta y su costo", que:"Ya tienes una solución."},{titulo:"Buscar qué trabajo se repite", que:"De ahí sale la mejora."},{titulo:"Contar el plan y pedir el visto bueno", que:"«¿Os parece si lo escribo así?»"},{titulo:"Escribir hablando", que:"Funciones cortas, nombres claros."},{titulo:"Seguir el ejemplo línea por línea", que:"Como si fueras el ordenador."},{titulo:"Cerrar con tiempo, memoria y mejoras", que:"Sin que te lo pidan."}]} />
+
+## Segunda parte: hazla
+
+**Con otra persona**, que es lo mejor. Entra en el [banco](/problemas), elige un medio que tú no hayas hecho y pásale las pistas. Su papel:
+
+- Contesta a las preguntas; si no sabe, inventa algo razonable.
+- Si llevas cinco minutos sin avanzar, te da la primera pista.
+- Al terminar pregunta: «¿y si hubiera cien veces más datos?».
+
+**Sin nadie**, graba la pantalla y la voz. Pulsa «Uno al azar» con el filtro en medios. Cuarenta y cinco minutos, sin parar la grabación pase lo que pase.
+
+Al día siguiente, no antes, míralo y puntúa de 0 a 2:
+
+| | 0 | 1 | 2 |
+|---|---|---|---|
+| Preguntas | ninguna | alguna | cambiaron la solución |
+| Plan | escribí sin plan | a medias | explicado y con su costo |
+| Hablar | silencio | a ratos | se seguía todo |
+| Código | no funciona | con ayuda | correcto y claro |
+| Probar | nada | el ejemplo | ejemplo y bordes |
+
+**Pista.** Con 6 o más de 10, ya puedes presentarte a entrevistas de verdad. Con menos, mira la fila más baja y trabaja **solo** esa durante una semana.
+
+## Para seguir
+
+Una por semana, hasta que te aburra. Aburrirse es la señal de que los nervios ya no mandan.
+
+## Lo que te llevas
+
+- El orden te sostiene cuando te quedas en blanco.
+- Las pistas se **usan**.
+- Se puntúa una cosa cada vez y se mejora la peor.
+
+Siguiente sección: poner todo esto en un calendario. [Plan de 12 semanas](/entrevistas-y-siguiente-paso/plan-de-estudio/plan-de-12-semanas).

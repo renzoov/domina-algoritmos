@@ -1,0 +1,83 @@
+%% python
+def cima(lista):
+    i, j = 0, len(lista) - 1
+    while i < j:
+        m = (i + j) // 2
+        if lista[m] < lista[m + 1]:
+            i = m + 1                       # sube: la cima está más adelante
+        else:
+            j = m                           # baja: es m o está antes
+    return i
+%% javascript
+function cima(lista) {
+  let i = 0, j = lista.length - 1;
+  while (i < j) {
+    const m = (i + j) >> 1;
+    if (lista[m] < lista[m + 1]) i = m + 1; // sube: la cima está más adelante
+    else j = m; // baja: es m o está antes
+  }
+  return i;
+}
+%% typescript
+function cima(lista: number[]): number {
+  let i = 0, j = lista.length - 1;
+  while (i < j) {
+    const m = (i + j) >> 1;
+    if (lista[m] < lista[m + 1]) i = m + 1; // sube: la cima está más adelante
+    else j = m;                             // baja: es m o está antes
+  }
+  return i;
+}
+%% java
+static int cima(int[] lista) {
+    int i = 0, j = lista.length - 1;
+    while (i < j) {
+        int m = (i + j) >>> 1;
+        if (lista[m] < lista[m + 1]) i = m + 1; // sube: la cima está más adelante
+        else j = m;                             // baja: es m o está antes
+    }
+    return i;
+}
+%% csharp
+static int Cima(int[] lista)
+{
+    int i = 0, j = lista.Length - 1;
+    while (i < j)
+    {
+        int m = i + (j - i) / 2;
+        if (lista[m] < lista[m + 1]) i = m + 1; // sube: la cima está más adelante
+        else j = m;                             // baja: es m o está antes
+    }
+    return i;
+}
+%% go
+import "sort"
+
+func cima(lista []int) int {
+	// El primero que ya no sube: o baja después, o es el último
+	return sort.Search(len(lista)-1, func(i int) bool { return lista[i] > lista[i+1] })
+}
+%% rust
+fn cima(lista: &[i32]) -> usize {
+    let (mut i, mut j) = (0, lista.len() - 1);
+    while i < j {
+        let m = (i + j) / 2;
+        if lista[m] < lista[m + 1] {
+            i = m + 1;                      // sube: la cima está más adelante
+        } else {
+            j = m;                          // baja: es m o está antes
+        }
+    }
+    i
+}
+%% php
+function cima(array $lista): int {
+    $i = 0;
+    $j = count($lista) - 1;
+    while ($i < $j) {
+        $m = intdiv($i + $j, 2);
+        if ($lista[$m] < $lista[$m + 1]) $i = $m + 1; // sube: la cima está más adelante
+        else $j = $m;                       // baja: es $m o está antes
+    }
+    return $i;
+}

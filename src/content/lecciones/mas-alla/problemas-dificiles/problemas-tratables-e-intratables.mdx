@@ -1,0 +1,106 @@
+---
+minutos: 11
+resumen: "Hay una frontera entre los problemas. A un lado, comprar un equipo mejor ayuda. Al otro, no sirve de casi nada."
+preguntas:
+  - pregunta: "Tu programa da 2ⁿ pasos. Compras un equipo mil veces más rápido. ¿Cuánto crece el n que puedes resolver?"
+    opciones:
+      - texto: "Mil veces"
+      - texto: "El doble"
+      - texto: "Unos 10 más"
+        bien: true
+    explica: "2 elevado a 10 es, más o menos, mil."
+  - pregunta: "¿Qué se llama «tratable»?"
+    opciones:
+      - texto: "Lo que se resuelve en tiempo polinomial"
+        bien: true
+      - texto: "Lo que tarda menos de un segundo"
+      - texto: "Lo que se entiende bien"
+    explica: "n, n log n, n², n³… Un exponente fijo."
+  - pregunta: "¿Hay problemas que ningún programa puede resolver, aunque tarde lo que quiera?"
+    opciones:
+      - texto: "Sí"
+        bien: true
+      - texto: "No, solo es cuestión de tiempo"
+      - texto: "No se sabe"
+    explica: "El de la parada es el más famoso."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Tienes dos programas. Con 10 datos, los dos contestan en un instante. Con 60, uno sigue contestando en un instante y el otro necesita **décadas**.
+
+No es que el segundo esté mal escrito. Es que hay problemas de **dos mundos** distintos.
+
+## Míralo paso a paso
+
+<Dibujo id="dur-crece" />
+
+## La idea
+
+- **Polinomial**: los pasos son n elevado a un número **fijo**. n, n², n³. Si duplicas los datos, el trabajo se multiplica por una cantidad fija: 4 con n², 8 con n³.
+- **Exponencial**: n está **en el exponente**. 2ⁿ, 3ⁿ, y peor todavía n!. Si añades **un solo dato**, el trabajo se duplica.
+
+A los problemas con solución polinomial se les llama **tratables**. A los que solo tienen soluciones exponenciales, **intratables**.
+
+## Un ejemplo resuelto
+
+Con mil millones de pasos por segundo, ¿hasta qué n llegas en **un segundo**? ¿Y con un equipo **mil veces** más rápido?
+
+| Pasos | Un segundo | Equipo 1000 veces mejor | Ha crecido |
+|---|---|---|---|
+| n² | 31.622 | 1.000.000 | × 32 |
+| n³ | 1.000 | 10.000 | × 10 |
+| 2ⁿ | 29 | 39 | **+ 10** |
+| n! | 12 | 14 | **+ 2** |
+
+Mira la última columna. Arriba se **multiplica**; abajo se **suma**. Al otro lado de la frontera, la máquina no te salva. Solo una idea mejor.
+
+## El código
+
+El programa que ha hecho esa tabla:
+
+<ElCodigo algoritmo="dificil-crece" />
+
+## ¿De verdad n¹⁰⁰ es «tratable»?
+
+Por la definición, sí. En la práctica, no lo usarías ni con 3 datos. Entonces, ¿por qué se pone ahí la frontera?
+
+- Porque casi todos los algoritmos polinomiales que se encuentran acaban con exponentes **pequeños**: 1, 2, 3.
+- Porque aguanta las **combinaciones**: llamar a uno polinomial desde otro polinomial sigue siéndolo.
+- Porque no depende del equipo ni del lenguaje.
+
+Es una frontera útil, no una ley. También hay algoritmos exponenciales que van muy bien con los datos de cada día.
+
+## Más allá de lo lento
+
+Hay algo peor que tardar: **no poder**. En 1936, **Alan Turing** demostró que ningún programa puede decir, para **cualquier** otro programa, si acabará o se quedará dando vueltas. Es el **problema de la parada**. No es cuestión de tiempo ni de memoria: no existe tal programa.
+
+Así que hay tres escalones: lo que se resuelve rápido, lo que se resuelve pero despacio, y lo que no se puede resolver en general.
+
+## Inténtalo
+
+Antes de programar nada, calcula hasta dónde puedes llegar.
+
+<Construyelo ejercicio="hasta-que-tamano" pide="Prueba n = 1, 2, 3… hasta pasarte. Para el factorial, guarda el anterior y multiplica." />
+
+## Dudas frecuentes
+
+**¿Todos los que parecen exponenciales lo son?** No. Fibonacci recursivo es exponencial y con [memoria](/tecnicas-de-diseno/programacion-dinamica/memoizacion) pasa a ser lineal. Antes de rendirte, busca trabajo repetido.
+
+**¿Dónde queda n^(log n)?** En medio: más que cualquier polinomio, menos que un exponencial. Existe, pero es raro encontrarlo.
+
+<Ojo>
+
+**«Con mis datos de prueba va rápido» no dice nada.** Con n = 15, un 2ⁿ parece perfecto. Prueba siempre con el **doble** de datos y mira si el tiempo se multiplica por un número fijo o se dispara.
+
+</Ojo>
+
+## En resumen
+
+- **Polinomial**: duplicar los datos multiplica el tiempo por algo fijo.
+- **Exponencial**: un dato más duplica el tiempo.
+- Un equipo mejor no cruza la frontera.

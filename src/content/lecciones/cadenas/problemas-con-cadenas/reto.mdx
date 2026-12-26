@@ -1,0 +1,85 @@
+---
+titulo: "Reto: cuántos palíndromos esconde"
+minutos: 20
+resumen: "Cuenta todos los trozos de un texto que se leen igual al revés, sin comprobarlos uno por uno."
+preguntas:
+  - pregunta: "¿Qué forma de comparar no depende del orden de las letras?"
+    opciones:
+      - texto: "Letra a letra"
+      - texto: "Las tablas de frecuencias"
+        bien: true
+      - texto: "La primera diferencia"
+    explica: "Es la idea de los anagramas."
+  - pregunta: "«ace» en «abcde» es…"
+    opciones:
+      - texto: "Una subcadena"
+      - texto: "Una subsecuencia"
+        bien: true
+      - texto: "Un anagrama"
+    explica: "Está en orden, pero con saltos."
+  - pregunta: "¿Cuántos centros posibles tiene un texto de n letras?"
+    opciones:
+      - texto: "n"
+      - texto: "n²"
+      - texto: "2n − 1"
+        bien: true
+    explica: "n letras y n − 1 huecos entre ellas."
+  - pregunta: "¿Dónde están todas las rotaciones de un texto?"
+    opciones:
+      - texto: "En el texto escrito dos veces seguidas"
+        bien: true
+      - texto: "En sus letras ordenadas"
+      - texto: "En su reverso"
+    explica: "Cada una empieza en una posición distinta."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+
+En esta sección has usado cuatro ideas: dos marcadores, una tabla de letras, la primera diferencia y tomar la primera que sirva. Lo difícil es saber **cuál toca**.
+
+## Primera parte
+
+<Clasifica titulo="¿Qué idea usarías?" pide="Piensa si importa el orden, y si puede haber saltos." opciones={["Dos marcadores", "Tabla de letras", "Primera diferencia", "Subsecuencia"]} casos={[{ texto: "¿Se pueden reordenar las letras de un texto para formar un palíndromo?", es: "Tabla de letras", porque: "El orden no importa: como mucho una letra puede salir un número impar de veces." }, { texto: "¿Este texto queda igual si se lee desde el final?", es: "Dos marcadores", porque: "Uno desde cada extremo, comparando parejas." }, { texto: "¿Se escribió «recivo» con una sola letra equivocada respecto a «recibo»?", es: "Primera diferencia", porque: "Se avanza hasta ella y el resto debe ser igual." }, { texto: "¿Se puede obtener «cine» borrando letras de «calcinet»?", es: "Subsecuencia", porque: "Se mantiene el orden y se permiten saltos." }, { texto: "¿Alcanzan las fichas que tengo para escribir esta palabra?", es: "Tabla de letras", porque: "Se cuentan las fichas y se gastan." }]} />
+
+## Segunda parte
+
+¿Cuántos trozos **seguidos** de un texto son palíndromos? En «ana» hay cuatro: a, n, a y ana.
+
+La fuerza bruta mira los n² trozos y comprueba cada uno, que cuesta hasta n: `O(n³)`. Con mil letras, unos ochenta millones de pasos si todas son iguales. Hay una forma mejor, y sale de cambiar de punto de vista.
+
+<Dibujo id="tex-centros" />
+
+**Pista 1.** En vez de ir de fuera hacia dentro, ve **de dentro hacia fuera**. Pon los dos marcadores en el centro y sepáralos mientras las letras sean iguales.
+
+**Pista 2.** Cada paso que consigues dar es **un palíndromo más**. Y si uno falla, ya no hace falta seguir desde ese centro: «anilina» no lo sería si «nilin» no lo fuera.
+
+**Pista 3.** Hay dos clases de centro: una letra, como en «ana», y el hueco entre dos, como en «noon». Empieza con j = i y con j = i + 1.
+
+<Construyelo ejercicio="cuantos-palindromos" pide="Para cada posición, dos centros. Cuenta los pasos mientras los marcadores no se salgan y las letras coincidan." />
+
+Con «noon»:
+
+| Centro | Palíndromos |
+|---|---|
+| Cada letra | n, o, o, n |
+| Entre las dos o | oo, noon |
+| Los otros huecos | ninguno |
+
+En total, **6**.
+
+## Cuánto cuesta
+
+Hay 2n − 1 centros, y desde cada uno se dan como mucho n ÷ 2 pasos: **`O(n²)`**. De n³ a n², sin memoria extra. Con mil letras, menos de un millón de pasos.
+
+¿Por qué se ahorra? Porque al crecer desde el centro **aprovechas lo ya comprobado**. Si «oo» no lo fuera, ni mirarías «noon».
+
+¿Se puede mejorar más? Sí: en la sección 53, Manacher lo consigue en `O(n)`. Usa justo eso, no olvidar lo que ya se sabe.
+
+## Lo que te llevas
+
+- **Sin orden**: tabla de letras. **Desde los extremos**: dos marcadores.
+- **Casi iguales**: la primera diferencia. **Con saltos**: la primera que sirva.
+- Un palíndromo se puede mirar desde fuera o **desde su centro**.
+
+Has usado varias veces «buscar un texto dentro de otro» como si fuera gratis. No lo es. En la próxima sección, cómo se hace **sin volver nunca atrás**.

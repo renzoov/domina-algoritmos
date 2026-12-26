@@ -1,0 +1,109 @@
+---
+minutos: 14
+resumen: "Leer del disco es lento y siempre pides lo mismo. Guarda en memoria las páginas que acabas de usar."
+preguntas:
+  - pregunta: "¿Qué página se olvida cuando no caben más?"
+    opciones:
+      - texto: "La primera que entró"
+      - texto: "La que lleva más tiempo sin usarse"
+        bien: true
+      - texto: "La más grande"
+    explica: "Eso quiere decir LRU."
+  - pregunta: "¿Qué hay que hacer antes de olvidar una página cambiada?"
+    opciones:
+      - texto: "Escribirla en el disco"
+        bien: true
+      - texto: "Nada"
+      - texto: "Borrarla del archivo"
+    explica: "O se pierde el cambio."
+  - pregunta: "¿Qué página está casi siempre en la caché?"
+    opciones:
+      - texto: "La raíz"
+        bien: true
+      - texto: "La última hoja"
+      - texto: "La portada"
+    explica: "Todas las búsquedas pasan por ella."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+Con altura 3, cada búsqueda lee tres páginas. Y una es **siempre la misma**: la raíz. Leerla del disco dos mil veces seguidas es absurdo.
+
+## Míralo paso a paso
+
+<Dibujo id="mas-lru" />
+
+## La idea
+
+Guarda en memoria las últimas páginas usadas. Cuando pides una:
+
+- **Está**: la devuelves y pasa a ser la más reciente.
+- **No está**: la lees del disco y la guardas. ¿No cabe? Olvida la que lleva más tiempo **sin usarse**.
+
+Es la [caché LRU](/arboles/mas-estructuras/cache-lru). Muchos lenguajes tienen ya un diccionario que recuerda el orden, y con él son pocas líneas.
+
+## Escribir más tarde
+
+Hay una segunda ganancia. Al cambiar una página **no** se escribe: se marca como **sucia**. Si la cambias veinte veces seguidas, se escribe **una**, cuando le toca salir de la caché o al cerrar.
+
+Tiene un precio. Si el programa se cae, lo que no se escribió se pierde. Las bases de datos lo arreglan con el registro del que hablamos en la [lección del árbol](/proyectos/proyecto-8/arbol-b-en-disco).
+
+## El código
+
+<Parte proyecto="proyecto-8" parte="cache" />
+
+El árbol no se entera de nada. Pide páginas y las guarda; de dónde vengan es cosa de `Paginas`. Por eso puedes ponerla ahora sin tocar lo demás.
+
+## ¿Cuánto ahorra?
+
+En la vida real unas pocas claves se piden muchísimo. La prueba lo imita: de cada cinco búsquedas, cuatro van a un grupo pequeño.
+
+<Parte proyecto="proyecto-8" parte="prueba_cache" />
+
+<Consola proyecto="proyecto-8" prueba="5-cache" />
+
+2.000 búsquedas en un árbol de tres niveles:
+
+| Caben | Leídas | Por búsqueda |
+|---|---|---|
+| 2 páginas | 6.000 | 3: la caché **no sirve** |
+| 8 | 3.454 | 1,7 |
+| 32 | 1.783 | 0,9 |
+| 128 | 314 | 0,16 |
+
+Mira la primera fila. Con dos huecos, al bajar por tres niveles cada página echa a la que hará falta después. **Ni un acierto.** Una caché demasiado pequeña es peor que no tenerla: haces el trabajo de llevarla y no ganas nada.
+
+## Practica
+
+<Construyelo ejercicio="viajes-al-disco" pide="Las que están en memoria, de la más olvidada a la más reciente, cada una con su marca de cambiada. Si la pedida estaba, conserva su marca." />
+
+Compara dos de sus pruebas. Cuatro cambios seguidos en la misma página cuestan **dos** viajes: leerla y escribirla. Y «en círculo» es el desastre de la primera fila: tres páginas por turnos, dos huecos y ni un acierto.
+
+## Tu turno
+
+Mete la caché entre el árbol y el archivo. 64 páginas en el uso normal. Prueba 5. En `cache`, el tamaño de página es 512, y antes de cada medida se **vacía** la memoria.
+
+Las pruebas 1 a 4 deben seguir igual. Si alguna cambia, es que una página sucia se perdió.
+
+## Dudas frecuentes
+
+**¿No hace ya esto el sistema operativo?** Sí, también guarda en memoria lo leído del disco. Por eso nuestros tiempos no son tan malos. Pero él no sabe que la raíz es sagrada, y pedirle cada página cuesta.
+
+**¿LRU es siempre lo mejor?** No. Si alguien recorre toda la base una vez, echa de la caché todo lo que importaba. Las bases de datos usan variantes que exigen usarse **dos veces** antes de quedarse.
+
+<Ojo>
+
+**Guarda la página después de cambiarla, no solo antes.** Mientras bajas por el árbol, otras lecturas pueden echarla de la memoria. Si luego la cambias, estás cambiando una copia huérfana. Por eso `guarda` la vuelve a meter siempre.
+
+</Ojo>
+
+## En resumen
+
+- En memoria, las últimas usadas; fuera, la más **olvidada**.
+- Las cambiadas se escriben **al salir**.
+- Mide el tamaño: demasiado pequeña **no sirve**.

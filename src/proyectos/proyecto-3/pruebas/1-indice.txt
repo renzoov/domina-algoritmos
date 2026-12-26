@@ -1,0 +1,18 @@
+> normaliza ¡Qué rápido corrió el Ñandú!
+que rapido corrio el nandu
+> doc 1 El gato duerme y el gato come.
+> doc 2 El gato y el perro
+> doc 3 Un gato negro
+> doc 4 El perro come
+> con gato
+1 2 3
+> con el gato
+1 2
+> con perro come
+4
+> con GATO, negro
+3
+> con elefante
+nada
+> con gato elefante
+nada

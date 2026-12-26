@@ -1,0 +1,114 @@
+---
+minutos: 11
+resumen: "Calcula una vez lo acumulado y responde mil preguntas. Y si acumulas por los dos lados, resuelves otro clásico."
+preguntas:
+  - pregunta: "¿Cuánto cuesta responder la suma de un tramo con los prefijos hechos?"
+    opciones:
+      - texto: "O(1)"
+        bien: true
+      - texto: "O(n)"
+      - texto: "O(log n)"
+    explica: "Una resta."
+  - pregunta: "¿Por qué no se divide en «todos menos uno»?"
+    opciones:
+      - texto: "La división es más lenta"
+      - texto: "Con un cero no se puede dividir"
+        bien: true
+      - texto: "Da decimales"
+    explica: "Y con dos ceros, todo es cero."
+  - pregunta: "¿Qué multiplica cada casilla del resultado?"
+    opciones:
+      - texto: "Los dos vecinos"
+      - texto: "Lo de su izquierda por lo de su derecha"
+        bien: true
+      - texto: "Todos los números"
+    explica: "Justo todos menos ella."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+En [árboles para rangos](/arboles/arboles-para-rangos/sumas-de-prefijos) viste las sumas de prefijos. En dos líneas: `p[i]` guarda cuánto suman los i primeros, y la suma del tramo de i a j es `p[j + 1] − p[i]`. Se calcula una vez y cada pregunta cuesta `O(1)`.
+
+En las entrevistas aparece casi siempre **disfrazada**. Esta sección son sus cinco disfraces. El primero:
+
+De `2 3 4 5`, da para cada número el **producto de todos los demás**: 60, 40, 30, 24. **Sin dividir.**
+
+## Míralo paso a paso
+
+<Dibujo id="pre-producto" />
+
+## La idea
+
+¿Por qué no multiplicarlos todos, 120, y dividir? Porque basta **un cero** para que no se pueda. Y el enunciado suele prohibirlo.
+
+Mira la casilla del 4. Todos menos él son **los de su izquierda** (2 y 3) y **los de su derecha** (5). Es un prefijo por un sufijo: 6 × 5 = 30.
+
+Dos pasadas:
+
+1. De izquierda a derecha, guarda el producto de lo que hay **antes**.
+2. De derecha a izquierda, multiplica por el de lo que hay **después**.
+
+## El código
+
+<ElCodigo algoritmo="prefijo-producto" />
+
+| | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|
+| Antes | 1 | 2 | 6 | 24 |
+| Después | 60 | 20 | 5 | 1 |
+| Producto | **60** | **40** | **30** | **24** |
+
+Con dos listas auxiliares se entiende muy bien. El código usa un solo número que va acumulando, y se ahorra las dos.
+
+## Cuánto cuesta
+
+Dos pasadas: **`O(n)`**. Memoria extra: **`O(1)`**, sin contar el resultado.
+
+El valor inicial es **1**, no 0: es el que no cambia un producto. Para sumas es 0; para el máximo, menos infinito.
+
+## No solo sumas
+
+Sirve para casi cualquier operación acumulada, pero ojo con lo que puedes hacer después:
+
+| Operación | ¿Prefijo? | ¿Tramo por resta? |
+|---|---|---|
+| Suma | sí | sí, restando |
+| XOR | sí | sí, con otro XOR |
+| Producto | sí | solo sin ceros |
+| Máximo | sí | **no**: no se puede «quitar» |
+
+Para el máximo de un tramo cualquiera hace falta otra cosa, como una [tabla dispersa](/arboles/arboles-para-rangos/tabla-dispersa).
+
+## Cómo reconocerlo
+
+- Muchas **preguntas** sobre tramos de algo que **no cambia**.
+- «Lo que hay a la izquierda y a la derecha de cada uno.»
+- Un ciclo dentro de otro que **vuelve a sumar** lo mismo.
+
+## Inténtalo
+
+Contar también es sumar: pon un 1 donde se cumple y un 0 donde no.
+
+<Construyelo ejercicio="palabras-con-vocales" pide="Una lista de prefijos con cuántas palabras cumplen. Después, cada pregunta es una resta." />
+
+## Dudas frecuentes
+
+**¿Por qué los prefijos tienen una casilla más?** Por el 0 del principio. Sin él, el tramo que empieza en la 0 necesita un `if` aparte. Con él, la fórmula sirve para todos.
+
+**¿Y si los datos cambian?** Cada cambio obligaría a rehacer medio arreglo. Entonces conviene un [árbol de Fenwick](/arboles/arboles-para-rangos/arbol-de-fenwick).
+
+<Ojo>
+
+**Las sumas crecen.** Cien mil números de hasta mil millones suman cien billones: no caben en 32 bits. Los prefijos, en 64.
+
+</Ojo>
+
+## En resumen
+
+- Calcula lo **acumulado** una vez y responde en `O(1)`.
+- «Todos menos este» es **izquierda por derecha**.
+- La casilla de más, con el **valor neutro**, evita casos especiales.

@@ -1,0 +1,56 @@
+%% python
+def recientes(visitas, k):
+    # Un diccionario guarda cada llave una vez y en orden de llegada
+    return list(dict.fromkeys(reversed(visitas)))[:k]
+%% javascript
+function recientes(visitas, k) {
+  return [...new Set(visitas.toReversed())].slice(0, k); // Set recuerda el orden de llegada
+}
+%% typescript
+function recientes(visitas: string[], k: number): string[] {
+  return [...new Set(visitas.toReversed())].slice(0, k); // Set recuerda el orden de llegada
+}
+%% java
+import java.util.*;
+
+static List<String> recientes(String[] visitas, int k) {
+    // Al revés y sin repetir: queda solo la visita más nueva de cada página
+    return Arrays.asList(visitas).reversed().stream().distinct().limit(k).toList();
+}
+%% csharp
+static string[] Recientes(string[] visitas, int k) =>
+    Enumerable.Reverse(visitas).Distinct().Take(k).ToArray();   // queda la visita más nueva
+%% go
+import "slices"
+
+func recientes(visitas []string, k int) []string {
+	salida := []string{}
+	for _, v := range slices.Backward(visitas) { // de la más nueva a la más vieja
+		if len(salida) == k {
+			break
+		}
+		if !slices.Contains(salida, v) { // son pocas: como mucho, k
+			salida = append(salida, v)
+		}
+	}
+	return salida
+}
+%% rust
+use std::collections::HashSet;
+
+fn recientes(visitas: &[&str], k: i32) -> Vec<String> {
+    let mut vistas = HashSet::new();
+    // Al revés y sin repetir: queda solo la visita más nueva de cada página
+    visitas
+        .iter()
+        .rev()
+        .filter(|v| vistas.insert(**v))
+        .take(k as usize)
+        .map(|v| v.to_string())
+        .collect()
+}
+%% php
+function recientes(array $visitas, int $k): array {
+    // Al revés y sin repetir: queda solo la visita más nueva de cada página
+    return array_slice(array_values(array_unique(array_reverse($visitas))), 0, $k);
+}

@@ -1,0 +1,18 @@
+> carga extra/web.txt
+10 tareas, 101 horas
+> critica
+65 horas: idea diseno maqueta montar probar publicar
+> holgura
+idea 0 0 sobra 0
+diseno 4 4 sobra 0
+fotos 20 49 sobra 29
+maqueta 20 20 sobra 0
+servidor 4 20 sobra 16
+datos 12 28 sobra 16
+textos 4 30 sobra 26
+montar 40 40 sobra 0
+probar 55 55 sobra 0
+publicar 63 63 sobra 0
+> tarea servidor 30 idea
+> critica
+71 horas: idea servidor datos montar probar publicar

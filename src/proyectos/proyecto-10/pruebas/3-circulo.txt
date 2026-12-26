@@ -1,0 +1,12 @@
+> carga extra/web.txt
+10 tareas, 101 horas
+> circulo
+ninguno
+> tarea idea 4 publicar
+> circulo
+circulo: diseno <- idea <- publicar <- probar <- fotos <- diseno
+> orden
+circulo: diseno <- idea <- publicar <- probar <- fotos <- diseno
+> tarea idea 4 idea
+> circulo
+circulo: idea <- idea

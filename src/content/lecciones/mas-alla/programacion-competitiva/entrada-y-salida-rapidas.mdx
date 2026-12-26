@@ -1,0 +1,104 @@
+---
+minutos: 11
+resumen: "Tu algoritmo es perfecto y aun así te pasas de tiempo. A veces, lo lento es leer los números."
+preguntas:
+  - pregunta: "¿Por qué es lento escribir línea a línea?"
+    opciones:
+      - texto: "Porque cada escritura puede ser una llamada al sistema"
+        bien: true
+      - texto: "Porque la pantalla es lenta"
+      - texto: "Porque ocupa más"
+    explica: "Junta todo y escribe una vez."
+  - pregunta: "¿Qué se gana leyendo todo y partiendo por espacios?"
+    opciones:
+      - texto: "Nada"
+      - texto: "Es más rápido y da igual cómo estén repartidas las líneas"
+        bien: true
+      - texto: "Ocupa menos memoria"
+    explica: "Memoria gasta más, pero casi siempre cabe."
+  - pregunta: "En Go, usas fmt.Fscan sobre la entrada tal cual. ¿Qué pasa?"
+    opciones:
+      - texto: "Va perfecto"
+      - texto: "Va muy lento: le falta un búfer"
+        bien: true
+      - texto: "No compila"
+    explica: "bufio.NewReader lo arregla."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Doscientos mil números. Tu algoritmo tarda 20 milésimas. El juez dice: **límite de tiempo**.
+
+Lo que tarda es **leerlos**. Cada `input()` y cada `print()` puede ser un viaje al sistema operativo, y son doscientos mil viajes.
+
+## Míralo paso a paso
+
+<Dibujo id="con-lectura" />
+
+## La idea
+
+Es la misma que en el supermercado: un viaje con el carro lleno, no doscientos viajes a por una cosa.
+
+1. **Lee todo** de una vez, o a través de un **búfer** que lo hace por ti a trozos grandes.
+2. **Parte por espacios** en blanco. Un salto de línea es un espacio más.
+3. Ve **consumiendo** los datos en orden, con un puntero.
+4. **Guarda** las respuestas y escríbelas juntas al final.
+
+## El código
+
+<ElCodigo algoritmo="com-entrada" />
+
+Aquí el texto va escrito dentro, para que puedas ejecutarlo en la página. En el concurso se cambia la última línea por la del comentario.
+
+## Lo que conviene en cada lenguaje
+
+| Lenguaje | Lento | Rápido |
+|---|---|---|
+| Python | `input()` muchas veces | `sys.stdin.read().split()` |
+| JavaScript, TypeScript | una línea cada vez | `readFileSync(0, 'utf8')` |
+| Java | `Scanner` | `StreamTokenizer` con `BufferedReader` |
+| C# | `Console.WriteLine` en bucle | `StringBuilder` y un solo `Write` |
+| Go | `fmt.Scan` directo | `bufio.NewReader` y `NewWriter` |
+| Rust | `println!` en bucle | leer todo y un solo `print!` |
+| PHP | `fgets` muchas veces | `stream_get_contents(STDIN)` |
+
+En Java, `StreamTokenizer` lee los números como `double`: es exacto hasta unos 9.000 billones. Para enteros mayores, usa `BufferedReader` y parte el texto.
+
+## ¿Cuándo importa?
+
+- Hasta **mil** números: da igual.
+- A partir de **cien mil**: hazlo siempre.
+
+Como cuesta lo mismo escribirlo bien, tenlo en tu [plantilla](/mas-alla/programacion-competitiva/plantillas) y no lo pienses más.
+
+## Inténtalo
+
+Una entrada mal repartida: líneas en blanco, espacios de sobra, los números de un caso en dos líneas.
+
+<Construyelo ejercicio="lee-los-casos" pide="Quita los espacios de los extremos, parte por cualquier hueco y convierte en números. Un puntero va avanzando." />
+
+Cuidado con el caso de 0 números: su suma es 0.
+
+## Dudas frecuentes
+
+**¿Y si no me dicen cuántos casos hay?** Lee hasta que se acaben los datos. Con todo leído es fácil: mientras el puntero no llegue al final.
+
+**¿Cómo pruebo sin escribir la entrada cada vez?** Guárdala en un archivo y pásala así: `python mio.py < entrada.txt`.
+
+**¿Y los decimales?** Escribe los que pidan, con punto. Si el juez admite un error pequeño, pon de más: ocho cifras.
+
+<Ojo>
+
+**Un `print` olvidado te suspende.** El juez compara la salida: cualquier texto de más es respuesta incorrecta. Si quieres escribir pistas para ti, hazlo por la salida de **errores**, que no mira.
+
+</Ojo>
+
+## En resumen
+
+- **Lee todo** de golpe y pártelo por espacios.
+- **Escribe una vez**, al final.
+- Con más de cien mil datos, no es opcional.

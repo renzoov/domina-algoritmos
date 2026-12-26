@@ -1,0 +1,100 @@
+---
+minutos: 13
+resumen: "Dijkstra busca en todas direcciones. A* sabe dónde está el destino, y se nota."
+preguntas:
+  - pregunta: "¿Qué añade A* a la prioridad?"
+    opciones:
+      - texto: "Los metros que faltan en línea recta"
+        bien: true
+      - texto: "El número de cruces"
+      - texto: "El tráfico"
+    explica: "Lo que llevo más lo que falta como mínimo."
+  - pregunta: "¿Qué debe cumplir esa estimación?"
+    opciones:
+      - texto: "Ser exacta"
+      - texto: "No pasarse nunca de lo que falta de verdad"
+        bien: true
+      - texto: "Ser mayor que cero"
+    explica: "Si se pasa, puede descartar el mejor camino."
+  - pregunta: "¿Por qué la línea recta nunca se pasa?"
+    opciones:
+      - texto: "Porque ningún camino es más corto que ir recto"
+        bien: true
+      - texto: "Porque se redondea"
+      - texto: "Sí se pasa a veces"
+    explica: "Y la redondeamos hacia abajo, por si acaso."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+Vas hacia el oeste. Dijkstra explora con las mismas ganas el **este**. No sabe hacia dónde vas: solo sabe lo lejos que está de donde salió.
+
+## Míralo paso a paso
+
+<Dibujo id="pro-ruta" />
+
+Elige **A\*** y compara cuántos cruces mira.
+
+## La idea
+
+En la cola, Dijkstra ordena por lo que **lleva**. [A\*](/grafos/caminos-mas-cortos/a) ordena por:
+
+> lo que **lleva** + lo que **falta, como mínimo**
+
+Y lo mínimo que puede faltar es la **línea recta**. Un cruce que va en dirección contraria lleva poco, pero le falta mucho: se queda al fondo de la cola y quizá no salga nunca.
+
+Cuenta con el cruce 134, en la otra punta. Lleva 268 metros y le faltan al menos 510: suman **778**. La ruta buena mide 691, así que nunca le llega el turno. Dijkstra, en cambio, lo saca enseguida, solo porque está cerca del origen.
+
+## El código
+
+<Parte proyecto="proyecto-4" parte="a" />
+
+Tres líneas. Todo lo demás ya estaba: es la misma función con otra `falta`.
+
+## En el programa
+
+<Consola proyecto="proyecto-4" prueba="4-a" />
+
+| De → a | Metros | Dijkstra mira | A* mira |
+|---|---|---|---|
+| 100 → 133 | 702 | 19 | 16 |
+| 114 → 110 | 691 | 14 | 9 |
+| 110 → 114 | 445 | 14 | **5** |
+
+Los **mismos metros**, mirando menos. En la última, la calle va recta al destino y A* no se distrae ni una vez.
+
+En la primera apenas ahorra: la ruta cruza el barrio de esquina a esquina y casi todo cae «en la dirección buena».
+
+## Por qué acierta
+
+Si la estimación **nunca se pasa**, el destino no puede salir de la cola con un camino malo mientras quede uno mejor. El camino mejor tendría un total menor, y saldría antes.
+
+Aquí entran los redondeos: los tramos, hacia **arriba**; la recta, hacia **abajo**. Con los dos hacia el mismo lado, un metro de diferencia podría dar, muy de vez en cuando, una ruta un poco peor. Son los fallos que nadie encuentra.
+
+## Tu turno
+
+La orden `rapida a b`, con la misma forma que `ruta`. Prueba 4.
+
+Haz también la prueba de siempre: con cien parejas de cruces, `ruta` y `rapida` tienen que dar los **mismos metros**. El camino puede ser distinto si hay dos iguales de largos.
+
+## Dudas frecuentes
+
+**¿Y si multiplico la estimación por dos?** Irá mucho más rápido, y a veces dará un camino peor. En un videojuego puede valer la pena. Nunca será peor que el **doble** del mejor.
+
+**¿Y si quiero minutos?** La estimación pasa a ser la recta dividida por la velocidad **máxima** de todo el mapa. Se queda muy corta, y A* ahorra menos.
+
+<Ojo>
+
+**Si la estimación es 0 para todos, es Dijkstra.** Si tu A* mira exactamente los mismos cruces que Dijkstra, seguramente no le estás pasando el destino.
+
+</Ojo>
+
+## En resumen
+
+- Prioridad = lo que lleva + **la recta que falta**.
+- Nunca pasarse: la recta, hacia **abajo**.
+- **Mismos metros**, menos cruces mirados.

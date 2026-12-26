@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mis ordenamientos</title>
+<style>
+  body { margin: 0 auto; max-width: 1000px; padding: 20px; background: #0b090f; color: #fff; font: 17px/1.5 system-ui, sans-serif; }
+  h1 { color: #b6ff00; }
+  textarea { width: 100%; box-sizing: border-box; height: 130px; background: #17121f; color: #fff; border: 1px solid #a550ff; font: 14px/1.4 monospace; padding: 10px; }
+  button { padding: 10px 18px; border: 0; background: #b6ff00; color: #141f00; font: 700 16px system-ui, sans-serif; cursor: pointer; }
+  button:disabled { opacity: .4; }
+  .barras { display: flex; align-items: flex-end; gap: 3px; height: 320px; margin: 22px 0 10px; border-bottom: 2px solid #a550ff; }
+  .barras i { flex: 1; min-width: 2px; background: #a550ff; }
+  .barras .compara { background: #ffd500; }
+  .barras .cambia { background: #b6ff00; }
+  .barras .fin { background: #00e676; }
+  .mandos { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 12px 0; }
+</style>
+</head>
+<body>
+<h1>Mis ordenamientos</h1>
+<p>Pega lo que escribe tu programa con la orden <code>ordena</code>, o elige el archivo donde lo guardaste.</p>
+<textarea id="texto" spellcheck="false">datos 5 2 4 1 3
+compara 1 0
+compara 2 1
+compara 3 1
+compara 4 3
+cambia 0 3
+compara 2 1
+compara 3 1
+compara 4 1
+compara 3 2
+compara 4 2
+cambia 2 4
+compara 4 3
+cambia 3 4
+final 1 2 3 4 5
+comparaciones 10 cambios 3</textarea>
+<div class="mandos">
+  <input type="file" id="archivo" accept=".txt" aria-label="Archivo con los pasos">
+  <button id="empieza">Animar</button>
+  <button id="para">Pausar</button>
+  <button id="uno">Un paso</button>
+  <label>Velocidad <input type="range" id="velocidad" min="1" max="100" value="40"></label>
+</div>
+<div class="barras" id="barras" role="img" aria-label="Los datos como barras"></div>
+<p id="cuenta" role="status"></p>
+<script>
+  // Lee el texto, guarda los pasos y los repite sobre una copia de los datos.
+  const $ = (id) => document.getElementById(id);
+  let xs = [], pasos = [], n = 0, comparaciones = 0, cambios = 0, reloj = 0;
+
+  function lee() {
+    const lineas = $('texto').value.split(/\r?\n/).map((l) => l.trim().split(/\s+/)).filter((p) => p[0]);
+    const datos = lineas.find((p) => p[0] === 'datos');
+    if (!datos) { $('cuenta').textContent = 'No encuentro la línea «datos».'; return false; }
+    xs = datos.slice(1).map(Number);
+    pasos = lineas.filter((p) => ['compara', 'cambia', 'pon'].includes(p[0])).map(([que, a, b]) => [que, Number(a), Number(b)]);
+    n = comparaciones = cambios = 0;
+    pinta();
+    return true;
+  }
+  function pinta(que = '', marcadas = []) {
+    const mayor = Math.max(...xs, 1), acabado = n === pasos.length;
+    $('barras').replaceChildren(...xs.map((x, i) => {
+      const b = document.createElement('i');
+      b.style.height = `${(100 * x) / mayor}%`;
+      b.className = acabado ? 'fin' : marcadas.includes(i) ? que : '';
+      return b;
+    }));
+    $('cuenta').textContent = `Paso ${n} de ${pasos.length}. Comparaciones: ${comparaciones}. Cambios: ${cambios}.`;
+    $('uno').disabled = acabado;
+  }
+  function paso() {
+    if (n === pasos.length) return para();
+    const [que, a, b] = pasos[n++];
+    if (que === 'compara') { comparaciones++; pinta('compara', [a, b]); return; }
+    cambios++;
+    if (que === 'cambia') { [xs[a], xs[b]] = [xs[b], xs[a]]; pinta('cambia', [a, b]); } else { xs[a] = b; pinta('cambia', [a]); }
+  }
+  function para() { clearTimeout(reloj); reloj = 0; }
+  function sigue() { paso(); if (n < pasos.length) reloj = setTimeout(sigue, 900 / Number($('velocidad').value)); else reloj = 0; }
+
+  $('empieza').onclick = () => { para(); if (lee()) sigue(); };
+  $('para').onclick = () => { if (reloj) para(); else if (n < pasos.length) sigue(); };
+  $('uno').onclick = () => { para(); paso(); };
+  $('archivo').onchange = async (e) => { const f = e.target.files[0]; if (f) { $('texto').value = await f.text(); para(); lee(); } };
+  lee();
+</script>
+</body>
+</html>

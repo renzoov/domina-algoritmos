@@ -1,0 +1,107 @@
+---
+minutos: 11
+resumen: "Elegir a tres al azar de una fila que no sabes cuándo acaba, guardando solo a tres."
+preguntas:
+  - pregunta: "Pasa el elemento número 50 y guardas 5. ¿Con qué probabilidad entra?"
+    opciones:
+      - texto: "1 de cada 50"
+      - texto: "5 de cada 50"
+        bien: true
+      - texto: "1 de cada 5"
+    explica: "k entre los que han pasado, contándolo a él."
+  - pregunta: "¿Cuánta memoria hace falta?"
+    opciones:
+      - texto: "La de los k elegidos"
+        bien: true
+      - texto: "La de todo el flujo"
+      - texto: "La mitad"
+    explica: "No importa lo largo que sea."
+  - pregunta: "Al acabar, ¿quién tenía más posibilidades?"
+    opciones:
+      - texto: "Los primeros"
+      - texto: "Los últimos"
+      - texto: "Todos las mismas"
+        bien: true
+    explica: "Los primeros entran seguro, pero han resistido más tiradas."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Por un servidor pasan millones de mensajes. Quieres **tres al azar** para revisarlos a mano, y que todos tengan las **mismas posibilidades**.
+
+Si supieras que son un millón, elegirías tres números entre un millón. Pero no lo sabes: es un **flujo** que se corta cuando quiere. Y guardarlos todos para elegir después no cabe.
+
+## Míralo paso a paso
+
+<Dibujo id="aza-reservorio" />
+
+## La idea
+
+Ten un **depósito** con k sitios. Eso es el «reservorio».
+
+1. Los primeros k entran directamente.
+2. Cuando llega el número n, tira un dado de **n caras**.
+3. Si sale un puesto de los k primeros, el nuevo **ocupa ese puesto** y echa al que estaba.
+4. Si no, pasa de largo.
+
+El dado crece: cada vez es más difícil entrar. En cualquier momento puedes parar, y lo que hay en el depósito es una muestra justa **de lo que ha pasado**.
+
+Se conoce como **algoritmo R**. Donald Knuth lo publicó en su obra y se lo atribuyó a Alan Waterman.
+
+## El código
+
+<ElCodigo algoritmo="azar-reservorio" />
+
+Del 1 al 100 han salido 6, 60 y 20. Con otra semilla, otros.
+
+## Por qué es justo
+
+Con k = 2 y 4 elementos, cada uno debería quedar con probabilidad 2/4. Mira a **c**, el tercero:
+
+- Entra con probabilidad 2/3.
+- Llega d, que entra con 2/4. Si entra, echa a uno de los dos: a c, la mitad de las veces. Así que c cae con probabilidad 2/4 × 1/2 = 1/4. Resiste con 3/4.
+- En total: 2/3 × 3/4 = **2/4**. ✓
+
+Ahora **a**, que entró seguro: resiste a c con 2/3 y a d con 3/4. También 2/3 × 3/4 = **2/4**. ✓
+
+En general, resistir al número n tiene probabilidad (n − 1) / n. Al multiplicarlas seguidas, todo se cancela y queda **k / n** para cualquiera. Los primeros entran fácil, pero han sobrevivido a más tiradas. Se compensa exacto.
+
+## Cuánto cuesta
+
+`O(n)` tiempo, una tirada por elemento, y **`O(k)`** memoria. Hay versiones que calculan cuántos elementos pueden **saltarse** hasta la siguiente entrada y tiran muchas menos veces: útiles cuando el flujo es enorme.
+
+## Dónde se usa
+
+- Una muestra de registros o de errores de un servicio, siempre al día.
+- Una línea al azar de un archivo gigante, sin cargarlo.
+- Bases de datos que quieren una idea de qué hay en una tabla sin leerla dos veces.
+
+## Inténtalo
+
+Aquí los dados ya están tirados: te dan las `suertes`.
+
+<Construyelo ejercicio="reservorio-con-suerte" pide="Los primeros k, dentro. A partir de ahí, cada elemento gasta una suerte: si es menor que k, sustituye al de ese puesto." />
+
+## Dudas frecuentes
+
+**¿No podría tirar una moneda con cada uno?** Tendrías una muestra, pero de tamaño **desconocido**. Con el depósito son siempre k.
+
+**¿Y si unos deben tener más peso que otros?** Hay una variante: a cada uno se le da la nota u^(1/peso), con u al azar entre 0 y 1, y se guardan las k mejores en un [montículo](/arboles/monticulos-y-colas-de-prioridad/los-k-mayores).
+
+**¿Y si el flujo está repartido en diez máquinas?** Cada una hace la suya y después se mezclan, pero hay que tener en cuenta **cuántos** vio cada una. Mezclarlas sin más favorecería a las de menos tráfico.
+
+<Ojo>
+
+**El dado tiene n caras, no n − 1.** El recién llegado también cuenta. Si te equivocas en uno, los últimos entran de más y nadie se dará cuenta mirando el resultado.
+
+</Ojo>
+
+## En resumen
+
+- El número n entra con probabilidad **k / n**.
+- Si entra, echa a **uno cualquiera**.
+- Memoria **fija**, y puedes parar cuando quieras.

@@ -1,0 +1,125 @@
+---
+minutos: 12
+resumen: "Un grupo de problemas que parecen no tener nada que ver… y son el mismo. Si cae uno, caen todos."
+preguntas:
+  - pregunta: "¿Qué es un problema NP-completo?"
+    opciones:
+      - texto: "Uno que no se puede resolver"
+      - texto: "Uno de NP al que se pueden traducir todos los de NP"
+        bien: true
+      - texto: "Uno que tarda 2ⁿ"
+    explica: "Es de los más difíciles de NP."
+  - pregunta: "Alguien encuentra un algoritmo polinomial para uno solo. ¿Qué pasa?"
+    opciones:
+      - texto: "Que ese deja de ser NP-completo"
+      - texto: "Que P y NP son iguales"
+        bien: true
+      - texto: "Nada especial"
+    explica: "Todos los demás se traducen a él."
+  - pregunta: "¿Cuál fue el primero?"
+    opciones:
+      - texto: "SAT, cumplir una fórmula"
+        bien: true
+      - texto: "El viajante"
+      - texto: "El sudoku"
+    explica: "Stephen Cook, en 1971."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Organizas una cena con cuatro posibles invitados y cinco condiciones:
+
+- Que venga A **o** B.
+- Si viene A, viene C.
+- Si viene C, viene D.
+- Si viene B, viene D.
+- A y D, **juntos no**.
+
+¿Se pueden cumplir **todas**?
+
+## Míralo paso a paso
+
+<Dibujo id="dur-sat" />
+
+## Escribirlo como fórmula
+
+Cada condición se puede escribir con «o». «Si viene A, viene C» es lo mismo que «**no** viene A **o** viene C». Quedan así:
+
+(A o B) · (no A o C) · (no C o D) · (no B o D) · (no A o no D)
+
+Hay que elegir sí o no para cada letra de forma que **cada paréntesis** acierte en algo. Es el problema **SAT**, de «satisfacer».
+
+En el código, 3 es «la tercera, sí» y −3 es «la tercera, no».
+
+## El código
+
+<ElCodigo algoritmo="dificil-sat" />
+
+La primera fórmula tiene solución: vienen B y D. La segunda, no: pide que venga alguno de dos, que con cualquiera venga un tercero, y que el tercero **no** venga.
+
+Son 2ⁿ combinaciones. Con cuatro invitados, 16. Con cien, imposible.
+
+## Lo que descubrió Cook
+
+En 1971, **Stephen Cook** demostró que **cualquier** problema de NP se puede traducir a SAT en tiempo polinomial. **Leonid Levin** llegó a algo equivalente por su cuenta, en la Unión Soviética.
+
+La idea: un comprobador es un programa, y un programa es una lista enorme de «si esto, entonces lo otro». Eso se puede escribir como fórmula. Preguntar «¿hay certificado?» se convierte en «¿se puede cumplir la fórmula?».
+
+Un problema es **NP-completo** si:
+
+1. Está en **NP**: un sí se comprueba rápido.
+2. **Todos** los de NP se pueden traducir a él.
+
+En 1972, **Richard Karp** encontró otros 21, y no se parecían en nada entre sí. Hoy se conocen miles.
+
+## Todos son el mismo
+
+| Problema | Pregunta |
+|---|---|
+| SAT | ¿Se puede cumplir la fórmula? |
+| Viajante | ¿Hay un recorrido de menos de tantos kilómetros? |
+| Suma exacta | ¿Hay un grupo que sume tanto? |
+| Colorear un mapa cualquiera con 3 colores | ¿Se puede, sin vecinos iguales? |
+| Cámaras | ¿Bastan k para vigilar todas las calles? |
+| Sudoku de cualquier tamaño | ¿Tiene solución? |
+
+Un algoritmo rápido para **uno** serviría, traduciendo, para **todos**. Miles de personas lo han intentado, cada una con el suyo. Que no haya salido con ninguno es la mejor pista de que no existe.
+
+## Parecidos que engañan
+
+| Fácil | Difícil |
+|---|---|
+| Camino más **corto** | Camino más **largo** sin repetir |
+| 2 colores | 3 colores |
+| Fórmulas con 2 condiciones por paréntesis | Con 3 |
+| Pasar una vez por cada **calle** | Pasar una vez por cada **cruce** |
+
+Cambiar una palabra te lleva al otro lado de la frontera. Por eso conviene conocer los famosos.
+
+## Inténtalo
+
+¿Cuántas condiciones **fallan** con unos valores dados? Es el comprobador de SAT.
+
+<Construyelo ejercicio="cuantas-condiciones-fallan" pide="Un grupo se cumple si alguna de sus condiciones coincide con el valor de su variable. Cuenta los que no." />
+
+## Dudas frecuentes
+
+**¿NP-completo significa que mi programa no funcionará?** No. Significa que no hay forma conocida de ir rápido en **todos** los casos. Los programas que resuelven SAT manejan a diario fórmulas con cientos de miles de variables, porque las reales tienen estructura.
+
+**¿Y «NP-difícil»?** Al menos tan difícil como los NP-completos, pero quizá ni está en NP. «Encuentra **el más corto**» suele ser NP-difícil: no es una pregunta de sí o no.
+
+<Ojo>
+
+**No todo lo que no sabes resolver es NP-completo.** Hay que demostrarlo, con una traducción. Y hay problemas de NP que nadie sabe colocar: descomponer un número en factores es uno.
+
+</Ojo>
+
+## En resumen
+
+- **NP-completo**: de los más difíciles de NP; todos se traducen a él.
+- El primero fue **SAT**.
+- Una palabra distinta cambia un problema fácil en uno difícil.

@@ -1,0 +1,18 @@
+> arreglo quita
+vacio
+> arreglo agrega 7
+tamano 1 capacidad 4
+> arreglo agrega 3 9 4
+tamano 4 capacidad 4
+> arreglo agrega 5
+tamano 5 capacidad 8
+> arreglo lee 2
+9
+> arreglo lee 5
+fuera
+> arreglo quita
+5
+> arreglo lee 4
+fuera
+> arreglo muestra
+7 3 9 4

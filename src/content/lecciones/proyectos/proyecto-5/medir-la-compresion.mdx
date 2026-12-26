@@ -1,0 +1,105 @@
+---
+minutos: 13
+resumen: "Dos métodos juntos deberían ganar a cada uno por separado. En nuestro texto, pierden. Y entender por qué vale más que haber ganado."
+preguntas:
+  - pregunta: "En el texto pequeño, ¿qué ocupa menos?"
+    opciones:
+      - texto: "Los dos juntos"
+      - texto: "Solo Huffman, o solo LZ77"
+        bien: true
+      - texto: "El original"
+    explica: "63 y 64 %, contra 70 % los dos."
+  - pregunta: "¿Por qué Huffman ahorra menos después de LZ77?"
+    opciones:
+      - texto: "Porque los bytes de las copias son muy variados y estropean las frecuencias"
+        bien: true
+      - texto: "Porque ya no hay letras"
+      - texto: "Porque está mal hecho"
+    explica: "Se mezclan letras, marcas, distancias y largos."
+  - pregunta: "Un archivo ya comprimido, ¿se puede volver a comprimir?"
+    opciones:
+      - texto: "Sí, la mitad"
+      - texto: "Casi nada, y a veces crece"
+        bien: true
+      - texto: "Siempre algo"
+    explica: "No le quedan repeticiones ni frecuencias desiguales."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+Comprimes un texto y baja al 70 %. ¿Eso es bueno? ¿Cuál de las dos piezas está trabajando? Sin medirlas por separado no lo sabes.
+
+## Míralo paso a paso
+
+<Consola proyecto="proyecto-5" prueba="5-archivos" />
+
+## Una sorpresa
+
+| | Texto de 3 KB | Muchas lecciones, 317 KB |
+|---|---|---|
+| Original | 100 % | 100 % |
+| Solo LZ77 | 64 % | 46 % |
+| Solo Huffman | **63 %** | 61 % |
+| Los dos | **70 %** | **44 %** |
+
+En el grande, los dos juntos ganan, por poco. En el pequeño, **pierden contra cada uno**. ¿No tenían que sumar?
+
+## Por qué
+
+**1. La cabecera.** Huffman guarda dos bytes por símbolo. En el texto original hay 76 bytes distintos: 152 bytes de tabla. Después de LZ77 aparecen **212**, por las distancias. La tabla crece hasta 424. En un archivo de tres mil, eso pesa.
+
+**2. Se mezclan cosas distintas.** Huffman vive de que unos bytes salgan mucho más que otros. En un texto, la `e` arrasa. Pero en lo que sale de LZ77 van juntos letras, marcas y trozos de distancia, y una distancia puede ser **cualquier** número. Las frecuencias se igualan, y con todas iguales Huffman no ahorra nada.
+
+## Arreglarlo
+
+Si el problema es mezclar, **separa**. Un montón para los bytes sueltos, otro para las marcas, otro para las distancias. Un Huffman para cada montón que lo merezca.
+
+Lo probamos con los mismos archivos:
+
+| | 3 KB | 317 KB |
+|---|---|---|
+| Todo junto | 70 % | 44,6 % |
+| Huffman **solo a los sueltos**, lo demás tal cual | **61 %** | 44,3 % |
+| Sueltos y copias, cada uno con su Huffman | 70 % | **41,5 %** |
+
+En el pequeño conviene poca tabla; en el grande, más. ¿La respuesta? **Prueba las tres y quédate con la menor.** Un byte al principio dice cuál usaste. Muchos formatos hacen justo eso.
+
+## El código
+
+<Parte proyecto="proyecto-5" parte="etapas" />
+
+## Qué más medir
+
+Prueba `etapas` con archivos tuyos:
+
+| Archivo | Qué esperar |
+|---|---|
+| Código fuente | muy bien: se repite todo |
+| Una tabla en CSV | muy bien |
+| Una foto JPG o un ZIP | nada, o crece un poco |
+| Un ejecutable | regular |
+
+## Tu turno
+
+La orden `etapas archivo`: tamaño y tanto por ciento, sin decimales, hacia abajo. Y luego la mejora: separa los montones y consigue bajar del 63 % en el texto de prueba.
+
+## Dudas frecuentes
+
+**¿Tanto por ciento de lo que queda o de lo que se ahorra?** Aquí, de lo que **queda**: 44 % es menos de la mitad. Mucha publicidad usa el otro. Di siempre cuál.
+
+**¿Y el tiempo?** También cuenta, y el de descomprimir suele importar más: se comprime una vez y se abre mil. Lo mediremos en la siguiente lección.
+
+<Ojo>
+
+**No ajustes tu compresor con un solo archivo.** Acabarás con uno buenísimo para ese y mediocre para los demás. Junta diez distintos y mira el total.
+
+</Ojo>
+
+## En resumen
+
+- Mide **cada pieza** por separado.
+- Mezclar datos distintos **iguala** las frecuencias y estropea Huffman.
+- Separa, o **prueba varias** y quédate con la menor.

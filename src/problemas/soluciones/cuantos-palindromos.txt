@@ -1,0 +1,76 @@
+%% python
+def cuantos_palindromos(texto):
+    total = 0
+    for centro in range(2 * len(texto) - 1):    # en cada letra y entre cada dos
+        i, j = centro // 2, (centro + 1) // 2
+        while i >= 0 and j < len(texto) and texto[i] == texto[j]:
+            total += 1
+            i, j = i - 1, j + 1
+    return total
+%% javascript
+function cuantosPalindromos(texto) {
+  let total = 0;
+  for (let centro = 0; centro < 2 * texto.length - 1; centro++) { // en cada letra y entre dos
+    let i = centro >> 1, j = (centro + 1) >> 1;
+    while (i >= 0 && j < texto.length && texto[i] === texto[j]) { total++; i--; j++; }
+  }
+  return total;
+}
+%% typescript
+function cuantosPalindromos(texto: string): number {
+  let total = 0;
+  for (let centro = 0; centro < 2 * texto.length - 1; centro++) { // en cada letra y entre dos
+    let i = centro >> 1, j = (centro + 1) >> 1;
+    while (i >= 0 && j < texto.length && texto[i] === texto[j]) { total++; i--; j++; }
+  }
+  return total;
+}
+%% java
+static int cuantosPalindromos(String texto) {
+    int total = 0;
+    for (int centro = 0; centro < 2 * texto.length() - 1; centro++) {   // en cada letra y entre dos
+        int i = centro / 2, j = (centro + 1) / 2;
+        while (i >= 0 && j < texto.length() && texto.charAt(i--) == texto.charAt(j++)) total++;
+    }
+    return total;
+}
+%% csharp
+static int CuantosPalindromos(string texto)
+{
+    int total = 0;
+    for (int centro = 0; centro < 2 * texto.Length - 1; centro++)       // en cada letra y entre dos
+    {
+        int i = centro / 2, j = (centro + 1) / 2;
+        while (i >= 0 && j < texto.Length && texto[i--] == texto[j++]) total++;
+    }
+    return total;
+}
+%% go
+func cuantosPalindromos(texto string) int {
+	total := 0
+	for centro := range 2*len(texto) - 1 { // en cada letra y entre cada dos
+		for i, j := centro/2, (centro+1)/2; i >= 0 && j < len(texto) && texto[i] == texto[j]; i, j = i-1, j+1 {
+			total++
+		}
+	}
+	return total
+}
+%% rust
+fn cuantos_palindromos(texto: &str) -> usize {
+    let t = texto.as_bytes();
+    // Desde el centro hacia fuera, mientras los dos lados coincidan
+    let crece = |izq: &[u8], der: &[u8]| izq.iter().rev().zip(der).take_while(|(a, b)| a == b).count();
+    // Con una letra en medio (que ya cuenta) y con el centro entre dos
+    (0..t.len()).map(|i| 1 + crece(&t[..i], &t[i + 1..]) + crece(&t[..i], &t[i..])).sum()
+}
+%% php
+function cuantosPalindromos(string $texto): int {
+    $total = 0;
+    $n = strlen($texto);
+    for ($centro = 0; $centro < 2 * $n - 1; $centro++) { // en cada letra y entre cada dos
+        $i = intdiv($centro, 2);
+        $j = intdiv($centro + 1, 2);
+        while ($i >= 0 && $j < $n && $texto[$i--] === $texto[$j++]) $total++;
+    }
+    return $total;
+}

@@ -1,0 +1,71 @@
+---
+titulo: "Reto: baja del 60 %"
+minutos: 45
+resumen: "Tu compresor funciona. Ahora haz que compita: separa los montones y elige lo que menos ocupe."
+preguntas:
+  - pregunta: "¿Por qué ningún compresor reduce todos los archivos?"
+    opciones:
+      - texto: "Porque hay más archivos largos que cortos: no caben todos en los cortos"
+        bien: true
+      - texto: "Porque nadie lo ha hecho aún"
+      - texto: "Por el formato"
+    explica: "Si unos bajan, otros suben."
+  - pregunta: "Tu archivo comprimido ocupa más que el original. ¿Qué haces?"
+    opciones:
+      - texto: "Guardarlo sin comprimir, con una marca que lo diga"
+        bien: true
+      - texto: "Comprimirlo otra vez"
+      - texto: "Nada"
+    explica: "Así, lo peor es crecer unos pocos bytes."
+  - pregunta: "¿Qué se comprime mejor?"
+    opciones:
+      - texto: "Una foto JPG"
+      - texto: "Un registro de un servidor"
+        bien: true
+      - texto: "Un ZIP"
+    explica: "Líneas casi iguales, miles de veces."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+
+Un 70 % en el texto de prueba. Hay sitio para mejorar, y ya sabes dónde.
+
+## Primera parte
+
+<Clasifica titulo="¿Quién se encarga?" pide="¿Qué pieza aprovecha cada cosa?" opciones={["LZ77", "Huffman", "Ninguna"]} casos={[{ texto: "La misma frase sale veinte veces.", es: "LZ77", porque: "Se copia de atrás." }, { texto: "Un texto sin frases repetidas, con muchas e y pocas k.", es: "Huffman", porque: "Frecuencias desiguales." }, { texto: "Números al azar entre 0 y 255.", es: "Ninguna", porque: "Ni repeticiones ni frecuencias: es ruido." }, { texto: "Cifras del 0 al 9 al azar.", es: "Huffman", porque: "Solo diez símbolos: bastan unos 3,4 bits en vez de 8." }, { texto: "Mil ceros seguidos.", es: "LZ77", porque: "Una suelta y copias de uno atrás." }]} />
+
+## Segunda parte: en tu ordenador
+
+Añade **modos**. Después de la firma, un byte dice cuál:
+
+| Modo | Qué hace |
+|---|---|
+| 0 | tal cual, sin comprimir |
+| 1 | solo Huffman |
+| 2 | LZ77 y todo a Huffman, lo de ahora |
+| 3 | LZ77 con Huffman **solo para los bytes sueltos** |
+
+`comprime` prueba los cuatro y se queda con el menor. `descomprime` lee el byte y hace lo que toque.
+
+**Pista 1.** Empieza por el 0. Con él, tu peor caso pasa a ser crecer **cuatro bytes**.
+
+**Pista 2.** En el modo 3 hay tres montones: marcas, copias y sueltos. Guarda cuántas **fichas** hay; con las marcas se sabe cuántas son copias, y de ahí sale lo que mide cada montón.
+
+**Pista 3.** La prueba del azar vale igual para todos los modos. Pero comprueba **cada uno** aparte: si no, nunca sabrás si el 1 está roto porque siempre gana otro.
+
+Las pruebas 4 y 5 cambiarán, porque tu formato es nuevo. Escribe las tuyas.
+
+**Meta:** menos del 63 % en `extra/texto.txt`. Con el modo 3 se queda en un 61 %.
+
+## Para seguir
+
+- Un cuarto montón, para las distancias.
+- Búsqueda perezosa.
+- Varios archivos en uno: antes de cada uno, su nombre y su tamaño. Y ya tienes un ZIP casero.
+
+## Lo que te llevas
+
+- Un formato es una **promesa**: todo lo necesario va dentro.
+- Dos buenas ideas mal pegadas pueden ser **peor** que una.
+- Medir por partes, cambiar una cosa y volver a medir.
+
+Siguiente: qué cambió entre dos versiones de un texto. [Proyecto 6, comparador](/proyectos/proyecto-6/subsecuencia-comun-mas-larga).

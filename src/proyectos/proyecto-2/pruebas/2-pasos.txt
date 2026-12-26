@@ -1,0 +1,24 @@
+> ordena seleccion 3 1 2
+datos 3 1 2
+compara 1 0
+compara 2 1
+cambia 0 1
+compara 2 1
+cambia 1 2
+final 1 2 3
+comparaciones 3 cambios 2
+> ordena insercion 3 1 2
+datos 3 1 2
+compara 1 0
+cambia 0 1
+compara 2 1
+cambia 1 2
+compara 1 0
+final 1 2 3
+comparaciones 3 cambios 2
+> ordena burbuja 1 2 3
+datos 1 2 3
+compara 1 0
+compara 2 1
+final 1 2 3
+comparaciones 2 cambios 0

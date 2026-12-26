@@ -1,0 +1,11 @@
+> carga extra/web.txt
+10 tareas, 101 horas
+> orden
+idea diseno fotos maqueta servidor datos textos montar probar publicar
+> tandas
+idea
+diseno servidor textos
+datos fotos maqueta
+montar
+probar
+publicar

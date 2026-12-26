@@ -1,0 +1,102 @@
+---
+minutos: 13
+resumen: "Mil millones de páginas y una respuesta en décimas de segundo. Nadie lee las páginas: se lee un índice hecho antes."
+preguntas:
+  - pregunta: "¿Qué guarda un índice invertido?"
+    opciones:
+      - texto: "De cada página, sus palabras"
+      - texto: "De cada palabra, sus páginas"
+        bien: true
+      - texto: "Las páginas al revés"
+    explica: "Justo lo que pregunta quien busca."
+  - pregunta: "¿Por qué «negro» vale más que «gato» en el ejemplo?"
+    opciones:
+      - texto: "Porque sale en menos páginas"
+        bien: true
+      - texto: "Porque es más larga"
+      - texto: "Porque va después"
+    explica: "Una palabra que está en todas no distingue nada."
+  - pregunta: "¿Qué añade PageRank a las palabras?"
+    opciones:
+      - texto: "Más palabras"
+      - texto: "La opinión de las demás páginas, contada en enlaces"
+        bien: true
+      - texto: "La fecha"
+    explica: "No mira el texto, mira quién enlaza a quién."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Escribes «gato negro». El buscador tiene que encontrar, entre miles de millones de páginas, las que hablan de eso. Y ponerlas **en orden**, porque solo mirarás las primeras.
+
+Dos problemas: **encontrar** y **ordenar**.
+
+## Míralo paso a paso
+
+<Dibujo id="mun-buscador" />
+
+## Encontrar: el índice invertido
+
+Una página es una lista de palabras. Dale la vuelta: de cada **palabra**, la lista de **páginas** donde sale. Es lo mismo que hay al final de un libro.
+
+Al buscar «gato negro» se leen **dos** listas. Da igual que haya un millón de palabras más. Y si se piden las dos a la vez, como las listas están ordenadas, se cruzan con [dos punteros](/patrones-de-entrevista/dos-punteros/la-idea).
+
+Construirlo con millones de páginas es un trabajo de libro para [map-reduce](/mas-alla/algoritmos-en-sistemas-distribuidos/map-reduce).
+
+## Ordenar: las palabras raras valen más
+
+La página 0 dice «gato» dos veces. La 2 dice «gato» y «negro», una cada una. ¿Cuál va primero?
+
+- **Cuántas veces** sale en la página: más, mejor.
+- **En cuántas páginas** sale: más, **peor**. Si está en todas, no ayuda a elegir.
+
+El valor de una palabra es el logaritmo de: páginas en total ÷ páginas donde sale.
+
+| Palabra | Sale en | Vale |
+|---|---|---|
+| gato | 3 de 4 | 0,29 |
+| negro | 1 de 4 | 1,39 |
+
+Página 0: 2 × 0,29 = 0,58. Página 2: 0,29 + 1,39 = **1,68**. Gana la 2. A esto se le llama **TF-IDF**. La fórmula que se usa hoy en la mayoría de los buscadores, **BM25**, es una versión más fina: repetir una palabra cien veces no vale cien veces más, y las páginas largas no juegan con ventaja.
+
+## El código
+
+<ElCodigo algoritmo="real-buscador" />
+
+## Ordenar: la opinión de los demás
+
+En 1998, dos estudiantes de Stanford, **Larry Page** y **Sergey Brin**, añadieron otra idea. Una página es importante si la **enlazan** páginas importantes. Se calcula repartiendo puntos por los enlaces una y otra vez, hasta que no cambian.
+
+Lo programaste entero en [centralidad y PageRank](/grafos/problemas-clasicos-de-grafos/centralidad-y-pagerank). Lo que importa aquí es **dónde encaja**: no depende de lo que buscas, así que se calcula **antes**, una vez para todas las páginas, y se suma a la nota de las palabras.
+
+Hoy un buscador mezcla cientos de señales: la fecha, el idioma, el sitio donde estás, si la gente vuelve enseguida atrás. Pero la estructura es la misma: un índice elige unos **miles** de candidatas con una nota barata, y solo a esas se les aplica la cara.
+
+## Inténtalo
+
+Las páginas que tienen **todas** las palabras.
+
+<Construyelo ejercicio="paginas-con-todas-las-palabras" pide="Construye el índice: de cada palabra, un conjunto de páginas. Después quédate con las que estén en todos." />
+
+## Dudas frecuentes
+
+**¿Cómo encuentra «gatos» si busco «gato»?** Antes de guardar, se preparan las palabras: minúsculas, sin acentos y reducidas a su raíz. Y lo mismo con lo que escribes.
+
+**¿Y las faltas?** Se buscan palabras del índice a poca [distancia de edición](/tecnicas-de-diseno/programacion-dinamica-clasica/distancia-de-edicion). Lo harás en el proyecto 3.
+
+**¿Y si busco por significado, sin las mismas palabras?** Cada texto se convierte en una lista de números, y se buscan las listas parecidas. Es la idea de la [lección siguiente](/mas-alla/algoritmos-en-el-mundo-real/recomendaciones).
+
+<Ojo>
+
+**En cuanto un número decide quién sale primero, alguien intentará subirlo.** Granjas de enlaces, texto invisible… Buena parte del trabajo de un buscador es defenderse de eso.
+
+</Ojo>
+
+## En resumen
+
+- El **índice invertido** va de palabra a páginas.
+- Las palabras **raras** pesan más.
+- La importancia por **enlaces** se calcula antes y se suma.

@@ -1,0 +1,20 @@
+{
+  "titulo": "Comparador de textos como el de Git",
+  "resumen": "Encuentra qué cambió entre dos versiones, lo enseña por líneas y por palabras, y crea parches que se aplican y se deshacen.",
+  "ordenes": [
+    { "nombre": "viejo", "uso": "viejo línea…", "que": "añade una línea a la versión vieja" },
+    { "nombre": "nuevo", "uso": "nuevo línea…", "que": "añade una línea a la versión nueva" },
+    { "nombre": "limpia", "uso": "limpia", "que": "vacía las dos versiones" },
+    { "nombre": "comun", "uso": "comun", "que": "cuántas líneas tiene la subsecuencia común más larga, y cuáles" },
+    { "nombre": "myers", "uso": "myers", "que": "el mínimo de cambios y el guion: = igual, - fuera, + dentro" },
+    { "nombre": "diff", "uso": "diff contexto", "que": "los cambios en formato unificado, con esas líneas de contexto" },
+    { "nombre": "palabras", "uso": "palabras vieja… | nueva…", "que": "los cambios palabra a palabra: [-fuera-] {+dentro+}" },
+    { "nombre": "crea", "uso": "crea viejo nuevo parche", "que": "compara dos archivos y guarda el parche" },
+    { "nombre": "aplica", "uso": "aplica archivo parche destino", "que": "aplica el parche y guarda el resultado" },
+    { "nombre": "deshace", "uso": "deshace archivo parche destino", "que": "aplica el parche al revés" },
+    { "nombre": "iguales", "uso": "iguales archivo archivo", "que": "si los dos tienen las mismas líneas" },
+    { "nombre": "compara", "uso": "compara semilla n c", "que": "casillas de la tabla y pasos de Myers con n líneas y c cambios" },
+    { "nombre": "azar", "uso": "azar semilla n", "que": "comprueba n parejas de textos inventados" },
+    { "nombre": "mide", "uso": "mide semilla n c", "que": "lo mismo que compara, con tiempos" }
+  ]
+}

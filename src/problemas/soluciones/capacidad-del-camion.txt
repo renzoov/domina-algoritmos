@@ -1,0 +1,166 @@
+%% python
+def capacidad(pesos, dias):
+    def viajes(cabe):
+        n, carga = 1, 0
+        for p in pesos:
+            if carga + p > cabe:
+                n, carga = n + 1, 0
+            carga += p
+        return n
+
+    i, j = max(pesos), sum(pesos)           # se busca en las respuestas, no en los datos
+    while i < j:
+        m = (i + j) // 2
+        if viajes(m) <= dias:
+            j = m
+        else:
+            i = m + 1
+    return i
+%% javascript
+function capacidad(pesos, dias) {
+  const viajes = (cabe) => {
+    let n = 1, carga = 0;
+    for (const p of pesos) {
+      if (carga + p > cabe) { n++; carga = 0; }
+      carga += p;
+    }
+    return n;
+  };
+  // Se busca en las respuestas posibles, no en los datos
+  let i = Math.max(...pesos), j = pesos.reduce((a, p) => a + p, 0);
+  while (i < j) {
+    const m = Math.floor((i + j) / 2);
+    if (viajes(m) <= dias) j = m;
+    else i = m + 1;
+  }
+  return i;
+}
+%% typescript
+function capacidad(pesos: number[], dias: number): number {
+  const viajes = (cabe: number) => {
+    let n = 1, carga = 0;
+    for (const p of pesos) {
+      if (carga + p > cabe) { n++; carga = 0; }
+      carga += p;
+    }
+    return n;
+  };
+  // Se busca en las respuestas posibles, no en los datos
+  let i = Math.max(...pesos), j = pesos.reduce((a, p) => a + p, 0);
+  while (i < j) {
+    const m = Math.floor((i + j) / 2);
+    if (viajes(m) <= dias) j = m;
+    else i = m + 1;
+  }
+  return i;
+}
+%% java
+static int capacidad(int[] pesos, int dias) {
+    int i = 0, j = 0;                       // se busca en las respuestas, no en los datos
+    for (int p : pesos) {
+        i = Math.max(i, p);
+        j += p;
+    }
+    while (i < j) {
+        int m = (i + j) >>> 1;
+        if (viajes(pesos, m) <= dias) j = m;
+        else i = m + 1;
+    }
+    return i;
+}
+
+static int viajes(int[] pesos, int cabe) {
+    int n = 1, carga = 0;
+    for (int p : pesos) {
+        if (carga + p > cabe) { n++; carga = 0; }
+        carga += p;
+    }
+    return n;
+}
+%% csharp
+static int Capacidad(int[] pesos, int dias)
+{
+    int Viajes(int cabe)
+    {
+        int n = 1, carga = 0;
+        foreach (int p in pesos)
+        {
+            if (carga + p > cabe) { n++; carga = 0; }
+            carga += p;
+        }
+        return n;
+    }
+    int i = pesos.Max(), j = pesos.Sum();   // se busca en las respuestas, no en los datos
+    while (i < j)
+    {
+        int m = i + (j - i) / 2;
+        if (Viajes(m) <= dias) j = m;
+        else i = m + 1;
+    }
+    return i;
+}
+%% go
+import (
+	"slices"
+	"sort"
+)
+
+func capacidad(pesos []int, dias int) int {
+	viajes := func(cabe int) int {
+		n, carga := 1, 0
+		for _, p := range pesos {
+			if carga+p > cabe {
+				n, carga = n+1, 0
+			}
+			carga += p
+		}
+		return n
+	}
+	menor, total := slices.Max(pesos), 0
+	for _, p := range pesos {
+		total += p
+	}
+	// Se busca en las respuestas posibles, no en los datos
+	return menor + sort.Search(total-menor, func(x int) bool { return viajes(menor+x) <= dias })
+}
+%% rust
+fn capacidad(pesos: &[i32], dias: i32) -> i32 {
+    let viajes = |cabe: i32| {
+        let (mut n, mut carga) = (1, 0);
+        for &p in pesos {
+            if carga + p > cabe {
+                n += 1;
+                carga = 0;
+            }
+            carga += p;
+        }
+        n
+    };
+    // Se busca en las respuestas posibles, no en los datos
+    let (mut i, mut j) = (*pesos.iter().max().unwrap(), pesos.iter().sum());
+    while i < j {
+        let m = (i + j) / 2;
+        if viajes(m) <= dias { j = m } else { i = m + 1 }
+    }
+    i
+}
+%% php
+function capacidad(array $pesos, int $dias): int {
+    $viajes = function (int $cabe) use ($pesos): int {
+        $n = 1;
+        $carga = 0;
+        foreach ($pesos as $p) {
+            if ($carga + $p > $cabe) { $n++; $carga = 0; }
+            $carga += $p;
+        }
+        return $n;
+    };
+    $i = max($pesos);                       // se busca en las respuestas, no en los datos
+    $j = array_sum($pesos);
+    while ($i < $j) {
+        $m = intdiv($i + $j, 2);
+        if ($viajes($m) <= $dias) $j = $m;
+        else $i = $m + 1;
+    }
+    return $i;
+}

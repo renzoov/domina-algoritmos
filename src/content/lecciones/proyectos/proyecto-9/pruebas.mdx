@@ -1,0 +1,100 @@
+---
+minutos: 11
+resumen: "Cinco algoritmos sobre la misma red. Se vigilan unos a otros, y un sexto, lento y tonto, los vigila a todos."
+preguntas:
+  - pregunta: "¿Qué se usa como juez de las distancias?"
+    opciones:
+      - texto: "BFS otra vez"
+      - texto: "Floyd-Warshall: todas con todas"
+        bien: true
+      - texto: "PageRank"
+    explica: "Tres bucles difíciles de escribir mal."
+  - pregunta: "¿Cómo se comprueba que una amistad es un puente?"
+    opciones:
+      - texto: "Se rompe y se mira si hay más grupos"
+        bien: true
+      - texto: "Se cuentan sus amistades"
+      - texto: "Se pregunta a BFS"
+    explica: "Lento, pero es la definición."
+  - pregunta: "¿Por qué redes de 2 a 9 personas?"
+    opciones:
+      - texto: "Porque salen todos los casos raros y se comprueban en un momento"
+        bien: true
+      - texto: "Porque no caben más"
+      - texto: "Porque son reales"
+    explica: "Personas sueltas, dos grupos, todas con todas."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+`puentes` devuelve dos parejas. ¿Son esas? En el barrio lo ves. En una red de 20.000 salen 13. ¿Son 13 de verdad?
+
+## La idea
+
+Todo lo que calcula este proyecto se puede deducir de **una sola tabla**: la distancia entre cada dos personas. Con ella:
+
+| Orden | Lo que tiene que cumplirse |
+|---|---|
+| `grados` | el camino tiene tantos pasos como diga la tabla |
+| `alcance` | cuántas hay a cada distancia |
+| `sugiere` | exactamente las que están a distancia **2**, con sus comunes |
+| `grupos` | las que no están a distancia infinita |
+| `puentes` | las amistades que, al romperse, dan más grupos |
+
+Y la tabla se hace con [Floyd-Warshall](/grafos/caminos-mas-cortos/floyd-warshall): tres bucles y una línea. Lentísimo con muchas personas, y casi imposible de escribir mal.
+
+## El código
+
+<Parte proyecto="proyecto-9" parte="azar" />
+
+<Consola proyecto="proyecto-9" prueba="7-azar" />
+
+Si algo falla, contesta **qué** orden y con **qué** amistades. Cópialas, cárgalas y dibuja la red en un papel: con nueve personas como mucho, cabe.
+
+## La red más cruel
+
+Inventar redes al azar está bien, pero algunas formas casi no salen solas. Prueba estas a mano:
+
+- **Una fila** de cien personas. Todo son puentes, y la recursión sufre.
+- **Un círculo.** Ningún puente. Quita una amistad y todas las demás lo son.
+- **Una estrella**: una famosa y cien que solo la conocen a ella. A todas se les sugieren las otras 99, con un punto.
+- **Todas con todas.** Nadie que sugerir.
+- **Una sola persona.** Un grupo de 1 y a cero pasos de sí misma.
+
+## Los puntos, aparte
+
+PageRank no sale en la prueba del azar. No tiene un juez tan sencillo. Se comprueba con **propiedades**:
+
+- Los puntos suman **1**, con un error diminuto.
+- Si todas siguen a la siguiente en círculo, todas acaban **iguales**.
+- Si alguien que no seguía a nadie empieza a seguir a Elena, los puntos de Elena **suben**.
+- Si cambias los nombres, cambian los nombres y no los puntos.
+
+La última pilla un fallo muy común: que el resultado dependa del **orden** en que se recorre un diccionario.
+
+## Tu turno
+
+La orden `azar semilla n`. Prueba 7. Y después todas: `sh probar.sh`.
+
+Escribe también las cuatro propiedades de PageRank, con una red de 50 personas.
+
+## Dudas frecuentes
+
+**¿No es trampa que `puentes` se pruebe usando `grupos`?** No, si `grupos` se ha comprobado antes contra la tabla. Cada pieza se apoya en otra **ya probada**.
+
+**¿Y con datos reales?** Hay redes de verdad, sin nombres, publicadas para investigar. La universidad de Stanford tiene una colección conocida, SNAP. Mira las condiciones antes de usarlas.
+
+<Ojo>
+
+**No pruebes con los contactos de tu teléfono y los subas.** Una lista de amistades son datos de **otras** personas, que no te han dado permiso. Para aprender sobran las inventadas.
+
+</Ojo>
+
+## En resumen
+
+- Una tabla **lenta y segura** comprueba cuatro órdenes.
+- Formas extremas: fila, círculo, estrella y todas con todas.
+- Sin juez, **propiedades**.

@@ -1,0 +1,108 @@
+%% python
+def ganancia_con_k(precios, k):
+    k = min(k, len(precios) // 2)           # más ventas que esas no caben
+    con = [float("-inf")] * (k + 1)         # lo mejor con una acción en la mano, en la venta j
+    sin = [0] * (k + 1)                     # y sin ninguna, con j ventas hechas
+    for p in precios:
+        for j in range(1, k + 1):
+            con[j] = max(con[j], sin[j - 1] - p)
+            sin[j] = max(sin[j], con[j] + p)
+    return sin[k]
+%% javascript
+function gananciaConK(precios, k) {
+  k = Math.min(k, precios.length >> 1); // más ventas que esas no caben
+  const con = Array(k + 1).fill(-Infinity); // lo mejor con una acción en la mano
+  const sin = Array(k + 1).fill(0); // y sin ninguna, con j ventas hechas
+  for (const p of precios) {
+    for (let j = 1; j <= k; j++) {
+      con[j] = Math.max(con[j], sin[j - 1] - p);
+      sin[j] = Math.max(sin[j], con[j] + p);
+    }
+  }
+  return sin[k];
+}
+%% typescript
+function gananciaConK(precios: number[], k: number): number {
+  k = Math.min(k, precios.length >> 1);     // más ventas que esas no caben
+  const con: number[] = Array(k + 1).fill(-Infinity); // lo mejor con una acción en la mano
+  const sin: number[] = Array(k + 1).fill(0); // y sin ninguna, con j ventas hechas
+  for (const p of precios) {
+    for (let j = 1; j <= k; j++) {
+      con[j] = Math.max(con[j], sin[j - 1] - p);
+      sin[j] = Math.max(sin[j], con[j] + p);
+    }
+  }
+  return sin[k];
+}
+%% java
+import java.util.*;
+
+static int gananciaConK(int[] precios, int k) {
+    k = Math.min(k, precios.length / 2);    // más ventas que esas no caben
+    int[] con = new int[k + 1], sin = new int[k + 1];   // con una acción en la mano, y sin ninguna
+    Arrays.fill(con, -1_000_000_000);
+    for (int p : precios)
+        for (int j = 1; j <= k; j++) {
+            con[j] = Math.max(con[j], sin[j - 1] - p);
+            sin[j] = Math.max(sin[j], con[j] + p);
+        }
+    return sin[k];
+}
+%% csharp
+static int GananciaConK(int[] precios, int k)
+{
+    k = Math.Min(k, precios.Length / 2);    // más ventas que esas no caben
+    int[] con = new int[k + 1], sin = new int[k + 1];   // con una acción en la mano, y sin ninguna
+    Array.Fill(con, -1_000_000_000);
+    foreach (int p in precios)
+        for (int j = 1; j <= k; j++)
+        {
+            con[j] = Math.Max(con[j], sin[j - 1] - p);
+            sin[j] = Math.Max(sin[j], con[j] + p);
+        }
+    return sin[k];
+}
+%% go
+import (
+	"math"
+	"slices"
+)
+
+func gananciaConK(precios []int, k int) int {
+	k = min(k, len(precios)/2)                          // más ventas que esas no caben
+	con := slices.Repeat([]int{math.MinInt / 2}, k+1) // lo mejor con una acción en la mano
+	sin := make([]int, k+1)                             // y sin ninguna, con j ventas hechas
+	for _, p := range precios {
+		for j := 1; j <= k; j++ {
+			con[j] = max(con[j], sin[j-1]-p)
+			sin[j] = max(sin[j], con[j]+p)
+		}
+	}
+	return sin[k]
+}
+%% rust
+fn ganancia_con_k(precios: &[i32], k: i32) -> i32 {
+    let k = (k as usize).min(precios.len() / 2); // más ventas que esas no caben
+    let mut con = vec![i32::MIN / 2; k + 1]; // lo mejor con una acción en la mano
+    let mut sin = vec![0; k + 1];           // y sin ninguna, con j ventas hechas
+    for p in precios {
+        for j in 1..=k {
+            con[j] = con[j].max(sin[j - 1] - p);
+            sin[j] = sin[j].max(con[j] + p);
+        }
+    }
+    sin[k]
+}
+%% php
+function gananciaConK(array $precios, int $k): int {
+    $k = min($k, intdiv(count($precios), 2)); // más ventas que esas no caben
+    $con = array_fill(0, $k + 1, -INF);     // lo mejor con una acción en la mano
+    $sin = array_fill(0, $k + 1, 0);        // y sin ninguna, con $j ventas hechas
+    foreach ($precios as $p) {
+        for ($j = 1; $j <= $k; $j++) {
+            $con[$j] = max($con[$j], $sin[$j - 1] - $p);
+            $sin[$j] = max($sin[$j], $con[$j] + $p);
+        }
+    }
+    return $sin[$k];
+}

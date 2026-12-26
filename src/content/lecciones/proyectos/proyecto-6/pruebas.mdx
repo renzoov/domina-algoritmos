@@ -1,0 +1,105 @@
+---
+minutos: 11
+resumen: "Un comparador tiene tres leyes. Con textos diminutos inventados, el ordenador las comprueba cientos de veces."
+preguntas:
+  - pregunta: "¿Por qué se usan solo tres líneas distintas en los textos al azar?"
+    opciones:
+      - texto: "Para que se repitan y haya muchas formas de emparejarlas"
+        bien: true
+      - texto: "Para ir más rápido"
+      - texto: "Porque no caben más"
+    explica: "Con mil distintas casi nunca coincidiría nada."
+  - pregunta: "¿Qué comprueba que el guion es el más corto?"
+    opciones:
+      - texto: "Que se pueda aplicar"
+      - texto: "Que sus cambios sean n + m − 2 × comunes"
+        bien: true
+      - texto: "Que no esté vacío"
+    explica: "Lo comunes los da la tabla, que es otro algoritmo."
+  - pregunta: "Un guion que quita todo y pone todo, ¿es válido?"
+    opciones:
+      - texto: "Sí, pero no es el más corto"
+        bien: true
+      - texto: "No"
+      - texto: "Solo si está vacío"
+    explica: "Por eso hacen falta las dos comprobaciones."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+Tu diff de la receta es perfecto. ¿Y si la primera línea cambia? ¿Y si la versión vieja está vacía? ¿Y con cinco líneas iguales seguidas? No vas a escribir a mano todos los casos.
+
+## Tres leyes
+
+Para **cualquier** pareja de textos:
+
+| Ley | Qué falla si no se cumple |
+|---|---|
+| **Aplica**: el parche convierte el viejo en el nuevo | el guion, las cabeceras o la búsqueda |
+| **Deshace**: el parche al revés devuelve el viejo | las cuentas del lado nuevo |
+| **Mínimo**: cambios = n + m − 2 × comunes | Myers |
+
+La primera sola no basta. «Quita todo y pon todo» también la cumple, y es un diff inútil. La tercera obliga a que sea **corto**, y usa la tabla lenta como juez. Por eso no la tiraste.
+
+## El código
+
+<Parte proyecto="proyecto-6" parte="azar" />
+
+<Consola proyecto="proyecto-6" prueba="6-azar" />
+
+Fíjate en cómo se inventan los textos:
+
+- **Cortos**, de 0 a 11 líneas. Los fallos salen igual y se pueden seguir a mano.
+- Solo **tres líneas distintas**. Con muchas repeticiones aparecen los empates y los sitios dudosos.
+- El **contexto** cambia de 0 a 3. Con 0 salen las cabeceras raras, las de cero líneas.
+
+Y el parche se escribe como texto y se vuelve a leer. Así la prueba recorre el programa **entero**.
+
+## Una sorpresa posible
+
+¿Podría un parche correcto aplicarse en otro sitio, por tener líneas repetidas? Aquí no: se prueba primero el lugar **exacto**, y al archivo original siempre le encaja ahí. Por eso la prueba exige además que no haya avisos de «movido». Si sale uno, tus números están mal aunque el resultado sea bueno.
+
+## Cuando falla
+
+El programa contesta la pareja que falla. Como es corta, cópiala con `viejo` y `nuevo` y pide `myers` y `diff 0`. Dibuja la cuadrícula en un papel: con cuatro por cinco se tarda un minuto y se ve todo.
+
+Los tres fallos más comunes:
+
+1. Mirar si dos líneas son iguales **fuera** de los límites.
+2. Guardar la foto **después** de la vuelta, en vez de antes.
+3. Contar mal un trozo que ocupa **cero** líneas.
+
+## El juez de fuera
+
+Tienes instalado un comparador probado por millones de personas. Úsalo:
+
+```text
+git diff --no-index --numstat uno.txt otro.txt
+```
+
+Contesta cuántas líneas se añaden y cuántas se quitan. La **suma** debería ser la tuya, o un poco mayor: Git, en archivos grandes, a veces se conforma con un guion casi mínimo para ir más rápido.
+
+Y con `patch`, aplica tu parche. Si él lo entiende, tu formato es bueno.
+
+## Tu turno
+
+La orden `azar`, la prueba 6, y todas juntas: `sh probar.sh`. Después cambia una línea de tu Myers a propósito y mira qué ley lo pilla. Una prueba que nunca has visto fallar no sabes si funciona.
+
+## Dudas frecuentes
+
+**¿300 casos bastan?** Con textos tan pequeños, hay muchos repetidos ya. Haz una vez cien mil, déjalo unos minutos, y quédate con 300 para el día a día.
+
+<Ojo>
+
+**No compares tu guion con el de otro programa letra a letra.** Puede haber varios igual de cortos. Compara lo que tiene que ser **único**: cuántos cambios y el resultado de aplicarlo.
+
+</Ojo>
+
+## En resumen
+
+- Tres leyes: **aplica**, **deshace** y **mínimo**.
+- Textos cortos con **pocas** líneas distintas.
+- El algoritmo lento es el **juez** del rápido.

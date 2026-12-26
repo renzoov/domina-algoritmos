@@ -1,0 +1,102 @@
+---
+minutos: 45
+resumen: "Treinta y cinco minutos, un problema y un reloj. Después, compara con una entrevista resuelta."
+preguntas:
+  - pregunta: "¿Qué se hace en los primeros cinco minutos?"
+    opciones:
+      - texto: "Preguntar y repetir el problema con tus palabras"
+        bien: true
+      - texto: "Escribir código"
+      - texto: "Elegir el lenguaje"
+    explica: "Resolver muy bien otro problema no da puntos."
+  - pregunta: "Has dicho una solución de n². ¿Qué sigue?"
+    opciones:
+      - texto: "Escribirla enseguida"
+      - texto: "Decir qué trabajo repite y si se puede ahorrar"
+        bien: true
+      - texto: "Pedir disculpas"
+    explica: "La mejora nace de ver qué se repite."
+  - pregunta: "Encuentras un fallo al probar a mano. ¿Eso es malo?"
+    opciones:
+      - texto: "Sí, muchísimo"
+      - texto: "No: encontrarlo tú suma"
+        bien: true
+      - texto: "Da igual"
+    explica: "Peor es que lo encuentre quien entrevista."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Simulacro from '../../../../components/leccion/Simulacro.astro';
+
+## Cómo va
+
+Es una entrevista de verdad, sin la otra persona. Cinco fases con su tiempo: entender, pensar, escribir, probar y cerrar. **No leas más abajo de la línea hasta terminar.**
+
+Prepárate:
+
+- Papel y lápiz.
+- El móvil grabando, si te atreves.
+- Habla. Todo el rato. Aunque te sientas raro.
+
+<Simulacro ejercicio="donde-empezar-la-vuelta" enunciado="Un coche eléctrico da la vuelta a un circuito con varios puntos de carga. En el punto i gana gasolina[i] unidades de energía, y llegar al siguiente le cuesta gasto[i]. Sale sin nada de batería. ¿Desde qué punto puede dar la vuelta entera? Si hay varios, el primero. Si no se puede, −1." />
+
+---
+
+## La entrevista resuelta
+
+**Entender.** «Entonces, los puntos están en círculo, y después del último vuelvo al primero. ¿Puede bajar la batería a cero justo al llegar? Sí. ¿Cuántos puntos puede haber? Hasta cien mil. ¿Y si no hay ninguno que valga? Menos uno.»
+
+La pregunta del tamaño lo cambia todo: con cien mil, n² no sirve.
+
+**Pensar.** «La solución directa: probar cada salida y simular la vuelta. Es O(n²).»
+
+«Con el ejemplo, ganancias 2, 3, 6, 1, 4 y gastos 4, 4, 2, 3, 3. Las diferencias son −2, −1, +4, −2, +1. Desde el punto 0 ya no llego. Desde el 1, tampoco. Desde el 2: 4, 2, 3, 1, 0. Llego.»
+
+«¿Qué se repite? Si salgo de A y me quedo sin batería al ir hacia B, ¿podría haber salido de un punto intermedio? A ese punto llegué con cero **o más**. Saliendo de él tendría cero: igual o peor. Así que tampoco. Puedo descartar **todos** los de en medio de golpe.»
+
+«Además, si todas las diferencias suman menos de cero, no hay solución. Y si suman cero o más, el último candidato que me quede vale. Una pasada: O(n) y O(1).»
+
+**Escribir.**
+
+```text
+total = 0, bateria = 0, salida = 0
+para cada punto i:
+    d = gasolina[i] - gasto[i]
+    total += d
+    bateria += d
+    si bateria < 0:         # ninguno hasta aquí sirve
+        salida = i + 1
+        bateria = 0
+devuelve salida si total >= 0, si no -1
+```
+
+**Probar.** «Diferencias −2, −1, +4, −2, +1. Punto 0: −2, salida 1. Punto 1: −1, salida 2. Punto 2: 4. Punto 3: 2. Punto 4: 3. El total es 0: devuelvo 2. Con un solo punto, 5 y 5: total 0, salida 0. Bien.»
+
+**Cerrar.** «O(n) de tiempo, O(1) de memoria. Si pidieran **todas** las salidas posibles, usaría sumas de prefijos con una cola monótona.»
+
+## Compara
+
+Fíjate en tres cosas, no en el código:
+
+1. **Cuándo** se escribió la primera línea: después de unos diez minutos.
+2. La mejora empezó con una **pregunta**: ¿podría haber salido de en medio?
+3. El fallo de los bordes se buscó a propósito, con un solo punto.
+
+La versión completa está en [el banco](/problemas/donde-empezar-la-vuelta).
+
+## Dudas frecuentes
+
+**No me dio tiempo.** Es lo normal las primeras veces. Mira en qué fase se fue. Si fue en pensar, te faltan problemas; si fue en escribir, te faltan fáciles.
+
+**Me quedé en n².** Si estaba explicada, escrita y probada, es una entrevista razonable. Mejor eso que media solución perfecta.
+
+<Ojo>
+
+**Callarse es lo que peor se ve.** Treinta segundos para pensar están bien si avisas: «dame un momento para mirar este caso». Tres minutos en silencio, no.
+
+</Ojo>
+
+## En resumen
+
+- **Diez minutos** antes de escribir la primera línea.
+- La mejora sale de preguntar qué trabajo sobra.
+- Hablar, probar a mano y cerrar con los costos.

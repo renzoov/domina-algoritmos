@@ -1,0 +1,106 @@
+---
+minutos: 16
+resumen: "De diez tareas, hay seis que mandan. Si una se retrasa una hora, todo se retrasa una hora."
+preguntas:
+  - pregunta: "¿Qué es la holgura de una tarea?"
+    opciones:
+      - texto: "Cuánto puede retrasarse sin retrasar el final"
+        bien: true
+      - texto: "Lo que dura"
+      - texto: "Lo que falta para empezarla"
+    explica: "Las de la ruta crítica tienen cero."
+  - pregunta: "¿De qué dependen las horas mínimas de un proyecto?"
+    opciones:
+      - texto: "De la suma de todas"
+      - texto: "De la cadena más larga de tareas que se esperan"
+        bien: true
+      - texto: "De la tarea más larga"
+    explica: "Aunque haya cien personas."
+  - pregunta: "Acortas dos horas una tarea con holgura. ¿Cuándo acabas?"
+    opciones:
+      - texto: "Dos horas antes"
+      - texto: "Igual que antes"
+        bien: true
+      - texto: "Una hora antes"
+    explica: "No estaba en el camino más largo."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+Faltan manos y todo parece urgente. ¿Qué tareas **de verdad** no pueden retrasarse? Si pones a tu mejor gente en la que no importa, acabarás el mismo día.
+
+## La idea
+
+Imagina que hay personas de sobra. Cada tarea empieza en cuanto acaban **todas** las que espera:
+
+> empiezo = el mayor de los finales de las que espero
+
+- `idea`: 0 a 4.
+- `diseno`: 4 a 20.
+- `maqueta`: 20 a 40.
+- `montar` espera a `maqueta` (40), `datos` (24) y `textos` (14). Manda la última: empieza en **40**.
+- Y así, `publicar` acaba en la **65**.
+
+65 horas es el mínimo. Es el [camino más largo](/grafos/orden-topologico/caminos-mas-largos-en-un-dag) del grafo.
+
+## Ahora, hacia atrás
+
+Si hay que acabar en la 65, ¿cuál es lo **más tarde** que puede empezar cada una? Se recorre al revés:
+
+> lo más tarde = el menor de los «más tarde» de las que desbloqueo, menos mis horas
+
+`datos` dura 12 y `montar` tiene que empezar en la 40. Lo más tarde, 28. Podía empezar en la 12. Le **sobran 16**: es su holgura.
+
+`maqueta`: podía en la 20 y debe en la 20. Le sobran **cero**. Es **crítica**.
+
+## El código
+
+<Parte proyecto="proyecto-10" parte="critica" />
+
+Dos pasadas por el orden topológico: una hacia delante y otra hacia atrás. Nada más.
+
+## En el programa
+
+<Consola proyecto="proyecto-10" prueba="4-critica" />
+
+Mira el final. `servidor` tenía 16 horas de holgura. Al pasar de 8 a 30, se come las 16 y se pasa en 6. El proyecto sube de 65 a **71**, y la ruta crítica **cambia de camino**: ahora pasa por el servidor, y el diseño deja de mandar.
+
+## Cómo se usa
+
+- **¿Dónde pongo ayuda?** En una crítica. Acortar otra no sirve de nada.
+- **¿Hasta dónde?** Hasta que otro camino pase a ser el más largo. Aquí, si acortas la maqueta más de 16 horas, mandará `datos`, y seguir es tirar el dinero.
+- **¿Qué puede esperar?** Las que tienen holgura, y sabes **cuánto**.
+
+La idea se usa desde los años cincuenta, en fábricas y en obras. Los programas de gestión de proyectos la llevan dentro.
+
+## Practica
+
+<Construyelo ejercicio="cuando-acaba-el-proyecto" pide="Guarda cuándo acaba cada tarea. Empieza en el mayor final de las que espera, o en 0. La respuesta es el mayor de todos los finales." />
+
+## Tu turno
+
+`critica`: las horas y la cadena. `holgura`: por cada tarea, en el orden topológico, cuándo puede empezar, cuándo debe y cuánto sobra. Prueba 4.
+
+Si hay dos cadenas críticas, sale la que se encuentra antes recorriendo el orden.
+
+## Dudas frecuentes
+
+**¿La holgura es de cada una por separado?** No, y es una trampa. `servidor` y `datos` tienen 16 cada una, pero son **las mismas** 16. Si el servidor se las gasta, los datos se quedan sin nada.
+
+**¿Y si no hay gente de sobra?** Entonces 65 es solo el mínimo. Lo de verdad sale en la lección siguiente.
+
+<Ojo>
+
+**La ruta crítica cambia sola.** Se calcula al empezar y se cuelga en la pared… y a las dos semanas es mentira. Vuelve a calcularla cada vez que una tarea acabe antes o después de lo previsto.
+
+</Ojo>
+
+## En resumen
+
+- Hacia delante: lo **antes** posible. Hacia atrás: lo **más tarde**.
+- La diferencia es la **holgura**; si es cero, es crítica.
+- Solo acortando la ruta crítica acabas **antes**.

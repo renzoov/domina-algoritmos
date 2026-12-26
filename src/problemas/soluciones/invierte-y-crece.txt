@@ -1,0 +1,128 @@
+%% python
+import heapq
+
+def capital_final(proyectos, k, capital):
+    proyectos = sorted(proyectos)           # por el dinero que piden
+    cola, i = [], 0                         # los que ya se pueden pagar, delante el que más gana
+    for _ in range(k):
+        while i < len(proyectos) and proyectos[i][0] <= capital:
+            heapq.heappush(cola, -proyectos[i][1])
+            i += 1
+        if not cola:
+            break
+        capital -= heapq.heappop(cola)
+    return capital
+%% javascript
+function capitalFinal(proyectos, k, capital) {
+  const quedan = [...proyectos];
+  for (; k > 0; k--) {
+    // De los que ya se pueden pagar, el que más gana. Con muchos, usa un montículo
+    let mejor = -1;
+    quedan.forEach(([pide, gana], i) => {
+      if (pide <= capital && (mejor < 0 || gana > quedan[mejor][1])) mejor = i;
+    });
+    if (mejor < 0) break;
+    capital += quedan.splice(mejor, 1)[0][1];
+  }
+  return capital;
+}
+%% typescript
+function capitalFinal(proyectos: [number, number][], k: number, capital: number): number {
+  const quedan = [...proyectos];
+  for (; k > 0; k--) {
+    // De los que ya se pueden pagar, el que más gana. Con muchos, usa un montículo
+    let mejor = -1;
+    quedan.forEach(([pide, gana], i) => {
+      if (pide <= capital && (mejor < 0 || gana > quedan[mejor][1])) mejor = i;
+    });
+    if (mejor < 0) break;
+    capital += quedan.splice(mejor, 1)[0][1];
+  }
+  return capital;
+}
+%% java
+import java.util.*;
+
+static int capitalFinal(int[][] proyectos, int k, int capital) {
+    Arrays.sort(proyectos, Comparator.comparingInt(p -> p[0]));     // por el dinero que piden
+    var cola = new PriorityQueue<Integer>(Comparator.reverseOrder());   // delante, el que más gana
+    for (int i = 0; k > 0; k--) {
+        while (i < proyectos.length && proyectos[i][0] <= capital) cola.add(proyectos[i++][1]);
+        if (cola.isEmpty()) break;          // no hay ninguno que se pueda pagar
+        capital += cola.poll();
+    }
+    return capital;
+}
+%% csharp
+static int CapitalFinal(int[][] proyectos, int k, int capital)
+{
+    var piden = new Queue<int[]>(proyectos.OrderBy(p => p[0]));
+    var cola = new PriorityQueue<int, int>();       // los que se pueden pagar, delante el que más gana
+    for (; k > 0; k--)
+    {
+        while (piden.TryPeek(out var p) && p[0] <= capital) cola.Enqueue(p[1], -piden.Dequeue()[1]);
+        if (!cola.TryDequeue(out int gana, out _)) break;
+        capital += gana;
+    }
+    return capital;
+}
+%% go
+import (
+	"container/heap"
+	"slices"
+	"sort"
+)
+
+type monton struct{ sort.IntSlice } // con el signo cambiado: delante, el que más gana
+
+func (m *monton) Push(x any) { m.IntSlice = append(m.IntSlice, x.(int)) }
+func (m *monton) Pop() any {
+	n := m.Len() - 1
+	x := m.IntSlice[n]
+	m.IntSlice = m.IntSlice[:n]
+	return x
+}
+
+func capitalFinal(proyectos [][]int, k, capital int) int {
+	slices.SortFunc(proyectos, func(a, b []int) int { return a[0] - b[0] })
+	pueden := &monton{}
+	for range k {
+		for len(proyectos) > 0 && proyectos[0][0] <= capital {
+			heap.Push(pueden, -proyectos[0][1])
+			proyectos = proyectos[1:]
+		}
+		if pueden.Len() == 0 { // no hay ninguno que se pueda pagar
+			break
+		}
+		capital -= heap.Pop(pueden).(int)
+	}
+	return capital
+}
+%% rust
+use std::collections::BinaryHeap;
+
+fn capital_final(proyectos: &[Vec<i32>], k: i32, mut capital: i32) -> i32 {
+    let mut proyectos = proyectos.to_vec();
+    proyectos.sort();                       // por el dinero que piden
+    let mut piden = proyectos.iter().peekable();
+    let mut cola = BinaryHeap::new();       // los que se pueden pagar, delante el que más gana
+    for _ in 0..k {
+        while let Some(p) = piden.next_if(|p| p[0] <= capital) {
+            cola.push(p[1]);
+        }
+        let Some(gana) = cola.pop() else { break };
+        capital += gana;
+    }
+    capital
+}
+%% php
+function capitalFinal(array $proyectos, int $k, int $capital): int {
+    sort($proyectos);                       // por el dinero que piden
+    $cola = new SplMaxHeap();               // los que se pueden pagar, delante el que más gana
+    for ($i = 0; $k > 0; $k--) {
+        while ($i < count($proyectos) && $proyectos[$i][0] <= $capital) $cola->insert($proyectos[$i++][1]);
+        if ($cola->isEmpty()) break;
+        $capital += $cola->extract();
+    }
+    return $capital;
+}

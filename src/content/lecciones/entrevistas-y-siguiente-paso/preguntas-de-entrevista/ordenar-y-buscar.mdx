@@ -1,0 +1,89 @@
+---
+minutos: 13
+resumen: "Nadie te hará ordenar a mano. Te preguntarán por qué ordenarías, y qué pasa cuando no cabe."
+preguntas:
+  - pregunta: "¿Cuándo sirve la búsqueda binaria sin una lista?"
+    opciones:
+      - texto: "Cuando la respuesta cambia una sola vez de «no» a «sí»"
+        bien: true
+      - texto: "Nunca"
+      - texto: "Cuando hay pocos datos"
+    explica: "Se busca en el rango de respuestas posibles."
+  - pregunta: "Ordenar te cuesta n log n y luego la solución es O(n). ¿El total?"
+    opciones:
+      - texto: "O(n)"
+      - texto: "O(n log n)"
+        bien: true
+      - texto: "O(n²)"
+    explica: "Manda lo más caro."
+  - pregunta: "¿Qué es lo primero que miras si te piden ordenar edades de personas?"
+    opciones:
+      - texto: "Si caben en pantalla"
+      - texto: "Que son enteros en un rango pequeño"
+        bien: true
+      - texto: "El nombre de cada uno"
+    explica: "Con pocos valores distintos se puede contar, en O(n)."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Tarjetas from '../../../../components/leccion/Tarjetas.astro';
+
+## El problema
+
+Ordenar parece un tema resuelto: tu lenguaje ya lo hace. Entonces, ¿por qué lo preguntan? Porque ordenar es un **paso** de media docena de soluciones, y porque obliga a hablar de costos, de memoria y de casos raros.
+
+## Lo que de verdad preguntan
+
+- **¿Te conviene ordenar aquí?** Gastas n log n una vez para que lo siguiente sea fácil.
+- **¿Qué hace el `sort` de tu lenguaje?** Si es estable y cuánta memoria usa.
+- **¿Y si no cabe en memoria?** Trozos ordenados y una mezcla.
+- **¿Puedes escribir una búsqueda binaria sin fallos?** Parece fácil y no lo es.
+
+## Un ejemplo resuelto
+
+> Tienes una lista de un millón de números y te hacen preguntas: ¿está este? ¿Ordenas?
+
+- **Una sola pregunta**: no. Recorrer cuesta n; ordenar, más.
+- **Mil preguntas**: recorrer son mil millones de pasos. Ordenar son unos 20 millones, y cada búsqueda, 20. **Sí**.
+- **¿Y un conjunto?** Prepararlo cuesta n, y cada pregunta, O(1). Es todavía mejor, si cabe en memoria.
+- **¿Cuándo gana ordenar al conjunto?** Cuando también preguntan «¿cuál es el más cercano?» o «¿cuántos hay entre 10 y 50?».
+
+Fíjate en la forma: la respuesta depende de **cuántas** preguntas y de **cuáles**. Pregúntalo antes de contestar.
+
+## La búsqueda binaria, sin miedo
+
+Una plantilla que puedas escribir dormido. Busca el **primero que cumple**:
+
+```text
+izq = 0, der = n            # la respuesta está entre izq y der, los dos incluidos
+mientras izq < der:
+    medio = (izq + der) / 2 # sin decimales
+    si cumple(medio): der = medio
+    si no:            izq = medio + 1
+devuelve izq                # n si no cumple ninguno
+```
+
+Sirve para «¿dónde está?», «¿dónde iría?», «¿cuál es la menor capacidad que vale?». Solo cambia `cumple`. Compruébala siempre con una lista de **dos** elementos: ahí se ven los bucles sin fin.
+
+Con 3, 8, 8, 12 y «¿es 8 o más?»: izq = 0, der = 4. Medio 2, un 8: cumple, der = 2. Medio 1, otro 8: cumple, der = 1. Medio 0, un 3: no cumple, izq = 1. Se juntan en el **1**, el primero de los dos ochos.
+
+## Las tarjetas
+
+<Tarjetas grupo="ordenar" />
+
+## Dudas frecuentes
+
+**¿Tengo que saberme los siete ordenamientos?** Mergesort y quicksort, bien: cómo van, cuánto cuestan y en qué fallan. De los demás, la idea en una frase.
+
+**¿Pueden pedirme que programe mergesort?** Sí, de vez en cuando. Sobre todo la **mezcla** de dos listas, que sale en muchos otros problemas. Practica [esa parte](/buscar-y-ordenar/ordenamiento-por-mezcla/mezclar-dos-listas-ordenadas).
+
+<Ojo>
+
+**`sort` sin decir cómo comparar puede engañar.** En JavaScript, `[10, 9, 1].sort()` da `[1, 10, 9]`: compara textos. Pasa siempre una función de comparar y dilo en la entrevista.
+
+</Ojo>
+
+## En resumen
+
+- Ordenar es una **inversión**: calcula si la recuperas.
+- Una sola plantilla de búsqueda binaria, bien aprendida.
+- Pregunta **cuántas** consultas habrá antes de elegir.

@@ -1,0 +1,79 @@
+%% python
+def primera_mala(versiones):
+    i, j = 0, len(versiones)
+    while i < j:
+        m = (i + j) // 2
+        if versiones[m]:
+            j = m                           # m es mala, pero quizá no la primera
+        else:
+            i = m + 1
+    return i if i < len(versiones) else -1
+%% javascript
+function primeraMala(versiones) {
+  let i = 0, j = versiones.length;
+  while (i < j) {
+    const m = (i + j) >> 1;
+    if (versiones[m]) j = m; // m es mala, pero quizá no la primera
+    else i = m + 1;
+  }
+  return i < versiones.length ? i : -1;
+}
+%% typescript
+function primeraMala(versiones: boolean[]): number {
+  let i = 0, j = versiones.length;
+  while (i < j) {
+    const m = (i + j) >> 1;
+    if (versiones[m]) j = m;                // m es mala, pero quizá no la primera
+    else i = m + 1;
+  }
+  return i < versiones.length ? i : -1;
+}
+%% java
+static int primeraMala(boolean[] versiones) {
+    int i = 0, j = versiones.length;
+    while (i < j) {
+        int m = (i + j) >>> 1;
+        if (versiones[m]) j = m;            // m es mala, pero quizá no la primera
+        else i = m + 1;
+    }
+    return i < versiones.length ? i : -1;
+}
+%% csharp
+static int PrimeraMala(bool[] versiones)
+{
+    int i = 0, j = versiones.Length;
+    while (i < j)
+    {
+        int m = i + (j - i) / 2;
+        if (versiones[m]) j = m;            // m es mala, pero quizá no la primera
+        else i = m + 1;
+    }
+    return i < versiones.Length ? i : -1;
+}
+%% go
+import "sort"
+
+func primeraMala(versiones []bool) int {
+	// Search busca por mitades el primer i en el que la condición es verdad
+	i := sort.Search(len(versiones), func(i int) bool { return versiones[i] })
+	if i == len(versiones) {
+		return -1
+	}
+	return i
+}
+%% rust
+fn primera_mala(versiones: &[bool]) -> i32 {
+    let i = versiones.partition_point(|&mala| !mala); // busca por mitades
+    if i < versiones.len() { i as i32 } else { -1 }
+}
+%% php
+function primeraMala(array $versiones): int {
+    $i = 0;
+    $j = count($versiones);
+    while ($i < $j) {
+        $m = intdiv($i + $j, 2);
+        if ($versiones[$m]) $j = $m;        // $m es mala, pero quizá no la primera
+        else $i = $m + 1;
+    }
+    return $i < count($versiones) ? $i : -1;
+}

@@ -1,0 +1,113 @@
+---
+minutos: 11
+resumen: "Un trie con todos los sufijos contesta en tantos pasos como letras tenga la pregunta. Comprimido, cabe en memoria."
+preguntas:
+  - pregunta: "En el trie de sufijos, ¿qué representa cada nodo?"
+    opciones:
+      - texto: "Una palabra del diccionario"
+      - texto: "Un trozo distinto del texto"
+        bien: true
+      - texto: "Una letra del alfabeto"
+    explica: "El camino desde la raíz deletrea ese trozo."
+  - pregunta: "¿Cuánto cuesta saber si un patrón de m letras está?"
+    opciones:
+      - texto: "O(m)"
+        bien: true
+      - texto: "O(n)"
+      - texto: "O(m log n)"
+    explica: "Se baja un nodo por letra, mida lo que mida el texto."
+  - pregunta: "¿Qué arregla el árbol de sufijos?"
+    opciones:
+      - texto: "El tiempo de búsqueda"
+      - texto: "La memoria: de n² nodos a menos de 2n"
+        bien: true
+      - texto: "El orden de las letras"
+    explica: "Une en uno los nodos que tienen un solo hijo."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+El arreglo de sufijos busca en `O(m log n)`. ¿Se puede quitar ese log n? Ya conoces una estructura que busca una palabra en tantos pasos como letras tiene: el [trie](/arboles/tries/que-es-un-trie). ¿Y si metemos dentro **todos los sufijos**?
+
+## Míralo paso a paso
+
+<Dibujo id="suf-arbol" />
+
+## La idea
+
+Todo trozo del texto es el principio de un sufijo. En un trie, un principio es un **camino desde la raíz**. Así que cada trozo del texto es un camino, y buscar es bajar:
+
+- «nan»: n, a, n. El camino existe: **está**.
+- «nab»: n, a… y no hay rama b: **no está**.
+
+Si además cada nodo cuenta **cuántos sufijos pasaron por él**, sabrás cuántas veces sale cada trozo. Por «ana» pasaron «anana» y «ana»: sale 2 veces.
+
+## El código
+
+<ElCodigo algoritmo="cadena-arbol" />
+
+Mira cómo crece con «banana»:
+
+| Sufijo | Nodos nuevos | Total |
+|---|---|---|
+| banana | 6 | 6 |
+| anana | 5 | 11 |
+| nana | 4 | 15 |
+| ana, na, a | 0 | **15** |
+
+Los tres últimos ya estaban: son principios de los otros. Y 15 es el número de trozos distintos, el mismo que salió con los LCP.
+
+## El problema de la memoria
+
+Un texto de n letras tiene hasta n × (n + 1) ÷ 2 trozos distintos. Con 10 000 letras, 50 millones de nodos. Con un millón, medio billón. **No cabe.**
+
+Pero fíjate en el dibujo: «banana» es una fila de seis nodos sin ninguna bifurcación. No aportan nada por separado. Se unen en uno solo, como en los [tries comprimidos](/arboles/tries/tries-comprimidos), y cada nodo guarda dos números, dónde empieza y dónde acaba su trozo en el texto.
+
+Eso es el **árbol de sufijos**. ¿Cuántos nodos tiene?
+
+- **n hojas**, una por sufijo. Para que ninguno acabe a medio camino, se añade al texto un signo final, $, que no sale en otro sitio.
+- Cada nodo interior tiene **dos hijos o más**. Por eso hay menos nodos interiores que hojas.
+
+En total, menos de 2n. De medio billón a dos millones.
+
+## Cuánto cuesta
+
+| | Trie de sufijos | Árbol de sufijos | Arreglo de sufijos |
+|---|---|---|---|
+| Memoria | O(n²) | O(n) | O(n), y muy poca |
+| Construir | O(n²) | O(n) | O(n log² n), o O(n) |
+| Buscar | O(m) | O(m) | O(m log n) |
+
+Construir el árbol en `O(n)` lo consiguió Peter Weiner en 1973. El método más enseñado es el de Esko Ukkonen, de 1995, que añade las letras de una en una. Es largo y delicado, y casi nunca se escribe a mano.
+
+## ¿Entonces cuál se usa?
+
+En la práctica gana el **arreglo**. El árbol tiene menos de 2n nodos, pero cada uno guarda varios enlaces: unos 20 bytes por letra, o más. El arreglo usa 4. Con el genoma humano es la diferencia entre 60 GB y 12 GB.
+
+Y con el arreglo más los LCP se puede hacer todo lo que hace el árbol. El árbol sigue siendo la mejor forma de **pensar** estos problemas.
+
+## Inténtalo
+
+<Construyelo ejercicio="trozos-distintos" pide="Con textos cortos, un conjunto basta. Después piensa cómo lo sacarías del trie." />
+
+## Dudas frecuentes
+
+**¿Qué más contesta el árbol?** El trozo repetido más largo es el nodo interior con el camino más largo. El trozo común a dos textos es el nodo más hondo que tiene debajo hojas de los dos.
+
+**¿Hay algo aún más pequeño?** Sí. El autómata de sufijos es otra versión compacta. Y el índice FM, que usan los programas que leen ADN, cabe en menos sitio que el propio texto.
+
+<Ojo>
+
+**No construyas el trie de sufijos con textos largos.** Con 10 000 letras ya son 50 millones de nodos. Es perfecto para entenderlo y para textos de unos cientos de letras.
+
+</Ojo>
+
+## En resumen
+
+- Todos los sufijos en un trie: buscar cuesta **`O(m)`**.
+- Hay un nodo por **trozo distinto**, y son demasiados.
+- El **árbol** une los nodos sin bifurcación: menos de 2n.

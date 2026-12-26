@@ -1,0 +1,76 @@
+---
+titulo: "Reto: dos personas, un archivo"
+minutos: 45
+resumen: "Dos personas cambian la misma receta. Junta los dos trabajos, y avisa solo cuando de verdad chocan."
+preguntas:
+  - pregunta: "¿Cuándo hay conflicto al mezclar?"
+    opciones:
+      - texto: "Siempre que las dos cambian el archivo"
+      - texto: "Cuando las dos cambian las mismas líneas de forma distinta"
+        bien: true
+      - texto: "Nunca"
+    explica: "Si tocan sitios distintos, caben las dos."
+  - pregunta: "Las dos hicieron el mismo cambio en el mismo sitio. ¿Hay conflicto?"
+    opciones:
+      - texto: "Sí"
+      - texto: "No: se queda una vez"
+        bien: true
+    explica: "Quieren lo mismo."
+  - pregunta: "¿Por qué hace falta el original?"
+    opciones:
+      - texto: "Para saber quién cambió qué"
+        bien: true
+      - texto: "Para que ocupe menos"
+      - texto: "No hace falta"
+    explica: "Sin él, dos líneas distintas no dicen cuál es la nueva."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+
+Sabes qué cambió entre dos versiones. Git hace algo más: juntar **dos** trabajos hechos a la vez.
+
+## Primera parte
+
+<Clasifica titulo="¿Se puede mezclar?" pide="El original dice «200 gramos de azúcar» en la línea 7. ¿Qué pasa en cada caso?" opciones={["Se mezclan", "Conflicto"]} casos={[{ texto: "Ana cambia la línea 7. Luis, la 15.", es: "Se mezclan", porque: "Sitios distintos." }, { texto: "Ana pone 120 gramos. Luis pone 150.", es: "Conflicto", porque: "La misma línea, dos deseos distintos." }, { texto: "Ana y Luis ponen 120 gramos.", es: "Se mezclan", porque: "El mismo cambio: se queda una vez." }, { texto: "Ana borra la línea 7. Luis la cambia a 150.", es: "Conflicto", porque: "O está, o no está." }, { texto: "Ana añade un título arriba. Luis no toca nada.", es: "Se mezclan", porque: "Solo cambia una persona." }]} />
+
+## Segunda parte: en tu ordenador
+
+La orden `mezcla original una otra destino`.
+
+**Pista 1.** Haz dos diffs: de original a una, y de original a otra. Con contexto **cero**: solo interesa lo que cambia.
+
+**Pista 2.** Cada trozo toca un tramo de líneas **del original**. Ordena los de las dos por dónde empiezan y recórrelos juntos, como al [mezclar dos listas](/patrones-de-entrevista/dos-punteros/la-idea).
+
+**Pista 3.** Si un trozo de una y otro de la otra se tocan, y no son iguales, escribe las dos versiones y que decida una persona:
+
+```text
+<<<<<<< una
+- 120 gramos de azucar
+=======
+- 150 gramos de azucar
+>>>>>>> otra
+```
+
+Es justo lo que has visto en Git más de una vez.
+
+Contesta `mezclado` o `N conflictos`.
+
+## Comprueba
+
+Dos leyes para inventar textos al azar:
+
+- Mezclar con una versión **igual al original** da la otra.
+- Mezclar una con otra, o al revés, da lo mismo si no hay conflictos.
+
+## Para seguir
+
+- Una página web con las dos versiones, una al lado de la otra.
+- Detectar **movimientos**: un bloque quitado de un sitio y puesto igual en otro.
+- Comparar carpetas: con un [hash](/estructuras-lineales/tablas-hash/funciones-hash) de cada archivo sabes cuáles mirar.
+
+## Lo que te llevas
+
+- Para ver lo que cambió, busca **lo que no cambió**.
+- Un algoritmo que tarda según **la diferencia**, no según el tamaño.
+- Un cambio también es un **dato**: se guarda, se envía y se deshace.
+
+Siguiente: laberintos que se generan solos y sudokus que se resuelven. [Proyecto 7](/proyectos/proyecto-7/generar-laberintos-con-dfs).

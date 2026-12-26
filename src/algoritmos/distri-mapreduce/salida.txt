@@ -1,0 +1,4 @@
+luz 1
+mar 3
+rio 1
+sol 3

@@ -1,0 +1,90 @@
+---
+minutos: 24
+resumen: "Veinticinco preguntas sobre estructuras. Casi todas son la misma: ¿cuál usarías y por qué?"
+preguntas:
+  - pregunta: "¿Qué se pregunta primero para elegir una estructura?"
+    opciones:
+      - texto: "Qué operaciones se van a repetir más"
+        bien: true
+      - texto: "Cuál es la más moderna"
+      - texto: "Cuál ocupa menos código"
+    explica: "Cada estructura es rápida en algo y lenta en otra cosa."
+  - pregunta: "Necesitas buscar por llave y también recorrer en orden. ¿Qué eliges?"
+    opciones:
+      - texto: "Una tabla hash"
+      - texto: "Un árbol equilibrado"
+        bien: true
+      - texto: "Una pila"
+    explica: "La tabla hash no guarda ningún orden."
+  - pregunta: "«¿Por qué no una lista enlazada?» ¿Qué te están pidiendo?"
+    opciones:
+      - texto: "Que cambies de opinión"
+      - texto: "Que compares las dos con sus costos"
+        bien: true
+      - texto: "Que la programes"
+    explica: "Suele ser una invitación a razonar, no una corrección."
+---
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Tarjetas from '../../../../components/leccion/Tarjetas.astro';
+
+## El problema
+
+«¿Qué estructura usarías?» No hay una respuesta correcta sin saber **qué vas a hacer con los datos**. Y eso es justo lo que quieren oír.
+
+## La idea
+
+Una respuesta con tres piezas:
+
+1. **Las operaciones**: «voy a buscar mucho y a borrar poco».
+2. **La elección**, con su costo: «una tabla hash, O(1) en promedio».
+3. **Lo que pierdes**: «no podré pedirlos en orden».
+
+La tercera es la que distingue a quien ha usado la estructura de quien la ha estudiado la noche anterior.
+
+## Un ejemplo resuelto
+
+> Guardamos las puntuaciones de un juego. Hay que añadir jugadores y enseñar siempre a los diez mejores. ¿Qué usas?
+
+- **Operaciones**: añadir, muchísimas veces. Ver los diez mejores, a menudo.
+- **Primera idea**: una lista y ordenar cada vez. O(n log n) por consulta. Con un millón de jugadores, no.
+- **Mejor**: un [montículo](/arboles/monticulos-y-colas-de-prioridad/los-k-mayores) de tamaño 10 con el **peor** de los diez arriba. Cada jugador se compara con ese: si no lo supera, fuera. Añadir cuesta O(log 10), casi nada.
+- **Lo que pierdo**: si alguien **baja** de puntuación, no sé quién era el undécimo. Si eso puede pasar, un árbol equilibrado con todos.
+
+Esa última frase suele abrir la mejor parte de la entrevista.
+
+## Una tabla para tener en la cabeza
+
+| Necesito | Uso | Costo |
+|---|---|---|
+| Llegar por posición | arreglo | O(1) |
+| Buscar por llave | tabla hash | O(1) en promedio |
+| Orden, siguiente, rangos | árbol equilibrado | O(log n) |
+| El menor o el mayor, una y otra vez | montículo | O(log n) al sacar |
+| Lo último que entró | pila | O(1) |
+| Lo primero que entró | cola | O(1) |
+| Palabras por su comienzo | trie | lo que mide la palabra |
+| ¿Están en el mismo grupo? | unión-búsqueda | casi O(1) |
+
+## Las tarjetas
+
+Veinticinco son muchas para una sentada. Haz diez hoy. Mañana marca «Solo las que toca repasar» y añade otras.
+
+<Tarjetas grupo="estructuras" />
+
+## Dudas frecuentes
+
+**¿Me pueden pedir que programe un árbol rojinegro?** Es rarísimo. Te pedirán qué garantiza y cuándo lo usarías. Sí te pueden pedir una lista enlazada, una pila, un trie, un montículo o una caché LRU.
+
+**¿Puedo usar la de mi lenguaje?** Sí, y es lo normal. Di su nombre y sus costos: «un `HashMap`, que en Java es…». Lo tienes en [las estructuras de tu lenguaje](/estructuras-lineales/las-estructuras-de-tu-lenguaje/tabla-de-costos-de-cada-operacion).
+
+<Ojo>
+
+**Una tabla hash no es siempre la respuesta.** Se ha vuelto un acto reflejo. Si los datos ya están ordenados, o las llaves son números pequeños y seguidos, un arreglo gana en todo.
+
+</Ojo>
+
+## En resumen
+
+- Primero las **operaciones**; después, la estructura.
+- Di siempre **qué pierdes** con tu elección.
+- Diez tarjetas al día, mejor que veinticinco de golpe.

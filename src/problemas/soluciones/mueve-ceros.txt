@@ -1,0 +1,87 @@
+%% python
+def mueve_ceros(lista):
+    hueco = 0                               # dónde va el próximo que no es cero
+    for i, x in enumerate(lista):
+        if x != 0:
+            lista[i], lista[hueco] = lista[hueco], x
+            hueco += 1
+    return lista
+%% javascript
+function mueveCeros(lista) {
+  let hueco = 0; // dónde va el próximo que no es cero
+  for (let i = 0; i < lista.length; i++) {
+    if (lista[i] !== 0) {
+      [lista[i], lista[hueco]] = [lista[hueco], lista[i]];
+      hueco++;
+    }
+  }
+  return lista;
+}
+%% typescript
+function mueveCeros(lista: number[]): number[] {
+  let hueco = 0;                            // dónde va el próximo que no es cero
+  for (let i = 0; i < lista.length; i++) {
+    if (lista[i] !== 0) {
+      [lista[i], lista[hueco]] = [lista[hueco], lista[i]];
+      hueco++;
+    }
+  }
+  return lista;
+}
+%% java
+static int[] mueveCeros(int[] lista) {
+    int hueco = 0;                          // dónde va el próximo que no es cero
+    for (int i = 0; i < lista.length; i++)
+        if (lista[i] != 0) {
+            int x = lista[i];
+            lista[i] = lista[hueco];
+            lista[hueco++] = x;
+        }
+    return lista;
+}
+%% csharp
+static int[] MueveCeros(int[] lista)
+{
+    int hueco = 0;                          // dónde va el próximo que no es cero
+    for (int i = 0; i < lista.Length; i++)
+        if (lista[i] != 0)
+        {
+            (lista[i], lista[hueco]) = (lista[hueco], lista[i]);
+            hueco++;
+        }
+    return lista;
+}
+%% go
+func mueveCeros(lista []int) []int {
+	hueco := 0 // dónde va el próximo que no es cero
+	for i, x := range lista {
+		if x != 0 {
+			lista[i], lista[hueco] = lista[hueco], x
+			hueco++
+		}
+	}
+	return lista
+}
+%% rust
+fn mueve_ceros(lista: &[i32]) -> Vec<i32> {
+    let mut lista = lista.to_vec();         // la copia es solo para poder cambiarla
+    let mut hueco = 0;                      // dónde va el próximo que no es cero
+    for i in 0..lista.len() {
+        if lista[i] != 0 {
+            lista.swap(i, hueco);
+            hueco += 1;
+        }
+    }
+    lista
+}
+%% php
+function mueveCeros(array $lista): array {
+    $hueco = 0;                             // dónde va el próximo que no es cero
+    foreach ($lista as $i => $x) {
+        if ($x !== 0) {
+            $lista[$i] = $lista[$hueco];
+            $lista[$hueco++] = $x;
+        }
+    }
+    return $lista;
+}

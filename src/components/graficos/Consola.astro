@@ -1,0 +1,20 @@
+---
+// Una sesión del programa, orden a orden. Sale de una prueba del proyecto, así que siempre es lo que de verdad escribe.
+import Laminas from './Laminas.astro';
+import { carpeta } from '../../lib/proyectos';
+interface Props { proyecto: string; prueba: string }
+const { proyecto, prueba } = Astro.props;
+const texto = carpeta(proyecto, 'pruebas').find(([f]) => f === `${prueba}.txt`)?.[1];
+if (!texto) throw new Error(`No existe la prueba ${proyecto}/${prueba}`);
+const id = `consola-${proyecto}-${prueba}`;
+---
+<div data-consola={id} data-texto={texto.trim()}><Laminas id={id} nombre="El programa, orden a orden" /></div>
+<script>
+  import { laminas } from '../../scripts/laminas';
+  import { sesion } from '../../graficos/consola';
+  document.querySelectorAll<HTMLElement>('[data-consola]').forEach((c) => laminas(c.dataset.consola!, () => sesion(c.dataset.texto!)));
+</script>
+<style is:global>
+  .lam .consola { align-self: start; margin: 0; max-height: 380px; overflow: auto; font: 1rem/1.6 var(--mono); white-space: pre; }
+  .lam .consola span { display: block; padding: 0 10px; } .lam .consola .orden { color: var(--celeste); } .lam .consola .viva { background: color-mix(in srgb, var(--lima) 20%, transparent); box-shadow: inset 4px 0 var(--lima); }
+</style>

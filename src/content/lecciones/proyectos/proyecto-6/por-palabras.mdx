@@ -1,0 +1,100 @@
+---
+minutos: 11
+resumen: "Cambias una palabra en un párrafo y el diff marca el párrafo entero. Misma receta, con piezas más pequeñas."
+preguntas:
+  - pregunta: "¿Qué hay que cambiar en Myers para comparar palabras?"
+    opciones:
+      - texto: "La condición de las diagonales"
+      - texto: "Nada: se le dan listas de palabras"
+        bien: true
+      - texto: "El contexto"
+    explica: "Solo necesita saber si dos piezas son iguales."
+  - pregunta: "¿Por qué no comparar siempre letra a letra?"
+    opciones:
+      - texto: "Porque encuentra coincidencias sin sentido"
+        bien: true
+      - texto: "Porque es imposible"
+      - texto: "Porque ocupa menos"
+    explica: "«casa» y «saco» comparten letras y no significa nada."
+  - pregunta: "¿Cuándo es mejor por palabras?"
+    opciones:
+      - texto: "En código"
+      - texto: "En textos largos con pocos saltos de línea"
+        bien: true
+      - texto: "Siempre"
+    explica: "Un párrafo puede ser una sola línea."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+Un párrafo es **una línea** de trescientas palabras. Corriges una. El diff por líneas dice: quita este párrafo, pon este otro. Y tú, a buscar la diferencia con el dedo.
+
+## Míralo paso a paso
+
+<Consola proyecto="proyecto-6" prueba="4-palabras" />
+
+Lo que se quita va entre `[-` y `-]`; lo que se pone, entre `{+` y `+}`. Es la misma forma que usa `git diff --word-diff`.
+
+## La idea
+
+Mira el código de Myers. ¿En qué momento usa que son **líneas**? En ninguno. Solo pregunta si dos piezas son iguales. Dale listas de palabras y compara palabras.
+
+<Parte proyecto="proyecto-6" parte="palabras" />
+
+Queda juntar las seguidas del mismo tipo, para que se lea `[-dos tres-]` y no `[-dos-] [-tres-]`.
+
+## Una cuenta entera
+
+De `el gato negro duerme` a `el perro negro duerme poco`:
+
+- Comunes: el, negro, duerme. **3**.
+- Cambios: 4 + 5 − 2 × 3 = **3**.
+- Fuera `gato`, dentro `perro` y `poco`.
+
+## Los dos a la vez
+
+Lo más cómodo de leer es combinarlos. Así trabajan las páginas de revisión de código:
+
+1. Diff por **líneas** de todo el archivo.
+2. Cuando a unas líneas quitadas les siguen otras puestas, emparéjalas en orden.
+3. Dentro de cada pareja, diff por **palabras**, y se marca con un color más fuerte.
+
+Si la pareja comparte menos de un tercio de las palabras, no lo hagas. No es la misma línea retocada, sino **otra**, y un mosaico de trocitos se lee peor que las dos enteras.
+
+## Tu turno
+
+La orden `palabras vieja | nueva`. Prueba 4. Parte por el símbolo `|` y luego por espacios.
+
+Después añade `diff-fino`, que junte los dos como acabas de leer.
+
+## ¿Dónde cortar?
+
+| Texto | Piezas |
+|---|---|
+| Una novela | palabras, con los signos aparte |
+| Código | nombres, números y símbolos sueltos |
+| Una tabla CSV | casillas |
+| Palabras de una frase corta | letras, con cuidado |
+
+Los signos importan. Si cortas solo por espacios, `fin` y `fin.` son palabras distintas. Separar la puntuación da diferencias más pequeñas y más justas.
+
+## Dudas frecuentes
+
+**¿Se pierden los espacios?** En esta versión, sí: dos espacios seguidos cuentan como uno. Para leer da igual. Para crear parches no valdría, y por eso los parches van **por líneas**.
+
+**¿Y letra a letra?** Prueba `casa` y `saco`: comparten dos letras en orden, y el resultado parece un jeroglífico. Funciona para faltas de ortografía, dentro de una sola palabra.
+
+<Ojo>
+
+**No emparejes a la fuerza.** Si de tres líneas viejas salen cinco nuevas, sobran dos. Enséñalas como nuevas del todo, y no las compares con otra cualquiera.
+
+</Ojo>
+
+## En resumen
+
+- Myers sirve para **cualquier lista**: líneas, palabras, casillas.
+- Primero por líneas, luego por palabras **dentro** de cada pareja.
+- Si se parecen poco, mejor **no** mezclarlas.

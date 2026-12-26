@@ -1,0 +1,109 @@
+---
+minutos: 10
+resumen: "El problema de ventana más famoso. Con un mapa, la izquierda no camina: salta."
+preguntas:
+  - pregunta: "¿Qué guarda el mapa?"
+    opciones:
+      - texto: "Cuántas veces sale cada letra"
+      - texto: "La última posición de cada letra"
+        bien: true
+      - texto: "Las letras de la ventana"
+    explica: "Con ella se sabe a dónde saltar."
+  - pregunta: "La letra ya había salido, pero antes de la ventana. ¿Qué se hace?"
+    opciones:
+      - texto: "Nada: no está dentro"
+        bien: true
+      - texto: "Mover la izquierda a esa posición"
+      - texto: "Vaciar el mapa"
+    explica: "La izquierda nunca retrocede."
+  - pregunta: "¿Con qué texto falla quien olvida esa comprobación?"
+    opciones:
+      - texto: "abc"
+      - texto: "aaaa"
+      - texto: "abba"
+        bien: true
+    explica: "La última a haría volver atrás la izquierda."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+En «casablanca», ¿cuál es el trozo más largo **sin letras repetidas**?
+
+Es, seguramente, el problema de ventana que más se pregunta. Con la plantilla de la lección anterior sale: la ventana **no vale** si alguna letra está dos veces. Metes una por la derecha y sacas por la izquierda hasta que se vaya la repetida.
+
+Funciona y es `O(n)`. Pero se puede dar un paso más.
+
+## Míralo paso a paso
+
+<Dibujo id="ven-sin-repetir" />
+
+## La idea
+
+Si llega una «a» y ya hay otra dentro, sabes **exactamente** dónde tiene que empezar la ventana: justo **detrás de la a anterior**. ¿Para qué ir sacando de una en una?
+
+Guarda la **última posición** de cada letra. Al encontrar una repetida, la izquierda **salta**.
+
+## El código
+
+<ElCodigo algoritmo="ventana-sin-repetir" />
+
+| der | Letra | Salió en | izq | Ventana |
+|---|---|---|---|---|
+| 0 | c | | 0 | c |
+| 1 | a | | 0 | ca |
+| 2 | s | | 0 | cas |
+| 3 | a | 1 | **2** | sa |
+| 4 | b | | 2 | sab |
+| 5 | l | | 2 | sabl |
+| 6 | a | 3 | **4** | bla |
+| 7 | n | | 4 | blan |
+| 8 | c | 0 | 4 | **blanc** |
+| 9 | a | 6 | **7** | nca |
+
+El más largo es **blanc**, con 5.
+
+## La línea que todos olvidan
+
+Mira la posición 8. La «c» ya salió, en la 0. ¿Hay que saltar a la 1? **No**: la 0 quedó fuera de la ventana hace rato. Volver a la 1 metería otra vez letras repetidas.
+
+Por eso se comprueba `antes >= izq`. **La izquierda nunca retrocede.** Otra manera de escribirlo es tomar el máximo: `izq = max(izq, antes + 1)`.
+
+El texto que lo delata es «**abba**». Al llegar la última «a», la anterior está en la 0. Quien no comprueba, salta de la 2 a la 1 y cree que «bba» no tiene repetidas. Cámbialo en el dibujo y míralo.
+
+## Cuánto cuesta
+
+La derecha recorre el texto una vez, y cada paso es una consulta y una escritura en el mapa: **`O(n)`**. Memoria: una entrada por letra **distinta**. Con letras minúsculas son 26 como mucho, por largo que sea el texto.
+
+## El largo o el trozo
+
+A veces piden solo **cuánto mide**; otras, **cuál es**. Si te piden cuál, guarda `desde` y `largo`, y recorta al final. Recortar en cada mejora crearía muchas copias.
+
+## Inténtalo
+
+Otra ventana con algo parecido: no puede haber más de **dos** cosas distintas.
+
+<Construyelo ejercicio="dos-frutas" pide="Un mapa con cuántas hay de cada fruta. Cuando haya tres tipos, saca por la izquierda hasta que uno llegue a cero, y bórralo del mapa." />
+
+Aquí no basta con la última posición, porque una fruta puede repetirse. Hace falta la **cuenta**.
+
+## Dudas frecuentes
+
+**¿Un conjunto no basta?** Sí, con la versión que saca de una en una: metes, y mientras la letra esté en el conjunto, sacas por la izquierda. Es igual de válida y más fácil de recordar. Escribe primero la que tengas clara.
+
+**¿Y con acentos y emojis?** Los ejemplos de Go, Rust y PHP recorren **bytes**, y una «ñ» ocupa dos. Para textos reales hay que recorrer [caracteres](/estructuras-lineales/cadenas/unicode-bytes-y-emojis).
+
+<Ojo>
+
+**Actualiza la última posición siempre**, también cuando la letra no obliga a saltar. Si solo la guardas la primera vez, la siguiente repetición saltará al sitio equivocado.
+
+</Ojo>
+
+## En resumen
+
+- La **última posición** de cada letra permite **saltar**.
+- `antes >= izq`: la izquierda **nunca retrocede**.
+- Prueba siempre con «**abba**».

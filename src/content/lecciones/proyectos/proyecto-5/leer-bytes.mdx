@@ -1,0 +1,106 @@
+---
+minutos: 13
+resumen: "Un compresor no sabe de letras ni de fotos: solo ve bytes. Aprende a leerlos, enseñarlos y no estropearlos."
+preguntas:
+  - pregunta: "¿Cuántos bytes ocupa «año» en UTF-8?"
+    opciones:
+      - texto: "3"
+      - texto: "4"
+        bien: true
+      - texto: "6"
+    explica: "La ñ ocupa dos."
+  - pregunta: "¿Por qué se abre el archivo en modo binario?"
+    opciones:
+      - texto: "Para que nadie cambie nada al leer"
+        bien: true
+      - texto: "Porque es más rápido"
+      - texto: "Porque solo así se ven las fotos"
+    explica: "En modo texto, los saltos de línea pueden cambiar."
+  - pregunta: "¿Cuántos valores distintos tiene un byte?"
+    opciones:
+      - texto: "128"
+      - texto: "255"
+      - texto: "256"
+        bien: true
+    explica: "De 0 a 255."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Descarga from '../../../../components/leccion/Descarga.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## Qué vas a construir
+
+Un programa que toma **cualquier archivo**, lo hace más pequeño y lo recupera **sin perder un solo bit**. Con las mismas dos ideas que ZIP: LZ77 y Huffman.
+
+<Descarga proyecto="proyecto-5" />
+
+## El problema
+
+Empiezas por el texto: «comprimir letras». Luego pruebas con una foto y explota. Una foto no tiene letras.
+
+Pero todo archivo, sea lo que sea, es una fila de **bytes**: números de 0 a 255. Si trabajas con bytes, tu compresor sirve para todo.
+
+## Míralo paso a paso
+
+<Consola proyecto="proyecto-5" prueba="1-bytes" />
+
+La `ñ` sale como `c3 b1`: dos bytes. En UTF-8, las letras del inglés ocupan uno, y las demás, dos o más. Lo viste en [bits y bytes](/fundamentos-y-analisis/como-se-guardan-los-datos/bits-y-bytes).
+
+## Escribir bytes que se puedan leer
+
+El resultado de comprimir son bytes raros. Si los imprimes tal cual, la consola enseña basura, y las pruebas serían imposibles. Por eso los mostramos en **hexadecimal**: dos cifras por byte, de `00` a `ff`.
+
+| Byte | Hexadecimal | Letra |
+|---|---|---|
+| 104 | 68 | h |
+| 10 | 0a | salto de línea |
+| 255 | ff | ninguna |
+
+El 68 es 6 × 16 + 8 = 104. Se rellena siempre a **dos** cifras: sin el cero, `0a` y `01` se escribirían `a1` y no habría forma de saber qué era.
+
+## El código
+
+<Parte proyecto="proyecto-5" parte="bytes" />
+
+`nombre` es para nuestros ojos: enseña la letra cuando la hay, y si no, el hexadecimal. El espacio sale como `20`.
+
+## Archivos, en binario
+
+Al leer y escribir, usa siempre el modo **binario**. En modo texto, tu lenguaje te «ayuda»: cambia los saltos de línea de Windows, o sustituye los bytes que no entiende por otra cosa. Un solo byte cambiado y una foto ya no se abre.
+
+| Lenguaje | Así |
+|---|---|
+| Python | `open(f, "rb")` |
+| JavaScript, TypeScript | `readFileSync(f)`, sin decir codificación |
+| Java | `Files.readAllBytes` |
+| C# | `File.ReadAllBytes` |
+| Go | `os.ReadFile` |
+| Rust | `std::fs::read` |
+| PHP | `file_get_contents` |
+
+## Tu turno
+
+1. La orden `bytes`. Prueba 1.
+2. Dos funciones que leen y escriben un archivo entero.
+3. Compruébalas: copia una foto con ellas y **ábrela**. Si se ve, están bien.
+
+Las palabras de la orden te llegan separadas. Únelas con **un espacio** antes de convertirlas.
+
+## Dudas frecuentes
+
+**¿Leer el archivo entero en memoria?** Para unos megas, sí. Para una película, no: se trabaja por bloques. Aquí, entero.
+
+**En Java me salen números negativos.** Sus bytes van de −128 a 127. Con `b & 255` recuperas el de 0 a 255. Hazlo siempre que uses un byte como posición de un arreglo.
+
+<Ojo>
+
+**No conviertas a texto para comprimir.** «Leo el archivo como texto y ya» funciona con textos, y destroza lo demás en silencio. Bytes de principio a fin.
+
+</Ojo>
+
+## En resumen
+
+- Todo archivo son **bytes**, de 0 a 255.
+- **Hexadecimal** de dos cifras para verlos.
+- Leer y escribir en modo **binario**.

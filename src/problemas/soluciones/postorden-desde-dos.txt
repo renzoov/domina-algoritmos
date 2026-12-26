@@ -1,0 +1,125 @@
+%% python
+def postorden(pre, ino):
+    donde = {x: i for i, x in enumerate(ino)}
+    raices, salida = iter(pre), []
+
+    def arma(a, b):                         # el trozo del inorden entre a y b
+        if a > b:
+            return
+        raiz = next(raices)                 # el preorden da las raíces en orden
+        arma(a, donde[raiz] - 1)
+        arma(donde[raiz] + 1, b)
+        salida.append(raiz)
+
+    arma(0, len(ino) - 1)
+    return salida
+%% javascript
+function postorden(pre, ino) {
+  const donde = new Map(ino.map((x, i) => [x, i])), salida = [];
+  let k = 0;
+  const arma = (a, b) => { // el trozo del inorden entre a y b
+    if (a > b) return;
+    const raiz = pre[k++], m = donde.get(raiz); // el preorden da las raíces en orden
+    arma(a, m - 1);
+    arma(m + 1, b);
+    salida.push(raiz);
+  };
+  arma(0, ino.length - 1);
+  return salida;
+}
+%% typescript
+function postorden(pre: number[], ino: number[]): number[] {
+  const donde = new Map(ino.map((x, i) => [x, i])), salida: number[] = [];
+  let k = 0;
+  const arma = (a: number, b: number) => {  // el trozo del inorden entre a y b
+    if (a > b) return;
+    const raiz = pre[k++], m = donde.get(raiz)!; // el preorden da las raíces en orden
+    arma(a, m - 1);
+    arma(m + 1, b);
+    salida.push(raiz);
+  };
+  arma(0, ino.length - 1);
+  return salida;
+}
+%% java
+import java.util.*;
+
+static List<Integer> postorden(int[] pre, int[] ino) {
+    var donde = new HashMap<Integer, Integer>();
+    for (int i = 0; i < ino.length; i++) donde.put(ino[i], i);
+    var raices = Arrays.stream(pre).iterator();     // el preorden da las raíces en orden
+    var salida = new ArrayList<Integer>();
+    arma(0, ino.length - 1, raices, donde, salida);
+    return salida;
+}
+
+// El trozo del inorden entre a y b
+static void arma(int a, int b, Iterator<Integer> raices, Map<Integer, Integer> donde, List<Integer> salida) {
+    if (a > b) return;
+    int raiz = raices.next(), m = donde.get(raiz);
+    arma(a, m - 1, raices, donde, salida);
+    arma(m + 1, b, raices, donde, salida);
+    salida.add(raiz);
+}
+%% csharp
+static List<int> Postorden(int[] pre, int[] ino)
+{
+    var donde = ino.Select((x, i) => (x, i)).ToDictionary(p => p.x, p => p.i);
+    var salida = new List<int>();
+    int k = 0;
+    void Arma(int a, int b)                 // el trozo del inorden entre a y b
+    {
+        if (a > b) return;
+        int raiz = pre[k++], m = donde[raiz];   // el preorden da las raíces en orden
+        Arma(a, m - 1);
+        Arma(m + 1, b);
+        salida.Add(raiz);
+    }
+    Arma(0, ino.Length - 1);
+    return salida;
+}
+%% go
+func postorden(pre, ino []int) []int {
+	donde, salida, k := map[int]int{}, []int{}, 0
+	for i, x := range ino {
+		donde[x] = i
+	}
+	var arma func(a, b int) // el trozo del inorden entre a y b
+	arma = func(a, b int) {
+		if a > b {
+			return
+		}
+		raiz := pre[k] // el preorden da las raíces en orden
+		k++
+		arma(a, donde[raiz]-1)
+		arma(donde[raiz]+1, b)
+		salida = append(salida, raiz)
+	}
+	arma(0, len(ino)-1)
+	return salida
+}
+%% rust
+fn postorden(pre: &[i32], ino: &[i32]) -> Vec<i32> {
+    let Some((&raiz, resto)) = pre.split_first() else { return vec![] };
+    // Lo que va antes de la raíz en el inorden es el lado izquierdo
+    let m = ino.iter().position(|&x| x == raiz).unwrap();
+    let mut salida = postorden(&resto[..m], &ino[..m]);
+    salida.extend(postorden(&resto[m..], &ino[m + 1..]));
+    salida.push(raiz);
+    salida
+}
+%% php
+function postorden(array $pre, array $ino): array {
+    $donde = array_flip($ino);              // valor => posición
+    $salida = [];
+    $k = 0;
+    $arma = function (int $a, int $b) use (&$arma, &$salida, &$k, $pre, $donde): void {
+        if ($a > $b) return;
+        $raiz = $pre[$k++];                 // el preorden da las raíces en orden
+        $arma($a, $donde[$raiz] - 1);
+        $arma($donde[$raiz] + 1, $b);
+        $salida[] = $raiz;
+    };
+    $arma(0, count($ino) - 1);
+    return $salida;
+}

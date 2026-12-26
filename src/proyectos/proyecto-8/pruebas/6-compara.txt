@@ -1,0 +1,8 @@
+> compara 2026 200
+hash: 1000 busquedas 1115 claves, rango 200 claves
+skip: 1000 busquedas 14929 claves, rango 119 claves
+disco: 1000 busquedas 0 paginas, rango 0 paginas
+> compara 2026 2000
+hash: 1000 busquedas 1227 claves, rango 1997 claves
+skip: 1000 busquedas 20360 claves, rango 117 claves
+disco: 1000 busquedas 774 paginas, rango 3 paginas

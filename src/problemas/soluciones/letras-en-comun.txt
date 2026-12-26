@@ -1,0 +1,153 @@
+%% python
+def comun(a, b):
+    # t[i][j]: cuántas comparten a desde i y b desde j
+    t = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]
+    for i in reversed(range(len(a))):
+        for j in reversed(range(len(b))):
+            t[i][j] = t[i + 1][j + 1] + 1 if a[i] == b[j] else max(t[i + 1][j], t[i][j + 1])
+    i = j = 0
+    salida = ""
+    while t[i][j]:                          # se sigue el camino que da el número más alto
+        if a[i] == b[j]:
+            salida += a[i]
+            i, j = i + 1, j + 1
+        elif t[i + 1][j] >= t[i][j + 1]:
+            i += 1
+        else:
+            j += 1
+    return salida
+%% javascript
+function comun(a, b) {
+  // t[i][j]: cuántas comparten a desde i y b desde j
+  const t = Array.from({ length: a.length + 1 }, () => Array(b.length + 1).fill(0));
+  for (let i = a.length - 1; i >= 0; i--) {
+    for (let j = b.length - 1; j >= 0; j--) {
+      t[i][j] = a[i] === b[j] ? t[i + 1][j + 1] + 1 : Math.max(t[i + 1][j], t[i][j + 1]);
+    }
+  }
+  let salida = "", i = 0, j = 0;
+  while (t[i][j] > 0) { // se sigue el camino que da el número más alto
+    if (a[i] === b[j]) { salida += a[i]; i++; j++; }
+    else if (t[i + 1][j] >= t[i][j + 1]) i++;
+    else j++;
+  }
+  return salida;
+}
+%% typescript
+function comun(a: string, b: string): string {
+  // t[i][j]: cuántas comparten a desde i y b desde j
+  const t = Array.from({ length: a.length + 1 }, () => Array<number>(b.length + 1).fill(0));
+  for (let i = a.length - 1; i >= 0; i--) {
+    for (let j = b.length - 1; j >= 0; j--) {
+      t[i][j] = a[i] === b[j] ? t[i + 1][j + 1] + 1 : Math.max(t[i + 1][j], t[i][j + 1]);
+    }
+  }
+  let salida = "", i = 0, j = 0;
+  while (t[i][j] > 0) {                     // se sigue el camino que da el número más alto
+    if (a[i] === b[j]) { salida += a[i]; i++; j++; }
+    else if (t[i + 1][j] >= t[i][j + 1]) i++;
+    else j++;
+  }
+  return salida;
+}
+%% java
+static String comun(String a, String b) {
+    int[][] t = new int[a.length() + 1][b.length() + 1];    // lo que comparten desde i y desde j
+    for (int i = a.length() - 1; i >= 0; i--)
+        for (int j = b.length() - 1; j >= 0; j--)
+            t[i][j] = a.charAt(i) == b.charAt(j) ? t[i + 1][j + 1] + 1 : Math.max(t[i + 1][j], t[i][j + 1]);
+    var salida = new StringBuilder();
+    for (int i = 0, j = 0; t[i][j] > 0; ) { // se sigue el camino que da el número más alto
+        if (a.charAt(i) == b.charAt(j)) {
+            salida.append(a.charAt(i));
+            i++;
+            j++;
+        } else if (t[i + 1][j] >= t[i][j + 1]) i++;
+        else j++;
+    }
+    return salida.toString();
+}
+%% csharp
+static string Comun(string a, string b)
+{
+    var t = new int[a.Length + 1, b.Length + 1];    // lo que comparten desde i y desde j
+    for (int i = a.Length - 1; i >= 0; i--)
+        for (int j = b.Length - 1; j >= 0; j--)
+            t[i, j] = a[i] == b[j] ? t[i + 1, j + 1] + 1 : Math.Max(t[i + 1, j], t[i, j + 1]);
+    string salida = "";
+    for (int i = 0, j = 0; t[i, j] > 0;)    // se sigue el camino que da el número más alto
+    {
+        if (a[i] == b[j]) { salida += a[i]; i++; j++; }
+        else if (t[i + 1, j] >= t[i, j + 1]) i++;
+        else j++;
+    }
+    return salida;
+}
+%% go
+func comun(a, b string) string {
+	t := make([][]int, len(a)+1) // lo que comparten a desde i y b desde j
+	for i := range t {
+		t[i] = make([]int, len(b)+1)
+	}
+	for i := len(a) - 1; i >= 0; i-- {
+		for j := len(b) - 1; j >= 0; j-- {
+			if a[i] == b[j] {
+				t[i][j] = t[i+1][j+1] + 1
+			} else {
+				t[i][j] = max(t[i+1][j], t[i][j+1])
+			}
+		}
+	}
+	salida := []byte{}
+	for i, j := 0, 0; t[i][j] > 0; { // se sigue el camino que da el número más alto
+		if a[i] == b[j] {
+			salida = append(salida, a[i])
+			i, j = i+1, j+1
+		} else if t[i+1][j] >= t[i][j+1] {
+			i++
+		} else {
+			j++
+		}
+	}
+	return string(salida)
+}
+%% rust
+fn comun(a: &str, b: &str) -> String {
+    let (a, b): (Vec<char>, Vec<char>) = (a.chars().collect(), b.chars().collect());
+    let mut t = vec![vec![0; b.len() + 1]; a.len() + 1]; // lo que comparten desde i y desde j
+    for i in (0..a.len()).rev() {
+        for j in (0..b.len()).rev() {
+            t[i][j] = if a[i] == b[j] { t[i + 1][j + 1] + 1 } else { t[i + 1][j].max(t[i][j + 1]) };
+        }
+    }
+    let (mut i, mut j, mut salida) = (0, 0, String::new());
+    while t[i][j] > 0 {                     // se sigue el camino que da el número más alto
+        if a[i] == b[j] {
+            salida.push(a[i]);
+            i += 1;
+            j += 1;
+        } else if t[i + 1][j] >= t[i][j + 1] {
+            i += 1;
+        } else {
+            j += 1;
+        }
+    }
+    salida
+}
+%% php
+function comun(string $a, string $b): string {
+    [$n, $m] = [strlen($a), strlen($b)];
+    $t = array_fill(0, $n + 1, array_fill(0, $m + 1, 0)); // lo que comparten desde $i y $j
+    for ($i = $n - 1; $i >= 0; $i--) {
+        for ($j = $m - 1; $j >= 0; $j--) {
+            $t[$i][$j] = $a[$i] === $b[$j] ? $t[$i + 1][$j + 1] + 1 : max($t[$i + 1][$j], $t[$i][$j + 1]);
+        }
+    }
+    $salida = '';
+    for ($i = $j = 0; $t[$i][$j] > 0;) {    // se sigue el camino que da el número más alto
+        if ($a[$i] === $b[$j]) { $salida .= $a[$i]; $i++; $j++; }
+        elseif ($t[$i + 1][$j] >= $t[$i][$j + 1]) $i++;
+        else $j++;
+    }
+    return $salida;
+}

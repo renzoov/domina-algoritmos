@@ -1,0 +1,74 @@
+%% python
+def cuenta_unos(n):
+    unos = 0
+    while n:
+        n &= n - 1                          # apaga el último uno
+        unos += 1
+    return unos
+%% javascript
+function cuentaUnos(n) {
+  // Los operadores de bits de JavaScript solo ven 32: BigInt no tiene ese límite
+  let resto = BigInt(n), unos = 0;
+  while (resto) {
+    resto &= resto - 1n; // apaga el último uno
+    unos++;
+  }
+  return unos;
+}
+%% typescript
+function cuentaUnos(n: number): number {
+  // Los operadores de bits de JavaScript solo ven 32: BigInt no tiene ese límite
+  let resto = BigInt(n), unos = 0;
+  while (resto) {
+    resto &= resto - 1n;                    // apaga el último uno
+    unos++;
+  }
+  return unos;
+}
+%% java
+static int cuentaUnos(long n) {
+    int unos = 0;
+    while (n != 0) {
+        n &= n - 1;                         // apaga el último uno
+        unos++;
+    }
+    return unos;
+}
+%% csharp
+static int CuentaUnos(long n)
+{
+    int unos = 0;
+    while (n != 0)
+    {
+        n &= n - 1;                         // apaga el último uno
+        unos++;
+    }
+    return unos;
+}
+%% go
+func cuentaUnos(n int) int {
+	unos := 0
+	for n != 0 {
+		n &= n - 1 // apaga el último uno
+		unos++
+	}
+	return unos
+}
+%% rust
+fn cuenta_unos(mut n: i64) -> u32 {
+    let mut unos = 0;
+    while n != 0 {
+        n &= n - 1;                         // apaga el último uno
+        unos += 1;
+    }
+    unos
+}
+%% php
+function cuentaUnos(int $n): int {
+    $unos = 0;
+    while ($n) {
+        $n &= $n - 1;                       // apaga el último uno
+        $unos++;
+    }
+    return $unos;
+}

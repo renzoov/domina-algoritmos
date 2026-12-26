@@ -1,0 +1,90 @@
+%% python
+def suma(mapa, f1, c1, f2, c2):
+    filas, columnas = len(mapa), len(mapa[0])
+    # s[f][c]: la suma de lo que hay por encima y a la izquierda
+    s = [[0] * (columnas + 1) for _ in range(filas + 1)]
+    for f in range(filas):
+        for c in range(columnas):
+            s[f + 1][c + 1] = mapa[f][c] + s[f][c + 1] + s[f + 1][c] - s[f][c]
+    # La esquina se resta dos veces: se devuelve una
+    return s[f2 + 1][c2 + 1] - s[f1][c2 + 1] - s[f2 + 1][c1] + s[f1][c1]
+%% javascript
+function suma(mapa, f1, c1, f2, c2) {
+  // s[f][c]: la suma de lo que hay por encima y a la izquierda
+  const s = Array.from({ length: mapa.length + 1 }, () => Array(mapa[0].length + 1).fill(0));
+  mapa.forEach((fila, f) => fila.forEach((x, c) => {
+    s[f + 1][c + 1] = x + s[f][c + 1] + s[f + 1][c] - s[f][c];
+  }));
+  // La esquina se resta dos veces: se devuelve una
+  return s[f2 + 1][c2 + 1] - s[f1][c2 + 1] - s[f2 + 1][c1] + s[f1][c1];
+}
+%% typescript
+function suma(mapa: number[][], f1: number, c1: number, f2: number, c2: number): number {
+  // s[f][c]: la suma de lo que hay por encima y a la izquierda
+  const s = Array.from({ length: mapa.length + 1 }, () => Array<number>(mapa[0].length + 1).fill(0));
+  mapa.forEach((fila, f) => fila.forEach((x, c) => {
+    s[f + 1][c + 1] = x + s[f][c + 1] + s[f + 1][c] - s[f][c];
+  }));
+  // La esquina se resta dos veces: se devuelve una
+  return s[f2 + 1][c2 + 1] - s[f1][c2 + 1] - s[f2 + 1][c1] + s[f1][c1];
+}
+%% java
+static int suma(int[][] mapa, int f1, int c1, int f2, int c2) {
+    // s[f][c]: la suma de lo que hay por encima y a la izquierda
+    int[][] s = new int[mapa.length + 1][mapa[0].length + 1];
+    for (int f = 0; f < mapa.length; f++)
+        for (int c = 0; c < mapa[0].length; c++)
+            s[f + 1][c + 1] = mapa[f][c] + s[f][c + 1] + s[f + 1][c] - s[f][c];
+    // La esquina se resta dos veces: se devuelve una
+    return s[f2 + 1][c2 + 1] - s[f1][c2 + 1] - s[f2 + 1][c1] + s[f1][c1];
+}
+%% csharp
+static int Suma(int[][] mapa, int f1, int c1, int f2, int c2)
+{
+    // s[f, c]: la suma de lo que hay por encima y a la izquierda
+    var s = new int[mapa.Length + 1, mapa[0].Length + 1];
+    for (int f = 0; f < mapa.Length; f++)
+        for (int c = 0; c < mapa[0].Length; c++)
+            s[f + 1, c + 1] = mapa[f][c] + s[f, c + 1] + s[f + 1, c] - s[f, c];
+    // La esquina se resta dos veces: se devuelve una
+    return s[f2 + 1, c2 + 1] - s[f1, c2 + 1] - s[f2 + 1, c1] + s[f1, c1];
+}
+%% go
+func suma(mapa [][]int, f1, c1, f2, c2 int) int {
+	// s[f][c]: la suma de lo que hay por encima y a la izquierda
+	s := make([][]int, len(mapa)+1)
+	s[0] = make([]int, len(mapa[0])+1)
+	for f, fila := range mapa {
+		s[f+1] = make([]int, len(fila)+1)
+		for c, x := range fila {
+			s[f+1][c+1] = x + s[f][c+1] + s[f+1][c] - s[f][c]
+		}
+	}
+	// La esquina se resta dos veces: se devuelve una
+	return s[f2+1][c2+1] - s[f1][c2+1] - s[f2+1][c1] + s[f1][c1]
+}
+%% rust
+fn suma(mapa: &[Vec<i32>], f1: i32, c1: i32, f2: i32, c2: i32) -> i32 {
+    // s[f][c]: la suma de lo que hay por encima y a la izquierda
+    let mut s = vec![vec![0; mapa[0].len() + 1]; mapa.len() + 1];
+    for (f, fila) in mapa.iter().enumerate() {
+        for (c, x) in fila.iter().enumerate() {
+            s[f + 1][c + 1] = x + s[f][c + 1] + s[f + 1][c] - s[f][c];
+        }
+    }
+    let (f1, c1, f2, c2) = (f1 as usize, c1 as usize, f2 as usize + 1, c2 as usize + 1);
+    // La esquina se resta dos veces: se devuelve una
+    s[f2][c2] - s[f1][c2] - s[f2][c1] + s[f1][c1]
+}
+%% php
+function suma(array $mapa, int $f1, int $c1, int $f2, int $c2): int {
+    // $s[$f][$c]: la suma de lo que hay por encima y a la izquierda
+    $s = array_fill(0, count($mapa) + 1, array_fill(0, count($mapa[0]) + 1, 0));
+    foreach ($mapa as $f => $fila) {
+        foreach ($fila as $c => $x) {
+            $s[$f + 1][$c + 1] = $x + $s[$f][$c + 1] + $s[$f + 1][$c] - $s[$f][$c];
+        }
+    }
+    // La esquina se resta dos veces: se devuelve una
+    return $s[$f2 + 1][$c2 + 1] - $s[$f1][$c2 + 1] - $s[$f2 + 1][$c1] + $s[$f1][$c1];
+}

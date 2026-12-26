@@ -1,0 +1,111 @@
+---
+minutos: 9
+resumen: "Dos palabras con las mismas letras en otro orden. Contarlas es más rápido que ordenarlas."
+preguntas:
+  - pregunta: "¿Qué tienen en común dos anagramas?"
+    opciones:
+      - texto: "La primera letra"
+      - texto: "Las mismas letras, las mismas veces"
+        bien: true
+      - texto: "El mismo orden"
+    explica: "Solo cambia el orden. Ni sobra ni falta ninguna."
+  - pregunta: "¿Qué se comprueba primero, por ser gratis?"
+    opciones:
+      - texto: "Que midan lo mismo"
+        bien: true
+      - texto: "Que empiecen igual"
+      - texto: "Que estén en minúsculas"
+    explica: "Con largos distintos, es imposible."
+  - pregunta: "¿Por qué contar gana a ordenar?"
+    opciones:
+      - texto: "Porque usa menos letras"
+      - texto: "Porque no usa memoria"
+      - texto: "Porque es O(n) y ordenar es O(n log n)"
+        bien: true
+    explica: "Contar mira cada letra una sola vez."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+«Roma» y «amor» tienen las mismas letras, en otro orden. Son **anagramas**. También «casa» y «saca».
+
+¿Cómo lo sabe un programa? Probar todos los órdenes de «murciélago» serían más de tres millones y medio. Tiene que haber algo mejor.
+
+## Míralo paso a paso
+
+<Dibujo id="tex-anagrama" />
+
+## La idea
+
+El orden no importa. Así que hay que comparar algo que **no dependa del orden**. Hay dos caminos.
+
+**1. Ordenar las letras.** «roma» y «amor» dan las dos «amor». Si al ordenarlas sale lo mismo, son anagramas. Es muy corto de escribir, y cuesta `O(n log n)`.
+
+**2. Contar.** Dos palabras son anagramas si tienen **las mismas letras, las mismas veces**. Contar cuesta `O(n)`.
+
+Contar tiene además un truco para usar **un solo** juego de contadores: la primera palabra **suma** y la segunda **resta**. Si al final todo queda en 0, cada letra de una tenía su pareja en la otra.
+
+## El código
+
+<ElCodigo algoritmo="texto-anagrama" />
+
+Con «casa» y «cosa», solo las letras que aparecen:
+
+| Letra leída | a | c | o | s |
+|---|---|---|---|---|
+| c / c | 0 | 0 | 0 | 0 |
+| a / o | 1 | 0 | −1 | 0 |
+| s / s | 1 | 0 | −1 | 0 |
+| a / a | **1** | 0 | **−1** | 0 |
+
+Sobra una «a» y falta una «o». No son anagramas, y la tabla dice exactamente **por qué**.
+
+La posición del contador sale de una resta: la «a» es el código 97, así que la «c», que es el 99, va en la casilla 2. Es el mismo truco del [ordenamiento por conteo](/buscar-y-ordenar/ordenar-sin-comparar/ordenamiento-por-conteo).
+
+## Cuánto cuesta
+
+| Forma | Tiempo | Memoria |
+|---|---|---|
+| Todos los órdenes | O(n!) | O(n) |
+| Ordenar | O(n log n) | O(n) |
+| Contar | **O(n)** | O(1): siempre 26 casillas |
+
+¿Por qué `O(1)`, si hay 26 casillas? Porque son 26 con una palabra de 4 letras y con un texto de un millón. **No crece**.
+
+Si puede haber cualquier carácter, con tildes o en otro alfabeto, cambia el arreglo por una [tabla hash](/estructuras-lineales/tablas-hash/conjuntos-y-mapas). Entonces la memoria depende de cuántos caracteres distintos haya.
+
+## Agrupar anagramas
+
+Te dan mil palabras y quieres juntar las que son anagramas entre sí. Compararlas de dos en dos son medio millón de comparaciones.
+
+Mejor: dale a cada palabra una **clave** que sea igual para todos sus anagramas. Las letras ordenadas sirven: «roma», «amor» y «mora» tienen la clave «amor». Después, una tabla hash junta las que comparten clave. Una sola pasada.
+
+Es una idea que sirve para mucho más que las letras: **si dos cosas son equivalentes, busca una forma de escribirlas que sea la misma**.
+
+## Inténtalo
+
+<Construyelo ejercicio="letras-que-cambiar" pide="No basta con decir si lo son: di cuánto les falta. Cuenta las letras de a y ve gastándolas con las de b." />
+
+## Dudas frecuentes
+
+**¿Cuál digo en una entrevista?** Las dos. Primero ordenar, que se explica en una frase, y después contar, como mejora. Lo que se valora es ver cómo pasas de una a otra.
+
+**¿Vale sumar los códigos de las letras?** No. «ad» y «bc» suman lo mismo, y no son anagramas. Una suma igual es una pista, no una prueba.
+
+**¿Y las frases?** «Roma» y «amor» con espacios y mayúsculas: se saltan los espacios y se pasa todo a minúsculas, como con los palíndromos.
+
+<Ojo>
+
+**Si miden distinto, contesta antes de empezar.** Si no, al recorrer las dos a la vez te saldrías de la más corta.
+
+</Ojo>
+
+## En resumen
+
+- Mismas letras, mismas veces: el orden **no cuenta**.
+- **Una suma, la otra resta**. Todo a 0 es que sí.
+- Para agrupar, una **clave** común: las letras ordenadas.

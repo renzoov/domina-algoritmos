@@ -1,0 +1,146 @@
+%% python
+def descomprime(texto):
+    pila, actual, n = [], "", 0
+    for c in texto:
+        if c.isdigit():
+            n = n * 10 + int(c)
+        elif c == "[":
+            pila.append((actual, n))        # se guarda lo de fuera para seguir después
+            actual, n = "", 0
+        elif c == "]":
+            antes, veces = pila.pop()
+            actual = antes + actual * veces
+        else:
+            actual += c
+    return actual
+%% javascript
+function descomprime(texto) {
+  const pila = [];
+  let actual = "", n = 0;
+  for (const c of texto) {
+    if (c >= "0" && c <= "9") n = n * 10 + Number(c);
+    else if (c === "[") {
+      pila.push([actual, n]); // se guarda lo de fuera para seguir después
+      actual = "";
+      n = 0;
+    } else if (c === "]") {
+      const [antes, veces] = pila.pop();
+      actual = antes + actual.repeat(veces);
+    } else actual += c;
+  }
+  return actual;
+}
+%% typescript
+function descomprime(texto: string): string {
+  const pila: [string, number][] = [];
+  let actual = "", n = 0;
+  for (const c of texto) {
+    if (c >= "0" && c <= "9") n = n * 10 + Number(c);
+    else if (c === "[") {
+      pila.push([actual, n]);               // se guarda lo de fuera para seguir después
+      actual = "";
+      n = 0;
+    } else if (c === "]") {
+      const [antes, veces] = pila.pop()!;
+      actual = antes + actual.repeat(veces);
+    } else actual += c;
+  }
+  return actual;
+}
+%% java
+import java.util.*;
+
+static String descomprime(String texto) {
+    var fuera = new ArrayDeque<String>();
+    var veces = new ArrayDeque<Integer>();
+    String actual = "";
+    int n = 0;
+    for (char c : texto.toCharArray()) {
+        if (Character.isDigit(c)) n = n * 10 + c - '0';
+        else if (c == '[') {
+            fuera.push(actual);             // se guarda lo de fuera para seguir después
+            veces.push(n);
+            actual = "";
+            n = 0;
+        } else if (c == ']') actual = fuera.pop() + actual.repeat(veces.pop());
+        else actual += c;
+    }
+    return actual;
+}
+%% csharp
+static string Descomprime(string texto)
+{
+    var pila = new Stack<(string Antes, int Veces)>();
+    string actual = "";
+    int n = 0;
+    foreach (char c in texto)
+    {
+        if (char.IsDigit(c)) n = n * 10 + c - '0';
+        else if (c == '[')
+        {
+            pila.Push((actual, n));         // se guarda lo de fuera para seguir después
+            (actual, n) = ("", 0);
+        }
+        else if (c == ']')
+        {
+            var (antes, veces) = pila.Pop();
+            actual = antes + string.Concat(Enumerable.Repeat(actual, veces));
+        }
+        else actual += c;
+    }
+    return actual;
+}
+%% go
+import "strings"
+
+func descomprime(texto string) string {
+	fuera, veces := []string{}, []int{}
+	actual, n := "", 0
+	for _, c := range texto {
+		switch {
+		case c >= '0' && c <= '9':
+			n = n*10 + int(c-'0')
+		case c == '[':
+			fuera, veces = append(fuera, actual), append(veces, n) // para seguir después
+			actual, n = "", 0
+		case c == ']':
+			k := len(fuera) - 1
+			actual = fuera[k] + strings.Repeat(actual, veces[k])
+			fuera, veces = fuera[:k], veces[:k]
+		default:
+			actual += string(c)
+		}
+	}
+	return actual
+}
+%% rust
+fn descomprime(texto: &str) -> String {
+    let (mut pila, mut actual, mut n) = (vec![], String::new(), 0);
+    for c in texto.chars() {
+        match c {
+            '0'..='9' => n = n * 10 + c as usize - '0' as usize,
+            '[' => {
+                pila.push((std::mem::take(&mut actual), n)); // lo de fuera, para seguir después
+                n = 0;
+            }
+            ']' => {
+                let (antes, veces) = pila.pop().unwrap();
+                actual = antes + &actual.repeat(veces);
+            }
+            _ => actual.push(c),
+        }
+    }
+    actual
+}
+%% php
+function descomprime(string $texto): string {
+    // Cada vuelta resuelve los corchetes de más adentro: los que no tienen otros dentro
+    do {
+        $texto = preg_replace_callback(
+            '/(\d+)\[([^\[\]]*)\]/',
+            fn (array $m): string => str_repeat($m[2], (int) $m[1]),
+            $texto, -1, $cambios
+        );
+    } while ($cambios > 0);
+    return $texto;
+}

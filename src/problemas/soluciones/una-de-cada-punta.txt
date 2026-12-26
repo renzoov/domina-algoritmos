@@ -1,0 +1,167 @@
+%% python
+def una_de_cada_punta(valores, siguiente, inicio):
+    if inicio == -1:
+        return []
+    lento = rapido = inicio                 # 1. la mitad
+    while siguiente[rapido] != -1 and siguiente[siguiente[rapido]] != -1:
+        lento, rapido = siguiente[lento], siguiente[siguiente[rapido]]
+    actual, vuelta = siguiente[lento], -1
+    siguiente[lento] = -1
+    while actual != -1:                     # 2. la segunda mitad, al revés
+        siguiente[actual], vuelta, actual = vuelta, actual, siguiente[actual]
+    salida, a, b = [], inicio, vuelta       # 3. una de cada una
+    while a != -1:
+        salida.append(valores[a])
+        a, b = b, siguiente[a]
+    return salida
+%% javascript
+function unaDeCadaPunta(valores, siguiente, inicio) {
+  if (inicio === -1) return [];
+  let lento = inicio, rapido = inicio; // 1. la mitad
+  while (siguiente[rapido] !== -1 && siguiente[siguiente[rapido]] !== -1) {
+    lento = siguiente[lento];
+    rapido = siguiente[siguiente[rapido]];
+  }
+  let actual = siguiente[lento], vuelta = -1;
+  siguiente[lento] = -1;
+  while (actual !== -1) { // 2. la segunda mitad, al revés
+    const proximo = siguiente[actual];
+    siguiente[actual] = vuelta;
+    [vuelta, actual] = [actual, proximo];
+  }
+  const salida = []; // 3. una de cada una
+  for (let a = inicio, b = vuelta; a !== -1; [a, b] = [b, siguiente[a]]) salida.push(valores[a]);
+  return salida;
+}
+%% typescript
+function unaDeCadaPunta(valores: number[], siguiente: number[], inicio: number): number[] {
+  if (inicio === -1) return [];
+  let lento = inicio, rapido = inicio;      // 1. la mitad
+  while (siguiente[rapido] !== -1 && siguiente[siguiente[rapido]] !== -1) {
+    lento = siguiente[lento];
+    rapido = siguiente[siguiente[rapido]];
+  }
+  let actual = siguiente[lento], vuelta = -1;
+  siguiente[lento] = -1;
+  while (actual !== -1) {                   // 2. la segunda mitad, al revés
+    const proximo = siguiente[actual];
+    siguiente[actual] = vuelta;
+    [vuelta, actual] = [actual, proximo];
+  }
+  const salida: number[] = [];              // 3. una de cada una
+  for (let a = inicio, b = vuelta; a !== -1; [a, b] = [b, siguiente[a]]) salida.push(valores[a]);
+  return salida;
+}
+%% java
+import java.util.*;
+
+static List<Integer> unaDeCadaPunta(int[] valores, int[] siguiente, int inicio) {
+    var salida = new ArrayList<Integer>();
+    if (inicio == -1) return salida;
+    int lento = inicio, rapido = inicio;    // 1. la mitad
+    while (siguiente[rapido] != -1 && siguiente[siguiente[rapido]] != -1) {
+        lento = siguiente[lento];
+        rapido = siguiente[siguiente[rapido]];
+    }
+    int actual = siguiente[lento], b = -1;
+    siguiente[lento] = -1;
+    while (actual != -1) {                  // 2. la segunda mitad, al revés
+        int proximo = siguiente[actual];
+        siguiente[actual] = b;
+        b = actual;
+        actual = proximo;
+    }
+    for (int a = inicio; a != -1; ) {       // 3. una de cada una
+        salida.add(valores[a]);
+        int proximo = siguiente[a];
+        a = b;
+        b = proximo;
+    }
+    return salida;
+}
+%% csharp
+static List<int> UnaDeCadaPunta(int[] valores, int[] siguiente, int inicio)
+{
+    var salida = new List<int>();
+    if (inicio == -1) return salida;
+    int lento = inicio, rapido = inicio;    // 1. la mitad
+    while (siguiente[rapido] != -1 && siguiente[siguiente[rapido]] != -1)
+        (lento, rapido) = (siguiente[lento], siguiente[siguiente[rapido]]);
+    int actual = siguiente[lento], b = -1;
+    siguiente[lento] = -1;
+    while (actual != -1)                    // 2. la segunda mitad, al revés
+    {
+        int proximo = siguiente[actual];
+        siguiente[actual] = b;
+        (b, actual) = (actual, proximo);
+    }
+    for (int a = inicio; a != -1; (a, b) = (b, siguiente[a])) salida.Add(valores[a]);   // 3. alterna
+    return salida;
+}
+%% go
+func unaDeCadaPunta(valores, siguiente []int, inicio int) []int {
+	salida := []int{}
+	if inicio == -1 {
+		return salida
+	}
+	lento, rapido := inicio, inicio // 1. la mitad
+	for siguiente[rapido] != -1 && siguiente[siguiente[rapido]] != -1 {
+		lento, rapido = siguiente[lento], siguiente[siguiente[rapido]]
+	}
+	actual, vuelta := siguiente[lento], -1
+	siguiente[lento] = -1
+	for actual != -1 { // 2. la segunda mitad, al revés
+		proximo := siguiente[actual]
+		siguiente[actual] = vuelta
+		vuelta, actual = actual, proximo
+	}
+	for a, b := inicio, vuelta; a != -1; a, b = b, siguiente[a] { // 3. una de cada una
+		salida = append(salida, valores[a])
+	}
+	return salida
+}
+%% rust
+fn una_de_cada_punta(valores: &[i32], siguiente: &[i32], inicio: i32) -> Vec<i32> {
+    if inicio == -1 {
+        return vec![];
+    }
+    let mut s = siguiente.to_vec();
+    let (mut lento, mut rapido) = (inicio, s[inicio as usize]); // 1. la mitad
+    while rapido != -1 && s[rapido as usize] != -1 {
+        lento = s[lento as usize];
+        rapido = s[s[rapido as usize] as usize];
+    }
+    let mut actual = std::mem::replace(&mut s[lento as usize], -1);
+    let mut b = -1;
+    while actual != -1 {                    // 2. la segunda mitad, al revés
+        let proximo = std::mem::replace(&mut s[actual as usize], b);
+        b = actual;
+        actual = proximo;
+    }
+    let (mut a, mut salida) = (inicio, vec![]);
+    while a != -1 {                         // 3. una de cada una
+        salida.push(valores[a as usize]);
+        (a, b) = (b, s[a as usize]);
+    }
+    salida
+}
+%% php
+function unaDeCadaPunta(array $valores, array $siguiente, int $inicio): array {
+    if ($inicio === -1) return [];
+    $lento = $rapido = $inicio;             // 1. la mitad
+    while ($siguiente[$rapido] !== -1 && $siguiente[$siguiente[$rapido]] !== -1) {
+        $lento = $siguiente[$lento];
+        $rapido = $siguiente[$siguiente[$rapido]];
+    }
+    $actual = $siguiente[$lento];
+    $b = -1;
+    $siguiente[$lento] = -1;
+    while ($actual !== -1) {                // 2. la segunda mitad, al revés
+        $proximo = $siguiente[$actual];
+        $siguiente[$actual] = $b;
+        [$b, $actual] = [$actual, $proximo];
+    }
+    $salida = [];
+    for ($a = $inicio; $a !== -1; [$a, $b] = [$b, $siguiente[$a]]) $salida[] = $valores[$a]; // 3
+    return $salida;
+}

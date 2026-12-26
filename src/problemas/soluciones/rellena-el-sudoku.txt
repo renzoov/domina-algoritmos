@@ -1,0 +1,244 @@
+%% python
+def sudoku(tablero):
+    t = [fila[:] for fila in tablero]
+
+    def opciones(f, c):
+        usados = set(t[f]) | {fila[c] for fila in t}
+        usados |= {t[f // 3 * 3 + i][c // 3 * 3 + j] for i in range(3) for j in range(3)}
+        return [n for n in range(1, 10) if n not in usados]
+
+    def rellena():
+        vacias = [(opciones(f, c), f, c) for f in range(9) for c in range(9) if t[f][c] == 0]
+        if not vacias:
+            return True
+        ops, f, c = min(vacias, key=lambda v: len(v[0]))    # la que tiene menos opciones
+        for n in ops:
+            t[f][c] = n
+            if rellena():
+                return True
+        t[f][c] = 0                         # ninguna valió: se deshace
+        return False
+
+    rellena()
+    return t
+%% javascript
+function sudoku(tablero) {
+  const opciones = (f, c) => {
+    const usados = new Set();
+    for (let i = 0; i < 9; i++) {
+      usados.add(tablero[f][i]).add(tablero[i][c]);
+      usados.add(tablero[f - (f % 3) + Math.floor(i / 3)][c - (c % 3) + (i % 3)]);
+    }
+    return [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((n) => !usados.has(n));
+  };
+  const rellena = () => {
+    let mejor = null;
+    for (let f = 0; f < 9; f++) {
+      for (let c = 0; c < 9; c++) {
+        if (tablero[f][c] !== 0) continue;
+        const ops = opciones(f, c);
+        if (mejor === null || ops.length < mejor.ops.length) mejor = { ops, f, c };
+      }
+    }
+    if (mejor === null) return true; // no queda ninguna vacía
+    const { ops, f, c } = mejor; // la que tiene menos opciones
+    for (const n of ops) {
+      tablero[f][c] = n;
+      if (rellena()) return true;
+    }
+    tablero[f][c] = 0; // ninguna valió: se deshace
+    return false;
+  };
+  rellena();
+  return tablero;
+}
+%% typescript
+function sudoku(tablero: number[][]): number[][] {
+  const opciones = (f: number, c: number): number[] => {
+    const usados = new Set<number>();
+    for (let i = 0; i < 9; i++) {
+      usados.add(tablero[f][i]).add(tablero[i][c]);
+      usados.add(tablero[f - (f % 3) + Math.floor(i / 3)][c - (c % 3) + (i % 3)]);
+    }
+    return [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((n) => !usados.has(n));
+  };
+  const rellena = (): boolean => {
+    let mejor: { ops: number[]; f: number; c: number } | null = null;
+    for (let f = 0; f < 9; f++) {
+      for (let c = 0; c < 9; c++) {
+        if (tablero[f][c] !== 0) continue;
+        const ops = opciones(f, c);
+        if (mejor === null || ops.length < mejor.ops.length) mejor = { ops, f, c };
+      }
+    }
+    if (mejor === null) return true;        // no queda ninguna vacía
+    const { ops, f, c } = mejor;            // la que tiene menos opciones
+    for (const n of ops) {
+      tablero[f][c] = n;
+      if (rellena()) return true;
+    }
+    tablero[f][c] = 0;                      // ninguna valió: se deshace
+    return false;
+  };
+  rellena();
+  return tablero;
+}
+%% java
+static int[][] sudoku(int[][] tablero) {
+    rellena(tablero);
+    return tablero;
+}
+
+static boolean rellena(int[][] t) {
+    int mejor = -1, suyas = 0, menos = 10;
+    for (int k = 0; k < 81; k++) {
+        if (t[k / 9][k % 9] != 0) continue;
+        int libres = libres(t, k / 9, k % 9), n = Integer.bitCount(libres);
+        if (n < menos) {                    // la que tiene menos opciones
+            mejor = k;
+            suyas = libres;
+            menos = n;
+        }
+    }
+    if (mejor == -1) return true;           // no queda ninguna vacía
+    for (int n = 1; n <= 9; n++) {
+        if ((suyas >> n & 1) == 0) continue;
+        t[mejor / 9][mejor % 9] = n;
+        if (rellena(t)) return true;
+    }
+    t[mejor / 9][mejor % 9] = 0;            // ninguna valió: se deshace
+    return false;
+}
+
+// Un bit por cada número, del 1 al 9, que no está en su fila, su columna ni su cuadro
+static int libres(int[][] t, int f, int c) {
+    int usados = 0;
+    for (int i = 0; i < 9; i++)
+        usados |= 1 << t[f][i] | 1 << t[i][c] | 1 << t[f / 3 * 3 + i / 3][c / 3 * 3 + i % 3];
+    return ~usados & 0b1111111110;
+}
+%% csharp
+static int[][] Sudoku(int[][] tablero)
+{
+    int[] Opciones(int f, int c)
+    {
+        var usados = Enumerable.Range(0, 9).SelectMany(i => new[] {
+            tablero[f][i], tablero[i][c], tablero[f / 3 * 3 + i / 3][c / 3 * 3 + i % 3] });
+        return Enumerable.Range(1, 9).Except(usados).ToArray();
+    }
+    bool Rellena()
+    {
+        int[] ops = null;
+        int x = 0, y = 0;
+        for (int f = 0; f < 9; f++)
+            for (int c = 0; c < 9; c++)
+            {
+                if (tablero[f][c] != 0) continue;
+                int[] suyas = Opciones(f, c);
+                if (ops is null || suyas.Length < ops.Length) (ops, x, y) = (suyas, f, c);
+            }
+        if (ops is null) return true;       // no queda ninguna vacía
+        foreach (int n in ops)              // la que tiene menos opciones
+        {
+            tablero[x][y] = n;
+            if (Rellena()) return true;
+        }
+        tablero[x][y] = 0;                  // ninguna valió: se deshace
+        return false;
+    }
+    Rellena();
+    return tablero;
+}
+%% go
+import "math/bits"
+
+func sudoku(t [][]int) [][]int {
+	// Un bit por cada número que no está en su fila, su columna ni su cuadro
+	libres := func(f, c int) uint {
+		usados := uint(1)
+		for i := range 9 {
+			usados |= 1<<t[f][i] | 1<<t[i][c] | 1<<t[f/3*3+i/3][c/3*3+i%3]
+		}
+		return 0b1111111111 &^ usados
+	}
+	var rellena func() bool
+	rellena = func() bool {
+		x, y, suyas, menos := -1, -1, uint(0), 10
+		for f := range 9 {
+			for c := range 9 {
+				if t[f][c] != 0 {
+					continue
+				}
+				l := libres(f, c)
+				if n := bits.OnesCount(l); n < menos { // la que tiene menos opciones
+					x, y, suyas, menos = f, c, l, n
+				}
+			}
+		}
+		if x == -1 { // no queda ninguna vacía
+			return true
+		}
+		for ; suyas > 0; suyas &= suyas - 1 {
+			t[x][y] = bits.TrailingZeros(suyas)
+			if rellena() {
+				return true
+			}
+		}
+		t[x][y] = 0 // ninguna valió: se deshace
+		return false
+	}
+	rellena()
+	return t
+}
+%% rust
+fn sudoku(tablero: &[Vec<i32>]) -> Vec<Vec<i32>> {
+    fn opciones(t: &[Vec<i32>], f: usize, c: usize) -> Vec<i32> {
+        let usado = |n: i32| (0..9).any(|i| t[f][i] == n || t[i][c] == n || t[f / 3 * 3 + i / 3][c / 3 * 3 + i % 3] == n);
+        (1..=9).filter(|&n| !usado(n)).collect()
+    }
+    fn rellena(t: &mut Vec<Vec<i32>>) -> bool {
+        let vacias = (0..81).map(|k| (k / 9, k % 9)).filter(|&(f, c)| t[f][c] == 0);
+        // La que tiene menos opciones
+        let mejor = vacias.map(|(f, c)| (opciones(t, f, c), f, c)).min_by_key(|v| v.0.len());
+        let Some((ops, f, c)) = mejor else { return true }; // no queda ninguna vacía
+        for n in ops {
+            t[f][c] = n;
+            if rellena(t) {
+                return true;
+            }
+        }
+        t[f][c] = 0;                        // ninguna valió: se deshace
+        false
+    }
+    let mut t = tablero.to_vec();
+    rellena(&mut t);
+    t
+}
+%% php
+function sudoku(array $t): array {
+    $opciones = function (int $f, int $c) use (&$t): array {
+        $usados = [...$t[$f], ...array_column($t, $c)];
+        for ($i = 0; $i < 9; $i++) $usados[] = $t[$f - $f % 3 + intdiv($i, 3)][$c - $c % 3 + $i % 3];
+        return array_diff(range(1, 9), $usados);
+    };
+    $rellena = function () use (&$rellena, &$t, $opciones): bool {
+        $mejor = null;
+        for ($f = 0; $f < 9; $f++) {
+            for ($c = 0; $c < 9; $c++) {
+                if ($t[$f][$c] !== 0) continue;
+                $ops = $opciones($f, $c);
+                if ($mejor === null || count($ops) < count($mejor[0])) $mejor = [$ops, $f, $c];
+            }
+        }
+        if ($mejor === null) return true;   // no queda ninguna vacía
+        [$ops, $f, $c] = $mejor;            // la que tiene menos opciones
+        foreach ($ops as $n) {
+            $t[$f][$c] = $n;
+            if ($rellena()) return true;
+        }
+        $t[$f][$c] = 0;                     // ninguna valió: se deshace
+        return false;
+    };
+    $rellena();
+    return $t;
+}

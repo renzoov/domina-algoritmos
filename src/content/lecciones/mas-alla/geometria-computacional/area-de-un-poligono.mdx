@@ -1,0 +1,109 @@
+---
+minutos: 11
+resumen: "El área de cualquier figura con una sola pasada por sus vértices. Los triángulos que sobran se restan solos."
+preguntas:
+  - pregunta: "¿Qué se suma en cada lado?"
+    opciones:
+      - texto: "El doble del área del triángulo que forma con el origen, con signo"
+        bien: true
+      - texto: "Su longitud"
+      - texto: "El ángulo"
+    explica: "Unos suman y otros restan."
+  - pregunta: "¿Por qué unos triángulos salen negativos?"
+    opciones:
+      - texto: "Por un error de redondeo"
+      - texto: "Porque ese lado se recorre en el otro sentido visto desde el origen"
+        bien: true
+      - texto: "Porque son muy pequeños"
+    explica: "Quitan justo lo que quedaba fuera de la figura."
+  - pregunta: "La suma final sale negativa. ¿Qué quiere decir?"
+    opciones:
+      - texto: "Que la figura está mal"
+      - texto: "Que el área es 0"
+      - texto: "Que los vértices van en el sentido del reloj"
+        bien: true
+    explica: "Se le quita el signo."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un terreno con cuatro esquinas, ninguna en ángulo recto: (1, 0), (6, 1), (4, 4) y (2, 4). ¿Qué **área** tiene?
+
+Podrías partirlo en rectángulos y triángulos. Pero ¿cómo se le explica eso a un programa, para cualquier forma?
+
+## Míralo paso a paso
+
+<Dibujo id="geo-area" />
+
+## La idea
+
+Coge un punto fijo: el origen, (0, 0). Cada **lado** de la figura forma un triángulo con él. El doble del área de ese triángulo es, otra vez, el **producto cruzado**:
+
+ax × by − ay × bx
+
+Y tiene **signo**. Los lados lejanos al origen, recorridos hacia la izquierda, suman de más: su triángulo incluye un trozo fuera de la figura. Los lados cercanos se recorren al revés, salen negativos, y **quitan justo ese trozo**.
+
+Al sumar todos, queda el doble del área.
+
+## El código
+
+<ElCodigo algoritmo="geo-area" />
+
+El terreno del dibujo:
+
+| Lado | Cuenta | Suma |
+|---|---|---|
+| (1,0) a (6,1) | 1 × 1 − 0 × 6 = 1 | 1 |
+| (6,1) a (4,4) | 6 × 4 − 1 × 4 = 20 | 21 |
+| (4,4) a (2,4) | 4 × 4 − 4 × 2 = 8 | 29 |
+| (2,4) a (1,0) | 2 × 0 − 4 × 1 = **−4** | 25 |
+
+25 ÷ 2 = **12,5**.
+
+Se la conoce como la fórmula **de los cordones**: si escribes las coordenadas en dos columnas y dibujas qué se multiplica con qué, salen cruces, como los cordones de un zapato.
+
+## El signo cuenta algo más
+
+Si no le quitas el signo, sabes en qué **sentido** van los vértices: positivo, contrario al reloj; negativo, como el reloj. Muchos programas de dibujo y formatos de mapas lo necesitan, y se comprueba con esta suma.
+
+## Cuánto cuesta
+
+`O(n)`, una pasada. Y con coordenadas enteras el doble del área es **entero**: no hay ningún error hasta la división final. Por eso el código suma el doble y divide al acabar.
+
+## Inténtalo
+
+Un jardín con vértices de coordenadas enteras. Hay una maceta en **cada punto entero**. ¿Cuántas quedan dentro, sin contar las del borde?
+
+Contarlas una a una es imposible si el jardín es enorme. En 1899, **Georg Pick** encontró una relación preciosa:
+
+área = dentro + borde ÷ 2 − 1
+
+El área ya la tienes. Los del **borde**: un lado que avanza dx y sube dy pasa por mcd(dx, dy) puntos enteros, contando una de sus puntas. Es el [máximo común divisor](/tecnicas-de-diseno/algoritmos-con-numeros/maximo-comun-divisor).
+
+<Construyelo ejercicio="macetas-de-dentro" pide="Despeja «dentro» y trabaja con el doble del área: dentro = (doble − borde) / 2 + 1. Todo con enteros." />
+
+Compruébalo con un cuadrado de lado 3: área 9, borde 12. Dentro: 9 − 6 + 1 = 4. Dibújalo y cuéntalas.
+
+## Dudas frecuentes
+
+**¿Funciona si el origen está dentro de la figura?** Sí. Entonces todos los triángulos suman y no sobra nada.
+
+**¿Y con entrantes?** También. Lo único que no puede hacer la figura es **cruzarse a sí misma**, como un 8. Un lazo resta al otro.
+
+**¿Y con agujeros?** Área de fuera menos área del agujero.
+
+<Ojo>
+
+**No olvides el último lado**, del último vértice al primero. El código lo resuelve empezando con `a` en el último. Si falta, el resultado parece razonable y está mal.
+
+</Ojo>
+
+## En resumen
+
+- Suma de **productos cruzados**, dividida entre 2.
+- Lo que sobra **se resta solo**.
+- El **signo** dice el sentido de los vértices.

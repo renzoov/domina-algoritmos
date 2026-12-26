@@ -1,0 +1,124 @@
+---
+minutos: 11
+resumen: "LZ77 y después Huffman. Esa pareja se llama DEFLATE, y está en los .zip, en los PNG y en casi cada web que abres."
+preguntas:
+  - pregunta: "¿Qué es DEFLATE?"
+    opciones:
+      - texto: "LZ77 y después Huffman"
+        bien: true
+      - texto: "Un tipo de archivo"
+      - texto: "LZW con otro nombre"
+    explica: "Primero las repeticiones, después las frecuencias."
+  - pregunta: "¿En qué se diferencian zip y gzip?"
+    opciones:
+      - texto: "En el algoritmo"
+      - texto: "En el sobre: zip guarda muchos archivos y gzip, uno"
+        bien: true
+      - texto: "gzip pierde calidad"
+    explica: "Por dentro, los dos suelen usar DEFLATE."
+  - pregunta: "¿Qué pasa al comprimir un JPEG con zip?"
+    opciones:
+      - texto: "Se queda en la mitad"
+      - texto: "Pierde calidad"
+      - texto: "Casi no encoge"
+        bien: true
+    explica: "Ya está comprimido: no quedan repeticiones."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+LZ77 quita trozos repetidos, pero escribe cada pieza con los mismos bits. Huffman ajusta los bits, pero no ve los trozos. A cada uno le falta **justo lo que hace el otro**.
+
+¿Y si se ponen en fila?
+
+## Míralo paso a paso
+
+<Dibujo id="com-deflate" />
+
+## DEFLATE
+
+Phil Katz juntó los dos a principios de los noventa para su programa PKZIP. El método se llama **DEFLATE**:
+
+1. **LZ77**, con ventana de 32 KB y copias de 3 a 258 letras. Salen letras y copias.
+2. **Huffman**, con dos árboles: uno para letras y largos, y otro para distancias.
+
+Lo hace **por bloques**. Cada bloque lleva sus propios códigos, porque lo frecuente al principio de un archivo puede no serlo al final. Si un bloque no encoge, se guarda **tal cual**. Por eso un archivo imposible solo crece unos pocos bytes.
+
+¿Te suenan los **códigos canónicos**? Aquí se usan: de cada código viaja solo su largo. Y esa lista de largos, que tiene muchas repeticiones, se comprime otra vez con rachas y con otro Huffman.
+
+## Cuánto encogen de verdad
+
+He comprimido con gzip, al nivel 9, cinco archivos de unos 100 000 bytes:
+
+| Contenido | Antes | Después | Queda |
+|---|---|---|---|
+| Lecciones de esta web | 100 000 | 33 115 | 33 % |
+| Solo la letra a | 100 000 | **133** | 0,1 % |
+| Letras A, C, G y T al azar | 100 000 | 29 677 | 30 % |
+| Bytes al azar | 100 000 | **100 053** | 100 % |
+| El primero, ya comprimido | 33 115 | 33 148 | 100 % |
+
+Léela despacio, porque está toda la sección ahí:
+
+- **Texto**: se queda en la tercera parte. Solo con Huffman eran 61 334. LZ77 aporta casi la mitad.
+- **Todo igual**: una letra y muchas copias que se pisan.
+- **A, C, G y T**: cuatro letras son 2 bits de 8, el 25 %. La entropía no deja bajar más, y gzip se acerca.
+- **Al azar**: no hay nada que quitar. Crece 53 bytes.
+- **Dos veces**: tampoco. Lo comprimido parece azar.
+
+## El sobre
+
+El mismo DEFLATE viaja en sobres distintos:
+
+| Formato | Qué añade | Dónde |
+|---|---|---|
+| **gzip** | Cabecera, un número de control y el tamaño. **Un** archivo | Webs, Linux |
+| **zip** | Muchos archivos, cada uno por su lado, y un índice al final | .zip, .docx, .xlsx, .jar |
+| **PNG** | Un filtro que guarda diferencias, antes de comprimir | Imágenes |
+
+Dos consecuencias prácticas:
+
+**Un .zip se puede abrir por la mitad.** Con el índice salta al archivo que quieres. En un `.tar.gz` todo es un solo chorro: para llegar al último hay que descomprimir los anteriores. A cambio, suele ocupar menos, porque aprovecha lo que se repite **entre** archivos.
+
+**Un .docx es un .zip.** Cambia la extensión de una copia y ábrelo: verás archivos de texto dentro.
+
+El número de control se llama **CRC-32**. Al descomprimir se vuelve a calcular. Si no coincide, el archivo llegó roto. Detecta accidentes, no trampas: no es un hash seguro.
+
+## Los que vinieron después
+
+- **Brotli**: con un diccionario de palabras frecuentes en la web ya preparado. Comprime más el texto.
+- **Zstandard**: parecido a gzip en tamaño o mejor, y varias veces más rápido.
+- **xz**: lento y muy pequeño. En las lecciones de la tabla se queda en 30 060.
+
+Todos siguen el mismo plan: **primero repeticiones, después frecuencias**.
+
+## En tu lenguaje
+
+No escribas el tuyo para producción. Python trae `gzip` y `zlib`; Node, `node:zlib`; Java, `java.util.zip`; C#, `System.IO.Compression`; Go, `compress/gzip`; PHP, `gzencode`. En Rust se usa la caja `flate2`.
+
+## Inténtalo
+
+Para comparar compresores se habla de cuánto se **ahorra**: de 1000 a 250 es un 75 %.
+
+<Construyelo ejercicio="cuanto-ahorra" pide="Multiplica antes de dividir. Si ha crecido, sale negativo. Y un archivo vacío no ahorra nada: no dividas entre cero." />
+
+## Dudas frecuentes
+
+**¿Merece la pena el nivel 9?** Casi nunca. En la tabla, el texto queda en 33 169 con el nivel 6 y en 33 115 con el 9. Más tiempo para 54 bytes.
+
+**¿Por qué algunas webs no comprimen lo pequeño?** Porque el sobre ocupa. «hola» son 4 bytes, y con gzip, 24.
+
+<Ojo>
+
+**Limita lo que descomprimes.** Un archivo de 10 MB puede contener 10 GB de ceros: es una **bomba zip**, y llena la memoria del servidor. Si aceptas archivos de desconocidos, para al llegar a un máximo. No te fíes del tamaño que diga la cabecera.
+
+</Ojo>
+
+## En resumen
+
+- **DEFLATE** es LZ77 y después Huffman.
+- **zip** y **gzip** son sobres distintos para lo mismo.
+- Lo ya comprimido y lo que es azar **no encogen**.

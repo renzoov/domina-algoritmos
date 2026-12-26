@@ -1,0 +1,99 @@
+%% python
+from collections import Counter
+
+def justo_k_impares(numeros, k):
+    veces, impares, total = Counter({0: 1}), 0, 0
+    for x in numeros:
+        impares += x % 2
+        total += veces[impares - k]         # los principios que dejan justo k en medio
+        veces[impares] += 1
+    return total
+%% javascript
+function justoKImpares(numeros, k) {
+  const comoMucho = (tope) => {
+    let i = 0, impares = 0, total = 0;
+    numeros.forEach((x, j) => {
+      if (x % 2 !== 0) impares++;
+      while (impares > tope) if (numeros[i++] % 2 !== 0) impares--;
+      total += j - i + 1; // los tramos que acaban en j
+    });
+    return total;
+  };
+  return comoMucho(k) - comoMucho(k - 1); // justo k = como mucho k, menos como mucho k − 1
+}
+%% typescript
+function justoKImpares(numeros: number[], k: number): number {
+  const comoMucho = (tope: number): number => {
+    let i = 0, impares = 0, total = 0;
+    numeros.forEach((x, j) => {
+      if (x % 2 !== 0) impares++;
+      while (impares > tope) if (numeros[i++] % 2 !== 0) impares--;
+      total += j - i + 1;                   // los tramos que acaban en j
+    });
+    return total;
+  };
+  return comoMucho(k) - comoMucho(k - 1);   // justo k = como mucho k, menos como mucho k − 1
+}
+%% java
+static int justoKImpares(int[] numeros, int k) {
+    int[] veces = new int[numeros.length + 1];      // cuántos principios tienen tantos impares
+    veces[0] = 1;
+    int impares = 0, total = 0;
+    for (int x : numeros) {
+        if (x % 2 != 0) impares++;
+        if (impares >= k) total += veces[impares - k];  // los que dejan justo k en medio
+        veces[impares]++;
+    }
+    return total;
+}
+%% csharp
+static int JustoKImpares(int[] numeros, int k)
+{
+    var veces = new int[numeros.Length + 1];        // cuántos principios tienen tantos impares
+    veces[0] = 1;
+    int impares = 0, total = 0;
+    foreach (int x in numeros)
+    {
+        if (x % 2 != 0) impares++;
+        if (impares >= k) total += veces[impares - k];  // los que dejan justo k en medio
+        veces[impares]++;
+    }
+    return total;
+}
+%% go
+func justoKImpares(numeros []int, k int) int {
+	veces, impares, total := map[int]int{0: 1}, 0, 0
+	for _, x := range numeros {
+		if x%2 != 0 {
+			impares++
+		}
+		total += veces[impares-k] // los principios que dejan justo k en medio
+		veces[impares]++
+	}
+	return total
+}
+%% rust
+fn justo_k_impares(numeros: &[i32], k: i32) -> i32 {
+    let mut veces = vec![0; numeros.len() + 1]; // cuántos principios tienen tantos impares
+    veces[0] = 1;
+    let (mut impares, mut total) = (0, 0);
+    for x in numeros {
+        impares += (x % 2 != 0) as usize;
+        if let Some(antes) = impares.checked_sub(k as usize) {
+            total += veces[antes];          // los que dejan justo k en medio
+        }
+        veces[impares] += 1;
+    }
+    total
+}
+%% php
+function justoKImpares(array $numeros, int $k): int {
+    $veces = [0 => 1];                      // cuántos principios tienen tantos impares
+    $impares = $total = 0;
+    foreach ($numeros as $x) {
+        if ($x % 2 !== 0) $impares++;
+        $total += $veces[$impares - $k] ?? 0; // los que dejan justo $k en medio
+        $veces[$impares] = ($veces[$impares] ?? 0) + 1;
+    }
+    return $total;
+}

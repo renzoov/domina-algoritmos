@@ -1,0 +1,107 @@
+---
+minutos: 12
+resumen: "Antes de pensar la solución, mira cuánto vale n. Ese número te dice qué algoritmos ni merece la pena intentar."
+preguntas:
+  - pregunta: "n llega a 100.000 y hay un segundo. ¿Qué complejidad buscas?"
+    opciones:
+      - texto: "n²"
+      - texto: "n log n"
+        bien: true
+      - texto: "2ⁿ"
+    explica: "n² serían diez mil millones."
+  - pregunta: "n llega a 18. ¿Qué te está diciendo el enunciado?"
+    opciones:
+      - texto: "Que es fácil"
+      - texto: "Que puedes probar todos los subconjuntos"
+        bien: true
+      - texto: "Que uses búsqueda binaria"
+    explica: "2¹⁸ son 262.144."
+  - pregunta: "Con n hasta 1.000 y q hasta 100.000 preguntas, ¿qué cuesta recorrer todo en cada pregunta?"
+    opciones:
+      - texto: "1.000"
+      - texto: "101.000"
+      - texto: "100 millones"
+        bien: true
+    explica: "Se multiplican. Justo en el límite."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un enunciado dice: «1 ≤ n ≤ 100.000. Tiempo: 1 segundo». Casi todo el mundo lo salta para ir a la historia.
+
+Es al revés: esa línea es **la mejor pista** que te van a dar.
+
+## Míralo paso a paso
+
+<Dibujo id="con-limites" />
+
+## La idea
+
+Una regla sencilla: un segundo da para unos **cien millones** de operaciones simples. Es aproximada, y con eso basta, porque entre una complejidad y la siguiente hay saltos enormes.
+
+Mete n en la fórmula y mira si pasa:
+
+- n = 5.000 con n²: 25 millones. **Pasa.**
+- n = 100.000 con n²: diez mil millones. **No pasa.**
+- n = 100.000 con n log n: 1,7 millones. **Pasa de sobra.**
+
+## El código
+
+<ElCodigo algoritmo="com-limites" />
+
+Dice lo **más lento** que cabe. No tienes que usarlo: si se te ocurre algo más rápido, mejor. Pero si se te ocurre algo así de lento y es fácil, **escríbelo ya**.
+
+## Lo que sugiere cada límite
+
+| n hasta | Cabe | Piensa en |
+|---|---|---|
+| 10 | n! | todas las permutaciones |
+| 20 | 2ⁿ | subconjuntos, [máscaras de bits](/tecnicas-de-diseno/programacion-dinamica-avanzada/con-mascaras-de-bits) |
+| 300 | n³ | [Floyd–Warshall](/grafos/caminos-mas-cortos/floyd-warshall), programación dinámica por tramos |
+| 5.000 | n² | programación dinámica en tabla, todas las parejas |
+| 100.000 | n log n | ordenar, montículo, [búsqueda binaria](/buscar-y-ordenar/busqueda/busqueda-por-la-respuesta) |
+| 10 millones | n | una pasada, dos punteros, contar |
+| mil millones | log n | una fórmula, dividir entre dos |
+
+Con este cuadro, muchas veces sabes **la técnica** antes de entender del todo el problema.
+
+## Los otros límites
+
+- **Varios casos.** «t hasta 10.000 casos, n hasta 100.000.» ¿Mil millones? Mira si pone «la **suma** de todos los n no pasa de 200.000». Casi siempre lo pone.
+- **Los valores.** Si llegan a mil millones, no puedes hacer un arreglo con un puesto por valor. Si llegan a 100, sí: quizá la clave sea contar.
+- **La respuesta.** Suma de 200.000 valores de mil millones: 2 × 10¹⁴. Necesita 64 bits.
+- **La memoria.** Una tabla de 10.000 × 10.000 enteros son **400 MB**. El límite típico es 256.
+
+## Tu lenguaje también cuenta
+
+Los cien millones valen para lenguajes compilados. Un bucle de Python hace unas **diez o veinte** veces menos. En la práctica: calcula con cinco millones, y deja el trabajo pesado a lo que ya viene hecho, como `sorted` o `sum`.
+
+## Inténtalo
+
+Doscientos mil números y un segundo. El doble bucle no cabe.
+
+<Construyelo ejercicio="suma-de-diferencias" pide="Ordena. Al llegar a cada número, todos los de antes son menores: aporta lo que vale por cuántos hay, menos la suma de ellos." />
+
+Con 1, 4, 6: el 4 aporta 4×1 − 1 = 3. El 6 aporta 6×2 − 5 = 7. Total, 10.
+
+## Dudas frecuentes
+
+**¿Y si mi solución queda justo en el límite?** Piensa cuánto hace **de verdad**. n² con la mitad de las parejas y una suma por pareja puede pasar con n = 20.000. Con un mapa dentro, no: un acceso a un mapa cuesta como decenas de sumas.
+
+**¿Los límites pueden engañar?** A veces n es pequeño y la solución buscada es más rápida. No importa: si la tuya cabe, vale.
+
+<Ojo>
+
+**Un paso caro escondido.** `x in lista`, quitar el primer elemento de un arreglo o pegar textos en un bucle son O(n) por dentro. Tu solución «lineal» es en realidad cuadrática.
+
+</Ojo>
+
+## En resumen
+
+- Un segundo ≈ **cien millones** de operaciones.
+- El límite de n **sugiere la técnica**.
+- Mira también casos, **tamaño de la respuesta** y memoria.

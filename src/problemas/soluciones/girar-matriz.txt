@@ -1,0 +1,84 @@
+%% python
+def girar_matriz(matriz):
+    matriz.reverse()                        # de arriba abajo…
+    for f in range(len(matriz)):            # …y después, sobre la diagonal
+        for c in range(f):
+            matriz[f][c], matriz[c][f] = matriz[c][f], matriz[f][c]
+    return matriz
+%% javascript
+function girarMatriz(matriz) {
+  matriz.reverse(); // de arriba abajo…
+  for (let f = 0; f < matriz.length; f++) { // …y después, sobre la diagonal
+    for (let c = 0; c < f; c++) {
+      [matriz[f][c], matriz[c][f]] = [matriz[c][f], matriz[f][c]];
+    }
+  }
+  return matriz;
+}
+%% typescript
+function girarMatriz(matriz: number[][]): number[][] {
+  matriz.reverse();                         // de arriba abajo…
+  for (let f = 0; f < matriz.length; f++) { // …y después, sobre la diagonal
+    for (let c = 0; c < f; c++) {
+      [matriz[f][c], matriz[c][f]] = [matriz[c][f], matriz[f][c]];
+    }
+  }
+  return matriz;
+}
+%% java
+import java.util.*;
+
+static int[][] girarMatriz(int[][] matriz) {
+    Collections.reverse(Arrays.asList(matriz));     // de arriba abajo…
+    for (int f = 0; f < matriz.length; f++)         // …y después, sobre la diagonal
+        for (int c = 0; c < f; c++) {
+            int x = matriz[f][c];
+            matriz[f][c] = matriz[c][f];
+            matriz[c][f] = x;
+        }
+    return matriz;
+}
+%% csharp
+static int[][] GirarMatriz(int[][] matriz)
+{
+    Array.Reverse(matriz);                          // de arriba abajo…
+    for (int f = 0; f < matriz.Length; f++)         // …y después, sobre la diagonal
+        for (int c = 0; c < f; c++)
+            (matriz[f][c], matriz[c][f]) = (matriz[c][f], matriz[f][c]);
+    return matriz;
+}
+%% go
+import "slices"
+
+func girarMatriz(matriz [][]int) [][]int {
+	slices.Reverse(matriz) // de arriba abajo…
+	for f := range matriz { // …y después, sobre la diagonal
+		for c := range f {
+			matriz[f][c], matriz[c][f] = matriz[c][f], matriz[f][c]
+		}
+	}
+	return matriz
+}
+%% rust
+fn girar_matriz(matriz: &[Vec<i32>]) -> Vec<Vec<i32>> {
+    let mut m = matriz.to_vec();
+    m.reverse();                            // de arriba abajo…
+    for f in 0..m.len() {                   // …y después, sobre la diagonal
+        for c in 0..f {
+            let x = m[f][c];
+            m[f][c] = m[c][f];
+            m[c][f] = x;
+        }
+    }
+    m
+}
+%% php
+function girarMatriz(array $matriz): array {
+    $matriz = array_reverse($matriz);       // de arriba abajo…
+    for ($f = 0; $f < count($matriz); $f++) { // …y después, sobre la diagonal
+        for ($c = 0; $c < $f; $c++) {
+            [$matriz[$f][$c], $matriz[$c][$f]] = [$matriz[$c][$f], $matriz[$f][$c]];
+        }
+    }
+    return $matriz;
+}

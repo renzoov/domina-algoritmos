@@ -1,0 +1,121 @@
+---
+minutos: 11
+resumen: "Tantos ceros como unos. El truco es convertir el problema en una suma que vuelve al mismo sitio."
+preguntas:
+  - pregunta: "¿Por qué un cero cuenta como −1?"
+    opciones:
+      - texto: "Para que «tantos como» sea «suma cero»"
+        bien: true
+      - texto: "Porque es menor que uno"
+      - texto: "Para que no haya positivos"
+    explica: "Así se puede usar todo lo de los prefijos."
+  - pregunta: "Buscas el tramo más largo. ¿Qué posición guardas de cada suma?"
+    opciones:
+      - texto: "La última"
+      - texto: "La primera"
+        bien: true
+      - texto: "Todas"
+    explica: "Cuanto antes empiece, más largo será."
+  - pregunta: "¿Y si se pidiera cuántos hay?"
+    opciones:
+      - texto: "La primera posición"
+      - texto: "La última"
+      - texto: "Cuántas veces ha salido cada suma"
+        bien: true
+    explica: "Cada vez es un comienzo distinto."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Unos y ceros: `1 0 1 1 1 0 0`. ¿Cuánto mide el tramo más largo que tiene **tantos ceros como unos**?
+
+Una ventana no sirve: si hay más unos que ceros, ¿encoges o sigues, a ver si vienen ceros? No se sabe. Y no se ve ninguna suma por ningún lado.
+
+## Míralo paso a paso
+
+<Dibujo id="pre-balance" />
+
+## La idea
+
+Cambia cada **0 por −1**. Ahora «tantos ceros como unos» quiere decir «**suma cero**». Y eso ya sabes buscarlo.
+
+Un tramo suma cero cuando lo acumulado **antes** y **después** es lo mismo. Piensa en un paseo: un 1 es un paso arriba, un 0 es un paso abajo. Si dos veces estás a la **misma altura**, entre medias has subido tanto como has bajado.
+
+Así que: guarda **dónde** estuviste por primera vez a cada altura. Si vuelves a ella, mide la distancia.
+
+## El código
+
+<ElCodigo algoritmo="prefijo-mapas" />
+
+| i | Bit | Balance | ¿Ya salió? | Largo |
+|---|---|---|---|---|
+| | | 0 | se apunta en −1 | |
+| 0 | 1 | 1 | no, se apunta | |
+| 1 | 0 | 0 | en −1 | 2 |
+| 2 | 1 | 1 | en 0 | 2 |
+| 3 | 1 | 2 | no, se apunta | |
+| 4 | 1 | 3 | no, se apunta | |
+| 5 | 0 | 2 | en 3 | 2 |
+| 6 | 0 | 1 | en 0 | **6** |
+
+Del 1 al 6: `0 1 1 1 0 0`. Tres y tres.
+
+## Qué se guarda en el mapa
+
+Es la decisión importante, y depende de lo que pidan:
+
+| Piden | Se guarda | Empieza con |
+|---|---|---|
+| **Cuántos** tramos | cuántas veces salió | 0: una vez |
+| El **más largo** | la **primera** posición | 0: en −1 |
+| El **más corto** | la **última** posición | 0: en −1 |
+| Si **existe** alguno | un conjunto | con el 0 |
+
+Para el más largo, si la suma ya está en el mapa **no se cambia**: la primera posición es la que da el tramo más largo. Actualizarla es el error típico.
+
+El −1 inicial es «justo antes de empezar». Con él, un tramo desde el principio hasta i mide `i − (−1) = i + 1`. Sale solo.
+
+## Cuánto cuesta
+
+**`O(n)`** de tiempo y de memoria.
+
+## El arte de traducir
+
+El patrón no está en el código, está en **convertir el enunciado en una suma**:
+
+| Enunciado | Cada elemento vale |
+|---|---|
+| Tantos ceros como unos | +1 y −1 |
+| Tantas letras como cifras | +1 y −1 |
+| Más días buenos que malos | +1 y −1, y se busca suma positiva |
+| Cantidad par de cada vocal | un bit por vocal, con [XOR](/tecnicas-de-diseno/manipulacion-de-bits/xor-y-sus-trucos) |
+
+La última es preciosa. Cada vocal enciende o apaga su bit. Si la máscara se repite, entre medias cada vocal ha salido un número **par** de veces. Es el mismo código, con XOR en vez de suma.
+
+## Inténtalo
+
+<Construyelo ejercicio="tramo-largo-que-suma" pide="Une esta lección con la 58.2: busca suma − k, y guarda la primera posición de cada suma. Si no hay ninguno, devuelve 0." />
+
+Con `1 −1 5 −2 3` y k = 3, los cuatro primeros suman 3.
+
+## Dudas frecuentes
+
+**¿Puedo usar un arreglo en vez de un mapa?** Aquí sí: el balance va de −n a n. Un arreglo de 2n + 1 casillas, sumando n al índice, es más rápido. El mapa es más claro.
+
+**¿Y tres cosas iguales: tantas a como b como c?** Guarda en el mapa **dos** diferencias juntas, a − b y b − c. Si el par se repite, los tres han subido lo mismo.
+
+<Ojo>
+
+**Comprueba cómo compara tu lenguaje las claves compuestas.** En JavaScript, dos listas `[1, 2]` iguales son claves **distintas**. Une los números en un texto, como `"1,2"`.
+
+</Ojo>
+
+## En resumen
+
+- **Traduce** el enunciado a una suma: +1 y −1.
+- Misma suma dos veces: entre medias, **cero**.
+- Más largo, **primera** posición; cuántos, **cuenta**.

@@ -1,0 +1,118 @@
+%% python
+def dos_frutas(arboles):
+    ultimo, i, mejor = {}, 0, 0             # fruta => dónde se vio por última vez
+    for j, fruta in enumerate(arboles):
+        ultimo[fruta] = j
+        if len(ultimo) > 2:                 # sobra la que hace más que no sale
+            vieja = min(ultimo, key=ultimo.get)
+            i = ultimo.pop(vieja) + 1
+        mejor = max(mejor, j - i + 1)
+    return mejor
+%% javascript
+function dosFrutas(arboles) {
+  const cestas = new Map(); // fruta => cuántas llevo en la ventana
+  let i = 0, mejor = 0;
+  arboles.forEach((fruta, j) => {
+    cestas.set(fruta, (cestas.get(fruta) ?? 0) + 1);
+    while (cestas.size > 2) { // tres tipos: se encoge por la izquierda
+      const quita = arboles[i++], n = cestas.get(quita) - 1;
+      if (n === 0) cestas.delete(quita);
+      else cestas.set(quita, n);
+    }
+    mejor = Math.max(mejor, j - i + 1);
+  });
+  return mejor;
+}
+%% typescript
+function dosFrutas(arboles: string[]): number {
+  const cestas = new Map<string, number>(); // fruta => cuántas llevo en la ventana
+  let i = 0, mejor = 0;
+  arboles.forEach((fruta, j) => {
+    cestas.set(fruta, (cestas.get(fruta) ?? 0) + 1);
+    while (cestas.size > 2) {               // tres tipos: se encoge por la izquierda
+      const quita = arboles[i++], n = cestas.get(quita)! - 1;
+      if (n === 0) cestas.delete(quita);
+      else cestas.set(quita, n);
+    }
+    mejor = Math.max(mejor, j - i + 1);
+  });
+  return mejor;
+}
+%% java
+import java.util.*;
+
+static int dosFrutas(String[] arboles) {
+    var cestas = new HashMap<String, Integer>();    // fruta => cuántas llevo en la ventana
+    int i = 0, mejor = 0;
+    for (int j = 0; j < arboles.length; j++) {
+        cestas.merge(arboles[j], 1, Integer::sum);
+        while (cestas.size() > 2)                   // tres tipos: se encoge por la izquierda
+            cestas.computeIfPresent(arboles[i++], (f, n) -> n == 1 ? null : n - 1);  // null la quita
+        mejor = Math.max(mejor, j - i + 1);
+    }
+    return mejor;
+}
+%% csharp
+static int DosFrutas(string[] arboles)
+{
+    var cestas = new Dictionary<string, int>();     // fruta => cuántas llevo en la ventana
+    int i = 0, mejor = 0;
+    for (int j = 0; j < arboles.Length; j++)
+    {
+        cestas[arboles[j]] = cestas.GetValueOrDefault(arboles[j]) + 1;
+        while (cestas.Count > 2)                    // tres tipos: se encoge por la izquierda
+        {
+            string quita = arboles[i++];
+            if (--cestas[quita] == 0) cestas.Remove(quita);
+        }
+        mejor = Math.Max(mejor, j - i + 1);
+    }
+    return mejor;
+}
+%% go
+func dosFrutas(arboles []string) int {
+	cestas := map[string]int{} // fruta => cuántas llevo en la ventana
+	i, mejor := 0, 0
+	for j, fruta := range arboles {
+		cestas[fruta]++
+		for ; len(cestas) > 2; i++ { // tres tipos: se encoge por la izquierda
+			if cestas[arboles[i]]--; cestas[arboles[i]] == 0 {
+				delete(cestas, arboles[i])
+			}
+		}
+		mejor = max(mejor, j-i+1)
+	}
+	return mejor
+}
+%% rust
+use std::collections::HashMap;
+
+fn dos_frutas(arboles: &[&str]) -> usize {
+    let mut ultimo = HashMap::new();        // fruta => dónde se vio por última vez
+    let (mut i, mut mejor) = (0, 0);
+    for (j, fruta) in arboles.iter().enumerate() {
+        ultimo.insert(fruta, j);
+        if ultimo.len() > 2 {               // sobra la que hace más que no sale
+            let (&vieja, &donde) = ultimo.iter().min_by_key(|(_, d)| **d).unwrap();
+            ultimo.remove(vieja);
+            i = donde + 1;
+        }
+        mejor = mejor.max(j + 1 - i);
+    }
+    mejor
+}
+%% php
+function dosFrutas(array $arboles): int {
+    $ultimo = [];                           // fruta => dónde se vio por última vez
+    $i = $mejor = 0;
+    foreach ($arboles as $j => $fruta) {
+        $ultimo[$fruta] = $j;
+        if (count($ultimo) > 2) {           // sobra la que hace más que no sale
+            $vieja = array_search(min($ultimo), $ultimo);
+            $i = $ultimo[$vieja] + 1;
+            unset($ultimo[$vieja]);
+        }
+        $mejor = max($mejor, $j - $i + 1);
+    }
+    return $mejor;
+}

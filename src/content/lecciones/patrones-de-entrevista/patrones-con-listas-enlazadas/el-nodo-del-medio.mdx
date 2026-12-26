@@ -1,0 +1,112 @@
+---
+minutos: 11
+resumen: "Encontrar el medio casi nunca es el final. Es el primer paso para partir, girar y comparar."
+preguntas:
+  - pregunta: "¿Por qué se invierte la segunda mitad?"
+    opciones:
+      - texto: "Para poder recorrerla desde el final"
+        bien: true
+      - texto: "Para ordenarla"
+      - texto: "Para borrarla"
+    explica: "Una lista simple solo va hacia delante."
+  - pregunta: "¿Cuánta memoria extra usa este método?"
+    opciones:
+      - texto: "O(n)"
+      - texto: "O(log n)"
+      - texto: "O(1)"
+        bien: true
+    explica: "Solo se cambian flechas."
+  - pregunta: "Con cinco nodos, ¿dónde se queda el lento?"
+    opciones:
+      - texto: "En el segundo"
+      - texto: "En el tercero"
+        bien: true
+      - texto: "En el cuarto"
+    explica: "El del medio exacto."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+La lista `1 → 2 → 3 → 2 → 1`. ¿Se lee **igual al derecho y al revés**?
+
+Con un arreglo son [dos punteros](/patrones-de-entrevista/dos-punteros/la-idea) desde las puntas. En una lista enlazada no se puede ir hacia atrás.
+
+La salida fácil: copiarla a un arreglo. `O(n)` de memoria. Funciona, y es lo primero que debes decir. La pregunta que sigue es: ¿y **sin copiar**?
+
+## Míralo paso a paso
+
+<Dibujo id="enl-palindromo" />
+
+## La idea
+
+Es una receta con tres piezas que ya conoces:
+
+1. **El medio**, con el [lento y el rápido](/estructuras-lineales/listas-enlazadas/puntero-lento-y-rapido).
+2. **Invertir** la [segunda mitad](/estructuras-lineales/listas-enlazadas/invertir-una-lista).
+3. **Comparar** las dos mitades, avanzando a la vez.
+
+Las preguntas de listas enlazadas casi siempre son esto: piezas pequeñas, una detrás de otra. No busques un truco nuevo; busca **qué piezas** juntar.
+
+## El código
+
+<ElCodigo algoritmo="enlace-palindromo" />
+
+| Parte | Cómo queda |
+|---|---|
+| Al principio | 1 → 2 → 3 → 2 → 1 |
+| El medio | el 3 |
+| Tras invertir | 1 → 2 → **3** ← 2 ← 1 |
+| Comparar | 1 con 1, 2 con 2, 3 con 3 |
+
+En Rust, un nodo con `Box` tiene un solo dueño y no puede haber dos marcadores que lo cambien. Ahí se cuentan los nodos y se corta por la mitad. El resto es igual.
+
+## ¿Cuál es el medio si son pares?
+
+Con cuatro nodos hay dos candidatos: el segundo y el tercero.
+
+| Condición | Con 4 se queda en | Sirve para |
+|---|---|---|
+| `rápido` y `rápido.sig` | el **tercero** | comparar, o «el segundo de los dos» |
+| `rápido.sig` y `rápido.sig.sig` | el **segundo** | cortar: necesitas el anterior |
+
+Para **cortar** la lista en dos hace falta el último nodo de la primera mitad, para quitarle la flecha. Si te quedas en el tercero ya te has pasado. Elegir mal aquí es el fallo más frecuente.
+
+## Cuánto cuesta
+
+Tres pasadas de media lista: **`O(n)`** de tiempo y **`O(1)`** de memoria.
+
+## Has roto la lista
+
+Después de comparar, la segunda mitad **sigue al revés**. Quien te la pasó la va a encontrar cambiada. En un programa de verdad hay que volver a invertirla antes de devolver la respuesta. En una entrevista, **dilo**: «esto modifica la lista; la restauraría invirtiéndola otra vez».
+
+Y al revés: si no puedes modificarla ni un momento, porque otros la están leyendo, usa la copia.
+
+## Inténtalo
+
+Con las mismas tres piezas: recoloca la lista tomando **una de cada punta**. `1 2 3 4 5` pasa a `1 5 2 4 3`.
+
+Parte por el medio, invierte la segunda mitad y, en vez de comparar, **ve alternando** entre las dos.
+
+<Construyelo ejercicio="una-de-cada-punta" pide="Devuelve los valores en el nuevo orden. Se puede hacer copiando, pero prueba las tres piezas: medio, invertir y alternar." />
+
+## Dudas frecuentes
+
+**¿No es más simple contar los nodos?** Sí: una pasada para contar y otra hasta la mitad. También es `O(n)`. Dila sin miedo. Lento y rápido lo hace en una sola pasada, y eso importa si los datos van llegando.
+
+**¿Por qué no usar una pila?** Metes la primera mitad en una pila y comparas al sacar. Correcto, y no rompe la lista. Usa `O(n)` de memoria.
+
+<Ojo>
+
+**Al invertir la segunda mitad, la primera sigue enganchada al nodo del medio.** Aquí viene bien, porque la comparación acaba cuando se acaba la segunda. Si vas a alternar, corta antes: si no, tendrás un ciclo.
+
+</Ojo>
+
+## En resumen
+
+- El medio es un **primer paso**, no la respuesta.
+- **Medio, invertir, juntar**: la receta de media docena de preguntas.
+- Si cambias la lista, **dilo o arréglala**.

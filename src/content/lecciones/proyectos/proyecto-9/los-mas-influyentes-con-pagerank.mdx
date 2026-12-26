@@ -1,0 +1,106 @@
+---
+minutos: 14
+resumen: "Tener muchos seguidores no basta: importa quién te sigue. La idea que ordenó la web, aplicada a personas."
+preguntas:
+  - pregunta: "¿De qué depende la influencia de una persona?"
+    opciones:
+      - texto: "Solo de cuántas la siguen"
+      - texto: "De cuántas la siguen y de lo influyentes que son ellas"
+        bien: true
+      - texto: "De a cuántas sigue"
+    explica: "Por eso hay que calcularla dando vueltas."
+  - pregunta: "¿Qué hace quien no sigue a nadie?"
+    opciones:
+      - texto: "Se queda sus puntos"
+      - texto: "Reparte los suyos entre todas"
+        bien: true
+      - texto: "Desaparece"
+    explica: "Si no, los puntos se irían perdiendo."
+  - pregunta: "¿Para qué sirve el 15 % que se reparte entre todas?"
+    opciones:
+      - texto: "Para que un grupo cerrado no se quede con todos los puntos"
+        bien: true
+      - texto: "Para redondear"
+      - texto: "Para ir más rápido"
+    explica: "Es alguien que se cansa y salta a otro sitio."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+import Parte from '../../../../components/leccion/Parte.astro';
+
+## El problema
+
+¿Quién influye más en el barrio? Lo fácil: contar seguidores. Pero cien cuentas falsas se crean en una tarde. No vale lo mismo que te sigan cien desconocidas que las tres personas a las que escucha todo el mundo.
+
+## La idea
+
+**Eres influyente si te sigue gente influyente.** Parece un círculo sin salida. Se resuelve dando vueltas:
+
+1. Todas empiezan con los mismos puntos.
+2. Cada una **reparte** los suyos, a partes iguales, entre las que sigue.
+3. Repite. Tras unas decenas de vueltas, los números casi no se mueven.
+
+Es [PageRank](/grafos/problemas-clasicos-de-grafos/centralidad-y-pagerank), lo que usó Google para ordenar páginas. Un enlace es seguir a alguien.
+
+## Míralo paso a paso
+
+<Dibujo id="cla-paginas" />
+
+## Dos arreglos necesarios
+
+**Quien no sigue a nadie.** No tendría a quién dar sus puntos y se perderían en cada vuelta. Los reparte entre **todas**. En el barrio le pasa a Mario.
+
+**Los grupos cerrados.** Si Elena y Gema solo se siguen una a otra, los puntos que entran ya no salen. Al final lo tendrían todo. Por eso un **15 %** se reparte siempre entre todas, sigas a quien sigas. Imagina a alguien que va de perfil en perfil y, de vez en cuando, se aburre y salta a uno al azar.
+
+## El código
+
+<Parte proyecto="proyecto-9" parte="influyentes" />
+
+Los puntos suman siempre 1. Es una comprobación barata: súmalos tras cada vuelta. Si se alejan, olvidas a alguien.
+
+## En el programa
+
+<Consola proyecto="proyecto-9" prueba="6-influyentes" />
+
+Elena, 425 de cada mil puntos; Gema, 397. Entre las dos, más del 80 %.
+
+| | Seguidores | Puntos |
+|---|---|---|
+| Elena | 6 | 425 |
+| Gema | 3 | 397 |
+| Julia | 2 | 35 |
+
+Gema tiene la **mitad** de seguidores y casi los mismos puntos. Porque una de ellas es Elena, que solo la sigue a ella y le pasa todo lo suyo. Eso es lo que contar no ve.
+
+## Al llegar Zoe
+
+La orden `amigos zoe ana` añade una persona. No sigue a nadie, y aun así **bajan** los puntos de Elena. El total es siempre 1000 y ahora se reparte entre una más. Los puntos sirven para **comparar** dentro de una red, no entre redes distintas.
+
+## Tu turno
+
+La orden `influyentes n`: puntos sobre 1000, redondeados, de más a menos y con empates por orden alfabético. 50 vueltas y un 15 %. Prueba 6.
+
+Calcula los puntos nuevos **aparte**. Si los vas sumando sobre los viejos, quien reparte después reparte ya con lo que acaba de recibir.
+
+## Para ir más rápido
+
+Con 20.000 personas y 100.000 seguimientos, 50 vueltas tardaron aquí unos 3 segundos en Python y 2 en TypeScript. Casi todo son búsquedas por nombre. Con números en lugar de nombres y arreglos en lugar de diccionarios, baja muchísimo.
+
+Y no hacen falta siempre 50. Para cuando la suma de lo que cambia sea menor que una millonésima.
+
+## Dudas frecuentes
+
+**¿Se puede hacer trampa?** Se intenta desde el primer día: granjas de cuentas que se siguen entre sí. Una defensa: el 15 % se reparte solo entre un grupo de personas **de confianza**. Quien está lejos de ellas, apenas recibe.
+
+<Ojo>
+
+**Influyente no quiere decir de fiar.** El algoritmo solo sabe quién sigue a quién. Si ordenas las noticias por esto, premias lo que más se comparte, que no siempre es lo más cierto.
+
+</Ojo>
+
+## En resumen
+
+- Importa **quién** te sigue, no solo cuántas.
+- Repartir y repetir hasta que **no cambie**.
+- El 15 % y las que no siguen a nadie: sin ellos, **falla**.

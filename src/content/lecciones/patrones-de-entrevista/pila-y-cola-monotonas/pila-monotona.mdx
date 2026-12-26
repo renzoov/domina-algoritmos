@@ -1,0 +1,117 @@
+---
+minutos: 10
+resumen: "Una pila que se mantiene ordenada tirando lo que ya no sirve. Con ella se resuelven problemas que parecen n²."
+preguntas:
+  - pregunta: "¿Qué quiere decir que una pila sea monótona?"
+    opciones:
+      - texto: "Que de abajo arriba sus valores solo bajan, o solo suben"
+        bien: true
+      - texto: "Que tiene un solo tipo de dato"
+      - texto: "Que nunca se vacía"
+    explica: "Se consigue sacando antes de meter."
+  - pregunta: "¿Por qué se puede tirar un edificio tapado?"
+    opciones:
+      - texto: "Porque es bajo"
+      - texto: "Porque nada de lo que venga después le devolverá la vista"
+        bien: true
+      - texto: "Para ahorrar memoria"
+    explica: "Ya no puede ser parte de la respuesta."
+  - pregunta: "Hay un while dentro de un for. ¿Cuánto cuesta?"
+    opciones:
+      - texto: "O(n²)"
+      - texto: "O(n log n)"
+      - texto: "O(n)"
+        bien: true
+    explica: "Cada uno entra una vez y sale una vez como mucho."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Cinco edificios en fila, de 3, 5, 2, 4 y 1 pisos. El mar está a la **derecha**. ¿Cuáles lo ven? Uno lo ve si no tiene delante ninguno igual o más alto.
+
+Directo: para cada edificio, mira todos los que tiene delante. `O(n²)`.
+
+## Míralo paso a paso
+
+<Dibujo id="mon-vista" />
+
+## La idea
+
+Recorre de izquierda a derecha y guarda los que ven el mar **de momento**.
+
+Llega el de 5 pisos. El de 3, que estaba detrás, **deja de verlo**. Y para siempre: da igual lo que se construya después. Se tira y no se vuelve a pensar en él.
+
+Los que quedan van siempre **de más alto a más bajo**. Si alguno fuera más bajo que el siguiente, el siguiente lo taparía, y ya se habría tirado.
+
+Por eso solo hay que mirar **el último**. Si el nuevo no tapa al último, que es el más bajo, no tapa a ninguno. Eso es una **pila**.
+
+## El código
+
+<ElCodigo algoritmo="monotona-vista" />
+
+| Llega | Saca | Pila (alturas) |
+|---|---|---|
+| 3 | | 3 |
+| 5 | 3 | 5 |
+| 2 | | 5 2 |
+| 4 | 2 | 5 4 |
+| 1 | | **5 4 1** |
+
+Lo ven los de las posiciones 1, 3 y 4.
+
+## La plantilla
+
+```
+para cada i:
+    mientras la pila no esté vacía y el de arriba PIERDA contra xs[i]:
+        sacarlo          ← aquí se sabe algo de él
+    meter i              ← aquí se sabe algo de i
+```
+
+Los problemas de esta sección cambian solo dos cosas: **quién pierde** y **qué se apunta** al sacar o al meter.
+
+- Al **sacar**: el nuevo es el primero que le gana al que sale. «El siguiente mayor.»
+- Al **meter**: el que queda debajo es el último que le gana al nuevo. «El anterior mayor.»
+
+## Cuánto cuesta
+
+El `while` puede sacar muchos de golpe. Pero cada edificio **entra una vez** y sale **una vez como mucho**. En total, 2n operaciones: **`O(n)`**. Es la misma cuenta que en la [pila con operación múltiple](/fundamentos-y-analisis/analisis-amortizado/la-pila-con-operacion-multiple).
+
+## Posiciones, no valores
+
+La pila guarda **índices**. Con el índice tienes el valor, `xs[i]`, y además puedes medir distancias. Con el valor solo, no. Guarda siempre índices, aunque el problema no los pida.
+
+## Cómo reconocerlo
+
+- «El **siguiente** mayor», «el **anterior** menor».
+- «Cuántos días hasta…», «quién tapa a quién».
+- «Rectángulo» bajo unas barras.
+- Llegan cosas nuevas que hacen **inútiles** a las anteriores.
+
+## Inténtalo
+
+Rocas en el espacio. Las positivas van a la derecha y las negativas, a la izquierda. Al chocar, se rompe la pequeña.
+
+<Construyelo ejercicio="asteroides" pide="La pila guarda las que siguen vivas. Solo hay choque si la de arriba va a la derecha y la nueva, a la izquierda. La nueva puede romper varias." />
+
+## Dudas frecuentes
+
+**¿Creciente o decreciente?** No memorices nombres: la gente los usa al revés. Pregúntate **a quién echa el nuevo**. Si echa a los menores, dentro quedan los mayores.
+
+**¿Con iguales, se saca o no?** Depende del enunciado. Aquí uno igual de alto tapa, así que `<=`. Decídelo con un ejemplo de dos iguales.
+
+<Ojo>
+
+**Comprueba que la pila no esté vacía antes de mirar arriba.** Y en ese orden: `pila and alturas[...]`. Al revés, falla con el primer elemento.
+
+</Ojo>
+
+## En resumen
+
+- Antes de meter, **saca a los que pierden**.
+- Lo que se saca no vuelve a importar.
+- Cada uno entra y sale una vez: **`O(n)`**.

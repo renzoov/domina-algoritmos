@@ -1,0 +1,108 @@
+---
+minutos: 10
+resumen: "El menor y el mayor. Si falta, sube el menor; si sobra, baja el mayor. Y por qué nunca te saltas la buena."
+preguntas:
+  - pregunta: "Si la suma se queda corta, ¿qué se descarta?"
+    opciones:
+      - texto: "El menor de los dos"
+        bien: true
+      - texto: "El mayor de los dos"
+      - texto: "Los dos"
+    explica: "Ni con el mayor disponible llega: no sirve con nadie."
+  - pregunta: "¿Y si la lista no está ordenada y piden posiciones?"
+    opciones:
+      - texto: "Dos punteros igualmente"
+      - texto: "Un mapa con lo que ya has visto"
+        bien: true
+      - texto: "No se puede"
+    explica: "Al ordenar se pierden las posiciones originales."
+  - pregunta: "¿Cuánta memoria extra usa esta solución?"
+    opciones:
+      - texto: "O(n)"
+      - texto: "O(log n)"
+      - texto: "O(1)"
+        bien: true
+    explica: "Solo dos índices."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Precios ordenados: `1 3 4 6 8 11`. Tienes un vale de **10** y quieres gastarlo justo en dos productos. ¿Cuáles?
+
+Probar todas las parejas es `O(n²)`. Con [un mapa](/estructuras-lineales/tablas-hash/conjuntos-y-mapas) baja a `O(n)`, a cambio de memoria. Pero hay algo que ninguna de las dos usa: **están ordenados**.
+
+## Míralo paso a paso
+
+<Dibujo id="dos-pareja" />
+
+## La idea
+
+Empieza con el **menor** y el **mayor**: 1 + 11 = 12. Sobra.
+
+El 11, con el más pequeño que hay, ya se pasa. Con cualquier otro se pasará más. Así que el **11 no sirve con nadie**: fuera.
+
+Ahora 1 + 8 = 9. Falta. El 1, con el mayor que queda, no llega. Con cualquier otro llegará menos. El **1 no sirve con nadie**: fuera.
+
+Cada suma descarta un número **para siempre**.
+
+## El código
+
+<ElCodigo algoritmo="dos-pareja" />
+
+| i | j | Suma | Qué pasa |
+|---|---|---|---|
+| 0 (1) | 5 (11) | 12 | Sobra: fuera el 11 |
+| 0 (1) | 4 (8) | 9 | Falta: fuera el 1 |
+| 1 (3) | 4 (8) | 11 | Sobra: fuera el 8 |
+| 1 (3) | 3 (6) | 9 | Falta: fuera el 3 |
+| 2 (4) | 3 (6) | **10** | ¡Encontrada! |
+
+Cinco sumas, en vez de las 15 parejas posibles.
+
+## Por qué no se salta la buena
+
+Es la pregunta que te harán en la entrevista. La respuesta es un [invariante](/fundamentos-y-analisis/demostrar-que-un-algoritmo-funciona/invariantes-de-bucle): **si existe una pareja, está entre i y j**.
+
+Al empezar es verdad: están todos. Y cada paso solo quita un número del que hemos demostrado que no puede formar parte de ninguna pareja de las que quedan. Así que sigue siendo verdad hasta el final.
+
+## Cuánto cuesta
+
+Cada vuelta quita uno: **`O(n)`** de tiempo y **`O(1)`** de memoria.
+
+| Situación | Mejor opción |
+|---|---|
+| Ordenada | **Dos punteros**: O(n), sin memoria |
+| Sin ordenar, piden **posiciones** | Mapa: O(n), con memoria |
+| Sin ordenar, piden **los valores** o si existe | Las dos valen. Ordenar cuesta O(n log n) |
+
+## Contar parejas de golpe
+
+Una variante frecuente: ¿**cuántas** parejas suman **como mucho** 10? No hace falta contarlas de una en una.
+
+Si el de la izquierda cabe con el de la derecha, cabe con **todos los que hay entre medias**, que son más baratos. Son `j − i` parejas de una vez. Las sumas y avanzas `i`.
+
+<Construyelo ejercicio="cuantas-parejas-caben" pide="Si la pareja cabe, suma j − i y avanza i. Si no cabe, retrocede j." />
+
+Con `2 3 5 8 9` y 10: 2+9 no; 2+8 sí, y con él 2+5 y 2+3: tres. Después 3+8 no; 3+5 sí: una. Total, 4.
+
+## Dudas frecuentes
+
+**¿Y si hay repetidos?** Para encontrar una pareja, no molestan. Para listar todas sin repetir, hay que saltar los iguales: lo harás con los tríos.
+
+**¿Puedo usar el mismo número dos veces?** Con `i < j`, no. Si el problema lo permite, usa `i <= j`.
+
+<Ojo>
+
+**La suma puede desbordarse.** En Java, C#, Go y Rust, dos enteros de 32 bits muy grandes pueden dar una suma que no cabe. Si los datos lo permiten, suma con 64 bits.
+
+</Ojo>
+
+## En resumen
+
+- Falta: sube el **menor**. Sobra: baja el **mayor**.
+- Cada suma descarta un número **para siempre**.
+- Ordenada, `O(n)` y sin memoria. Sin ordenar y con posiciones, **mapa**.

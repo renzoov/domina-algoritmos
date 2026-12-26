@@ -1,0 +1,112 @@
+---
+minutos: 12
+resumen: "Un proyecto entero: escribes tú las estructuras que siempre has usado hechas. Primero, el lenguaje, los archivos y cómo se trabaja."
+preguntas:
+  - pregunta: "¿Qué contiene lo que te descargas?"
+    opciones:
+      - texto: "La solución y nada más"
+      - texto: "Un programa que ya lee las órdenes, pruebas y la forma de pasarlas"
+        bien: true
+      - texto: "Un instalador"
+    explica: "Solo faltan las funciones, que son la parte interesante."
+  - pregunta: "¿Por qué se comunica por texto?"
+    opciones:
+      - texto: "Porque así las mismas pruebas sirven en los ocho lenguajes"
+        bien: true
+      - texto: "Porque es más rápido"
+      - texto: "Porque no hay ventanas en Python"
+    explica: "Entra texto, sale texto: se puede comparar."
+  - pregunta: "¿Qué lenguaje te conviene?"
+    opciones:
+      - texto: "El que quieras dominar"
+        bien: true
+      - texto: "El más rápido"
+      - texto: "El que tenga menos estructuras hechas"
+    explica: "El proyecto es el mismo en todos."
+---
+import Consola from '../../../../components/graficos/Consola.astro';
+import Descarga from '../../../../components/leccion/Descarga.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## Qué vas a construir
+
+Has usado cientos de veces la lista y el diccionario de tu lenguaje. En este proyecto los **escribes tú**: cinco estructuras en un solo programa.
+
+1. Un arreglo dinámico.
+2. Una lista doble.
+3. Una tabla hash.
+4. Un montículo.
+5. Un árbol de búsqueda que se equilibra solo.
+
+Al final las enfrentas a las de tu lenguaje: primero para ver si **aciertan** lo mismo, y después para ver cuánto **tardan**.
+
+## Descárgalo
+
+<Descarga proyecto="proyecto-1" />
+
+El botón baja la versión del lenguaje que tengas elegido arriba. Dentro hay:
+
+| Archivo | Qué es |
+|---|---|
+| `principal` | el programa. Es el único que tocas |
+| `pruebas/` | qué entra y qué debe salir |
+| `probar.sh`, `probar.ps1` | pasan todas las pruebas |
+| `LEEME.md` | cómo se ejecuta y la lista de órdenes |
+| `solucion/` | en Python, TypeScript y Java. No la abras todavía |
+
+## Míralo funcionando
+
+El programa lee **órdenes**, una por línea, y contesta. Así se ve cuando está acabado:
+
+<Consola proyecto="proyecto-1" prueba="1-arreglo" />
+
+Es un arreglo que empieza con 4 casillas y al quinto dato pasa a 8.
+
+## Por qué con texto
+
+Podrías tener una pantalla con botones. Pero el texto tiene una ventaja enorme: se puede **guardar y comparar**. La prueba es un archivo con lo que entra y otro con lo que debe salir. Da igual que escribas en Rust o en PHP: las pruebas son las mismas.
+
+Además, el programa que lee las órdenes ya está hecho. Verás una función por orden que contesta «falta»:
+
+```text
+orden_arreglo(args)  →  "falta: arreglo"
+```
+
+`args` son las palabras que vienen después: con `arreglo agrega 3 9`, son `agrega`, `3` y `9`. Lo que devuelves se escribe. Si no hay nada que decir, devuelve un texto vacío.
+
+## Elegir el lenguaje
+
+- **El que ya usas**: aprenderás cómo son por dentro las estructuras que tocas cada día.
+- **Uno nuevo**: un proyecto pequeño y con pruebas es la mejor forma de estrenarlo.
+
+Una advertencia. En **Rust**, la lista doble y el árbol son la parte difícil, porque dos nodos que se apuntan el uno al otro no encajan con sus reglas. La salida es guardar los nodos en un `Vec` y apuntar con **posiciones** en lugar de referencias.
+
+## El ritmo
+
+Una estructura por sesión:
+
+1. Lee la lección y cierra la página.
+2. Escríbela.
+3. Pasa **solo** su prueba: `sh probar.sh 1`.
+4. Si falla, mira la primera línea distinta. Solo esa.
+5. Cuando pase, compara con la solución.
+
+## Dudas frecuentes
+
+**¿Tengo que hacerlo en orden?** El arreglo primero, porque la tabla y el montículo se apoyan en él. Los demás, como quieras.
+
+**¿Puedo usar la lista de mi lenguaje dentro del arreglo dinámico?** Ahí está la trampa. Usa solo casillas de tamaño fijo. En Python, crea la lista con `[None] * 4` y no llames nunca a `append`.
+
+**¿Y si no me sale?** Vuelve a la lección donde se explicó. En cada parte tienes el enlace.
+
+<Ojo>
+
+**Escribe algo que funcione antes de escribirlo bonito.** La prueba en verde primero; ordenar, después. Con la prueba puesta, ordenar no da miedo.
+
+</Ojo>
+
+## En resumen
+
+- Cinco estructuras tuyas en un programa que lee **órdenes**.
+- Las mismas **pruebas** para los ocho lenguajes.
+- Una por sesión: leer, cerrar, escribir, probar.

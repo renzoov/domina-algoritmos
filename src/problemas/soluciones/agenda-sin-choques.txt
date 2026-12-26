@@ -1,0 +1,137 @@
+%% python
+from bisect import bisect_left, insort
+
+def agenda(citas):
+    aceptadas, salida = [], []              # siempre en orden de inicio
+    for a, b in citas:
+        i = bisect_left(aceptadas, (a, b))
+        # Solo puede chocar con la de antes y con la de después
+        libre = (i == 0 or aceptadas[i - 1][1] <= a) and (i == len(aceptadas) or b <= aceptadas[i][0])
+        if libre:
+            insort(aceptadas, (a, b))
+        salida.append(libre)
+    return salida
+%% javascript
+function agenda(citas) {
+  const aceptadas = []; // siempre en orden de inicio
+  return citas.map(([a, b]) => {
+    let i = 0, j = aceptadas.length;
+    while (i < j) { // la primera que empieza en a o después
+      const m = (i + j) >> 1;
+      if (aceptadas[m][0] < a) i = m + 1;
+      else j = m;
+    }
+    // Solo puede chocar con la de antes y con la de después
+    const libre = (i === 0 || aceptadas[i - 1][1] <= a) && (i === aceptadas.length || b <= aceptadas[i][0]);
+    if (libre) aceptadas.splice(i, 0, [a, b]);
+    return libre;
+  });
+}
+%% typescript
+function agenda(citas: number[][]): boolean[] {
+  const aceptadas: number[][] = [];         // siempre en orden de inicio
+  return citas.map(([a, b]) => {
+    let i = 0, j = aceptadas.length;
+    while (i < j) {                         // la primera que empieza en a o después
+      const m = (i + j) >> 1;
+      if (aceptadas[m][0] < a) i = m + 1;
+      else j = m;
+    }
+    // Solo puede chocar con la de antes y con la de después
+    const libre = (i === 0 || aceptadas[i - 1][1] <= a) && (i === aceptadas.length || b <= aceptadas[i][0]);
+    if (libre) aceptadas.splice(i, 0, [a, b]);
+    return libre;
+  });
+}
+%% java
+import java.util.*;
+
+static List<Boolean> agenda(int[][] citas) {
+    var aceptadas = new TreeMap<Integer, Integer>();    // inicio => fin, en orden
+    var salida = new ArrayList<Boolean>();
+    for (int[] c : citas) {
+        var antes = aceptadas.lowerEntry(c[0]);
+        var despues = aceptadas.ceilingEntry(c[0]);
+        // Solo puede chocar con la de antes y con la de después
+        boolean libre = (antes == null || antes.getValue() <= c[0]) && (despues == null || c[1] <= despues.getKey());
+        if (libre) aceptadas.put(c[0], c[1]);
+        salida.add(libre);
+    }
+    return salida;
+}
+%% csharp
+static bool[] Agenda(int[][] citas)
+{
+    var aceptadas = new SortedList<int, int>();     // inicio => fin, en orden
+    return citas.Select(c =>
+    {
+        int i = 0, j = aceptadas.Count;
+        while (i < j)                               // la primera que empieza en c[0] o después
+        {
+            int m = (i + j) / 2;
+            if (aceptadas.GetKeyAtIndex(m) < c[0]) i = m + 1;
+            else j = m;
+        }
+        // Solo puede chocar con la de antes y con la de después
+        bool libre = (i == 0 || aceptadas.GetValueAtIndex(i - 1) <= c[0])
+            && (i == aceptadas.Count || c[1] <= aceptadas.GetKeyAtIndex(i));
+        if (libre) aceptadas.Add(c[0], c[1]);
+        return libre;
+    }).ToArray();
+}
+%% go
+import (
+	"slices"
+	"sort"
+)
+
+func agenda(citas [][]int) []bool {
+	aceptadas, salida := [][]int{}, []bool{} // siempre en orden de inicio
+	for _, c := range citas {
+		i := sort.Search(len(aceptadas), func(i int) bool { return aceptadas[i][0] >= c[0] })
+		// Solo puede chocar con la de antes y con la de después
+		libre := (i == 0 || aceptadas[i-1][1] <= c[0]) && (i == len(aceptadas) || c[1] <= aceptadas[i][0])
+		if libre {
+			aceptadas = slices.Insert(aceptadas, i, c)
+		}
+		salida = append(salida, libre)
+	}
+	return salida
+}
+%% rust
+use std::collections::BTreeMap;
+
+fn agenda(citas: &[Vec<i32>]) -> Vec<bool> {
+    let mut aceptadas = BTreeMap::new();    // inicio => fin, en orden
+    citas
+        .iter()
+        .map(|c| {
+            let (a, b) = (c[0], c[1]);
+            // La última que empieza antes de que esta acabe: si ya terminó, no choca ninguna
+            let libre = aceptadas.range(..b).next_back().is_none_or(|(_, &fin)| fin <= a);
+            if libre {
+                aceptadas.insert(a, b);
+            }
+            libre
+        })
+        .collect()
+}
+%% php
+function agenda(array $citas): array {
+    $aceptadas = [];                        // siempre en orden de inicio
+    $salida = [];
+    foreach ($citas as [$a, $b]) {
+        $i = 0;
+        $j = count($aceptadas);
+        while ($i < $j) {                   // la primera que empieza en $a o después
+            $m = intdiv($i + $j, 2);
+            if ($aceptadas[$m][0] < $a) $i = $m + 1;
+            else $j = $m;
+        }
+        // Solo puede chocar con la de antes y con la de después
+        $libre = ($i === 0 || $aceptadas[$i - 1][1] <= $a) && ($i === count($aceptadas) || $b <= $aceptadas[$i][0]);
+        if ($libre) array_splice($aceptadas, $i, 0, [[$a, $b]]);
+        $salida[] = $libre;
+    }
+    return $salida;
+}

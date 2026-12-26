@@ -1,0 +1,16 @@
+{
+  "titulo": "Rutas en el mapa de tu ciudad",
+  "resumen": "Lee calles de verdad de OpenStreetMap, encuentra el camino más corto con Dijkstra y con A*, y dibuja la ruta en el mapa.",
+  "ordenes": [
+    { "nombre": "carga", "uso": "carga archivo.osm", "que": "lee las calles de un archivo de OpenStreetMap y contesta cuántas hay" },
+    { "nombre": "metros", "uso": "metros a b", "que": "metros en línea recta entre dos cruces, hacia arriba" },
+    { "nombre": "vecinos", "uso": "vecinos a", "que": "a qué cruces se llega desde a, con metros y calle, en orden de número" },
+    { "nombre": "estado", "uso": "estado", "que": "cuántos cruces y cuántos tramos con sentido tiene el grafo" },
+    { "nombre": "cerca", "uso": "cerca latitud longitud", "que": "el cruce más cercano a un punto y a cuántos metros está" },
+    { "nombre": "ruta", "uso": "ruta a b", "que": "el camino más corto con Dijkstra: metros, cruces mirados, camino y calles" },
+    { "nombre": "rapida", "uso": "rapida a b", "que": "lo mismo con A*" },
+    { "nombre": "compara", "uso": "compara semilla n", "que": "en una ciudad inventada de n por n, cruces mirados de media por cada uno" },
+    { "nombre": "mide", "uso": "mide semilla n", "que": "lo mismo, con tiempos" },
+    { "nombre": "svg", "uso": "svg a b", "que": "el mapa con la ruta marcada, como imagen SVG" }
+  ]
+}

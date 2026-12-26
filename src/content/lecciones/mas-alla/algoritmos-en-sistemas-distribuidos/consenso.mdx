@@ -1,0 +1,116 @@
+---
+minutos: 14
+resumen: "Cinco máquinas tienen que ponerse de acuerdo aunque dos fallen. El secreto es la mayoría: dos mayorías siempre comparten a alguien."
+preguntas:
+  - pregunta: "Con 5 servidores, ¿cuántos pueden caer sin que se pare?"
+    opciones:
+      - texto: "1"
+      - texto: "2"
+        bien: true
+      - texto: "4"
+    explica: "Quedan 3, que son mayoría."
+  - pregunta: "¿Por qué no se usan 4 servidores en vez de 3?"
+    opciones:
+      - texto: "Porque aguanta los mismos fallos: uno"
+        bien: true
+      - texto: "Porque es más caro"
+      - texto: "Porque no funciona"
+    explica: "La mayoría de 4 es 3: solo puede faltar uno, igual que con 3."
+  - pregunta: "Un apunte lo tienen 3 de 5. ¿Se puede perder si caen dos cualesquiera?"
+    opciones:
+      - texto: "Sí"
+      - texto: "No: al menos uno de los que quedan lo tiene"
+        bien: true
+      - texto: "Depende de cuáles"
+    explica: "Y nadie sin él puede ganar la elección."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Un banco guarda tu saldo en **cinco** máquinas, por si alguna falla. Sacas dinero. ¿Y si tres se enteran y dos no? ¿Y si se corta el cable entre ellas y cada grupo sigue por su cuenta? Podrías sacar el mismo dinero **dos veces**.
+
+Hace falta que todas estén de acuerdo en **qué pasó y en qué orden**, aunque algunas se apaguen y los mensajes se pierdan.
+
+## Míralo paso a paso
+
+<Dibujo id="dst-consenso" />
+
+## La idea
+
+Cada máquina lleva el **mismo cuaderno** de apuntes. Si todas anotan lo mismo en el mismo orden, todas llegan al mismo saldo. Se organizan así:
+
+1. **Un líder.** Solo él acepta apuntes nuevos. Los envía a los demás.
+2. **Mayoría.** Un apunte es **definitivo** cuando lo tiene más de la mitad. Solo entonces se contesta «hecho».
+3. **Si el líder cae**, alguien se presenta a la elección. Gana con los votos de más de la mitad.
+4. **Nadie vota a quien sabe menos que él.** Esto es lo que protege los datos.
+
+## Por qué la mayoría
+
+En un grupo de 5, dos mayorías son 3 y 3. Suman 6: **alguien está en las dos**.
+
+- El apunte definitivo lo tienen 3.
+- El nuevo líder necesita 3 votos.
+- Al menos uno de sus votantes **tiene el apunte**, y no vota a quien no lo tenga.
+
+Conclusión: el nuevo líder **tiene todos los apuntes definitivos**. No se pierde nada que ya se hubiera confirmado.
+
+Y si la red se parte en 3 y 2, el grupo de 2 no llega a la mayoría. Se queda parado. Molesto, pero **nunca** hay dos líderes decidiendo cosas distintas.
+
+## El código
+
+Las dos decisiones centrales: quién gana y qué es definitivo.
+
+<ElCodigo algoritmo="distri-consenso" />
+
+Con 5, 5, 4, 3 y 3 apuntes:
+
+- Quien tiene **5** consigue los cinco votos.
+- Quien tiene **3** solo convence a los dos que tienen 3. Pierde.
+- De mayor a menor, el del **medio** es 4: tres máquinas tienen al menos 4 apuntes. Esos son los definitivos.
+
+Es una versión muy reducida. La de verdad lleva **turnos** numerados: cada elección abre uno nuevo, nadie vota dos veces en el mismo turno y un líder antiguo que despierta descubre que ya no manda. También compara el turno de los apuntes, no solo cuántos son.
+
+## Cuántas máquinas
+
+| Total | Mayoría | Pueden fallar |
+|---|---|---|
+| 3 | 2 | 1 |
+| 4 | 3 | 1 |
+| 5 | 3 | 2 |
+| 7 | 4 | 3 |
+
+Por eso casi siempre son **impares**: el cuarto no aporta nada. Más de siete, casi nunca: cada apunte espera a más máquinas.
+
+## De dónde viene
+
+**Paxos**, de Leslie Lamport, resolvió esto a finales de los ochenta. Tenía fama de incomprensible. En 2014, **Diego Ongaro** y **John Ousterhout** publicaron **Raft**, pensado para que se entendiera. Es el que has visto aquí. Está en etcd, la memoria de Kubernetes, y en muchas bases de datos.
+
+En 1985, Fischer, Lynch y Paterson demostraron un límite: si los mensajes pueden tardar cualquier tiempo, **ningún** método garantiza acabar siempre, aunque falle una sola máquina. En la práctica se resuelve con plazos de espera al azar, para que no se presenten dos a la vez una y otra vez.
+
+## Inténtalo
+
+La red se ha partido. ¿Qué grupo puede seguir?
+
+<Construyelo ejercicio="cuantos-pueden-caer" pide="Más de la mitad del total, no de los que quedan encendidos. Multiplica por 2 y compara." />
+
+## Dudas frecuentes
+
+**¿Por qué cuenta el total y no los encendidos?** Porque desde dentro no se distingue «está apagado» de «no me llega la red». Si cada mitad creyera que la otra está apagada, habría dos líderes.
+
+**¿Y si una máquina miente?** Aquí se supone que fallan, pero no engañan. Con mentirosas hace falta otro tipo de consenso, llamado **bizantino**, y más máquinas: para aguantar 1 tramposa, 4 en total.
+
+<Ojo>
+
+**No lo escribas tú para algo serio.** Los errores aparecen solo en combinaciones rarísimas de cortes y apagones. Entiéndelo, y usa uno probado durante años.
+
+</Ojo>
+
+## En resumen
+
+- Definitivo es lo que tiene **la mayoría**.
+- Dos mayorías siempre **comparten a alguien**: nada se pierde.
+- Sin mayoría, mejor **parar** que decidir dos cosas distintas.

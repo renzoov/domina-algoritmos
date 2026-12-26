@@ -1,0 +1,117 @@
+---
+minutos: 13
+resumen: "Para cada barra, hasta dónde llega por cada lado. La pila lo da todo en el momento de sacarla."
+preguntas:
+  - pregunta: "¿Qué limita el rectángulo de una barra?"
+    opciones:
+      - texto: "La primera más baja a cada lado"
+        bien: true
+      - texto: "La más alta de la lista"
+      - texto: "El final de la lista"
+    explica: "Puede extenderse mientras las demás sean al menos tan altas."
+  - pregunta: "¿Cuándo se calcula el rectángulo de una barra?"
+    opciones:
+      - texto: "Al meterla en la pila"
+      - texto: "Al sacarla, porque ha llegado una más baja"
+        bien: true
+      - texto: "Al final"
+    explica: "En ese momento se conocen sus dos límites."
+  - pregunta: "¿Para qué sirve la barra de altura 0 del final?"
+    opciones:
+      - texto: "Para sacar todas las que queden"
+        bien: true
+      - texto: "Para que no falle con la lista vacía"
+      - texto: "Para el ancho"
+    explica: "Sin ella habría que repetir el código después del ciclo."
+---
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+import ElCodigo from '../../../../components/leccion/ElCodigo.astro';
+import Ojo from '../../../../components/leccion/Ojo.astro';
+
+## El problema
+
+Seis barras pegadas, de alturas `2 4 5 3 1 4`. ¿Cuál es el **rectángulo más grande** que cabe dentro del dibujo?
+
+Tiene fama de ser uno de los difíciles. Con la pregunta correcta, no lo es tanto.
+
+## Míralo paso a paso
+
+<Dibujo id="mon-rectangulo" />
+
+## La idea
+
+El rectángulo más grande tiene que tener **la altura justa de alguna barra**. Si no, se podría subir un poco más. Así que basta con preguntar, para cada barra: «si el rectángulo tiene **tu** altura, ¿hasta dónde se extiende?».
+
+Llega hasta la primera **más baja** por la izquierda y la primera **más baja** por la derecha. ¡Anterior menor y siguiente menor! Los dos salen de una pila.
+
+La pila guarda barras **de más baja a más alta**. Cuando llega una más baja que la de arriba:
+
+- La de arriba **ya no puede seguir** a la derecha. La nueva es su límite derecho.
+- La que queda **debajo** de ella en la pila es su límite izquierdo.
+
+En el momento de sacarla se sabe todo.
+
+## El código
+
+<ElCodigo algoritmo="monotona-rectangulo" />
+
+| i | Llega | Sale | Va de | Alto × ancho |
+|---|---|---|---|---|
+| 0, 1, 2 | 2, 4, 5 | | | |
+| 3 | 3 | la de 5 | 2 a 2 | 5 × 1 = 5 |
+| | | la de 4 | 1 a 2 | 4 × 2 = 8 |
+| 4 | 1 | la de 3 | 1 a 3 | 3 × 3 = **9** |
+| | | la de 2 | 0 a 3 | 2 × 4 = 8 |
+| 6 | fin (0) | la de 4 | 5 a 5 | 4 × 1 = 4 |
+| | | la de 1 | 0 a 5 | 1 × 6 = 6 |
+
+## El detalle que cuesta ver
+
+Mira la barra de 3. Está en la posición 3, pero su rectángulo empieza en la **1**. ¿Por qué?
+
+Las de 4 y 5 estaban antes y **ya salieron**, porque eran más altas. El 3 cabe por debajo de ellas. Al sacarla, arriba de la pila queda la de 2, en la posición 0. Así que empieza en 0 + 1 = **1**.
+
+**El límite izquierdo no es la barra de al lado, es la que queda en la pila.** Y si la pila está vacía, no hay ninguna más baja: llega hasta el principio.
+
+## El cero del final
+
+Al acabar la lista pueden quedar barras en la pila. Todavía no se ha calculado su rectángulo. En vez de repetir el código, se añade una barra de altura **0**: es más baja que todas y las saca. Un **centinela**, como en las [listas enlazadas](/estructuras-lineales/listas-enlazadas/nodo-centinela).
+
+## Cuánto cuesta
+
+Cada barra entra y sale una vez: **`O(n)`**. Mirar a los dos lados desde cada una sería `O(n²)`.
+
+## En una matriz
+
+Problema siguiente: en una cuadrícula de ceros y unos, el rectángulo más grande **de unos**.
+
+Fila a fila, cuenta cuántos unos seguidos hay hacia arriba en cada columna. Eso son **barras**. En cada fila, resuelve el problema de esta lección. `O(filas × columnas)`. Otra vez, aplastar una dimensión.
+
+## Inténtalo
+
+La misma pregunta sirve para **sumar**. Toma todos los tramos de una lista y suma el menor de cada uno. En vez de recorrer tramos, pregunta: ¿en **cuántos tramos** es este número el menor?
+
+Si puede extenderse `a` sitios a la izquierda y `b` a la derecha, contándose, son `a × b` tramos.
+
+<Construyelo ejercicio="suma-de-minimos" pide="Calcula los dos límites de cada número y suma número × a × b. Con iguales, usa menor estricto por un lado y menor o igual por el otro: si no, contarás tramos dos veces." />
+
+Con `3 1 2 4`: 3 × 1 × 1, 1 × 2 × 3, 2 × 1 × 2 y 4 × 1 × 1. Total, 3 + 6 + 4 + 4 = **17**.
+
+## Dudas frecuentes
+
+**¿Qué pasa con barras iguales?** Con `>=`, la primera sale con un rectángulo más corto del que le toca. No importa: la última de las iguales calculará el bueno, porque su límite izquierdo llega hasta donde llegaban todas.
+
+**¿No es lo mismo que el contenedor de agua?** No. Aquí las barras **ocupan** sitio y todas cuentan. En el contenedor solo importan las dos paredes.
+
+<Ojo>
+
+**El ancho es `i − izq`**, con `i` la posición de la que llega, que ya no entra en el rectángulo. Ni más uno ni menos uno. Compruébalo con una sola barra: `i` es 1, `izq` es 0, ancho 1.
+
+</Ojo>
+
+## En resumen
+
+- Cada barra pregunta **hasta dónde llega** con su altura.
+- Al **sacarla** se conocen sus dos límites.
+- Un **0 al final** vacía la pila.

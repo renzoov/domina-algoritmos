@@ -1,11 +1,21 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Visualizador from '../components/visualizador/Visualizador.astro';
+import { PAGINAS } from '../data/sitio';
 import { RUTAS, TOTALES, direccion, escritas } from '../data/temario';
 const listas = (await escritas()).filter((e) => !e.reto);
 const primera = listas[0];
+const H = '/empezar-bien/historia-de-los-algoritmos';
+const HISTORIA = [
+  ['Hacia 300 a. C.', 'Euclides', 'Escribe cómo hallar el máximo común divisor. Se sigue usando.', `${H}/euclides-y-el-maximo-comun-divisor`],
+  ['Siglo IX', 'Al-Juarismi', 'En Bagdad explica cómo calcular con cifras. De su nombre viene «algoritmo».', `${H}/al-juarismi`],
+  ['1843', 'Ada Lovelace', 'Publica los pasos para que una máquina calcule los números de Bernoulli.', `${H}/ada-lovelace-y-el-primer-programa`],
+  ['1936', 'Alan Turing', 'Demuestra que hay preguntas que ningún programa puede contestar.', `${H}/turing-y-que-se-puede-calcular`],
+  ['1956', 'Edsger Dijkstra', 'Encuentra el camino más corto en unos veinte minutos, sin papel, tomando café.', `${H}/dijkstra-y-el-camino-mas-corto`],
+  ['Hoy', 'Tú', 'Usas cientos de ellos antes de desayunar. Aquí verás cómo funcionan.', `${H}/algoritmos-en-todo`],
+];
 ---
-<Layout ruta={RUTAS[3]}>
+<Layout ruta={RUTAS[0]}>
   <section class="hero">
     <div>
       <h1>Todo encaja, <em>punto por punto</em></h1>
@@ -36,6 +46,16 @@ const primera = listas[0];
     </ol>
     <p class="prueba">Pruébalo aquí: pulsa otro lenguaje y mira cómo cambia el código.</p>
     <Visualizador algoritmo="busqueda-binaria" compacto />
+  </section>
+  <section class="blo">
+    <h2>De dónde vienen</h2>
+    <p>Los algoritmos son mucho más viejos que los ordenadores.</p>
+    <ol class="linea">{HISTORIA.map(([cuando, quien, que, url]) => <li><span>{cuando}</span><a href={url}>{quien}</a><p>{que}</p></li>)}</ol>
+  </section>
+  <section class="blo">
+    <h2>Cómo moverte por la web</h2>
+    <p>Las lecciones van en orden y cada sección acaba en un reto. Además, tienes esto a mano en la barra lateral:</p>
+    <ul class="sitios">{PAGINAS.map((p) => <li><a href={p.url}>{p.titulo}</a>{p.que}</li>)}</ul>
   </section>
 </Layout>
 <script>
@@ -84,4 +104,9 @@ const primera = listas[0];
   @media (max-width: 1240px) { .hero { grid-template-columns: minmax(0, 1fr); } .rutas { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 920px) { .rutas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
   @media (max-width: 600px) { .ru { padding: 13px; } .ru b { font-size: 1.02rem; } }
+  .linea { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 26px 0; margin: 26px 0 0; padding: 0; list-style: none; }
+  .linea li { position: relative; padding: 22px 22px 0 0; border-top: 3px dotted color-mix(in srgb, var(--violeta) 70%, transparent); } .linea li::before { content: ''; position: absolute; top: -10px; left: 0; width: 17px; height: 17px; border-radius: 50%; background: var(--lima); }
+  .linea li:nth-child(3n + 2)::before { background: var(--fucsia); } .linea li:nth-child(3n)::before { background: var(--celeste); }
+  .linea span { display: block; color: var(--violeta-texto); font-weight: 600; } .linea a { font-size: 1.2rem; font-weight: 700; } .linea p { margin-top: 4px; }
+  .sitios { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 12px; margin: 18px 0 0; padding: 0; list-style: none; } .sitios li { padding: 16px 18px; border: 1px solid var(--borde); background: var(--panel); } .sitios a { display: block; margin-bottom: 4px; font-size: 1.16rem; font-weight: 700; color: var(--lima); }
 </style>

@@ -1,0 +1,92 @@
+%% python
+def peliculas(funciones):
+    vistas, libre = 0, float("-inf")
+    for empieza, acaba in sorted(funciones, key=lambda f: f[1]):    # la que antes acaba
+        if empieza >= libre:
+            vistas, libre = vistas + 1, acaba
+    return vistas
+%% javascript
+function peliculas(funciones) {
+  let vistas = 0, libre = -Infinity;
+  for (const [empieza, acaba] of funciones.toSorted((a, b) => a[1] - b[1])) { // la que antes acaba
+    if (empieza >= libre) {
+      vistas++;
+      libre = acaba;
+    }
+  }
+  return vistas;
+}
+%% typescript
+function peliculas(funciones: number[][]): number {
+  let vistas = 0, libre = -Infinity;
+  for (const [empieza, acaba] of funciones.toSorted((a, b) => a[1] - b[1])) { // la que antes acaba
+    if (empieza >= libre) {
+      vistas++;
+      libre = acaba;
+    }
+  }
+  return vistas;
+}
+%% java
+import java.util.*;
+
+static int peliculas(int[][] funciones) {
+    Arrays.sort(funciones, Comparator.comparingInt(f -> f[1]));     // la que antes acaba
+    int vistas = 0, libre = Integer.MIN_VALUE;
+    for (int[] f : funciones)
+        if (f[0] >= libre) {
+            vistas++;
+            libre = f[1];
+        }
+    return vistas;
+}
+%% csharp
+static int Peliculas(int[][] funciones)
+{
+    int vistas = 0, libre = int.MinValue;
+    foreach (var f in funciones.OrderBy(f => f[1]))     // la que antes acaba
+        if (f[0] >= libre)
+        {
+            vistas++;
+            libre = f[1];
+        }
+    return vistas;
+}
+%% go
+import "slices"
+
+func peliculas(funciones [][]int) int {
+	slices.SortFunc(funciones, func(a, b []int) int { return a[1] - b[1] }) // la que antes acaba
+	vistas, ultima := 0, -1
+	for i, f := range funciones {
+		if ultima < 0 || f[0] >= funciones[ultima][1] {
+			vistas, ultima = vistas+1, i
+		}
+	}
+	return vistas
+}
+%% rust
+fn peliculas(funciones: &[Vec<i32>]) -> i32 {
+    let mut funciones = funciones.to_vec();
+    funciones.sort_by_key(|f| f[1]);        // la que antes acaba
+    let (mut vistas, mut libre) = (0, i32::MIN);
+    for f in funciones {
+        if f[0] >= libre {
+            vistas += 1;
+            libre = f[1];
+        }
+    }
+    vistas
+}
+%% php
+function peliculas(array $funciones): int {
+    usort($funciones, fn (array $a, array $b): int => $a[1] <=> $b[1]); // la que antes acaba
+    $vistas = 0;
+    $libre = -INF;
+    foreach ($funciones as [$empieza, $acaba]) {
+        if ($empieza < $libre) continue;
+        $vistas++;
+        $libre = $acaba;
+    }
+    return $vistas;
+}

@@ -1,0 +1,188 @@
+%% python
+def minutos(caja):
+    filas, columnas = len(caja), len(caja[0])
+    capa = [(f, c) for f in range(filas) for c in range(columnas) if caja[f][c] == 2]
+    sanas, t = sum(fila.count(1) for fila in caja), 0
+    while capa and sanas:
+        t, nueva = t + 1, []
+        for f, c in capa:                   # solo las que se pudrieron en el minuto anterior
+            for x, y in ((f + 1, c), (f - 1, c), (f, c + 1), (f, c - 1)):
+                if 0 <= x < filas and 0 <= y < columnas and caja[x][y] == 1:
+                    caja[x][y] = 2
+                    sanas -= 1
+                    nueva.append((x, y))
+        capa = nueva
+    return -1 if sanas else t
+%% javascript
+function minutos(caja) {
+  let capa = [], sanas = 0, t = 0;
+  caja.forEach((fila, f) => fila.forEach((x, c) => {
+    if (x === 2) capa.push([f, c]);
+    if (x === 1) sanas++;
+  }));
+  for (; capa.length > 0 && sanas > 0; t++) {
+    const nueva = [];
+    for (const [f, c] of capa) { // solo las que se pudrieron en el minuto anterior
+      for (const [x, y] of [[f + 1, c], [f - 1, c], [f, c + 1], [f, c - 1]]) {
+        if (caja[x]?.[y] !== 1) continue;
+        caja[x][y] = 2;
+        sanas--;
+        nueva.push([x, y]);
+      }
+    }
+    capa = nueva;
+  }
+  return sanas > 0 ? -1 : t;
+}
+%% typescript
+function minutos(caja: number[][]): number {
+  let capa: number[][] = [], sanas = 0, t = 0;
+  caja.forEach((fila, f) => fila.forEach((x, c) => {
+    if (x === 2) capa.push([f, c]);
+    if (x === 1) sanas++;
+  }));
+  for (; capa.length > 0 && sanas > 0; t++) {
+    const nueva: number[][] = [];
+    for (const [f, c] of capa) {            // solo las que se pudrieron en el minuto anterior
+      for (const [x, y] of [[f + 1, c], [f - 1, c], [f, c + 1], [f, c - 1]]) {
+        if (caja[x]?.[y] !== 1) continue;
+        caja[x][y] = 2;
+        sanas--;
+        nueva.push([x, y]);
+      }
+    }
+    capa = nueva;
+  }
+  return sanas > 0 ? -1 : t;
+}
+%% java
+import java.util.*;
+
+static int minutos(int[][] caja) {
+    var cola = new ArrayDeque<int[]>();
+    int sanas = 0, t = 0;
+    for (int f = 0; f < caja.length; f++)
+        for (int c = 0; c < caja[0].length; c++) {
+            if (caja[f][c] == 2) cola.add(new int[]{f, c});
+            if (caja[f][c] == 1) sanas++;
+        }
+    int[][] lados = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+    for (; !cola.isEmpty() && sanas > 0; t++)
+        for (int n = cola.size(); n > 0; n--) {     // solo las del minuto anterior
+            int[] p = cola.poll();
+            for (int[] l : lados) {
+                int f = p[0] + l[0], c = p[1] + l[1];
+                if (f < 0 || c < 0 || f == caja.length || c == caja[0].length || caja[f][c] != 1) continue;
+                caja[f][c] = 2;
+                sanas--;
+                cola.add(new int[]{f, c});
+            }
+        }
+    return sanas > 0 ? -1 : t;
+}
+%% csharp
+static int Minutos(int[][] caja)
+{
+    var cola = new Queue<(int, int)>();
+    int filas = caja.Length, columnas = caja[0].Length, sanas = 0, t = 0;
+    for (int f = 0; f < filas; f++)
+        for (int c = 0; c < columnas; c++)
+        {
+            if (caja[f][c] == 2) cola.Enqueue((f, c));
+            if (caja[f][c] == 1) sanas++;
+        }
+    for (; cola.Count > 0 && sanas > 0; t++)
+        for (int n = cola.Count; n > 0; n--)        // solo las del minuto anterior
+        {
+            var (f, c) = cola.Dequeue();
+            foreach (var (x, y) in new[] { (f + 1, c), (f - 1, c), (f, c + 1), (f, c - 1) })
+            {
+                if (x < 0 || y < 0 || x == filas || y == columnas || caja[x][y] != 1) continue;
+                caja[x][y] = 2;
+                sanas--;
+                cola.Enqueue((x, y));
+            }
+        }
+    return sanas > 0 ? -1 : t;
+}
+%% go
+func minutos(caja [][]int) int {
+	capa, sanas, t := [][2]int{}, 0, 0
+	for f, fila := range caja {
+		for c, x := range fila {
+			switch x {
+			case 1:
+				sanas++
+			case 2:
+				capa = append(capa, [2]int{f, c})
+			}
+		}
+	}
+	for ; len(capa) > 0 && sanas > 0; t++ {
+		nueva := [][2]int{}
+		for _, p := range capa { // solo las que se pudrieron en el minuto anterior
+			f, c := p[0], p[1]
+			for _, v := range [][2]int{{f + 1, c}, {f - 1, c}, {f, c + 1}, {f, c - 1}} {
+				x, y := v[0], v[1]
+				if x >= 0 && y >= 0 && x < len(caja) && y < len(caja[0]) && caja[x][y] == 1 {
+					caja[x][y] = 2
+					sanas--
+					nueva = append(nueva, v)
+				}
+			}
+		}
+		capa = nueva
+	}
+	if sanas > 0 {
+		return -1
+	}
+	return t
+}
+%% rust
+fn minutos(caja: &[Vec<i32>]) -> i32 {
+    let mut caja = caja.to_vec();
+    let mut sanas = caja.iter().flatten().filter(|&&x| x == 1).count();
+    let mut capa = vec![];
+    for (f, fila) in caja.iter().enumerate() {
+        capa.extend(fila.iter().enumerate().filter(|&(_, &x)| x == 2).map(|(c, _)| (f, c)));
+    }
+    let mut t = 0;
+    while !capa.is_empty() && sanas > 0 {
+        t += 1;
+        // Solo contagian las que se pudrieron en el minuto anterior
+        for (f, c) in std::mem::take(&mut capa) {
+            for (x, y) in [(f + 1, c), (f.wrapping_sub(1), c), (f, c + 1), (f, c.wrapping_sub(1))] {
+                if let Some(vecina) = caja.get_mut(x).and_then(|fila| fila.get_mut(y)).filter(|v| **v == 1) {
+                    *vecina = 2;
+                    sanas -= 1;
+                    capa.push((x, y));
+                }
+            }
+        }
+    }
+    if sanas > 0 { -1 } else { t }
+}
+%% php
+function minutos(array $caja): int {
+    $capa = [];
+    $sanas = $t = 0;
+    foreach ($caja as $f => $fila) {
+        foreach ($fila as $c => $x) {
+            if ($x === 2) $capa[] = [$f, $c];
+            if ($x === 1) $sanas++;
+        }
+    }
+    for (; $capa && $sanas; $t++) {
+        $nueva = [];
+        foreach ($capa as [$f, $c]) {       // solo las que se pudrieron en el minuto anterior
+            foreach ([[$f + 1, $c], [$f - 1, $c], [$f, $c + 1], [$f, $c - 1]] as [$x, $y]) {
+                if (($caja[$x][$y] ?? 0) !== 1) continue;
+                $caja[$x][$y] = 2;
+                $sanas--;
+                $nueva[] = [$x, $y];
+            }
+        }
+        $capa = $nueva;
+    }
+    return $sanas ? -1 : $t;
+}

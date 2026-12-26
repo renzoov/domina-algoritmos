@@ -1,0 +1,70 @@
+---
+// Buscador de la barra lateral: los resultados salen ahí mismo, en lugar del temario ([data-temario]).
+// El índice (/buscar.json) se descarga al entrar en la caja. Sin JavaScript, Intro lleva a /buscar.
+---
+<form class="buscador" role="search" action="/buscar" data-buscador>
+  <label class="solo-lector" for="lat-q">Buscar un tema</label>
+  <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" /><path d="M13 13l4.5 4.5" /></svg>
+  <input id="lat-q" name="q" type="search" placeholder="Buscar un tema" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-controls="lat-res" />
+  <kbd aria-hidden="true">/</kbd>
+</form>
+<div class="hallado" id="lat-res" data-hallado hidden><p role="status"></p><ol></ol><a class="todos" hidden></a></div>
+
+<script>
+  import { busca, prepara, type Ficha } from '../scripts/busca';
+  const MAX = 12;
+  const form = document.querySelector<HTMLFormElement>('[data-buscador]')!, caja = form.querySelector('input')!, menu = form.closest('details')!;
+  const zona = document.querySelector<HTMLElement>('[data-hallado]')!, dice = zona.querySelector('p')!, lista = zona.querySelector('ol')!, todos = zona.querySelector<HTMLAnchorElement>('.todos')!;
+  const temario = document.querySelector<HTMLElement>('[data-temario]')!;
+  let indice: Promise<ReturnType<typeof prepara>> | undefined;
+  const carga = () => (indice ??= fetch('/buscar.json').then((r) => { if (!r.ok) throw new Error(); return r.json() as Promise<Ficha[]>; }).then(prepara));
+  const pon = (e: string, texto: string) => { const x = document.createElement(e); x.textContent = texto; return x; };
+  const pinta = async () => {
+    const q = caja.value.trim();
+    zona.hidden = !q; temario.hidden = !!q;
+    if (!q) return;
+    try {
+      const r = busca(await carga(), q, Infinity);
+      if (caja.value.trim() !== q) return; // se siguió escribiendo mientras cargaba
+      dice.textContent = r.length ? `${r.length} ${r.length === 1 ? 'resultado' : 'resultados'}` : `«${q}» no sale en la web. Prueba con otra palabra o con su comienzo.`;
+      lista.replaceChildren(...r.slice(0, MAX).map((f) => { const li = document.createElement('li'), a = document.createElement('a'); a.href = f.u; a.append(pon('small', f.o ? `${f.k} · ${f.o}` : f.k), pon('b', f.t)); li.append(a); return li; }));
+      todos.hidden = r.length <= MAX; todos.href = `/buscar?q=${encodeURIComponent(q)}`; todos.textContent = 'Ver más resultados';
+    } catch { indice = undefined; lista.replaceChildren(); todos.hidden = true; dice.textContent = 'No se pudo cargar el buscador. Revisa tu conexión.'; }
+  };
+  caja.onfocus = () => { carga().catch(() => { indice = undefined; }); };
+  caja.oninput = pinta;
+  // Intro abre el primer resultado; las flechas los recorren y Escape limpia
+  form.onsubmit = async (e) => { e.preventDefault(); await pinta(); if (caja.value.trim()) lista.querySelector('a')?.click(); };
+  menu.addEventListener('keydown', (e) => {
+    if (zona.hidden || !(e.target === caja || zona.contains(e.target as Node))) return;
+    const enlaces = [...zona.querySelectorAll<HTMLAnchorElement>('a:not([hidden])')], i = enlaces.indexOf(document.activeElement as HTMLAnchorElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); enlaces[Math.min(i + 1, enlaces.length - 1)]?.focus(); }
+    else if (e.key === 'ArrowUp' && i >= 0) { e.preventDefault(); (enlaces[i - 1] ?? caja).focus(); }
+    else if (e.key === 'Escape') { e.preventDefault(); caja.value = ''; pinta(); caja.focus(); }
+  });
+  // «/» lleva a la caja desde cualquier parte, salvo cuando se está escribiendo
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).closest('input, textarea, select, [contenteditable="true"]')) return;
+    e.preventDefault(); menu.open = true; caja.focus();
+  });
+  if (caja.value) pinta(); // al volver atrás, el navegador puede devolver lo escrito
+</script>
+
+<style>
+  .buscador { display: flex; align-items: center; gap: 9px; min-height: 44px; margin-bottom: 20px; padding: 0 11px; border: 1px solid var(--borde); background: var(--panel); color: var(--texto2); }
+  .buscador:focus-within { border-color: var(--lima); color: var(--lima); }
+  svg { flex: none; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  input { flex: 1; min-width: 0; min-height: 42px; padding: 0; border: 0; background: none; color: var(--texto); font: inherit; font-size: 1rem; outline: 0; }
+  input::placeholder { color: var(--texto2); opacity: 1; }
+  input::-webkit-search-cancel-button { filter: grayscale(1) brightness(1.8); cursor: pointer; }
+  kbd { flex: none; padding: 1px 7px; border: 1px solid var(--borde); font: .84rem/1.4 var(--mono); }
+  .buscador:focus-within kbd { display: none; }
+  .hallado p { margin: 0 0 10px; font-weight: 600; font-size: .92rem; color: var(--violeta-texto); }
+  ol { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+  ol :global(a) { display: block; padding: 8px 11px; border: 1px solid var(--borde); line-height: 1.35; text-decoration: none; }
+  ol :global(a:is(:hover, :focus-visible)) { border-color: var(--lima); }
+  ol :global(small) { display: block; color: var(--celeste); font-size: .84rem; font-weight: 600; }
+  ol :global(b) { font-size: .95rem; }
+  .todos { display: block; margin-top: 12px; font-weight: 700; color: var(--celeste); }
+  .todos[hidden] { display: none; }
+</style>

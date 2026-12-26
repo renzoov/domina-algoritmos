@@ -1,0 +1,83 @@
+---
+titulo: "Reto: invierte y crece"
+minutos: 30
+resumen: "Dos montículos: uno para lo que todavía no puedes pagar y otro para elegir lo mejor de lo que sí."
+preguntas:
+  - pregunta: "Quieres los k mayores. ¿Qué está arriba en el montículo?"
+    opciones:
+      - texto: "El mayor de todos"
+      - texto: "El menor de los elegidos"
+        bien: true
+      - texto: "El último que llegó"
+    explica: "Es el que se va cuando llega uno mejor."
+  - pregunta: "Mezclar k listas con n números en total cuesta…"
+    opciones:
+      - texto: "O(n log k)"
+        bien: true
+      - texto: "O(k log n)"
+      - texto: "O(n × k)"
+    explica: "El montículo solo tiene una cabeza por lista."
+  - pregunta: "Los datos no caben en memoria. Para los k mayores usas…"
+    opciones:
+      - texto: "Una partición"
+      - texto: "Ordenar"
+      - texto: "Un montículo de tamaño k"
+        bien: true
+    explica: "Solo guarda k a la vez."
+  - pregunta: "¿Cuándo hacen falta dos estructuras, una para lo disponible y otra para lo que espera?"
+    opciones:
+      - texto: "Siempre que haya un montículo"
+      - texto: "Cuando los candidatos van apareciendo con el tiempo"
+        bien: true
+      - texto: "Nunca"
+    explica: "Se pasa de una a otra cuando les toca."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+import Dibujo from '../../../../components/graficos/Dibujo.astro';
+
+El montículo contesta a una pregunta: ¿cuál es el mejor **ahora mismo**? Si solo la haces una vez, no lo necesitas.
+
+## Primera parte
+
+<Clasifica titulo="¿Cómo te quedas con los mejores?" pide="Elige lo más adecuado." opciones={["Montículo", "Partición o cubetas", "Una variable"]} casos={[{ texto: "El precio más alto de una lista.", es: "Una variable", porque: "Es k = 1: una pasada." }, { texto: "Los 100 mensajes más largos de un flujo que no termina.", es: "Montículo", porque: "Llegan poco a poco: se guardan 100." }, { texto: "La nota que deja por debajo a la mitad de una clase, con todas las notas en una lista.", es: "Partición o cubetas", porque: "Es el elemento del medio: quickselect, o cubetas si las notas son pequeñas." }, { texto: "Atender siempre al paciente más grave, mientras llegan más.", es: "Montículo", porque: "Se pregunta por el mejor muchas veces y cambian los datos." }, { texto: "Los 10 días del año en que cumplen años más empleados.", es: "Partición o cubetas", porque: "Son 366 días como mucho: se cuenta y se elige." }]} />
+
+## Segunda parte
+
+Tienes un capital y una lista de proyectos. Cada uno pide **tener** cierto dinero para empezar, y da una **ganancia**. El dinero no se gasta: al acabar, la ganancia se suma a tu capital. Puedes hacer como mucho **k** proyectos, de uno en uno.
+
+¿Con cuánto dinero puedes acabar, **como máximo**?
+
+<Dibujo id="kme-invierte" />
+
+**Pista 1.** De todos los que puedes empezar **ahora**, ¿cuál conviene? El que más gana. Más dinero nunca cierra puertas: solo abre. Es [voraz](/tecnicas-de-diseno/algoritmos-voraces/la-idea).
+
+**Pista 2.** Buscar en cada paso entre todos es `O(k × n)`. Con un montículo de **máximos** por ganancia, el mejor está arriba. Pero no puedes meter los que aún no alcanzas.
+
+**Pista 3.** Ordena los proyectos por lo que **piden**. Cuando tu capital crece, unos cuantos más quedan al alcance: pasan al montículo. Un cursor recorre la lista y nunca vuelve atrás.
+
+<Construyelo ejercicio="invierte-y-crece" pide="Repite k veces: mete los que ya alcances, saca el que más gane, súmalo. Si el montículo está vacío, para: no llegarás a ninguno más." />
+
+## Cuánto cuesta
+
+Ordenar, `O(n log n)`. Cada proyecto entra una vez en el montículo y sale una vez como mucho. Total: **`O(n log n)`**.
+
+## El patrón de las dos estructuras
+
+1. Lo que **todavía no** se puede: ordenado por **cuándo** se podrá.
+2. Lo que **ya se puede**: en un montículo, por **lo bueno** que es.
+
+Lo has visto tres veces: las tareas que descansan, las que van llegando y ahora los proyectos. Cambian el reloj —turnos, minutos, dinero— y el criterio. La forma es la misma.
+
+## Por qué es voraz de verdad
+
+Supón que en un paso puedes hacer A, que gana 5, y B, que gana 3, y alguien dice que es mejor B. Cambia B por A en su plan: después tendrás 2 más, así que todo lo que iba a hacer sigue estando al alcance. Si además hacía A más tarde, haz B en ese momento: sigue valiendo. Nunca sales perdiendo.
+
+## Lo que te llevas
+
+- Arriba, el **peor de los elegidos**.
+- Solo entran en el montículo los que **pueden** ser el siguiente.
+- Lo que espera va en **otra estructura**.
+- Si la pregunta se hace una sola vez, no montes un montículo.
+
+Siguiente sección: la familia más temida, [programación dinámica](/patrones-de-entrevista/patrones-de-programacion-dinamica/reconocer-un-problema-de-programacion-dinamica), vista como patrones.

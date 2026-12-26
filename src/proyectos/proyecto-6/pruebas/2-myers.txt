@@ -1,0 +1,26 @@
+> viejo leche
+> viejo pan
+> viejo huevos
+> viejo arroz
+> viejo sal
+> nuevo leche
+> nuevo huevos
+> nuevo queso
+> nuevo arroz
+> nuevo sal
+> nuevo miel
+> myers
+3 cambios
+=-=+==+
+> limpia
+> myers
+0 cambios
+> viejo a
+> viejo b
+> nuevo b
+> nuevo a
+> myers
+2 cambios
+-=+
+> compara 2026 300 5
+tabla 90000 casillas, myers 356 pasos, 10 cambios

@@ -1,0 +1,52 @@
+---
+// Mi progreso: rutas, problemas y repasos de este navegador, con copia de seguridad.
+import Pagina from '../components/Pagina.astro';
+import { DIFICULTADES, PATRONES } from '../data/problemas';
+import { RUTAS, direccion, escritas } from '../data/temario';
+import { PROBLEMAS } from '../lib/problemas';
+const todas = await escritas();
+const rutas = RUTAS.map((r) => ({ r, ids: todas.filter((e) => e.ruta === r).map((e) => direccion(e.ruta, e.seccion, e.leccion)) }));
+const grupos = [...Object.entries(DIFICULTADES).map(([k, v]) => ({ v, ids: PROBLEMAS.filter((p) => p.dificultad === k).map((p) => `p:${p.id}`) })), ...Object.entries(PATRONES).map(([k, v]) => ({ v, ids: PROBLEMAS.filter((p) => p.patron === k).map((p) => `p:${p.id}`) }))];
+const nombres = Object.fromEntries(PROBLEMAS.map((p) => [`p:${p.id}`, p.titulo]));
+---
+<Pagina titulo="Mi progreso" descripcion="Tus lecciones, tus problemas y tus repasos. Todo se guarda en tu navegador, sin cuentas.">
+  <p>Todo esto vive <strong>solo en este navegador</strong>. No hay cuentas ni se envía nada a ningún sitio.</p>
+  <h2>Hoy</h2>
+  <div class="hoy" data-hoy data-nombres={JSON.stringify(nombres)}><p role="status" data-dice></p><ul data-toca></ul></div>
+  <h2>Rutas</h2>
+  <ul class="filas">{rutas.map(({ r, ids }) => <li data-ids={JSON.stringify(ids)} data-de="lecciones"><a href={`/${r.slug}`}>{r.n}. {r.titulo}</a><div class="barra"><i></i></div><span></span></li>)}</ul>
+  <h2>Problemas</h2>
+  <p>Las tres primeras son por dificultad; las demás, por patrón. ¿Cuál tienes vacía?</p>
+  <ul class="filas">{grupos.map(({ v, ids }) => <li data-ids={JSON.stringify(ids)} data-de="problemas"><b>{v}</b><div class="barra"><i></i></div><span></span></li>)}</ul>
+  <h2>Copia de seguridad</h2>
+  <p>Guarda un archivo para llevarte tu progreso a otro equipo, o por si borras los datos del navegador.</p>
+  <div class="botones"><button type="button" class="principal" data-guarda>Guardar una copia</button><label class="boton dos">Recuperar una copia<input type="file" accept="application/json,.json" data-recupera class="solo-lector" /></label><button type="button" data-borra>Borrar todo</button></div>
+  <p role="status" data-copia></p>
+</Pagina>
+<script>
+  import { leerProgreso } from '../scripts/guardado';
+  import { copia, recupera, vacia } from '../scripts/copia';
+  import { dia, leerRepasos, toca } from '../scripts/repaso';
+  const $ = <T extends HTMLElement>(q: string) => document.querySelector<T>(q)!, dice = $('[data-copia]');
+  function pinta() {
+    const hechas = leerProgreso(), r = leerRepasos(), nombres: Record<string, string> = JSON.parse($('[data-hoy]').dataset.nombres!);
+    document.querySelectorAll<HTMLElement>('[data-ids]').forEach((l) => { const ids: string[] = JSON.parse(l.dataset.ids!), n = ids.filter((x) => (l.dataset.de === 'lecciones' ? hechas.has(x) : x in r)).length; l.querySelector('i')!.style.width = `${(n / ids.length) * 100}%`; l.querySelector('span')!.textContent = `${n} de ${ids.length}`; });
+    const hoy = Object.keys(r).filter((k) => toca(r[k])), problemas = hoy.filter((k) => k in nombres), tarjetas = hoy.length - problemas.length;
+    $('[data-dice]').textContent = !Object.keys(r).length ? 'Todavía no has apuntado ningún problema ni tarjeta.' : !hoy.length ? 'Nada que repasar hoy. ¡Buen momento para algo nuevo!' : `Hoy tocan ${problemas.length} ${problemas.length === 1 ? 'problema' : 'problemas'} y ${tarjetas} ${tarjetas === 1 ? 'tarjeta' : 'tarjetas'}.`;
+    const enlace = (url: string, t: string) => { const li = document.createElement('li'), a = document.createElement('a'); a.href = url; a.textContent = t; li.append(a); return li; };
+    $('[data-toca]').replaceChildren(...problemas.slice(0, 12).map((k) => enlace(`/problemas/${k.slice(2)}`, nombres[k])), ...(tarjetas ? [enlace('/entrevistas-y-siguiente-paso/preguntas-de-entrevista/complejidad-y-analisis', 'Ir a las tarjetas')] : []));
+  }
+  $('[data-guarda]').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([copia(localStorage)], { type: 'application/json' })); a.download = `domina-algoritmos-${dia(new Date())}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); dice.textContent = 'Copia guardada en tus descargas.'; };
+  $<HTMLInputElement>('[data-recupera]').onchange = async (e) => { const c = e.currentTarget as HTMLInputElement, f = c.files?.[0]; if (!f) return; try { const n = recupera(localStorage, await f.text()); dice.textContent = `Recuperado: ${n} ${n === 1 ? 'apartado' : 'apartados'}. Lo que ya tenías aquí se ha conservado.`; pinta(); } catch { dice.textContent = 'Ese archivo no es una copia de domina-algoritmos.'; } c.value = ''; };
+  // Dos pulsaciones: la primera avisa
+  const borra = $<HTMLButtonElement>('[data-borra]');
+  borra.onclick = () => { if (borra.dataset.seguro) { vacia(localStorage); delete borra.dataset.seguro; borra.textContent = 'Borrar todo'; dice.textContent = 'Borrado.'; pinta(); } else { borra.dataset.seguro = '1'; borra.textContent = '¿Seguro? Pulsa otra vez'; dice.textContent = 'Se perderán tus lecciones, problemas y repasos. Guarda antes una copia.'; } };
+  addEventListener('pageshow', pinta); pinta();
+</script>
+<style>
+  .hoy { padding: 18px; border: 1px solid var(--lima); background: var(--panel); font-weight: 700; } .hoy ul { display: flex; flex-wrap: wrap; gap: 6px 26px; margin: 10px 0 0; padding-left: 1.1em; } .hoy ul:empty { display: none; } .hoy :global(a) { color: var(--celeste); }
+  .filas { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; max-width: 900px; } .filas li { display: grid; grid-template-columns: 270px minmax(0, 1fr) 90px; gap: 16px; align-items: center; min-height: 38px; } .filas span { text-align: right; font-family: var(--mono); font-size: .92rem; } .filas b { font-weight: 600; }
+  .barra { height: 12px; background: var(--sup2); } .barra i { display: block; width: 0; height: 100%; background: var(--lima); }
+  .botones { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; } .boton { cursor: pointer; font-weight: 700; } .boton:focus-within { outline: 3px solid var(--celeste); outline-offset: 2px; }
+  @media (max-width: 640px) { .filas li { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 6px 0; } .barra { grid-column: 1 / -1; grid-row: 2; } }
+</style>

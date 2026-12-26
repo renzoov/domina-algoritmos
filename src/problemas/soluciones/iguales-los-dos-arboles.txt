@@ -1,0 +1,79 @@
+%% python
+def iguales(valores_a, izq_a, der_a, valores_b, izq_b, der_b):
+    def igual(i, j):
+        if i == -1 or j == -1:
+            return i == j                   # iguales solo si faltan los dos
+        return valores_a[i] == valores_b[j] and igual(izq_a[i], izq_b[j]) and igual(der_a[i], der_b[j])
+
+    return igual(0, 0)
+%% javascript
+function iguales(valoresA, izqA, derA, valoresB, izqB, derB) {
+  const igual = (i, j) => {
+    if (i === -1 || j === -1) return i === j; // iguales solo si faltan los dos
+    return valoresA[i] === valoresB[j] && igual(izqA[i], izqB[j]) && igual(derA[i], derB[j]);
+  };
+  return igual(0, 0);
+}
+%% typescript
+function iguales(valoresA: number[], izqA: number[], derA: number[], valoresB: number[], izqB: number[], derB: number[]): boolean {
+  const igual = (i: number, j: number): boolean => {
+    if (i === -1 || j === -1) return i === j; // iguales solo si faltan los dos
+    return valoresA[i] === valoresB[j] && igual(izqA[i], izqB[j]) && igual(derA[i], derB[j]);
+  };
+  return igual(0, 0);
+}
+%% java
+record Arbol(int[] valores, int[] izq, int[] der) {}
+
+static boolean iguales(int[] valoresA, int[] izqA, int[] derA, int[] valoresB, int[] izqB, int[] derB) {
+    return igual(new Arbol(valoresA, izqA, derA), 0, new Arbol(valoresB, izqB, derB), 0);
+}
+
+static boolean igual(Arbol a, int i, Arbol b, int j) {
+    if (i == -1 || j == -1) return i == j;  // iguales solo si faltan los dos
+    return a.valores[i] == b.valores[j]
+        && igual(a, a.izq[i], b, b.izq[j])
+        && igual(a, a.der[i], b, b.der[j]);
+}
+%% csharp
+static bool Iguales(int[] valoresA, int[] izqA, int[] derA, int[] valoresB, int[] izqB, int[] derB)
+{
+    bool Igual(int i, int j)
+    {
+        if (i == -1 || j == -1) return i == j;  // iguales solo si faltan los dos
+        return valoresA[i] == valoresB[j] && Igual(izqA[i], izqB[j]) && Igual(derA[i], derB[j]);
+    }
+    return Igual(0, 0);
+}
+%% go
+func iguales(valoresA, izqA, derA, valoresB, izqB, derB []int) bool {
+	var igual func(i, j int) bool
+	igual = func(i, j int) bool {
+		if i == -1 || j == -1 {
+			return i == j // iguales solo si faltan los dos
+		}
+		return valoresA[i] == valoresB[j] && igual(izqA[i], izqB[j]) && igual(derA[i], derB[j])
+	}
+	return igual(0, 0)
+}
+%% rust
+type Arbol<'a> = (&'a [i32], &'a [i32], &'a [i32]); // valores, izquierda y derecha
+
+fn iguales(valores_a: &[i32], izq_a: &[i32], der_a: &[i32], valores_b: &[i32], izq_b: &[i32], der_b: &[i32]) -> bool {
+    fn igual(a: Arbol, i: i32, b: Arbol, j: i32) -> bool {
+        if i == -1 || j == -1 {
+            return i == j;                  // iguales solo si faltan los dos
+        }
+        let (x, y) = (i as usize, j as usize);
+        a.0[x] == b.0[y] && igual(a, a.1[x], b, b.1[y]) && igual(a, a.2[x], b, b.2[y])
+    }
+    igual((valores_a, izq_a, der_a), 0, (valores_b, izq_b, der_b), 0)
+}
+%% php
+function iguales(array $valoresA, array $izqA, array $derA, array $valoresB, array $izqB, array $derB): bool {
+    $igual = function (int $i, int $j) use (&$igual, $valoresA, $izqA, $derA, $valoresB, $izqB, $derB): bool {
+        if ($i === -1 || $j === -1) return $i === $j; // iguales solo si faltan los dos
+        return $valoresA[$i] === $valoresB[$j] && $igual($izqA[$i], $izqB[$j]) && $igual($derA[$i], $derB[$j]);
+    };
+    return $igual(0, 0);
+}

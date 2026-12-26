@@ -1,0 +1,77 @@
+Algoritmo | Pasos claros y finitos que convierten unos datos en un resultado. | /empezar-bien/que-es-un-algoritmo/que-es-un-algoritmo
+Algoritmo voraz | El que elige en cada paso lo que parece mejor y no vuelve atrás. A veces acierta siempre y a veces no: hay que demostrarlo. | /tecnicas-de-diseno/algoritmos-voraces/la-idea
+Amortizado | Costo medio por operación en una secuencia, con garantía. Una operación cara se paga entre muchas baratas. | /fundamentos-y-analisis/analisis-amortizado/que-es-el-costo-amortizado
+Anchura (BFS) | Recorrer un grafo por capas: primero los vecinos, después los vecinos de los vecinos. Da el camino con menos pasos. | /grafos/busqueda-en-anchura/la-idea
+Árbol | Nodos unidos sin ciclos, con una raíz y con hijos. | /arboles/arboles/que-es-un-arbol
+Árbol B | Árbol con muchas llaves por nodo, pensado para leer pocas veces del disco. | /arboles/arboles-b-y-b/arboles-b
+Árbol binario de búsqueda | A la izquierda de cada nodo, lo menor; a la derecha, lo mayor. | /arboles/arboles-binarios-de-busqueda/la-propiedad-del-arbol-de-busqueda
+Árbol de expansión mínima | Los cables más baratos que unen todos los nodos sin que sobre ninguno. | /grafos/arboles-de-expansion-minima/el-problema
+Árbol de segmentos | Árbol que guarda el resultado de cada tramo, para preguntar y cambiar en log n. | /arboles/arboles-para-rangos/arbol-de-segmentos
+Árbol equilibrado | El que se reordena para que su altura siga siendo pequeña. | /arboles/arboles-balanceados/por-que-balancear
+Arista | La unión entre dos nodos de un grafo. Puede tener sentido y peso. | /grafos/grafos/que-es-un-grafo
+Arreglo | Datos seguidos en memoria. Se llega a cualquier posición en un paso. | /estructuras-lineales/arreglos/arreglos-dinamicos
+Backtracking | Probar una opción, seguir y deshacerla si no lleva a nada. | /tecnicas-de-diseno/backtracking/la-plantilla
+Búsqueda binaria | Partir por la mitad lo que queda por mirar, hasta encontrar la respuesta. | /buscar-y-ordenar/busqueda/busqueda-binaria
+Caché | Una memoria pequeña y rápida con lo que probablemente se va a volver a pedir. | /arboles/mas-estructuras/cache-lru
+Camino más corto | La forma más barata de ir de un nodo a otro. | /grafos/caminos-mas-cortos/el-problema
+Caso base | El caso tan pequeño que una función recursiva lo contesta sin llamarse. | /fundamentos-y-analisis/recursion/caso-base-y-caso-recursivo
+Caso borde | Una entrada rara y válida: vacía, con un solo elemento, con todos iguales. | /fundamentos-y-analisis/demostrar-que-un-algoritmo-funciona/casos-borde
+Ciclo | Un camino que vuelve a donde empezó. | /grafos/busqueda-en-profundidad/detectar-ciclos
+Cola | Estructura en la que sale primero lo que entró primero. | /estructuras-lineales/colas/que-es-una-cola
+Cola de prioridad | Una cola en la que sale primero lo más urgente. | /arboles/monticulos-y-colas-de-prioridad/cola-de-prioridad
+Colisión | Dos llaves que caen en la misma casilla de una tabla hash. | /estructuras-lineales/tablas-hash/colisiones
+Complejidad | Cómo crece el trabajo, o la memoria, cuando crecen los datos. | /fundamentos-y-analisis/notacion-o-grande/las-complejidades-comunes
+Componente conexa | Un grupo de nodos unidos entre sí y separados de los demás. | /grafos/busqueda-en-profundidad/componentes-conexas
+DAG | Grafo dirigido sin ciclos. Es la forma de las tareas con requisitos. | /grafos/orden-topologico/grafos-dirigidos-sin-ciclos
+Dijkstra | Algoritmo del camino más corto cuando ningún peso es negativo. | /grafos/caminos-mas-cortos/dijkstra
+Distancia de edición | Cuántas letras hay que añadir, borrar o cambiar para pasar de un texto a otro. | /tecnicas-de-diseno/programacion-dinamica-clasica/distancia-de-edicion
+Divide y vencerás | Partir el problema en trozos independientes, resolverlos y juntar las respuestas. | /tecnicas-de-diseno/divide-y-venceras/la-idea
+Dos punteros | Dos posiciones que avanzan por los datos y descartan opciones en cada paso. | /patrones-de-entrevista/dos-punteros/la-idea
+Estable | Ordenamiento que no cambia el orden de los elementos iguales. | /buscar-y-ordenar/ordenar-en-el-mundo-real/estabilidad
+Estado | Lo que hace falta saber para seguir desde aquí. En programación dinámica, cada subproblema. | /tecnicas-de-diseno/programacion-dinamica/los-pasos-para-disenar-una-solucion
+Factor de carga | Cuántos elementos hay por casilla en una tabla hash. | /estructuras-lineales/tablas-hash/factor-de-carga-y-redimensionar
+Fenwick | Árbol dentro de un arreglo que da sumas de prefijos y admite cambios, en log n. | /arboles/arboles-para-rangos/arbol-de-fenwick
+Filtro de Bloom | Estructura muy pequeña que dice «seguro que no» o «quizá sí». | /arboles/mas-estructuras/filtro-de-bloom
+Flujo máximo | Cuánto puede pasar de un punto a otro por una red con límites. | /grafos/flujo-en-redes/flujo-maximo
+Fuerza bruta | Probar todas las opciones. Lenta y fiable: sirve para comprobar otra solución. | /tecnicas-de-diseno/fuerza-bruta/cuando-la-fuerza-bruta-basta
+Función hash | La que convierte una llave en un número, siempre el mismo para la misma llave. | /estructuras-lineales/tablas-hash/funciones-hash
+Grafo | Nodos unidos por aristas: calles, amistades, requisitos. | /grafos/grafos/que-es-un-grafo
+Heurística | Regla que suele dar una buena respuesta, sin garantizarla. | /mas-alla/problemas-dificiles/heuristicas-y-busqueda-local
+Hoja | Nodo de un árbol que no tiene hijos. | /arboles/arboles/raiz-hojas-altura-y-profundidad
+Huffman | Código que da menos bits a lo que más se repite. | /cadenas/compresion/huffman
+Inmutable | Que no se puede cambiar: cada cambio crea una copia nueva. | /estructuras-lineales/cadenas/inmutabilidad
+Invariante | Algo que es verdad en cada vuelta de un bucle, y que ayuda a demostrar que acaba bien. | /fundamentos-y-analisis/demostrar-que-un-algoritmo-funciona/invariantes-de-bucle
+Lista de adyacencia | Para cada nodo de un grafo, la lista de sus vecinos. | /grafos/grafos/lista-de-adyacencia
+Lista enlazada | Nodos sueltos en los que cada uno sabe cuál es el siguiente. | /estructuras-lineales/listas-enlazadas/nodos-y-enlaces
+Logaritmo | Cuántas veces se puede dividir un número entre 2 hasta llegar a 1. | /fundamentos-y-analisis/las-matematicas-que-necesitas/potencias-y-logaritmos
+Máscara de bits | Un número cuyos bits dicen qué elementos están dentro de un grupo. | /tecnicas-de-diseno/manipulacion-de-bits/mascaras-para-conjuntos
+Matriz de adyacencia | Tabla que dice, para cada pareja de nodos, si están unidos. | /grafos/grafos/matriz-de-adyacencia
+Memoización | Guardar la respuesta de cada subproblema para no calcularla dos veces. | /tecnicas-de-diseno/programacion-dinamica/memoizacion
+Módulo | El resto de una división. Sirve para dar la vuelta: horas, días, posiciones en círculo. | /fundamentos-y-analisis/las-matematicas-que-necesitas/modulo-y-division-entera
+Montículo | Árbol dentro de un arreglo en el que cada padre va antes que sus hijos. También se llama «heap». | /arboles/monticulos-y-colas-de-prioridad/que-es-un-monticulo
+Nodo | Cada pieza de una lista, un árbol o un grafo. | /estructuras-lineales/listas-enlazadas/nodos-y-enlaces
+Nodo centinela | Nodo falso que quita los casos especiales al principio o al final. | /estructuras-lineales/listas-enlazadas/nodo-centinela
+NP-completo | Problema fácil de comprobar para el que nadie conoce un método rápido. | /mas-alla/problemas-dificiles/np-completo
+O grande | La forma de escribir cómo crece un costo, sin constantes: O(n), O(n²). | /fundamentos-y-analisis/notacion-o-grande/o-grande
+Orden topológico | Una fila en la que cada tarea va después de las que necesita. | /grafos/orden-topologico/algoritmo-de-kahn
+PageRank | Medida de importancia: una página importa si la enlazan páginas importantes. | /grafos/problemas-clasicos-de-grafos/centralidad-y-pagerank
+Pila | Estructura en la que sale primero lo último que entró. | /estructuras-lineales/pilas/que-es-una-pila
+Pila de llamadas | Donde el programa guarda las funciones que están a medias. | /fundamentos-y-analisis/complejidad-en-memoria/la-pila-de-llamadas
+Pila monótona | Pila que se mantiene en orden sacando lo que estorba. | /patrones-de-entrevista/pila-y-cola-monotonas/pila-monotona
+Pivote | El elemento con el que quicksort separa los menores de los mayores. | /buscar-y-ordenar/quicksort/elegir-el-pivote
+Podar | Abandonar una rama en cuanto se sabe que no puede servir. | /tecnicas-de-diseno/backtracking/poda
+Profundidad (DFS) | Recorrer un grafo siguiendo un camino hasta el final antes de probar otro. | /grafos/busqueda-en-profundidad/la-idea
+Programación dinámica | Resolver cada subproblema una sola vez y construir con ellos la respuesta. | /tecnicas-de-diseno/programacion-dinamica/subproblemas-que-se-repiten
+Puntero lento y rápido | Uno avanza de uno en uno y otro de dos en dos, para encontrar ciclos o el medio. | /estructuras-lineales/listas-enlazadas/puntero-lento-y-rapido
+Quickselect | Encontrar el k-ésimo sin ordenarlo todo. | /buscar-y-ordenar/quicksort/quickselect
+Recursión | Una función que se llama a sí misma con un caso más pequeño. | /fundamentos-y-analisis/recursion/que-es-la-recursion
+Skip list | Lista ordenada con atajos por encima, elegidos al azar. | /arboles/mas-estructuras/skip-list
+Subsecuencia | Lo que queda al borrar elementos sin cambiar el orden. No tiene por qué ser seguido. | /cadenas/problemas-con-cadenas/subcadenas-y-subsecuencias
+Suma de prefijos | La suma desde el principio hasta cada posición. La de un tramo es una resta. | /arboles/arboles-para-rangos/sumas-de-prefijos
+Tabla hash | Estructura que encuentra un valor por su llave en un paso, en promedio. | /estructuras-lineales/tablas-hash/que-es-una-tabla-hash
+Tabulación | Llenar una tabla desde los casos pequeños hasta la respuesta. | /tecnicas-de-diseno/programacion-dinamica/tabulacion
+Teorema maestro | Regla que da el costo de muchos algoritmos de divide y vencerás. | /tecnicas-de-diseno/divide-y-venceras/el-teorema-maestro
+Trie | Árbol de letras en el que las palabras que empiezan igual comparten camino. | /arboles/tries/que-es-un-trie
+Unión-búsqueda | Estructura que une grupos y dice si dos elementos están en el mismo. | /arboles/union-busqueda/unir-y-buscar
+Ventana deslizante | Un tramo que crece por un lado y encoge por el otro, sin volver a empezar. | /patrones-de-entrevista/ventana-deslizante/ventana-variable
+XOR | Operación de bits que da 1 si son distintos. Un número con él mismo da 0. | /tecnicas-de-diseno/manipulacion-de-bits/xor-y-sus-trucos

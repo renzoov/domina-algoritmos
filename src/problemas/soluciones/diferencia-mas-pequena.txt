@@ -1,0 +1,89 @@
+%% python
+def diferencia(a, b):
+    i = j = 0
+    mejor = abs(a[0] - b[0])
+    while i < len(a) and j < len(b):
+        mejor = min(mejor, abs(a[i] - b[j]))
+        if a[i] < b[j]:                     # solo subir el menor puede acercarlos
+            i += 1
+        else:
+            j += 1
+    return mejor
+%% javascript
+function diferencia(a, b) {
+  let i = 0, j = 0, mejor = Infinity;
+  while (i < a.length && j < b.length) {
+    mejor = Math.min(mejor, Math.abs(a[i] - b[j]));
+    if (a[i] < b[j]) i++; // solo subir el menor puede acercarlos
+    else j++;
+  }
+  return mejor;
+}
+%% typescript
+function diferencia(a: number[], b: number[]): number {
+  let i = 0, j = 0, mejor = Infinity;
+  while (i < a.length && j < b.length) {
+    mejor = Math.min(mejor, Math.abs(a[i] - b[j]));
+    if (a[i] < b[j]) i++;                   // solo subir el menor puede acercarlos
+    else j++;
+  }
+  return mejor;
+}
+%% java
+static int diferencia(int[] a, int[] b) {
+    int i = 0, j = 0, mejor = Integer.MAX_VALUE;
+    while (i < a.length && j < b.length) {
+        mejor = Math.min(mejor, Math.abs(a[i] - b[j]));
+        if (a[i] < b[j]) i++;               // solo subir el menor puede acercarlos
+        else j++;
+    }
+    return mejor;
+}
+%% csharp
+static int Diferencia(int[] a, int[] b)
+{
+    int i = 0, j = 0, mejor = int.MaxValue;
+    while (i < a.Length && j < b.Length)
+    {
+        mejor = Math.Min(mejor, Math.Abs(a[i] - b[j]));
+        if (a[i] < b[j]) i++;               // solo subir el menor puede acercarlos
+        else j++;
+    }
+    return mejor;
+}
+%% go
+import "math"
+
+func diferencia(a, b []int) int {
+	i, j, mejor := 0, 0, math.MaxInt
+	for i < len(a) && j < len(b) {
+		if a[i] < b[j] { // solo subir el menor puede acercarlos
+			mejor = min(mejor, b[j]-a[i])
+			i++
+		} else {
+			mejor = min(mejor, a[i]-b[j])
+			j++
+		}
+	}
+	return mejor
+}
+%% rust
+fn diferencia(a: &[i32], b: &[i32]) -> i32 {
+    let (mut i, mut j, mut mejor) = (0, 0, i32::MAX);
+    while i < a.len() && j < b.len() {
+        mejor = mejor.min((a[i] - b[j]).abs());
+        if a[i] < b[j] { i += 1 } else { j += 1 } // solo subir el menor puede acercarlos
+    }
+    mejor
+}
+%% php
+function diferencia(array $a, array $b): int {
+    $i = $j = 0;
+    $mejor = PHP_INT_MAX;
+    while ($i < count($a) && $j < count($b)) {
+        $mejor = min($mejor, abs($a[$i] - $b[$j]));
+        if ($a[$i] < $b[$j]) $i++;          // solo subir el menor puede acercarlos
+        else $j++;
+    }
+    return $mejor;
+}

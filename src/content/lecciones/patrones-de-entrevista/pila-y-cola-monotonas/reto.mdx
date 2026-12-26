@@ -1,0 +1,90 @@
+---
+titulo: "Reto: quita cifras"
+minutos: 30
+resumen: "Un número, k cifras que sobran y una pila que siempre prefiere el más pequeño delante."
+preguntas:
+  - pregunta: "¿Qué se hace antes de meter en una pila monótona?"
+    opciones:
+      - texto: "Sacar a los que pierden contra el nuevo"
+        bien: true
+      - texto: "Ordenarla"
+      - texto: "Vaciarla"
+    explica: "Así se mantiene en orden."
+  - pregunta: "¿Cuándo se conoce el siguiente mayor de un elemento?"
+    opciones:
+      - texto: "Al meterlo"
+      - texto: "Al sacarlo"
+        bien: true
+      - texto: "Al acabar"
+    explica: "Quien lo saca es la respuesta."
+  - pregunta: "En el rectángulo, ¿cuál es el límite izquierdo?"
+    opciones:
+      - texto: "La barra anterior"
+      - texto: "El principio"
+      - texto: "La que queda debajo en la pila"
+        bien: true
+    explica: "Las de en medio eran más altas y ya salieron."
+  - pregunta: "Máximo de cada ventana de tamaño k: ¿qué estructura da O(n)?"
+    opciones:
+      - texto: "Una pila"
+      - texto: "Una cola doble"
+        bien: true
+      - texto: "Un montículo"
+    explica: "Se saca por los dos lados."
+---
+import Clasifica from '../../../../components/graficos/Clasifica.astro';
+import Construyelo from '../../../../components/leccion/Construyelo.astro';
+
+Quién echa a quién. Todo en esta sección es esa pregunta.
+
+## Primera parte
+
+<Clasifica titulo="¿Pila, cola o ninguna?" pide="¿Hay que sacar por un lado, por los dos, o no hace falta tirar nada?" opciones={["Pila monótona", "Cola monótona", "Otra cosa"]} casos={[{ texto: "Para cada día, cuándo vuelve a subir el precio por encima del de hoy.", es: "Pila monótona", porque: "El siguiente mayor de cada uno." }, { texto: "La temperatura más baja de las últimas 24 horas, a cada hora.", es: "Cola monótona", porque: "Los datos caducan: se saca también por delante." }, { texto: "La suma de las últimas 24 horas, a cada hora.", es: "Otra cosa", porque: "Una suma se actualiza restando: ventana fija normal." }, { texto: "El cartel rectangular más grande que cabe en una fila de fachadas de distinta altura.", es: "Pila monótona", porque: "Es el rectángulo bajo las barras." }, { texto: "El mayor de toda la lista.", es: "Otra cosa", porque: "Una pasada con una variable." }]} />
+
+## Segunda parte
+
+Tienes un número largo, como texto. Quita **k cifras**, sin cambiar el orden de las demás, para que quede lo **más pequeño posible**.
+
+De «1432219», quitando 3: **1219**.
+
+Probar todas las formas de quitar 3 de 7 son 35. Quitar 50 de 100 da más formas que granos de arena hay en el mundo.
+
+**Pista 1.** ¿Qué cifra importa más? La **primera**. Un número que empieza por 1 es menor que uno que empieza por 4 y mide lo mismo. Las de la izquierda mandan.
+
+**Pista 2.** Mira dos seguidas: «43». Si quitas el 4, el 3 ocupa su sitio, y el número **baja**. Si son «12», quitar el 1 lo **sube**. Conviene quitar una cifra cuando **la siguiente es menor**.
+
+**Pista 3.** Eso es una pila. El nuevo echa a los mayores que tenga encima, **mientras queden cifras por quitar**.
+
+<Construyelo ejercicio="quita-cifras" pide="Dos detalles al final: si sobran cifras por quitar, quítalas del final. Y borra los ceros de delante; si no queda nada, es «0»." />
+
+Con «1432219» y k = 3:
+
+| Llega | Echa | Pila | Quedan por quitar |
+|---|---|---|---|
+| 1 | | 1 | 3 |
+| 4 | | 1 4 | 3 |
+| 3 | 4 | 1 3 | 2 |
+| 2 | 3 | 1 2 | 1 |
+| 2 | | 1 2 2 | 1 |
+| 1 | 2 | 1 2 1 | 0 |
+| 9 | | **1 2 1 9** | 0 |
+
+## ¿Por qué es correcto?
+
+Es un algoritmo [voraz](/tecnicas-de-diseno/algoritmos-voraces/demostrar-que-lo-voraz-es-correcto). Quitar la **primera** cifra que va seguida de una menor hace que el número baje en el sitio más importante posible. Cualquier otra elección deja ahí una cifra mayor, y ya nada de la derecha lo compensa.
+
+## Los dos finales
+
+- **«12345», k = 2.** Siempre sube: la pila no echa a nadie. Sobran dos por quitar, y las últimas son las mayores: 123.
+- **«10200», k = 1.** Se va el 1, y queda «0200». Los ceros de delante no cuentan: **200**.
+
+Casi todos los que fallan este problema fallan en uno de los dos.
+
+## Lo que te llevas
+
+- El nuevo **echa** a los que ya no sirven.
+- Al sacar se sabe el **siguiente**; al meter, el **anterior**.
+- Si además caducan, **cola**.
+- Una pila puede ser la forma de escribir un algoritmo **voraz**.
+
+Hasta ahora los datos eran números sueltos. En la próxima sección cada dato tiene **principio y fin**: [intervalos](/patrones-de-entrevista/intervalos/ordenar-intervalos).
