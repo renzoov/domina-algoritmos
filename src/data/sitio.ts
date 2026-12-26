@@ -4,6 +4,10 @@ export const REPO = 'https://github.com/renzoov/domina-algoritmos';
 export const NOMBRE = 'domina-algoritmos';
 export const LEMA = 'Punto por punto';
 export const DESCRIPCION = 'Algoritmos y estructuras de datos en español, paso a paso y en 8 lenguajes. Gratis y sin cuentas.';
+/** El código que da Google Search Console para comprobar que la web es tuya (solo lo de content="…"). Vacío, no se pone nada */
+export const GOOGLE: string = 'McwpwESwYo4q7OFdGEw4CE0jT2RRsDECF_Nkye1Trrs';
+/** Páginas que no deben salir en Google: no dicen nada hasta que alguien las usa */
+export const SIN_GOOGLE = ['/404', '/buscar', '/progreso'];
 /** Página para elegir qué reportar (los formularios están en .github/ISSUE_TEMPLATE/) */
 export const REPORTAR = `${REPO}/issues/new/choose`;
 

@@ -2,12 +2,18 @@
 // Documento base: metadatos, tipografías, fondo y el lenguaje guardado (antes de pintar, para que no parpadee).
 import '../styles/fuentes.css';
 import '../styles/global.css';
-import { DESCRIPCION, NOMBRE, SITIO } from '../data/sitio';
+import { DESCRIPCION, GOOGLE, NOMBRE, SIN_GOOGLE, SITIO } from '../data/sitio';
 import { LENGUAJES } from '../data/lenguajes';
-interface Props { titulo?: string; descripcion?: string }
-const { titulo, descripcion = DESCRIPCION } = Astro.props;
+interface Props { titulo?: string; descripcion?: string; /** De dónde cuelga la página, para Google: nombre y dirección, sin contar la portada */ migas?: [string, string][] }
+const { titulo, descripcion = DESCRIPCION, migas = [] } = Astro.props;
 const completo = titulo ? `${titulo} · ${NOMBRE}` : `${NOMBRE} · Algoritmos y estructuras de datos paso a paso`;
 const url = new URL(Astro.url.pathname, SITIO).href;
+const oculta = SIN_GOOGLE.includes(Astro.url.pathname.replace(/\/$/, ''));
+// Lo que Google lee para saber cómo se llama la web y dónde está cada página
+const entera = (u: string) => new URL(u === '/' || u.endsWith('/') ? u : `${u}/`, SITIO).href;
+const datos = migas.length
+  ? { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: ([[NOMBRE, '/'], ...migas] as [string, string][]).map(([name, u], i) => ({ '@type': 'ListItem', position: i + 1, name, item: entera(u) })) }
+  : Astro.url.pathname === '/' ? { '@context': 'https://schema.org', '@type': 'WebSite', name: NOMBRE, url: entera('/'), description: DESCRIPCION, inLanguage: 'es' } : undefined;
 const ids = LENGUAJES.map((l) => l.id);
 ---
 <!doctype html>
@@ -18,7 +24,10 @@ const ids = LENGUAJES.map((l) => l.id);
     {['doto-latin-900', 'onest-latin-400', 'onest-latin-700', 'reddit-mono-latin-400'].map((f) => <link rel="preload" href={`/fuentes/${f}-normal.woff2`} as="font" type="font/woff2" crossorigin />)}
     <title>{completo}</title>
     <meta name="description" content={descripcion} />
-    <link rel="canonical" href={url} />
+    {oculta ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
+    {GOOGLE && <meta name="google-site-verification" content={GOOGLE} />}
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    {datos && <script is:inline type="application/ld+json" set:html={JSON.stringify(datos).replace(/</g, '\\u003c')} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#060508" />
     <meta property="og:type" content="website" />

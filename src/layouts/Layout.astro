@@ -10,10 +10,10 @@ import Marca from '../components/Marca.astro';
 import Pie from '../components/Pie.astro';
 import SelectorLenguaje from '../components/SelectorLenguaje.astro';
 import type { Leccion, Ruta, Seccion } from '../data/temario';
-interface Props { titulo?: string; descripcion?: string; ruta?: Ruta; seccion?: Seccion; leccion?: Leccion }
-const { titulo, descripcion, ruta, seccion, leccion } = Astro.props;
+interface Props { titulo?: string; descripcion?: string; ruta?: Ruta; seccion?: Seccion; leccion?: Leccion; migas?: [string, string][] }
+const { titulo, descripcion, ruta, seccion, leccion, migas } = Astro.props;
 ---
-<Base titulo={titulo} descripcion={descripcion}>
+<Base titulo={titulo} descripcion={descripcion} migas={migas}>
   {ruta ? <div class="marco">
     <Lateral ruta={ruta} seccion={seccion} leccion={leccion} />
     <div>

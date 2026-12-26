@@ -16,7 +16,7 @@ const de = (k: 'plantilla' | 'funcion') => Object.fromEntries(Object.entries(p.e
 const O = (x: string) => `O(${x})`;
 const ant = PROBLEMAS[p.n - 2], sig = PROBLEMAS[p.n];
 ---
-<Layout titulo={p.titulo} descripcion={`Problema ${p.n} del banco (${DIFICULTADES[p.dificultad].toLowerCase()}, ${PATRONES[p.patron].toLowerCase()}). ${enunciado(p)}`} ruta={RUTAS[11]}>
+<Layout titulo={`${p.titulo} · Problema`} migas={[['Problemas', '/problemas'], [p.titulo, `/problemas/${p.id}`]]} descripcion={`Problema ${p.n} del banco (${DIFICULTADES[p.dificultad].toLowerCase()}, ${PATRONES[p.patron].toLowerCase()}). ${enunciado(p)}`} ruta={RUTAS[11]}>
   <article class="pag" data-problema={p.id}>
     <p class="migas"><a href="/problemas">Banco de problemas</a><span>Problema {p.n} de {PROBLEMAS.length}</span><span class={p.dificultad}>{DIFICULTADES[p.dificultad]}</span><span>{PATRONES[p.patron]}</span></p>
     <h1>{p.titulo}</h1>

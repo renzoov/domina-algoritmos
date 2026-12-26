@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { leeProblemas } from '../src/data/problemas.ts';
 import { PLANES, semanaActual } from '../src/data/plan.ts';
+import { GOOGLE, SIN_GOOGLE, SITIO } from '../src/data/sitio.ts';
 import { busca, encuentra, errores, palabrasDe, prepara } from '../src/scripts/busca.ts';
 import { copia, recupera, vacia } from '../src/scripts/copia.ts';
 import { mapa, siguiente } from '../src/graficos/siguiente.ts';
@@ -60,4 +61,10 @@ test('buscador: perdona errores al escribir y dice qué buscó en su lugar', () 
   assert.deepEqual(da('adatador'), ['/c', 'adaptador']); assert.deepEqual(da('adatad'), ['/c', 'adaptador']); assert.deepEqual(da('monticlo de dijsktra'), ['/b', 'montículo de dijkstra']);
   assert.deepEqual(da('monticulo'), ['/a /b', undefined]); // bien escrita: no se toca
   for (const q of ['zzz', 'xilofono', 'mxy', '', 'dijkstra adaptador']) assert.deepEqual(da(q), ['', undefined]);
+});
+
+test('Google: el código tiene la forma correcta y las páginas ocultas existen', () => {
+  assert.match(GOOGLE, /^[\w-]{43}$/);
+  for (const p of SIN_GOOGLE) assert.ok(existsSync(`src/pages${p}.astro`), p);
+  assert.match(leer('public/robots.txt'), new RegExp(`^Sitemap: ${SITIO}/sitemap-index\\.xml$`, 'm'));
 });

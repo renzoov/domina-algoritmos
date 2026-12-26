@@ -25,9 +25,11 @@ const listas = new Set((await escritas()).map((e) => direccion(e.ruta, e.seccion
 const todas = (proyecto ? [seccion] : ruta.secciones).flatMap((s) => [...s.lecciones, RETO].map((l) => ({ titulo: l === RETO ? `Reto: ${s.titulo}` : l.titulo, url: direccion(ruta, s, l), reto: l === RETO }))).filter((x) => !x.reto || listas.has(x.url));
 if (proyecto) { todas.push({ titulo: 'Todos los proyectos', url: '/proyectos', reto: false }); listas.add('/proyectos'); }
 const i = todas.findIndex((x) => x.url === aqui);
+// En Google, «Insertar» no dice nada: se añade de qué sección es
+const enGoogle = reto || leccion.titulo.toLowerCase().includes(seccion.titulo.toLowerCase()) ? leccion.titulo : `${leccion.titulo} · ${proyecto ? seccion.titulo.split(':')[0] : seccion.titulo}`;
 const vecinas = [{ rotulo: 'Anterior', clase: 'ant', x: todas[i - 1] }, { rotulo: 'Siguiente', clase: 'sig', x: todas[i + 1] }];
 ---
-<Layout titulo={leccion.titulo} descripcion={d.resumen} ruta={proyecto ? undefined : ruta} seccion={seccion} leccion={leccion}>
+<Layout titulo={enGoogle} migas={[[ruta.titulo, `/${ruta.slug}`], [leccion.titulo, aqui]]} descripcion={d.resumen} ruta={proyecto ? undefined : ruta} seccion={seccion} leccion={leccion}>
   {proyecto && <PasosProyecto proyecto={seccion} paso={leccion} />}
   <div class="lec">
     <article>
