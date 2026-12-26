@@ -1,0 +1,156 @@
+---
+// Laboratorio: dos algoritmos con los mismos datos, a la vez y paso a paso.
+import Pagina from '../components/Pagina.astro';
+import { FAMILIAS, TOPE } from '../data/laboratorio';
+import { direcciones, RUTAS } from '../data/temario';
+const listas = await direcciones();
+for (const a of Object.values(FAMILIAS).flatMap((f) => Object.values(f))) if (!listas.has(a.url)) throw new Error(`Laboratorio, «${a.nombre}»: no existe ${a.url}`);
+---
+<Pagina titulo="Laboratorio" descripcion="Pon a competir dos algoritmos con los mismos datos, o con los tuyos, y mira paso a paso cuál trabaja menos." ruta={RUTAS[3]}>
+  <p>Elige dos algoritmos y ponlos a trabajar con los mismos datos. Los dos avanzan a la vez: un paso es comparar una vez o escribir un dato.</p>
+  <form class="mandos" data-mandos>
+    <label>Qué hacen<select name="familia"><option value="ordenar">Ordenar</option><option value="buscar">Buscar</option></select></label>
+    <label class="a">Uno<select name="a"></select></label>
+    <label class="b">Contra<select name="b"></select></label>
+    <label class="caso"><span data-rotulo></span><select name="caso"></select></label>
+    <label data-si="cuantos">Cuántos: <output data-cuantos-son></output><input type="range" name="n" min="5" max={TOPE} value="30" /></label>
+    <label data-si="mios" class="largo">Tus números<input name="lista" type="text" inputmode="numeric" autocomplete="off" value="12, 5, 31, 8, 24, 3, 17, 40, 9, 28" /></label>
+    <label data-si="busco">Buscar el<input name="busco" type="text" inputmode="numeric" autocomplete="off" value="24" /></label>
+  </form>
+  <p class="aviso" role="alert" data-aviso hidden></p>
+  <div class="pista" data-pista>
+    {['a', 'b'].map((l) => (
+      <section class={l} data-lado={l}>
+        <header><h2 data-nombre></h2><b data-pasos></b></header>
+        <canvas role="img"></canvas>
+        <footer><span data-detalle></span><a data-leccion>Cómo funciona</a></footer>
+      </section>
+    ))}
+  </div>
+  <div class="botones"><button type="button" class="principal" data-anda>Empezar</button><button type="button" data-paso>Un paso</button><button type="button" data-final>Ir al final</button><button type="button" data-repite>Repetir</button><button type="button" data-otros>Otros datos</button><label>Velocidad<input type="range" min="0" max="6" value="3" data-velocidad /></label></div>
+  <p class="gana" role="status" data-gana></p>
+  <h2>¿Y con muchos más datos?</h2>
+  <p data-explica></p>
+  <div class="ancho" tabindex="0" role="group" aria-label="Pasos con más datos"><table><thead><tr><th scope="col">Datos</th><th scope="col" data-col="a"></th><th scope="col" data-col="b"></th></tr></thead><tbody data-crece></tbody></table></div>
+  <h2>Prueba esto</h2>
+  <ul class="ideas">
+    <li><a href="?f=ordenar&a=insercion&b=mezcla&d=casi&n=40">Inserción contra Mezcla, casi ordenados</a>El sencillo gana al rápido. Cambia a «Desordenados» y mira qué pasa.</li>
+    <li><a href="?f=ordenar&a=quicksort&b=heapsort&d=listos&n=40">Quicksort contra Heapsort, ya ordenados</a>El peor caso de quicksort cuando el pivote es siempre el último.</li>
+    <li><a href="?f=ordenar&a=burbuja&b=seleccion&d=reves&n=30">Burbuja contra Selección, al revés</a>Comparan casi lo mismo. Fíjate en cuánto escribe cada una.</li>
+    <li><a href="?f=buscar&a=binaria&b=ternaria&d=falta&n=60">Búsqueda binaria contra ternaria</a>Partir en tres parece mejor que en dos. ¿Lo es?</li>
+  </ul>
+</Pagina>
+<script>
+  import { CASOS, Carrera, FAMILIAS, TAMANOS, cuenta, genera, lee, veredicto, type Datos, type Familia } from '../data/laboratorio';
+  import { ESCALA, prepara, punto } from '../scripts/puntos';
+  const en = <T extends HTMLElement>(s: string, d: ParentNode = document) => d.querySelector<T>(s)!;
+  const form = en<HTMLFormElement>('[data-mandos]'), campo = (n: string) => form.elements.namedItem(n) as HTMLInputElement & HTMLSelectElement;
+  const aviso = en('[data-aviso]'), gana = en('[data-gana]'), anda = en<HTMLButtonElement>('[data-anda]'), lados = [...document.querySelectorAll<HTMLElement>('[data-lado]')];
+  const FILAS = 20, VELOCIDADES = [2, 5, 12, 30, 80, 250, 900]; // pasos por segundo
+  let datos: Datos = { lista: [], meta: 0 }, carreras: Carrera[] = [], reloj = 0, marcha = false, antes = 0, tabla = 0;
+  const familia = () => campo('familia').value as Familia;
+  const acabo = () => carreras.every((c) => c.acabo);
+  const rellena = (s: HTMLSelectElement, os: [string, string][], valor: string) => { s.replaceChildren(...os.map(([v, t]) => new Option(t, v))); s.value = os.some((o) => o[0] === valor) ? valor : os[0][0]; };
+
+  function opciones(q = new URLSearchParams()) {
+    const f = familia(), as = Object.entries(FAMILIAS[f]).map(([id, a]): [string, string] => [id, a.nombre]);
+    rellena(campo('a'), as, q.get('a') ?? (f === 'ordenar' ? 'insercion' : 'lineal'));
+    rellena(campo('b'), as, q.get('b') ?? (f === 'ordenar' ? 'mezcla' : 'binaria'));
+    rellena(campo('caso'), CASOS[f], q.get('d') ?? 'azar');
+    en('[data-rotulo]').textContent = f === 'ordenar' ? 'Los datos están' : 'Lo que se busca';
+  }
+  function reinicia() {
+    carreras = (['a', 'b'] as const).map((l) => new Carrera(FAMILIAS[familia()][campo(l).value], datos));
+    reloj = 0; marcha = false;
+    lados.forEach((s, i) => { const { nombre, url } = carreras[i].algoritmo; en('[data-nombre]', s).textContent = nombre; en<HTMLAnchorElement>('[data-leccion]', s).href = url; en(`[data-col="${s.dataset.lado}"]`).textContent = nombre; });
+    pinta();
+  }
+  /** Lee los mandos y prepara datos nuevos */
+  function nuevos() {
+    const mios = campo('caso').value === 'mios', n = Number(campo('n').value);
+    en('[data-si="cuantos"]').hidden = mios; en('[data-si="mios"]').hidden = !mios; en('[data-si="busco"]').hidden = !mios || familia() !== 'buscar';
+    en('[data-cuantos-son]').textContent = String(n); en('[data-otros]').hidden = mios;
+    try {
+      const d = mios ? lee(familia(), campo('lista').value, campo('busco').value) : { ...genera(familia(), campo('caso').value, n), aviso: '' };
+      datos = d; aviso.textContent = d.aviso; aviso.hidden = !d.aviso;
+    } catch (e) { aviso.textContent = (e as Error).message; aviso.hidden = false; return; }
+    reinicia();
+  }
+  function crece() {
+    clearTimeout(tabla);
+    const f = familia(), caso = campo('caso').value === 'mios' ? 'azar' : campo('caso').value, dos = (['a', 'b'] as const).map((l) => FAMILIAS[f][campo(l).value]), cuerpo = en('[data-crece]');
+    en('[data-explica]').textContent = `Los mismos dos, con ${f === 'ordenar' ? 'datos' : 'una búsqueda del tipo'} «${CASOS[f].find((c) => c[0] === caso)![1].toLowerCase()}». Son los pasos contados de verdad en tu navegador.`;
+    const filas = TAMANOS[f].map((n) => { const tr = document.createElement('tr'), th = document.createElement('th'); th.scope = 'row'; th.textContent = cuenta(n); tr.append(th, ...[0, 1].map(() => { const td = document.createElement('td'); td.textContent = '…'; return td; })); return tr; });
+    cuerpo.replaceChildren(...filas);
+    // Fila a fila, para no parar la página
+    const una = (k: number) => {
+      if (k === filas.length) return;
+      const d = genera(f, caso, TAMANOS[f][k]), ps = dos.map((x) => new Carrera(x, d).hasta(Infinity).pasos);
+      filas[k].querySelectorAll('td').forEach((td, i) => { td.textContent = cuenta(ps[i]); td.classList.toggle('mejor', ps[i] < ps[1 - i]); });
+      tabla = window.setTimeout(una, 20, k + 1);
+    };
+    tabla = window.setTimeout(una, 250, 0);
+  }
+  function pinta() {
+    const tope = Math.max(...datos.lista, 1), n = datos.lista.length, busca = familia() === 'buscar';
+    lados.forEach((s, i) => {
+      const c = carreras[i], cv = en<HTMLElement>('canvas', s) as unknown as HTMLCanvasElement, { x, w, h } = prepara(cv);
+      const paso = Math.min((w - 16) / n, 22), fila = (h - 16) / FILAS, r = Math.min(paso, fila), ox = (w - paso * n) / 2;
+      for (let k = 0; k < n; k++) {
+        const alto = Math.max(1, Math.round((c.a[k] / tope) * FILAS)), fuera = busca && (k < c.queda[0] || k > c.queda[1]) && k !== c.donde;
+        const color = k === c.donde ? '#00e676' : c.toca.includes(k) ? '#ffffff' : fuera ? '#4a4358' : ESCALA[Math.min(5, Math.floor(((alto - 1) / FILAS) * 6))];
+        for (let y = 0; y < FILAS; y++) punto(x, ox + (k + .5) * paso, h - 8 - (y + .5) * fila, r * (y < alto ? .42 : .14), y < alto ? color : 'rgba(255,255,255,.14)');
+      }
+      en('[data-pasos]', s).textContent = `${cuenta(c.pasos)} ${c.pasos === 1 ? 'paso' : 'pasos'}`;
+      const fin = !c.acabo ? '' : busca ? (c.donde < 0 ? ' · No está' : ` · Encontrado en la posición ${c.donde}`) : ' · Terminado';
+      en('[data-detalle]', s).textContent = `${cuenta(c.comparaciones)} ${c.comparaciones === 1 ? 'comparación' : 'comparaciones'}${busca ? '' : `, ${cuenta(c.escrituras)} ${c.escrituras === 1 ? 'escritura' : 'escrituras'}`}${fin}`;
+      cv.setAttribute('aria-label', `${c.algoritmo.nombre} con ${n} datos${fin}`);
+      s.classList.toggle('fin', c.acabo);
+    });
+    const listo = acabo(); if (listo) marcha = false;
+    anda.textContent = marcha ? 'Pausar' : reloj && !listo ? 'Seguir' : 'Empezar';
+    en<HTMLButtonElement>('[data-paso]').disabled = en<HTMLButtonElement>('[data-final]').disabled = listo;
+    const dice = listo ? veredicto(carreras[0], carreras[1]) : busca ? `Buscan el ${datos.meta} entre ${n} datos ordenados.` : '';
+    if (gana.textContent !== dice) gana.textContent = dice;
+    gana.classList.toggle('listo', listo);
+  }
+  const avanza = (hasta: number) => { reloj = hasta; for (const c of carreras) c.hasta(Math.floor(reloj)); pinta(); };
+  const bucle = (t: number) => {
+    if (!marcha) return;
+    const pasos = (Math.min(100, t - antes) / 1000) * VELOCIDADES[Number(en<HTMLInputElement>('[data-velocidad]').value)];
+    antes = t; avanza(reloj + pasos);
+    if (marcha) requestAnimationFrame(bucle);
+  };
+  anda.onclick = () => { if (acabo()) reinicia(); marcha = !marcha; pinta(); if (marcha) { antes = performance.now(); requestAnimationFrame(bucle); } };
+  en('[data-paso]').onclick = () => { marcha = false; avanza(Math.floor(reloj) + 1); };
+  en('[data-final]').onclick = () => { marcha = false; for (const c of carreras) c.hasta(Infinity); reloj = Math.max(...carreras.map((c) => c.pasos)); pinta(); };
+  en('[data-repite]').onclick = reinicia;
+  en('[data-otros]').onclick = nuevos;
+  form.onsubmit = (e) => e.preventDefault();
+  form.oninput = (e) => {
+    const cual = (e.target as HTMLInputElement).name;
+    if (cual === 'familia') opciones();
+    if (cual === 'a' || cual === 'b') reinicia(); else nuevos(); // cambiar de algoritmo no cambia los datos
+    if (['familia', 'a', 'b', 'caso'].includes(cual)) crece();
+    history.replaceState(null, '', `?${new URLSearchParams({ f: familia(), a: campo('a').value, b: campo('b').value, d: campo('caso').value, n: campo('n').value })}`);
+  };
+  const q = new URLSearchParams(location.search);
+  campo('familia').value = q.get('f') === 'buscar' ? 'buscar' : 'ordenar';
+  if (Number(q.get('n'))) campo('n').value = q.get('n')!;
+  opciones(q); nuevos(); crece();
+  new ResizeObserver(pinta).observe(en('[data-pista]'));
+</script>
+<style>
+  .mandos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 12px 14px; margin: 20px 0 16px; }
+  .mandos label { display: grid; align-content: start; gap: 5px; font-weight: 600; } .mandos :is(select, input) { width: 100%; font-weight: 400; } .mandos output { color: var(--lima); } .mandos label:has(output) { grid-template-columns: auto 1fr; } .mandos label input[type='range'] { grid-column: 1 / -1; } .largo { grid-column: span 2; }
+  .a { --c: var(--lima); } .b { --c: var(--celeste); } .mandos :is(.a, .b) { color: var(--c); } .mandos :is(.a, .b) select { border-color: color-mix(in srgb, var(--c) 60%, transparent); color: var(--texto); }
+  .aviso { margin-bottom: 14px; color: #ffd500; font-weight: 600; }
+  .pista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } .pista section { border: 1px solid color-mix(in srgb, var(--c) 50%, transparent); background: var(--panel); transition: box-shadow .3s; } .pista .fin { box-shadow: 0 0 34px color-mix(in srgb, var(--c) 28%, transparent); border-color: var(--c); }
+  .pista header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 12px; padding: 12px 16px; border-bottom: 1px solid var(--borde); } .pista h2 { font: 700 1.16rem/1.3 var(--cuerpo); color: var(--c); } .pista header b { font-variant-numeric: tabular-nums; }
+  canvas { display: block; width: 100%; height: clamp(190px, 24vw, 300px); } .pista footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 14px; padding: 10px 16px; border-top: 1px solid var(--borde); font-size: .95rem; } .pista footer span { color: var(--texto2); font-variant-numeric: tabular-nums; } .pista footer a { color: var(--celeste); }
+  .botones { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 14px 0; } .botones .principal { min-width: 118px; } .botones label { display: flex; align-items: center; gap: 10px; font-weight: 600; } .botones input { width: 130px; }
+  .gana { min-height: 1.6em; } .gana.listo { font-size: 1.24rem; font-weight: 700; color: var(--lima); max-width: none; }
+  .ancho { overflow-x: auto; max-width: 760px; } table { width: 100%; border-collapse: collapse; background: var(--panel); } th, td { padding: 10px 14px; border: 1px solid var(--borde); text-align: right; font-variant-numeric: tabular-nums; } thead th { color: var(--celeste); } table :global(td), table :global(tbody th) { padding: 10px 14px; border: 1px solid var(--borde); text-align: right; font-variant-numeric: tabular-nums; } table :global(.mejor) { color: var(--lima); font-weight: 700; }
+  .ideas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 12px; margin: 16px 0 0; padding: 0; list-style: none; } .ideas li { padding: 14px 18px; border: 1px solid var(--borde); background: var(--panel); line-height: 1.45; } .ideas a { display: block; margin-bottom: 4px; font-weight: 700; color: var(--lima); }
+  @media (max-width: 700px) { .pista { grid-template-columns: minmax(0, 1fr); } canvas { height: 150px; } .largo { grid-column: auto; } .mandos { grid-template-columns: 1fr 1fr; } .mandos :is(.largo, .caso) { grid-column: 1 / -1; } }
+</style>

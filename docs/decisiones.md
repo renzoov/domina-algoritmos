@@ -92,7 +92,7 @@ Cada lección con algoritmo lleva uno o dos, además de las preguntas. El **Reto
 ## Páginas
 
 - **Primera entrega:** portada, diccionario (`/glosario`), tabla de costos (`/costos`), problemas (`/problemas`), Mi progreso (con exportar e importar), buscador y 404.
-- **Más adelante:** laboratorio (`/laboratorio`, comparar dos algoritmos con los mismos datos) y «¿Qué estructura me conviene?».
+- **Después de la primera entrega** (2026-12-26): laboratorio (`/laboratorio`, dos algoritmos de ordenar o de buscar con los mismos datos, o con los de la persona) y «¿Qué estructura me conviene?» (`/que-estructura`, preguntas que llevan a una de sus recomendaciones). Sus botones van en la barra lateral, debajo de los otros cuatro.
 
 **Portada, en este orden:** barras que se ordenan solas con el motor real · mapa de las 11 rutas · «Míralo en tu lenguaje» con búsqueda binaria · «De dónde vienen» (Al-Juarismi y Dijkstra, y una línea de tiempo) · cómo moverte por la web. Los datos históricos se verifican antes de publicar.
 

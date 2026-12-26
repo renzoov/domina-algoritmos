@@ -20,5 +20,7 @@ export const PAGINAS = [
   { url: '/glosario', titulo: 'Diccionario', que: 'Cada término en una frase, con su lección.' },
   { url: '/costos', titulo: 'Tabla de costos', que: 'Cuánto cuestan las estructuras, los ordenamientos y los algoritmos de grafos.' },
   { url: '/progreso', titulo: 'Mi progreso', que: 'Tus lecciones, problemas y repasos, con copia de seguridad.' },
+  { url: '/que-estructura', titulo: '¿Qué estructura me conviene?', que: 'Responde dos o tres preguntas y mira cuál usar y por qué.' },
+  { url: '/laboratorio', titulo: 'Laboratorio', que: 'Dos algoritmos con los mismos datos, a la vez y paso a paso.' },
   { url: '/buscar', titulo: 'Buscar', que: 'Busca en lecciones, problemas y diccionario.' },
 ] as const;
